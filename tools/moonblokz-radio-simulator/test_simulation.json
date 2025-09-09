@@ -824,6 +824,5 @@
       "radio_strength": 2.2712402
     }
   ],
-  "obstacles": [],
-  "radio_strength_is_tx_power": true
+  "obstacles": []
 }
