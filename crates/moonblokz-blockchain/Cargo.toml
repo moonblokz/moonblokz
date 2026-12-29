@@ -1,0 +1,110 @@
+[package]
+name = "moonblokz-blockchain"
+version = "0.1.0"
+edition = "2024"
+description = "MoonBlokz blockchain interpretation crate (no_std, no-alloc"
+license = "MIT"
+repository = "https://github.com/petersallai/moonblokz-blockchain"
+keywords = ["embedded", "no-std", "blockchain", "moonblokz"]
+categories = ["embedded", "no-std"]
+
+[dependencies]
+# The crypto backend is not pinned per-dependency; it is selected once by this
+# crate's `[features]` default and forwarded down (below). No *storage* backend
+# is chosen here: this crate only consumes `StorageTrait`, and the backend is the
+# final binary's choice (the node firmware's `backend-rp2040`, a host test's
+# `backend-memory`). Enabling one here would collide with the binary's.
+moonblokz-chain-types = { path = "../moonblokz-chain-types", default-features = false }
+moonblokz-configuration = { path = "../moonblokz-configuration", default-features = false }
+moonblokz-storage = { path = "../moonblokz-storage", default-features = false }
+moonblokz-crypto = { path = "../moonblokz-crypto-lib", default-features = false }
+moonblokz-vote = { path = "../moonblokz-vote", default-features = false }
+moonblokz-mempool = { path = "../moonblokz-mempool", default-features = false }
+rand_xoshiro = { version = "0.7", default-features = false }
+log = { version = "0.4", default-features = false, optional = true }
+
+# Test-only: turns on `moonblokz-vote`'s by-value `VoteEngine::new()` oracle
+# and its `PartialEq`, so `Blockchain::new()` (the executable specification of
+# `Blockchain::init`) can be written as a plain struct literal and compared
+# field by field. Never part of a production build.
+[dev-dependencies]
+moonblokz-vote = { path = "../moonblokz-vote", default-features = false, features = ["test-oracle"] }
+# The replay tests compare the whole mempool (FR63, DEC-632).
+moonblokz-mempool = { path = "../moonblokz-mempool", default-features = false, features = ["test-oracle"] }
+# The tests' storage is the in-memory backend.
+moonblokz-storage = { path = "../moonblokz-storage", default-features = false, features = ["backend-memory"] }
+
+[features]
+# The signature scheme for the whole stack is selected here at the top of the
+# graph and forwarded to every crate that carries one (vote, configuration,
+# chain-types, crypto, storage). The features name the scheme (DEC-246); choose
+# exactly one, the default is `schnorr` (BIP-340). Storage's `backend-memory`
+# storage backend stays enabled directly — it is orthogonal to this choice.
+default = ["schnorr", "block-size-2015"]
+# The FR64 log records, through the `log` crate (DEC-625). Off, they cost
+# nothing; on, they change nothing but the log. Only `src/logging.rs` and the
+# tests may ask for this feature (DEC-634).
+logging = ["dep:log", "moonblokz-mempool/logging", "moonblokz-vote/logging"]
+block-size-2015 = [
+    "moonblokz-mempool/block-size-2015",
+    "moonblokz-vote/block-size-2015",
+    "moonblokz-configuration/block-size-2015",
+    "moonblokz-chain-types/block-size-2015",
+    "moonblokz-storage/block-size-2015",
+]
+block-size-65536 = [
+    "moonblokz-mempool/block-size-65536",
+    "moonblokz-vote/block-size-65536",
+    "moonblokz-configuration/block-size-65536",
+    "moonblokz-chain-types/block-size-65536",
+    "moonblokz-storage/block-size-65536",
+]
+schnorr = [
+    "moonblokz-mempool/schnorr",
+    "moonblokz-vote/schnorr",
+    "moonblokz-configuration/schnorr",
+    "moonblokz-chain-types/schnorr",
+    "moonblokz-crypto/schnorr",
+    "moonblokz-storage/schnorr",
+]
+bls-min-sig = [
+    "moonblokz-mempool/bls-min-sig",
+    "moonblokz-vote/bls-min-sig",
+    "moonblokz-configuration/bls-min-sig",
+    "moonblokz-chain-types/bls-min-sig",
+    "moonblokz-crypto/bls-min-sig",
+    "moonblokz-storage/bls-min-sig",
+]
+bls-min-pk = [
+    "moonblokz-mempool/bls-min-pk",
+    "moonblokz-vote/bls-min-pk",
+    "moonblokz-configuration/bls-min-pk",
+    "moonblokz-chain-types/bls-min-pk",
+    "moonblokz-crypto/bls-min-pk",
+    "moonblokz-storage/bls-min-pk",
+]
+
+# Debug test runs build the curve code optimized (DEC-255): a BLS pairing in an
+# unoptimized build is very slow. Only takes effect when this crate is the Cargo root.
+[profile.dev.package.moonblokz-crypto]
+opt-level = 3
+[profile.dev.package.k256]
+opt-level = 3
+[profile.dev.package.primeorder]
+opt-level = 3
+[profile.dev.package.elliptic-curve]
+opt-level = 3
+[profile.dev.package.crypto-bigint]
+opt-level = 3
+[profile.dev.package.bls12_381]
+opt-level = 3
+[profile.dev.package.ff]
+opt-level = 3
+[profile.dev.package.group]
+opt-level = 3
+[profile.dev.package.pairing]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.subtle]
+opt-level = 3
