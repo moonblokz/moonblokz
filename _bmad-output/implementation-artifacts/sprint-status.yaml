@@ -2,7 +2,7 @@
 # project: moonblokz
 # project_key: NOKEY
 # tracking_system: file-system
-# story_location: /Users/slp/moonblokz/_bmad-output/implementation-artifacts
+# story_location: "{project-root}/_bmad-output/implementation-artifacts"
 
 # STATUS DEFINITIONS:
 # ==================
@@ -38,7 +38,7 @@ last_updated: 2026-12-29
 project: moonblokz
 project_key: NOKEY
 tracking_system: file-system
-story_location: /Users/slp/moonblokz/_bmad-output/implementation-artifacts
+story_location: "{project-root}/_bmad-output/implementation-artifacts"
 
 development_status:
   epic-1: done
