@@ -18,6 +18,9 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd)
 THUMB=thumbv6m-none-eabi
+# Unoptimised tests need more than the 2 MB a test thread gets by default
+# (since Rust 1.101 at the latest). Says nothing about the stack of a device.
+export RUST_MIN_STACK=4194304
 
 run() { # FOLDER COMMAND...
   echo "== $1: ${*:2}"

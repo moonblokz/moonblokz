@@ -72,7 +72,7 @@ impl RecentAnswers {
         for chunk in known.chunks(KEY_CHUNK) {
             let (head, values) = preimage.split_at_mut(HASH_SIZE);
             head.copy_from_slice(&digest);
-            for (bytes, value) in values.chunks_exact_mut(4).zip(chunk) {
+            for (bytes, value) in values.as_chunks_mut::<4>().0.iter_mut().zip(chunk) {
                 bytes.copy_from_slice(&value.to_le_bytes());
             }
             digest = calculate_hash(&preimage[..HASH_SIZE + 4 * chunk.len()]);

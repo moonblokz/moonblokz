@@ -12,7 +12,8 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 
 embassy-sync = { version = "0.7", features = ["std"] }
 embassy-executor = { version = "0.9", features = ["arch-std","executor-thread"]}
-embassy-time = { version = "0.5", features = ["std"]}
+# Without `std`: that brings a second time driver beside src/time_driver.rs.
+embassy-time = "0.5"
 embassy-futures = { version = "0.1", features = []}
 embassy-time-driver = "0.2"
 

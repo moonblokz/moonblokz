@@ -274,7 +274,7 @@ impl<
         //      watermark is authoritative, and before any signature work.
         if projection.roster_bounded {
             self.check_node_id_in_range(view.creator())
-                .map_err(&invalid)?;
+                .map_err(invalid)?;
         }
         // (b2) Story 6.7 AC4: the FR27 rules of a deviation-bearing branch and
         //      the FR48 clean slot, against the run state below this block
@@ -961,7 +961,7 @@ impl<
             // FR6 node-existence bound on the initializer (input) — checkable
             // even when unseeded.
             if projection.roster_bounded && !is_genesis_zero {
-                self.check_node_id_in_range(init).map_err(&invalid)?;
+                self.check_node_id_in_range(init).map_err(invalid)?;
             }
             // State-dependent FR6 checks apply once the initializer is
             // derivable. The intrinsic invariants (no-self-vote,
@@ -980,13 +980,13 @@ impl<
             derivation.signatures_verified = seeded;
             // The receiver (output) must name a node that can exist.
             if projection.roster_bounded && !is_genesis_zero {
-                self.check_node_id_in_range(receiver).map_err(&invalid)?;
+                self.check_node_id_in_range(receiver).map_err(invalid)?;
             }
             // The vote target must name a node that can exist, judged by the
             // watermark wherever it is authoritative, the initializer's
             // seeding aside (D5, DEC-441).
             if projection.roster_bounded && !is_genesis_zero {
-                self.check_vote_target(vote).map_err(&invalid)?;
+                self.check_vote_target(vote).map_err(invalid)?;
             }
             let fee = transaction_fee(tx, false);
             let debit = nt
@@ -1036,7 +1036,7 @@ impl<
             // FR6 node-existence bound on the initializer. (`new_node_id` is
             // bounded by the monotonicity check, not this range check.)
             if projection.roster_bounded && !is_genesis_zero {
-                self.check_node_id_in_range(init).map_err(&invalid)?;
+                self.check_node_id_in_range(init).map_err(invalid)?;
             }
             let debits = !is_genesis_zero && self.node_info.is_seeded(init);
             let debit = reg
@@ -1082,7 +1082,7 @@ impl<
             // D5 (DEC-441): the vote target under the authoritative watermark,
             // the initializer's seeding aside. Genesis #0 is node #0's own.
             if projection.roster_bounded && !is_genesis_zero {
-                self.check_vote_target(vote).map_err(&invalid)?;
+                self.check_vote_target(vote).map_err(invalid)?;
             }
             if debits && self.node_info.balance_of(init) < debit {
                 return Err(invalid(ValidationReason::InsufficientBalance));
@@ -1253,7 +1253,7 @@ impl<
         // initializers' seeding (D5, DEC-441). Node ids are never retired, so
         // a carry-forward's target passes too.
         if !is_genesis_zero && projection.roster_bounded {
-            self.check_vote_target(vote).map_err(&invalid)?;
+            self.check_vote_target(vote).map_err(invalid)?;
         }
         // Pass 2, in order: the checks a later state can cure, then each
         // input's effect — a later input of the same initializer sees the
@@ -1267,7 +1267,7 @@ impl<
                     return Err(invalid(ValidationReason::UnseededActor));
                 }
                 if projection.roster_bounded && !is_genesis_zero {
-                    self.check_node_id_in_range(binit).map_err(&invalid)?;
+                    self.check_node_id_in_range(binit).map_err(invalid)?;
                 }
                 // An unseeded initializer in an incomplete pass is trusted
                 // with the rest of its effects.
@@ -1302,7 +1302,7 @@ impl<
             } else if let Some(bo) = output.as_balance() {
                 if projection.roster_bounded && !is_genesis_zero {
                     self.check_node_id_in_range(bo.receiver())
-                        .map_err(&invalid)?;
+                        .map_err(invalid)?;
                 }
                 if self.node_info.is_seeded(bo.receiver()) {
                     if self

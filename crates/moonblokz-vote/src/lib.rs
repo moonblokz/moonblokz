@@ -921,8 +921,8 @@ impl<const MAX_NODES: usize> VoteEngine<MAX_NODES> {
     /// `creator.rs` `admitted`, DEC-440).
     pub fn top_creator(&self) -> Option<u32> {
         let mut top: Option<(u32, u32)> = None;
-        for node_id in 0..MAX_NODES {
-            let key = (self.accumulated_vote[node_id], node_id as u32);
+        for (node_id, &vote) in self.accumulated_vote.iter().enumerate() {
+            let key = (vote, node_id as u32);
             if top.is_none_or(|best| key_above(key, best)) {
                 top = Some(key);
             }
@@ -947,8 +947,8 @@ impl<const MAX_NODES: usize> VoteEngine<MAX_NODES> {
         let mut cursor: Option<(u32, u32)> = None;
         for _ in 0..=rank {
             let mut best: Option<(u32, u32)> = None;
-            for node_id in 0..MAX_NODES {
-                let key = (self.accumulated_vote[node_id], node_id as u32);
+            for (node_id, &vote) in self.accumulated_vote.iter().enumerate() {
+                let key = (vote, node_id as u32);
                 // Skip candidates that come at or before the cursor in the
                 // (vote_desc, node_id_asc) ordering — those are already-ranked
                 // entries.
@@ -998,8 +998,8 @@ impl<const MAX_NODES: usize> VoteEngine<MAX_NODES> {
         // Count nodes strictly ahead of `node_id` in the
         // (vote_desc, node_id_asc) order; bail as soon as the band is full.
         let mut ahead = 0usize;
-        for other_id in 0..MAX_NODES {
-            if key_above((self.accumulated_vote[other_id], other_id as u32), own) {
+        for (other_id, &vote) in self.accumulated_vote.iter().enumerate() {
+            if key_above((vote, other_id as u32), own) {
                 ahead += 1;
                 if ahead >= rank {
                     return false;
@@ -1312,8 +1312,8 @@ mod tests {
             .apply_block(block, |_| false, None, None)
             .expect("apply block must succeed");
 
-        for i in 0..TEST_MAX_NODES {
-            assert_eq!(engine.accumulated_vote[i], 0);
+        for vote in engine.accumulated_vote {
+            assert_eq!(vote, 0);
         }
     }
 
@@ -1884,11 +1884,11 @@ mod tests {
         assert_eq!(engine.accumulated_vote[7], 5000);
         assert_eq!(engine.accumulated_vote[11], 100);
         // Other slots untouched.
-        for i in 0..TEST_MAX_NODES {
+        for (i, vote) in engine.accumulated_vote.into_iter().enumerate() {
             if i == 5 || i == 7 || i == 11 {
                 continue;
             }
-            assert_eq!(engine.accumulated_vote[i], 0, "slot {i} must remain zero");
+            assert_eq!(vote, 0, "slot {i} must remain zero");
         }
     }
 
@@ -1930,11 +1930,11 @@ mod tests {
 
         // Other slots untouched (defensive skip).
         assert_eq!(engine.accumulated_vote[2], 4000);
-        for i in 0..TEST_MAX_NODES {
+        for (i, vote) in engine.accumulated_vote.into_iter().enumerate() {
             if i == 2 {
                 continue;
             }
-            assert_eq!(engine.accumulated_vote[i], 0, "slot {i} must remain zero");
+            assert_eq!(vote, 0, "slot {i} must remain zero");
         }
     }
 

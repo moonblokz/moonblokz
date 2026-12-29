@@ -695,7 +695,7 @@ impl<const STACK_DEPTH: usize, const LOCAL_SLOTS: usize, const MAX_NESTING: usiz
                     pc += 1;
                 }
                 op::DIV => {
-                    binary!(|a, b| if b == 0 { 0 } else { a / b });
+                    binary!(|a: u64, b| a.checked_div(b).unwrap_or(0));
                     pc += 1;
                 }
                 op::MOD => {

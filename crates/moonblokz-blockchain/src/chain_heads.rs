@@ -785,18 +785,18 @@ impl<const MAX_BRANCH_COUNT: usize> ChainHeadsTable<MAX_BRANCH_COUNT> {
 
         // (a) Remove the entries whose head block is gone — retargeting the
         // first of them to the new tip when there is one.
-        for slot in 0..MAX_BRANCH_COUNT {
-            if self.heads[slot].is_empty() {
+        for head in &mut self.heads {
+            if head.is_empty() {
                 continue;
             }
-            if !deleted.contains(&self.heads[slot].head_idx) {
+            if !deleted.contains(&head.head_idx) {
                 continue;
             }
             if reattach && !reattached {
-                self.heads[slot].head_idx = reattach_idx;
+                head.head_idx = reattach_idx;
                 reattached = true;
             } else {
-                self.heads[slot] = ChainHeadEntry::new_empty();
+                *head = ChainHeadEntry::new_empty();
             }
         }
 

@@ -39,9 +39,11 @@ connection-matrix-logging = []
 default = ["radio-device-echo","memory-config-large"]
 
 #Feature sets for different environments. To run on computers, the std feature set must be used, elsewhere many dependencies will not compile (for example critical-sections).
-std=["embassy-executor/arch-std","embassy-executor/executor-thread","embassy-time/std","embassy-sync/std","critical-section/std"]
+std=["embassy-executor/arch-std","embassy-executor/executor-thread","embassy-sync/std","critical-section/std"]
 embedded=["embassy-executor/executor-thread","embassy-executor/arch-cortex-m","embassy-executor/executor-interrupt","dep:embassy-rp","dep:embedded-hal-bus","dep:lora-phy"]
-radio-device-echo = ["std"]
+# A program has one time driver: the echo device brings that of embassy-time,
+# with the simulator device the program brings its own.
+radio-device-echo = ["std","embassy-time/std"]
 radio-device-rp-lora-sx1262 = ["embedded","soft-packet-crc"]
 radio-device-simulator = ["std"]
 

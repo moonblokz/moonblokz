@@ -63,8 +63,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # cargo cannot fetch from a shallow clone.
-          fetch-depth: ${{ matrix.group == 'library' && 0 || 1 }}
+          # cargo cannot fetch from a shallow clone. In quotes: a number 0
+          # counts as false and gives 1.
+          fetch-depth: ${{ matrix.group == 'library' && '0' || '1' }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
         with:
