@@ -8,8 +8,9 @@
 //! first column stands before an item, one indented by four columns in an
 //! `impl` before a method, and any other inside a function.
 //!
-//! Not looked for: `debug_assert!`, which decides nothing (DEC-511), and flags
-//! given in the environment (`RUSTFLAGS`).
+//! Not looked for: `debug_assert!`, which decides nothing (DEC-511), flags given
+//! in the environment (`RUSTFLAGS`), and cargo settings above the repository or
+//! in the home folder.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -419,11 +420,26 @@ fn read_crate(root: &Path, tiered: bool) -> Vec<String> {
     found
 }
 
+/// The files of cargo in the repository's root and in `crates/`: it would apply
+/// them to every crate below, so there must be none (DEC-667).
+fn above_the_crates(root: &Path) -> Vec<String> {
+    let mut found = Vec::new();
+    for folder in ["", "crates/"] {
+        for name in ["Cargo.toml", ".cargo/config.toml", ".cargo/config"] {
+            let place = std::format!("{folder}{name}");
+            if root.join(&place).exists() {
+                found.push(std::format!("{place}: reaches every crate"));
+            }
+        }
+    }
+    found
+}
+
 #[test]
 fn nothing_is_compiled_conditionally_outside_the_list() {
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).parent();
     let workspace = workspace.expect("the linked crates lie side by side");
-    let mut found = Vec::new();
+    let mut found = above_the_crates(workspace.parent().expect("the repository"));
     for name in STRICT.iter().chain(&TIERED) {
         let of = read_crate(&workspace.join(name), TIERED.contains(name));
         found.extend(of.iter().map(|what| std::format!("{name}/{what}")));
@@ -433,6 +449,31 @@ fn nothing_is_compiled_conditionally_outside_the_list() {
         "conditional compilation that DEC-634 does not allow:\n{}",
         found.join("\n")
     );
+}
+
+/// A file of cargo above the crates is found in each place, and nothing else is.
+#[test]
+fn a_cargo_file_above_the_crates_is_found() {
+    let root = std::env::temp_dir().join(std::format!("above-{}", std::process::id()));
+    for folder in [".cargo", "crates/.cargo", "crates/a"] {
+        fs::create_dir_all(root.join(folder)).expect("a folder");
+    }
+    fs::write(root.join("crates/a/Cargo.toml"), "").expect("a file");
+    assert!(above_the_crates(&root).is_empty());
+    for place in [
+        "Cargo.toml",
+        ".cargo/config.toml",
+        ".cargo/config",
+        "crates/Cargo.toml",
+        "crates/.cargo/config.toml",
+        "crates/.cargo/config",
+    ] {
+        fs::write(root.join(place), "").expect("a file");
+        let found = above_the_crates(&root);
+        assert_eq!(found, [std::format!("{place}: reaches every crate")]);
+        fs::remove_file(root.join(place)).expect("the file");
+    }
+    fs::remove_dir_all(&root).expect("the folder");
 }
 
 /// Each class of forbidden condition is found, and each allowed one is not.
