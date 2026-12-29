@@ -120,14 +120,15 @@ T
     (cd "$project/radio-device-echo" && cargo build --release)
     ;;
   code-changed)
-    # Without a usable base everything counts as changed.
+    # Only a list that was read and holds nothing but texts says "false". Not
+    # in a pipe: `grep -q` stops early, and a long `git diff` then fails.
     texts='\.(md|html|png|jpg|svg)$|^LICENSE$|^(docs|moonblokz-info|moonblokz-model|_bmad|_bmad-output)/'
-    if git -C "$ROOT" cat-file -e "${2:-none}^{commit}" 2>/dev/null &&
-      ! git -C "$ROOT" diff --name-only "$2" HEAD | grep -qvE "$texts"; then
-      echo "code=false"
-    else
-      echo "code=true"
+    code=true
+    if files=$(git -C "$ROOT" diff --name-only "${2:-none}" HEAD -- 2>/dev/null) &&
+      [ -z "$(grep -vE "$texts" <<< "$files")" ]; then
+      code=false
     fi
+    echo "code=$code"
     ;;
   *)
     sed -n '2,/^set /{/^#/p;}' "$0"
