@@ -4,7 +4,7 @@ MoonBlokz storage contract crate for embedded `no_std` environments.
 
 ## Integration and Distribution
 
-Inside the MoonBlokz workspace every sibling crate links storage by path
+Inside this repository the crates link storage by path
 (`path = "../moonblokz-storage"`). Outside it, the current integration model is
 a Git dependency; the crates.io release model is documented below for later
 phase adoption.
@@ -19,14 +19,14 @@ the task that owns it.
 
 ```toml
 [dependencies]
-moonblokz-storage = { git = "https://github.com/petersallai/moonblokz-storage", default-features = false, features = ["backend-memory"] }
+moonblokz-storage = { git = "https://github.com/moonblokz/moonblokz", default-features = false, features = ["backend-memory"] }
 ```
 
 `moonblokz-chain-types`:
 
 ```toml
 [dependencies]
-moonblokz-chain-types = { git = "https://github.com/petersallai/moonblokz-chain-types" }
+moonblokz-chain-types = { git = "https://github.com/moonblokz/moonblokz" }
 ```
 
 ### Future: crates.io Dependencies

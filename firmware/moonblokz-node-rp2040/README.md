@@ -1,6 +1,6 @@
 # moonblokz-node-rp2040
 
-MoonBlokz node firmware for RP2040 boards with an SX1262 LoRa radio (Raspberry Pi Pico + Waveshare board). The board binary of the node (DEC-288): it owns the executor, the core assignment, the peripherals, the stacks and the capacity profile, and runs the chain through [`moonblokz-node-runtime`](https://github.com/petersallai/moonblokz-node-runtime).
+MoonBlokz node firmware for RP2040 boards with an SX1262 LoRa radio (Raspberry Pi Pico + Waveshare board). The board binary of the node (DEC-288): it owns the executor, the core assignment, the peripherals, the stacks and the capacity profile, and runs the chain through [`moonblokz-node-runtime`](../../crates/moonblokz-node-runtime).
 
 - **Core 0** runs the blockchain task, which owns the storage: on the RP2040 only Core 0 may erase or program flash (DEC-289).
 - **Core 1** runs the USB console (later also the radio).
@@ -14,7 +14,7 @@ The chain's identity is baked into the build (DEC-291, DEC-292). Both variables 
 | `MOONBLOKZ_NODE_ZERO_PUBLIC_KEY` | node #0's public key, raw bytes: 32 (`schnorr`) / 96 (`bls-min-sig`) / 48 (`bls-min-pk`). A wrong size is a compile error. |
 | `MOONBLOKZ_GENESIS_CHAIN_CONFIG` | the genesis chain-config **content** (no signature), used only by node #0's `/G_` command. |
 
-Produce both with `config-encoder` (in `moonblokz-configuration/tools`), built with the same scheme feature as the firmware:
+Produce both with `config-encoder` (run it in `crates/moonblokz-configuration`), built with the same scheme feature as the firmware:
 
 ```sh
 cargo run -p moonblokz-config-encoder --no-default-features --features schnorr -- \
@@ -59,7 +59,7 @@ Build each scheme with `,stack-report` and watch the USB log.
 
 ## Footprint
 
-`python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme S` (from the workspace root) builds the node and the footprint probe. It reports:
+`python3 tools/footprint/footprint.py --scheme S` builds the node and the footprint probe. It reports:
 - the 264 KB inequality, including the blockchain task's pool and the Core 0 stack gate (DEC-289);
 - the largest `MAX_NODES` that fits;
 - the blockchain module's own flash, and the stack of each public call. The probe makes every public call, also those the node does not use yet (DEC-622), and the tool fails when a new one has no root in `tools/footprint/probe`.

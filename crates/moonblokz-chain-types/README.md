@@ -11,7 +11,7 @@ release model is documented below for later phase adoption.
 
 ```toml
 [dependencies]
-moonblokz-chain-types = { git = "https://github.com/petersallai/moonblokz-chain-types" }
+moonblokz-chain-types = { git = "https://github.com/moonblokz/moonblokz" }
 ```
 
 ### Future: crates.io Dependency
