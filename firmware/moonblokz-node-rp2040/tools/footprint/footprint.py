@@ -75,9 +75,11 @@ CORE1_MARGIN = 1.25  # DEC-137: the blockchain stack >= 1.25 x the deepest root
 PUBLIC_KEY_SIZE = {None: 32, "schnorr": 32, "bls-min-sig": 96, "bls-min-pk": 48}
 # The node's task polls. The blockchain task's poll is usually inlined into
 # its `TaskStorage<F>::poll`, so every task poll is a root and the deepest one
-# counts (conservative: the other tasks are far shallower).
+# counts (conservative: the other tasks are far shallower). Newer compilers
+# write names in the `_R` form (seen with Rust 1.101), older ones in `_ZN`.
+TASK_POLL = r"(?:\S*TaskStorage\$LT\$F\$GT\$4poll|_RN\S*11TaskStorage\S*4poll)\S*"
 NODE_ROOTS = re.compile(
-    r"^[0-9a-f]+ <(\S*(?:TaskStorage\$LT\$F\$GT\$4poll|__blockchain_task_task_inner_function\S*closure)\S*)>:$",
+    r"^[0-9a-f]+ <(%s|\S*__blockchain_task_task_inner_function\S*closure\S*)>:$" % TASK_POLL,
     re.M)
 FIT_POINTS = (200, 300)  # node counts the per-node static RAM is measured at
 # DEC-327: mnemonics no other node string contains; any one of them in the
@@ -400,11 +402,11 @@ def measure_bench(scratch, scheme, inputs):
     result = {"scheme": scheme, "flash": flash_of(sections(elf)),
               "inputs_bytes": os.path.getsize(os.path.join(d, "inputs.bin")),
               "vm_mnemonics": vm_mnemonics(elf, scratch), "entries": {}}
-    polls = sorted(set(n for n in names if "TaskStorage$LT$F$GT$4poll" in n))
+    polls = sorted(set(n for n in names if re.match(TASK_POLL, n)))
     # `deepest_task_poll`: the deepest `TaskStorage::poll` of the ELF, Core 1's
     # console tasks included — the bench task's is the deepest in practice.
     targets = [("deepest_task_poll", polls)] + [
-        (entry, [n for n in names if n.startswith("_ZN5bench6replay%d%s17h" % (len(f), f))])
+        (entry, [n for n in names if re.match(r"(?:_ZN|_RNv\S*_)5bench6replay%d%s(?:17h|$)" % (len(f), f), n)])
         for entry, f in BENCH_ENTRIES.items()]
     for label, roots in targets:
         if not roots:

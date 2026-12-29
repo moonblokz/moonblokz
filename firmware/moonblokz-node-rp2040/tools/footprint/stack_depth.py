@@ -105,11 +105,17 @@ def depth(n, stack=()):
 # `write` calls the values' `fmt`, which can call `write` again. A record nests
 # three deep (the record, a block's name, its hash, a byte); one more is spare.
 FMT_NESTING = 4
+# Each pattern knows both forms of a name: `_ZN` of older compilers, `_R` of
+# newer ones (seen with Rust 1.101).
+LOG_FN = re.compile(r'\.\.Log\$GT\$3log17h|^_RNvX.*3Log3log(?![0-9a-z])')
+LOG_CALL = re.compile(r'__private_api3log(17h|u?[A-Z])')
+VALUE_FMT = re.compile(r'\.\.fmt\.\..*\$GT\$3fmt17h|^_RNvX.*\d(Display|Debug|LowerHex|UpperHex|LowerExp|UpperExp|Octal|Binary|Pointer)3fmt(?![0-9a-z])')
+SINK = re.compile(r'\.\.fmt\.\.Write\$GT\$|3fmt5Write10write_char|^_RNv[XY].*5Write\d+write_(str|char|fmt)')
 if follow_logger:
-    front = [n for n in funcs if '__private_api..GlobalLogger' in n and '..Log$GT$3log17h' in n]
-    loggers = [n for n in funcs if '..Log$GT$3log17h' in n and 'NopLogger' not in n and n not in front]
+    front = [n for n in funcs if LOG_FN.search(n) and re.search(r'__private_api(\.\.|\w*12)GlobalLogger', n)]
+    loggers = [n for n in funcs if LOG_FN.search(n) and 'NopLogger' not in n and n not in front]
     writers = [n for n in funcs if re.search('moonblokz_(blockchain|mempool|vote)', n)
-               and any('__private_api3log17h' in c or c in front for c in edges[n])]
+               and any(LOG_CALL.search(c) or c in front for c in edges[n])]
     if not (front and loggers):
         sys.exit('no logger found')
     if need_records and not writers:
@@ -117,8 +123,10 @@ if follow_logger:
     for n in front:
         edges[n] |= set(loggers)
     value = '<a formatted value>'
-    sink = [n for n in funcs if '..fmt..Write$GT$' in n or '3fmt5Write10write_char' in n]
-    values = [n for n in funcs if '$GT$3fmt17h' in n and '..fmt..' in n]
+    sink = [n for n in funcs if SINK.search(n)]
+    values = [n for n in funcs if VALUE_FMT.search(n)]
+    if not (sink and values):
+        sys.exit('no formatting found')
     frames[value], edges[value] = max([depth(n)[0] for n in sink], default=0), set()
     for n in funcs:
         if '4core3fmt' in n and indirect[n]:
