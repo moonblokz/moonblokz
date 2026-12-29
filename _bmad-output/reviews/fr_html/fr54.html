@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR54 – Genesis &amp; Bootstrap (initiateGenesis)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#e7e5e4', primaryTextColor:'#292524', primaryBorderColor:'#78716c', lineColor:'#292524', secondaryColor:'#d6d3d1', tertiaryColor:'#f5f5f4'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #292524 0%, #78716c 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(41,37,36,0.32);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.05em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #292524;
+    border-bottom: 3px solid #78716c;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #44403c; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #292524, #78716c);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR54)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #d6d3d1;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f5f5f4; color: #292524; font-weight: 700; }
+  tr:nth-child(even) td { background: #fafaf9; }
+  code {
+    background: #f5f5f4;
+    color: #292524;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #78716c;
+    background: #f5f5f4;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #292524; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #d6d3d1;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.exc { background: #fce7f3; color: #9d174d; }
+  .badge.enforce { background: #d1fae5; color: #065f46; }
+  .badge.permanent { background: #ddd6fe; color: #5b21b6; }
+  .badge.bootstrap { background: #fef3c7; color: #92400e; }
+  .badge.invariant { background: #dbeafe; color: #1e40af; }
+  .exception-card {
+    border-left: 4px solid #be185d;
+    background: #fdf2f8;
+    padding: 12px 16px;
+    margin: 10px 0;
+    border-radius: 6px;
+  }
+  .exception-card .ex-label {
+    display: inline-block;
+    font-weight: 700;
+    color: #9d174d;
+    background: #fce7f3;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-right: 8px;
+    font-size: 0.85em;
+  }
+  .exception-card .ex-title {
+    font-weight: 700;
+    color: #831843;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #f5f5f4 0%, white 100%);
+    border: 1px solid #d6d3d1;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #292524; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #d6d3d1, transparent); margin: 22px 0; }
+  .block-card {
+    background: linear-gradient(135deg, #fafaf9 0%, #f5f5f4 100%);
+    border: 2px solid #78716c;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 14px 0;
+  }
+  .block-card h4 { margin: 0 0 10px 0; color: #292524; font-size: 1.1em; display: flex; align-items: center; }
+  .block-card h4::before { content: "🧱"; margin-right: 8px; font-size: 1.2em; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR54 – Genesis &amp; Bootstrap (initiateGenesis)</h1>
+  <div class="subtitle">A MoonBlokz chain születése: az <code>initiateGenesis(initial_total_network_currency)</code> parancsra létrejön block #0 (node #0 regisztráció + self-transfer) és block #1 (chain-config), majd a chain ready state-be lép. Kilenc darab bootstrap-only validation exception engedi át a normál FR9-szabályok alól ezt az inicializáló párost.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A <code>initiateGenesis(initial_total_network_currency, chain_config)</code> egy <strong>lokális-interfész bootstrap parancs</strong>. <strong>Caller-side precondition:</strong> a parancs <em>csak akkor</em> fogadható el, ha a lokális node <code>local_node_id == 0</code> (FR68 szerint). Bármely más node-on <strong>deterministikus error</strong> outcome-mal tér vissza és NEM kísérel meg block creation-t. Valid invocation esetén a blockchain modul létrehozza block #0-t mint node #0 által szerzett tranzakciós blokkot (regisztrációs tranzakció node #0-ra + self-transfer az <code>initial_total_network_currency</code> értékével), és block #1-t mint node #0 által szerzett chain-konfigurációs blokkot, amelynek tartalma egyezik a <code>chain_config</code> paraméterrel. Az ebben az FR-ben definiált bootstrap-only validation exceptions kizárólag az eredeti genesis blokkokra alkalmazandók. <strong>A bootstrap exception-ök hatóköre <em>sequence-szám ÉS content-match konjunkciója</em></strong> — csak akkor érvényesek, ha (i) <code>sequence == 0</code> ÉS a tartalom egyezik az FR54-fixed block #0 leírással, vagy (ii) <code>sequence == 1</code> ÉS a tartalom egyezik a durable-lock-olt chain-config tartalommal (FR7 content-signature érvényes). Egy <code>seq=0</code>/<code>seq=1</code> blokk content-mismatch esetén NEM kap bootstrap relaxációt, hanem standard FR9 szabályok szerint validálandó. <code>sequence == 2</code>-től kezdve mindenképpen standard FR9. Ez a megfogalmazás <strong>forward-compatible</strong> az FR53 post-MVP wrap-around handling-jével: egy post-MVP wrap-blokk (<code>sequence == 0</code>) a content-match arm-on bukna el — ezen a szabályon nem kell módosítani. Mindkét genesis blokkot a registering key-vel kell aláírni. <strong>Genesis lifecycle:</strong> valid <code>initiateGenesis(...)</code> hívás után a blockchain modul létrehozza block #0-t és block #1-t, durable-lock-olja a chain-konfigurációt a <code>chain_config</code> paraméterből, és <strong>azonnal ready state-be lép</strong> — nincs FR2 collecting-state stopping-condition evaluation, nincs FR3 forward-traversal processing-state step. A genesis node "by construction" ugrik át a collecting/processing lifecycle fázisokon (azokat csak a később csatlakozó node-ok futják, amikor a blokkokat FR10 intake útján kapják). Block #1 építésekor a blockchain modul további lépésként előállítja az FR7 chain-config content-signature-t ugyanazzal a registering key-vel. Bootstrap-only validation exceptions (uniformly applicable to blocks #0 and #1 at sequences 0 and 1, függetlenül attól, hogy lokálisan készültek <code>initiateGenesis(...)</code>-szel vagy az FR9 / FR10 intake felületen érkeztek a hálózatról collecting alatt): (a) aláírás-verifikáció node #0 publikus kulcsával történik közvetlenül — <code>node_zero_public_key</code> az FR68 trust anchor-ból a kanonikus referencia mind block #0, mind block #1 block-creator aláírásának ellenőrzéséhez és block #1 FR7 chain-config content-signature ellenőrzéséhez; block #0-ban a regisztrációs tranzakció <code>new_public_key</code>-t hordoz node #0 számára, és ennek a mezőnek meg kell egyeznie <code>node_zero_public_key</code>-vel az FR68 szerint (divergencia esetén block #0 Invalid-evidence és elutasítva FR9 Tier 1-en); (b) <strong>block #0 <code>previous_hash</code> mezője az all-zeros sentinel-lel (<code>0x00…00</code>) egyenlő</strong> — kötelező strukturális invariáns block #0-ra; az FR6 <code>previous_hash</code> linkage szabálya, amely előd-blokk helyi tárolását követeli, nem alkalmazható block #0-ra (nincs előd), de az all-zeros sentinel maga kötelező; bármely block #0 jelölt, amelynek <code>previous_hash</code>-e nem all-zeros, FR16 Invalid-evidence; (c) az FR9 Tier 1 / FR6 <code>block.sequence &gt; anchor_sequence</code> szabálya nem alkalmazható block #0 genesis self-transfer-ére; (d) balance check-ek kikerülve; (e) fee-kalkulációk nem alkalmazandók; (f) „initializer is an existing node” szabály felfüggesztve; (g) a <strong>chain-config-derived <code>MAX_BLOCK_SIZE</code></strong> és más chain-config-derived gating checks <strong>nem alkalmazható</strong> block #0-ra és #1-re a durable lock előtt — viszont <strong>bármely compile-time / strukturális hard limit a blokkméretre</strong> (pl. a storage layer vagy crypto backend abszolút byte cap-je) <strong>továbbra is érvényesül</strong> mindkét genesis blokkra; a bypass kizárólag a chain-configurable értékre vonatkozik; (h) <code>max_known_node_id</code> watermark genesisnél direct 0-ra inicializálva, block #0 regisztráció <code>new_node_id == 0</code> explicit invariáns; (i) <code>vote == 0</code> genesis tranzakciókban nem violation. Az (i)-ből két szabály chain-wide permanens marad (lásd lent); minden más FR6/FR9 invariáns exhaustively érvényesítendő block #0-ra és #1-re, eredettől függetlenül.
+  </div>
+</div>
+
+<h2>1. Trigger: <code>initiateGenesis(...)</code> parancs</h2>
+<div class="section">
+  <p>Az FR54 induló kapuja egy <strong>lokális interfész-parancs</strong>:</p>
+  <div class="callout">
+    <code>initiateGenesis(initial_total_network_currency, chain_config)</code>
+  </div>
+  <ul>
+    <li><span class="badge bootstrap">paraméter 1</span> <code>initial_total_network_currency</code> – a chain teljes pénzkészletének induló mennyisége, amelyet block #0 self-transfer-e fog hordozni.</li>
+    <li><span class="badge bootstrap">paraméter 2</span> <code>chain_config</code> – a chain-konfiguráció tartalma, amelyet block #1 fog hordozni és a durable-lock fog rögzíteni.</li>
+    <li><span class="badge bootstrap">precondition</span> <strong>Csak <code>local_node_id == 0</code> node-on futtatható</strong> (FR68). Bármely más node-on a parancs <strong>deterministikus error</strong>-ral tér vissza, NEM kísérel meg block creation-t.</li>
+    <li><span class="badge bootstrap">eredmény</span> Block #0 + Block #1 létrehozása, mindkettő aláírása, chain-config durable-lock, <strong>azonnali ready state</strong> átmenet (NEM megy collecting → processing → ready ciklus).</li>
+    <li><span class="badge bootstrap">forrás</span> Az <code>initial_total_network_currency</code>-t <strong>block #0 genesis tartalma</strong> definiálja, NEM a chain-config block #1 tartalma és NEM a <code>configuration_module</code>.</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>Hol vannak az exceptions érvényesek?</strong> Az FR54 bootstrap exceptions <strong>uniformly</strong> alkalmazandók block #0-ra (sequence=0) és block #1-re (sequence=1), függetlenül attól, hogy lokálisan készültek-e <code>initiateGenesis</code>-szel, vagy az FR9 / FR10 intake felületen érkeztek a hálózatról a collecting fázis alatt. Tehát egy később csatlakozó node ugyanazokat az exception-öket alkalmazza a tőle kapott eredeti genesis blokkokra. A scope <strong>sequence-szám ÉS content-match konjunkciójára</strong> alapul (NEM időkorlát) — egy content-mismatch-es <code>seq=0</code>/<code>seq=1</code> blokk NEM kap bootstrap relaxációt.
+  </div>
+
+  <div class="callout danger">
+    🚫 <strong>Wrong-node call:</strong> Ha az <code>initiateGenesis(...)</code> hívás olyan node-on érkezik, ahol <code>local_node_id != 0</code>, a modul <strong>error</strong>-rel tér vissza a caller-hez és semmilyen blockchain állapot-változás nem történik.
+  </div>
+</div>
+
+<h2>2. Block #0 és Block #1 tartalom</h2>
+<div class="section">
+  <div class="block-card">
+    <h4>Block #0 – Transaction block by node #0</h4>
+    <ul>
+      <li><strong><code>previous_hash</code> == all-zeros sentinel (<code>0x00…00</code>)</strong> — kötelező strukturális invariáns; bármely block #0 jelölt, amelynek <code>previous_hash</code>-e nem all-zeros, FR16 Invalid-evidence.</li>
+      <li><strong>sequence == 0</strong></li>
+    </ul>
+    <p>Pontosan két tranzakciót tartalmaz, mindkettő node #0 által szerzett és aláírt:</p>
+    <ol>
+      <li><strong>Node #0 regisztrációs tranzakció</strong>:
+        <ul>
+          <li><code>new_public_key</code> == <code>node_zero_public_key</code> (FR68 trust anchor)</li>
+          <li><code>new_node_id</code> == <code>0</code> (explicit invariáns, watermark-rule helyett)</li>
+          <li><code>vote</code> == <code>0</code> (node #0 self-vote, bootstrap megengedett)</li>
+        </ul>
+      </li>
+      <li><strong>Node #0 self-transfer tranzakció</strong>:
+        <ul>
+          <li><code>amount</code> == <code>initial_total_network_currency</code> (parameter)</li>
+          <li><code>vote</code> == <code>0</code></li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+
+  <div class="block-card">
+    <h4>Block #1 – Chain-configuration block by node #0</h4>
+    <ul>
+      <li><strong>sequence == 1</strong>, <code>previous_hash</code> == block #0 hash-e</li>
+      <li><strong>Chain configuration content</strong> – a parancs <code>chain_config</code> paraméterét hordozza, ezzel a tartalommal kerül durable-lock-olásra.</li>
+      <li><strong>FR7 chain-config content-signature</strong> – ugyanazzal a registering key-vel, ami a külső blokkot is aláírja.</li>
+      <li><strong>Outer block signature</strong> – ugyanazzal a registering key-vel.</li>
+      <li><strong>Durable-lock</strong> – atomi módon, set-once storage művelettel, block #1 elfogadásakor.</li>
+    </ul>
+  </div>
+
+  <h3>2.1 Genesis blokk-tartalom összegezve</h3>
+  <div class="mermaid">
+graph TB
+    subgraph BLOCK0 ["Block #0 - transaction block by node #0 (seq=0, previous_hash=0x00...00)"]
+        T1[Node #0 registration TX<br/>new_public_key == node_zero_public_key<br/>new_node_id == 0<br/>vote == 0]
+        T2[Node #0 self-transfer TX<br/>amount == initial_total_network_currency<br/>vote == 0]
+    end
+    subgraph BLOCK1 ["Block #1 - chain-config block by node #0 (seq=1)"]
+        C1[Chain configuration content<br/>= chain_config paraméter]
+        C2[FR7 content-signature<br/>verifies vs node_zero_public_key]
+    end
+    BLOCK0 -->|previous_hash| BLOCK1
+    BLOCK1 -->|atomic set-once| LOCK[Durable-lock<br/>chain-config]
+  </div>
+</div>
+
+<h2>3. Genesis lifecycle: <code>initiateGenesis</code>-től azonnali ready state-ig</h2>
+<div class="section">
+  <div class="callout ok">
+    ⚡ <strong>A genesis node-on a chain azonnal ready state-be lép a 2 genesis blokk létrehozása után.</strong> Nincs FR2 collecting-state stopping-condition evaluation; nincs FR3 forward-traversal processing-state step. A genesis node "by construction" ugrik át a collecting → processing → ready ciklusokon — azt csak a később csatlakozó node-ok futják, amikor a 2 blokkot FR10 intake útján megkapják.
+  </div>
+
+  <div class="mermaid">
+sequenceDiagram
+    participant Caller
+    participant BC as Blockchain module
+    participant Storage
+    Caller->>BC: initiateGenesis(initial_total_network_currency, chain_config)
+    BC->>BC: Precondition check:<br/>local_node_id == 0?
+    alt local_node_id != 0
+        BC-->>Caller: ERROR<br/>genesis NEM init-elhető
+    else local_node_id == 0
+        BC->>BC: Block #0 (seq=0) létrehozás + aláírás<br/>previous_hash = all-zeros<br/>node #0 reg + self-transfer<br/>registering key signature
+        BC->>BC: Block #1 (seq=1) létrehozás + aláírás<br/>chain_config tartalom<br/>FR7 content-signature + outer signature<br/>(same registering key)
+        BC->>Storage: set-once chain-config<br/>durable-lock (atomi block #1 acceptance-szel)
+        Storage-->>BC: locked
+        BC->>BC: max_known_node_id = 0<br/>Bootstrap exceptions (a)-(i) applied<br/>(only when seq matches AND content matches FR54)
+        BC-->>Caller: AZONNAL ready state<br/>active chain = block #0 + block #1<br/>(nincs collecting/processing fázis)
+    end
+  </div>
+</div>
+
+<h2>4. Bootstrap-only validation exceptions: (a)–(i)</h2>
+<div class="section">
+  <p>Pontosan kilenc darab kivétel, mindegyik uniformly alkalmazandó block #0-ra és block #1-re. <strong>A bootstrap exception-ök hatóköre <em>sequence-szám ÉS content-match konjunkciója</em></strong> — csak akkor érvényesek, ha (i) <code>sequence == 0</code> ÉS a tartalom egyezik az FR54-fixed block #0 leírással (node #0 reg <code>new_public_key == node_zero_public_key</code> + self-transfer <code>initial_total_network_currency</code>-vel, <code>previous_hash = all-zeros</code>), vagy (ii) <code>sequence == 1</code> ÉS a tartalom a durable-lock-olt chain-config-ot hordozó chain-config blokk FR7 content-signature-rel. Bármely <code>seq=0</code> vagy <code>seq=1</code> blokk, amelynek tartalma NEM egyezik az FR54-fixed leírással, NEM kap bootstrap relaxációt és standard FR9 szabályok szerint validálandó (és FR16 Invalid-evidence-ként elutasítva, ha azok nem teljesülnek). <code>sequence == 2</code>-től kezdve mindenképpen a standard FR9 szabályok érvényesülnek. Az (i)-ből két szabály <strong>chain-wide permanens</strong> marad – lásd 6. szakasz.</p>
+  <div class="callout info">
+    💡 <strong>Miért conjunction (és nem csak sequence)?</strong> Ez a megfogalmazás <strong>forward-compatible</strong> az FR53 post-MVP sequence wrap-around handling-jével: ha valaha bevezetjük a wrap-around-ot, egy <code>sequence == 0</code>-s wrap-blokk a content-match arm-on bukna el, és nem kapna jogtalanul genesis-bootstrap exception-eket — ezen a szabályon <strong>nem kell módosítani</strong> a post-MVP migrációhoz.
+  </div>
+
+  <div class="exception-card">
+    <span class="ex-label">(a)</span>
+    <span class="ex-title">Aláírás-verifikáció node_zero_public_key-vel</span>
+    <p>Az FR68 trust anchor <code>node_zero_public_key</code> a kanonikus referencia mind block #0, mind block #1 block-creator aláírásának ellenőrzéséhez és block #1 FR7 chain-config content-signature-jének ellenőrzéséhez. A block #0-ban a regisztrációs tranzakció <code>new_public_key</code>-jének <strong>egyeznie kell</strong> <code>node_zero_public_key</code>-vel. Divergencia → block #0 Invalid-evidence, FR9 Tier 1-en elutasítva.</p>
+  </div>
+
+  <div class="exception-card">
+    <span class="ex-label">(b)</span>
+    <span class="ex-title">Block #0 <code>previous_hash</code> = all-zeros sentinel (kötelező)</span>
+    <p><strong>Block #0 <code>previous_hash</code> mezője kötelezően az all-zeros sentinel (<code>0x00…00</code>)</strong> — ez egy mandatory strukturális invariáns. Az FR6 <code>previous_hash</code> linkage szabálya, amely előd-blokk helyi tárolását követeli, nem alkalmazható block #0-ra (nincs előd), de <strong>az all-zeros sentinel maga kötelező</strong>. Bármely block #0 jelölt, amelynek <code>previous_hash</code>-e <em>nem</em> all-zeros, <strong>FR16 Invalid-evidence</strong>.</p>
+    <p>Block #1 viszont normál <code>previous_hash</code>-szel mutat block #0-ra.</p>
+  </div>
+
+  <div class="exception-card">
+    <span class="ex-label">(c)</span>
+    <span class="ex-title"><code>block.sequence &gt; anchor_sequence</code> szabály felfüggesztve a genesis self-transfer-re</span>
+    <p>Az FR9 Tier 1 / FR6 <code>block.sequence &gt; anchor_sequence</code> szabálya <strong>nem alkalmazható</strong> block #0 genesis self-transfer-ére. Block #0 sequence-e 0, és a self-transfer <code>anchor_sequence</code>-e is lehet 0 – ez egyenlőség, de bootstrap-megengedett.</p>
+  </div>
+
+  <div class="exception-card">
+    <span class="ex-label">(d)</span>
+    <span class="ex-title">Balance check-ek kihagyva</span>
+    <p>A genesis self-transfer és a node #0 regisztráció balance check-jei <strong>kikerülnek</strong>. Node #0-nak nincs előzetes balance, amit terhelni lehetne; az <code>initial_total_network_currency</code> a genesis pillanatban keletkezik – nem transzferálódik máshonnan.</p>
+  </div>
+
+  <div class="exception-card">
+    <span class="ex-label">(e)</span>
+    <span class="ex-title">Fee-kalkulációk nem alkalmazandók</span>
+    <p>Egyik genesis blokkra sem alkalmazandó fee-kalkuláció – sem <code>mined_amount</code> credit, sem transaction-fee credit nem kerül kiszámításra az FR36 szerint. Ez konzisztens az FR36 genesis exception-jével.</p>
+  </div>
+
+  <div class="exception-card">
+    <span class="ex-label">(f)</span>
+    <span class="ex-title">„Initializer is an existing node” szabály felfüggesztve</span>
+    <p>A node #0 regisztrációs tranzakció mentesül az FR6 „initializer is an existing node” szabálya alól. Node #0 önbootstrap – ő az első node, ő szerzi a saját regisztrációját.</p>
+  </div>
+
+  <div class="exception-card">
+    <span class="ex-label">(g)</span>
+    <span class="ex-title">Chain-config-derived <code>MAX_BLOCK_SIZE</code> és gating felfüggesztve (compile-time hard limit megmarad!)</span>
+    <p>A <strong>chain-config-derived</strong> <code>MAX_BLOCK_SIZE</code> és más chain-config-derived gating checks (FR9 Tier 1/2) <strong>nem alkalmazható</strong> block #0-ra és #1-re a durable lock előtt. A chain-konfiguráció <em>atomi módon</em> lock-olódik block #1 elfogadásakor; a standard chain-config-derived szabályok <strong>block #2-től kezdve</strong> érvényesülnek.</p>
+    <p><strong>FONTOS:</strong> Bármely <em>compile-time / strukturális hard limit</em> a blokkméretre (pl. storage layer vagy crypto backend abszolút byte cap-je) <strong>továbbra is érvényesül</strong> mindkét genesis blokkra. A bypass kizárólag a chain-configurable értékre vonatkozik, NEM a strukturális hard limit-re.</p>
+  </div>
+
+  <div class="exception-card">
+    <span class="ex-label">(h)</span>
+    <span class="ex-title"><code>max_known_node_id</code> watermark inicializálás</span>
+    <p>A genesis path-nak közvetlenül <code>0</code>-ra kell inicializálnia az FR34 <code>max_known_node_id</code> watermark-ot (a genesis szegmensben nincs balance block, amelyből az FR3 normál seed-szabálya alapján inicializálni lehetne). A block #0 regisztráció FR6 / FR9 Tier 3 <code>new_node_id == max_known_node_id + 1</code> szabálya kicserélődik az explicit <code>new_node_id == 0</code> invariánssal arra a regisztrációra; a watermark <strong>nem növekszik</strong> block #0 regisztrációjától.</p>
+    <p><em>Post-genesis state:</em> watermark = 0, megfelelve az FR50 <code>max_node_id</code> mező highest-known-node-id szemantikájának.</p>
+    <p><em>Block #2-től kezdve:</em> standard FR6 / FR9 Tier 3 szabály újraindul – minden elfogadott regisztráció pontosan eggyel növeli a watermark-ot; az első post-genesis regisztráció <code>new_node_id == 1</code>-et hordoz.</p>
+  </div>
+
+  <div class="exception-card">
+    <span class="ex-label">(i)</span>
+    <span class="ex-title"><code>vote == 0</code> kivétel block #0 tranzakciókra</span>
+    <p>A block #0 minden tranzakciójának (node #0 regisztráció és self-transfer) genesis <code>vote: u32</code> mezője <code>== 0</code> (node #0 azonosítója), és <strong>nem tekintendő</strong> no-self-vote violation-nek vagy vote-target-not-on-active-chain violation-nek (FR6 / FR9 / FR14 / FR37).</p>
+    <p>Az FR37 vote-accumulation szabálya továbbra is rendes módon érvényesül block #0 elfogadásakor: node #0 megkapja a vote credit-eket, és <strong>ugyanezen lépésben</strong> az FR37 step (3) creator reset nullázza azokat → post-genesis node #0 vote score = 0.</p>
+    <p><span class="badge permanent">FIGYELEM</span> Az (i)-ből két szabály <strong>permanenssé</strong> válik chain-wide (nem bootstrap-only) – lásd 6. szakasz.</p>
+  </div>
+</div>
+
+<h2>5. Mi marad érvényes (exhaustive enforcement)</h2>
+<div class="section">
+  <p>Az FR54 explicit hangsúlyozza, hogy a kivétel-lista <strong>exhaustive</strong> – minden ami nem szerepel a (a)–(i)-ben, az <strong>marad érvényes</strong> a genesis blokkokra is:</p>
+
+  <table>
+    <thead><tr><th>Invariáns</th><th>Eredet</th><th>Genesis blokkon érvényes?</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Strukturális parseability</td>
+        <td>FR6 / FR9</td>
+        <td><span class="badge enforce">IGEN</span></td>
+      </tr>
+      <tr>
+        <td>Payload-schema match</td>
+        <td>FR6 / FR9</td>
+        <td><span class="badge enforce">IGEN</span></td>
+      </tr>
+      <tr>
+        <td><code>new_key_signature</code> érvényesség a node #0 regisztrációra</td>
+        <td>FR6</td>
+        <td><span class="badge enforce">IGEN</span></td>
+      </tr>
+      <tr>
+        <td><code>new_node_id == 0</code> a node #0 regisztrációra</td>
+        <td>FR54 (h)</td>
+        <td><span class="badge enforce">IGEN</span></td>
+      </tr>
+      <tr>
+        <td><code>new_public_key</code> globális unicitás</td>
+        <td>FR6</td>
+        <td><span class="badge enforce">IGEN</span></td>
+      </tr>
+      <tr>
+        <td>FR7 chain-config content-signature érvényesség (block #1)</td>
+        <td>FR7</td>
+        <td><span class="badge enforce">IGEN</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout danger">
+    <strong>Eredettől függetlenül:</strong> Ezek a szabályok <em>bárhonnan</em> érkező genesis blokkokra alkalmazandók – akár lokálisan készültek <code>initiateGenesis</code>-szel, akár a hálózatról jöttek a collecting fázis alatt. Egy „rosszul formázott” állítólagos genesis blokk Invalid-evidence-ként elutasításra kerül.
+  </div>
+</div>
+
+<h2>6. Permanens (nem bootstrap-only) kivételek</h2>
+<div class="section">
+  <p>Az (i) pontból két szabály <strong>chain-wide permanenssé</strong> válik, és <strong>nem</strong> kerül vissza a normál validációba block #2-től:</p>
+
+  <table>
+    <thead><tr><th>Permanens szabály</th><th>Forrás-FR</th><th>Indoklás</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>vote == 0</code> mindig érvényes vote target</td>
+        <td><span class="badge permanent">FR37</span> vote-target validity rule</td>
+        <td>Node #0 mint vote target mindig elérhető – pl. korai chain-en, amikor más node-ok még nincsenek aktív chain-en.</td>
+      </tr>
+      <tr>
+        <td><code>initializer == 0</code> + <code>vote == 0</code> (node #0 self-vote) soha nem sérti a no-self-vote szabályt</td>
+        <td><span class="badge permanent">FR6</span> no-self-vote rule</td>
+        <td>Lehetővé teszi, hogy node #0 valid regisztrációs tranzakciókat bocsásson ki, amíg ő az egyetlen létező node.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Tervezési motívum:</strong> Ez a két szabály <strong>strukturális konstansa</strong> a MoonBlokz chain szemantikának – pontosan azért, hogy node #0 működjön az ökoszisztéma egyetlen tagjaként az induló időszakban.
+  </div>
+</div>
+
+<h2>7. Block #1 chain-config durable-lock</h2>
+<div class="section">
+  <p>Block #1 nem csak egy „rendes” chain-config blokk – speciális kezelést kap:</p>
+
+  <ol>
+    <li><strong>Content forrása</strong> – az <code>initiateGenesis(...)</code> parancsban átadott <code>chain_config</code> paraméter.</li>
+    <li><strong>FR7 chain-config content-signature</strong> – ugyanazzal a registering key-vel, ami a külső blokkot is aláírja (és ugyanaz, mint <code>node_zero_public_key</code>).</li>
+    <li><strong>Storage layer set-once chain-configuration művelet</strong> – atomi a block #1 elfogadásával.</li>
+    <li><strong>Block #2-től</strong> – a standard chain-config-derived szabályok érvényesülnek (MAX_BLOCK_SIZE, gating, stb.).</li>
+  </ol>
+
+  <div class="callout info">
+    💡 <strong>FR8 tentative phase szerepe:</strong> Az FR8 tentative phase nincs "megkerülve" itt — a genesis node-on egyszerűen nincs olyan helyzet, ahol az FR8 collecting-state tentative chain-config evidence gathering futna, mert a node azonnal ready state-be lép. Az FR8 a később csatlakozó node-ok útján él (azok futják a tentative phase-t, ha a collecting alatt versengő chain-config evidence érkezik a hálózatról).
+  </div>
+
+  <div class="callout warn">
+    <strong>Atomi átmenet:</strong> A chain-config lock <em>egyszerre</em> történik block #1 elfogadásával – nincs köztes „elfogadott de még nem lock-olt” állapot. Ez biztosítja, hogy block #2 már a lock-olt konfigurációval érkezzen validációra.
+  </div>
+</div>
+
+<h2>8. <code>max_known_node_id</code> watermark genesis és post-genesis</h2>
+<div class="section">
+  <h3>8.1 Watermark evolúció</h3>
+  <div class="mermaid">
+graph LR
+    G0[Genesis path:<br/>max_known_node_id = 0<br/>explicitly initialized]
+    B0[Block #0:<br/>node #0 registration<br/>new_node_id == 0<br/>watermark NOT incremented]
+    POST[Post-genesis:<br/>watermark = 0]
+    B2[Block #2 or later:<br/>first registration<br/>new_node_id == 1<br/>watermark = 1]
+    BN[Each subsequent registration:<br/>watermark += 1]
+    G0 --> B0
+    B0 --> POST
+    POST --> B2
+    B2 --> BN
+  </div>
+
+  <h3>8.2 Részletek</h3>
+  <ul>
+    <li><span class="badge invariant">init</span> Genesis path-on a watermark <strong>közvetlenül</strong> <code>0</code>-ra inicializálódik – nem az FR3 normál balance-block-seed-szabály útján.</li>
+    <li><span class="badge invariant">block #0</span> A node #0 regisztráció <strong>explicit</strong> <code>new_node_id == 0</code>-t hordoz (a <code>new_node_id == watermark + 1</code> normál szabály helyett); a watermark <strong>nem növekszik</strong>.</li>
+    <li><span class="badge invariant">post-genesis</span> Watermark = 0 (megfelel az FR50 <code>max_node_id</code> mező highest-known-node-id szemantikájának).</li>
+    <li><span class="badge invariant">block #2 és tovább</span> Standard FR6 / FR9 Tier 3 szabály érvényes – első post-genesis regisztráció <code>new_node_id == 1</code>, watermark += 1; minden további regisztráció pontosan eggyel növel.</li>
+  </ul>
+</div>
+
+<h2>9. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR3</strong></td><td><code>max_known_node_id</code> watermark normál seed-szabálya balance block-ból – genesisnél felfüggesztve (h).</td></tr>
+      <tr><td><strong>FR6</strong></td><td>Block linkage, signatures, registration, no-self-vote – több exception alkalmazódik (a, b, c, f, i).</td></tr>
+      <tr><td><strong>FR7</strong></td><td>Chain-config content-signature – érvényesítendő block #1-re (exhaustive enforcement).</td></tr>
+      <tr><td><strong>FR8</strong></td><td>Chain-config tentative phase – genesis node-on nincs collecting fázis (azonnali ready); FR8 a később csatlakozó node-okon él.</td></tr>
+      <tr><td><strong>FR9 Tier 1/2/3</strong></td><td>Blockchain validation – több exception alkalmazódik (a, c, g, h).</td></tr>
+      <tr><td><strong>FR10</strong></td><td>Block intake – genesis blokkok érkezésekor is alkalmazódnak a bootstrap exceptions.</td></tr>
+      <tr><td><strong>FR14</strong></td><td>Mempool admission – vote=0 self-vote nem violation (i).</td></tr>
+      <tr><td><strong>FR34</strong></td><td><code>max_known_node_id</code> watermark – genesisnél 0-ra inicializálva (h).</td></tr>
+      <tr><td><strong>FR36</strong></td><td>Fee-kalkuláció – nem alkalmazható genesisre (e), konzisztens az FR36 genesis exception-jével.</td></tr>
+      <tr><td><strong>FR37</strong></td><td>Vote-accumulation – még alkalmazódik block #0-ra, de creator reset nullázza ugyanazon lépésben (i).</td></tr>
+      <tr><td><strong>FR50</strong></td><td><code>max_node_id</code> mező – post-genesis = 0, konzisztens watermark-szemantikával.</td></tr>
+      <tr><td><strong>FR68</strong></td><td>Trust anchor – <code>node_zero_public_key</code> mint kanonikus referencia; <code>local_node_id</code> precondition forrása (csak <code>local_node_id == 0</code>-n futtatható az <code>initiateGenesis</code>).</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>10. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🎬 Trigger</h4>
+      <p>Lokális <code>initiateGenesis(initial_total_network_currency, chain_config)</code> parancs – <strong>csak <code>local_node_id == 0</code></strong> node-on futtatható (más node-on error). Csak egyszer egy chain életében.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧱 Block #0</h4>
+      <p><code>previous_hash = 0x00…00</code> (kötelező sentinel); sequence=0. Node #0 regisztráció (<code>new_public_key == node_zero_public_key</code>, <code>new_node_id == 0</code>) + node #0 self-transfer (<code>amount == initial_total_network_currency</code>). Mindkét tx vote == 0.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧱 Block #1</h4>
+      <p>sequence=1. Chain-config block (tartalom = <code>chain_config</code> parameter), FR7 content-signature node_zero_public_key-vel, set-once durable-lock.</p>
+    </div>
+    <div class="summary-card">
+      <h4>⚡ Azonnali ready state</h4>
+      <p>A 2 genesis blokk létrehozása után a genesis node-on a chain <strong>azonnal ready state</strong>-be lép — nincs FR2/FR3/FR4 collecting → processing ciklus.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔢 Sequence + content-match scope</h4>
+      <p>A bootstrap exception-ök hatóköre <strong>sequence-szám ÉS content-match konjunkciója</strong>: csak akkor érvényesek, ha <code>seq=0/1</code> ÉS a tartalom egyezik az FR54-fixed leírással. <strong>Forward-compatible</strong> a post-MVP wrap-around handling-gel.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔓 Bootstrap exceptions (a)–(i)</h4>
+      <p>9 darab kivétel: aláírás, previous_hash all-zeros, anchor_sequence, balance, fee, existing-node init, chain-config <code>MAX_BLOCK_SIZE</code> / gating (de compile-time hard limit megmarad!), watermark init, vote=0.</p>
+    </div>
+    <div class="summary-card">
+      <h4>♻️ Permanens chain-wide</h4>
+      <p>2 darab kivétel marad permanens (NEM bootstrap-only): <code>vote == 0</code> mindig valid target; node #0 self-vote sosem violation.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔐 Exhaustive enforcement</h4>
+      <p>Minden más FR6/FR9 invariáns érvényesítendő: parseability, schema, key signature, new_node_id, key uniqueness, FR7 content-sig, compile-time hard size limit.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR54 = a MoonBlokz chain születése:</strong> Egy precíz, ceremoniális, jól körülhatárolt belépő, ami csak <code>local_node_id == 0</code> node-on futtatható (<code>initiateGenesis(initial_total_network_currency, chain_config)</code>), és minimális kivétel-mennyiséggel (kilenc darab) átengedi az induló párt (block #0 + block #1) a normál FR9-validáció alól, anélkül hogy a chain szemantikája szempontjából lényeges biztonsági invariánsokat (signature, uniqueness, content-signature, schema match, compile-time hard size limit) feláldozná. A bootstrap scope <strong>sequence-szám ÉS content-match konjunkciójára</strong> alapul — egy content-mismatch-es <code>seq=0/1</code> blokk standard FR9 szerint validálandó (ez forward-compatible a post-MVP wrap-around handling-gel). A genesis node a 2 blokk létrehozása után <strong>azonnal ready state</strong>-be lép. Két strukturális konstans (vote==0 valid target, node #0 self-vote nem violation) chain-wide permanens marad, pontosan azért, hogy node #0 valid regisztrációs tranzakciókat tudjon kibocsátani egyetlen node-ként.</p>
+</div>
+
+</body>
+</html>

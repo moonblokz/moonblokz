@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR25 – First-class paths a ritka folyamatoknak</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #1d4ed8 0%, #60a5fa 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(29, 78, 216, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #1d4ed8;
+    border-bottom: 2px solid #bfdbfe;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #1e40af;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #eff6ff;
+    color: #1e40af;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #bfdbfe;
+  }
+  .quote {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #1e40af;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .path-card {
+    background: linear-gradient(180deg, #eff6ff 0%, white 100%);
+    border: 2px solid #93c5fd;
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+  }
+  .path-card .num-tag {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    background: #1d4ed8;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .path-card h4 {
+    margin: 6px 0 8px;
+    font-size: 15px;
+    color: #1e40af;
+    font-weight: 700;
+  }
+  .path-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .compare-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+  }
+  .compare-card.good {
+    background: #f0fdf4;
+    border-color: #22c55e;
+  }
+  .compare-card.bad {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+  .compare-card h4 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .compare-card.good h4 { color: #14532d; }
+  .compare-card.bad h4 { color: #991b1b; }
+  .compare-card ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .compare-card li { margin-bottom: 4px; }
+  .surface-card {
+    background: linear-gradient(180deg, #eff6ff 0%, white 100%);
+    border: 2px solid #60a5fa;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+  .surface-card .icon {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .surface-card h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #1e40af;
+    font-weight: 700;
+  }
+  .surface-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #1d4ed8 0%, #60a5fa 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #eff6ff;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #3b82f6;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #2563eb;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #1d4ed8;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #1d4ed8;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.red { background: #9f1239; }
+  .ref-tag.violet { background: #5b21b6; }
+  .principle-banner {
+    background: #1e293b;
+    color: #93c5fd;
+    border: 2px solid #3b82f6;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 25</div>
+  <h1>First-class paths — ritka folyamatok normál útvonalon</h1>
+  <p>A chain-switch reconciliation, a deferred signature validation, az approval-evidence-driven legitimacy változások és a stale tranzakciók mempool-visszajuttatása mind <strong>elsőrendű (first-class) útvonalként</strong> implementálódnak — ugyanazon event és state surface-en keresztül, mint a normál block intake. Nem exception path-ek, nem special-case error flow-ok.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR25 szöveg -->
+<section>
+  <h2>1. Az FR25 követelmény szövege</h2>
+  <div class="quote">
+    Chain-switch reconciliation, deferred signature validation once creator keys become known, approval-evidence-driven legitimacy changes, and reintroduction of stale-looking transactions into the mempool shall all be implemented as <strong>ordinary first-class paths</strong> of the blockchain module, <strong>observable through the same event and state surfaces</strong> as normal block intake, and <strong>not as exception paths or special-case error flows</strong>.
+  </div>
+  <div class="banner">
+    <span class="icon">🎯</span> Az FR25 egy <strong>uniform observability</strong> követelmény: a "ritka" eseményeket sem szabad rejtett path-ek mögé tenni — minden szem előtt zajlik, ugyanazon a felületen.
+  </div>
+</section>
+
+<!-- 2. A 4 érintett útvonal -->
+<section>
+  <h2>2. Mely négy útvonalat fedi le?</h2>
+  <p>Az FR25 explicit megnevez négy olyan folyamatot, amely intuitíve "speciálisnak" érződhet, de mégsem kezelhető exception-ként:</p>
+  <div class="grid-4">
+    <div class="path-card">
+      <span class="num-tag">PATH 1</span>
+      <h4>🔄 Chain-switch reconciliation</h4>
+      <p>Az aktív branch megváltozása után az állapot rollback + forward replay (<span class="ref-tag red">FR23</span>) — ritkán fut, de "normál" eseményként.</p>
+    </div>
+    <div class="path-card">
+      <span class="num-tag">PATH 2</span>
+      <h4>🔐 Deferred signature validation</h4>
+      <p>Egy korábban validáció-deferred blokk creator key-je megérkezik, és a signature validation utólag lefut.</p>
+    </div>
+    <div class="path-card">
+      <span class="num-tag">PATH 3</span>
+      <h4>📜 Evidence legitimacy</h4>
+      <p>Approval evidence megérkezése egy deviation-bearing branch-re, amely ezáltal versenyképessé válik (<span class="ref-tag violet">FR21</span>).</p>
+    </div>
+    <div class="path-card">
+      <span class="num-tag">PATH 4</span>
+      <h4>♻️ Stale tx re-intro</h4>
+      <p>Korábban konfirmált, de chain-switch után már nem konfirmált tranzakciók visszakerülnek a mempoolba (capacity rules szerint).</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Mi köti össze ezt a négyet?</strong> Mindegyik <em>nem</em> a normál "új blokk érkezett, fogadjuk el" útvonal — de mégis a node belső állapotának <em>érvényes</em> változását eredményezi. Az FR25 azt mondja: ezek az állapot-változások ugyanúgy publikusak, mint a normál block intake-é.
+  </div>
+</section>
+
+<!-- 3. First-class vs exception path -->
+<section>
+  <h2>3. "First-class" vs "exception path" — mit jelent?</h2>
+  <p>A különbség nem implementációs ízlés-kérdés, hanem konkrét tervezési kontraszt:</p>
+  <div class="grid-2">
+    <div class="compare-card good">
+      <h4>✅ First-class path</h4>
+      <ul>
+        <li>Ugyanazon kódbázis-réteg, mint a normál útvonal.</li>
+        <li>Ugyanazon eseménykibocsátás (events).</li>
+        <li>Ugyanazok a state-mutáció-pontok használva.</li>
+        <li>Ugyanaz a logging / metrics tooling.</li>
+        <li>Ugyanaz a tesztelési minta — integráció/unit teszt írható rá normál módon.</li>
+        <li>Audit log szempontból semmilyen "rejtett" path nincs.</li>
+      </ul>
+    </div>
+    <div class="compare-card bad">
+      <h4>🚫 Exception path (TILTOTT)</h4>
+      <ul>
+        <li>Külön "error handler" vagy "special case" blokkban élnek.</li>
+        <li>Saját, eltérő event / log csatornán emit-elnek.</li>
+        <li>Külön state-mutation logic, nem oszlik a normál útvonallal.</li>
+        <li>Nehezen monitorozható, hidden invariáns sérülések.</li>
+        <li>Tesztelés ad-hoc — ritka use case-ek "kihagyhatók".</li>
+        <li>Audit szempontból fekete doboz.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="principle-banner">
+    "A ritka folyamatok ugyanúgy publikusak, mint a gyakoriak."
+  </div>
+</section>
+
+<!-- 4. Egyetlen observation surface -->
+<section>
+  <h2>4. Egyetlen event/state surface — a vizuális modell</h2>
+  <p>Az FR25 lényege az, hogy a négy speciális útvonal és a normál block intake ugyanabba a megfigyelési felületbe csatlakoznak:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph TD
+    P1[Normal block intake]:::normal
+    P2[Chain-switch<br/>reconciliation<br/>FR23/FR24]:::firstclass
+    P3[Deferred signature<br/>validation]:::firstclass
+    P4[Approval-evidence<br/>legitimacy change]:::firstclass
+    P5[Stale tx mempool<br/>re-introduction]:::firstclass
+
+    Surface[EGYETLEN<br/>observation surface<br/>events + state]:::surface
+
+    P1 --> Surface
+    P2 --> Surface
+    P3 --> Surface
+    P4 --> Surface
+    P5 --> Surface
+
+    classDef normal fill:#1d4ed8,stroke:#93c5fd,color:#dbeafe
+    classDef firstclass fill:#1e3a8a,stroke:#60a5fa,color:#dbeafe
+    classDef surface fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="surface-card">
+      <div class="icon">📡</div>
+      <h4>Events</h4>
+      <p>Minden útvonal ugyanazokat az event-típusokat (block-accepted, state-mutated, status-changed, mempool-changed) bocsátja ki — nincs "ritka" event-csatorna.</p>
+    </div>
+    <div class="surface-card">
+      <div class="icon">📊</div>
+      <h4>State queries</h4>
+      <p>A node külső lekérdezései (balance, UTXO, vote, mempool) konzisztens módon tükrözik az új állapotot, függetlenül attól, melyik útvonalon érte el azt (lásd <span class="ref-tag violet">FR24</span>).</p>
+    </div>
+    <div class="surface-card">
+      <div class="icon">📝</div>
+      <h4>Logs &amp; metrics</h4>
+      <p>Strukturált log entries és metrics counter-ek mind a 4+1 útvonalra azonos formátumban — egységes telemetria.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Anti-pattern -->
+<section>
+  <h2>5. Anti-pattern — mit NEM szabad tenni?</h2>
+  <table>
+    <tr>
+      <th style="width: 32%;">Anti-pattern</th>
+      <th>Miért tilos az FR25 szerint?</th>
+    </tr>
+    <tr>
+      <td><strong>"Special handler" külön kódbázis-blokkban</strong></td>
+      <td>A chain-switch reconciliation pl. egy saját <code>ReconciliationException</code>-ön keresztül futna — ez exception-path, ami kibújik a normál event-flow alól.</td>
+    </tr>
+    <tr>
+      <td><strong>Külön event-csatorna a "ritka" eseményeknek</strong></td>
+      <td>Pl. a deferred signature validation egy <code>special_signature_event</code>-en keresztül emit-elne. Az observer-ek nem látnák a normál channel-en, így rejtve marad.</td>
+    </tr>
+    <tr>
+      <td><strong>"Silent" state mutation</strong></td>
+      <td>Pl. egy approval evidence megérkezésekor a vote state csendben átalakul, anélkül, hogy event-ként megjelenne. Külső monitor nem tudja korreláltatni a változást.</td>
+    </tr>
+    <tr>
+      <td><strong>Eltérő logging formátum</strong></td>
+      <td>Pl. a stale tx re-intro <code>WARN</code> log-szinten, a normál mempool-add <code>INFO</code>-n. A keresési minta törik, audit nehezedik.</td>
+    </tr>
+  </table>
+  <div class="warning-box">
+    <strong>A rejtett-path veszélye:</strong> ha egy ritka folyamat az exception-csatornán fut, könnyen elkerülheti a normal QA-t, a regression-tesztet, és a production monitoringt — egészen addig, amíg egy éles incidens fel nem fedi. Az FR25 ezt a hibás pattern-t explicit tiltja.
+  </div>
+</section>
+
+<!-- 6. Miért fontos -->
+<section>
+  <h2>6. Miért fontos? — debug, audit, test</h2>
+  <div class="grid-3">
+    <div class="surface-card">
+      <div class="icon">🔍</div>
+      <h4>Debugability</h4>
+      <p>Egy fejlesztő egyetlen logging-pipeline-on követheti a komplex eseményeket, beleértve a chain-switch-eket. Nincs "elveszett" path.</p>
+    </div>
+    <div class="surface-card">
+      <div class="icon">🧪</div>
+      <h4>Testability</h4>
+      <p>A tesztek azonos test-harness-ban írhatók, akár a normál intake-re, akár a deferred signature path-ra. Egységes coverage.</p>
+    </div>
+    <div class="surface-card">
+      <div class="icon">📜</div>
+      <h4>Auditability</h4>
+      <p>Audit-log alapján rekonstruálható minden node-állapot, beleértve a ritka eseményeket. Nincs "fekete doboz" különleges flow.</p>
+    </div>
+  </div>
+  <div class="success-box">
+    <strong>Operational stabilitás:</strong> a uniform path elv biztosítja, hogy ha valaki <em>valamit</em> tud a normal block intake-ről, akkor pontosan ugyanazokat a megfigyelési és reagálási mechanizmusokat tudja a chain-switch / deferred signature / evidence / mempool-reintro útvonalakon is. Nincs "második tudás" a ritka esetekre.
+  </div>
+</section>
+
+<!-- 7. Implementációs következmények -->
+<section>
+  <h2>7. Implementációs következmények</h2>
+  <p>Az FR25 konkrét tervezési minta-elvárásokat hoz magával:</p>
+  <ul>
+    <li><strong>Egyetlen state-mutation API:</strong> minden state-változás (a chain-switch, deferred signature, evidence-induced legitimacy, mempool re-intro is) ugyanazokon a központi mutation function-eken fut keresztül.</li>
+    <li><strong>Event bus uniformitása:</strong> egyetlen event bus, minden path emit-el rá. Nincs külön "rare event" topic.</li>
+    <li><strong>Logging séma:</strong> ugyanaz a structured log schema, csak más <code>event_type</code> mezőkkel — nem teljesen más alak.</li>
+    <li><strong>Metrics granularitás:</strong> minden négy speciális path saját counter-rel, de <em>ugyanabban</em> a metrics namespace-ben, mint a normál útvonal.</li>
+    <li><strong>Test infrastructure:</strong> property-based vagy integration test framework képes a 4 speciális útvonalra is — nincs "test gap".</li>
+  </ul>
+  <div class="info-box">
+    <strong>Architektúrális tipp:</strong> az FR25 jól ráhúzható egy "command-event" pattern-re, ahol minden mutation egy command, és minden command egyetlen handler-en keresztül emit-el state-mutation-event-et. A "ritkaság" csak a command-típus megnevezésében jelenik meg, nem a path-ban.
+  </div>
+</section>
+
+<!-- 8. Összefoglaló -->
+<section>
+  <h2>8. Összefoglaló — az FR25 kulcspontjai</h2>
+  <ul class="summary">
+    <li>Négy érintett útvonal: <strong>chain-switch reconciliation</strong>, <strong>deferred signature validation</strong>, <strong>approval-evidence legitimacy</strong>, <strong>stale tx re-introduction</strong>.</li>
+    <li>Mind <strong>first-class path</strong> a blockchain modulban — nem exception path, nem special-case error flow.</li>
+    <li>Ugyanazok az <strong>event surface-ek</strong>: egyetlen event bus, közös event-típusok.</li>
+    <li>Ugyanazok a <strong>state surface-ek</strong>: állapot-lekérdezések egyenrangúan tükrözik a változást, akár normál intake, akár chain-switch eredményeként történt.</li>
+    <li>Ugyanazok a <strong>log + metrics</strong> surface-ek: nincs "rejtett" csatorna a ritka eseményeknek.</li>
+    <li>Cél: uniform <strong>debugability, testability, auditability</strong>.</li>
+    <li>Implementációs minta: command-event pattern, közös state-mutation API, közös event bus.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#1d4ed8',
+      primaryBorderColor: '#93c5fd',
+      primaryTextColor: '#dbeafe',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

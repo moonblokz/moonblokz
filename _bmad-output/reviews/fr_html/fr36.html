@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR36 — Block creator credit (mined + fees + replay)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #fff7ed;
+    color: #431407;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #7c2d12 0%, #ea580c 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(124,45,18,0.08);
+    border: 1px solid #fed7aa;
+  }
+  section h2 {
+    color: #7c2d12;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #fdba74;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #c2410c;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #fff7ed;
+    border-left: 4px solid #ea580c;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #431407;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #431407;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #7c2d12, #ea580c);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .credit-card {
+    background: #fff7ed;
+    border: 2px solid #fdba74;
+    border-radius: 10px;
+    padding: 18px 18px;
+  }
+  .credit-card .letter {
+    font-size: 1.6em;
+    font-weight: 700;
+    color: #ea580c;
+    margin-bottom: 4px;
+  }
+  .credit-card .title {
+    font-weight: 600;
+    color: #7c2d12;
+    margin: 4px 0 8px 0;
+    font-size: 1.05em;
+  }
+  .credit-card .desc {
+    font-size: 0.92em;
+    color: #c2410c;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #fed7aa;
+  }
+  th {
+    background: #fff7ed;
+    color: #7c2d12;
+    font-weight: 600;
+  }
+  tr:hover { background: #fffbeb; }
+  code {
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #c2410c;
+  }
+  .formula-box {
+    background: #431407;
+    color: #fed7aa;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #7c2d12 0%, #ea580c 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #fed7aa;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.orange { background: #fed7aa; color: #7c2d12; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR36 — Block creator credit</h1>
+  <div class="subtitle">3 komponens egyetlen balance update-ben: (a) mining reward + (b) transaction fees + (c) replay reward</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR36?</h2>
+  <div class="quote-box">
+    Egy blokk active chain-re fogadásakor (FR35 forward-extension path) a creator balance-a <strong>egyetlen update step-ben</strong> krediteltetik az alábbi 3 komponens összegével: <em>(a) Mining reward — a blokk <code>mined_amount</code> header field-je</em>, <em>(b) Transaction fees — a blokkban lévő tx-ek fee-i tx-type szerint</em>, és <em>(c) Replay reward — <code>replay_block_reward</code> ha a blokk essential-state replay obligation-t tartalmaz (FR49/FR50/FR51)</em>.
+  </div>
+  <div class="banner">💰 creator_balance += mined_amount + Σ tx_fees + (replay_block_reward ha applicable)</div>
+</section>
+
+<section>
+  <h2>2. A 3 credit komponens</h2>
+  <div class="mermaid">
+graph TD
+    Block([Új blokk accepted]):::block
+    Block --> A[a - Mining reward<br/>mined_amount header<br/>FR6 chain-config rule]:::comp
+    Block --> B[b - Transaction fees<br/>type=1, 2 explicit fee<br/>type=3 input-output diff]:::comp
+    Block --> C[c - Replay reward<br/>replay_block_reward<br/>FR49/FR50/FR51 esetén]:::comp
+    A --> Sum[Single balance update<br/>creator balance += a + b + c]:::sum
+    B --> Sum
+    C --> Sum
+
+    classDef block fill:#7c2d12,stroke:#431407,color:#fff
+    classDef comp fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+    classDef sum fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+  <div class="grid-3">
+    <div class="credit-card">
+      <div class="letter">(a)</div>
+      <div class="title">Mining reward</div>
+      <div class="desc">A blokk <code>mined_amount</code> header field-je. Ez a sequence-hez tartozó mining reward, melyet az FR6 chain-config reward rule validál.</div>
+    </div>
+    <div class="credit-card">
+      <div class="letter">(b)</div>
+      <div class="title">Transaction fees</div>
+      <div class="desc">Total fees a blokkban lévő tx-ektől. Tx-type szerint különböző számítás (lásd 4. szekció).</div>
+    </div>
+    <div class="credit-card">
+      <div class="letter">(c)</div>
+      <div class="title">Replay reward</div>
+      <div class="desc">Csak akkor, ha a blokk replay obligation-t tartalmaz (FR49/FR50/FR51). Ez a <code>replay_block_reward</code> a configuration_module-ból (FR56).</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. (a) Mining reward — mined_amount</h2>
+  <p>A blokk <code>mined_amount</code> header field-je tartalmazza a sequence-hez tartozó mining reward-ot, melyet a chain-config reward rule határoz meg, és az FR6 validál.</p>
+  <div class="formula-box">
+component_a := block.header.mined_amount
+  </div>
+  <div class="info-box">
+    💡 <strong>Source-of-truth:</strong> a <code>mined_amount</code> a blokk header-jében szerepel — nem helyileg számolódik újra. Az FR6 validáció biztosítja, hogy ez konzisztens a chain-config reward rule-jával.
+  </div>
+</section>
+
+<section>
+  <h2>4. (b) Transaction fees — per tx-type</h2>
+  <div class="mermaid">
+flowchart TD
+    Tx[Transaction in block]:::tx
+    Tx --> T{Tx type?}
+    T -->|type=1<br/>node transfer| F1[Fee = explicit fee field]:::fee
+    T -->|type=2<br/>registration| F2[Fee = explicit fee field<br/>registration_price NEM része<br/>network-absorbed]:::fee
+    T -->|type=3<br/>complex UTXO| F3[Fee = sum_inputs − sum_outputs<br/>Algorithm 13<br/>non-negative]:::fee
+    T -->|type=3 zero-input<br/>snake_chain carry-forward| F4[Fee = 0<br/>FR51, fee-neutral]:::zero
+    F1 --> Total[Total block fees<br/>summed across all tx]:::total
+    F2 --> Total
+    F3 --> Total
+    F4 --> Total
+
+    classDef tx fill:#7c2d12,stroke:#431407,color:#fff
+    classDef fee fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+    classDef zero fill:#e5e7eb,stroke:#6b7280,color:#374151
+    classDef total fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+
+  <h3>Per tx-type fee szabályok</h3>
+  <table>
+    <thead>
+      <tr><th>Tx type</th><th>Fee</th><th>Megjegyzés</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>type=1</code> Node transfer</td>
+        <td>Explicit <code>fee</code> field</td>
+        <td>Egyszerű, közvetlen fee</td>
+      </tr>
+      <tr>
+        <td><code>type=2</code> Registration</td>
+        <td>Explicit <code>fee</code> field</td>
+        <td><span class="pill red">registration_price NEM része</span> — absorbed by network (FR6 rule), reduces total network currency</td>
+      </tr>
+      <tr>
+        <td><code>type=3</code> Complex UTXO</td>
+        <td>sum(inputs) − sum(outputs)</td>
+        <td>Algorithm 13, non-negative; UTXO + balance inputok</td>
+      </tr>
+      <tr>
+        <td><code>type=3</code> Zero-input carry-forward</td>
+        <td><code>0</code></td>
+        <td>FR51; <span class="pill orange">fee-neutral</span> — output value már tartalmazza a custodian-fee reduction-t</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warning-box">
+    ⚠️ <strong>registration_price NEM creator credit:</strong> Bár a registráló debiteltetik a registration_price összegével, ez <em>nem</em> kerül a creator-hoz — a hálózat <strong>abszorbeálja</strong>, ami csökkenti a network total currency-t. Ez egy intentional sink, nem fee.
+  </div>
+  <div class="info-box">
+    📐 <strong>Algorithm 13 — UTXO complex tx fee:</strong>
+    <div class="formula-box">
+fee_type3 := Σ input_amounts − Σ output_amounts<br/>
+where: inputs = UTXO inputs ⨄ balance inputs<br/>
+constraint: fee_type3 ≥ 0
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>5. (c) Replay reward — FR49/FR50/FR51 esetén</h2>
+  <p>Ha a blokk <strong>essential-state replay obligation</strong>-t hordoz, a creator <code>replay_block_reward</code>-ot kap a (a)+(b) felett:</p>
+  <table>
+    <thead>
+      <tr><th>Replay típus</th><th>FR</th><th>payload_type</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Chain-config replay</td>
+        <td>FR49</td>
+        <td><code>payload_type=3</code> (nem genesis)</td>
+      </tr>
+      <tr>
+        <td>Balance replay</td>
+        <td>FR50</td>
+        <td><code>payload_type=2</code> (snake_chain replay)</td>
+      </tr>
+      <tr>
+        <td>Zero-input UTXO carry-forward</td>
+        <td>FR51</td>
+        <td>tranzakció-blokk</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>Egy reward minden replay-bearing blokkra</h3>
+  <div class="info-box">
+    💡 <strong>FR45 multi-payload-type case:</strong> ha több replay block kerül kibocsátásra konszekutívan különböző payload_type-okkal, akkor mindegyikre <strong>külön-külön</strong> kerül kifizetésre a replay_block_reward.
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért jár ez a reward?</strong> A replay tartalom <em>fee-neutral</em> (FR36(b) szerint), tehát a creator nem kap tx fee-t a maintenance munkáért — a replay_block_reward kompenzálja ezt a hiányt.
+  </div>
+
+  <h3>Approval workflow attribution (FR27 + FR45)</h3>
+  <p>Egy <strong>deviation block</strong> és az ahhoz tartozó <strong>approval evidence block</strong> között <em>minden</em> intervening snake_chain essential-state replay block-ot a deviation block creator-ja (a Proposer) hoz létre — tehát a Proposer kapja meg a replay_block_reward-ot is mindegyikért.</p>
+  <div class="mermaid">
+graph LR
+    Dev[Deviation block<br/>creator = Proposer P]:::dev
+    Dev --> R1[Replay block 1<br/>chain-config FR49<br/>created by P]:::r
+    R1 --> R2[Replay block 2<br/>balance FR50<br/>created by P]:::r
+    R2 --> R3[Replay block 3<br/>UTXO carry-forward FR51<br/>created by P]:::r
+    R3 --> Evid[Approval evidence<br/>FR27]:::evid
+
+    Dev -.-> P1[P credit:<br/>mined + fees]:::credit
+    R1 -.-> P2[P credit:<br/>mined + fees + replay_reward]:::credit
+    R2 -.-> P3[P credit:<br/>mined + fees + replay_reward]:::credit
+    R3 -.-> P4[P credit:<br/>mined + fees + replay_reward]:::credit
+
+    classDef dev fill:#7c2d12,stroke:#431407,color:#fff
+    classDef r fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+    classDef evid fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef credit fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+</section>
+
+<section>
+  <h2>6. Egyetlen balance update step</h2>
+  <div class="formula-box">
+// Forward-extension során, FR35 szerint:<br/>
+creator.balance += mined_amount<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ Σ tx_fees(block.transactions)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ (replay_block_reward if has_replay else 0)<br/>
+<br/>
+// EGY single update — nem 3 külön step!
+  </div>
+  <div class="success-box">
+    ✅ <strong>Atomic credit:</strong> A 3 komponens egy step-ként adódik a creator balance-hez. Ezzel az FR24 coherence boundary-t az FR35 forward-extension biztosítja.
+  </div>
+</section>
+
+<section>
+  <h2>7. Validation invariant (FR6)</h2>
+  <div class="mermaid">
+flowchart TD
+    Block([Block validation - FR6]):::block
+    Block --> Compute[Compute resulting creator balance]:::compute
+    Compute --> Inv{Invariant check}
+    Inv -->|sum initializer debits<br/>= transfers + reg_prices + fees<br/>AND non-creator credits<br/>= receivers + UTXO outputs<br/>AND creator credit<br/>= a + b + c| Pass[VALID]:::pass
+    Inv -->|mismatch| Violation[Balance-invariant violation<br/>FR5 deletion-and-reversion]:::violation
+
+    classDef block fill:#7c2d12,stroke:#431407,color:#fff
+    classDef compute fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+    classDef pass fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef violation fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+  <p>Az FR6 block-level validation 3-féle összeget vet össze:</p>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Összeg</th><th>Tartalom</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>(i)</td>
+        <td><strong>Initializer debits</strong></td>
+        <td>transfer amounts + registration prices + fees</td>
+      </tr>
+      <tr>
+        <td>(ii)</td>
+        <td><strong>Non-creator credits</strong></td>
+        <td>transfer receivers + UTXO outputs</td>
+      </tr>
+      <tr>
+        <td>(iii)</td>
+        <td><strong>Creator credit (FR36)</strong></td>
+        <td>(a) mined_amount + (b) total fees + (c) replay_block_reward (ha applicable)</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="danger-box">
+    🚫 <strong>Violation triggers FR5:</strong> ha az invariáns nem áll fenn, az balance-invariant violation, ami az <strong>FR5 deletion-and-reversion policy</strong>-t triggereli.
+  </div>
+</section>
+
+<section>
+  <h2>8. Chain-switch & snake_chain tail advance</h2>
+  <div class="grid-3">
+    <div class="credit-card">
+      <div class="title">🔄 Chain-switch reconciliation (FR23)</div>
+      <div class="desc">A creator credit <strong>rollback</strong>-elődik a creator balance state többi részével együtt, és <strong>re-apply</strong>-elődik az új active chain mentén az FR35 forward-replay rules szerint.</div>
+    </div>
+    <div class="credit-card">
+      <div class="title">🐍 snake_chain tail advance (FR50)</div>
+      <div class="desc">Ha a scheduled balance replay tartalmaz NodeInfo entry-t a credit-receiving block creator-ra, az entry a creator <strong>pre-credit balance</strong>-ét (és <strong>pre-reset vote score</strong>-ját) hordozza — vagyis az FR36 creator credit alkalmazása ELŐTTI állapotot. Forward replay aztán re-applikálja a credit-et és a reset-et a seeded value-ra.</div>
+    </div>
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért pre-credit a snapshot?</strong> Mert így a forward replay determinisztikus marad — a snake_chain replay block ugyanazt a kezdő pontot adja, melyre az FR36 + FR37 szabályai konzisztensen rászámolnak.
+  </div>
+</section>
+
+<section>
+  <h2>9. Genesis exception</h2>
+  <div class="warning-box">
+    🚫 <strong>FR36 nem alkalmazandó genesis blokkokra (#0 és #1):</strong> Ezek az FR54 bootstrap-only validation exception-jeit követik — <strong>nem számolódik mined_amount / fee credit</strong> rájuk.
+  </div>
+</section>
+
+<section>
+  <h2>10. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR5</strong></td><td>Balance-invariant violation → deletion-and-reversion policy</td></tr>
+      <tr><td><strong>FR6</strong></td><td>Block-level validation invariant + chain-config reward rule</td></tr>
+      <tr><td><strong>FR23</strong></td><td>Chain-switch reconciliation atomic step</td></tr>
+      <tr><td><strong>FR27</strong></td><td>Approval workflow — proposer attribution</td></tr>
+      <tr><td><strong>FR34</strong></td><td>Per-node balance projection (target of credit)</td></tr>
+      <tr><td><strong>FR35</strong></td><td>Forward-extension path; rollback + re-apply chain-switch alatt</td></tr>
+      <tr><td><strong>FR37</strong></td><td>Vote score reset; pre-reset snapshot semantics FR50-vel</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Replay-block content rule; multi-payload-type case attribution</td></tr>
+      <tr><td><strong>FR49 / FR50 / FR51</strong></td><td>3 replay obligation típus a (c) komponenshez</td></tr>
+      <tr><td><strong>FR54</strong></td><td>Genesis blocks #0 és #1 — FR36 nem applicable</td></tr>
+      <tr><td><strong>FR56</strong></td><td>configuration_module — replay_block_reward forrás</td></tr>
+      <tr><td><strong>Algorithm 13</strong></td><td>Type=3 complex tx fee számítás</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR36 = <strong>creator credit</strong> 3 komponensből: <strong>(a) mined_amount + (b) total tx fees + (c) replay_block_reward (ha applicable)</strong></li>
+      <li><strong>Egyetlen balance update</strong> az FR35 forward-extension step-en belül</li>
+      <li>Per tx-type fee: <strong>type=1, 2 explicit fee field</strong>; <strong>type=3 = sum_inputs − sum_outputs</strong> (Algorithm 13); <strong>zero-input carry-forward = 0 fee</strong></li>
+      <li><code>registration_price</code> <strong>NEM</strong> creator credit — network-absorbed, csökkenti a total currency-t</li>
+      <li>Replay reward: <strong>egyszer minden replay-bearing blokkra</strong>; multi-payload-type esetén külön-külön minden replay block-ra</li>
+      <li>Approval workflow: <strong>Proposer kapja</strong> a replay reward-ot minden intervening replay block-ra (FR27 + FR45)</li>
+      <li>FR6 validation invariant: <strong>initializer debits = non-creator credits + creator credit</strong>; mismatch → FR5</li>
+      <li>Chain-switch: <strong>rollback + re-apply</strong> az új ágon; snake_chain tail advance pre-credit balance-t snapshot-ol</li>
+      <li>Genesis blocks <strong>#0 és #1</strong>: FR36 nem alkalmazandó</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

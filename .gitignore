@@ -20,3 +20,7 @@ __pycache__/
 /_bmad/bmm/*
 !/_bmad/bmm/config.yaml
 /_bmad-output/archive/
+/_bmad-output/reviews/moonblokz-*/
+/_bmad-output/reviews/moonblokz-*[a-z0-9]
+!/_bmad-output/reviews/moonblokz-*.*
+/_bmad-output/reviews/_bmad-output

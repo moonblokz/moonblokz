@@ -1,0 +1,105 @@
+{
+ "scheme": "schnorr",
+ "blockchain": "815a510",
+ "node-runtime": "7fc592a",
+ "node-rp2040": "1d0993c",
+ "note": "8.3 create-story probe: TickOutcome::SendCreatedBlock(owned Block) vs main; probe removed",
+ "main": {
+  "node": {
+   "flash": 148104,
+   "ram_static": 136736,
+   "core1_stack": 8192,
+   "links_blockchain": true,
+   "chain_pool": 120512,
+   "peak": 29664,
+   "poll_frame": 4128,
+   "vm_mnemonics": []
+  },
+  "blockchain": {
+   "flash": 104120,
+   "ram": 116016,
+   "stack": {
+    "receive_block": 19476,
+    "initialize_from_storage": 22876,
+    "process_genesis": 17444,
+    "on_tick": 1040,
+    "receive_support": 10628
+   }
+  },
+  "budget": {
+   "limit": 270336,
+   "total": 249592,
+   "margin": 20744,
+   "estimated_rows": {
+    "radio-lib memory-config-medium": 61440,
+    "crypto-lib scratch": 4096,
+    "Core 1 radio tasks (not linked yet)": 10240
+   },
+   "chain_pool": 120512,
+   "pool_overhead": 4496,
+   "task_poll_frame": 4128,
+   "main_stack_available": 57824,
+   "stack_required": 37080,
+   "stack_ok": true,
+   "slot_per_node": 51,
+   "max_nodes_fit": 1406
+  },
+  "estimate": {
+   "flash": 148104,
+   "ram_other": 128544,
+   "stack_reserved": 8192,
+   "stack_peak": 29664,
+   "blockchain_added": false
+  },
+  "scheme": "schnorr"
+ },
+ "owned_block_probe": {
+  "node": {
+   "flash": 148104,
+   "ram_static": 136736,
+   "core1_stack": 8192,
+   "links_blockchain": true,
+   "chain_pool": 120512,
+   "peak": 29664,
+   "poll_frame": 4128,
+   "vm_mnemonics": []
+  },
+  "blockchain": {
+   "flash": 104192,
+   "ram": 116016,
+   "stack": {
+    "receive_block": 19476,
+    "initialize_from_storage": 22876,
+    "process_genesis": 17444,
+    "on_tick": 3080,
+    "receive_support": 10628
+   }
+  },
+  "budget": {
+   "limit": 270336,
+   "total": 249592,
+   "margin": 20744,
+   "estimated_rows": {
+    "radio-lib memory-config-medium": 61440,
+    "crypto-lib scratch": 4096,
+    "Core 1 radio tasks (not linked yet)": 10240
+   },
+   "chain_pool": 120512,
+   "pool_overhead": 4496,
+   "task_poll_frame": 4128,
+   "main_stack_available": 57824,
+   "stack_required": 37080,
+   "stack_ok": true,
+   "slot_per_node": 51,
+   "max_nodes_fit": 1406
+  },
+  "estimate": {
+   "flash": 148104,
+   "ram_other": 128544,
+   "stack_reserved": 8192,
+   "stack_peak": 29664,
+   "blockchain_added": false
+  },
+  "scheme": "schnorr"
+ }
+}

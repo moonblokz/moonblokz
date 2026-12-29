@@ -1,0 +1,943 @@
+<title>Story 5.4 &middot; FR6 Full-Chain Validation &amp; Ready Transition &mdash; Review Companion</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa6b6;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a41;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b23333;
+  --warn:#b7791f;--warn-bg:#fbf1dc;--risk:#c23b3b;--risk-bg:#fbe6e6;--ok:#1f9350;--ok-bg:#e4f5ea;--info:#3a6ea5;--info-bg:#e4eef8;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(20,30,50,.06),0 3px 10px rgba(20,30,50,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#5b6676;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--warn-bg:#2a2313;--risk:#f28d8d;--risk-bg:#2a1618;--ok:#4ac47a;--ok-bg:#12261a;--info:#7fa8d4;--info-bg:#152230;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 3px 12px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#5b6676;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--warn-bg:#2a2313;--risk:#f28d8d;--risk-bg:#2a1618;--ok:#4ac47a;--ok-bg:#12261a;--info:#7fa8d4;--info-bg:#152230;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 3px 12px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa6b6;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a41;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b23333;
+  --warn:#b7791f;--warn-bg:#fbf1dc;--risk:#c23b3b;--risk-bg:#fbe6e6;--ok:#1f9350;--ok-bg:#e4f5ea;--info:#3a6ea5;--info-bg:#e4eef8;
+  --shadow:0 1px 2px rgba(20,30,50,.06),0 3px 10px rgba(20,30,50,.05);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{display:grid;grid-template-columns:248px minmax(0,1fr);gap:0;max-width:1320px;margin:0 auto}
+/* sidebar */
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:22px 16px 40px;border-right:1px solid var(--border)}
+nav .brand{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+nav .brandsub{font-size:12px;color:var(--faint);margin-bottom:18px}
+nav a{display:block;color:var(--muted);padding:5px 10px;border-radius:6px;font-size:13px;border-left:2px solid transparent;margin:1px 0}
+nav a:hover{background:var(--surface2);text-decoration:none;color:var(--ink)}
+nav a.active{color:var(--ink);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+nav .grp{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:16px 0 4px 10px}
+main{padding:30px clamp(18px,3vw,42px) 120px;min-width:0}
+section{margin-bottom:40px;scroll-margin-top:20px}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 14px;letter-spacing:-.01em;padding-bottom:8px;border-bottom:1px solid var(--border);text-wrap:balance}
+h3{font-size:15px;margin:0 0 8px}
+.eyebrow{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+p{margin:0 0 12px}.lead{color:var(--muted);font-size:15px;max-width:70ch}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+.pad{padding:16px 18px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 12px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;min-width:96px;box-shadow:var(--shadow)}
+.chip .k{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.chip .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px}
+.chip .v small{font-size:12px;font-weight:600;color:var(--muted)}
+.chip.good .v{color:var(--ok)}.chip.zero .v{color:var(--ok)}
+.metaline{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px}
+.metaline b{color:var(--ink);font-weight:600}
+/* line-split bar */
+.split{margin:14px 0}
+.splitbar{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--border);font-size:0}
+.splitbar span{display:block;height:100%}
+.s-logic{background:var(--accent)}.s-doc{background:#8aa0b8}.s-test{background:var(--add-edge)}.s-misc{background:var(--faint)}
+.splitlegend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12px;color:var(--muted)}
+.splitlegend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+/* callout */
+.callout{border:1px solid var(--border);border-left-width:4px;border-radius:8px;padding:12px 15px;margin:14px 0;background:var(--surface);font-size:13.5px}
+.callout .h{font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:7px}
+.callout.info{border-left-color:var(--info);background:var(--info-bg)}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.callout.risk{border-left-color:var(--risk);background:var(--risk-bg)}
+.ic{font-family:var(--mono);font-weight:700;width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.callout.info .ic{background:var(--info)}.callout.warn .ic{background:var(--warn)}.callout.risk .ic{background:var(--risk)}
+/* tables */
+.tblwrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{position:sticky;top:0;background:var(--surface2);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;z-index:1}
+tr:last-child td{border-bottom:none}
+td code{font-size:11.5px;white-space:nowrap}
+.tnum{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* pills */
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:20px;border:1px solid transparent;white-space:nowrap;font-family:var(--ui)}
+.pill.add{background:var(--add-bg);color:var(--add-ink);border-color:var(--add-edge)}
+.pill.mod{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.pill.fr{background:var(--surface2);color:var(--muted);border-color:var(--border);font-family:var(--mono)}
+.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.pill.risk{background:var(--risk-bg);color:var(--risk);border-color:var(--risk)}
+.pill.info{background:var(--info-bg);color:var(--info);border-color:var(--info)}
+.pill.defer{background:var(--surface2);color:var(--muted);border-color:var(--border)}
+/* change cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden}
+.card .top{padding:13px 16px 12px;border-bottom:1px solid var(--border)}
+.kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card h3{font-family:var(--mono);font-size:14.5px;margin:6px 0 0;font-weight:600;color:var(--ink);word-break:break-word}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.expl{padding:13px 16px;font-size:13.5px;border-bottom:1px solid var(--border)}
+.expl dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.expl dt{font-weight:700;color:var(--muted);font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding-top:2px}
+.expl dd{margin:0}
+.expl ul{margin:8px 0 0;padding-left:18px}.expl li{margin:2px 0}
+.code{overflow-x:auto;background:var(--surface2);font-size:0}
+.cap{font-family:var(--mono);font-size:11px;color:var(--muted);padding:6px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;padding:0 16px 0 34px;position:relative;border-left:3px solid transparent;color:var(--ink)}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"-";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}.cl.el::before{content:"..."}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"*";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+/* tooltip */
+#tip{position:fixed;z-index:99;max-width:340px;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.5;padding:8px 11px;border-radius:7px;box-shadow:0 4px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .12s}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+#tip.on{opacity:1}
+#tip code{background:rgba(255,255,255,.14);border:none;color:inherit}
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.chk li:last-child{border-bottom:none}
+.chk input{margin-top:3px;width:15px;height:15px;accent-color:var(--accent);flex-shrink:0}
+.chk label{cursor:pointer}
+.chk label.done{text-decoration:line-through;color:var(--faint)}
+.chk .why{color:var(--muted);font-size:12.5px;display:block;margin-top:2px}
+/* mermaid */
+.mer{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;box-shadow:var(--shadow);overflow-x:auto}
+.mer pre{margin:0}
+.diagcap{font-size:12px;color:var(--muted);margin:8px 2px 0}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:1080px){.two{grid-template-columns:1fr 1fr}}
+.filehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 4px}
+.filehead h3{font-family:var(--mono);font-size:15px;margin:0}
+.badge{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2)}
+.badge .p{color:var(--add-ink)}.badge .m{color:var(--del-ink)}
+.filerole{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.foot{text-align:center;color:var(--faint);font-size:12px;padding:30px 0 0;border-top:1px solid var(--border);margin-top:40px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}nav{display:none}}
+</style>
+<script type="module">
+  // Local file:// has no native Mermaid renderer (unlike the claude.ai artifact
+  // host), so load the engine from CDN and render the <pre class="mermaid">
+  // blocks. Theme-matched to this page's light/dark palette.
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  var root = document.documentElement;
+  var explicit = root.getAttribute('data-theme');
+  var dark = explicit ? explicit === 'dark'
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches);
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: dark ? 'dark' : 'default',
+    themeVariables: dark ? {
+      primaryColor:'#1e2740', primaryTextColor:'#e7ecf4', primaryBorderColor:'#8496ff',
+      lineColor:'#98a4b6', fontSize:'14px'
+    } : {
+      primaryColor:'#e7eafb', primaryTextColor:'#1a2130', primaryBorderColor:'#4a5fd6',
+      lineColor:'#5b6676', fontSize:'14px'
+    },
+    flowchart: { curve:'basis', padding:16 }
+  });
+</script>
+
+<div id="tip"></div>
+<div class="wrap">
+<nav>
+  <div class="brand">MoonBlokz Review</div>
+  <div class="brandsub">Story 5.4 &middot; FR6 + FR4</div>
+  <a href="#top">Overview</a>
+  <div class="grp">Orientation</div>
+  <a href="#lifecycle">Lifecycle &amp; FR6 spine</a>
+  <a href="#api">API surface</a>
+  <a href="#trace">AC &harr; code &harr; test</a>
+  <a href="#findings">Review findings</a>
+  <div class="grp">Changes by file</div>
+  <a href="#f-api">api.rs</a>
+  <a href="#f-blocks">blocks.rs</a>
+  <a href="#f-nodeinfo">node_info.rs</a>
+  <a href="#f-spent">spent_bits.rs</a>
+  <a href="#f-staged">staged_validation.rs</a>
+  <div class="grp">Verify</div>
+  <a href="#tests">Tests</a>
+  <a href="#checklist">Reviewer checklist</a>
+</nav>
+
+<main>
+<section id="top">
+  <div class="eyebrow">BMAD Story 5.4 &middot; Epic 5 Lifecycle &amp; Startup</div>
+  <h1>FR6 full-chain validation &amp; the FR4 Ready transition</h1>
+  <p class="lead">The processing pass now <b>validates</b> as it reconstructs: the FR3 forward walk gained the full FR6 invariant set (block-, transaction-, vote/creator-, and chain-config-level), and a clean full-candidate proof drives the FR4 <code>Processing&rarr;Ready</code> transition plus the Epic-4-deferred FR9 Tier-3 <code>Stored&rarr;Active</code> promotion. Any invariant failure captures the <i>earliest</i> offending block and reverts to Collecting.</p>
+  <div class="metaline"><b>range</b> main..story-5-4-fr6-validation-ready &nbsp;&middot;&nbsp; <b>HEAD</b> 345bf12 &nbsp;&middot;&nbsp; 3 commits (feat 2690f44 &middot; hardening 56dcdf6 &middot; round-2 345bf12)</div>
+
+  <div class="chips">
+    <div class="chip"><div class="k">Files</div><div class="v">5</div></div>
+    <div class="chip"><div class="k">Lines</div><div class="v" style="color:var(--add-ink)">+1179<small> / &minus;207</small></div></div>
+    <div class="chip good"><div class="k">Tests</div><div class="v">138 <small>&rarr;</small> 145</div></div>
+    <div class="chip zero"><div class="k">Clippy new</div><div class="v">0</div></div>
+    <div class="chip zero"><div class="k">New unsafe</div><div class="v">0</div></div>
+    <div class="chip good"><div class="k">Miri</div><div class="v" style="font-size:14px">prior &#x2713;</div></div>
+    <div class="chip good"><div class="k">Dep-graph</div><div class="v" style="font-size:14px">clean</div></div>
+  </div>
+
+  <div class="split panel pad">
+    <h3 style="margin-bottom:8px">What the <code>+1179</code> is made of</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Only the <b>production-logic</b> slice (~473 lines) is rendered below as diffs. Doc-comments are elided behind the <code>&#x22EF;</code> marker, tests are tabulated, and the setters that repeat one shape are shown once. This is a doc- and test-heavy crate, so the raw stat and the visible code deliberately differ.</p>
+    <div class="splitbar" role="img" aria-label="added-line composition">
+      <span class="s-logic" style="width:40.1%"></span><span class="s-doc" style="width:16.0%"></span><span class="s-test" style="width:29.0%"></span><span class="s-misc" style="width:14.9%"></span>
+    </div>
+    <div class="splitlegend">
+      <span><span class="sw" style="background:var(--accent)"></span>production logic <b>473</b></span>
+      <span><span class="sw" style="background:#8aa0b8"></span>doc-comments <b>189</b></span>
+      <span><span class="sw" style="background:var(--add-edge)"></span>tests <b>342</b></span>
+      <span><span class="sw" style="background:var(--faint)"></span>comments / blank / attrs <b>175</b></span>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="h"><span class="ic">i</span>A reading order that works</div>
+    Start with the two <a href="#lifecycle">diagrams</a> (the lifecycle + the per-block decision spine), then the <a href="#trace">AC &harr; code &harr; test table</a> for traceability. Read the <a href="#findings">findings</a> next &mdash; two review rounds shaped the final code, and several ACs were deliberately scoped to later epics. Only then drop into the <a href="#f-api">per-method diffs</a>. The single most load-bearing method is <code>validate_and_derive_block</code>; the subtlest decision is the <b>genesis-anchored vs window-anchored</b> pre-seed gate.
+  </div>
+</section>
+
+<section id="lifecycle">
+  <div class="eyebrow">Orientation</div>
+  <h2>Lifecycle &amp; the FR6 decision spine</h2>
+  <div class="two">
+    <div>
+      <div class="mer"><pre class="mermaid">
+stateDiagram-v2
+  [*] --> Collecting: initialize_join
+  [*] --> Ready: process_genesis by construction
+  Collecting --> Processing: FR2 stopping condition met
+  Processing --> Ready: FR6 pass over full candidate, FR4
+  Processing --> Collecting: FR6 fails, earliest offender captured
+  Ready --> [*]
+  note right of Processing
+    run_processing_pass:
+    reconstruct AND validate
+    in one forward walk
+  end note
+</pre></div>
+      <p class="diagcap">Story 5.4 wires the two missing edges out of <code>Processing</code>: <code>&rarr;Ready</code> on a clean pass, <code>&rarr;Collecting</code> on failure. The genesis creator still reaches <code>Ready</code> by construction (no pass).</p>
+    </div>
+    <div>
+      <div class="mer"><pre class="mermaid">
+flowchart TD
+  A["block N (anchor to tip)"] --> B{"size / previous_hash / creator-sig OK?"}
+  B -- no --> X["Invalid {block_idx, reason}"]
+  B -- yes --> C{"payload_type"}
+  C -- balance --> D["watermark + max_node_id"]
+  C -- transaction --> E["per-tx: seeded? vote-target (≤ watermark) / sig / balance / watermark+1 / uniqueness / inputs greater-equal outputs<br/>(self-vote + anchor-before-block are Tier-1-owned)"]
+  C -- chain-config --> F["byte-identical to locked config"]
+  C -- approval --> G["deferred to Epic 6"]
+  E -- UTXO input --> H["resolve earlier block + spent-bit 0 to 1"]
+  D --> T{"more blocks?"}
+  E --> T
+  F --> T
+  G --> T
+  H --> E
+  T -- yes --> A
+  T -- no, all valid --> P["promote Stored to Active + active head + Ready"]
+  X --> R["reset working set + revert to Collecting (FR5 to 5.5)"]
+</pre></div>
+      <p class="diagcap">Each block is checked at the point it becomes checkable against state derived from <i>preceding</i> blocks. The first violation aborts with the earliest <code>block_idx</code> &mdash; the FR5 deletion target.</p>
+    </div>
+  </div>
+</section>
+
+<section id="api">
+  <div class="eyebrow">Surface</div>
+  <h2>API surface &mdash; what this story added</h2>
+  <p class="lead">All new surface is <code>pub(crate)</code> / private; no public API changed. The FR40-series query bodies stay <code>todo!()</code> (Epic 7/10) &mdash; the Ready transition makes them reachable but wires no caller.</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Method / type</th><th>Kind</th><th>Built here</th><th>Deferred</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td><code>validate_and_derive_block(&hellip;, genesis_anchored)</code></td><td><span class="pill mod">mod</span></td><td>FR6 interleaved validation + derivation</td><td>&mdash;</td><td>Story 5.4</td></tr>
+      <tr><td><code>run_processing_pass</code></td><td><span class="pill mod">mod</span></td><td>genesis-anchor detect &middot; spent-bit reset &middot; validate loop &middot; rollback</td><td>&mdash;</td><td>5.4</td></tr>
+      <tr><td><code>verify_block_creator_signature &rarr; Option&lt;bool&gt;</code></td><td><span class="pill add">add</span></td><td>first block-creator sig check in crate</td><td>&mdash;</td><td>5.4</td></tr>
+      <tr><td><code>verify_tx_signature &rarr; bool</code></td><td><span class="pill add">add</span></td><td>node-transfer / registration sig</td><td>balance/UTXO input sig &rarr; 7.1</td><td>5.4</td></tr>
+      <tr><td><code>check_vote_target</code></td><td><span class="pill add">add</span></td><td>FR6 vote-target existence (roster-dependent &rarr; Tier-3). <code>check_self_vote</code> removed this review &mdash; intrinsic, Tier-1-owned</td><td>&mdash;</td><td>5.4</td></tr>
+      <tr><td><code>resolve_and_spend_utxo(&hellip;, consuming_seq, &hellip;)</code></td><td><span class="pill add">add</span></td><td>UTXO ref resolution + spent-bit flip + causality</td><td>UTXO value/sig &rarr; 7.1</td><td>5.4</td></tr>
+      <tr><td><code>promote_candidate_active</code></td><td><span class="pill add">add</span></td><td>FR9 Tier-3 Stored&rarr;Active + active head</td><td>&mdash;</td><td>5.4</td></tr>
+      <tr><td><code>BlockTable::set_status / set_on_active_chain / set_spent_bit / clear_spent_bits / spent_bit</code></td><td><span class="pill add">add</span></td><td>plain bidirectional value setters</td><td>reverse dir. reused by 5.5 / Epic 6</td><td>5.4</td></tr>
+      <tr><td><code>NodeInfoState::key_is_registered</code></td><td><span class="pill add">add</span></td><td>FR6 new_public_key uniqueness</td><td>&mdash;</td><td>5.4</td></tr>
+      <tr><td><code>BlockEntry::set_payload_type / payload_type</code></td><td><span class="pill add">add</span></td><td><span class="pill risk">F2</span> block type cached in <code>flags</code> bits 3-4 (0 extra memory) &rarr; earliest-balance floor scan without a per-block read</td><td>&mdash;</td><td>5.4 review</td></tr>
+      <tr><td><code>spent_bits::resolve_utxo_bit</code></td><td><span class="pill add">add</span></td><td>tr_hash &rarr; block bit-position</td><td>O(1) cache &rarr; 7.1</td><td>5.4</td></tr>
+      <tr><td><code>ProcessingError::Invalid{block_idx,reason}</code> &middot; <code>ValidationReason</code></td><td><span class="pill add">add</span></td><td>earliest-offender taxonomy (16 variants &mdash; <code>SelfVote</code> / <code>AnchorNotBeforeBlock</code> / <code>RegistrationComplexMutualExclusion</code> removed, <code>NodeIdOutOfRange</code> added this review)</td><td>&mdash;</td><td>5.4</td></tr>
+      <tr><td><code>verify_signature_bytes</code> &rarr; <code>pub(crate)</code></td><td><span class="pill mod">mod</span></td><td>reused (not reinvented) for creator/tx sig</td><td>&mdash;</td><td>5.4</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="trace">
+  <div class="eyebrow">Traceability</div>
+  <h2>Acceptance criteria &harr; code &harr; test</h2>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>AC</th><th>Requires</th><th>Where it lives</th><th>Covering test</th></tr></thead>
+    <tbody>
+      <tr><td class="tnum">AC1</td><td>Re-execution model; earliest offender; 5.3/5.4/5.5 boundary</td><td><code>run_processing_pass</code> loop + <code>Invalid{block_idx}</code></td><td>all fr6_* + fr4/fr5 seam</td></tr>
+      <tr><td class="tnum">AC2</td><td>Block-level: size &middot; previous_hash &middot; creator signature</td><td><code>validate_and_derive_block</code> &sect;block-level</td><td><code>fr6_rejects_wrong_block_creator_signature</code></td></tr>
+      <tr><td class="tnum">AC3</td><td>Tx-level: transfer / registration (+1, uniqueness, sig) / complex</td><td>node-transfer &middot; registration &middot; complex branches</td><td><code>fr6_rejects_out_of_sequence_registration</code>, <code>_duplicate_public_key</code></td></tr>
+      <tr><td class="tnum">AC4</td><td>UTXO resolution + spent-bit + double-spend + causality</td><td><code>resolve_and_spend_utxo</code>, <code>resolve_utxo_bit</code></td><td><span class="pill warn">impl &#x2713; &middot; test deferred</span> (no UTXO builder in harness)</td></tr>
+      <tr><td class="tnum">AC5</td><td>Vote-target existence (Tier-3, watermark range) &middot; no-self-vote (Tier-1-owned) &middot; creator-order</td><td><code>check_vote_target</code> (<code>&le; max_known_node_id</code>) &middot; self-vote &rarr; <code>staged_validation</code></td><td><code>fr6_rejects_unknown_vote_target</code> &middot; <code>fr6_vote_target_in_range_&hellip;</code> &middot; <code>tier1_rejects_self_vote</code></td></tr>
+      <tr><td class="tnum">AC6</td><td>Chain-config byte-identity vs durable-locked</td><td><code>validate_and_derive_block</code> &sect;chain-config</td><td><code>fr6_rejects_divergent_chain_config</code></td></tr>
+      <tr><td class="tnum">AC7</td><td>Genesis FR54 &middot; later-balance max_node_id</td><td>genesis waivers + balance branch</td><td><code>fr6_rejects_later_balance_block_max_node_id_mismatch</code></td></tr>
+      <tr><td class="tnum">AC8</td><td>Approval-evidence invariants</td><td><code>_</code> arm &mdash; deferred to Epic 6</td><td><span class="pill defer">Epic 6</span></td></tr>
+      <tr><td class="tnum">AC9</td><td>FR4 Ready + FR9 Tier-3 Stored&rarr;Active + active head</td><td><code>promote_candidate_active</code> + seam</td><td><code>fr4_seam_reaches_ready_and_promotes_active</code></td></tr>
+      <tr><td class="tnum">AC10</td><td>Failure &rarr; offender capture &rarr; revert Collecting</td><td><code>receive_block</code> Err arm</td><td><code>fr5_seam_reverts_to_collecting_on_invalid_candidate</code></td></tr>
+      <tr><td class="tnum">AC11</td><td>Replay determinism (no wall-clock)</td><td>pass takes no <code>now</code></td><td><code>fr3_projection_is_clock_independent&hellip;</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="eyebrow">Adversarial review</div>
+  <h2>Code-review findings &mdash; two rounds</h2>
+  <p class="lead">Three fresh-context layers (Blind Hunter &middot; Edge Case Hunter &middot; Acceptance Auditor) ran twice: round 1 over the feature commit, round 2 over the hardening delta. Round 1 found real FR6 gaps; round 2 confirmed the fixes and caught one predicate inconsistency.</p>
+
+  <h3 style="margin:18px 0 8px">Round 1 &mdash; over the feature commit (2690f44)</h3>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>#</th><th>Finding</th><th>Severity</th><th>Resolution</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>Genesis-anchored candidate not fully re-proved &mdash; an unseeded (nonexistent) initializer/creator auto-accepted</td><td><span class="pill risk">headline</span></td><td><span class="pill ok">fixed 56dcdf6</span> <code>genesis_anchored</code> gate &rarr; <code>UnseededActor</code></td></tr>
+      <tr><td>E</td><td><code>new_public_key</code> global uniqueness not implemented</td><td><span class="pill warn">high</span></td><td><span class="pill ok">fixed</span> <code>key_is_registered</code> &rarr; <code>DuplicatePublicKey</code></td></tr>
+      <tr><td>D</td><td>Complex-tx <code>inputs &ge; outputs</code> not enforced (saturating_sub masked it)</td><td><span class="pill warn">high</span></td><td><span class="pill ok">fixed (balance side)</span> &middot; UTXO side &rarr; 7.1</td></tr>
+      <tr><td>H</td><td>UTXO resolution ignored causality (spend an output not yet created)</td><td><span class="pill warn">med</span></td><td><span class="pill ok">fixed</span> <code>consuming_seq</code> guard</td></tr>
+      <tr><td>B</td><td>Spent-bit rollback cleared whole vector; not reset on entry</td><td><span class="pill warn">med</span></td><td><span class="pill ok">fixed</span> entry-reset baseline</td></tr>
+      <tr><td>&mdash;</td><td><code>BlockEntry.len u16</code> truncation risk</td><td><span class="pill info">low</span></td><td><span class="pill ok">fixed</span> <code>const _</code> assert</td></tr>
+      <tr><td>ref</td><td>"register-only node false-rejected as vote target"; signature-preimage offsets</td><td><span class="pill info">refuted</span></td><td><code>register_node</code> seeds; offsets verified</td></tr>
+      <tr><td>defer</td><td>UTXO value + input signatures &middot; creator entitlement (Alg-3) &middot; genesis content-match</td><td><span class="pill defer">scope</span></td><td>ratified &rarr; Story 7.1 / Epic 8 / Story 5.6</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="margin:22px 0 8px">Round 2 &mdash; over the hardening delta (56dcdf6)</h3>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Layer</th><th>Finding</th><th>Resolution</th></tr></thead>
+    <tbody>
+      <tr><td>Acceptance Auditor</td><td>All fixes present + correct; deferrals honest; triage accurate</td><td><span class="pill ok">no findings</span></td></tr>
+      <tr><td>Blind #1</td><td>Creator gate used <code>!is_genesis</code> while tx-level uses <code>!is_genesis_zero</code> &mdash; inconsistent at seq 1</td><td><span class="pill ok">fixed 345bf12</span> unified to <code>!is_genesis_zero</code></td></tr>
+      <tr><td>Blind #3</td><td><code>DuplicatePublicKey</code> checked after the watermark write (benign)</td><td><span class="pill ok">cleanup</span> moved before mutation</td></tr>
+      <tr><td>Edge Case</td><td>Reset comment over-claimed reuse-safety for shared active blocks; same-block UTXO <code>&gt;=</code></td><td><span class="pill info">doc narrowed</span> chain-switch &rarr; Epic 6; intra-block &rarr; 7.1</td></tr>
+      <tr><td>Edge Case (latent)</td><td><code>key_is_registered</code> prefix compare (BLS PK&gt;32); <code>is_seeded</code> vs <code>public_key_of</code> split</td><td><span class="pill info">recorded</span> moot for embedded (schnorr PK=32); unreachable</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="margin:22px 0 8px">Round 3 &mdash; layer-ownership pass (this review)</h3>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>#</th><th>Finding</th><th>Severity</th><th>Resolution</th></tr></thead>
+    <tbody>
+      <tr><td>F1</td><td><b>Intrinsic invariants re-checked in the Tier-3 pass are redundant.</b> No-self-vote, anchor-before-block, <i>and</i> registration/complex mutual-exclusivity are all decidable from block bytes alone and are <i>owned + enforced by the Tier-1 intake gate</i> (<code>staged_validation::tier1_gate</code>) for every admitted block. The only insert paths into the block table are <code>tier1_admit</code> (runs the gate) and the construction-time genesis #0/#1 (genesis-exempt) &mdash; so a block violating any of them can never reach <code>run_processing_pass</code>. The pass copies were deliberate but untested defense-in-depth (the code's own comments in <code>api.rs</code> flag them as such).</td><td><span class="pill info">simplify</span></td><td><span class="pill ok">removed</span> <code>check_self_vote</code>, both anchor re-checks, the mutual-exclusivity re-check (+ its <code>has_registration</code>/<code>has_complex</code> bookkeeping), and the now-dead <code>SelfVote</code> / <code>AnchorNotBeforeBlock</code> / <code>RegistrationComplexMutualExclusion</code> variants &mdash; across all 3 tx branches. Added <code>tier1_rejects_registration_self_vote</code> to close the one uncovered owning-layer case.</td></tr>
+      <tr><td>F2</td><td><b>Vote-target check falsely rejects a legitimate window-anchored candidate.</b> <code>check_vote_target</code> used a per-node <code>is_seeded(vote)</code> lookup. A balance block covers only a SUBSET of nodes (FR50); roster completeness is a window-global property assembled from all balance blocks. FR50 emits a node's seed-source replay head-ward (packed by ascending <code>seed_source_sequence</code>), so a node's individual coverage can land at a sequence LATER than a still-in-window transaction that legitimately voted for it. During forward-incremental re-derivation the target is then not-yet-seeded &rarr; spurious <code>VoteTargetUnknown</code> &rarr; FR5 deletes a valid chain. Reachable only on the FR6 re-derivation path (join / reconstruct / restart / chain-switch); steady-state intake checks against the complete active roster. Confirmed by a dedicated investigation.</td><td><span class="pill risk">correctness</span></td><td><span class="pill ok">fixed</span> node ids are contiguous (stride-1 registration, no renumber) &rArr; existence ⟺ <code>vote &le; max_known_node_id</code> &mdash; a <b>watermark range check</b>. For a block that <i>precedes</i> the window's first balance block the watermark is seeded up-front from an <b>existence floor</b>: the backward mark records the lowest-sequence balance block (identified via a new 2-bit <code>payload_type</code> cached in the free <code>BlockEntry</code> flag bits &mdash; <b>zero extra memory</b>) and reads that <i>one</i> block at the mark's end. The same reasoning fixes a latent sibling bug: registration-monotonicity (<code>==+1</code>) and later-balance AC7 checks are now gated on the watermark being <i>established</i> (block #0 for genesis-anchored, first balance block for window-anchored), so a window-anchored registration before the first balance block is trusted (AC4) instead of rejected against a 0 watermark. Net effect of the floor: vote-target validity becomes genuinely <i>checkable</i> before the first balance block — valid targets accepted <b>and</b> bogus ones rejected against the true count — not merely spared a false reject. Regression tests <code>fr6_vote_target_in_range_&hellip;</code>, <code>fr6_window_anchored_registration_before_first_balance_is_trusted</code>.</td></tr>
+      <tr><td>F3</td><td><b>Unseeded referenced node ids were not existence-checked.</b> In the window-anchored pre-seed zone an unseeded actor/receiver was fully trusted, so a transaction referencing a node that <i>cannot exist</i> (id beyond the roster) slipped through the re-derivation. The same contiguous-id property (F2) makes <i>any</i> referenced node id bound-checkable without per-node state — on BOTH the input side (initializer / balance-input spender) and the output side (receiver / balance-output receiver).</td><td><span class="pill risk">correctness</span></td><td><span class="pill ok">fixed</span> new <code>check_node_id_in_range</code> (id ≤ <code>max_known_node_id</code>) &rarr; <code>NodeIdOutOfRange</code>, applied to the initializer + receiver (node-transfer), the initializer (registration), and the balance-input initializer + balance-output receiver (complex). Gated on <code>roster_bounded</code> (watermark authoritative). This <b>tightens the pre-seed trust</b>: an unseeded id ≤ watermark is still trusted as pre-window history, but an id beyond the watermark is exact evidence of invalidity. Regression test <code>fr6_rejects_out_of_range_referenced_node</code> (both sides). 149 tests green.</td></tr>
+      <tr><td>&mdash;</td><td>Premise checked first: could a self-vote slip through the window-anchored <b>pre-seed</b> zone (where per-actor checks are skipped)?</td><td><span class="pill info">refuted</span></td><td>No &mdash; Tier 1 gates it at admission regardless of seeding; a regression test attempting it failed at <code>tier1_admit</code>, proving the pass path unreachable.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="lead" style="margin-top:12px">Net: <b>F1</b> is a minimalism cleanup (removed checks the intake layer already guarantees); <b>F2</b> is a genuine correctness fix (a window-anchored false-rejection). The vote-target cost analysis showed the fix is effectively free &mdash; contiguous node ids reduce "does the target exist" to a single watermark comparison, so no roster pre-seed pass was needed.</p>
+</section>
+
+<!-- ============ PER-FILE ============ -->
+<section id="f-api">
+  <div class="filehead"><h3>src/api.rs</h3><span class="badge"><span class="p">+959</span> / <span class="m">&minus;193</span></span></div>
+  <p class="filerole">The pass owner: the FR6 validation walk, the Ready-transition seam, the signature/vote/UTXO helpers, the error taxonomy, and the two-signer test fixture.</p>
+
+  <!-- ValidationReason -->
+  <div class="card" id="c-valreason">
+    <div class="top">
+      <div class="kicker"><span>added / modified &middot; error taxonomy</span></div>
+      <h3>enum ValidationReason &middot; ProcessingError::Invalid</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill mod">mod</span><span class="pill fr">FR6</span><span class="pill fr">FR5</span></div>
+    </div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>A 17-variant invariant taxonomy carried by a new <code>ProcessingError::Invalid{block_idx, reason}</code>. <code>block_idx</code> is the <b>earliest</b> offending block &mdash; the FR5 (Story 5.5) deletion target.</dd>
+      <dt>Why</dt><dd>FR6 requires re-execution to "record the earliest block at which an invariant was violated". The three highlighted variants below were added by the two review rounds.</dd>
+    </dl></div>
+    <div class="cap">api.rs &middot; ProcessingError + ValidationReason (excerpt)</div>
+    <div class="code">
+<div class="cl ctx">pub(crate) enum ProcessingError {</div>
+<div class="cl el">   MarkOverflow, MissingBlock, StorageRead, Vote(VoteEngineError),  (doc-comments elided)</div>
+<div class="cl add" data-tip="The earliest offending block on the forward pass. FR5 (Story 5.5) reads block_idx as its durable-deletion target.">    Invalid {</div>
+<div class="cl add">        block_idx: u32,</div>
+<div class="cl add">        reason: ValidationReason,</div>
+<div class="cl add">    },</div>
+<div class="cl ctx">}</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">pub(crate) enum ValidationReason {</div>
+<div class="cl el">   BlockTooLarge &middot; MalformedPayload &middot; PreviousHashMismatch</div>
+<div class="cl el">   CreatorSignatureInvalid &middot; TransactionSignatureInvalid &middot; InsufficientBalance</div>
+<div class="cl del" data-tip="REMOVED (this review): all three are intrinsic invariants (decidable from block bytes) owned + enforced by the Tier-1 gate; their re-check in the pass was redundant, so the variants are gone.">   AnchorNotBeforeBlock &middot; SelfVote &middot; RegistrationComplexMutualExclusion   // &rarr; Tier 1 only</div>
+<div class="cl el">   RegistrationWatermark &middot; VoteTargetUnknown &middot; UtxoUnresolvable &middot; UtxoAlreadySpent</div>
+<div class="cl add" data-tip="F3: a referenced node id (initializer/receiver) beyond max_known_node_id cannot exist (contiguous ids) — checkable even for an unseeded node.">    NodeIdOutOfRange,   // F3 (added this review)</div>
+<div class="cl el">   ChainConfigMismatch &middot; BalanceMaxNodeIdMismatch</div>
+<div class="cl add" data-tip="[A] round 1: a genesis-anchored candidate has no pre-seed trust zone &mdash; an actor that acts before it is on the roster is invalid.">    UnseededActor,</div>
+<div class="cl add" data-tip="[E] round 1: new_public_key must be globally unique within the candidate.">    DuplicatePublicKey,</div>
+<div class="cl add" data-tip="[D] round 1: balance-only complex tx money-creation. UTXO-value side deferred to Story 7.1.">    InsufficientInputs,</div>
+<div class="cl ctx">}</div>
+    </div>
+  </div>
+
+  <!-- const assert -->
+  <div class="card">
+    <div class="top"><div class="kicker"><span>added &middot; compile guard</span></div><h3>const _: () = assert!(MAX_BLOCK_SIZE &le; u16::MAX)</h3>
+    <div class="tags"><span class="pill add">add</span></div></div>
+    <div class="expl"><dl><dt>What</dt><dd>Compile-time guard: <code>BlockEntry.len</code> is a <code>u16</code>, and the byte-exact FR6 trim casts <code>block.len() as u16</code>. If a future block size exceeded 65535, the cast would silently truncate the trim length. (Review round 1, Blind #5.)</dd></dl></div>
+    <div class="cap">api.rs</div>
+    <div class="code"><div class="cl add" data-tip="A larger MAX_BLOCK_SIZE would truncate set_len(len as u16) and mis-trim the signed-bytes preimage. Fail at compile time instead.">const _: () = assert!(MAX_BLOCK_SIZE &lt;= u16::MAX as usize);</div></div>
+  </div>
+
+  <!-- run_processing_pass -->
+  <div class="card" id="c-rpp">
+    <div class="top"><div class="kicker"><span>modified &middot; the reconstruct-and-validate driver</span></div>
+      <h3>fn run_processing_pass</h3>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR3</span><span class="pill fr">FR6</span><span class="pill fr">AC1</span><span class="pill fr">AC5</span></div>
+    </div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>The derive-only Story-5.3 pass now interleaves validation. Four additions: (1) reset the marked segment's spent-bits at entry, (2) compute <code>genesis_anchored</code>, (3) a forward loop that trims the read-back block, threads <code>prev_hash</code>, calls <code>validate_and_derive_block</code>, and rolls spent-bits back on any abort, (4) <span class="pill risk">F2</span> for a window-anchored candidate, seed the existence floor: the backward mark tracks the lowest-sequence balance block (via the cached <code>payload_type</code> flag bits &mdash; no read), and that one block is read at the mark's end to set <code>max_known_node_id</code> to the full window count.</dd>
+      <dt>Process</dt><dd>Runs synchronously inside <code>receive_block</code> on the FR2 <code>Collecting&rarr;Processing</code> transition. The reusable primitive is re-called by the Story-5.7 restart and Epic-6 deep-zone reconstruction.</dd>
+    </dl></div>
+    <div class="callout warn"><div class="h"><span class="ic">&#x25B2;</span>Scrutiny &mdash; spent-bit lifecycle symmetry</div>
+      The entry-reset and the failure-rollback both zero <code>marked[..count]</code>, establishing and restoring one baseline. This is correct only when the marked blocks are <b>not shared</b> with an already-active chain (true for the join/restart/deep-zone-new-branch flow). A chain-switch over shared active blocks must use a working copy &mdash; owned by Epic 6; the comment was narrowed to say exactly this.
+    </div>
+    <div class="cap">api.rs &middot; run_processing_pass &mdash; entry baseline + anchor kind</div>
+    <div class="code">
+<div class="cl el">   (backward-mark tip&rarr;anchor into `marked[..count]`)</div>
+<div class="cl add" data-tip="F2: the backward walk descends tip→anchor, so the last balance block it sees is the earliest. payload_type comes from the cached BlockEntry flag bits — no storage read during the mark.">            if entry.payload_type() == PAYLOAD_TYPE_BALANCE { floor_balance_idx = cur; }</div>
+<div class="cl add" data-tip="AC5: clean baseline for the marked segment so the rollback restores exactly this pass's flips (not the whole vector against unknown prior state).">        for slot in marked.iter().take(count) {</div>
+<div class="cl add">            self.blocks.clear_spent_bits(*slot);</div>
+<div class="cl add">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl add" data-tip="Genesis-anchored = the anchor is block #0 &rarr; the whole chain is re-derivable &rarr; NO pre-seed trust zone. This single bool drives the [A] UnseededActor gates.">        let genesis_anchored = count &gt; 0</div>
+<div class="cl el">           &amp;&amp; blocks.get(marked[count-1]).sequence() == 0;</div>
+<div class="cl ctx"> </div>
+<div class="cl add" data-tip="F2 existence floor: window-anchored only (genesis re-derives the watermark from block #0). One extra storage read of the earliest balance block; re-read + re-validated in the forward walk.">        if !genesis_anchored &amp;&amp; floor_balance_idx != NONE_REF</div>
+<div class="cl add">            &amp;&amp; let Ok(fb) = self.storage.read_block(floor_balance_idx)</div>
+<div class="cl add" data-tip="Trim the zero-padded read-back, then seed the watermark to the earliest balance block's full node count (incl. pre-window nodes).">        { /* trim to len, then */ self.node_info.set_max_known_node_id(payload.max_node_id()); }</div>
+    </div>
+    <div class="cap">api.rs &middot; run_processing_pass &mdash; forward validate loop + rollback</div>
+    <div class="code">
+<div class="cl add">        let mut prev_hash: Option&lt;[u8; 32]&gt; = None;</div>
+<div class="cl add">        let mut result = Ok(());</div>
+<div class="cl add">        for i in (0..count).rev() {</div>
+<div class="cl add">            let idx = marked[i];</div>
+<div class="cl el">           read_block(idx) &rarr; StorageRead on Err (elided)</div>
+<div class="cl add" data-tip="Durable backends store fixed-size slots and read back zero-padded. Trim to BlockEntry.len so the byte-exact FR6 checks see the signed bytes.">            let full = block.serialized_bytes();</div>
+<div class="cl add">            let n = match self.blocks.get(idx).map(|e| e.len() as usize) {</div>
+<div class="cl add">                Some(len) if len &gt; 0 &amp;&amp; len &lt;= full.len() =&gt; len,</div>
+<div class="cl add">                _ =&gt; full.len(),</div>
+<div class="cl add">            };</div>
+<div class="cl el">           BlockView::from_bytes(&amp;full[..n]) &rarr; StorageRead on Err</div>
+<div class="cl add">            let this_hash = view.hash();</div>
+<div class="cl add" data-tip="The core call &mdash; validate + derive one block; returns the earliest Invalid{block_idx}.">            if let Err(e) = self.validate_and_derive_block(</div>
+<div class="cl add">                view, idx, prev_hash, &amp;mut saw_balance_block, &amp;marked, genesis_anchored,</div>
+<div class="cl add">            ) {</div>
+<div class="cl add" data-tip="First violation wins &rarr; earliest offending block, per FR6/FR5.">                result = Err(e);</div>
+<div class="cl add">                break;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            prev_hash = Some(this_hash);</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="FR5 working-set rollback, UTXO half: undo every spent-bit this aborted pass flipped, back to the entry baseline.">        if result.is_err() {</div>
+<div class="cl add">            for slot in marked.iter().take(count) {</div>
+<div class="cl add">                self.blocks.clear_spent_bits(*slot);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        result</div>
+    </div>
+  </div>
+
+  <!-- validate_and_derive_block -->
+  <div class="card" id="c-vadb">
+    <div class="top"><div class="kicker"><span>added &middot; THE core FR6 method</span></div>
+      <h3>fn validate_and_derive_block</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR6</span><span class="pill fr">FR54</span><span class="pill fr">AC2&ndash;AC7</span></div>
+    </div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>Validates one candidate block against the FR6 invariant set while deriving its projection effects. Block-level gates run first, then a per-payload branch, then the shared FR37/FR36 tail.</dd>
+      <dt>Key rule</dt><dd>Per-node state-dependent checks are gated on <code>is_seeded</code> &mdash; the FR3 pre-seed trust rule. On a <b>genesis-anchored</b> candidate an unseeded actor is instead <code>UnseededActor</code> (there is no trust zone). The two genesis predicates: <code>is_genesis_zero</code> = seq 0; <code>is_genesis</code> = seq 0 or 1 (FR36 exemption only).</dd>
+    </dl>
+    <ul>
+      <li><b>[A]</b> unseeded-actor gate on creator + all three initializer sites, keyed on <code>genesis_anchored &amp;&amp; !is_genesis_zero</code>.</li>
+      <li><b>[E]</b> <code>key_is_registered</code> uniqueness before <code>register_node</code>.</li>
+      <li><b>[D]</b> balance-only <code>inputs &ge; outputs</code>; <b>[H]</b> UTXO resolution with <code>consuming_seq</code>.</li>
+    </ul>
+    </div>
+    <div class="callout risk"><div class="h"><span class="ic">&#x26A0;</span>Scrutiny &mdash; the pre-seed / genesis-anchored gate is the correctness crux</div>
+      The whole "trust pre-window history but fully re-prove a genesis chain" behavior rests on one bool and the <code>!is_genesis_zero</code> predicate. Confirm: (1) a genesis-anchored candidate cannot admit an actor before its registration; (2) a window-anchored candidate is <i>not</i> over-rejected for legitimately-trusted pre-window nodes. Round 2 unified the creator gate to <code>!is_genesis_zero</code> to match the tx-level sites.
+    </div>
+    <div class="cap">api.rs &middot; block-level invariants (AC2)</div>
+    <div class="code">
+<div class="cl add">        let is_genesis_zero = seq == 0;</div>
+<div class="cl add">        let is_genesis = is_genesis_zero || seq == 1;</div>
+<div class="cl add">        let invalid = |reason| ProcessingError::Invalid { block_idx: idx, reason };</div>
+<div class="cl add" data-tip="(a) size &le; durable-locked chain-config limit.">        if view.len() &gt; self.chain_config.block_size_limit() as usize {</div>
+<div class="cl add">            return Err(invalid(ValidationReason::BlockTooLarge));</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="(b) links to the immediately-preceding candidate block; the anchor has prev_hash == None.">        if let Some(ph) = prev_hash &amp;&amp; view.previous_hash() != &amp;ph[..] {</div>
+<div class="cl add">            return Err(invalid(ValidationReason::PreviousHashMismatch));</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="(c) block-creator signature &mdash; the first anywhere in the crate.">        match self.verify_block_creator_signature(&amp;view) {</div>
+<div class="cl add">            Some(false) =&gt; return Err(invalid(ValidationReason::CreatorSignatureInvalid)),</div>
+<div class="cl add" data-tip="ROUND-2 FIX (Blind #1): was !is_genesis; unified to !is_genesis_zero so only block #0 is bootstrap-exempt &mdash; consistent with the tx-level actor gates. Block #1's config creator is node-0 &rarr; trust anchor &rarr; never None.">            None if genesis_anchored &amp;&amp; !is_genesis_zero =&gt; {</div>
+<div class="cl add">                return Err(invalid(ValidationReason::UnseededActor));</div>
+<div class="cl add">            }</div>
+<div class="cl add">            _ =&gt; {}</div>
+<div class="cl add">        }</div>
+    </div>
+    <div class="cap">api.rs &middot; node-transfer branch (AC3/AC5/AC7) &mdash; load-bearing gates</div>
+    <div class="code">
+<div class="cl add">        let init = nt.initializer();</div>
+<div class="cl add" data-tip="[A] Genesis-anchored: an unseeded initializer transacts before it exists &rarr; invalid. Window-anchored: trusted pre-window history (no error).">        if genesis_anchored &amp;&amp; !is_genesis_zero &amp;&amp; !self.node_info.is_seeded(init) {</div>
+<div class="cl add">            return Err(invalid(ValidationReason::UnseededActor));</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="F3 node-existence bound: input (init) AND output (receiver) must be within [0, watermark] — a node beyond the watermark cannot exist. Checkable even for an unseeded node; gated on roster_bounded (watermark authoritative).">        if roster_bounded &amp;&amp; !is_genesis_zero {   // F3</div>
+<div class="cl add">            self.check_node_id_in_range(init).map_err(&amp;invalid)?;         // input</div>
+<div class="cl add">            self.check_node_id_in_range(nt.receiver()).map_err(&amp;invalid)?; // output</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="State-dependent FR6 checks apply once the initializer is derivable (past its pre-seed zone). Intrinsic invariants (self-vote, anchor-before-block) are Tier-1-owned &mdash; not re-checked here.">        if !is_genesis_zero &amp;&amp; self.node_info.is_seeded(init) {</div>
+<div class="cl del" data-tip="REMOVED (this review): no-self-vote is intrinsic (decidable from block bytes alone) and enforced at Tier-1 intake for every admitted block. The pass re-check was redundant defense-in-depth over a block that already passed Tier 1.">            self.check_self_vote(init, vote).map_err(&amp;invalid)?;   // &rarr; Tier 1</div>
+<div class="cl add">            self.check_vote_target(vote).map_err(&amp;invalid)?;</div>
+<div class="cl del" data-tip="REMOVED (this review): anchor-before-block is likewise intrinsic and Tier-1-owned.">            if seq &le; nt.anchor_sequence() { &hellip; AnchorNotBeforeBlock }   // &rarr; Tier 1</div>
+<div class="cl el">           verify_tx_signature &middot; balance &ge; amount+fee (elided)</div>
+<div class="cl add">        }</div>
+<div class="cl el">   is_genesis_zero &rarr; FR54(d) mint (credit receiver, no debit); else debit/credit (elided)</div>
+    </div>
+    <div class="cap">api.rs &middot; registration branch (AC3) &mdash; watermark, [A], [E]</div>
+    <div class="code">
+<div class="cl add" data-tip="[A] the registering initializer must be an existing (seeded) node; block #0's node-0 self-registration is the FR54 bootstrap exception.">        if genesis_anchored &amp;&amp; !is_genesis_zero &amp;&amp; !self.node_info.is_seeded(init) {</div>
+<div class="cl add">            return Err(invalid(ValidationReason::UnseededActor));</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="F2: monotonicity reads the incremental watermark, authoritative only once established — block #0 (genesis-anchored) or the first balance block (window-anchored). Before that the registration is trusted (AC4), not rejected against a 0 watermark.">        if genesis_anchored || *saw_balance_block {   // F2 gate</div>
+<div class="cl add" data-tip="new_node_id must equal pre-block watermark + 1 (stride-1 within a block).">            let expected = self.node_info.max_known_node_id().wrapping_add(1);</div>
+<div class="cl add">            if node_id != expected { return Err(invalid(ValidationReason::RegistrationWatermark)); }</div>
+<div class="cl add">        }</div>
+<div class="cl del" data-tip="REMOVED (this review): registration self-vote re-check &mdash; intrinsic, Tier-1-owned.">           if is_seeded(init): self-vote &rarr; Tier 1 (removed here)</div>
+<div class="cl el">           if is_seeded(init): vote-target &middot; verify_tx_signature &middot; balance &middot; debit price+fee</div>
+<div class="cl add" data-tip="[E] ROUND-2: moved before the watermark write so a rejected registration leaves no dirty state. Within-block earlier registrations are already seeded &rarr; same-block collision caught.">        if self.node_info.key_is_registered(reg.new_public_key()) {</div>
+<div class="cl add">            return Err(invalid(ValidationReason::DuplicatePublicKey));</div>
+<div class="cl add">        }</div>
+<div class="cl el">           advance watermark (in-range id) &middot; register_node(node_id, new_public_key, idx)</div>
+    </div>
+    <div class="cap">api.rs &middot; complex branch (AC3) &mdash; [H] UTXO causality, [D] inputs&ge;outputs</div>
+    <div class="code">
+<div class="cl add" data-tip="[H] resolve against the candidate segment, only blocks earlier than this one; require spent-bit 0 then flip. UTXO value + signature deferred to Story 7.1.">                has_utxo_input = true;</div>
+<div class="cl add">                self.resolve_and_spend_utxo(marked, seq, &amp;tr, oi).map_err(&amp;invalid)?;</div>
+<div class="cl del" data-tip="REMOVED (this review): balance-input self-vote + anchor-before-block re-checks &mdash; intrinsic, Tier-1-owned.">           balance inputs: self-vote &middot; anchor &rarr; Tier 1 (removed here)</div>
+<div class="cl el">           balance inputs: [A] unseeded gate &middot; vote-target &middot; balance &middot; debit</div>
+<div class="cl el">           balance outputs: credit seeded receivers &middot; out_sum</div>
+<div class="cl add" data-tip="[D] balance-only tx (no UTXO input) with &ge;1 input; zero-input carry-forward exempt. UTXO-side value sum lands with the Story-7.1 cache.">        if !has_utxo_input &amp;&amp; cx.input_count() &gt; 0 &amp;&amp; out_sum &gt; in_sum {</div>
+<div class="cl add">            return Err(invalid(ValidationReason::InsufficientInputs));</div>
+<div class="cl add">        }</div>
+    </div>
+    <div class="cap">api.rs &middot; chain-config (AC6) + approval (AC8 deferred)</div>
+    <div class="code">
+<div class="cl add" data-tip="AC6: every payload_type=3 block must be byte-identical to the durable-locked config. FR7 content-signature is Story 5.6.">        if let Some(locked) = self.chain_config.initial_chain_config_bytes()</div>
+<div class="cl add">            &amp;&amp; view.payload() != locked {</div>
+<div class="cl add">            return Err(invalid(ValidationReason::ChainConfigMismatch));</div>
+<div class="cl add">        }</div>
+<div class="cl el">   _ (payload_type=4 approval): full validation deferred to Epic 6 (ADR-015 subgroup primitive unbuilt)</div>
+    </div>
+  </div>
+
+  <!-- verify_block_creator_signature -->
+  <div class="card">
+    <div class="top"><div class="kicker"><span>added &middot; crypto</span></div><h3>fn verify_block_creator_signature &rarr; Option&lt;bool&gt;</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR6</span><span class="pill fr">FR69</span></div></div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>Verifies the block-creator signature over the signing preimage (full block bytes, trailing-64 header signature zeroed &mdash; what <code>build_signed</code> signs). <code>None</code> = creator key not derivable (pre-seed &rarr; trusted). Node #0 resolves to the FR69 trust anchor.</dd>
+    </dl></div>
+    <div class="callout warn"><div class="h"><span class="ic">&#x25B2;</span>Scrutiny &mdash; preimage &amp; trust anchor</div>
+      Confirm the zeroed region <code>[HEADER_SIZE&minus;64 .. HEADER_SIZE]</code> matches <code>build_signed</code>, and that <code>creator == 0</code> always resolves to <code>node_zero_public_key</code> (so a genesis block is provable from construction). Both were spot-verified by the Edge Case Hunter.</div>
+    <div class="cap">api.rs &middot; verify_block_creator_signature</div>
+    <div class="code">
+<div class="cl add">    fn verify_block_creator_signature(&amp;self, view: &amp;BlockView) -&gt; Option&lt;bool&gt; {</div>
+<div class="cl add">        let creator = view.creator();</div>
+<div class="cl add" data-tip="Node #0 &rarr; FR69 trust anchor, available from construction. Any other creator's key must be derivable, else None (pre-seed / unseeded).">        let key: [u8; PUBLIC_KEY_SIZE] = if creator == 0 {</div>
+<div class="cl add">            self.node_zero_public_key</div>
+<div class="cl add">        } else {</div>
+<div class="cl add">            *self.node_info.public_key_of(creator)?</div>
+<div class="cl add">        };</div>
+<div class="cl add">        let sig_off = HEADER_SIZE - 64;</div>
+<div class="cl add">        let bytes = view.serialized_bytes();</div>
+<div class="cl add">        let mut preimage = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        preimage[..bytes.len()].copy_from_slice(bytes);</div>
+<div class="cl add" data-tip="Zero the trailing-64 header signature field &mdash; the exact preimage build_signed signs.">        for b in preimage[sig_off..HEADER_SIZE].iter_mut() { *b = 0; }</div>
+<div class="cl add">        Some(verify_signature_bytes(&amp;self.crypto, &amp;preimage[..bytes.len()], view.signature(), &amp;key))</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+
+  <!-- vote helpers -->
+  <div class="card">
+    <div class="top"><div class="kicker"><span>added &middot; node-existence checks (AC5)</span></div><h3>fn check_vote_target &middot; fn check_node_id_in_range</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR6</span><span class="pill fr">FR37</span><span class="pill fr">FR54</span></div></div>
+    <div class="expl"><dl><dt>What</dt><dd>Vote-target existence: a <code>vote</code> must name a node that exists on the candidate. Since node ids are contiguous (stride-1 registration, no renumbering), "exists" ⟺ <code>vote &le; max_known_node_id</code> &mdash; a <b>watermark range check</b>, not a per-node lookup. <code>vote == 0</code> is the permanent node-#0 target.</dd>
+      <dt data-tip="See finding F2 below.">Fixed here</dt><dd>Was <code>is_seeded(vote)</code>. On a <b>window-anchored</b> candidate that falsely rejected a legitimate vote for a node whose <i>individual</i> balance-block coverage lands later in the window than the referencing tx (FR50 replays emit head-ward). The watermark is set to the full node count by the window's first balance block, so the range check resolves every existing target. See F2.</dd>
+      <dt data-tip="See finding F1 below.">Removed here</dt><dd><code>check_self_vote</code> was deleted this review: no-self-vote is <i>intrinsic</i> (decidable from block bytes alone), owned by the Tier-1 intake gate that every admitted block already passed &mdash; the pass copy was redundant. The <code>SelfVote</code> / <code>AnchorNotBeforeBlock</code> <code>ValidationReason</code> variants went with it.</dd></dl></div>
+    <div class="cap">api.rs</div>
+    <div class="code">
+<div class="cl del" data-tip="REMOVED (this review): intrinsic + Tier-1-owned. Coverage now lives in staged_validation's tier1_rejects_self_vote / _complex_balance_input_self_vote / _registration_self_vote (added) tests.">    fn check_self_vote(&hellip;) { &hellip; if initializer == vote { Err(SelfVote) } &hellip; }   // &rarr; deleted</div>
+<div class="cl ctx"> </div>
+<div class="cl add">    fn check_vote_target(&amp;self, vote: u32) -&gt; Result&lt;(), ValidationReason&gt; {</div>
+<div class="cl del" data-tip="OLD: per-node lookup — false VoteTargetUnknown on a window-anchored candidate when the target's own balance-block coverage lands after the referencing tx.">        if vote == 0 || self.node_info.is_seeded(vote) { Ok(()) }</div>
+<div class="cl add" data-tip="FIX (F2): watermark range check. Contiguous ids ⇒ exists ⟺ vote ≤ max_known_node_id; the first balance block sets the watermark to the full (incl. pre-window) count. vote==0 subsumed, kept explicit as the node-#0 target.">        if vote == 0 || vote &lt;= self.node_info.max_known_node_id() { Ok(()) }</div>
+<div class="cl add">        else { Err(ValidationReason::VoteTargetUnknown) }</div>
+<div class="cl add">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl add" data-tip="F3: same range logic for any referenced node id (initializer/receiver), on both input and output sides — bounds an unseeded node's existence.">    fn check_node_id_in_range(&amp;self, node_id: u32) -&gt; Result&lt;(), ValidationReason&gt; {</div>
+<div class="cl add">        if node_id &lt;= self.node_info.max_known_node_id() { Ok(()) }</div>
+<div class="cl add">        else { Err(ValidationReason::NodeIdOutOfRange) }</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+
+  <!-- resolve_and_spend_utxo -->
+  <div class="card" id="c-utxo">
+    <div class="top"><div class="kicker"><span>added &middot; UTXO (AC4)</span></div><h3>fn resolve_and_spend_utxo</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR6</span><span class="pill fr">ADR-016</span></div></div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>Resolves a wire <code>(tr_hash, output_index)</code> against the marked segment, requires the spent-bit == 0, then flips it. <code>UtxoAlreadySpent</code> on a double-spend, <code>UtxoUnresolvable</code> otherwise.</dd>
+      <dt>Round 1/2</dt><dd>The <code>consuming_seq</code> parameter (round 1 [H]) constrains resolution to <b>causally-earlier</b> blocks. Same-block chaining is conservatively forbidden (<code>&gt;=</code>, not <code>&gt;</code>) &mdash; round-2 doc note.</dd>
+    </dl></div>
+    <div class="callout warn"><div class="h"><span class="ic">&#x25B2;</span>Scrutiny &mdash; causality boundary &amp; fail-safe</div>
+      The <code>sequence() &gt;= consuming_seq</code> skip is what stops a tx spending an output that does not exist yet. The bit read fails <b>safe</b> (out-of-range reads as spent). Untested by a dedicated case (no UTXO builder in the harness) &mdash; see AC4.</div>
+    <div class="cap">api.rs &middot; resolve_and_spend_utxo</div>
+    <div class="code">
+<div class="cl add">        for &amp;m_idx in marked.iter() {</div>
+<div class="cl add">            if m_idx == NONE_REF { continue; }</div>
+<div class="cl add" data-tip="[H] Causality: skip blocks at/after the consuming block's sequence &mdash; a UTXO output can only be consumed by a later block. Same-block chaining conservatively forbidden; tx-order-aware resolution &rarr; Story 7.1.">            if self.blocks.get(m_idx).is_none_or(|e| e.sequence() &gt;= consuming_seq) {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl el">           read_block(m_idx); skip on Err</div>
+<div class="cl add" data-tip="resolve_utxo_bit hashes candidate txs to find the containing block + flattened bit position.">            if let Some(bit) = resolve_utxo_bit(&amp;candidate.view(), tr_hash, output_index) {</div>
+<div class="cl add">                return match self.blocks.spent_bit(m_idx, bit) {</div>
+<div class="cl add" data-tip="Unspent &rarr; consume: flip 0&rarr;1 and accept.">                    Some(false) =&gt; { self.blocks.set_spent_bit(m_idx, bit, true); Ok(()) }</div>
+<div class="cl add" data-tip="Double-spend: the bit was already 1.">                    Some(true) =&gt; Err(ValidationReason::UtxoAlreadySpent),</div>
+<div class="cl add">                    None =&gt; Err(ValidationReason::UtxoUnresolvable),</div>
+<div class="cl add">                };</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        Err(ValidationReason::UtxoUnresolvable)</div>
+    </div>
+  </div>
+
+  <!-- promote + seam -->
+  <div class="card" id="c-ready">
+    <div class="top"><div class="kicker"><span>added / modified &middot; the Ready transition (AC9/AC10)</span></div>
+      <h3>fn promote_candidate_active + receive_block seam</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill mod">mod</span><span class="pill fr">FR4</span><span class="pill fr">FR9</span></div></div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>On a clean pass: walk tip&rarr;anchor flipping every block <code>Stored&rarr;Active</code> + <code>on_active_chain</code>, set the active head, and move <code>Processing&rarr;Ready</code>. On failure: reset the working set and revert to Collecting (the offending <code>block_idx</code> is the Story-5.5 deletion target).</dd>
+      <dt>Note</dt><dd><code>promote_candidate_active</code> uses the new bidirectional <code>set_status</code>/<code>set_on_active_chain</code> setters &mdash; the reverse direction is reused by FR5 recovery and the Epic-6 chain-switch.</dd>
+    </dl></div>
+    <div class="cap">api.rs &middot; receive_block &mdash; the FR6/FR4 seam (Ok/Err)</div>
+    <div class="code">
+<div class="cl add">            match self.run_processing_pass(candidate_tip_idx) {</div>
+<div class="cl add" data-tip="FR6 passed over the full candidate &rarr; FR4 Ready.">                Ok(()) =&gt; {</div>
+<div class="cl add">                    self.promote_candidate_active(candidate_tip_idx);</div>
+<div class="cl add">                    self.set_lifecycle_phase(LifecyclePhase::Ready);</div>
+<div class="cl add">                }</div>
+<div class="cl add" data-tip="Minimal FR5 phase-revert; spent-bits already rolled back inside the pass; durable deletion is Story 5.5.">                Err(_) =&gt; {</div>
+<div class="cl add">                    self.node_info.reset();</div>
+<div class="cl add">                    self.reset_vote_engine();</div>
+<div class="cl add">                    self.set_lifecycle_phase(LifecyclePhase::Collecting);</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+    </div>
+    <div class="cap">api.rs &middot; promote_candidate_active</div>
+    <div class="code">
+<div class="cl add">    fn promote_candidate_active(&amp;mut self, candidate_tip_idx: u32) {</div>
+<div class="cl add">        let mut cur = candidate_tip_idx;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add" data-tip="FR9 Tier-3 driver: the (Stored,Active) edge was legal since Epic 4 but undriven until now.">            self.blocks.set_status(cur, BlockStatus::Active);</div>
+<div class="cl add">            self.blocks.set_on_active_chain(cur, true);</div>
+<div class="cl el">           walk parent_ref; break at NONE_REF / missing</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="Overwrites any Story-5.2 bootstrap placeholder with the validated tip.">        self.active_chain_head_idx = candidate_tip_idx;</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+
+  <!-- test fixture -->
+  <div class="card">
+    <div class="top"><div class="kicker"><span>modified &middot; test fixture</span></div><h3>fn registration_block &mdash; two-signer</h3>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">test</span></div></div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>Rebuilt to a real cross-key registration: the <b>initializer</b> ([1u8], the universal seeded key) signs the transaction; a <b>distinct new key</b> ([pk_byte]) signs the proof-of-possession, giving a unique <code>new_public_key</code>. <code>Registration::new_signed</code> uses one signer for both &mdash; impossible here &mdash; so it builds via <code>Registration::new</code> with the two signatures computed separately.</dd>
+      <dt>Why it matters</dt><dd>Closes round-1 Blind #1 (the fixtures had collapsed every key to <code>pubkey([1u8])</code>, so signer-key resolution and the dual-signature layout were never exercised).</dd>
+    </dl></div>
+    <div class="cap">api.rs &middot; registration_block (test)</div>
+    <div class="code">
+<div class="cl add">        let init_signer = Crypto::new([1u8; PRIVATE_KEY_SIZE]).ok().expect("init key");</div>
+<div class="cl add" data-tip="A distinct key &rarr; a unique new_public_key that will not trip the [E] uniqueness check.">        let new_signer = Crypto::new([pk_byte; PRIVATE_KEY_SIZE]).ok().expect("new key");</div>
+<div class="cl add">        let new_pk = *new_signer.public_key().serialize();</div>
+<div class="cl add" data-tip="Proof-of-possession: the NEW key signs its own public key (a Tier-1 gate).">        new_key_sig.copy_from_slice(&amp;new_signer.sign(&amp;new_pk).serialize()[..64]);</div>
+<div class="cl add">        let unsigned = Registration::new(0, initializer, new_node_id, 50, 1, &amp;new_pk, &amp;new_key_sig, &amp;zero);</div>
+<div class="cl add" data-tip="Transaction signature: the INITIALIZER's key signs the tx (sig field zeroed, new-key sig present) &mdash; the new_signed convention.">        tx_sig.copy_from_slice(&amp;init_signer.sign(unsigned.as_bytes()).serialize()[..64]);</div>
+<div class="cl add">        let reg = Registration::new(0, initializer, new_node_id, 50, 1, &amp;new_pk, &amp;new_key_sig, &amp;tx_sig);</div>
+    </div>
+  </div>
+</section>
+
+<!-- blocks.rs -->
+<section id="f-blocks">
+  <div class="filehead"><h3>src/blocks.rs</h3><span class="badge"><span class="p">+150</span> / <span class="m">&minus;11</span></span></div>
+  <p class="filerole">The bidirectional value setters that carve a narrow, invariant-preserving exception into the "no in-place mutation" rule, the <code>len</code> field for the byte-exact trim, and (this review) the <code>payload_type</code> cached in free <code>flags</code> bits for the FR3 floor scan.</p>
+
+  <div class="card" id="c-setters">
+    <div class="top"><div class="kicker"><span>added &middot; plain bidirectional setters (Decision #2)</span></div>
+      <h3>set_status &middot; set_on_active_chain &middot; set_spent_bit &middot; clear_spent_bits &middot; spent_bit</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR4</span><span class="pill fr">FR9</span><span class="pill fr">ADR-016</span></div></div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>Five <code>pub(crate)</code> <code>BlockTable</code> setters on already-inserted blocks. <b>Value-based and bidirectional on purpose</b>: the Ready transition sets <code>Stored&rarr;Active</code> / <code>0&rarr;1</code>; the FR5 recovery (5.5) and FR23 chain-switch (Epic 6) <i>reverse</i> the same fields &mdash; so a one-way <code>promote</code>/<code>flip</code> would be wrong.</dd>
+      <dt>Invariant</dt><dd>Only non-identity metadata (status bits, on-chain bit, spent-bits) is mutable; <code>hash</code>/<code>sequence</code>/<code>parent_ref</code> stay immutable &mdash; the module-doc rule was narrowed, not broken. All return <code>false</code> / no-op on an empty slot. The read side (<code>spent_bit</code>) fails safe: out-of-range reads as spent.</dd>
+    </dl></div>
+    <div class="cap">blocks.rs &middot; representative setter (the other three share this exact shape)</div>
+    <div class="code">
+<div class="cl add">    pub(crate) fn set_status(&amp;mut self, idx: u32, status: BlockStatus) -&gt; bool {</div>
+<div class="cl add">        match self.blocks.get_mut(idx as usize) {</div>
+<div class="cl add" data-tip="Never mutates an empty slot &mdash; same structural-not-identity rationale as adjust_head_ref_count.">            Some(entry) if !entry.is_empty_slot() =&gt; { entry.set_status(status); true }</div>
+<div class="cl add">            _ =&gt; false,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl el">   set_on_active_chain / set_spent_bit share this shape verbatim (idx&rarr;get_mut&rarr;guard&rarr;set)</div>
+<div class="cl ctx"> </div>
+<div class="cl add" data-tip="FR5 rollback UTXO half: reset the whole spent-bit vector to the all-zero construction default.">    pub(crate) fn clear_spent_bits(&amp;mut self, idx: u32) {</div>
+<div class="cl add">        if let Some(entry) = self.blocks.get_mut(idx as usize) &amp;&amp; !entry.is_empty_slot() {</div>
+<div class="cl add">            entry.spent_bits = [0u8; SPENT_BITS_BYTES];</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+    </div>
+    <div class="cap">blocks.rs &middot; BlockEntry::spent_bit &mdash; fail-safe read</div>
+    <div class="code">
+<div class="cl add">    pub(crate) fn spent_bit(&amp;self, bit: usize) -&gt; bool {</div>
+<div class="cl add" data-tip="Out-of-range bit reads as SPENT &mdash; a malformed/oversized reference can never be treated as unspent by the double-spend check.">        if bit / 8 &gt;= SPENT_BITS_BYTES { return true; }</div>
+<div class="cl add">        self.spent_bits[bit / 8] &amp; (1u8 &lt;&lt; (bit % 8)) != 0</div>
+<div class="cl add">    }</div>
+    </div>
+    <div class="callout info"><div class="h"><span class="ic">i</span>No size cost</div>The new <code>len: u16</code> field consumed the 2 bytes of tail padding the 74-byte layout already wasted &mdash; <code>size_of::&lt;BlockEntry&gt;()</code> stays <b>76 B</b> (the size-pin test was updated).</div>
+  </div>
+
+  <div class="card" id="c-payloadtype">
+    <div class="top"><div class="kicker"><span>added &middot; this review (F2 / F3)</span></div>
+      <h3>BlockEntry::set_payload_type &middot; payload_type</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR3</span><span class="pill fr">FR6</span></div></div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>Caches the block's <code>payload_type</code> (1&ndash;4) in the free <code>flags</code> bits 3-4 as <code>payload_type - 1</code> (a 2-bit code), stamped at admission (<code>tier1_admit</code> + the construction-time genesis #0/#1). Lets the processing-pass backward mark locate the earliest balance block &mdash; the FR3 existence-floor seed source (F2) &mdash; without a storage read per block; the resulting authoritative watermark also underpins the F3 referenced-node range check.</dd>
+      <dt>No size cost</dt><dd>Reuses free flag bits (bit 0 = on-active-chain, bits 1-2 = status, <b>bits 3-4 = payload_type</b>, bits 5-7 still free); <code>size_of::&lt;BlockEntry&gt;()</code> stays <b>76 B</b>. Default <code>flags == 0</code> decodes to <code>transaction</code>; only an explicitly-stamped entry is authoritative (the balance-only floor scan skips the rest).</dd>
+    </dl></div>
+    <div class="cap">blocks.rs &middot; flags bits 3-4 encoding</div>
+    <div class="code">
+<div class="cl add">const FLAG_PAYLOAD_TYPE_SHIFT: u8 = 3;</div>
+<div class="cl add">const FLAG_PAYLOAD_TYPE_MASK: u8 = 0b0001_1000;</div>
+<div class="cl ctx"> </div>
+<div class="cl add" data-tip="payload_type - 1 → 2-bit code (transaction=0, balance=1, chain-config=2, approval=3). A value outside 1..=4 is clamped into the field; admission only passes Tier-1-validated types.">    pub(crate) fn set_payload_type(&amp;mut self, payload_type: u8) {</div>
+<div class="cl add">        let code = payload_type.wrapping_sub(1) &amp; 0b11;</div>
+<div class="cl add">        self.flags = (self.flags &amp; !FLAG_PAYLOAD_TYPE_MASK)</div>
+<div class="cl add">            | ((code &lt;&lt; FLAG_PAYLOAD_TYPE_SHIFT) &amp; FLAG_PAYLOAD_TYPE_MASK);</div>
+<div class="cl add">    }</div>
+<div class="cl add">    pub(crate) fn payload_type(&amp;self) -&gt; u8 {</div>
+<div class="cl add">        ((self.flags &amp; FLAG_PAYLOAD_TYPE_MASK) &gt;&gt; FLAG_PAYLOAD_TYPE_SHIFT) + 1</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+</section>
+
+<!-- node_info.rs -->
+<section id="f-nodeinfo">
+  <div class="filehead"><h3>src/node_info.rs</h3><span class="badge"><span class="p">+10</span></span></div>
+  <p class="filerole">One helper: the FR6 registration uniqueness check.</p>
+  <div class="card">
+    <div class="top"><div class="kicker"><span>added &middot; uniqueness (AC3, [E])</span></div><h3>fn key_is_registered</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR6</span></div></div>
+    <div class="expl"><dl><dt>What</dt><dd>Bounded O(MAX_NODES) scan of seeded slots for a matching public key. Round-2 latent note: the <code>[..n]</code> compare is full for the only embedded backend (schnorr, PK=32); a BLS PK&gt;32 would compare a prefix &mdash; recorded, moot for embedded.</dd></dl></div>
+    <div class="cap">node_info.rs</div>
+    <div class="code">
+<div class="cl add">    pub(crate) fn key_is_registered(&amp;self, public_key: &amp;[u8]) -&gt; bool {</div>
+<div class="cl add">        let n = public_key.len().min(PUBLIC_KEY_SIZE);</div>
+<div class="cl add" data-tip="Scans only seeded slots (seed_source_idx != NONE_REF); an empty slot's all-zero key can never match.">        (0..MAX_NODES).any(|slot| {</div>
+<div class="cl add">            self.seed_source_idx[slot] != NONE_REF &amp;&amp; self.public_keys[slot][..n] == public_key[..n]</div>
+<div class="cl add">        })</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+</section>
+
+<!-- spent_bits.rs -->
+<section id="f-spent">
+  <div class="filehead"><h3>src/spent_bits.rs</h3><span class="badge"><span class="p">+50</span> / <span class="m">&minus;7</span></span></div>
+  <p class="filerole">The wire-reference resolver: maps a <code>(tr_hash, output_index)</code> input reference to a block-level spent-bit position.</p>
+  <div class="card">
+    <div class="top"><div class="kicker"><span>added &middot; UTXO reference resolution</span></div><h3>fn resolve_utxo_bit</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR6</span><span class="pill fr">ADR-016</span></div></div>
+    <div class="expl"><dl>
+      <dt>What</dt><dd>Bridges the wire&harr;model divergence: the wire references an output by the <i>referenced transaction's</i> hash + <code>output_index</code>, while the spent-bit model addresses <code>(block, position)</code>. With no tx-hash&rarr;block index, it hashes candidate txs, locates the containing block, and flattens the block's UTXO outputs in order to a bit position.</dd>
+      <dt>Deferred</dt><dd>The O(1) FR34 block-navigation/UTXO cache that avoids the per-input re-hash is Story 7.1.</dd>
+    </dl></div>
+    <div class="cap">spent_bits.rs &middot; resolve_utxo_bit</div>
+    <div class="code">
+<div class="cl add">    let txs = view.transactions()?;</div>
+<div class="cl add" data-tip="base = UTXO outputs contributed by complex txs preceding this one &mdash; this block's flattened stream offset.">    let mut base = 0usize;</div>
+<div class="cl add">    for tx in txs.iter() {</div>
+<div class="cl add">        let Some(cx) = tx.as_complex() else { continue; };</div>
+<div class="cl add">        let utxo_output_count = cx.outputs().filter(|o| o.as_utxo().is_some()).count();</div>
+<div class="cl add" data-tip="Match the referenced transaction by canonical hash.">        if &amp;tx.hash()[..] == tr_hash {</div>
+<div class="cl add" data-tip="output_index within the matched tx's UTXO outputs &rarr; return its position in the whole block's stream.">            let oi = output_index as usize;</div>
+<div class="cl add">            return (oi &lt; utxo_output_count).then_some(base + oi);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        base += utxo_output_count;</div>
+<div class="cl add">    }</div>
+<div class="cl add">    None</div>
+    </div>
+  </div>
+</section>
+
+<!-- staged_validation.rs -->
+<section id="f-staged">
+  <div class="filehead"><h3>src/staged_validation.rs</h3><span class="badge"><span class="p">+1</span> / <span class="m">&minus;1</span></span></div>
+  <p class="filerole">One-line visibility change &mdash; reuse, not reinvention.</p>
+  <div class="card">
+    <div class="top"><div class="kicker"><span>modified &middot; visibility</span></div><h3>fn verify_signature_bytes &rarr; pub(crate)</h3>
+      <div class="tags"><span class="pill mod">mod</span></div></div>
+    <div class="expl"><dl><dt>What</dt><dd>The existing Tier-1 signature verifier is raised to <code>pub(crate)</code> so the new block-creator and transaction signature checks reuse it rather than duplicating the wire-bytes &rarr; <code>Signature</code>/<code>PublicKey</code> conversion.</dd></dl></div>
+    <div class="cap">staged_validation.rs</div>
+    <div class="code">
+<div class="cl del">fn verify_signature_bytes&lt;C: CryptoTrait&gt;(</div>
+<div class="cl add">pub(crate) fn verify_signature_bytes&lt;C: CryptoTrait&gt;(</div>
+    </div>
+  </div>
+</section>
+
+<!-- tests -->
+<section id="tests">
+  <div class="eyebrow">Verify</div>
+  <h2>Tests &mdash; 138 &rarr; 145</h2>
+  <p class="lead">Seven new FR6 negative/positive cases, plus the reconciled Story-5.2/5.3 fixtures (now FR6-valid, all <code>[1u8]</code>-signed). AC4's UTXO paths lack a dedicated test &mdash; the harness has no complex/UTXO block builder (honest deferral, see checklist).</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Test</th><th>Asserts</th><th>AC</th></tr></thead>
+    <tbody>
+      <tr><td><code>fr4_seam_reaches_ready_and_promotes_active</code></td><td>valid genesis candidate &rarr; Ready; tip Active; active head set</td><td class="tnum">AC9</td></tr>
+      <tr><td><code>fr5_seam_reverts_to_collecting_on_invalid_candidate</code></td><td>invalid candidate &rarr; Collecting, not Ready; working set reset</td><td class="tnum">AC10</td></tr>
+      <tr><td><code>fr6_rejects_wrong_block_creator_signature</code></td><td>creator sig by wrong key &rarr; <code>CreatorSignatureInvalid</code></td><td class="tnum">AC2</td></tr>
+      <tr><td><code>fr6_rejects_out_of_sequence_registration</code></td><td><code>new_node_id &ne; watermark+1</code> &rarr; <code>RegistrationWatermark</code></td><td class="tnum">AC3</td></tr>
+      <tr><td><code>fr6_rejects_duplicate_public_key</code></td><td>colliding <code>new_public_key</code> &rarr; <code>DuplicatePublicKey</code></td><td class="tnum">AC3</td></tr>
+      <tr><td><code>fr6_rejects_unseeded_actor_on_genesis_anchored_candidate</code></td><td>unseeded initializer on genesis-anchored &rarr; <code>UnseededActor</code></td><td class="tnum">AC2/4</td></tr>
+      <tr><td><code>fr6_rejects_unknown_vote_target</code></td><td>vote for node &gt; watermark &rarr; <code>VoteTargetUnknown</code></td><td class="tnum">AC5</td></tr>
+      <tr><td><code>fr6_vote_target_in_range_but_not_individually_seeded_is_accepted</code></td><td>F2 regression: vote for in-range (≤ watermark) but not individually-seeded node &rarr; accepted; &gt; watermark &rarr; rejected</td><td class="tnum">AC5</td></tr>
+      <tr><td><code>fr6_window_anchored_registration_before_first_balance_is_trusted</code></td><td>F2 regression: window-anchored registration before the first balance block is trusted (not rejected against a 0 watermark)</td><td class="tnum">AC3</td></tr>
+      <tr><td><code>fr6_rejects_out_of_range_referenced_node</code></td><td>F3: a transfer whose initializer (input) or receiver (output) is beyond the watermark &rarr; <code>NodeIdOutOfRange</code>, even for an unseeded node</td><td class="tnum">AC5</td></tr>
+      <tr><td><code>fr6_rejects_later_balance_block_max_node_id_mismatch</code></td><td>later balance <code>max_node_id &ne; watermark</code> &rarr; mismatch</td><td class="tnum">AC7</td></tr>
+      <tr><td><code>fr6_rejects_divergent_chain_config</code></td><td>config content &ne; locked &rarr; <code>ChainConfigMismatch</code></td><td class="tnum">AC6</td></tr>
+      <tr><td><code>fr3_*</code> (reconciled: derives_*, watermark, backward_mark, clock_independent, preseed&hellip;)</td><td>projection tests now FR6-valid; determinism</td><td class="tnum">AC1/11</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="checklist">
+  <div class="eyebrow">For the human reviewer</div>
+  <h2>Reviewer checklist</h2>
+  <p class="lead">The load-bearing things a human should confirm &mdash; the parts a test suite can miss. Session-local ticks (no persistence).</p>
+  <ul class="chk">
+    <li><input type="checkbox" id="k1"><label for="k1"><b>Pre-seed gate, both directions.</b> A genesis-anchored candidate rejects any actor that acts before its registration (<code>UnseededActor</code>); a window-anchored candidate is <i>not</i> over-rejected for legitimately-trusted pre-window nodes. <span class="why">The correctness crux &mdash; one bool + <code>!is_genesis_zero</code>.</span></label></li>
+    <li><input type="checkbox" id="k2"><label for="k2"><b>Genesis predicate consistency.</b> Every actor/creator gate uses <code>!is_genesis_zero</code> (only block #0 bootstrap-exempt); <code>is_genesis</code> is used only for the FR36 credit exemption. <span class="why">Round-2 Blind #1 fix &mdash; verify no <code>!is_genesis</code> remains on an actor gate.</span></label></li>
+    <li><input type="checkbox" id="k3"><label for="k3"><b>Spent-bit reset/rollback symmetry.</b> Entry-reset and failure-rollback zero the same <code>marked[..count]</code>; the reuse claim is narrowed to non-shared re-derivation (chain-switch over shared active blocks &rarr; Epic 6 working copy). <span class="why">A failed re-derivation must not corrupt a shared active chain's committed spent-bits.</span></label></li>
+    <li><input type="checkbox" id="k4"><label for="k4"><b>Creator-signature preimage.</b> The zeroed region <code>[HEADER_SIZE&minus;64..HEADER_SIZE]</code> matches <code>build_signed</code>; <code>creator == 0</code> resolves to <code>node_zero_public_key</code>. <span class="why">First signature check in the crate; a genesis block must be provable from construction.</span></label></li>
+    <li><input type="checkbox" id="k5"><label for="k5"><b>UTXO causality <code>&gt;=</code> conservatism.</b> Same-block UTXO chaining is forbidden by <code>sequence() &gt;= consuming_seq</code>. Confirm this is acceptable for MVP (tx-order-aware intra-block resolution is deferred to Story 7.1). <span class="why">If the protocol permits intra-block chaining, this would false-reject &mdash; the deliberate conservative call.</span></label></li>
+    <li><input type="checkbox" id="k6"><label for="k6"><b>Two-signer fixture actually exercises cross-key resolution.</b> <code>registration_block</code> signs the tx with the initializer key and the PoP with a distinct new key &mdash; so <code>verify_tx_signature</code>'s key resolution and the dual-signature layout are genuinely tested. <span class="why">Closes the round-1 "all keys collapsed to one" blind spot.</span></label></li>
+    <li><input type="checkbox" id="k7"><label for="k7"><b>Deferrals acceptable for Epic-5 scope.</b> UTXO-input value + input signatures &rarr; Story 7.1; creator entitlement (Algorithm 3 + grace) &rarr; Epic 8; genesis FR54 full content-match &rarr; Story 5.6; approval-evidence &rarr; Epic 6. <span class="why">Ratified &mdash; confirm none should have landed here.</span></label></li>
+    <li><input type="checkbox" id="k8"><label for="k8"><b>AC4 test gap.</b> The UTXO resolution / spent-bit / double-spend paths have implementations but no dedicated test (no complex/UTXO block builder). Accept as a Story-7.1 follow-up, or request the builder now. <span class="why">Logic reads correct; a regression here would not be caught today.</span></label></li>
+  </ul>
+</section>
+
+<div class="foot">MoonBlokz &middot; Story 5.4 review companion &middot; generated from <code>main..story-5-4-fr6-validation-ready</code> @ 345bf12 &middot; self-contained, theme-aware</div>
+</main>
+</div>
+
+<script>
+(function(){
+  // scrollspy
+  var links = [].slice.call(document.querySelectorAll('nav a'));
+  var map = {};
+  links.forEach(function(a){var id=a.getAttribute('href').slice(1);var s=document.getElementById(id);if(s)map[id]=a;});
+  var obs = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(l){l.classList.remove('active');});
+        var a=map[e.target.id]; if(a)a.classList.add('active');
+      }
+    });
+  },{rootMargin:'-15% 0px -70% 0px',threshold:0});
+  Object.keys(map).forEach(function(id){obs.observe(document.getElementById(id));});
+  // tooltip
+  var tip=document.getElementById('tip');
+  function show(el,x,y){
+    var t=el.getAttribute('data-tip'); if(!t)return;
+    tip.innerHTML=t; tip.classList.add('on');
+    var r=tip.getBoundingClientRect();
+    var px=x+14, py=y+16;
+    if(px+r.width>innerWidth-10)px=x-r.width-14;
+    if(py+r.height>innerHeight-10)py=y-r.height-16;
+    tip.style.left=Math.max(6,px)+'px'; tip.style.top=Math.max(6,py)+'px';
+  }
+  document.addEventListener('mouseover',function(e){
+    var el=e.target.closest('[data-tip]'); if(el)show(el,e.clientX,e.clientY);
+  });
+  document.addEventListener('mousemove',function(e){
+    var el=e.target.closest('[data-tip]'); if(el&&tip.classList.contains('on'))show(el,e.clientX,e.clientY);
+  });
+  document.addEventListener('mouseout',function(e){
+    if(e.target.closest('[data-tip]'))tip.classList.remove('on');
+  });
+  // checklist strike-through
+  [].slice.call(document.querySelectorAll('.chk input')).forEach(function(cb){
+    cb.addEventListener('change',function(){
+      var l=document.querySelector('label[for="'+cb.id+'"]');
+      if(l)l.classList.toggle('done',cb.checked);
+    });
+  });
+})();
+</script>

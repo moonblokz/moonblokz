@@ -1,0 +1,216 @@
+# Story 8.2 mutation run (after the code review) — 2026-12-05 10:44:05, blockchain efebc70 + review working tree, vote c770376 + review working tree; blockchain: cargo test --lib --no-default-features --features schnorr,block-size-2015; vote: cargo test --manifest-path ../moonblokz-vote/Cargo.toml --no-default-features --features schnorr,block-size-2015 (no -q)
+== M1 the I-10 check removed
+   src/api/evidence.rs: `if run.is_none() && …CreatorNotTop` → `if false && …`
+   exit 101; test result: FAILED. 768 passed; 5 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.40s
+   killed by api::tests::creator::a_genesis_anchored_pass_refuses_a_non_top_normal_form_block
+   killed by api::tests::creator::a_ready_node_refuses_a_normal_form_block_by_a_non_top_creator
+   killed by api::tests::evidence::a_window_anchored_pass_judges_the_top_once_every_vote_is_known
+   killed by api::tests::evidence::a_window_anchored_pass_trusts_the_top_before_every_vote_is_known
+   killed by api::tests::fact::the_round_seed_is_bound_to_the_openers_rank
+   restored: byte-identical True; mtime refreshed True
+== M2 the open-run exception removed (I-10 checked in runs too)
+   src/api/evidence.rs: `if run.is_none() && …` → `if true && …`
+   exit 101; test result: FAILED. 714 passed; 59 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.22s
+   killed by api::tests::evidence::a_failed_restore_in_the_evidence_check_reenters_at_the_root
+   killed by api::tests::evidence::a_failed_restore_in_the_pass_marks_no_reentry
+   killed by api::tests::evidence::a_local_fault_leaves_the_evidence_unjudged
+   killed by api::tests::evidence::a_read_fault_in_the_walk_is_not_evidence
+   killed by api::tests::evidence::a_restart_judges_the_aggregate_of_its_vote_trusted_evidence
+   killed by api::tests::evidence::a_restart_judges_the_evidence_again
+   killed by api::tests::evidence::a_restart_refuses_a_junk_aggregate_in_its_vote_trusted_zone
+   killed by api::tests::evidence::a_second_evidence_of_one_deviation_is_a_held_twin
+   killed by api::tests::evidence::a_switch_judges_the_evidence_of_the_new_branch
+   killed by api::tests::evidence::a_switch_to_an_evidence_below_the_old_head
+   killed by api::tests::evidence::a_valid_evidence_is_verified_once_and_marked
+   killed by api::tests::evidence::a_window_anchored_pass_judges_the_top_once_every_vote_is_known
+   killed by api::tests::evidence::a_window_anchored_pass_refuses_a_creator_id_that_names_no_node
+   killed by api::tests::evidence::a_window_anchored_pass_trusts_the_top_before_every_vote_is_known
+   killed by api::tests::evidence::a_window_read_fault_in_the_pass_is_local
+   killed by api::tests::evidence::a_wrong_aggregate_is_refused
+   killed by api::tests::evidence::a_wrong_late_list_is_refused
+   killed by api::tests::evidence::a_wrong_subgroup_is_refused
+   killed by api::tests::evidence::a_wrong_vote_sum_is_refused
+   killed by api::tests::evidence::an_aborted_switch_restores_an_open_run
+   killed by api::tests::evidence::an_aborted_switch_restores_without_judging_again
+   killed by api::tests::evidence::an_evidence_must_close_an_open_run
+   killed by api::tests::evidence::an_unreadable_deviation_header_in_the_evidence_check_is_local
+   killed by api::tests::evidence::an_unreadable_rewind_leaves_the_evidence_stored
+   killed by api::tests::evidence::evidence_verdicts_are_replay_deterministic
+   killed by api::tests::evidence::the_open_run_follows_the_head
+   killed by api::tests::evidence::the_run_rules_judge_a_stored_child_at_connect
+   killed by api::tests::evidence::the_run_rules_read_only_inside_a_run
+   killed by api::tests::evidence::the_run_rules_refuse_a_direct_extension
+   killed by api::tests::evidence::the_run_rules_refuse_a_side_block
+   killed by api::tests::fact::a_penalty_only_fact_block_in_deviation_form_is_an_ordinary_deviation
+   killed by api::tests::late_hold::a_rewind_across_the_exit_block_reproduces_the_live_engine
+   killed by api::tests::late_hold::an_unreadable_exit_block_is_local
+   killed by api::tests::late_hold::the_evidence_resets_u_with_its_run_credit_and_the_undo_restores_it
+   killed by api::tests::late_hold::the_exit_is_the_evidence_block_l_blocks_back
+   killed by api::tests::late_hold::the_listed_nodes_are_held_for_l_blocks_after_the_evidence
+   killed by api::tests::late_hold::undoing_the_exit_block_restores_the_hold
+   killed by api::tests::proposer::a_longer_sibling_branch_builds_and_restores
+   killed by api::tests::proposer::a_missing_block_above_the_parent_refuses_up_front
+   killed by api::tests::proposer::a_run_ends_by_the_bound_complete_or_not
+   killed by api::tests::proposer::a_second_open_replaces_the_first
+   killed by api::tests::proposer::local_read_failures_and_other_sequences_never_discard
+   killed by api::tests::proposer::open_refuses_past_the_horizon
+   killed by api::tests::proposer::the_evidence_block_carries_the_approval
+   killed by api::tests::proposer::the_own_evidence_releases_the_accumulator
+   killed by api::tests::proposer::the_rewind_restores_or_reenters_collecting
+   killed by api::tests::proposer::the_sibling_case_builds_the_direct_case_block
+   killed by api::tests::slot_flag::a_restart_verifies_no_signature_of_a_flagged_block
+   killed by api::tests::slot_flag::a_restart_writes_no_slot
+   killed by api::tests::slot_flag::a_window_anchored_restart_is_the_same_with_or_without_flags
+   killed by api::tests::slot_flag::an_evidence_extension_is_stored_with_the_flag
+   killed by api::tests::slot_flag::an_in_session_pass_honours_the_flag
+   killed by api::tests::support::a_run_ends_before_the_subgroup_half_defers
+   killed by api::tests::support::an_on_chain_support_after_the_evidence_is_rejected
+   killed by api::tests::support::no_support_after_the_head_advanced_past_the_horizon
+   killed by api::tests::support::the_active_set_is_taken_at_the_parent
+   killed by api::tests::switch::fr22_side_extension_and_fork_that_outrank_switch
+   killed by api::tests::switch::fr23_admission_order_does_not_change_the_outcome
+   killed by api::tests::switch::fr23_switch_matches_a_fresh_node_on_the_new_chain
+   restored: byte-identical True; mtime refreshed True
+== M3a D2's gate replaced by `complete`
+   src/api/acquisition.rs: `top_known` → `projection.complete`
+   exit 101; test result: FAILED. 772 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.39s
+   killed by api::tests::evidence::a_window_anchored_pass_judges_the_top_once_every_vote_is_known
+   restored: byte-identical True; mtime refreshed True
+== M3b D2's gate replaced by `true`
+   src/api/acquisition.rs: `top_known` → `true`
+   exit 101; test result: FAILED. 765 passed; 8 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.36s
+   killed by api::tests::chain_config::fr2_segment_naming_no_configuration_is_not_a_candidate
+   killed by api::tests::evidence::a_window_anchored_pass_trusts_the_top_before_every_vote_is_known
+   killed by api::tests::utxo::fr9_lock_time_size_rollback_leaves_no_available_utxo_bit
+   killed by api::tests::utxo::utxo_distance_bound_is_below_w
+   killed by api::tests::window::a_restart_equals_a_fresh_node_once_every_vote_is_seeded
+   killed by api::tests::window::a_switch_undoes_seed_points_as_identity
+   killed by api::tests::window::fr3_pass_seeds_a_window_anchored_vote_at_a_plus_h
+   killed by api::tests::window::horizon_switch_and_release_are_replay_deterministic
+   restored: byte-identical True; mtime refreshed True
+== M4 the creator range check removed
+   src/api/step.rs: `if projection.roster_bounded { check_node_id_in_range(creator) }` → `if false { … }`
+   exit 101; test result: FAILED. 770 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.36s
+   killed by api::tests::creator::a_ready_node_refuses_a_creator_id_that_names_no_node
+   killed by api::tests::evidence::a_window_anchored_pass_refuses_a_creator_id_that_names_no_node
+   killed by api::tests::forward::ready_has_no_trust_zone
+   restored: byte-identical True; mtime refreshed True
+== M5 the admission count `k + 1` replaced by `k`
+   src/creator.rs: `|k| k.saturating_add(1)` → `|k| k`
+   exit 101; test result: FAILED. 769 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.42s
+   killed by api::tests::creator::an_unregistered_id_is_admitted_only_behind_every_registered_node
+   killed by creator::tests::step_one_admits_the_top_two
+   killed by creator::tests::step_zero_admits_exactly_the_top
+   killed by creator::tests::ties_admit_the_lower_id_first
+   restored: byte-identical True; mtime refreshed True
+== M6a D5: the node-transfer vote target unchecked
+   src/api/step.rs: node transfer `if roster_bounded && …` → `if false && …`
+   exit 101; test result: FAILED. 765 passed; 8 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.35s
+   killed by api::tests::acquisition::a_roster_bounded_pass_judges_an_unseeded_initializers_vote_target
+   killed by api::tests::acquisition::fr6_rejects_unknown_vote_target
+   killed by api::tests::acquisition::fr6_vote_target_in_range_but_not_individually_seeded_is_accepted
+   killed by api::tests::intake::what_a_later_chain_can_cure_is_deferred
+   killed by api::tests::intake::what_no_chain_can_create_is_rejected
+   killed by api::tests::mempool_drive::a_deferred_pool_changes_no_derivation
+   killed by api::tests::mempool_drive::a_vote_target_registration_promotes_the_waiting_transfer
+   killed by api::tests::rules::an_id_at_the_node_cap_can_never_exist
+   restored: byte-identical True; mtime refreshed True
+== M6b D5: the registration vote target unchecked
+   src/api/step.rs: registration `if roster_bounded && …` → `if false && …`
+   exit 101; test result: FAILED. 772 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.47s
+   killed by api::tests::acquisition::a_roster_bounded_pass_judges_an_unseeded_initializers_vote_target
+   restored: byte-identical True; mtime refreshed True
+== M6c D5: the complex vote target unchecked
+   src/api/step.rs: complex `if !is_genesis_zero && roster_bounded` → `if false && …`
+   exit 101; test result: FAILED. 769 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.82s
+   killed by api::tests::acquisition::a_roster_bounded_pass_judges_an_unseeded_initializers_vote_target
+   killed by api::tests::mempool_drive::a_utxo_only_transaction_needs_an_existing_vote_target
+   killed by api::tests::mempool_drive::complex_deferred_entries_are_rejudged_without_verifying
+   killed by api::tests::mempool_drive::the_utxo_only_vote_check_waits_for_an_authoritative_watermark
+   restored: byte-identical True; mtime refreshed True
+== M7 P3: check_header judges the top whatever `top_known` says
+   ../moonblokz-vote/src/lib.rs: `(complete || top_known())` → `true` (vote crate; blockchain tests)
+   exit 101; test result: FAILED. 772 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.61s
+   killed by api::tests::evidence::a_window_anchored_pass_trusts_the_top_before_every_vote_is_known
+   restored: byte-identical True; mtime refreshed True
+== M8 P8: a complete projection defers to `top_known`
+   ../moonblokz-vote/src/lib.rs: `(complete || top_known())` → `top_known()` (vote crate tests)
+   exit 101; test result: FAILED. 78 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   killed by tests::check_header_asks_whether_the_top_is_known_only_to_refuse
+   restored: byte-identical True; mtime refreshed True
+== M9 D6: an evidence block counts 0
+   src/branch_value.rs: `supporter_vote_sum().min(cap)` → `0`
+   exit 101; test result: FAILED. 765 passed; 8 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.46s
+   killed by api::tests::evidence::a_restore_verifies_no_registration_again
+   killed by api::tests::evidence::an_aborted_switch_restores_an_open_run
+   killed by api::tests::evidence::an_aborted_switch_restores_without_judging_again
+   killed by api::tests::evidence::an_evidence_counts_its_claim_clamped_at_the_cap
+   killed by api::tests::evidence::evidence_verdicts_are_replay_deterministic
+   killed by api::tests::switch::fr22_side_extension_and_fork_that_outrank_switch
+   killed by api::tests::switch::fr23_admission_order_does_not_change_the_outcome
+   killed by api::tests::switch::fr23_switch_matches_a_fresh_node_on_the_new_chain
+   restored: byte-identical True; mtime refreshed True
+== P1 (manual, not a text mutant): src/api/acquisition.rs at HEAD (the floor read falling through)
+   killed by api::tests::acquisition::a_failed_floor_read_is_a_local_fault (Err(Invalid { NodeIdOutOfRange }) for Err(StorageRead)); restored byte-identical
+== M4 isolation (manual, review P2): M4 with the test's Ready assertion (`step_reason == Some(reason)`) disabled
+   killed by api::tests::evidence::a_window_anchored_pass_refuses_a_creator_id_that_names_no_node at "NodeIdOutOfRange: deleted by FR5" (the pass half); restored byte-identical
+
+# DEC-442 follow-up mutation run (blockchain 92a9e1f's predicate on b15d3ce + working tree) — 2026-12-05 11:39:45, src/api/acquisition.rs every_vote_known / vote_known_at; cargo test --lib --no-default-features --features schnorr,block-size-2015 (no -q)
+== N1 every_vote_known always true
+   `if projection.complete {
+            return true;` → `if true {
+            return true;`
+   exit 101; test result: FAILED. 760 passed; 13 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.38s
+   killed by api::tests::chain_config::fr2_segment_naming_no_configuration_is_not_a_candidate
+   killed by api::tests::evidence::a_vote_trusted_evidence_checks_its_subgroup_and_aggregate
+   killed by api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows
+   killed by api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone
+   killed by api::tests::evidence::a_window_anchored_pass_trusts_the_top_before_every_vote_is_known
+   killed by api::tests::evidence::the_pointer_fallback_alone_still_judges_the_aggregate
+   killed by api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round
+   killed by api::tests::utxo::fr9_lock_time_size_rollback_leaves_no_available_utxo_bit
+   killed by api::tests::utxo::utxo_distance_bound_is_below_w
+   killed by api::tests::window::a_restart_equals_a_fresh_node_once_every_vote_is_seeded
+   killed by api::tests::window::a_switch_undoes_seed_points_as_identity
+   killed by api::tests::window::fr3_pass_seeds_a_window_anchored_vote_at_a_plus_h
+   killed by api::tests::window::horizon_switch_and_release_are_replay_deterministic
+   restored: byte-identical True; mtime refreshed True
+== N2 every_vote_known only when complete
+   `if !projection.roster_bounded {` → `if true {`
+   exit 101; test result: FAILED. 770 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.37s
+   killed by api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone
+   killed by api::tests::evidence::a_window_anchored_pass_judges_the_top_once_every_vote_is_known
+   killed by api::tests::evidence::the_pointer_fallback_alone_still_judges_the_aggregate
+   restored: byte-identical True; mtime refreshed True
+== N3 roster_bounded gate dropped
+   `if !projection.roster_bounded {` → `if false {`
+   exit 0; test result: ok. 773 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.31s
+   equivalent: a window-anchored segment is roster-bounded iff it holds a balance block (acquisition.rs `roster_bounded = genesis_anchored || floor_balance_idx != NONE_REF`); seed sources are written only from balance entries (node_info.rs `seed_node`), and node 0 is never registered inside a window-anchored segment, so without the gate the per-node scan fails at node 0 in every reachable state; the gate is kept (DEC-438 states it; it skips the scan)
+   restored: byte-identical True; mtime refreshed True
+== N4 FR50 shortcut dropped
+   `&& self.node_info.is_seeded(node))` → `&& false)`
+   exit 101; test result: FAILED. 772 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.33s
+   killed by api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone
+   restored: byte-identical True; mtime refreshed True
+== N5 FR50 shortcut without the seeded check
+   `&& self.node_info.is_seeded(node))` → `&& true)`
+   exit 101; test result: FAILED. 772 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.34s
+   killed by api::tests::currency::the_window_bound_needs_a_seeded_node
+   restored: byte-identical True; mtime refreshed True
+== N6 segment-registration rule dropped
+   `&& self.node_info.is_seeded(node))
+            || node >= projection.first_segme` → `&& self.node_info.is_seeded(node))`
+   exit 101; test result: FAILED. 772 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.33s
+   killed by api::tests::evidence::the_pointer_fallback_alone_still_judges_the_aggregate
+   restored: byte-identical True; mtime refreshed True
+== N7 seed-source upper bound p dropped
+   `(projection.vote_seed_from..p).contains(&source.sequence())` → `source.sequence() >= projection.vote_seed_from`
+   exit 101; test result: FAILED. 771 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.37s
+   killed by api::tests::evidence::a_late_value_is_judged_at_the_tip_not_at_p_minus_one
+   killed by api::tests::evidence::the_pointer_fallback_alone_still_judges_the_aggregate
+   restored: byte-identical True; mtime refreshed True
+== N8 W not read (only the pointer decides)
+   `let w = self.active_chain_length();` → `let w: Option<u32> = None;`
+   exit 101; test result: FAILED. 772 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.31s
+   killed by api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone
+   restored: byte-identical True; mtime refreshed True

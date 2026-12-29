@@ -1,0 +1,25 @@
+# Story 8.4 code-review fixes — mutation runs (2026-12-12)
+# Each mutant: back up the source, apply, `cargo test --lib --no-default-features --features schnorr,block-size-2015`
+# (parsed without -q), restore by copy (fresh mtime) + byte compare. Run on the working tree that became
+# blockchain 9e41aff; M3 ran on P3's earlier runtime-branch form, which its survival turned into a debug_assert.
+
+M1-P1   calls.rs   `Release::None | Release::Refused` -> `Release::None` (no creation after a refused release)
+        859 passed, 1 failed: pacing::a_persistently_refused_release_does_not_spin_the_tick            KILLED
+M2-P2   pacing.rs  unreadable held rank -> `Release::None`
+        859 passed, 1 failed: pacing::an_unreadable_held_rank_refuses_the_release                       KILLED
+M3-P3   calls.rs   head-mark gate removed (runtime-branch form, before it became a debug_assert)
+        860 passed, 0 failed                                                                          SURVIVES (unreachable after RD1; see story)
+M4-P4   pacing.rs  relay without the `!reentry_due` check
+        859 passed, 1 failed: pacing::a_release_in_a_call_ending_in_a_re_entry_is_not_relayed           KILLED
+M5-RD1  pacing.rs  stored-grandchild clause of `is_held_child` removed
+        857 passed, 3 failed: mempool_drive::one_pass_per_call,
+                              pacing::a_held_block_with_a_stored_child_is_promoted_by_the_continuation,
+                              support::no_support_after_the_head_advanced_past_the_horizon             KILLED
+M6-RD2  admission.rs `own_side = false` (no bit 6 on the own side evidence)
+        859 passed, 1 failed: schedule::the_sibling_cases_evidence_is_admitted_under_its_tip_and_switched_to  KILLED
+M7-RD2  proposer.rs  FR22 comparison after the side admission removed
+        859 passed, 1 failed: schedule::the_sibling_cases_evidence_is_admitted_under_its_tip_and_switched_to  KILLED
+M8-RD4  pacing.rs  arithmetic refusal classified Local, not Invalid
+        859 passed, 1 failed: pacing::a_held_blocks_vote_step_runs_and_is_undone_at_intake              KILLED
+M9-RD4  pacing.rs  the exact undo skipped
+        859 passed, 1 failed: pacing::a_release_comes_before_a_creation                                 KILLED

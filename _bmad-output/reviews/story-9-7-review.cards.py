@@ -1,0 +1,86 @@
+# Story 9.7 review page: per-file roles and change cards. Data for
+# story-9-7-review.gen.py; the code itself comes from the diff.
+SW, AQ, PR = "bc:src/api/switch.rs", "bc:src/api/acquisition.rs", "bc:src/api/proposer.rs"
+RS, MO, EV = "bc:src/api/restart.rs", "bc:src/api/mod.rs", "bc:src/api/evidence.rs"
+AD, CA, AP, RC = "bc:src/api/admission.rs", "bc:src/api/calls.rs", "bc:src/approval.rs", "bc:src/reconciliation.rs"
+FILES = {
+    SW: ("sw", "the retry after a failed switch, and the return to Collecting split in two"),
+    AQ: ("acq", "the coverage gap names a block; a lost configuration is replaced"),
+    PR: ("prop", "the re-entry a call asked for, with its end when it fails twice"),
+    RS: ("restart", "the restart runs a pending re-entry after its comparison"),
+    AD: ("adm", "<code>receive_block</code> uses the shared re-entry call"),
+    CA: ("calls", "<code>on_tick</code> uses the shared re-entry call"),
+    MO: ("mod", "docs: which block a whole-segment verdict names; who reads the switch outcome"),
+    EV: ("ev", "a comment: why a run below the anchor is never needed on undo"),
+    AP: ("appr", "two test counters: switch attempts, returns from Ready"),
+    RC: ("rec", "the lowest common ancestor of a window-anchored chain, in the existing unit test"),
+}
+
+
+def c(file, units, title, what, why="", kind="modified", tags=(), notes=(), callout=None, tips=None):
+    t = [("add" if kind == "added" else "mod", "")] + [(a, b) for a, b in tags]
+    return dict(file=file, units=units, title=title, what=what, why=why, kind=kind, tags=t, notes=list(notes), callout=callout, tips=tips or {})
+
+
+CARDS = [
+    c(SW, ["switch_target"], "<code>switch_target</code> &mdash; the best of any set of heads",
+      "Takes an iterator instead of two fixed candidates. The choice itself is unchanged: admissible heads only, the best one, and only if it outranks the active head.",
+      "The first comparison looks at the heads the arriving block valued; the retry looks at all of them. One function serves both.",
+      tags=[("one choice for both rounds", "FR22")]),
+    c(SW, ["compare_and_switch"], "<code>compare_and_switch</code> &mdash; at most two comparisons in a call",
+      "Runs the comparison with its retry; if the node must return to Collecting, does so and compares once more.",
+      "Every trigger ends here: an arriving block, a restart, a release, an own evidence, a sibling, a run replay.",
+      tags=[("no comparison while a re-entry is due", "DEC-579")],
+      callout=("warn", "The check of <code>reentry_due</code> stands before the walk: with a stale currency total a walk could condemn a valid block."),
+      tips={"if self.reentry_due || !self.switch_with_retry(candidates) {": "a due re-entry goes first; the root runs it"}),
+    c(SW, ["switch_with_retry"], "<code>switch_with_retry</code> &mdash; the retry",
+      "Switches to the best candidate. If that fails on evidence, the bad blocks are gone, and the best of <b>all</b> side heads is tried, until one succeeds or none outranks the active head.",
+      "Before, the valid blocks below a bad one were never looked at again in that call, so the head depended on the order of arrival.", "added",
+      [("compare every side head again", "DEC-574"), ("a local failure stops it", "DEC-575")],
+      ["Each round deletes at least one block, so <code>MAX_BLOCKS</code> is a bound that is never reached.", "No list, no memory of what was tried, no new state."],
+      ("info", "The <code>reentry_due</code> half of the first check has no test of its own: it can only matter on a build with more than 65 536 node ids (RD4)."),
+      {"let mut target = self.switch_target(candidates);": "first round: the heads of this admission only (DEC-152)",
+       "if !matches!(outcome, SwitchOutcome::Deleted) {": "switched, refused or a local failure: stop. Only evidence leads to another try",
+       "(0..MAX_BRANCH_COUNT).map(|slot| self.chain_heads.connected_head_at(slot)),": "from the second round on: every valued side head"}),
+    c(SW, ["reenter_collecting", "leave_ready"], "<code>reenter_collecting</code>, <code>leave_ready</code> &mdash; two halves",
+      "The first half, leaving Ready and dropping every derived value, is now a function of its own. The second half looks for a chain again.",
+      "The node needs the first half alone when the second one has failed twice in a call.",
+      tags=[("back to Collecting without a new attempt", "DEC-579")],
+      notes=["The moved lines are unchanged; the diff shows the cut."]),
+    c(SW, ["switch_toward"], "<code>switch_toward</code> &mdash; a test counter",
+      "Counts the attempts in test builds.", "Without it a test sees only the end, not how many switches led there."),
+    c(PR, ["reenter_after_failed_restore", "reenter_if_due"], "<code>reenter_after_failed_restore</code>, <code>reenter_if_due</code>",
+      "The re-entry a call asked for. If it asks for another one, the node leaves Ready and waits for the next block.",
+      "A Ready node whose currency recount met a read fault holds a stale total, possibly 0. One re-entry cures one fault; with a second fault in the same call the node used to stay Ready on it.",
+      tags=[("a second failed recount ends in Collecting", "DEC-579")],
+      notes=["The guard is inside the shared function, so the direct callers in <code>grace.rs</code> and <code>proposer.rs</code> have it too."],
+      callout=("warn", "Nothing is deleted here. The next admission runs the whole pass again."),
+      tips={"self.leave_ready();": "the second failure: no Ready on a total that may be wrong"}),
+    c(AQ, ["run_processing_pass"], "<code>run_processing_pass</code> &mdash; a coverage gap names a block",
+      "When a node has no seed source at <code>a + W</code>, the error names the block at <code>a + W &minus; 1</code>, not the tip.",
+      "On a valid chain any <code>W</code> blocks in a row seed every node. With a gap, the last of these blocks and all above it are certainly invalid, even if the first offender is unknown.",
+      tags=[("the lowest certainly invalid block", "DEC-577")],
+      callout=("warn", "<code>marked</code> runs from the tip down, so <code>i + 1</code> is the block below the current one.")),
+    c(AQ, ["recover_from_failed_pass"], "<code>recover_from_failed_pass</code> &mdash; the lost configuration",
+      "If the deleted blocks include the one that supplied the tentative configuration, another stored chain-config block takes its place.",
+      "A joiner that fetches downwards gets its configuration from the highest chain-config block, which a coverage deletion takes. Without a configuration the drive stops, although a valid branch may be there.",
+      tags=[("reload from a retained block", "DEC-578")],
+      notes=["The function is the restart&rsquo;s and the eviction&rsquo;s (DEC-567); it checks the signature again.", "It runs after <code>chain_heads</code> is repaired and before the next FR2 choice."],
+      tips={"self.reestablish_tentative_chain_config();": "the evidence is against the deleted blocks, not against this one"}),
+    c(AQ, ["drive_dominant_chain_acquisition", "is_acquisition_candidate"], "<code>drive_dominant_chain_acquisition</code> &mdash; no list of exceptions",
+      "Every <code>Invalid</code> verdict is followed by another attempt; a local failure is not.",
+      "The two excluded reasons deleted &ldquo;a good tip&rdquo; according to the old comment. That was wrong; now each verdict names a block that is really invalid.",
+      tags=[("every evidence verdict is retried", "DEC-577")]),
+    c(RS, ["initialize_from_storage"], "<code>initialize_from_storage</code>",
+      "The re-entry runs once, after the comparison, and no comparison runs while it is due.", "The same order as in <code>receive_block</code>. The comparison can itself ask for a re-entry; before, a restart did not look again.",
+      tags=[("a restart ends like any other call", "DEC-579")]),
+    c(AD, ["receive_block"], "<code>receive_block</code>", "The same call instead of its own copy.", "One place decides how a due re-entry ends."),
+    c(CA, ["on_tick"], "<code>on_tick</code>", "The same call instead of its own copy.", "As above."),
+    c(MO, ["ValidationReason", "SwitchOutcome"], "Docs of two enums",
+      "Which block <code>MissingChainConfigBlock</code> and <code>SegmentUncovered</code> name; that <code>switch_with_retry</code> reads <code>SwitchOutcome</code>.", "The old text called the deleted tip a good block."),
+    c(EV, ["run_before"], "<code>run_before</code> &mdash; the proof as a comment",
+      "Why an evidence block that closes a run opened below the anchor is never undone.", "It closes an old question (deferred-work 975) with no code."),
+    c(RC, ["the_admission_rule_follows_bound_and_retention"], "The boundary of that proof",
+      "The lowest common ancestor on a window-anchored chain is <code>a + W &minus; 1</code>: 102 passes, 101 does not.", "If the gate ever moves, this fails.", kind="modified"),
+    c(AP, ["test_seams"], "Two test counters", "Switch attempts and returns from Ready.", "Test builds only."),
+]

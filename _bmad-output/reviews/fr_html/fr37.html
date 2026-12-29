@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR37 — Vote state szabályok</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #fff1f2;
+    color: #4c0519;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #881337 0%, #e11d48 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(136,19,55,0.08);
+    border: 1px solid #fecdd3;
+  }
+  section h2 {
+    color: #881337;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #fda4af;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #be123c;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #fff1f2;
+    border-left: 4px solid #e11d48;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #4c0519;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #fff1f2;
+    border: 1px solid #fda4af;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #4c0519;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #881337, #e11d48);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .rule-card {
+    background: #fff1f2;
+    border: 2px solid #fda4af;
+    border-radius: 10px;
+    padding: 14px 14px;
+    text-align: center;
+  }
+  .rule-card .num {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #e11d48;
+  }
+  .rule-card .title {
+    font-weight: 600;
+    color: #881337;
+    margin: 6px 0 4px 0;
+    font-size: 0.96em;
+  }
+  .rule-card .desc {
+    font-size: 0.82em;
+    color: #be123c;
+  }
+  .step-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .step-card {
+    background: #fff1f2;
+    border: 2px solid #fda4af;
+    border-radius: 10px;
+    padding: 16px 14px;
+  }
+  .step-card .step-num {
+    display: inline-block;
+    background: #e11d48;
+    color: white;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .step-card h4 {
+    margin: 0 0 8px 0;
+    color: #881337;
+    font-size: 1em;
+  }
+  .step-card p {
+    margin: 6px 0 0 0;
+    font-size: 0.9em;
+    color: #4c0519;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #fecdd3;
+  }
+  th {
+    background: #fff1f2;
+    color: #881337;
+    font-weight: 600;
+  }
+  tr:hover { background: #fef2f2; }
+  code {
+    background: #fff1f2;
+    border: 1px solid #fda4af;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #be123c;
+  }
+  .formula-box {
+    background: #4c0519;
+    color: #fecdd3;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #881337 0%, #e11d48 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #fecdd3;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.rose { background: #fecdd3; color: #881337; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR37 — Vote state szabályok</h1>
+  <div class="subtitle">Vote-target validity, accumulation, creator reset, anti-capture interest, és deterministic operation order block acceptance-en</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR37?</h2>
+  <div class="quote-box">
+    A blockchain modul a <strong>block-creator determination</strong>-höz használt vote state-et tartja karban. Ez 7 szabályból áll: <em>vote-target validity, accumulation source, creator reset, grace-period penalty, anti-capture vote interest, chain-switch reconciliation, és deterministic operation order on block acceptance</em>. A vote score per-node accumulated, integer arithmetic, és <strong>node #0 permanens kivétel</strong> minden block-tól.
+  </div>
+  <div class="banner">🗳️ Vote state: per-node accumulated; vote_scale credit; anti-capture interest growth; deterministic 3-step order</div>
+</section>
+
+<section>
+  <h2>2. A 7 szabály áttekintése</h2>
+  <div class="grid-3">
+    <div class="rule-card"><div class="num">1</div><div class="title">Vote-target validity</div><div class="desc">FR14 Deferred / FR6 invalid; node-#0 permanent exception</div></div>
+    <div class="rule-card"><div class="num">2</div><div class="title">Accumulation source</div><div class="desc"><code>vote_scale</code> credit per tx; csak active chain-en</div></div>
+    <div class="rule-card"><div class="num">3</div><div class="title">Creator reset</div><div class="desc">Score → 0; <code>consumed_votes</code> header consistent</div></div>
+    <div class="rule-card"><div class="num">4</div><div class="title">Grace-period penalty</div><div class="desc">Originally-top node score → 0 a deviation blokk acceptance-kor (header field <code>first_voted_node</code>)</div></div>
+    <div class="rule-card"><div class="num">5</div><div class="title">Anti-capture interest</div><div class="desc"><code>floor(score × vi / vs)</code></div></div>
+    <div class="rule-card"><div class="num">6</div><div class="title">Chain-switch reconciliation</div><div class="desc">Rollback common ancestor + replay (FR35)</div></div>
+    <div class="rule-card"><div class="num">7</div><div class="title">Operation order</div><div class="desc">Deterministic 3-step on acceptance</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Vote-target validity — context-függő kezelés</h2>
+  <p>Egy tx <code>vote: u32</code> field-je egy <code>node_id</code>-ra mutat. Annak validálása, hogy ez a target node létezik-e az active chain-en, két kontextusban különbözik:</p>
+  <div class="mermaid">
+flowchart TD
+    Tx[Transaction with vote: u32 field]:::tx
+    Tx --> N0{vote == 0<br/>node #0?}
+    N0 -->|igen| Always[ALWAYS VALID<br/>permanent node-#0 exception<br/>genesis óta]:::always
+    N0 -->|nem| Map{node_id az<br/>active chain<br/>public-key map-en?}
+    Map -->|igen| Valid[VALID]:::valid
+    Map -->|nem| Ctx{Validation context?}
+    Ctx -->|FR14 mempool intake| Defer[DEFERRED<br/>future registration<br/>establish-elheti<br/>FR15 re-eval]:::defer
+    Ctx -->|FR6 candidate-chain<br/>validation| Reject[INVALID<br/>FR5 deletion-and-reversion<br/>roster már fixed]:::reject
+
+    classDef tx fill:#881337,stroke:#4c0519,color:#fff
+    classDef always fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef valid fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef defer fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef reject fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+  <h3>Miért különbözik a két kontextus?</h3>
+  <table>
+    <thead>
+      <tr><th>Context</th><th>Outcome ha node_id hiányzik</th><th>Indok</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>FR14 mempool intake</strong></td>
+        <td><span class="pill amber">Deferred</span> (sosem Rejected)</td>
+        <td>Egy <em>future</em> registration tx még establish-elheti a node_id-t. Az FR15 később re-evaluálja.</td>
+      </tr>
+      <tr>
+        <td><strong>FR6 candidate-chain validation</strong></td>
+        <td><span class="pill red">Invalid → FR5</span></td>
+        <td>A candidate chain egy <em>fixed segment</em> — a roster nem nőhet tovább a validáció során. Tehát ez exact evidence of invalidity.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Permanent node-#0 vote-target exception</h3>
+  <div class="warning-box">
+    🌟 <strong>Speciális szabály:</strong> Egy tx, amelynek <code>vote == 0</code> (node #0), <em>mindig</em> valid vote target — minden blokkban #0-tól kezdve, <strong>regardless</strong>, hogy node #0 currently visible-e a local public-key-mapping projection-ön. Ez nem unevaluability deferral, hanem <strong>permanent acceptance</strong>.
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért kell ez?</strong> Node #0 a genesis blokk (#0) által established, és a chain élete végéig valid target marad. Ez teszi lehetővé az <strong>early-chain registráció</strong>okat, melyeket maga a node #0 indít, mielőtt bármely más node létezne.
+  </div>
+  <div class="info-box">
+    💡 <strong>Block #0 acceptance:</strong> A node #0 vote credit-ek a tranzakciókból accumulate-elnek a normál FR37 step order szerint, majd <em>azonnal</em> reset-elődnek a step (3) creator vote-score reset szabálya alatt. Eredmény: post-genesis vote score node #0 = 0.
+  </div>
+</section>
+
+<section>
+  <h2>4. Accumulation source — két komponens</h2>
+  <p>Per-node accumulated vote score <strong>nem</strong> egy egyszerű <code>Σ vote_scale</code> összeg — két komponens stateful interakciójából áll össze, blokkról blokkra: <em>(a) vote_scale credit</em> minden tx-ből, és <em>(b) anti-capture vote-interest growth</em> minden non-creator node-ra block-acceptance-kor (lásd Section 5). A precíz operációs sorrend FR37 step (1)-(2)-(3)-ben van rögzítve (anti-capture growth → vote-field accum → creator reset).</p>
+  <div class="formula-box">
+<span class="comment">// Per-block recursive update (block_i in active chain order):</span><br/>
+<span class="comment">// step (1) anti-capture growth — minden non-creator-ra:</span><br/>
+for n ≠ creator(block_i):<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;score[n] += floor(score[n] · vote_interest / vote_scale)<br/>
+<br/>
+<span class="comment">// step (2) vote credits ebből a blokkból:</span><br/>
+for tx in block_i:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// KIVÉTEL: zero-input UTXO carry-forward (FR51) NEM ad vote credit-et</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;if tx is zero-input UTXO carry-forward (FR51): continue<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;score[tx.vote] += vote_scale<br/>
+<br/>
+<span class="comment">// step (3) creator reset:</span><br/>
+score[creator(block_i)] := 0
+  </div>
+  <div class="warning-box">
+    ⚠️ <strong>Korábbi (hibás) megfogalmazás:</strong> a <code>score[node_id] := Σ vote_scale for every tx where tx.vote == node_id</code> képlet <em>helytelen</em>, mert nem tartalmazza az anti-capture interest komponenst — egy node végső score-ja jóval nagyobb lehet a kapott vote_scale credits puszta összegénél, ha sok blokk telt el azóta, hogy a node először pozitív score-t kapott.
+  </div>
+  <div class="info-box">
+    💡 <strong>Csak active chain:</strong> A mempool-ban lévő tx-ek vote credits-ei <em>nem</em> contribute-álnak — csak akkor, ha a tartalmazó blokk az active chain része lett.
+  </div>
+  <div class="info-box">
+    💡 <strong>Validity garancia:</strong> Mivel a vote-target validity rule minden validation point-on enforce-olva van, az accumulator <em>soha nem találkozik</em> nem-létező node-ra mutató <code>vote</code> field-tel az active chain-en.
+  </div>
+</section>
+
+<section>
+  <h2>5. Anti-capture vote interest</h2>
+  <p>Minden block accepted-jén a non-creator node-ok vote score-ja integer arithmetic-kel nő:</p>
+  <div class="formula-box">
+score := score + floor(score × vote_interest / vote_scale)<br/>
+<br/>
+// vote_interest, vote_scale: chain-configured (FR56)<br/>
+// floor(a/b): unsigned integer division
+  </div>
+  <h3>Zero-score property</h3>
+  <div class="info-box">
+    🔍 <strong>Konstrukcióban:</strong> <code>floor(0 × vi / vs) = 0</code>, regardless of <code>vote_interest</code> / <code>vote_scale</code> ratio. Ez <strong>intentional</strong> — egy 0 score-ú node-nak nincs anti-capture growth surface-e. A rule egyszerűen 0-n hagyja, amíg pozitív vote credit-et nem kap az accepted tx <code>vote</code> field-jén keresztül.
+  </div>
+
+  <h3>Új / reset-elt node-ok cycle-ja</h3>
+  <div class="mermaid">
+graph LR
+    A[score = 0<br/>új vagy reset-elt node]:::zero
+    A -->|első accepted block,<br/>0 + 0 = 0<br/>floor 0×vi/vs = 0| B[score = 0<br/>+ vote_scale credit<br/>ha incoming vote]:::start
+    B -->|második accepted block,<br/>floor score×vi/vs<br/>először nem-zéró| C[score growing<br/>anti-capture aktív]:::grow
+
+    classDef zero fill:#e5e7eb,stroke:#6b7280,color:#374151
+    classDef start fill:#fce7f3,stroke:#db2777,color:#831843
+    classDef grow fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+  <p>Új node (just-registered, post-genesis-reset, vagy post-grace-period-reset) tehát:</p>
+  <ul class="tight">
+    <li><strong>Cycle első accepted blokkjában</strong>: csak <code>vote_scale</code> credit-eken keresztül accumulate</li>
+    <li><strong>Második accepted blokktól kezdve</strong>: anti-capture interest is contribute-ál (mivel score már nem-zéró)</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Operation order on block acceptance — DETERMINISTIC</h2>
+  <div class="danger-box">
+    ⚙️ <strong>Kötelező sorrend:</strong> 3 step strict order-ben — sosem cserélhető, sosem párhuzamosítható.
+  </div>
+  <div class="mermaid">
+flowchart TD
+    Block([Block accepted into active chain]):::block
+    Block --> S1[Step 1<br/>Anti-capture interest<br/>applied to EVERY non-creator<br/>pre-block score]:::s1
+    S1 --> S2[Step 2<br/>Vote fields accumulated<br/>each tx -- vote_scale credit<br/>to target node<br/>EXCEPTION: zero-input<br/>UTXO carry-forward FR51<br/>NO credit]:::s2
+    S2 --> S3[Step 3<br/>Creator vote score<br/>RESET to zero]:::s3
+    S3 --> Done[State coherent<br/>FR24 boundary]:::done
+
+    classDef block fill:#881337,stroke:#4c0519,color:#fff
+    classDef s1 fill:#fce7f3,stroke:#db2777,color:#831843
+    classDef s2 fill:#fbcfe8,stroke:#db2777,color:#831843
+    classDef s3 fill:#f9a8d4,stroke:#be185d,color:#831843
+    classDef done fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h4>Anti-capture interest</h4>
+      <p><strong>Minden non-creator</strong> pre-block score-jára applikáljuk az interest growth-ot. <em>Csak</em> non-creator-okra — a creator nem kap növekedést, mert úgyis reset-elődik.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h4>Vote accumulation</h4>
+      <p>A blokk minden tx-jének <code>vote</code> field-je accumulate-elődik a target node score-jába (egy <code>vote_scale</code> credit per tx). <strong>KIVÉTEL:</strong> a zero-input UTXO carry-forward tx-ek (FR51) <em>nem</em> adnak vote credit-et — replay-safety: a snake_chain ablakban ismételten átvitt UTXO output-ok ne számoljanak duplán a vote score-ba.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h4>Creator reset</h4>
+      <p>A creator accumulated vote score → <strong>0</strong>. Eközben a blokk <code>consumed_votes</code> header field-je consistent kell legyen a creator pre-reset score-jával.</p>
+    </div>
+  </div>
+
+  <h3>Miért pont ez a sorrend?</h3>
+  <div class="info-box">
+    🎯 <strong>Sorrend invariáns 1:</strong> A frissen accepted blokkban lévő vote-ok <strong>NEM</strong> kapnak anti-capture interest-et ugyanabban a blokkban (Step 1 a Step 2 előtt fut, és Step 1 csak <em>pre-block</em> score-okra hat).
+  </div>
+  <div class="info-box">
+    🎯 <strong>Sorrend invariáns 2:</strong> Ha a creator-t saját blokkjában szavazzák meg, az a vote <strong>NEM marad meg</strong> a reset után — Step 2 accumulate-eli a creator-ra, Step 3 azonnal reset-eli.
+  </div>
+</section>
+
+<section>
+  <h2>7. Creator reset & consumed_votes consistency</h2>
+  <div class="formula-box">
+// Step 3, block acceptance közben:<br/>
+score[creator] := 0<br/>
+<br/>
+// Ezzel együtt:<br/>
+assert block.header.consumed_votes == creator_pre_reset_score
+  </div>
+  <p>A blokk <code>consumed_votes</code> header field-jének <strong>consistent</strong>-nek kell lennie a creator immediately-before-reset score-jával. Ez biztosítja, hogy a creator-selection logic és a vote tracking egyetértsen.</p>
+</section>
+
+<section>
+  <h2>8. Grace-period penalty — a deviation blokkal érvényesül</h2>
+  <div class="warning-box">
+    ⏰ <strong>Trigger timing:</strong> a reset <strong>nem</strong> a grace-period window lejártakor (FR47 timer-fire) történik, hanem akkor, amikor a <strong>deviation blokk</strong> elfogadásra kerül az aktív láncon. A deviation blokk header-jében szereplő <code>first_voted_node</code> azonosítja az originally-top node-ot, és <code>consumed_votes_from_first_voted_node</code> rögzíti annak penalty előtti vote score-ját.
+  </div>
+  <div class="formula-box">
+<span class="comment">// FR47 grace expiry firing → FR44 admits fallback creator → deviation block készül</span><br/>
+<span class="comment">// A reset a deviation blokk forward-extension lépésében történik:</span><br/>
+<br/>
+on accept(deviation_block) into active chain:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// FR35 per-block update set + FR37 step (1)-(2)-(3) végrehajtódik</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;score[deviation_block.first_voted_node] := 0<br/>
+<br/>
+<span class="comment">// Pontosan EGYSZER per fallback cycle</span><br/>
+<span class="comment">// Kizárólag az originally-top node-ra (first_voted_node)</span><br/>
+<span class="comment">// További grace expiry-k a cycle-ban → újabb fallback creator,</span><br/>
+<span class="comment">//   de a reset továbbra is csak az eredeti first_voted_node-ot érinti</span>
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért a deviation blokk acceptance-kor?</strong> Így a reset <em>chain content-ből replay-elhető</em> — a deviation blokk header-je rögzíti, kit kell reset-elni és milyen pre-penalty score-ról. Egy timer fire önmagában (deviation blokk nélkül) nem elég, mert a chain replayéből nem reprodukálható deterministikusan.
+  </div>
+  <div class="info-box">
+    💡 <strong>Pontos szemantika:</strong> A reset <strong>exactly once per fallback cycle</strong> alkalmazódik, és <strong>kizárólag</strong> az FR44 szerinti originally-top node-ra (deviation blokk <code>first_voted_node</code> header field-je). További grace-period expiry-k ugyanabban a cycle-ban újabb fallback creator-t engednek be, de a reset továbbra is csak a cycle elején azonosított originally-top node-ot érinti.
+  </div>
+  <div class="info-box">
+    📸 <strong>Originally-top = snapshot a cycle elején:</strong> a <code>first_voted_node</code> mindig a <strong>creator-order top entry</strong>-jét azonosítja <em>a previous active-chain head accepted pillanatában</em> — vagyis egy snapshot a fallback cycle elején. A cycle alatti grace-period expansion step-ek <strong>nem változtatják</strong> ezt a snapshot-ot: a deviating block <code>first_voted_node</code> és <code>consumed_votes_from_first_voted_node</code> header field-jei egyetlen, <em>expansion-step-független</em> node-ot azonosítanak (a top-entry-at-cycle-start-ot), függetlenül attól, hogy hány expansion step telt el a deviating block elkészítéséig.
+  </div>
+  <div class="info-box">
+    ⚖️ <strong>Későbbi expansion step-ekkel admitted-be került node-ok:</strong> azok, akik nem alkottak blokkot, <strong>nem rögzítődnek</strong> a header-ben és <strong>nem büntetődnek</strong> — megtartják vote score-jukat a future cycle-okra. Csak a cycle elején snapshot-olt originally-top node kapja a reset-et.
+  </div>
+  <div class="info-box">
+    🔄 <strong>Chain-switch rollback:</strong> ha egy <span class="ref-tag">FR23</span> chain-switch demoteolja a deviation-bearing branch-et, a reset automatikusan rollback-elődik az FR35 step-wise walk részeként (mint a deviation blokk minden más derived-state hatása).
+  </div>
+</section>
+
+<section>
+  <h2>9. Chain-switch reconciliation</h2>
+  <div class="info-box">
+    🔄 <strong>Rule:</strong> Chain switch során a vote state <strong>rollback-elődik a common ancestor-ig</strong> és <strong>replay-elődik forward</strong> az új active chain mentén — az FR35 szerint. Soha nem in-place diff-patch.
+  </div>
+  <p>Ez ugyanaz a pattern, mint a 5 derived projection (FR34/FR35) chain-switch kezelésénél — biztosítja a determinisztikus eredményt.</p>
+</section>
+
+<section>
+  <h2>10. Kapcsolódó FR-ek és paraméterek</h2>
+  <table>
+    <thead>
+      <tr><th>FR / paraméter</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR5</strong></td><td>FR6 candidate-chain validation invalid → deletion-and-reversion</td></tr>
+      <tr><td><strong>FR6</strong></td><td>Candidate-chain validation context (Invalid path)</td></tr>
+      <tr><td><strong>FR14 / FR15</strong></td><td>Mempool intake (Deferred path) + re-evaluation</td></tr>
+      <tr><td><strong>FR23</strong></td><td>Chain-switch atomic step</td></tr>
+      <tr><td><strong>FR24</strong></td><td>Coherence boundary — atomic exposure</td></tr>
+      <tr><td><strong>FR34</strong></td><td>Per-node public-key mapping projection (vote-target validity check)</td></tr>
+      <tr><td><strong>FR35</strong></td><td>Forward replay rules; chain-switch reconciliation</td></tr>
+      <tr><td><strong>FR44</strong></td><td>Grace-period definíció + originally-top node azonosítás</td></tr>
+      <tr><td><strong>FR47</strong></td><td>Grace-period expiry firing handler (FR46 deadline → fallback-cycle progression)</td></tr>
+      <tr><td><strong>FR56</strong></td><td>Chain-config paraméterek: <code>vote_scale</code>, <code>vote_interest</code></td></tr>
+      <tr><td><strong>ADR-007</strong></td><td>Vote module ownership</td></tr>
+      <tr><td><code>vote_scale</code></td><td>Egy vote credit numerikus értéke</td></tr>
+      <tr><td><code>vote_interest</code></td><td>Anti-capture growth ráta numerátora</td></tr>
+      <tr><td><code>consumed_votes</code></td><td>Block header field — creator pre-reset score</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR37 = <strong>vote state</strong> a block-creator determination-höz: 7 szabály</li>
+      <li>Vote-target validity: <strong>FR14 Deferred</strong> (mempool, future reg) vs <strong>FR6 Invalid → FR5</strong> (candidate-chain fixed roster)</li>
+      <li><strong>Permanent node-#0 exception</strong>: vote=0 always valid, regardless of local visibility</li>
+      <li>Accumulation: <code>vote_scale</code> credit per tx, csak active chain-en (mempool nem)</li>
+      <li>Creator reset: score → 0; <code>consumed_votes</code> header consistent pre-reset score-ral</li>
+      <li>Grace-period penalty: originally-top node score → 0 a <strong>deviation blokk acceptance-kor</strong> (nem timer-fire-kor); a reset a deviation header <code>first_voted_node</code> mező alapján deterministically replay-elhető chain content-ből; exactly once per cycle</li>
+      <li>Anti-capture interest: <code>score := score + floor(score × vi / vs)</code>; <strong>zero stays zero</strong></li>
+      <li>Új node-ok: cycle első blokkjában csak credit-eken keresztül; második blokktól anti-capture is</li>
+      <li>Chain-switch: rollback to common ancestor + replay (FR35)</li>
+      <li>Operation order: <strong>DETERMINISTIC 3 step</strong> — (1) interest non-creators, (2) accumulate votes, (3) reset creator</li>
+      <li>Sorrend invariánsok: új blokkban lévő vote-ok nem kapnak interest ugyanabban a blokkban; creator's own-block vote nem marad meg reset után</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

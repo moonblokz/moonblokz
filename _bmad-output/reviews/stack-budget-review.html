@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack budget review</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+/* Long unbroken identifiers in the last column were crushing the prose columns to
+   one word per line. Give the wide tables a floor and let the container scroll,
+   and allow the identifier lists themselves to wrap. */
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:last-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{white-space:nowrap;font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.pill.removed{color:var(--risk);border-color:var(--del-edge)}
+.pill.renamed{color:var(--accent);border-color:var(--accent)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.high{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.mermaid svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+th.num{text-align:right}
+table.stk{max-width:900px}
+h3.sub{margin-top:20px;font-size:.92rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+table.pres{table-layout:fixed}
+table.pres td code,table.pres th code{overflow-wrap:anywhere}
+table.pres .pill{white-space:normal;display:inline-block;line-height:1.35}
+table.pres th:nth-child(1){width:15%}table.pres th:nth-child(4){width:14%}table.pres th:nth-child(6){width:11%}
+table.pres th.site{font-family:var(--ui);color:var(--ink);white-space:normal;font-weight:600;min-width:170px}
+.pill.same{color:var(--ok);border-color:var(--add-edge)}
+.pill.diff{color:var(--warn);border-color:var(--warn)}
+.state.dismissed{color:var(--muted)}
+.codewrap+.codewrap{border-top:1px dashed var(--border)}
+
+</style>
+</head>
+<body>
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#stack">Stack before &#x2192; after</a></li>
+<li><a href="#shape">Deepest path</a></li>
+<li><a href="#preserve">Behaviour preservation</a></li>
+<li><a href="#findings">Review findings</a></li>
+</ul>
+<p class="side-h">moonblokz-storage/src/lib.rs</p><ul>
+<li><a href="#s-trait"><code>StorageTrait::read_block_into</code> + provided <code>read_block</code></a></li>
+</ul>
+<p class="side-h">moonblokz-storage/src/backend_memory.rs</p><ul>
+<li><a href="#s-mem"><code>MemoryBackend::read_block_into</code></a></li>
+</ul>
+<p class="side-h">moonblokz-storage/src/backend_rp2040.rs</p><ul>
+<li><a href="#s-rp-read"><code>Rp2040Backend</code> read chain: <code>read_block_into</code> &#x2192; <code>read_slot</code> &#x2192; <code>read_slot_with_*</code></a></li>
+<li><a href="#s-rp-decode"><code>Rp2040Backend::decode_slot_block</code></a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/api.rs</p><ul>
+<li><a href="#b-view"><code>view_retained</code> (replaces <code>read_retained_block</code>)</a></li>
+<li><a href="#b-pass"><code>run_processing_pass</code>: own frame, one buffer</a></li>
+<li><a href="#b-resolve"><code>resolve_and_spend_utxo</code></a></li>
+<li><a href="#b-sig"><code>verify_block_creator_signature</code></a></li>
+<li><a href="#b-child"><code>apply_stored_child</code> + <code>ChildStep</code></a></li>
+<li><a href="#b-persist"><code>persist</code> (in <code>tier1_admit</code>)</a></li>
+<li><a href="#b-recover"><code>recover_from_failed_pass</code></a></li>
+<li><a href="#b-commit"><code>commit_durable_chain_config</code></a></li>
+<li><a href="#b-adopt"><code>adopt_candidate_chain_config</code></a></li>
+<li><a href="#b-boot">boot scans (FR59 restart)</a></li>
+<li><a href="#b-preload"><code>ConfigPreload</code> checks</a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+  <section id="overview">
+    <p class="kicker">DEC-136 / DEC-137 &#xB7; architecture &#xA7;8, &#xA7;7.3 &#xB7; storage algorithm C1, E4, F7: blockchain-task stack budget</p>
+    <h1>Every block read lands in one caller-owned buffer, and each block-sized buffer gets its own frame</h1>
+    <p class="prose">A thumbv6m probe after Story 6.0 measured the blockchain task at 26&#x2013;28 KB against the 6 KB
+      budget of architecture &#xA7;8. The bulk was LTO merging by-value <code>Block</code> copies (~2 KB each) and the
+      signing preimage into a few huge frames. DEC-136 removes the copies at the source &#x2014; the storage trait now reads
+      into the caller&#x2019;s buffer (<code>read_block_into</code>) &#x2014; and gives each remaining block-sized buffer
+      its own <code>#[inline(never)]</code> frame. The worst entry point falls from 27.9 KB to 19.2 KB. That is still above
+      6 KB, so DEC-137 (resolving O-025) sizes the Core 1 stack to the measured peak plus ~25%: 24 KB. Behaviour is meant
+      to be unchanged: every former read-and-trim site keeps its length rule and its error class (the table below).</p>
+    <div class="stats"><div class="stat"><span class="k">files</span><span class="v">5</span><span class="n">blockchain <code>api.rs</code>; storage <code>lib.rs</code>, two backends, README</span></div><div class="stat"><span class="k">lines</span><span class="v">+254 / &#x2212;159</span><span class="n">blockchain +160 / &#x2212;129; storage +94 / &#x2212;30</span></div><div class="stat"><span class="k">tests</span><span class="v">295 &#x2192; 295</span><span class="n">blockchain, no test added; storage memory 22 + 7 doc, rp2040 mock 31 + 4 doc</span></div><div class="stat"><span class="k">clippy</span><span class="v">0 new</span><span class="n">blockchain 0; storage count unchanged (pre-existing)</span></div><div class="stat"><span class="k">new unsafe</span><span class="v">none</span><span class="n"></span></div><div class="stat"><span class="k">worst entry stack</span><span class="v">27.9 &#x2192; 19.2 KB</span><span class="n">thumbv6m; <code>receive_block</code> before, <code>process_genesis</code> after</span></div><div class="stat"><span class="k">flash .text</span><span class="v">&#x2248; &#x2212;0.5 KB</span><span class="n">same probe binary</span></div><div class="stat"><span class="k">Core 1 stack</span><span class="v">4 &#x2192; 24 KB</span><span class="n">DEC-137; node <code>CORE1_STACK</code>, uncommitted</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:51.79%" title="production logic: 130"></span><span class="seg doc" style="width:21.91%" title="doc-comments: 55"></span><span class="seg test" style="width:8.76%" title="test code: 22"></span><span class="seg misc" style="width:17.53%" title="comments / blank / attrs: 44"></span></div><div class="legend"><span class="lg"><i class="add"></i>production logic <b>130</b></span><span class="lg"><i class="doc"></i>doc-comments <b>55</b></span><span class="lg"><i class="test"></i>test code <b>22</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>44</b></span></div><p class="note">The 251 added <code>src/</code> lines of both repositories. Only the <b>logic</b> slice is rendered as diffs below; long unchanged doc-comments are elided behind an ellipsis marker, and the test doubles are not carded.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the stack tables, then the call-path diagram, then the
+      <a href="#s-trait">trait card</a> (the full-overwrite contract), then <a href="#b-view"><code>view_retained</code></a>
+      and <a href="#b-pass"><code>run_processing_pass</code></a>. The preservation table is the checklist for the rest:
+      most cards are an attribute or a read swapped for <code>view_retained</code>.</div>
+    <p class="prose dim" style="margin-top:14px">moonblokz-storage <code>origin/main</code> &#x2192;
+      <code>origin/stack-read-block-into</code> (<code>ae6e3af</code>, review <code>6ff3e44</code>; PR #4).
+      moonblokz-blockchain <code>origin/story-6-0-forward-extension</code> &#x2192; <code>origin/stack-budget</code>
+      (<code>fd89257</code>, review <code>17fb7ad</code>; two-dot diff, the branch carries merges of its base). The
+      knowledge-base changes (decision register DEC-136 / DEC-137 / O-025, architecture &#xA7;7.3 / &#xA7;8, storage
+      algorithm C1 / E4 / E5 / F7; review <code>e728aab</code>) and the storage README are not shown as diffs.</p>
+  </section>
+
+  <section class="b" id="stack">
+    <h2>Stack before &#x2192; after</h2>
+    <p class="prose">Worst-case blockchain-task stack on thumbv6m: node release profile (LTO, <code>opt-level = "z"</code>),
+      architecture &#xA7;5 defaults, a probe binary with one <code>#[inline(never)]</code> root per entry point, frame sizes
+      read from the prologues and summed along the deepest <code>bl</code> path. Indirect calls are not followed, so each
+      figure is exact per frame and a lower bound per path. Flash <code>.text</code> is ~0.5 KB smaller.</p>
+    <div class="scroll"><table class="stk"><thead><tr><th>Entry point</th><th class="num">Before (KB)</th><th class="num">After (KB)</th><th class="num">&#x394;</th><th>Note</th></tr></thead><tbody><tr><th scope="row"><code>receive_block</code></th><td class="num">27.9</td><td class="num">11.5</td><td class="num">&#x2212;16.4</td><td>worst case via the FR3 pass</td></tr><tr><th scope="row"><code>initialize_from_storage</code></th><td class="num">25.9</td><td class="num">15.5</td><td class="num">&#x2212;10.4</td><td>boot scans, then the FR3 pass</td></tr><tr><th scope="row"><code>process_genesis</code></th><td class="num">25.6</td><td class="num">19.2</td><td class="num">&#x2212;6.4</td><td>the new peak; sizes DEC-137</td></tr><tr><th scope="row"><code>on_tick</code></th><td class="num">1.0</td><td class="num">1.0</td><td class="num">0</td><td>no block read on this path</td></tr></tbody></table></div><h3 class="sub">Key frames</h3><div class="scroll"><table class="stk"><thead><tr><th>Frame</th><th class="num">Before</th><th class="num">After</th><th>Why it shrank</th></tr></thead><tbody><tr><th scope="row"><code>derive_block</code></th><td class="num">8448 B</td><td class="num">336 B</td><td>The signature preimage and the UTXO resolver&#x2019;s read copy had been merged into it by LTO; both now live in their callees&#x2019; own frames.</td></tr><tr><th scope="row"><code>drive_dominant_chain_acquisition</code></th><td class="num">13040 B (<code>main</code>) / 6752 B</td><td class="num">184 B</td><td>The pass, the FR5 recovery and the FR8 commit / adopt each keep their buffers in their own frame.</td></tr><tr><th scope="row"><code>read_retained_block</code></th><td class="num">4.1 KB</td><td class="num">removed</td><td>Replaced by <code>view_retained</code>, which owns no buffer: the caller passes one.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="shape">
+    <h2>The deepest path</h2>
+    <figure class="dia" id="d-path"><figcaption class="dia-h">The deepest FR3 call path after DEC-136</figcaption><pre class="mermaid">flowchart TD
+  E["receive_block / initialize_from_storage"] --&gt; D["drive_dominant_chain_acquisition - 184 B, was 6752 B"]
+  D --&gt; P["run_processing_pass - own frame - marked 2.4 KB + read buffer 2 KB"]
+  D -.-&gt;|"failed pass"| R["recover_from_failed_pass - own frame - delete-set 2.4 KB"]
+  D -.-&gt;|"FR8 lock or adopt"| C["commit_durable / adopt_candidate_chain_config - own frames - read buffer 2 KB"]
+  G["process_genesis - owns block_0 and block_1"] -.-&gt; V
+  P --&gt; V["validate_and_derive_block"]
+  V --&gt; B["derive_block - 336 B, was 8448 B"]
+  B --&gt; S["verify_block_creator_signature - own frame - preimage 2 KB"]
+  S --&gt; X["Schnorr verify - about 3.9 KB"]
+  B -.-&gt;|"UTXO input"| T["apply_transaction, apply_complex"]
+  T -.-&gt; U["resolve_and_spend_utxo - own frame - read buffer 2 KB"]
+  class P,R,C,S,U own</pre><figcaption class="dia-c">Solid edges are the deepest path the probe measured (11.5 KB from <code>receive_block</code>): <code>marked</code> 2.4 KB + read buffer 2 KB + preimage 2 KB + Schnorr verify ~3.9 KB. Dashed edges are siblings: each outlined frame is <code>#[inline(never)]</code> and owns its block-sized buffer, so it is live only while that call runs and never stacks on another sibling&#x2019;s. The UTXO resolver&#x2019;s buffer and the signature preimage used to share <code>derive_block</code>&#x2019;s frame.</figcaption></figure>
+  </section>
+
+  <section class="b" id="preserve">
+    <h2>Behaviour preservation</h2>
+    <p class="prose">Each former <code>read_block</code> + trim site and its new form. &#x201C;Cached length&#x201D; is
+      <code>BlockEntry::len</code> when it is set and fits; otherwise the whole <code>MAX_BLOCK_SIZE</code> buffer, which
+      is what <code>full.len()</code> was for both backends&#x2019; full-slot <code>Block</code>. <code>Block::from_bytes</code>
+      validates by delegating to <code>BlockView::from_bytes</code>, so a view replacing a <code>Block</code> rejects the
+      same bytes.</p>
+    <div class="scroll"><table class="pres">
+      <thead><tr><th>Site</th><th>Before</th><th>After</th><th>Length</th><th>Error class</th><th>Verdict</th></tr></thead>
+      <tbody><tr><th scope="row" class="site"><code>durable_blocks_present</code></th><td><code>read_block(idx).is_ok()</code></td><td><code>read_block_into(idx, &amp;mut buf).is_ok()</code>, one buffer for the scan</td><td>presence only</td><td>same: any <code>Err</code> is &#x201C;absent&#x201D;</td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site">rebuild pass 1</th><td><code>exact_view(padded.serialized_bytes())</code></td><td><code>exact_view(&amp;buf)</code></td><td>structural (<code>exact_view</code>) over the full <code>MAX_BLOCK_SIZE</code> bytes, as before</td><td><code>BlockAbsent</code> skips, other errors count as unusable, as before</td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site">rebuild pass 2, <code>previous_hash_of</code>, <code>reestablish_tentative_chain_config</code></th><td><code>read_block</code> + <code>exact_view(padded&#x2026;)</code></td><td><code>read_block_into</code> + <code>exact_view(&amp;buf)</code></td><td>structural, as before</td><td>read or framing failure skips / <code>None</code>, as before</td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site">FR3 floor read</th><td><code>read_block</code> + trim to <code>entry.len()</code> + <code>BlockView</code></td><td><code>view_retained</code> into the pass&#x2019;s buffer</td><td>cached length, else the whole buffer</td><td>either failure: the floor is not seeded</td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site">FR3 forward walk</th><td>same three steps, inline</td><td><code>view_retained</code>, same buffer</td><td>cached length, else the whole buffer</td><td>either failure: <code>ProcessingError::StorageRead</code></td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site"><code>resolve_and_spend_utxo</code></th><td><code>stored_len</code> trim + <code>BlockView</code></td><td><code>view_retained</code> into its own buffer</td><td>cached length, else the whole buffer</td><td>either failure: <code>UtxoSpendError::StorageRead</code></td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site">continuation, stored child</th><td><code>read_retained_block</code> (owned <code>Block</code>) + <code>view()</code></td><td><code>apply_stored_child</code> &#x2192; <code>view_retained</code></td><td>cached length, else the whole buffer</td><td>either failure: return, child stays Stored (<code>ChildStep::Local</code>)</td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site"><code>commit_durable_chain_config</code></th><td><code>read_retained_block</code></td><td><code>view_retained</code> + <code>Block::from_bytes(view.serialized_bytes())</code></td><td>same <i>n</i> bytes</td><td><code>Err(())</code></td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site">both <code>ConfigPreload</code> checks</th><td><code>read_retained_block</code> + re-parse as <code>BlockView</code></td><td><code>view_retained</code></td><td>cached length, else the whole buffer</td><td>read or framing failure: <code>Unreadable</code></td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site"><code>adopt_candidate_chain_config</code></th><td><code>read_retained_block</code> + <code>BlockView</code></td><td><code>view_retained</code></td><td>cached length, else the whole buffer</td><td><code>Err(())</code></td><td><span class="pill same">same</span></td></tr><tr><th scope="row" class="site"><code>tier1_admit</code> durable write</th><td><code>Block::from_bytes</code> before the FR8 load, then <code>save_block</code></td><td><code>persist</code> after the load</td><td>the intake view&#x2019;s exact bytes</td><td>a conversion failure was <code>Rejected(MalformedPayload)</code>, now <code>StorageSaveFailed</code> with the load undone</td><td><span class="pill diff">differs, unreachable</span></td></tr><tr><th scope="row" class="site">storage, provided <code>read_block</code></th><td>each backend&#x2019;s <code>read_block</code></td><td><code>read_block_into</code> + <code>Block::from_bytes(&amp;out)</code></td><td>the whole slot, as before</td><td>backend errors unchanged; a re-parse failure is <code>IntegrityFailure</code></td><td><span class="pill same">same; re-parse unreachable</span></td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">One code review with three layers (Fable 5.1). No decisions, eleven patches (all applied: blockchain
+      <code>17fb7ad</code>, storage <code>6ff3e44</code>, KB <code>e728aab</code>), six dismissed. Gates after the patches:
+      blockchain 295 tests, clippy 0; storage memory 22 + 7 doc tests, rp2040 mock 31 + 4 doc tests, clippy count unchanged
+      (pre-existing).</p>
+    <article class="finding info"><header><span class="fid">P1-P3</span><h4>Storage contract and docs</h4><span class="state fixed">fixed</span></header><p><code>read_block_into</code> did not say what <code>out</code> holds; the provided <code>read_block</code> mapped its (unreachable) re-parse failure to an undocumented <code>BackendIo { code: 3 }</code>; the README still listed <code>read_block</code> as the backend method.</p><p class="res"><span class="lab">Resolution</span>Contract stated (<code>Ok</code> overwrites all of <code>out</code>, <code>Err</code> leaves it unspecified); re-parse failure is <code>IntegrityFailure</code>; README updated. Storage <code>6ff3e44</code>.</p></article><article class="finding info"><header><span class="fid">P4-P8</span><h4>Blockchain structure</h4><span class="state fixed">fixed</span></header><p>Boot-scan buffers were declared per iteration; <code>read_retained_block</code> survived for one caller; <code>Option&lt;Option&lt;bool&gt;&gt;</code> carried the stored-child verdict; two <code>ConfigPreload</code> matches re-parsed a view; <code>view_retained</code>&#x2019;s whole-buffer fallback was undocumented.</p><p class="res"><span class="lab">Resolution</span>Buffers hoisted out of the loops; the helper folded into <code>commit_durable_chain_config</code>; <code>ChildStep</code> enum; matches simplified; fallback documented. Blockchain <code>17fb7ad</code>.</p></article><article class="finding warn"><header><span class="fid">P9</span><h4>An unmeasured <code>#[inline(never)]</code></h4><span class="state fixed">fixed</span></header><p><code>verify_tx_signature</code> had been given its own frame without a measurement behind it.</p><p class="res"><span class="lab">Resolution</span>Dropped; re-measured, no change to any entry point.</p></article><article class="finding info"><header><span class="fid">P10-P11</span><h4>Knowledge base</h4><span class="state fixed">fixed</span></header><p>Storage algorithm &#xA7;E5 and architecture &#xA7;8 scenario rows (4) and (6) still described the owned read.</p><p class="res"><span class="lab">Resolution</span>Updated. KB <code>e728aab</code>.</p></article><article class="finding info"><header><span class="fid">6 dismissed</span><h4>Checked and not changed</h4><span class="state dismissed">dismissed</span></header><p>Memory-backend slot width is <code>MAX_BLOCK_SIZE</code> by construction (<code>copy_from_slice</code> cannot panic); <code>Block</code> and <code>BlockView</code> validation are equivalent (<code>Block::from_bytes</code> delegates); the <code>persist</code> reclassification is unreachable; the provided <code>read_block</code> is mandated by DEC-136; the merge order is documented; D4 does state the delete-set rule.</p><p class="res"><span class="lab">Resolution</span>No change.</p></article>
+  </section>
+
+  <section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Storage first: the blockchain cards build on its contract. Each card shows the changed item as a diff
+      between the branch refs; a caption says when only part of a long method is shown, and no changed line is ever left
+      out. Lines carrying a <span style="color:var(--accent)">&#x25CF;</span> have a hover note.</p>
+    <section class="filesec" id="f-st-src-lib-rs"><header class="fh"><h3>moonblokz-storage/src/lib.rs</h3><span class="badge">+51 / &#x2212;8</span><p>The trait: the required read fills the caller&#x2019;s buffer.</p></header><article class="card" id="s-trait">
+  <header><p class="kicker">modified</p><h4><code>StorageTrait::read_block_into</code> + provided <code>read_block</code></h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">storage C1 / E4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The required read method now fills a caller-owned <code>[u8; MAX_BLOCK_SIZE]</code>; the owned-<code>Block</code> read becomes a provided method over it.</p>
+    <p><span class="lab">Why it matters</span>A backend no longer builds a 2 KB <code>Block</code> on its own frame and returns it by value, so a reader on a small stack pays for exactly one buffer: its own. Every blockchain read goes through this method.</p>
+    <ul class="notes"><li>Contract (review): <code>Ok</code> writes every byte of <code>out</code>; a shorter block comes back zero-padded and the caller recovers its length. <code>Err</code> leaves <code>out</code> unspecified.</li><li>The provided <code>read_block</code> costs two block-sized buffers; it stays for callers that keep or re-save a block. No blockchain production path calls it.</li><li>The three other doctest stubs in this file got the same rename and are not shown.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-storage/src/lib.rs:25</div><div class="code"><div class="cl del">use moonblokz_chain_types::Block;</div>
+<div class="cl add">use moonblokz_chain_types::{Block, MAX_BLOCK_SIZE};</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-storage/src/lib.rs:208</div><div class="code"><div class="cl del">    /// Reads and returns a block from a specific `storage_index`.</div>
+<div class="cl add">    /// Reads the block at `storage_index` into the caller&#x27;s buffer.</div>
+<div class="cl add">    ///</div>
+<div class="cl add" data-tip="The full-overwrite contract the blockchain&#x2019;s shared buffers rely on.">    /// On `Ok`, every byte of `out` is written: the slot&#x27;s whole</div>
+<div class="cl add">    /// `MAX_BLOCK_SIZE` bytes as stored, so a shorter block comes back</div>
+<div class="cl add">    /// zero-padded and the caller recovers its length structurally &#x2014; a caller</div>
+<div class="cl add">    /// may reuse one buffer across reads. On `Err` the content of `out` is</div>
+<div class="cl add" data-tip="Err leaves out unspecified: no caller may read it after a failure.">    /// unspecified. The bytes are checked to frame a block. This is</div>
+<div class="cl add">    /// the one read a backend implements; it holds no block-sized copy of</div>
+<div class="cl add">    /// its own, so a reader on a small stack pays for exactly one buffer.</div>
+<div class="cl ctx">    ///</div>
+<div class="cl ctx">    /// Parameters:</div>
+<div class="cl ctx">    /// - `storage_index`: slot index to read.</div>
+<div class="cl add">    /// - `out`: destination buffer.</div>
+<div class="cl el">17 unchanged doc-comment lines</div>
+<div class="cl del">    ///     fn read_block(&amp;self, _storage_index: u32) -&gt; Result&lt;moonblokz_chain_types::Block, StorageError&gt; {</div>
+<div class="cl add" data-tip="The one read each backend implements.">    ///     fn read_block_into(</div>
+<div class="cl add">    ///         &amp;self,</div>
+<div class="cl add">    ///         _storage_index: u32,</div>
+<div class="cl add">    ///         _out: &amp;mut [u8; moonblokz_chain_types::MAX_BLOCK_SIZE],</div>
+<div class="cl add">    ///     ) -&gt; Result&lt;(), StorageError&gt; {</div>
+<div class="cl el">14 unchanged doc-comment lines</div>
+<div class="cl del">    /// let result = storage.read_block(0);</div>
+<div class="cl add">    /// let mut out = [0u8; moonblokz_chain_types::MAX_BLOCK_SIZE];</div>
+<div class="cl add">    /// let result = storage.read_block_into(0, &amp;mut out);</div>
+<div class="cl ctx">    /// assert!(matches!(result, Err(StorageError::BlockAbsent)));</div>
+<div class="cl ctx">    /// ```</div>
+<div class="cl del" data-tip="Old required method: each backend returned an owned Block by value.">    fn read_block(&amp;self, storage_index: StorageIndex) -&gt; Result&lt;Block, StorageError&gt;;</div>
+<div class="cl add" data-tip="The one read each backend implements.">    fn read_block_into(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        storage_index: StorageIndex,</div>
+<div class="cl add">        out: &amp;mut [u8; MAX_BLOCK_SIZE],</div>
+<div class="cl add">    ) -&gt; Result&lt;(), StorageError&gt;;</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// Reads the block at `storage_index` as an owned [`Block`] &#x2014; the</div>
+<div class="cl add">    /// convenience form of [`Self::read_block_into`] for callers that need to</div>
+<div class="cl add">    /// keep or re-save the block. It costs two block-sized buffers on the</div>
+<div class="cl add">    /// caller&#x27;s stack; a hot path reads into its own buffer instead.</div>
+<div class="cl add" data-tip="Provided now: one buffer here plus the Block it builds.">    fn read_block(&amp;self, storage_index: StorageIndex) -&gt; Result&lt;Block, StorageError&gt; {</div>
+<div class="cl add">        let mut out = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        self.read_block_into(storage_index, &amp;mut out)?;</div>
+<div class="cl add">        // The backend already checked that `out` frames a block, and</div>
+<div class="cl add">        // `Block::from_bytes` applies the same check, so this cannot fail; were</div>
+<div class="cl add">        // it to, the bytes failed verification.</div>
+<div class="cl add" data-tip="Unreachable: the backend already checked framing. Review: IntegrityFailure, not BackendIo code 3.">        Block::from_bytes(&amp;out).map_err(|_| StorageError::IntegrityFailure)</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-st-src-backend_memory-rs"><header class="fh"><h3>moonblokz-storage/src/backend_memory.rs</h3><span class="badge">+9 / &#x2212;4</span><p>Simulator / test backend.</p></header><article class="card" id="s-mem">
+  <header><p class="kicker">modified</p><h4><code>MemoryBackend::read_block_into</code></h4><div class="tags"><span class="tag mod">DEC-136</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Validates the slot as a <code>BlockView</code> in place, then copies it into <code>out</code>.</p>
+    <p><span class="lab">Why it matters</span>The simulator and test backend. The framing check and its error (<code>BackendIo { code: 2 }</code>) are unchanged; only the destination moved.</p>
+    <ul class="notes"><li>The slot is exactly <code>MAX_BLOCK_SIZE</code> wide (<code>slot_range</code>), so <code>copy_from_slice</code> cannot panic and writes every byte of <code>out</code>.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-storage/src/backend_memory.rs:7</div><div class="code"><div class="cl del">use moonblokz_chain_types::{Block, MAX_BLOCK_SIZE};</div>
+<div class="cl add">use moonblokz_chain_types::{Block, BlockView, MAX_BLOCK_SIZE};</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-storage/src/backend_memory.rs:364</div><div class="code"><div class="cl del">    fn read_block(&amp;self, storage_index: StorageIndex) -&gt; Result&lt;Block, StorageError&gt; {</div>
+<div class="cl add">    fn read_block_into(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        storage_index: StorageIndex,</div>
+<div class="cl add">        out: &amp;mut [u8; MAX_BLOCK_SIZE],</div>
+<div class="cl add">    ) -&gt; Result&lt;(), StorageError&gt; {</div>
+<div class="cl ctx">        let (slot_start, slot_end) = Self::slot_range(storage_index)?;</div>
+<div class="cl ctx">        let slot = &amp;self.storage[slot_start..slot_end];</div>
+<div class="cl ctx">        if slot[0] == 0 {</div>
+<div class="cl ctx">            return Err(StorageError::BlockAbsent);</div>
+<div class="cl ctx">        }</div>
+<div class="cl del"> </div>
+<div class="cl del">        Block::from_bytes(slot).map_err(|_| StorageError::BackendIo { code: 2 })</div>
+<div class="cl add" data-tip="Same validation Block::from_bytes ran (it delegates to BlockView).">        BlockView::from_bytes(slot).map_err(|_| StorageError::BackendIo { code: 2 })?;</div>
+<div class="cl add" data-tip="Whole slot: the full-overwrite contract.">        out.copy_from_slice(slot);</div>
+<div class="cl add">        Ok(())</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-st-src-backend_rp2040-rs"><header class="fh"><h3>moonblokz-storage/src/backend_rp2040.rs</h3><span class="badge">+31 / &#x2212;17</span><p>Device backend: the hash is checked in place.</p></header><article class="card" id="s-rp-read">
+  <header><p class="kicker">modified</p><h4><code>Rp2040Backend</code> read chain: <code>read_block_into</code> &#x2192; <code>read_slot</code> &#x2192; <code>read_slot_with_*</code></h4><div class="tags"><span class="tag mod">DEC-136</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>out</code> is threaded through the trait method, the dispatcher and both flash readers (mock and real).</p>
+    <p><span class="lab">Why it matters</span>Plumbing only: each layer returned a <code>Block</code> by value before, which is what put block-sized copies on the caller&#x2019;s stack.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-storage/src/backend_rp2040.rs:8</div><div class="code"><div class="cl del">use moonblokz_chain_types::{Block, HASH_SIZE, MAX_BLOCK_SIZE, calculate_hash};</div>
+<div class="cl add">use moonblokz_chain_types::{Block, BlockView, HASH_SIZE, MAX_BLOCK_SIZE, calculate_hash};</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-storage/src/backend_rp2040.rs:714</div><div class="code"><div class="cl del">    fn read_block(&amp;self, storage_index: StorageIndex) -&gt; Result&lt;Block, StorageError&gt; {</div>
+<div class="cl add">    fn read_block_into(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        storage_index: StorageIndex,</div>
+<div class="cl add">        out: &amp;mut [u8; MAX_BLOCK_SIZE],</div>
+<div class="cl add">    ) -&gt; Result&lt;(), StorageError&gt; {</div>
+<div class="cl ctx">        if storage_index &gt;= self.max_storage_slots {</div>
+<div class="cl ctx">            return Err(StorageError::InvalidIndex);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        let mapping = map_storage_index(storage_index);</div>
+<div class="cl del">        self.read_slot(&amp;mapping)</div>
+<div class="cl add" data-tip="The trait method only adds the destination.">        self.read_slot(&amp;mapping, out)</div>
+<div class="cl ctx">    }</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-storage/src/backend_rp2040.rs:301</div><div class="code"><div class="cl del">    fn read_slot(&amp;self, mapping: &amp;Rp2040SlotMapping) -&gt; Result&lt;Block, StorageError&gt; {</div>
+<div class="cl add">    fn read_slot(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        mapping: &amp;Rp2040SlotMapping,</div>
+<div class="cl add">        out: &amp;mut [u8; MAX_BLOCK_SIZE],</div>
+<div class="cl add">    ) -&gt; Result&lt;(), StorageError&gt; {</div>
+<div class="cl ctx">        let page_address = self.page_flash_address(mapping);</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        #[cfg(any(test, not(target_arch = &quot;arm&quot;)))]</div>
+<div class="cl ctx">        {</div>
+<div class="cl del">            return self.read_slot_with_mock(page_address, mapping);</div>
+<div class="cl add">            return self.read_slot_with_mock(page_address, mapping, out);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        #[cfg(all(not(test), target_arch = &quot;arm&quot;))]</div>
+<div class="cl ctx">        {</div>
+<div class="cl del">            return self.read_slot_with_flash(page_address, mapping);</div>
+<div class="cl add">            return self.read_slot_with_flash(page_address, mapping, out);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        #[allow(unreachable_code)]</div>
+<div class="cl ctx">        Err(StorageError::BackendIo { code: 220 })</div>
+<div class="cl ctx">    }</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-storage/src/backend_rp2040.rs:323</div><div class="code"><div class="cl ctx">    fn read_slot_with_mock(</div>
+<div class="cl ctx">        &amp;self,</div>
+<div class="cl ctx">        page_address: usize,</div>
+<div class="cl ctx">        mapping: &amp;Rp2040SlotMapping,</div>
+<div class="cl del">    ) -&gt; Result&lt;Block, StorageError&gt; {</div>
+<div class="cl add">        out: &amp;mut [u8; MAX_BLOCK_SIZE],</div>
+<div class="cl add">    ) -&gt; Result&lt;(), StorageError&gt; {</div>
+<div class="cl ctx">        let flash_mock = self.flash_mock.borrow();</div>
+<div class="cl ctx">        let mut page_buffer = self.page_buffer.borrow_mut();</div>
+<div class="cl ctx">        flash_mock</div>
+<div class="cl ctx">            .read(page_address as u32, &amp;mut page_buffer[..])</div>
+<div class="cl ctx">            .map_err(|code| StorageError::BackendIo { code })?;</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        let slot_start = mapping.byte_offset_in_page;</div>
+<div class="cl ctx">        let slot_end = slot_start + SLOT_SIZE_BYTES;</div>
+<div class="cl del">        Self::decode_slot_block(&amp;page_buffer[slot_start..slot_end])</div>
+<div class="cl add" data-tip="The page buffer is a RefCell field, not a stack buffer.">        Self::decode_slot_block(&amp;page_buffer[slot_start..slot_end], out)</div>
+<div class="cl ctx">    }</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-storage/src/backend_rp2040.rs:341</div><div class="code"><div class="cl ctx">    fn read_slot_with_flash(</div>
+<div class="cl ctx">        &amp;self,</div>
+<div class="cl ctx">        page_address: usize,</div>
+<div class="cl ctx">        mapping: &amp;Rp2040SlotMapping,</div>
+<div class="cl del">    ) -&gt; Result&lt;Block, StorageError&gt; {</div>
+<div class="cl add">        out: &amp;mut [u8; MAX_BLOCK_SIZE],</div>
+<div class="cl add">    ) -&gt; Result&lt;(), StorageError&gt; {</div>
+<div class="cl ctx">        let mut flash = self.flash.borrow_mut();</div>
+<div class="cl ctx">        let mut page_buffer = self.page_buffer.borrow_mut();</div>
+<div class="cl ctx">        flash</div>
+<div class="cl ctx">            .blocking_read(page_address as u32, &amp;mut page_buffer[..])</div>
+<div class="cl ctx">            .map_err(|_| StorageError::BackendIo { code: 220 })?;</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        let slot_start = mapping.byte_offset_in_page;</div>
+<div class="cl ctx">        let slot_end = slot_start + SLOT_SIZE_BYTES;</div>
+<div class="cl del">        Self::decode_slot_block(&amp;page_buffer[slot_start..slot_end])</div>
+<div class="cl add" data-tip="The page buffer is a RefCell field, not a stack buffer.">        Self::decode_slot_block(&amp;page_buffer[slot_start..slot_end], out)</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="s-rp-decode">
+  <header><p class="kicker">modified</p><h4><code>Rp2040Backend::decode_slot_block</code></h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">storage F7</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The slot hash is computed over the bytes where they lie, in the page buffer, instead of over a 2 KB stack copy; framing is checked in place; only then are the bytes copied into <code>out</code>.</p>
+    <p><span class="lab">Why it matters</span>This is the device read path: the old <code>hash_buffer</code> plus the returned <code>Block</code> were two block-sized buffers on top of the caller&#x2019;s. Both checks and both error classes (<code>BlockAbsent</code>, <code>IntegrityFailure</code>) are unchanged.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the order is erased-check, hash, framing, copy. The hash covers the same <code>MAX_BLOCK_SIZE</code> bytes the stack copy did (a slice instead of an array), and <code>out</code> is written only after both checks pass. Confirm the page-buffer borrow taken in <code>read_slot_with_*</code> is held across the call, so nothing rewrites the page between the hash and the copy.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-storage/src/backend_rp2040.rs:358</div><div class="code"><div class="cl del">    fn decode_slot_block(slot_bytes: &amp;[u8]) -&gt; Result&lt;Block, StorageError&gt; {</div>
+<div class="cl add">    /// Checks the slot&#x27;s hash and framing in place, in the page buffer, and</div>
+<div class="cl add">    /// copies the block bytes into `out` only once both hold.</div>
+<div class="cl add">    fn decode_slot_block(</div>
+<div class="cl add">        slot_bytes: &amp;[u8],</div>
+<div class="cl add">        out: &amp;mut [u8; MAX_BLOCK_SIZE],</div>
+<div class="cl add">    ) -&gt; Result&lt;(), StorageError&gt; {</div>
+<div class="cl ctx">        if slot_bytes.iter().all(|byte| *byte == 0xFF) {</div>
+<div class="cl ctx">            return Err(StorageError::BlockAbsent);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        let mut stored_hash = [0u8; HASH_SIZE];</div>
+<div class="cl ctx">        stored_hash.copy_from_slice(&amp;slot_bytes[SLOT_HASH_OFFSET..SLOT_HASH_OFFSET + HASH_SIZE]);</div>
+<div class="cl ctx"> </div>
+<div class="cl del" data-tip="Old: a 2 KB stack copy only to hash it.">        let mut hash_buffer = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl del">        hash_buffer.copy_from_slice(&amp;slot_bytes[..MAX_BLOCK_SIZE]);</div>
+<div class="cl del">        let computed_hash = calculate_hash(&amp;hash_buffer);</div>
+<div class="cl del">        if computed_hash != stored_hash {</div>
+<div class="cl add" data-tip="A view into the page buffer: no copy.">        let block_bytes = &amp;slot_bytes[..MAX_BLOCK_SIZE];</div>
+<div class="cl add" data-tip="Same bytes, hashed in place.">        if calculate_hash(block_bytes) != stored_hash {</div>
+<div class="cl ctx">            return Err(StorageError::IntegrityFailure);</div>
+<div class="cl ctx">        }</div>
+<div class="cl del"> </div>
+<div class="cl del">        Block::from_bytes(&amp;slot_bytes[..MAX_BLOCK_SIZE]).map_err(|_| StorageError::IntegrityFailure)</div>
+<div class="cl add">        BlockView::from_bytes(block_bytes).map_err(|_| StorageError::IntegrityFailure)?;</div>
+<div class="cl add" data-tip="Only verified bytes reach the caller.">        out.copy_from_slice(block_bytes);</div>
+<div class="cl add">        Ok(())</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-bc-src-api-rs"><header class="fh"><h3>moonblokz-blockchain/src/api.rs</h3><span class="badge">+160 / &#x2212;129</span><p>Every read through one caller buffer; the block-sized buffers in their own frames. 22 of the additions are the four test doubles migrated to <code>read_block_into</code> (not carded).</p></header><article class="card" id="b-view">
+  <header><p class="kicker">modified</p><h4><code>view_retained</code> (replaces <code>read_retained_block</code>)</h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">Story 5.4 trim</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Reads into the caller&#x2019;s buffer and returns a <code>BlockView</code> over the length cached at admission; the helper no longer returns an owned <code>Block</code>.</p>
+    <p><span class="lab">Why it matters</span>The one place the padded read-back is trimmed to the signed bytes. Nine call sites use it: the FR3 floor read and walk, the UTXO resolver, the stored-child step, the FR8 commit and adopt, and both preload checks.</p>
+    <ul class="notes"><li>Fallback (documented in review): no entry or a 0 length views the whole buffer. <code>len &lt;= MAX_BLOCK_SIZE</code> equals the old <code>len &lt;= full.len()</code> because both backends returned a full-slot <code>Block</code>.</li><li>The returned view borrows <code>buf</code>, so the borrow checker ends the view before the buffer is reused.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4606</div><div class="code"><div class="cl del">    /// Reads the block at `idx` back from durable storage, trimmed to its exact</div>
+<div class="cl del">    /// retained length, as the owned `Block` the storage seam takes.</div>
+<div class="cl del">    ///</div>
+<div class="cl del">    /// The trim is not cosmetic: durable backends store blocks in fixed-size</div>
+<div class="cl del">    /// slots and read them back zero-padded, and every FR7/FR8 comparison here is</div>
+<div class="cl del">    /// byte-exact over the signed bytes. This is the same trim the forward pass</div>
+<div class="cl del">    /// applies, factored out because the commitment lifecycle needs it at three</div>
+<div class="cl del">    /// separate seams.</div>
+<div class="cl del" data-tip="Old: an owned 2 KB Block by value (4.1 KB frame).">    fn read_retained_block(&amp;self, idx: u32) -&gt; Option&lt;Block&gt; {</div>
+<div class="cl del">        let padded = self.storage.read_block(idx).ok()?;</div>
+<div class="cl del">        let full = padded.serialized_bytes();</div>
+<div class="cl add">    /// Reads the retained block at `idx` into the caller&#x27;s `buf` and views it</div>
+<div class="cl add">    /// at the length cached at admission (`BlockEntry::len`): durable slots</div>
+<div class="cl add">    /// read back padded, and the FR6 byte-exact checks need the bytes that</div>
+<div class="cl add">    /// were signed. Without a cached length (no entry, or 0) it views the whole</div>
+<div class="cl add">    /// buffer, as the padded read always did. The caller&#x27;s buffer is the only</div>
+<div class="cl add">    /// copy (stack budget, DEC-136). `None` on a failed read or bytes that no</div>
+<div class="cl add">    /// longer parse.</div>
+<div class="cl add">    fn view_retained&lt;&#x27;b&gt;(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        idx: u32,</div>
+<div class="cl add" data-tip="The caller owns the only copy.">        buf: &amp;&#x27;b mut [u8; MAX_BLOCK_SIZE],</div>
+<div class="cl add">    ) -&gt; Option&lt;BlockView&lt;&#x27;b&gt;&gt; {</div>
+<div class="cl add" data-tip="A failed read is None, as before.">        self.storage.read_block_into(idx, buf).ok()?;</div>
+<div class="cl ctx">        let n = match self.blocks.get(idx).map(|entry| entry.len() as usize) {</div>
+<div class="cl del">            Some(len) if len &gt; 0 &amp;&amp; len &lt;= full.len() =&gt; len,</div>
+<div class="cl del">            _ =&gt; full.len(),</div>
+<div class="cl add">            Some(len) if len &gt; 0 &amp;&amp; len &lt;= MAX_BLOCK_SIZE =&gt; len,</div>
+<div class="cl add" data-tip="Whole buffer: what the padded read used to give.">            _ =&gt; MAX_BLOCK_SIZE,</div>
+<div class="cl ctx">        };</div>
+<div class="cl del" data-tip="Old: the second copy.">        Block::from_bytes(&amp;full[..n]).ok()</div>
+<div class="cl add" data-tip="Same validation Block::from_bytes ran.">        BlockView::from_bytes(&amp;buf[..n]).ok()</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="b-pass">
+  <header><p class="kicker">modified</p><h4><code>run_processing_pass</code>: own frame, one buffer</h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">FR3 / FR6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The pass is <code>#[inline(never)]</code>; one read buffer serves the existence-floor read and every block of the forward walk, through <code>view_retained</code>.</p>
+    <p><span class="lab">Why it matters</span>This is the deepest path (the diagram). Before, each iteration held a padded <code>Block</code> and LTO merged it with the recovery&#x2019;s delete-set into <code>drive_dominant_chain_acquisition</code>.</p>
+    <ul class="notes"><li>Read and parse failures still both end the pass with <code>ProcessingError::StorageRead</code>.</li><li>The walk&#x2019;s exact-length comment survives in short form; the trim itself moved into <code>view_retained</code>.</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> the shared buffer is safe only because every <code>Ok</code> read overwrites all <code>MAX_BLOCK_SIZE</code> bytes (the storage contract). With a cached length the view never reaches a stale tail; without one (<code>view_retained</code>&#x2019;s fallback) it views the whole buffer, and only the full overwrite makes that identical to the old padded read. A backend that writes only the block&#x2019;s own bytes would silently feed the previous block&#x2019;s tail into the FR6 checks. The boot scans reuse a buffer the same way.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2898 &#xB7; header; the body is unchanged up to the walk</div><div class="code"><div class="cl ctx">    /// atomic recovery (Story 5.5). Reads no wall-clock (`now`-independent &#x2014;</div>
+<div class="cl ctx">    /// FR63/NFR5); the only PRNG use is whatever `VoteEngine` performs internally</div>
+<div class="cl ctx">    /// (none for accumulation).</div>
+<div class="cl add">    // Its own frame: see `recover_from_failed_pass` (DEC-136).</div>
+<div class="cl add" data-tip="Its own frame: the marked array and buffer stay out of the caller&#x2019;s.">    #[inline(never)]</div>
+<div class="cl ctx">    pub(crate) fn run_processing_pass(</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3077 &#xB7; floor read and forward walk</div><div class="code"><div class="cl ctx">        // storage read; the block is re-read (and re-validated) in the forward walk.</div>
+<div class="cl add">        // One read buffer for the floor read and the whole forward walk.</div>
+<div class="cl add" data-tip="One buffer for the floor read and the whole walk.">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl ctx">        if !genesis_anchored</div>
+<div class="cl ctx">            &amp;&amp; floor_balance_idx != NONE_REF</div>
+<div class="cl del">            &amp;&amp; let Ok(floor_block) = self.storage.read_block(floor_balance_idx)</div>
+<div class="cl add" data-tip="Same trim as the walk, now shared.">            &amp;&amp; let Some(view) = self.view_retained(floor_balance_idx, &amp;mut buf)</div>
+<div class="cl add">            &amp;&amp; let Some(payload) = view.balances()</div>
+<div class="cl ctx">        {</div>
+<div class="cl del">            // Trim the zero-padded read-back to the exact stored length before</div>
+<div class="cl del">            // parsing, exactly as the forward walk does.</div>
+<div class="cl del">            let full = floor_block.serialized_bytes();</div>
+<div class="cl del">            let n = match self.blocks.get(floor_balance_idx).map(|e| e.len() as usize) {</div>
+<div class="cl del">                Some(len) if len &gt; 0 &amp;&amp; len &lt;= full.len() =&gt; len,</div>
+<div class="cl del">                _ =&gt; full.len(),</div>
+<div class="cl del">            };</div>
+<div class="cl del">            if let Ok(view) = BlockView::from_bytes(&amp;full[..n])</div>
+<div class="cl del">                &amp;&amp; let Some(payload) = view.balances()</div>
+<div class="cl del">            {</div>
+<div class="cl del">                self.node_info.set_max_known_node_id(payload.max_node_id());</div>
+<div class="cl del">            }</div>
+<div class="cl add">            self.node_info.set_max_known_node_id(payload.max_node_id());</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        // `max_known_node_id` is an authoritative node-existence bound only once it</div>
+<div class="cl ctx">        // is established: from block #0 on a genesis-anchored candidate, or from the</div>
+<div class="cl ctx">        // floor (earliest balance block) on a window-anchored one. A window-anchored</div>
+<div class="cl ctx">        // segment with no balance block has no reliable bound, so referenced-node-id</div>
+<div class="cl ctx">        // range checks are trusted there (AC4) rather than measured against a 0</div>
+<div class="cl ctx">        // watermark. Drives the FR6 `check_node_id_in_range` gate below.</div>
+<div class="cl ctx">        let roster_bounded = genesis_anchored || floor_balance_idx != NONE_REF;</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        // AC1/AC2-AC7 (Story 5.4): forward traversal anchor &#x2192; tip, validating</div>
+<div class="cl ctx">        // each block against the FR6 invariant set at the point it becomes</div>
+<div class="cl ctx">        // checkable &#x2014; interleaved with the FR3 derivation, so every check reads</div>
+<div class="cl ctx">        // the state derived from the *preceding* candidate blocks. The earliest</div>
+<div class="cl ctx">        // offending block aborts with `ProcessingError::Invalid { block_idx, .. }`</div>
+<div class="cl ctx">        // (the FR5 recovery, Story 5.5, reads `block_idx` as its deletion target).</div>
+<div class="cl ctx">        // Available-UTXO bits set or cleared mid-pass are rolled back below on any</div>
+<div class="cl ctx">        // abort (the FR5 working-set rollback&#x27;s UTXO half); on success they persist</div>
+<div class="cl ctx">        // as the active chain&#x27;s unspent-output state.</div>
+<div class="cl ctx">        let mut projection = Projection {</div>
+<div class="cl ctx">            complete: genesis_anchored,</div>
+<div class="cl ctx">            roster_bounded,</div>
+<div class="cl ctx">            saw_balance_block: false,</div>
+<div class="cl ctx">        };</div>
+<div class="cl ctx">        let mut prev_hash: Option&lt;[u8; 32]&gt; = None;</div>
+<div class="cl ctx">        let mut result = Ok(());</div>
+<div class="cl ctx">        for i in (0..count).rev() {</div>
+<div class="cl ctx">            let idx = marked[i];</div>
+<div class="cl del" data-tip="Old: an owned padded Block per block.">            let block = match self.storage.read_block(idx) {</div>
+<div class="cl del">                Ok(b) =&gt; b,</div>
+<div class="cl del">                Err(_) =&gt; {</div>
+<div class="cl del">                    result = Err(ProcessingError::StorageRead);</div>
+<div class="cl del">                    break;</div>
+<div class="cl del">                }</div>
+<div class="cl del">            };</div>
+<div class="cl del">            // Trim the zero-padded read-back block to its exact stored length so</div>
+<div class="cl del">            // the byte-exact FR6 checks (block-creator signature, chain-config</div>
+<div class="cl del">            // content-identity, hash linkage) see the bytes originally signed &#x2014;</div>
+<div class="cl del">            // durable backends store blocks in fixed-size slots and read them</div>
+<div class="cl del">            // back padded (Story 5.4).</div>
+<div class="cl del">            let full = block.serialized_bytes();</div>
+<div class="cl del">            let n = match self.blocks.get(idx).map(|e| e.len() as usize) {</div>
+<div class="cl del">                Some(len) if len &gt; 0 &amp;&amp; len &lt;= full.len() =&gt; len,</div>
+<div class="cl del">                _ =&gt; full.len(),</div>
+<div class="cl del">            };</div>
+<div class="cl del">            let view = match BlockView::from_bytes(&amp;full[..n]) {</div>
+<div class="cl del">                Ok(v) =&gt; v,</div>
+<div class="cl del">                Err(_) =&gt; {</div>
+<div class="cl del">                    result = Err(ProcessingError::StorageRead);</div>
+<div class="cl del">                    break;</div>
+<div class="cl del">                }</div>
+<div class="cl add">            // The exact stored length, so the byte-exact FR6 checks</div>
+<div class="cl add">            // (block-creator signature, chain-config content-identity, hash</div>
+<div class="cl add">            // linkage) see the bytes originally signed (Story 5.4).</div>
+<div class="cl add" data-tip="Reuses the buffer: relies on the full-overwrite contract.">            let Some(view) = self.view_retained(idx, &amp;mut buf) else {</div>
+<div class="cl add">                result = Err(ProcessingError::StorageRead);</div>
+<div class="cl add">                break;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            let this_hash = view.hash();</div>
+<div class="cl ctx">            if let Err(e) = self.validate_and_derive_block(&amp;view, idx, prev_hash, &amp;mut projection) {</div>
+<div class="cl ctx">                result = Err(e);</div>
+<div class="cl ctx">                break;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            prev_hash = Some(this_hash);</div></div></div>
+</article>
+<article class="card" id="b-resolve">
+  <header><p class="kicker">modified</p><h4><code>resolve_and_spend_utxo</code></h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">ADR-016</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Own frame; the read goes through <code>view_retained</code> into a local buffer; the inline length lookup and trim are gone.</p>
+    <p><span class="lab">Why it matters</span>Called from <code>apply_complex</code> under <code>derive_block</code>. Its read copy had been merged with the signature preimage into <code>derive_block</code>&#x2019;s 8.4 KB frame.</p>
+    <ul class="notes"><li>Error classes unchanged: read or parse failure is <code>StorageRead</code>; the bit check still precedes the read (DEC-132).</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3876</div><div class="code"><div class="cl ctx">    /// 6. the bit is cleared.</div>
+<div class="cl add">    // Its own frame (stack budget, DEC-136): the read buffer must not merge</div>
+<div class="cl add">    // into the per-block step&#x27;s frame with the signature preimage.</div>
+<div class="cl add" data-tip="Keeps the 2 KB buffer out of derive_block&#x2019;s frame.">    #[inline(never)]</div>
+<div class="cl ctx">    pub(crate) fn resolve_and_spend_utxo(</div>
+<div class="cl ctx">        &amp;mut self,</div>
+<div class="cl ctx">        parent_idx: u32,</div>
+<div class="cl ctx">        consuming_seq: u32,</div>
+<div class="cl ctx">        block_sequence: u32,</div>
+<div class="cl ctx">        output_index: u8,</div>
+<div class="cl ctx">        declared_amount: u64,</div>
+<div class="cl ctx">        trust_below_anchor: bool,</div>
+<div class="cl ctx">    ) -&gt; Result&lt;Option&lt;[u8; 32]&gt;, UtxoSpendError&gt; {</div>
+<div class="cl ctx">        let unresolvable = UtxoSpendError::Invalid(ValidationReason::UtxoUnresolvable);</div>
+<div class="cl ctx">        if block_sequence &gt;= consuming_seq {</div>
+<div class="cl ctx">            return Err(unresolvable);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        // The held configuration&#x27;s `W`. In the FR3 pass the preload has already</div>
+<div class="cl ctx">        // made it the candidate&#x27;s own, tentative or durable (DEC-129).</div>
+<div class="cl ctx">        if self</div>
+<div class="cl ctx">            .active_chain_length()</div>
+<div class="cl ctx">            .is_some_and(|w| consuming_seq - block_sequence &gt; w)</div>
+<div class="cl ctx">        {</div>
+<div class="cl ctx">            return Err(unresolvable);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        let ref_idx = match self.ancestor_at(parent_idx, block_sequence)? {</div>
+<div class="cl ctx">            Some(ref_idx) =&gt; ref_idx,</div>
+<div class="cl ctx">            None if trust_below_anchor =&gt; return Ok(None),</div>
+<div class="cl ctx">            None =&gt; return Err(unresolvable),</div>
+<div class="cl ctx">        };</div>
+<div class="cl del">        let stored_len = self</div>
+<div class="cl del">            .blocks</div>
+<div class="cl del">            .get(ref_idx)</div>
+<div class="cl del">            .map_or(0, |entry| entry.len() as usize);</div>
+<div class="cl del"> </div>
+<div class="cl ctx">        let bit = output_index as usize;</div>
+<div class="cl ctx">        if self.blocks.utxo_available(ref_idx, bit) != Some(true) {</div>
+<div class="cl ctx">            return Err(UtxoSpendError::Invalid(ValidationReason::UtxoUnavailable));</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl del">        let block = self</div>
+<div class="cl del">            .storage</div>
+<div class="cl del">            .read_block(ref_idx)</div>
+<div class="cl del">            .map_err(|_| UtxoSpendError::StorageRead)?;</div>
+<div class="cl del">        let full = block.serialized_bytes();</div>
+<div class="cl del">        let n = if stored_len &gt; 0 &amp;&amp; stored_len &lt;= full.len() {</div>
+<div class="cl del">            stored_len</div>
+<div class="cl del">        } else {</div>
+<div class="cl del">            full.len()</div>
+<div class="cl del">        };</div>
+<div class="cl del">        let view = BlockView::from_bytes(&amp;full[..n]).map_err(|_| UtxoSpendError::StorageRead)?;</div>
+<div class="cl add" data-tip="Live only while the resolver runs.">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        let view = self</div>
+<div class="cl add" data-tip="Same trim as the old stored_len branch.">            .view_retained(ref_idx, &amp;mut buf)</div>
+<div class="cl add" data-tip="Both failures, one local class, as before.">            .ok_or(UtxoSpendError::StorageRead)?;</div>
+<div class="cl ctx">        // The bit said the output exists; bytes that lack it are the node&#x27;s own</div>
+<div class="cl ctx">        // fault, not evidence against the spending block.</div>
+<div class="cl ctx">        let (address, amount) =</div>
+<div class="cl ctx">            utxo_output_at(&amp;view, output_index).ok_or(UtxoSpendError::StorageRead)?;</div>
+<div class="cl ctx">        if amount != declared_amount {</div>
+<div class="cl ctx">            return Err(UtxoSpendError::Invalid(</div>
+<div class="cl ctx">                ValidationReason::UtxoAmountMismatch,</div>
+<div class="cl ctx">            ));</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        self.blocks.set_utxo_available(ref_idx, bit, false);</div>
+<div class="cl ctx">        Ok(Some(address))</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="b-sig">
+  <header><p class="kicker">modified</p><h4><code>verify_block_creator_signature</code></h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">FR6 AC2b</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Gets its own frame; the body is unchanged.</p>
+    <p><span class="lab">Why it matters</span>The 2 KB signing preimage is now live only during this call, which then descends into Schnorr verify (~3.9 KB). This is the third term of the measured FR3 peak.</p>
+    <ul class="notes"><li>O-025 listed an in-place check (no preimage) as a further cut; DEC-137 raised the stack instead.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3791</div><div class="code"><div class="cl ctx">    /// the FR69 trust anchor (`node_zero_public_key`), available from construction.</div>
+<div class="cl add">    // Its own frame (stack budget, DEC-136): the 2 KB preimage is live only</div>
+<div class="cl add">    // here, never alongside the UTXO resolver&#x27;s read buffer.</div>
+<div class="cl add" data-tip="The preimage never shares a frame with the resolver&#x2019;s buffer.">    #[inline(never)]</div>
+<div class="cl ctx">    fn verify_block_creator_signature(&amp;self, view: &amp;BlockView) -&gt; Option&lt;bool&gt; {</div>
+<div class="cl ctx">        let creator = view.creator();</div>
+<div class="cl ctx">        let key: [u8; PUBLIC_KEY_SIZE] = if creator == 0 {</div>
+<div class="cl ctx">            self.node_zero_public_key</div>
+<div class="cl ctx">        } else {</div>
+<div class="cl ctx">            *self.node_info.public_key_of(creator)?</div>
+<div class="cl ctx">        };</div>
+<div class="cl ctx">        const SIG_LEN: usize = 64;</div>
+<div class="cl ctx">        let sig_off = HEADER_SIZE - SIG_LEN;</div>
+<div class="cl ctx">        let bytes = view.serialized_bytes();</div>
+<div class="cl ctx">        let len = bytes.len();</div>
+<div class="cl ctx">        let mut preimage = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl ctx">        preimage[..len].copy_from_slice(bytes);</div>
+<div class="cl ctx">        for b in preimage[sig_off..HEADER_SIZE].iter_mut() {</div>
+<div class="cl ctx">            *b = 0;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        Some(verify_signature_bytes(</div>
+<div class="cl ctx">            &amp;self.crypto,</div>
+<div class="cl ctx">            &amp;preimage[..len],</div>
+<div class="cl ctx">            view.signature(),</div>
+<div class="cl ctx">            &amp;key,</div>
+<div class="cl ctx">        ))</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="b-child">
+  <header><p class="kicker">modified</p><h4><code>apply_stored_child</code> + <code>ChildStep</code></h4><div class="tags"><span class="tag add">DEC-136</span><span class="tag fr">Story 6.0 AC4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The stored-child step of the head continuation moves into its own function returning a three-way <code>ChildStep</code> (review: replaces <code>Option&lt;Option&lt;bool&gt;&gt;</code>).</p>
+    <p><span class="lab">Why it matters</span>The child&#x2019;s read buffer is gone before <code>promote_head_extension</code> or <code>delete_subtree_with_followup</code> runs, so it never shares the stack with the 2.4 KB delete-set (D4).</p>
+    <ul class="notes"><li>Mapping is one to one: read failure and local step errors were <code>return</code>, now <code>Local</code> &#x2192; <code>return</code>; evidence was <code>None</code>, now <code>Invalid</code>; success was <code>Some(advance)</code>, now <code>Applied</code>.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:631</div><div class="code"><div class="cl add">/// What the continuation does with a stored child of the head after the</div>
+<div class="cl add">/// whole per-block step ran on it (Story 6.0 AC4).</div>
+<div class="cl add" data-tip="Names the three outcomes the nested Option encoded.">enum ChildStep {</div>
+<div class="cl add">    /// Applied: promote it; `advance` moves the tail.</div>
+<div class="cl add">    Applied { advance: bool },</div>
+<div class="cl add">    /// Exact evidence: delete it with its descendants.</div>
+<div class="cl add">    Invalid,</div>
+<div class="cl add">    /// A local failure: leave it Stored for a later retry.</div>
+<div class="cl add">    Local,</div>
+<div class="cl add">}</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4018</div><div class="code"><div class="cl ctx">            let Some((child, _)) = child else {</div>
+<div class="cl ctx">                return;</div>
+<div class="cl ctx">            };</div>
+<div class="cl del">            // The read copy (~2 KB) is dropped before any deletion or tail</div>
+<div class="cl del">            // advance, whose delete-set buffer (2.4 KB) must not share the</div>
+<div class="cl del">            // stack with it (D4).</div>
+<div class="cl del" data-tip="Old: the Block stayed live across the verdict match.">            let verdict = match self.read_retained_block(child) {</div>
+<div class="cl del">                Some(block) =&gt; {</div>
+<div class="cl del">                    let view = block.view();</div>
+<div class="cl del">                    match self.judge_head_extension(&amp;view, child) {</div>
+<div class="cl del">                        Extension::Valid {</div>
+<div class="cl del">                            advance,</div>
+<div class="cl del">                            derivation,</div>
+<div class="cl del">                        } =&gt; match self.commit_block(&amp;view, child, derivation) {</div>
+<div class="cl del">                            Ok(()) =&gt; Some(advance),</div>
+<div class="cl del">                            Err(err) if is_evidence(&amp;err) =&gt; None,</div>
+<div class="cl del">                            Err(_) =&gt; return,</div>
+<div class="cl del">                        },</div>
+<div class="cl del">                        Extension::Invalid =&gt; None,</div>
+<div class="cl del">                        Extension::Local =&gt; return,</div>
+<div class="cl del">                    }</div>
+<div class="cl del">                }</div>
+<div class="cl del">                None =&gt; return,</div>
+<div class="cl del">            };</div>
+<div class="cl del">            match verdict {</div>
+<div class="cl del">                Some(advance) =&gt; self.promote_head_extension(child, advance),</div>
+<div class="cl add">            // The child&#x27;s read copy lives in its own frame, gone before any</div>
+<div class="cl add">            // deletion or tail advance, whose delete-set buffer (2.4 KB) must</div>
+<div class="cl add">            // not share the stack with it (D4, DEC-136).</div>
+<div class="cl add" data-tip="The buffer lives and dies inside this call.">            match self.apply_stored_child(child) {</div>
+<div class="cl add">                ChildStep::Applied { advance } =&gt; self.promote_head_extension(child, advance),</div>
+<div class="cl add">                // A local failure: the child stays Stored for a later retry.</div>
+<div class="cl add" data-tip="Was the inner `return` arms.">                ChildStep::Local =&gt; return,</div>
+<div class="cl ctx">                // AC5: no derived state was touched (D1), the head stays, and</div>
+<div class="cl ctx">                // the node stays Ready &#x2014; never the FR5 recovery.</div>
+<div class="cl ctx">                //</div>
+<div class="cl ctx">                // FR64 (Epic 11 `LogSink`): emit the deletion event carrying</div>
+<div class="cl ctx">                // the child&#x27;s hash. Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl del">                None =&gt; {</div>
+<div class="cl add">                ChildStep::Invalid =&gt; {</div>
+<div class="cl ctx">                    self.delete_subtree_with_followup(child);</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4040</div><div class="code"><div class="cl add">    /// Reads a stored child of the head and runs the whole per-block step on it.</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add" data-tip="Own frame, own buffer.">    fn apply_stored_child(&amp;mut self, child: u32) -&gt; ChildStep {</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        let Some(view) = self.view_retained(child, &amp;mut buf) else {</div>
+<div class="cl add">            return ChildStep::Local;</div>
+<div class="cl add">        };</div>
+<div class="cl add">        match self.judge_head_extension(&amp;view, child) {</div>
+<div class="cl add">            Extension::Valid {</div>
+<div class="cl add">                advance,</div>
+<div class="cl add">                derivation,</div>
+<div class="cl add">            } =&gt; match self.commit_block(&amp;view, child, derivation) {</div>
+<div class="cl add">                Ok(()) =&gt; ChildStep::Applied { advance },</div>
+<div class="cl add">                Err(err) if is_evidence(&amp;err) =&gt; ChildStep::Invalid,</div>
+<div class="cl add">                Err(_) =&gt; ChildStep::Local,</div>
+<div class="cl add">            },</div>
+<div class="cl add">            Extension::Invalid =&gt; ChildStep::Invalid,</div>
+<div class="cl add">            Extension::Local =&gt; ChildStep::Local,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="b-persist">
+  <header><p class="kicker">added</p><h4><code>persist</code> (in <code>tier1_admit</code>)</h4><div class="tags"><span class="tag add">DEC-136</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The owned <code>Block</code> the storage seam takes is built inside a new <code>#[inline(never)]</code> helper at the save, not at the top of the admit path.</p>
+    <p><span class="lab">Why it matters</span>Before, the copy was live across the whole intake step, including <code>judge_head_extension</code> and the signature check.</p>
+    <ul class="notes"><li>Reclassification (dismissed in review as unreachable): a view that does not convert was <code>Rejected(MalformedPayload)</code> before the FR8 load; it is now <code>StorageSaveFailed</code> after it, with the load undone. The view parsed at intake, so it cannot fail.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2036</div><div class="code"><div class="cl del">        // Storage-first: peek the slot, persist there, then write the entry at</div>
+<div class="cl del">        // that same slot. Reconstruct an owned `Block` for the storage seam</div>
+<div class="cl del">        // (`save_block` takes `&amp;Block`); this copy happens only on the success</div>
+<div class="cl del">        // path, after Tier 1 passed.</div>
+<div class="cl add">        // Peek the slot; the entry and the durable write both land there</div>
+<div class="cl add">        // (`persist` reconstructs the owned `Block` the storage seam takes).</div>
+<div class="cl ctx">        let idx = self.blocks.next_free_index().ok_or(AdmitError::TableFull)?;</div>
+<div class="cl del" data-tip="Old: built before the FR8 load and kept live.">        let owned = Block::from_bytes(block.serialized_bytes())</div>
+<div class="cl del">            .map_err(|_| AdmitError::Rejected(Tier1Failure::MalformedPayload))?;</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2143</div><div class="code"><div class="cl del">        if self.storage.save_block(idx, &amp;owned).is_err() {</div>
+<div class="cl add" data-tip="Same failure branch: undo the load, invert, delete.">        if self.persist(idx, block).is_err() {</div>
+<div class="cl ctx">            // The durable write is the one step after the load that can still</div>
+<div class="cl ctx">            // fail. Undo the load rather than keep a configuration whose block</div>
+<div class="cl ctx">            // was never persisted: on the next boot the block is not there, so a</div>
+<div class="cl ctx">            // node that kept it would be deriving from a configuration it can no</div>
+<div class="cl ctx">            // longer justify (and FR49 replay could not reproduce).</div>
+<div class="cl ctx">            if loads_tentative {</div>
+<div class="cl ctx">                self.chain_config.discard_tentative();</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            // A judged extension is not blamed: its effects are inverted (D1).</div>
+<div class="cl ctx">            if extension.is_some() {</div>
+<div class="cl ctx">                self.invert_transactions(block, idx, usize::MAX);</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            self.blocks.delete(idx);</div>
+<div class="cl ctx">            return Err(AdmitError::StorageSaveFailed);</div>
+<div class="cl ctx">        }</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2209</div><div class="code"><div class="cl add">    /// Saves `block` at `idx` through the storage seam, which takes an owned</div>
+<div class="cl add">    /// [`Block`]. The copy lives only in this frame, never alongside the</div>
+<div class="cl add">    /// per-block step (stack budget, DEC-136). A view that does not convert</div>
+<div class="cl add">    /// cannot occur &#x2014; it parsed at intake &#x2014; and is reported as a failed save.</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add" data-tip="The 2 KB copy exists only in this frame.">    fn persist(&amp;mut self, idx: u32, block: &amp;BlockView) -&gt; Result&lt;(), ()&gt; {</div>
+<div class="cl add" data-tip="Old: built before the FR8 load and kept live.">        let owned = Block::from_bytes(block.serialized_bytes()).map_err(|_| ())?;</div>
+<div class="cl add">        self.storage.save_block(idx, &amp;owned).map_err(|_| ())</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="b-recover">
+  <header><p class="kicker">modified</p><h4><code>recover_from_failed_pass</code></h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">FR5</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Gets its own frame; the body is unchanged.</p>
+    <p><span class="lab">Why it matters</span>Its 2.4 KB delete-set and the pass&#x2019;s buffers are siblings under the acquisition loop, no longer one merged frame.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2719 &#xB7; header; the body is unchanged</div><div class="code"><div class="cl ctx">    /// available-UTXO bits instead of restoring them.</div>
+<div class="cl add">    // Its own frame: the 2.4 KB delete-set never merges with the pass&#x27;s</div>
+<div class="cl add">    // buffers into the acquisition loop&#x27;s frame (stack budget, DEC-136).</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl ctx">    pub(crate) fn recover_from_failed_pass(</div></div></div>
+</article>
+<article class="card" id="b-commit">
+  <header><p class="kicker">modified</p><h4><code>commit_durable_chain_config</code></h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">FR8</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Own frame; reads through <code>view_retained</code> and builds the owned <code>Block</code> the control plane takes (review: the last <code>read_retained_block</code> caller, folded in).</p>
+    <p><span class="lab">Why it matters</span>The one-shot lock path legitimately holds a read buffer and a <code>Block</code>; in its own frame they stay out of the acquisition loop.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4761</div><div class="code"><div class="cl el">20 unchanged doc-comment lines</div>
+<div class="cl add">    // Its own frame (stack budget, DEC-136): its block buffer stays out of</div>
+<div class="cl add">    // the acquisition loop&#x27;s frame.</div>
+<div class="cl add" data-tip="Buffer plus Block, only during the lock.">    #[inline(never)]</div>
+<div class="cl ctx">    fn commit_durable_chain_config(&amp;mut self, first_config_idx: u32) -&gt; Result&lt;(), ()&gt; {</div>
+<div class="cl del">        let block = self.read_retained_block(first_config_idx).ok_or(())?;</div>
+<div class="cl add">        // The control plane takes an owned `Block`, so this one-shot path holds</div>
+<div class="cl add">        // the read buffer and that copy (both in this frame, DEC-136).</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add" data-tip="Same trimmed bytes as before.">        let view = self.view_retained(first_config_idx, &amp;mut buf).ok_or(())?;</div>
+<div class="cl add" data-tip="The copy set_chain_configuration takes.">        let block = Block::from_bytes(view.serialized_bytes()).map_err(|_| ())?;</div>
+<div class="cl ctx">        // The pass compared content from one read of this slot; this is a second</div>
+<div class="cl ctx">        // read, and it is the one whose bytes reach the control plane. Check it</div>
+<div class="cl ctx">        // still carries what the module is about to lock: a divergence between the</div>
+<div class="cl ctx">        // two reads would leave the control plane holding one configuration and</div>
+<div class="cl ctx">        // the module irrevocably locked on another, with no way back. Fail closed</div>
+<div class="cl ctx">        // &#x2014; the caller abandons the transition and the node retries.</div>
+<div class="cl ctx">        let commits_what_is_locked = BlockView::from_bytes(block.serialized_bytes())</div>
+<div class="cl ctx">            .ok()</div>
+<div class="cl ctx">            .and_then(|view| view.chain_config().map(|config| config.content()))</div>
+<div class="cl ctx">            == self.chain_config.tentative_content();</div>
+<div class="cl ctx">        if !commits_what_is_locked {</div>
+<div class="cl ctx">            return Err(());</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        self.storage</div>
+<div class="cl ctx">            .set_chain_configuration(&amp;block)</div>
+<div class="cl ctx">            .map_err(|_| ())?;</div>
+<div class="cl ctx">        self.chain_config.promote_durable().map_err(|_| ())?;</div>
+<div class="cl ctx">        // The provenance named a *tentative*; the commitment is durable now and</div>
+<div class="cl ctx">        // the module will never discard it. Clearing keeps the index from</div>
+<div class="cl ctx">        // outliving what it describes and firing the AC8 unload for a block that</div>
+<div class="cl ctx">        // no longer supplies anything.</div>
+<div class="cl ctx">        self.tentative_config_block_idx = NONE_REF;</div>
+<div class="cl ctx">        Ok(())</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="b-adopt">
+  <header><p class="kicker">modified</p><h4><code>adopt_candidate_chain_config</code></h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">FR8 AC6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Own frame; the read and the re-parse collapse into one <code>view_retained</code>.</p>
+    <p><span class="lab">Why it matters</span>Same treatment as the commit: its buffer is live only during the expected-rare adopt.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4968 &#xB7; head of the method; the rest is unchanged</div><div class="code"><div class="cl ctx">    /// that block (FR16), which the caller routes into the FR5 recovery.</div>
+<div class="cl add">    // Its own frame (stack budget, DEC-136): its block buffer stays out of</div>
+<div class="cl add">    // the acquisition loop&#x27;s frame.</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl ctx">    fn adopt_candidate_chain_config(&amp;mut self, tip: u32, first_config_idx: u32) -&gt; Result&lt;(), ()&gt; {</div>
+<div class="cl del">        let block = self.read_retained_block(first_config_idx).ok_or(())?;</div>
+<div class="cl del">        let view = BlockView::from_bytes(block.serialized_bytes()).map_err(|_| ())?;</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add" data-tip="Read or parse failure: Err(()), as before.">        let view = self.view_retained(first_config_idx, &amp;mut buf).ok_or(())?;</div>
+<div class="cl ctx">        // FR7 re-verification, over the same state-free gate the intake path uses,</div>
+<div class="cl ctx">        // so the two can never drift apart.</div>
+<div class="cl ctx">        tier1_chain_config_block(&amp;view, &amp;self.node_zero_public_key, &amp;self.crypto)</div>
+<div class="cl ctx">            .map_err(|_| ())?;</div>
+<div class="cl ctx">        self.chain_config</div>
+<div class="cl ctx">            .load_tentative(view.payload())</div>
+<div class="cl ctx">            .map_err(|_| ())?;</div></div></div>
+</article>
+<article class="card" id="b-boot">
+  <header><p class="kicker">modified</p><h4>boot scans (FR59 restart)</h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>durable_blocks_present</code>, the two rebuild passes, <code>previous_hash_of</code> and <code>reestablish_tentative_chain_config</code> read with <code>read_block_into</code> and measure with <code>exact_view(&amp;buf)</code>.</p>
+    <p><span class="lab">Why it matters</span>The <code>initialize_from_storage</code> path (25.9 &#x2192; 15.5 KB). Each scan declares one buffer before its loop (review: hoisted out of the loops).</p>
+    <ul class="notes"><li>Length here is structural (<code>exact_view</code>), not cached: there are no entries yet. Reuse across slots depends on the same full-overwrite contract as the FR3 walk; a failed read is skipped, never parsed.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1678</div><div class="code"><div class="cl el">5 unchanged doc-comment lines</div>
+<div class="cl ctx">    fn durable_blocks_present(&amp;self) -&gt; bool {</div>
+<div class="cl ctx">        let limit = self.durable_scan_limit();</div>
+<div class="cl del">        (0..limit).any(|idx| self.storage.read_block(idx).is_ok())</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add" data-tip="Presence only.">        (0..limit).any(|idx| self.storage.read_block_into(idx, &amp;mut buf).is_ok())</div>
+<div class="cl ctx">    }</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1735 &#xB7; rebuild pass 1</div><div class="code"><div class="cl ctx">        // Pass 1 &#x2014; materialize every readable slot at its own index. Parent</div>
+<div class="cl ctx">        // linkage is deliberately left unresolved: durable slot order is not</div>
+<div class="cl ctx">        // topological, so a parent may live at a higher index than its child.</div>
+<div class="cl add">        // One read buffer for the whole scan; a successful read overwrites</div>
+<div class="cl add">        // all of it (`read_block_into`), and a failed one is skipped.</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl ctx">        for idx in 0..limit {</div>
+<div class="cl ctx">            // A slot that cannot be read (`BlockAbsent` for an empty one;</div>
+<div class="cl ctx">            // `IntegrityFailure`, which only the rp2040 backend can produce) or</div>
+<div class="cl ctx">            // whose payload does not frame coherently enough to measure is</div>
+<div class="cl ctx">            // skipped rather than fatal &#x2014; one bad slot must not cost the node</div>
+<div class="cl ctx">            // its chain. `InvalidIndex` cannot occur: the scan is already bounded</div>
+<div class="cl ctx">            // by `capacity()`.</div>
+<div class="cl ctx">            //</div>
+<div class="cl ctx">            // FR64 &#x2014; the skipped-slot count is a structured-log event, not a</div>
+<div class="cl ctx">            // field: surfacing it would mean carrying a counter no caller reads</div>
+<div class="cl ctx">            // until Epic 11 builds the log sink. Emission point marked here.</div>
+<div class="cl del">            let padded = match self.storage.read_block(idx) {</div>
+<div class="cl del">                Ok(block) =&gt; block,</div>
+<div class="cl add" data-tip="Same three outcomes as the old match.">            match self.storage.read_block_into(idx, &amp;mut buf) {</div>
+<div class="cl add">                Ok(()) =&gt; {}</div>
+<div class="cl ctx">                // An empty slot is not damage; anything else is.</div>
+<div class="cl ctx">                Err(StorageError::BlockAbsent) =&gt; continue,</div>
+<div class="cl ctx">                Err(_) =&gt; {</div>
+<div class="cl ctx">                    unusable += 1;</div>
+<div class="cl ctx">                    continue;</div>
+<div class="cl ctx">                }</div>
+<div class="cl del">            };</div>
+<div class="cl del">            let Some(view) = Self::exact_view(padded.serialized_bytes()) else {</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Structural length over the whole slot, as before.">            let Some(view) = Self::exact_view(&amp;buf) else {</div>
+<div class="cl ctx">                unusable += 1;</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            let hash = view.hash();</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1796 &#xB7; rebuild pass 2</div><div class="code"><div class="cl ctx">        // Pass 2 &#x2014; resolve parent linkage now that every block is present.</div>
+<div class="cl add">        // One read buffer for the whole scan; a successful read overwrites</div>
+<div class="cl add">        // all of it (`read_block_into`), and a failed one is skipped.</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl ctx">        for idx in 0..limit {</div>
+<div class="cl ctx">            if self.blocks.get(idx).is_none() {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            }</div>
+<div class="cl del">            let Ok(padded) = self.storage.read_block(idx) else {</div>
+<div class="cl add" data-tip="A failed read skips the slot.">            if self.storage.read_block_into(idx, &amp;mut buf).is_err() {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl del">            };</div>
+<div class="cl del">            let Some(view) = Self::exact_view(padded.serialized_bytes()) else {</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Structural length over the whole slot, as before.">            let Some(view) = Self::exact_view(&amp;buf) else {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            let Ok(prev_hash) = &lt;[u8; 32]&gt;::try_from(view.previous_hash()) else {</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1898</div><div class="code"><div class="cl ctx">    /// The `previous_hash` of the block in durable slot `idx`, trimmed to its</div>
+<div class="cl ctx">    /// recovered exact length. `None` when the slot cannot be read or measured.</div>
+<div class="cl ctx">    fn previous_hash_of(&amp;self, idx: u32) -&gt; Option&lt;[u8; 32]&gt; {</div>
+<div class="cl del">        let padded = self.storage.read_block(idx).ok()?;</div>
+<div class="cl del">        let view = Self::exact_view(padded.serialized_bytes())?;</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        self.storage.read_block_into(idx, &amp;mut buf).ok()?;</div>
+<div class="cl add">        let view = Self::exact_view(&amp;buf)?;</div>
+<div class="cl ctx">        &lt;[u8; 32]&gt;::try_from(view.previous_hash()).ok()</div>
+<div class="cl ctx">    }</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1924 &#xB7; head of the method</div><div class="code"><div class="cl ctx">    fn reestablish_tentative_chain_config(&amp;mut self) {</div>
+<div class="cl ctx">        let limit = self.durable_scan_limit();</div>
+<div class="cl add">        // One read buffer for the whole scan; a successful read overwrites</div>
+<div class="cl add">        // all of it (`read_block_into`), and a failed one is skipped.</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl ctx">        for idx in 0..limit {</div>
+<div class="cl ctx">            let is_config = self</div>
+<div class="cl ctx">                .blocks</div>
+<div class="cl ctx">                .get(idx)</div>
+<div class="cl ctx">                .is_some_and(|entry| entry.payload_type() == PAYLOAD_TYPE_CHAIN_CONFIG);</div>
+<div class="cl ctx">            if !is_config {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            }</div>
+<div class="cl del">            let Ok(padded) = self.storage.read_block(idx) else {</div>
+<div class="cl add" data-tip="A failed read skips the slot.">            if self.storage.read_block_into(idx, &amp;mut buf).is_err() {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl del">            };</div>
+<div class="cl del">            let Some(view) = Self::exact_view(padded.serialized_bytes()) else {</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Structural length over the whole slot, as before.">            let Some(view) = Self::exact_view(&amp;buf) else {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            // The same state-free FR7 gate the intake path uses, so the two</div></div></div>
+</article>
+<article class="card" id="b-preload">
+  <header><p class="kicker">modified</p><h4><code>ConfigPreload</code> checks</h4><div class="tags"><span class="tag mod">DEC-136</span><span class="tag fr">FR3 / FR8</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>candidate_chain_config_readable_match</code> and <code>chain_config_block_content_verdict</code> read through <code>view_retained</code> and match on the view directly (review: the re-parse is gone).</p>
+    <p><span class="lab">Why it matters</span>The preload runs at the start of every FR3 pass; the content verdict runs over the whole tree at the FR8 lock.</p>
+    <ul class="notes"><li>A framing failure is still <code>Unreadable</code>: before, it surfaced either from the <code>Block</code> conversion or from the re-parse; now from <code>view_retained</code>.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4884</div><div class="code"><div class="cl ctx">    fn candidate_chain_config_readable_match(&amp;self, idx: u32) -&gt; ConfigPreload {</div>
+<div class="cl ctx">        let Some(held) = self.held_chain_config_content() else {</div>
+<div class="cl ctx">            return ConfigPreload::Matches;</div>
+<div class="cl ctx">        };</div>
+<div class="cl del">        let Some(block) = self.read_retained_block(idx) else {</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add" data-tip="Read or framing failure: Unreadable.">        let Some(view) = self.view_retained(idx, &amp;mut buf) else {</div>
+<div class="cl ctx">            return ConfigPreload::Unreadable;</div>
+<div class="cl ctx">        };</div>
+<div class="cl del">        match BlockView::from_bytes(block.serialized_bytes())</div>
+<div class="cl del">            .ok()</div>
+<div class="cl del">            .and_then(|view| view.chain_config().map(|config| config.content() == held))</div>
+<div class="cl del">        {</div>
+<div class="cl add" data-tip="No second parse.">        match view.chain_config().map(|config| config.content() == held) {</div>
+<div class="cl ctx">            Some(true) =&gt; ConfigPreload::Matches,</div>
+<div class="cl ctx">            Some(false) =&gt; ConfigPreload::Differs,</div>
+<div class="cl ctx">            // Framed when it was admitted, unframeable now: the bytes changed</div>
+<div class="cl ctx">            // under us, which is a storage fault, not chain evidence.</div>
+<div class="cl ctx">            None =&gt; ConfigPreload::Unreadable,</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></div>
+<div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4924</div><div class="code"><div class="cl ctx">    fn chain_config_block_content_verdict(&amp;self, idx: u32) -&gt; ConfigPreload {</div>
+<div class="cl ctx">        let Some(locked) = self.chain_config.durable_content() else {</div>
+<div class="cl ctx">            return ConfigPreload::Unreadable;</div>
+<div class="cl ctx">        };</div>
+<div class="cl del">        let Some(block) = self.read_retained_block(idx) else {</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add" data-tip="Read or framing failure: Unreadable.">        let Some(view) = self.view_retained(idx, &amp;mut buf) else {</div>
+<div class="cl ctx">            return ConfigPreload::Unreadable;</div>
+<div class="cl ctx">        };</div>
+<div class="cl del">        match BlockView::from_bytes(block.serialized_bytes())</div>
+<div class="cl del">            .ok()</div>
+<div class="cl del">            .and_then(|view| view.chain_config().map(|config| config.content() == locked))</div>
+<div class="cl del">        {</div>
+<div class="cl add" data-tip="No second parse.">        match view.chain_config().map(|config| config.content() == locked) {</div>
+<div class="cl ctx">            Some(true) =&gt; ConfigPreload::Matches,</div>
+<div class="cl ctx">            Some(false) =&gt; ConfigPreload::Differs,</div>
+<div class="cl ctx">            None =&gt; ConfigPreload::Unreadable,</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span>Merge order: storage PR #4 (<code>stack-read-block-into</code>) first, then blockchain #25, then #26 (<code>stack-budget</code>, which contains merges of <code>story-6-0-forward-extension</code>). The blockchain does not build against storage <code>main</code>.</span></label></li><li><label><input type="checkbox" id="ck1"><span>The full-overwrite contract (<code>Ok</code> writes all <code>MAX_BLOCK_SIZE</code> bytes) is what makes every reused buffer safe: the FR3 walk, the boot scans, <code>view_retained</code>&#x2019;s whole-buffer fallback. Confirm both backends and every test double honour it.</span></label></li><li><label><input type="checkbox" id="ck2"><span>rp2040 <code>decode_slot_block</code>: hash, then framing, then copy, all over the page buffer while it is borrowed.</span></label></li><li><label><input type="checkbox" id="ck3"><span><code>persist</code>: the unreachable conversion failure now takes the <code>StorageSaveFailed</code> branch after the FR8 load (undone there). Acceptable?</span></label></li><li><label><input type="checkbox" id="ck4"><span>The node&#x2019;s <code>CORE1_STACK</code> 24 KB (DEC-137) is a local, uncommitted change in moonblokz-node: it ships with the node repository, not with these PRs.</span></label></li><li><label><input type="checkbox" id="ck5"><span>DEC-137 re-measure rule: rerun the probe method whenever the call graph changes materially (Epics 6&#x2013;10). The measurement does not follow indirect calls; the ~25% headroom covers them and the executor and interrupt frames.</span></label></li><li><label><input type="checkbox" id="ck6"><span>Static RAM margin falls by 18 KB (Schnorr ~28 KB left; BLS-medium ~21 KB): architecture &#xA7;7.3 reflects it.</span></label></li></ol>
+  </section>
+
+  <footer>Generated by <code>stack-budget-review.gen.py</code> from <code>git show</code> of the branch refs in both
+    repositories, never from a working tree. Re-run it after any change to the branches: the code comes from the source,
+    the prose does not.</footer>
+</main>
+</div>
+<div id="tip"></div>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+function renderDiagrams(){
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      noteBkgColor:v("--accent-soft"), noteTextColor:v("--ink"), noteBorderColor:v("--accent"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+      +" .node.own rect{stroke:"+v("--accent")+";stroke-width:2px;fill:"+v("--accent-soft")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+Date.now(), src);
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>
+
+</body>
+</html>

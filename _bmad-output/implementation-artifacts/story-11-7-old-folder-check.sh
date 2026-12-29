@@ -5,7 +5,7 @@
 O=/Users/slp/moonblokz; N=$(cd "$(dirname "$0")/../.." && pwd); bad=0
 say() { echo "$1"; bad=1; }
 # The planning material, against the commit at the time of the copy.
-c=$(git -C $O diff --name-only 1696920df80891060bd9b7d5e02702728a44520f; git -C $O ls-files -o --exclude-standard)
+c=$(git -C $O diff --name-only 466f7ddca56ecda49f6ee5841a55c6f42e6b5f57; git -C $O ls-files -o --exclude-standard)
 [ -z "$c" ] || say "changed in the old planning material: $c"
 # The fourteen repositories, against the commits named in the merge messages.
 for d in chain-types crypto-lib vm configuration vote mempool storage blockchain radio-lib node-runtime node-rp2040 radio-simulator info model; do

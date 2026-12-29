@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR53 – Sequence-number wrap-around (u32 modulo 2³²)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#dbeafe', primaryTextColor:'#1e3a8a', primaryBorderColor:'#3b82f6', lineColor:'#1e3a8a', secondaryColor:'#bfdbfe', tertiaryColor:'#eff6ff'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(30,58,138,0.28);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.05em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #1e3a8a;
+    border-bottom: 3px solid #3b82f6;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #1d4ed8; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #1e3a8a, #3b82f6);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR53)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #bfdbfe;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #eff6ff; color: #1e3a8a; font-weight: 700; }
+  tr:nth-child(even) td { background: #f0f9ff; }
+  code {
+    background: #eff6ff;
+    color: #1e3a8a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #3b82f6;
+    background: #eff6ff;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #1e3a8a; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #bfdbfe;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.rule { background: #dbeafe; color: #1e40af; }
+  .badge.exception { background: #fce7f3; color: #9d174d; }
+  .badge.invariant { background: #ddd6fe; color: #5b21b6; }
+  .badge.deterministic { background: #d1fae5; color: #065f46; }
+  .badge.invalid { background: #fee2e2; color: #991b1b; }
+  .formula {
+    background: #f0f9ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    text-align: center;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 1.05em;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #eff6ff 0%, white 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #1e3a8a; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #bfdbfe, transparent); margin: 22px 0; }
+  .cyclic-viz {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #eff6ff;
+    border-radius: 10px;
+    padding: 24px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.95em;
+    border: 1px solid #bfdbfe;
+  }
+  .cyclic-viz .step {
+    background: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #93c5fd;
+    margin: 0 6px;
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+  .cyclic-viz .wrap {
+    background: #fbbf24;
+    color: #78350f;
+    border-color: #f59e0b;
+  }
+  .cyclic-viz .arr { color: #3b82f6; font-weight: 700; padding: 0 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR53 – Sequence-szám u32 felső korlát (MVP scope)</h1>
+  <div class="subtitle">A <code>sequence: u32</code> mező monoton növekvő, kezdetben <code>0</code> a genesis blokknál. <strong>MVP-ben a <code>u32::MAX</code> blokk maga is elutasításra kerül</strong> — a legmagasabb legitim sequence érték <code>u32::MAX − 1</code>. Sima u32 integer comparison minden FR-ben. Wrap-around handling post-MVP.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A <code>sequence: u32</code> mező monoton növekvő unsigned 32-bites egész, kezdetben <code>0</code> a genesis blokknál; minden forward extension az aktív láncon pontosan <code>+1</code>-gyel inkrementeli. <strong>MVP-ben a blockchain modul expliciten elutasít minden <code>sequence == u32::MAX</code> blokkot</strong>: a legmagasabb legitim sequence érték az aktív láncon MVP-ben <code>u32::MAX − 1</code>. Konkrétan: (i) a block creation per FR45 NEM hozhat létre olyan blokkot, amelynek <code>sequence</code>-e elérné vagy meghaladná <code>u32::MAX</code>-ot — amint az aktív-lánc head <code>sequence == u32::MAX − 1</code>-et ér el, a lokális node head-advance-e strukturálisan felfüggesztett a ceiling-en; és (ii) minden beérkező blokk, amelynek deklarált <code>sequence == u32::MAX</code>, az FR16 szerinti invalidity exact evidence-e és intake-kor elutasításra kerül, függetlenül a <code>previous_hash</code> linkage-től. Ez egy <strong>tudatos MVP scope döntés</strong>: bármely realisztikus use case-re az embedded LoRa deployment-en várhatóan <code>2^32 ≈ 4.29 milliárd blokk</code>-on jócskán alatta marad a project tervezett életciklusa alatt, így az MVP nem implementál sequence wrap-around-ot. A <code>u32::MAX</code> always-rejected sentinel-ként való fenntartása elkerüli a boundary-condition ambiguitást a ceiling-en — nincs legitim <code>u32::MAX</code> blokk, amelyhez egy wrap-around continuation valaha is linkelni próbálhatna. <strong>A sequence wrap-around handling post-MVP feature</strong> a Project Scoping section szerint: egy jövőbeli revision bevezetne moduláris sequence-space szemantikát, wrap-block / genesis discrimination rule-t, és ancestry-alapú comparison rule-okat a határtalan chain growth támogatásához a <code>u32</code> határon át. Az MVP sequence space-en belül a chain sosem wrap-el, így minden más FR sequence-összehasonlítása (FR2 stopping conditions, FR14 <code>anchor_sequence ≥ S_tail</code>, FR48 head-advance / tail-drop, FR59 out-of-window detection, FR9 Tier 1 <code>block.sequence &gt; tx.anchor_sequence</code>, FR21 admissibility) sima unsigned-integer <code>u32</code> rendezéssel értelmezhető. Determinism — a replay determinizmust az FR63 szerint az MVP sequence space-en belül megőrizzük: azonos input eseménysorozat azonos initial state ellen azonos sequence-assignment-eket termel <code>u32::MAX − 1</code>-ig, és bármely <code>u32::MAX</code>-os vagy azon túli blokk azonos elutasítását.
+  </div>
+</div>
+
+<h2>1. A <code>sequence</code> mező — u32 monoton, MVP-ben felső korláttal</h2>
+<div class="section">
+  <p>A <code>sequence: u32</code> mező a blokkok lineáris láncolásához használt monoton növekvő unsigned 32-bites egész:</p>
+  <ul>
+    <li><span class="badge invariant">struktúra</span> 32 bites előjeltelen egész szám.</li>
+    <li><span class="badge invariant">értéktartomány</span> <code>0</code> (genesis) .. <code>u32::MAX − 1</code> = 4 294 967 294 — MVP-ben a legitim sequence-tér.</li>
+    <li><span class="badge invariant">monoton</span> Minden forward extension az aktív láncon pontosan <code>+1</code>-gyel inkrementeli az előd sequence-ét.</li>
+    <li><span class="badge rule">MVP felső korlát</span> A <code>u32::MAX</code> maga is <strong>always-rejected sentinel</strong> — nem hozható létre, nem fogadható el. Wrap-around handling post-MVP.</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>Miért u32?</strong> A 32 bites cím elegendő több millió év forgalomra reális blokkrátáknál is (pl. percenkénti 1 blokk esetén ~8000 év), miközben kevesebb tárhelyet és bandwidth-et igényel. A célzott embedded LoRa deployment-en a 4 milliárd blokk határa <strong>messze meghaladja</strong> a valós use case-ek várható élettartamát.
+  </div>
+</div>
+
+<h2>2. MVP scope: explicit elutasítás <code>u32::MAX</code>-on</h2>
+<div class="section">
+  <div class="callout danger">
+    🛑 <strong>MVP szabály:</strong> A <code>u32::MAX</code> blokk <strong>always-rejected sentinel</strong> — nem hozható létre helyileg, nem fogadható el inbound-ról. A legitim sequence-tér MVP-ben <code>0 .. u32::MAX − 1</code>. A lánc strukturálisan "megáll" <code>u32::MAX − 1</code>-en — nincs wrap-around, nincs ablak újraindítás.
+  </div>
+
+  <h3>2.1 Két konkrét hatás</h3>
+  <ol>
+    <li><strong>Block creation suspended (FR45):</strong> A block creation per FR45 NEM hozhat létre olyan blokkot, amelynek <code>sequence</code>-e elérné vagy meghaladná <code>u32::MAX</code>-ot. Amint a head <code>sequence == u32::MAX − 1</code>-et ér el, a lokális node head-advance-e strukturálisan felfüggesztett — sem replay obligation (FR49/50/51), sem ordinary mempool tartalom nem kényszeríti túl a határt.</li>
+    <li><strong>Incoming rejection (FR16):</strong> Minden beérkező blokk, amelynek deklarált <code>sequence == u32::MAX</code>, az FR16 szerinti invalidity exact evidence-e és intake-kor elutasításra kerül — <strong>függetlenül a <code>previous_hash</code> linkage-től</strong>. Ez minden olyan blokkra is kiterjed, ami egyébként legitim helyen lenne a láncon.</li>
+  </ol>
+
+  <h3>2.2 Folyamatábra: ceiling-elérés és elutasítás</h3>
+  <div class="mermaid">
+flowchart TD
+    A[Active-chain head<br/>sequence < u32::MAX − 1] -->|+1 extension| B[Normál head-advance]
+    A -->|head sequence == u32::MAX − 1| C[Ceiling elérve]
+    C --> D{Új blokk kísérlet?}
+    D -->|local FR45<br/>sequence = u32::MAX lenne| E[SUSPEND<br/>nem hoz létre új blokkot]:::stop
+    D -->|inbound block<br/>declared sequence == u32::MAX| F[REJECT<br/>FR16 invalidity<br/>previous_hash-től függetlenül]:::stop
+
+    classDef stop fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+
+  <div class="callout info">
+    💡 <strong>Miért always-rejected sentinel <code>u32::MAX</code>?</strong> A <code>u32::MAX</code> mint sentinel érték fenntartása elkerüli a boundary-condition ambiguitást a ceiling-en — nincs legitim <code>u32::MAX</code> blokk, amelyhez egy wrap-around continuation valaha is linkelni próbálhatna. Ez tisztább MVP-semantika és egyszerűbb post-MVP migráció.
+  </div>
+
+  <div class="callout warn">
+    ⚠️ <strong>Tudatos MVP scope döntés:</strong> Bármely realisztikus embedded LoRa use case várhatóan <strong>messze 4 milliárd blokk alatt</strong> marad. Az MVP a komplexitás csökkentéséért nem implementál wrap-around mechanizmust — a felmerülő határeset egyszerűen elutasításra kerül.
+  </div>
+</div>
+
+<h2>3. Sequence-comparison: sima <code>u32</code> integer rendezés</h2>
+<div class="section">
+  <p>Mivel az MVP chain sosem wrap-el, minden FR sequence-összehasonlítása <strong>sima unsigned-integer <code>u32</code> rendezéssel</strong> értelmezhető — nincs szükség modular semantikára vagy ancestry-alapú interpretációra.</p>
+
+  <table>
+    <thead><tr><th>FR</th><th>Sequence-összehasonlítás (MVP)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR2</strong></td><td>Stopping conditions — Genesis-anchored vagy active-length, sima u32 rendezéssel</td></tr>
+      <tr><td><strong>FR9 Tier 1</strong></td><td><code>block.sequence &gt; tx.anchor_sequence</code> — sima u32 comparison</td></tr>
+      <tr><td><strong>FR14</strong></td><td><code>anchor_sequence ≥ S_tail</code> — sima u32 comparison</td></tr>
+      <tr><td><strong>FR21</strong></td><td>Admissibility — W-length vs bootstrap clause, sima u32 rendezéssel</td></tr>
+      <tr><td><strong>FR48</strong></td><td>Head-advance / tail-drop ablak-management, sima u32 rendezéssel</td></tr>
+      <tr><td><strong>FR59</strong></td><td>Out-of-window detection — sima u32 comparison</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    💡 <strong>Egyszerűsítés:</strong> Az ancestry-alapú comparison rule a post-MVP wrap-around handling-hez tartozik — ott szükséges, hogy a wrap eseményeken át is konzisztensen működjenek az összehasonlítások. MVP-ben ez nem kérdés.
+  </div>
+</div>
+
+<h2>4. Post-MVP: wrap-around handling</h2>
+<div class="section">
+  <div class="callout">
+    📅 <strong>Post-MVP feature</strong> (Project Scoping section): Egy jövőbeli revision bevezetné:
+    <ul>
+      <li>Moduláris sequence-space szemantikát (<code>(S_head − target) mod 2^32</code> távolság alapú).</li>
+      <li>Wrap-block / genesis discrimination rule-t (sequence=0 blokkok kétféle típusa).</li>
+      <li>Ancestry-alapú comparison rule-okat minden érintett FR-ben.</li>
+      <li>FR54 bootstrap exception csak az eredeti genesis-re; wrap-blokkokra standard FR9 validation.</li>
+      <li>FR2/FR21 bootstrap clause-ok behavior wrap eseményeken át.</li>
+      <li>FR63 replay determinizmus garantálva a wrap eseményeken keresztül.</li>
+    </ul>
+  </div>
+  <div class="callout info">
+    💡 <strong>Mikor lenne szükséges?</strong> Csak akkor, ha egy konkrét use case életciklus-tervezése meghaladja a 4 milliárd blokk határt. Ez minden jelenlegi MoonBlokz scope-ban irreális várakozás.
+  </div>
+</div>
+
+<h2>5. FR63 replay determinizmus az MVP scope-ban</h2>
+<div class="section">
+  <div class="callout ok">
+    ✅ <strong>Determinizmus garancia:</strong> Az MVP sequence space-en belül a replay determinizmus teljesen megőrzött: azonos input eseménysorozat azonos initial state ellen <strong>azonos sequence-assignment-et</strong> termel <code>u32::MAX</code>-ig, és <strong>azonos elutasítást</strong> minden post-ceiling extension kísérletre.
+  </div>
+</div>
+
+<h2>6. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont (MVP)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR2</strong></td><td>Stopping conditions — sima u32 rendezés MVP-ben</td></tr>
+      <tr><td><strong>FR6</strong></td><td><code>previous_hash</code> linkage szabály</td></tr>
+      <tr><td><strong>FR9 Tier 1/2/3</strong></td><td>Standard validation, sequence &gt; anchor_sequence sima u32 comparison</td></tr>
+      <tr><td><strong>FR14</strong></td><td><code>anchor_sequence ≥ S_tail</code> — sima u32 comparison</td></tr>
+      <tr><td><strong>FR16</strong></td><td>Invalid-evidence — <code>previous_hash → u32::MAX</code> előd → invalid</td></tr>
+      <tr><td><strong>FR21</strong></td><td>Admissibility — sima u32 rendezéssel</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Block creation — felfüggesztve <code>u32::MAX</code>-on</td></tr>
+      <tr><td><strong>FR48</strong></td><td>Head-advance / tail-drop — sima u32 rendezéssel</td></tr>
+      <tr><td><strong>FR59</strong></td><td>Out-of-window detection — sima u32 comparison</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Replay determinizmus — MVP scope-on belül teljes</td></tr>
+      <tr><td><strong>Project Scoping</strong></td><td>Sequence wrap-around handling = post-MVP item</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>7. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>📏 u32 monoton</h4>
+      <p>A <code>sequence: u32</code> mező monoton növekvő, kezdetben <code>0</code> a genesis blokknál; minden forward extension <code>+1</code>.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🛑 MVP felső korlát</h4>
+      <p>A <code>u32::MAX</code> maga is <strong>always-rejected sentinel</strong>: nem hozható létre (FR45 suspended <code>u32::MAX − 1</code>-en), nem fogadható el inbound-ról (FR16 reject minden <code>sequence == u32::MAX</code> blokkra).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧮 Sima u32 comparison</h4>
+      <p>Minden FR sequence-összehasonlítása (FR2, FR9, FR14, FR21, FR48, FR59) sima unsigned-integer rendezéssel — nincs modular szemantika MVP-ben.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📅 Wrap-around = post-MVP</h4>
+      <p>A wrap-around handling (modular sequence space, wrap-blokk discrimination, ancestry-alapú comparison) post-MVP feature; MVP-ben tudatosan nincs implementálva.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Tudatos scope döntés</h4>
+      <p>4 milliárd blokk határa messze meghaladja bármely realisztikus embedded LoRa use case életciklusát — a komplexitás csökkentéséért a határeset egyszerűen elutasításra kerül.</p>
+    </div>
+    <div class="summary-card">
+      <h4>✅ FR63 determinizmus</h4>
+      <p>Az MVP sequence space-en belül a replay determinizmus teljesen megőrzött — minden node azonos sequence-assignment-eket és azonos rejection-eket produkál.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR53 MVP lényege:</strong> A <code>sequence: u32</code> mező monoton növekvő, és a chain expliciten elutasít minden <code>u32::MAX</code> blokkot — sem helyileg nem hozza létre, sem inbound-ról nem fogadja el. A legitim sequence-tér MVP-ben <code>0 .. u32::MAX − 1</code>; a <code>u32::MAX</code> always-rejected sentinel-ként van fenntartva. Ez egy tudatos MVP scope döntés — bármely realisztikus use case várhatóan jócskán a 4 milliárd blokk határ alatt marad. Minden sequence-comparison sima <code>u32</code> rendezéssel értelmezhető, mert a chain sosem wrap-el. A wrap-around handling (modular semantika, wrap-blokk vs genesis discrimination, ancestry-alapú összehasonlítás) post-MVP feature — egy jövőbeli revision tartja fenn a lehetőséget határtalan chain growth-ra, ha valamikor szükséges lesz.</p>
+</div>
+
+
+</body>
+</html>

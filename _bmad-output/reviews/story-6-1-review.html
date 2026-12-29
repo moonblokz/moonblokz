@@ -1,0 +1,1801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story 6.1 review</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px;max-width:260px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:first-child,#api td:first-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{white-space:nowrap;font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px;flex-wrap:wrap}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.risk{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.state.deferred{color:var(--warn)}.state.decided{color:var(--accent)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px;max-width:90ch}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.dia-svg{overflow-x:auto;text-align:center}
+.dia-svg svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding-inline:16px}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+table.fp{max-width:760px}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.grow{color:var(--warn);font-weight:600}td.shrink{color:var(--ok);font-weight:600}td.flat{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#footprint">Node footprint</a></li>
+<li><a href="#rulings">Decisions</a></li>
+<li><a href="#shape">Shape of the change</a></li>
+<li><a href="#api">API surface</a></li>
+<li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+<li><a href="#findings">Review findings</a></li>
+</ul>
+<p class="side-h">src/api.rs</p><ul>
+<li><a href="#a-types"><code>Extension</code>, <code>ChildStep</code>, <code>SideWalk</code></a></li>
+<li><a href="#a-field"><code>Blockchain::active_branch_value</code></a></li>
+<li><a href="#a-resets">Reset sites</a></li>
+<li><a href="#a-pass"><code>run_processing_pass</code> &#x2014; window value</a></li>
+<li><a href="#a-wts"><code>window_tail_sequence</code></a></li>
+<li><a href="#a-establish"><code>establish_snake_chain_window</code></a></li>
+<li><a href="#a-promote-cand"><code>promote_candidate_active</code></a></li>
+<li><a href="#a-acq"><code>drive_dominant_chain_acquisition</code></a></li>
+<li><a href="#a-init"><code>initialize_from_storage</code> &#x2014; driver after step 6</a></li>
+<li><a href="#a-genesis"><code>process_genesis</code> &#x2014; nothing to seed</a></li>
+<li><a href="#a-admiterr"><code>AdmitError::InvalidExtension</code> &#x2014; doc</a></li>
+<li><a href="#a-admit"><code>tier1_admit</code> &#x2014; pre-store side Tier 2</a></li>
+<li><a href="#a-receive"><code>receive_block</code> &#x2014; driver last</a></li>
+<li><a href="#a-connect-judged"><code>connect_judged_side_block</code></a></li>
+<li><a href="#a-resolve"><code>resolve_and_spend_utxo</code> &#x2014; factored</a></li>
+<li><a href="#a-locate"><code>locate_utxo_source</code></a></li>
+<li><a href="#a-output"><code>utxo_output_of</code></a></li>
+<li><a href="#a-tier2"><code>tier2_check</code></a></li>
+<li><a href="#a-judge"><code>judge_head_extension</code> &#x2014; new-tail pre-read</a></li>
+<li><a href="#a-newtail"><code>new_tail_value</code>, <code>block_value_at</code></a></li>
+<li><a href="#a-promote"><code>promote_head_extension</code></a></li>
+<li><a href="#a-advance"><code>advance_snake_chain_tail</code> &#x2014; comment</a></li>
+<li><a href="#a-drive"><code>drive_forward_extension</code></a></li>
+<li><a href="#a-best"><code>best_stored_child</code>, <code>child_rank</code></a></li>
+<li><a href="#a-applychild"><code>apply_stored_child</code></a></li>
+<li><a href="#a-driver"><code>connect_side_branches</code></a></li>
+<li><a href="#a-pending"><code>is_pending_side_head</code></a></li>
+<li><a href="#a-walk"><code>walk_side_branch</code></a></li>
+<li><a href="#a-small"><code>side_value</code>, <code>mark_connected</code></a></li>
+</ul>
+<p class="side-h">src/branch_value.rs</p><ul>
+<li><a href="#v-file"><code>branch_value.rs</code> &#x2014; value and rank</a></li>
+</ul>
+<p class="side-h">src/chain_heads.rs</p><ul>
+<li><a href="#c-field"><code>ChainHeadEntry.branch_value</code> &#x2014; meaning</a></li>
+<li><a href="#c-acc">Four value accessors</a></li>
+</ul>
+<p class="side-h">src/staged_validation.rs</p><ul>
+<li><a href="#s-docs">Docs: where Tier 2 and Connected now live</a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#tests">Tests</a></li><li><a href="#open">Handed on</a></li><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+  <section id="overview">
+    <p class="kicker">Story 6.1 &#xB7; FR21 / FR19 / FR9 Tier 2: branch value and ready-state side-block Tier 2</p>
+    <h1>Every Connected and Active branch now carries its FR21 value, and side blocks in Ready get their Tier 2</h1>
+    <p class="prose">The active branch&#x2019;s value is one field, seeded by the FR3 walk at Ready entry, grown on every head
+      extension and reduced by the block that becomes the new <code>S_tail</code> on every tail advance. Side branches are
+      new territory in Ready: a block whose parent already reaches the active chain is judged at Tier 2 <i>before</i> it is
+      stored (check first, then write), the extension of a Connected side head is valued incrementally, and a driver
+      connects whatever was stored before its Tier 2 could run &#x2014; orphans, blocks retained while Collecting, local
+      retries &#x2014; deleting a failing block with its descendants. The continuation now chooses siblings by the FR21 rank.
+      Nothing acts on the values yet: Story 6.2 compares them.</p>
+    <div class="stats"><div class="stat"><span class="k">story</span><span class="v">6.1</span><span class="n">FR21 branch value; Ready side-block Tier 2 (DEC-038)</span></div><div class="stat"><span class="k">files</span><span class="v">4</span><span class="n">blockchain <code>src/</code>; <code>api.rs</code> carries 1325 of the additions</span></div><div class="stat"><span class="k">lines</span><span class="v">+1478 / &#x2212;100</span><span class="n">802 of the additions are test code</span></div><div class="stat"><span class="k">tests</span><span class="v">295 &#x2192; 309</span><span class="n"><code>cargo test --lib</code>; +13 in <code>api.rs</code>, +1 in <code>branch_value.rs</code></span></div><div class="stat"><span class="k">clippy</span><span class="v">0 &#x2192; 0</span><span class="n"><code>--all-targets</code>; fmt, release, dep-tree clean</span></div><div class="stat"><span class="k">new unsafe</span><span class="v">0</span><span class="n">Miri <code>init_</code> 6, <code>chain_heads::</code> 25, <code>blocks::</code> 23, <code>lifecycle::</code> 2, <code>branch_value::</code> 1</span></div><div class="stat"><span class="k">public API</span><span class="v">unchanged</span><span class="n">only <code>pub(crate)</code> and private additions</span></div><div class="stat"><span class="k">new state</span><span class="v">+8 B</span><span class="n"><code>Blockchain::active_branch_value</code>; no per-block field, no flag</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:29.16%" title="production logic: 431"></span><span class="seg doc" style="width:11.10%" title="doc-comments: 164"></span><span class="seg test" style="width:54.26%" title="test code: 802"></span><span class="seg misc" style="width:5.48%" title="comments / blank / attrs: 81"></span></div><div class="legend"><span class="lg"><i class="add"></i>production logic <b>431</b></span><span class="lg"><i class="doc"></i>doc-comments <b>164</b></span><span class="lg"><i class="test"></i>test code <b>802</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>81</b></span></div><p class="note">Of the +1478 added lines, only the <b>logic</b> slice is rendered as diffs below. Long doc-comments are elided behind an ellipsis marker, test code is tabulated rather than shown, and the unchanged middle of a long method is replaced by a marker line.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the two diagrams; then the active value &#x2014;
+      <a href="#a-pass"><code>run_processing_pass</code></a>, <a href="#a-judge"><code>judge_head_extension</code></a>,
+      <a href="#a-promote"><code>promote_head_extension</code></a>; then the side path &#x2014;
+      <a href="#a-admit"><code>tier1_admit</code></a>, <a href="#a-tier2"><code>tier2_check</code></a>,
+      <a href="#a-connect-judged"><code>connect_judged_side_block</code></a>, <a href="#a-driver"><code>connect_side_branches</code></a>
+      and <a href="#a-walk"><code>walk_side_branch</code></a>; last the sibling rank. The scrutiny boxes sit on
+      <code>tier1_admit</code>, <code>tier2_check</code>, <code>promote_head_extension</code>, the driver and the restart.</div>
+    <p class="prose dim" style="margin-top:14px">Branch <code>story-6-1-branch-value</code> against its merge base with
+      <code>origin/main</code>: moonblokz-blockchain <code>a66a9c9</code> &#x2192; <code>5e6aae0</code> (<code>a56591e</code>,
+      <code>5e6aae0</code>; draft PR #28). The decisions landed in the KB ahead of development (moonblokz-info #35: PRD FR9,
+      FR16, FR19, FR21, FR22, FR39, DEC-142..150); Built cells, DEC-151 and O-026 are in moonblokz-info #36. Neither is shown
+      as a diff.</p>
+  </section>
+
+  <section class="b" id="footprint">
+    <h2>Node footprint</h2>
+    <p class="prose">Measured by <code>tools/footprint/footprint.py --base moonblokz-blockchain=main</code>: the
+      <code>moonblokz-node</code> release firmware plus the blockchain&#x2019;s flash and static RAM from the footprint probe at
+      the architecture &#xA7;5 defaults (the node does not yet instantiate the blockchain, so these are estimates); stack is the
+      Core 1 reservation and the probe&#x2019;s worst-case path per API entry point (prologue frames summed along the deepest
+      call chain).</p>
+    <div class="scroll"><table class="fp">
+      <thead><tr><th>Metric</th><th class="num">Before</th><th class="num">After</th><th class="num">Change</th></tr></thead>
+      <tbody><tr><td>Binary size (flash, estimated node)</td><td class="num">68.6 KiB</td><td class="num">71.3 KiB</td><td class="num grow">+2.7 KiB</td></tr><tr><td>RAM without stack (static, estimated node)</td><td class="num">107.9 KiB</td><td class="num">107.9 KiB</td><td class="num grow">+8 B</td></tr><tr><td>Stack: Core 1 reservation (blockchain task)</td><td class="num">24.0 KiB</td><td class="num">24.0 KiB</td><td class="num flat">0</td></tr><tr><td>Stack: blockchain worst-case peak</td><td class="num">18.7 KiB</td><td class="num">18.8 KiB</td><td class="num grow">+24 B</td></tr><tr><td>Stack peak: <code>receive_block</code></td><td class="num">11.2 KiB</td><td class="num">11.3 KiB</td><td class="num grow">+80 B</td></tr><tr><td>Stack peak: <code>initialize_from_storage</code></td><td class="num">15.1 KiB</td><td class="num">15.1 KiB</td><td class="num grow">+32 B</td></tr><tr><td>Stack peak: <code>process_genesis</code></td><td class="num">18.7 KiB</td><td class="num">18.8 KiB</td><td class="num grow">+24 B</td></tr><tr><td>Stack peak: <code>on_tick</code></td><td class="num">1.0 KiB</td><td class="num">1.0 KiB</td><td class="num flat">0</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="rulings">
+    <h2>Decisions on the record</h2>
+    <p class="prose">D1&#x2013;D9 were ratified by the Project Lead at create-story (2026-10-19/20; D4 reopened and extended,
+      D6 revised) and are DEC-142..150; DEC-151 resolved the code review&#x2019;s one decision.</p>
+    <section class="ruling"><header><span class="rid">D1 &#xB7; DEC-142</span><h3><code>S_tail</code> exclusive; the tail advance subtracts the block that becomes the new <code>S_tail</code></h3></header><p>The value of a branch is the sum of the header <code>consumed_votes</code> over <code>(S_tail, head]</code>. When the tail moves from <code>t0</code> to <code>t1</code> the sum loses <code>t1</code>; the released <code>t0</code> was never in it. The value is read in the window gate, before any mutation, so a failed read is a local failure. PRD FR21 (iii), FR19 (i), FR22 (c) amended.</p></section><section class="ruling"><header><span class="rid">D2 &#xB7; DEC-143</span><h3>Every block contributes its header <code>consumed_votes</code>; the approval arm moves to 6.7</h3></header><p>No payload-type special case: an evidence block contributes 0 through its FR27 header override until Story 6.7 adds the <code>supporter_vote_sum</code> accessor together with its validation. No chain-types change. Values rest on unvalidated header fields until E6-8 (6.2) and 6.7 (recorded risk).</p></section><section class="ruling"><header><span class="rid">D3 &#xB7; DEC-144</span><h3>One <code>active_branch_value</code> field; side values in their entries</h3></header><p>The active head is not always a <code>chain_heads</code> tip: on reverse arrival event (i) moves its entry to the orphan and event (ii) merges it away. Side values are valid iff the head block is Connected. No mirror into the active head&#x2019;s entry. PRD FR19 (g) amended.</p></section><section class="ruling"><header><span class="rid">D4 &#xB7; DEC-145 / 149</span><h3>Tier 2 before the write; incremental side extension; the walk for the rest</h3></header><p>A Ready block whose parent is Connected or Active (not the head) is judged at Tier 2 before it is stored; a failure is <code>Rejected(InvalidEvidence)</code>, nothing stored. The extension of a Connected side head is <code>bv(parent) + v</code> with no read; a fork is valued by the FR21 (ii) walk from its parent. Reopened once: the first version gave up the incremental update for no benefit.</p></section><section class="ruling"><header><span class="rid">D5 &#xB7; DEC-146</span><h3>The FR3 forward walk seeds the active value</h3></header><p>The walk already reads every block; one window-tail helper is shared with the Ready-entry trim, so the two cannot disagree. No extra read and no failure mode after the promotion.</p></section><section class="ruling"><header><span class="rid">D6 &#xB7; DEC-147</span><h3>Side-block Tier 2 = UTXO structural completion</h3></header><p>Ancestor walk, <code>W</code> bound, referenced output exists, declared amount matches; no available-bit read (spentness on a side branch is Tier 3). A reference below <code>S_tail</code> within <code>W</code> is trusted pre-window history (DEC-129) &#x2014; 6.3 applies the same trust in the replay. Registration-key uniqueness moves to Tier 3. PRD FR9 / FR39 amended.</p></section><section class="ruling"><header><span class="rid">D7 &#xB7; DEC-148</span><h3>The driver scans every pending side head after each Ready admission</h3></header><p>No retry bookkeeping; only a transient local failure leaves a head pending (the D6 trust removed the permanent not-evaluable state).</p></section><section class="ruling"><header><span class="rid">D8 &#xB7; DEC-149</span><h3>FR21 (v) in Ready = the retarget of a Tier 2 deletion</h3></header><p>FR5 runs only before any value exists. The driver values an entry its own deletion retargets onto a Connected block from the walk it already made. PRD FR21 (v) amended.</p></section><section class="ruling"><header><span class="rid">D9 &#xB7; DEC-150</span><h3>Siblings by the FR21 rank at the child level</h3></header><p>Value, then the larger block, the lowest creator, the lowest hash; replaces DEC-021&#x2019;s lowest hash. The comparator is built here; the admissibility predicate is 6.2&#x2019;s.</p></section><section class="ruling"><header><span class="rid">DEC-151 (review)</span><h3>An unreadable sibling stops the continuation</h3></header><p>A node-local read fault must not choose the active branch: the continuation stops as a local failure and retries at a later admission. Follow-up O-026: release a slot that fails its integrity check and re-fetch the block.</p></section>
+  </section>
+
+  <section class="b" id="shape">
+    <h2>Shape of the change</h2>
+    <figure class="dia" id="d-ready"><figcaption class="dia-h">A Ready receive_block after Story 6.1</figcaption><pre class="mermaid">flowchart TD
+  R["receive_block - Ready"] --&gt; T1["dedup, FR60, FR17, Tier 1"]
+  T1 --&gt;|fails| RJ["Rejected - not stored"]
+  T1 --&gt;|passes| P["parent?"]
+  P --&gt;|"the active head"| HX["6.0: window gate reads the new tail value, then derive_block"]
+  P --&gt;|"Connected or Active, not the head"| T2["tier2_check before the write - D4"]
+  P --&gt;|"Stored or unknown"| W["durable write - Stored"]
+  T2 --&gt;|evidence| RJ2["Rejected InvalidEvidence - nothing stored"]
+  T2 --&gt;|"local"| W
+  T2 --&gt;|passes| W2["durable write"]
+  W2 --&gt; CJ["connect_judged_side_block"]
+  CJ --&gt;|"extends a Connected head"| INC["Connected, value = parent value + v"]
+  CJ --&gt;|fork| WK["Connected, value by the walk from the parent"]
+  CJ --&gt;|"merged by an orphan"| IN["Connected, interior"]
+  HX --&gt; PR["promote: active += v; advance: active and side values -= new tail"]
+  PR --&gt; AD["admitted - AcceptedSilently"]
+  W --&gt; AD
+  INC --&gt; AD
+  WK --&gt; AD
+  IN --&gt; AD
+  AD --&gt;|"after every Ready admission, whatever the parent"| FW["drive_forward_extension - Stored children of the active head by FR21 rank; retries earlier local failures"]
+  FW --&gt;|"then, also always"| CS["connect_side_branches - pending side heads; retries earlier local failures"]
+  CS --&gt; E["return AcceptedSilently"]</pre><figcaption class="dia-c">Three intake paths by parent: the 6.0 head extension (now carrying the value and the new tail&#x2019;s value), the new pre-store Tier 2 for a block whose parent already reaches the active chain, and the plain Stored admission. The two loops at the bottom do not depend on the admitted block: they run after every Ready admission, whatever its parent, and are the retry points of earlier local failures &#x2014; the continuation for Stored children of the active head, the driver for pending side heads. With nothing to do each costs one RAM scan of the block table or the head slots, with no read. On a Ready entry the driver also runs after the FR8 lock-time cleanups.</figcaption></figure>
+<figure class="dia" id="d-driver"><figcaption class="dia-h">connect_side_branches: one round over the pending side heads</figcaption><pre class="mermaid">flowchart TD
+  S["slot with connected cache"] --&gt; PD["pending? head Stored, lowest Stored block not a child of the head"]
+  PD --&gt;|no| N["next slot"]
+  PD --&gt;|yes| WK["walk_side_branch - read each block once, Tier 2 on Stored ones, then the active part"]
+  WK --&gt;|"read fails"| N
+  WK --&gt;|"all pass"| C["mark Connected; value = active - sum_active + sum_branch"]
+  WK --&gt;|"lowest failing block f"| D["mark the passed blocks below f Connected; delete f with descendants"]
+  D --&gt; RT["retarget onto f's parent: value from the same walk - FR21 v"]
+  RT --&gt; RS["table changed: rescan"]
+  C --&gt; N</pre><figcaption class="dia-c">Bounded: every progressed round connects a head or deletes at least one block. A Stored child of the active head is never pending &#x2014; the 6.0 continuation owns it, and it only extends into Stored children.</figcaption></figure>
+  </section>
+
+  <section class="b" id="api">
+    <h2>API surface</h2>
+    <p class="prose">The public API is unchanged: every item below is <code>pub(crate)</code> or private.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Kind</th><th>What it is</th><th>File</th></tr></thead>
+      <tbody><tr><td><code>branch_value::block_value</code></td><td class="mono">fn(&amp;BlockView) -&gt; u64</td><td><span class="pill added">added crate</span></td><td>The FR21 per-block value: header <code>consumed_votes</code> (D2).</td><td class="mono">branch_value.rs</td></tr><tr><td><code>branch_value::Rank</code>, <code>Rank::outranks</code></td><td class="mono">struct + fn(&amp;self, &amp;Rank) -&gt; bool</td><td><span class="pill added">added crate</span></td><td>The FR21 order: value, size, creator, hash (D9).</td><td class="mono">branch_value.rs</td></tr><tr><td><code>ChainHeadsTable::branch_value_of / set_branch_value</code></td><td class="mono">fn(&amp;self, u32) -&gt; Option&lt;u64&gt; / fn(&amp;mut self, u32, u64)</td><td><span class="pill added">added crate</span></td><td>A side head&#x2019;s value by head index.</td><td class="mono">chain_heads.rs</td></tr><tr><td><code>ChainHeadsTable::subtract_branch_value</code></td><td class="mono">fn(&amp;mut self, &amp;BlockTable, u64)</td><td><span class="pill added">added crate</span></td><td>Event (iii) on every Connected head.</td><td class="mono">chain_heads.rs</td></tr><tr><td><code>ChainHeadsTable::connected_head_at</code></td><td class="mono">fn(&amp;self, usize) -&gt; Option&lt;u32&gt;</td><td><span class="pill added">added crate</span></td><td>The driver&#x2019;s candidates.</td><td class="mono">chain_heads.rs</td></tr><tr><td><code>Blockchain::active_branch_value</code></td><td class="mono">u64 field</td><td><span class="pill added">added private</span></td><td>The active branch&#x2019;s value (D3).</td><td class="mono">api.rs</td></tr><tr><td><code>run_processing_pass</code></td><td class="mono">fn(&amp;mut self, u32) -&gt; Result&lt;u64, ProcessingError&gt;</td><td><span class="pill modified">modified crate</span></td><td>Returns the window value it summed (D5).</td><td class="mono">api.rs</td></tr><tr><td><code>promote_candidate_active</code></td><td class="mono">fn(&amp;mut self, u32, u64)</td><td><span class="pill modified">modified private</span></td><td>Writes the window value.</td><td class="mono">api.rs</td></tr><tr><td><code>Extension::Valid</code>, <code>ChildStep::Applied</code></td><td class="mono">private enums</td><td><span class="pill modified">modified private</span></td><td><code>advance: Option&lt;u64&gt;</code> carries the new tail&#x2019;s value; <code>Applied</code> carries the block&#x2019;s.</td><td class="mono">api.rs</td></tr><tr><td><code>SideWalk</code></td><td class="mono">private struct</td><td><span class="pill added">added private</span></td><td>The walk&#x2019;s sums and lowest failure.</td><td class="mono">api.rs</td></tr><tr><td><code>tier2_check</code>, <code>locate_utxo_source</code>, <code>utxo_output_of</code></td><td class="mono">private fns</td><td><span class="pill added">added private</span></td><td>Side-block Tier 2 sharing the resolver&#x2019;s walk and read (D6).</td><td class="mono">api.rs</td></tr><tr><td><code>connect_side_branches</code>, <code>is_pending_side_head</code>, <code>walk_side_branch</code>, <code>side_value</code>, <code>mark_connected</code>, <code>connect_judged_side_block</code></td><td class="mono">private fns</td><td><span class="pill added">added private</span></td><td>The driver and the D4 connect.</td><td class="mono">api.rs</td></tr><tr><td><code>best_stored_child</code>, <code>child_rank</code></td><td class="mono">private fns</td><td><span class="pill added">added private</span></td><td>The sibling rank (D9).</td><td class="mono">api.rs</td></tr><tr><td><code>new_tail_value</code>, <code>block_value_at</code>, <code>window_tail_sequence</code></td><td class="mono">private fns</td><td><span class="pill added">added private</span></td><td>Event (iii) pre-read; the shared tail helper.</td><td class="mono">api.rs</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="acs">
+    <h2>Acceptance criteria &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>AC</th><th>What it requires</th><th>Where it lives</th><th>What covers it</th></tr></thead>
+      <tbody><tr><th scope="row">AC1</th><td>Per-block value = header <code>consumed_votes</code>; branch value over <code>(S_tail, head]</code>; overflow-free.</td><td><code>block_value</code>; the compile-time bound in <code>walk_side_branch</code></td><td>every value test compares with <code>brute_value</code></td></tr><tr><th scope="row">AC2</th><td><code>active_branch_value</code>; side values valid iff Connected; no other state.</td><td>field, <code>init</code> / <code>new</code>, three reset sites; <code>ChainHeadEntry.branch_value</code> doc</td><td><code>init_is_equivalent_to_new</code>, construction test</td></tr><tr><th scope="row">AC3</th><td>Seeded at every Ready entry by the FR3 walk; driver after it.</td><td><code>run_processing_pass</code>, <code>window_tail_sequence</code>, <code>promote_candidate_active</code>; driver in <code>receive_block</code> and after restart step 6</td><td><code>branch_value_is_seeded_at_every_ready_entry</code>, <code>branch_values_are_order_independent_and_survive_a_restart</code></td></tr><tr><th scope="row">AC4</th><td>Event (i) for the direct extension and the continuation.</td><td><code>promote_head_extension</code>, <code>apply_stored_child</code></td><td><code>branch_value_follows_direct_and_continuation_extensions</code></td></tr><tr><th scope="row">AC5</th><td>Event (iii): subtract the new tail, read before any mutation; a failed read is local.</td><td><code>judge_head_extension</code>, <code>new_tail_value</code>, <code>promote_head_extension</code>, <code>subtract_branch_value</code></td><td><code>tail_advance_subtracts_the_new_tail_everywhere</code>, <code>failed_new_tail_read_is_a_local_failure</code></td></tr><tr><th scope="row">AC6</th><td>Side-block Tier 2 and Stored &#x2192; Connected; the driver.</td><td><code>tier2_check</code>, <code>connect_side_branches</code>, <code>walk_side_branch</code>, <code>is_pending_side_head</code>, <code>tier1_admit</code> (D4)</td><td><code>driver_deletes_a_failing_side_block_and_values_the_retarget</code>, <code>side_walk_read_failure_is_retried</code>, <code>tier2_read_failure_at_intake_is_retried_by_the_driver</code>, <code>side_reference_below_the_tail_within_w_is_trusted</code></td></tr><tr><th scope="row">AC7</th><td>Switch, eviction, FR5: nothing to build; the 6.3 hand-over noted.</td><td><code>branch_value.rs</code> module doc</td><td>&#x2014;</td></tr><tr><th scope="row">AC8</th><td>Siblings by the FR21 rank; comparator here.</td><td><code>Rank</code>, <code>best_stored_child</code>, <code>child_rank</code></td><td><code>sibling_choice_follows_the_fr21_rank</code>, <code>unreadable_sibling_stops_the_continuation</code>, <code>forward_extension_takes_the_lowest_hash_sibling_on_an_equal_rank</code>, the <code>Rank</code> unit test</td></tr><tr><th scope="row">AC9</th><td>Equal to brute force, to an FR3 node, after a restart, across orders.</td><td>&#x2014;</td><td><code>tail_advance_subtracts_the_new_tail_everywhere</code> (FR3 node), <code>branch_values_are_order_independent_and_survive_a_restart</code></td></tr><tr><th scope="row">AC10</th><td>The required tests and a negative check.</td><td>&#x2014;</td><td>see Tests; negative checks: subtracting the released block fails 2 tests (24 &#x2260; 23); dropping the driver after the continuation fails 5</td></tr><tr><th scope="row">AC11</th><td>Gates, Miri, stack, KB.</td><td>&#x2014;</td><td>309 tests, clippy 0, fmt, release, dep-tree, Miri; footprint panel above; KB in moonblokz-info #35 (decisions) and #36</td></tr><tr><th scope="row">D4</th><td>Pre-store Tier 2; EXTEND incremental; FORK by the walk.</td><td><code>tier1_admit</code>, <code>connect_judged_side_block</code></td><td><code>side_blocks_are_judged_before_their_write_and_valued</code>, <code>side_block_failing_tier2_at_intake_is_not_stored</code></td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">One BMAD <code>code-review</code> pass, 2026-10-20, with three layers on Fable 5.1 &#x2014; Blind
+      Hunter, Edge Case Hunter, Acceptance Auditor &#x2014; over <code>main&#x2026;story-6-1-branch-value</code>. One decision
+      (DEC-151), nine patches (all applied in <code>5e6aae0</code> and moonblokz-info #36), two deferred, ten dismissed in
+      triage.</p>
+    <article class="finding warn"><header><span class="fid">DEC</span><h4>An unreadable sibling was skipped</h4><span class="state decided">decided (b)</span></header><p>A transient local read fault decided which sibling the continuation promoted, unlike every other local failure in the Ready path.</p><p class="res"><span class="lab">Resolution</span>DEC-151: the continuation stops and retries; <code>unreadable_sibling_stops_the_continuation</code>. Follow-up O-026 (release a slot that fails its integrity check and re-fetch it).</p></article><article class="finding warn"><header><span class="fid">P1</span><h4>The fork valuation read back the block it had just written</h4><span class="state fixed">fixed</span></header><p><code>walk_side_branch(idx, idx)</code> read <code>idx</code> although its value was in hand; a read-back fault left a judged block Stored.</p><p class="res"><span class="lab">Resolution</span>The walk starts at the parent and adds the value in hand; the <code>judged</code> parameter is gone.</p></article><article class="finding risk"><header><span class="fid">P2</span><h4>Restart valued side heads before the FR8 lock-time cleanups</h4><span class="state fixed">fixed</span></header><p>A cleanup deletion in restart step 6 that retargeted an entry onto a Connected block kept the deleted head&#x2019;s value, and nothing corrected it.</p><p class="res"><span class="lab">Resolution</span>The driver runs at the end of a Ready entry, after every cleanup: in <code>receive_block</code> and after restart step 6, no longer inside the acquisition spine.</p></article><article class="finding info"><header><span class="fid">P3</span><h4>Genesis seeding was dead code</h4><span class="state fixed">fixed</span></header><p>Block #1 is built with <code>consumed_votes = 0</code>.</p><p class="res"><span class="lab">Resolution</span>Removed; the field doc says so.</p></article><article class="finding info"><header><span class="fid">P4-P8</span><h4>Test strength and docs</h4><span class="state fixed">fixed</span></header><p>Vacuous mesh seeding (<code>0 == 0</code>); order test never delivered the side branch first; the driver path covered only one failure kind and no active UTXO bits; no interior-Connected fork refusal; no Tier 2 read failure at intake; a stale cost doc on the continuation.</p><p class="res"><span class="lab">Resolution</span>All strengthened; the <code>W = 1</code> tail-is-head branch turned out unreachable (FR60) and was removed.</p></article><article class="finding info"><header><span class="fid">P9</span><h4>Operating-model Built cells lacked owned remainders</h4><span class="state fixed">fixed</span></header><p>Stored &#x2192; Connected (6.6), head <code>branch_value</code> (6.3 hand-over), &#xA7;7.6 step 6 (6.7).</p><p class="res"><span class="lab">Resolution</span>moonblokz-info #36.</p></article><article class="finding warn"><header><span class="fid">Dfr-1</span><h4>A side head with a permanent local fault is re-walked at every admission</h4><span class="state deferred">deferred</span></header><p>Not evidence, so never deleted; FR19 eviction is its only exit.</p><p class="res"><span class="lab">Resolution</span>O-026; deferred-work.</p></article><article class="finding info"><header><span class="fid">Dfr-2</span><h4>On <code>W = 1</code> a chain can never grow</h4><span class="state deferred">deferred</span></header><p>FR60 refuses <code>s_new &#x2265; s_head + W</code>, so the head&#x2019;s successor is out of window; acceptance allows <code>W &#x2265; 1</code>. Pre-existing (9.1 / FR60).</p><p class="res"><span class="lab">Resolution</span>Project Lead; deferred-work.</p></article>
+  </section>
+
+  <section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Each card shows the changed item as a diff against the merge base. Lines carrying a
+      <span style="color:var(--accent)">&#x25CF;</span> have a hover note; an italic <span style="color:var(--faint)">&#x22EF;</span>
+      line marks elided doc-comments or the unchanged middle of a long method. Not carded: the <code>use</code> line that
+      imports <code>block_value</code> and <code>Rank</code>, and the test modules.</p>
+    <section class="filesec" id="f-src-api-rs"><header class="fh"><h3>moonblokz-blockchain/src/api.rs</h3><span class="badge">+1325 / &#x2212;86</span><p>State, seeding, the head-extension events, the pre-store side Tier 2, the driver and the sibling rank. 768 of the additions are tests.</p></header><article class="card" id="a-types">
+  <header><p class="kicker">modified</p><h4><code>Extension</code>, <code>ChildStep</code>, <code>SideWalk</code></h4><div class="tags"><span class="tag mod">AC4</span><span class="tag mod">AC5</span><span class="tag add">AC6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>advance</code> becomes <code>Option&lt;u64&gt;</code>, the new tail&#x2019;s value; <code>Applied</code> carries the promoted block&#x2019;s value; <code>SideWalk</code> carries the walk&#x2019;s sums.</p>
+    <p><span class="lab">Why it matters</span>The values ride the existing verdicts, so the read happens once, before any mutation, and nothing is re-read at promotion.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:619</div><div class="code"><div class="cl ctx">/// The verdict on a prospective extension of the active head (Story 6.0 D2).</div>
+<div class="cl ctx">enum Extension {</div>
+<div class="cl del">    /// The window gate and the fallible half of the step passed; `advance`</div>
+<div class="cl del">    /// says whether promoting it moves the tail.</div>
+<div class="cl add">    /// The window gate and the fallible half of the step passed. `advance`</div>
+<div class="cl add">    /// is `Some(value)` when promoting it moves the tail: the FR21 value of</div>
+<div class="cl add">    /// the block that becomes the new `S_tail`, read before any mutation</div>
+<div class="cl add">    /// (Story 6.1 D1).</div>
+<div class="cl ctx">    Valid {</div>
+<div class="cl del">        advance: bool,</div>
+<div class="cl add" data-tip="Some(value of the block that becomes S_tail).">        advance: Option&lt;u64&gt;,</div>
+<div class="cl ctx">        derivation: BlockDerivation,</div>
+<div class="cl ctx">    },</div>
+<div class="cl ctx">    /// Exact evidence of invalidity (Tier 2 / Tier 3, or the FR48 binding).</div>
+<div class="cl ctx">    Invalid,</div>
+<div class="cl ctx">    /// A local failure &#x2014; no evidence against the block (FR16, AC6).</div>
+<div class="cl ctx">    Local,</div>
+<div class="cl ctx">}</div>
+<div class="cl ctx">/// What the continuation does with a stored child of the head after the</div>
+<div class="cl ctx">/// whole per-block step ran on it (Story 6.0 AC4).</div>
+<div class="cl ctx">enum ChildStep {</div>
+<div class="cl del">    /// Applied: promote it; `advance` moves the tail.</div>
+<div class="cl del">    Applied { advance: bool },</div>
+<div class="cl add">    /// Applied: promote it. `value` is its FR21 value; `advance` moves the</div>
+<div class="cl add">    /// tail, carrying the new `S_tail` block&#x27;s value.</div>
+<div class="cl add" data-tip="The block&#x27;s own FR21 value, from the view in hand.">    Applied { advance: Option&lt;u64&gt;, value: u64 },</div>
+<div class="cl ctx">    /// Exact evidence: delete it with its descendants.</div>
+<div class="cl ctx">    Invalid,</div>
+<div class="cl ctx">    /// A local failure: leave it Stored for a later retry.</div>
+<div class="cl ctx">    Local,</div>
+<div class="cl ctx">}</div>
+<div class="cl add">/// What [`Blockchain::walk_side_branch`] found on one side branch (Story 6.1</div>
+<div class="cl add">/// AC6): the FR21 sums it read and the lowest block whose Tier 2 failed.</div>
+<div class="cl add">struct SideWalk {</div>
+<div class="cl add">    /// The values of the active-chain blocks strictly above the connection</div>
+<div class="cl add">    /// point.</div>
+<div class="cl add">    active: u64,</div>
+<div class="cl add">    /// The values of the side blocks from the connection point (exclusive)</div>
+<div class="cl add">    /// up to the head.</div>
+<div class="cl add">    branch: u64,</div>
+<div class="cl add">    /// The lowest-sequence block whose Tier 2 failed, and the sum of the</div>
+<div class="cl add">    /// values from the head down to it, inclusive.</div>
+<div class="cl add" data-tip="Lowest failing block and the sum through it, for the D8 retarget.">    failing: Option&lt;(u32, u64)&gt;,</div>
+<div class="cl add">}</div></div></div>
+</article>
+<article class="card" id="a-field">
+  <header><p class="kicker">modified</p><h4><code>Blockchain::active_branch_value</code></h4><div class="tags"><span class="tag add">AC2</span><span class="tag fr">D3</span><span class="tag fr">+8 B</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The active branch&#x2019;s value, written in <code>init</code> and its executable specification <code>new</code>.</p>
+    <p><span class="lab">Why it matters</span>The one new piece of state in the story.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:795</div><div class="code"><div class="cl ctx">    snake_chain_tail_idx: u32,</div>
+<div class="cl add"> </div>
+<div class="cl add">    // FR21 value of the active branch: the sum of the per-block values over</div>
+<div class="cl add">    // `(S_tail, S_head]` (Story 6.1 D3). It lives here, not in a `chain_heads`</div>
+<div class="cl add">    // entry, because the active head is not always a tip: a Stored child</div>
+<div class="cl add">    // makes it interior and FR19 event (i) moves its entry to the child. Side</div>
+<div class="cl add">    // heads keep theirs in their entries. Seeded at Ready entry by the FR3</div>
+<div class="cl add">    // forward walk (D5) &#x2014; 0 on the genesis node, whose block #1 carries no</div>
+<div class="cl add">    // value &#x2014; grown on every head extension, reduced by the new `S_tail`</div>
+<div class="cl add">    // block&#x27;s value on every tail advance (D1), 0 without a window.</div>
+<div class="cl add" data-tip="D3: the active head is not always a tip.">    active_branch_value: u64,</div>
+<div class="cl ctx">    //</div>
+<div class="cl ctx">    // Deliberately no standalone placeholder for:</div>
+<div class="cl ctx">            (&amp;raw mut (*p).snake_chain_tail_idx).write(NONE_REF);</div>
+<div class="cl add">            (&amp;raw mut (*p).active_branch_value).write(0);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">            snake_chain_tail_idx: NONE_REF,</div>
+<div class="cl add">            active_branch_value: 0,</div>
+<div class="cl ctx">        }</div></div></div>
+</article>
+<article class="card" id="a-resets">
+  <header><p class="kicker">modified</p><h4>Reset sites</h4><div class="tags"><span class="tag mod">AC2</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The value is cleared wherever the active head is.</p>
+    <p><span class="lab">Why it matters</span>Index hygiene: no value outlives the window it was summed over.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1863</div><div class="code"><div class="cl el">rebuild_block_tree_from_storage, pass 3</div>
+<div class="cl ctx">        self.active_chain_head_idx = NONE_REF;</div>
+<div class="cl ctx">        self.snake_chain_tail_idx = NONE_REF;</div>
+<div class="cl add" data-tip="Cleared with the head and the tail.">        self.active_branch_value = 0;</div>
+<div class="cl ctx">        for idx in 0..limit {</div>
+<div class="cl el">recover_from_failed_pass</div>
+<div class="cl ctx">        // No window while Collecting (FR48): the tail exists only in Ready.</div>
+<div class="cl ctx">        self.snake_chain_tail_idx = NONE_REF;</div>
+<div class="cl add" data-tip="Cleared with the head and the tail.">        self.active_branch_value = 0;</div>
+<div class="cl ctx">        for idx in 0..MAX_BLOCKS {</div>
+<div class="cl el">delete_subtree_with_followup</div>
+<div class="cl ctx">        if deleted.contains(&amp;self.active_chain_head_idx) {</div>
+<div class="cl ctx">            // A dangling head would name a freed slot that the next `save_block`</div>
+<div class="cl ctx">            // fills with an unrelated block. The tail is the head&#x27;s ancestor, so</div>
+<div class="cl ctx">            // it went with it.</div>
+<div class="cl ctx">            self.active_chain_head_idx = NONE_REF;</div>
+<div class="cl ctx">            self.snake_chain_tail_idx = NONE_REF;</div>
+<div class="cl add" data-tip="Cleared with the head and the tail.">            self.active_branch_value = 0;</div>
+<div class="cl ctx">        }</div></div></div>
+</article>
+<article class="card" id="a-pass">
+  <header><p class="kicker">modified</p><h4><code>run_processing_pass</code> &#x2014; window value</h4><div class="tags"><span class="tag mod">AC3</span><span class="tag fr">D5</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The forward walk sums the values of the blocks above the window tail the promotion will establish and returns the sum.</p>
+    <p><span class="lab">Why it matters</span>Seeding costs no read and adds no failure mode: a read failure here is the pass&#x2019;s own local failure.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2997</div><div class="code"><div class="cl ctx">    pub(crate) fn run_processing_pass(</div>
+<div class="cl ctx">        &amp;mut self,</div>
+<div class="cl ctx">        candidate_tip_idx: u32,</div>
+<div class="cl del">    ) -&gt; Result&lt;(), ProcessingError&gt; {</div>
+<div class="cl add">    ) -&gt; Result&lt;u64, ProcessingError&gt; {</div>
+<div class="cl el">backward mark, chain-config preload, floor seed, projection (unchanged)</div>
+<div class="cl ctx">        let mut prev_hash: Option&lt;[u8; 32]&gt; = None;</div>
+<div class="cl add">        // Story 6.1 D5: the FR21 value of the window the promotion will</div>
+<div class="cl add">        // establish, summed from the blocks this walk reads anyway &#x2014; no read</div>
+<div class="cl add">        // and no failure mode of its own at Ready entry.</div>
+<div class="cl add" data-tip="The same helper the trim uses.">        let window_tail = self.window_tail_sequence(</div>
+<div class="cl add">            self.blocks</div>
+<div class="cl add">                .get(marked[count - 1])</div>
+<div class="cl add">                .map_or(0, |e| e.sequence()),</div>
+<div class="cl add">            self.blocks.get(marked[0]).map_or(0, |e| e.sequence()),</div>
+<div class="cl add">        );</div>
+<div class="cl add">        let mut window_value = 0u64;</div>
+<div class="cl ctx">        let mut result = Ok(());</div>
+<div class="cl ctx">        for i in (0..count).rev() {</div>
+<div class="cl ctx">            let idx = marked[i];</div>
+<div class="cl ctx">            // The exact stored length, so the byte-exact FR6 checks</div>
+<div class="cl ctx">            // (block-creator signature, chain-config content-identity, hash</div>
+<div class="cl ctx">            // linkage) see the bytes originally signed (Story 5.4).</div>
+<div class="cl ctx">            let Some(view) = self.view_retained(idx, &amp;mut buf) else {</div>
+<div class="cl ctx">                result = Err(ProcessingError::StorageRead);</div>
+<div class="cl ctx">                break;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            let this_hash = view.hash();</div>
+<div class="cl ctx">            if let Err(e) = self.validate_and_derive_block(&amp;view, idx, prev_hash, &amp;mut projection) {</div>
+<div class="cl ctx">                result = Err(e);</div>
+<div class="cl ctx">                break;</div>
+<div class="cl ctx">            }</div>
+<div class="cl add" data-tip="S_tail exclusive.">            if view.sequence() &gt; window_tail {</div>
+<div class="cl add">                window_value += block_value(&amp;view);</div>
+<div class="cl add">            }</div>
+<div class="cl ctx">            prev_hash = Some(this_hash);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        if result.is_err() {</div>
+<div class="cl ctx">            for slot in marked.iter().take(count) {</div>
+<div class="cl ctx">                self.blocks.clear_available_utxo(*slot);</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl del">        result</div>
+<div class="cl add" data-tip="A failed pass drops the sum with everything else.">        result.map(|()| window_value)</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-wts">
+  <header><p class="kicker">added</p><h4><code>window_tail_sequence</code></h4><div class="tags"><span class="tag add">AC3</span><span class="tag fr">D5</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>max(root_seq, head_seq + 1 &#x2212; W)</code>, the whole chain when no <code>W</code> is held.</p>
+    <p><span class="lab">Why it matters</span>One definition for the trim and the sum.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4577</div><div class="code"><div class="cl add">    /// The sequence of the tail the window over a chain from `root_seq` to</div>
+<div class="cl add">    /// `head_seq` lands on: `max(root_seq, head_seq + 1 &#x2212; W)`, the whole chain</div>
+<div class="cl add">    /// when no `W` is held. One function for the Ready-entry trim and the FR3</div>
+<div class="cl add">    /// walk&#x27;s window value (Story 6.1 D5), so the two cannot disagree. `W` is</div>
+<div class="cl add">    /// read now (FR56), never the capacity.</div>
+<div class="cl add">    fn window_tail_sequence(&amp;self, root_seq: u32, head_seq: u32) -&gt; u32 {</div>
+<div class="cl add">        match self.active_chain_length() {</div>
+<div class="cl add">            Some(w) =&gt; root_seq.max((head_seq + 1).saturating_sub(w)),</div>
+<div class="cl add">            None =&gt; root_seq,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-establish">
+  <header><p class="kicker">modified</p><h4><code>establish_snake_chain_window</code></h4><div class="tags"><span class="tag mod">AC3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The trim loops up to the helper&#x2019;s tail instead of re-deriving the length test.</p>
+    <p><span class="lab">Why it matters</span>Equivalent condition; now provably the tail the FR3 sum assumed.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4635</div><div class="code"><div class="cl ctx">    fn establish_snake_chain_window(&amp;mut self) {</div>
+<div class="cl ctx">        let mut root = self.active_chain_head_idx;</div>
+<div class="cl ctx">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl ctx">            match self.blocks.get(root) {</div>
+<div class="cl ctx">                Some(entry) if entry.parent_ref() != NONE_REF =&gt; root = entry.parent_ref(),</div>
+<div class="cl ctx">                _ =&gt; break,</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        self.snake_chain_tail_idx = root;</div>
+<div class="cl ctx">        // Before any reclamation or release: the promotion re-marked the active</div>
+<div class="cl ctx">        // chain without touching `chain_heads`. Current caches keep the adopted</div>
+<div class="cl ctx">        // chain&#x27;s own head from looking like a Stored fragment, and make a</div>
+<div class="cl ctx">        // stale genesis island (now unflagged) look like one &#x2014; it is reclaimed</div>
+<div class="cl ctx">        // here, at once, rather than at the first advance (DEC-127).</div>
+<div class="cl ctx">        self.chain_heads.recompute_all_caches(&amp;self.blocks);</div>
+<div class="cl ctx">        if let Some(root_seq) = self.blocks.get(root).map(|entry| entry.sequence()) {</div>
+<div class="cl ctx">            self.reclaim_stale_fragments(root_seq);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl del">        let Some(w) = self.active_chain_length() else {</div>
+<div class="cl add">        let (Some(root_seq), Some(head_seq)) = (</div>
+<div class="cl add">            self.blocks.get(root).map(|entry| entry.sequence()),</div>
+<div class="cl add">            self.blocks</div>
+<div class="cl add">                .get(self.active_chain_head_idx)</div>
+<div class="cl add">                .map(|entry| entry.sequence()),</div>
+<div class="cl add">        ) else {</div>
+<div class="cl ctx">            return;</div>
+<div class="cl ctx">        };</div>
+<div class="cl add" data-tip="Shared with the FR3 walk.">        let target = self.window_tail_sequence(root_seq, head_seq);</div>
+<div class="cl ctx">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl del">            let (Some(tail), Some(head)) = (</div>
+<div class="cl del">                self.blocks.get(self.snake_chain_tail_idx),</div>
+<div class="cl del">                self.blocks.get(self.active_chain_head_idx),</div>
+<div class="cl del">            ) else {</div>
+<div class="cl del">                break;</div>
+<div class="cl del">            };</div>
+<div class="cl del">            // Length `S_head &#x2212; S_tail + 1` is at most `W`.</div>
+<div class="cl del">            if head.sequence().saturating_sub(tail.sequence()) &lt; w {</div>
+<div class="cl add">            if self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(self.snake_chain_tail_idx)</div>
+<div class="cl add" data-tip="Stop at the target tail.">                .is_none_or(|tail| tail.sequence() &gt;= target)</div>
+<div class="cl add">            {</div>
+<div class="cl ctx">                break;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            let _ = classify_tail_drop(&amp;self.blocks, &amp;self.node_info, self.snake_chain_tail_idx);</div>
+<div class="cl ctx">            if !self.advance_snake_chain_tail() {</div>
+<div class="cl ctx">                break;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-promote-cand">
+  <header><p class="kicker">modified</p><h4><code>promote_candidate_active</code></h4><div class="tags"><span class="tag mod">AC3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Takes the window value and writes it after the window exists.</p>
+    <p><span class="lab">Why it matters</span>The FR3 Ready entry for a fresh join and a restart.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4548</div><div class="code"><div class="cl del">    fn promote_candidate_active(&amp;mut self, candidate_tip_idx: u32) {</div>
+<div class="cl add">    fn promote_candidate_active(&amp;mut self, candidate_tip_idx: u32, window_value: u64) {</div>
+<div class="cl ctx">        // Only the candidate is the active chain. A Collecting genesis anchor</div>
+<div class="cl ctx">        // that the candidate does not contain (FR2 adopted a window-anchored</div>
+<div class="cl ctx">        // segment, or a restart re-flagged it) would otherwise keep its flag</div>
+<div class="cl ctx">        // and leave its branch looking Connected for good (review r2).</div>
+<div class="cl ctx">        for idx in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl ctx">            self.blocks.set_on_active_chain(idx, false);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        let mut cur = candidate_tip_idx;</div>
+<div class="cl ctx">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl ctx">            self.blocks.set_status(cur, BlockStatus::Active);</div>
+<div class="cl ctx">            self.blocks.set_on_active_chain(cur, true);</div>
+<div class="cl ctx">            match self.blocks.get(cur) {</div>
+<div class="cl ctx">                Some(entry) =&gt; {</div>
+<div class="cl ctx">                    let parent = entry.parent_ref();</div>
+<div class="cl ctx">                    if parent == NONE_REF {</div>
+<div class="cl ctx">                        break;</div>
+<div class="cl ctx">                    }</div>
+<div class="cl ctx">                    cur = parent;</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">                None =&gt; break,</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        self.active_chain_head_idx = candidate_tip_idx;</div>
+<div class="cl ctx">        self.establish_snake_chain_window();</div>
+<div class="cl add">        // The FR3 walk summed exactly the window just established (D5).</div>
+<div class="cl add" data-tip="The walk summed exactly this window.">        self.active_branch_value = window_value;</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-acq">
+  <header><p class="kicker">modified</p><h4><code>drive_dominant_chain_acquisition</code></h4><div class="tags"><span class="tag mod">AC3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Hands the window value to the promotion. The driver is not called here: the caller runs it after every cleanup (review P2).</p>
+    <p><span class="lab">Why it matters</span>The spine is shared by a fresh join and a restart; restart step 6 runs more cleanups after it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2433</div><div class="code"><div class="cl ctx">            match self.run_processing_pass(candidate_tip_idx) {</div>
+<div class="cl del">                Ok(()) =&gt; {</div>
+<div class="cl add">                Ok(window_value) =&gt; {</div>
+<div class="cl el">the FR8 lock and the size re-evaluation (unchanged)</div>
+<div class="cl ctx">                        // FR6 passed over the full candidate &#x2192; FR4 Ready</div>
+<div class="cl ctx">                        // transition: atomically promote every candidate block</div>
+<div class="cl ctx">                        // Stored&#x2192;Active (the Epic-4-deferred FR9 Tier-3</div>
+<div class="cl ctx">                        // driver) and establish the active head.</div>
+<div class="cl del">                        self.promote_candidate_active(candidate_tip_idx);</div>
+<div class="cl add">                        self.promote_candidate_active(candidate_tip_idx, window_value);</div>
+<div class="cl ctx">                        // AC5: with the lock engaged and the active chain</div>
+<div class="cl ctx">                        // marked, drop every chain-config block in the tree</div>
+<div class="cl ctx">                        // that disagrees with what was just locked. Ordered</div>
+<div class="cl ctx">                        // after the promotion so the marking the cleanup&#x27;s</div>
+<div class="cl ctx">                        // safety assertion reads is the final one.</div>
+<div class="cl ctx">                        self.delete_mismatching_chain_config_blocks();</div>
+<div class="cl ctx">                        // FR9&#x27;s other re-evaluation trigger, for the blocks</div>
+<div class="cl ctx">                        // that are not on the chain just adopted.</div>
+<div class="cl ctx">                        self.reevaluate_retained_blocks_against_lock();</div>
+<div class="cl ctx">                    } else {</div>
+<div class="cl del">                        self.promote_candidate_active(candidate_tip_idx);</div>
+<div class="cl add">                        self.promote_candidate_active(candidate_tip_idx, window_value);</div>
+<div class="cl ctx">                    }</div>
+<div class="cl ctx">                    // Processing&#x2192;Ready. The FR40-series ready-only surface</div>
+<div class="cl ctx">                    // becomes live (its query bodies remain Epic 7/10</div>
+<div class="cl ctx">                    // `todo!()` &#x2014; reachable, but this story wires no caller).</div>
+<div class="cl ctx">                    self.set_lifecycle_phase(LifecyclePhase::Ready);</div>
+<div class="cl add">                    // Side branches retained while Collecting are connected by</div>
+<div class="cl add">                    // the caller, after every cleanup (Story 6.1 AC3).</div>
+<div class="cl ctx">                    break;</div></div></div>
+</article>
+<article class="card" id="a-init">
+  <header><p class="kicker">modified</p><h4><code>initialize_from_storage</code> &#x2014; driver after step 6</h4><div class="tags"><span class="tag mod">AC3</span><span class="tag mod">review P2</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Side branches retained across the restart are connected and valued after the FR8 lock-time cleanups.</p>
+    <p><span class="lab">Why it matters</span>A cleanup retarget onto a Connected block can no longer keep a value computed before it.</p>
+    <p class="scrutiny info"><span class="glyph">i</span><span><b>Verify:</b> this is the only Ready entry that runs cleanups after the spine; the other one is <code>receive_block</code>, whose driver call also comes last.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1685</div><div class="code"><div class="cl ctx">        if self.chain_config.is_durable_locked() {</div>
+<div class="cl ctx">            self.delete_mismatching_chain_config_blocks();</div>
+<div class="cl ctx">            self.reevaluate_retained_blocks_against_lock();</div>
+<div class="cl ctx">        }</div>
+<div class="cl add">        // Story 6.1 AC3: side branches get their Tier 2 and their values after</div>
+<div class="cl add">        // the cleanups, so no retarget lands on a value computed before them.</div>
+<div class="cl add">        if self.is_ready() {</div>
+<div class="cl add">            self.connect_side_branches();</div>
+<div class="cl add">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        let outcome = if self.is_ready() {</div></div></div>
+</article>
+<article class="card" id="a-genesis">
+  <header><p class="kicker">modified</p><h4><code>process_genesis</code> &#x2014; nothing to seed</h4><div class="tags"><span class="tag mod">AC3</span><span class="tag mod">review P3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A comment only: the value stays 0, because block #1 is built with <code>consumed_votes = 0</code>.</p>
+    <p><span class="lab">Why it matters</span>The seeding that first stood here was dead code (review P3).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1332</div><div class="code"><div class="cl ctx">        self.establish_snake_chain_window();</div>
+<div class="cl add">        // The window value stays 0 (Story 6.1 D5): block #1, the only block</div>
+<div class="cl add">        // the window `(#0, #1]` can hold, is built above with</div>
+<div class="cl add">        // `consumed_votes = 0`. The tree holds nothing else, so there is no</div>
+<div class="cl add">        // side branch for the driver to connect.</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        // Node #0 authored a complete, valid chain, so it is immediately Ready:</div></div></div>
+</article>
+<article class="card" id="a-admiterr">
+  <header><p class="kicker">modified</p><h4><code>AdmitError::InvalidExtension</code> &#x2014; doc</h4><div class="tags"><span class="tag mod">D4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The refusal now also covers a side block failing its pre-store Tier 2.</p>
+    <p><span class="lab">Why it matters</span>Same outcome, <code>Rejected(InvalidEvidence)</code>, same meaning: exact evidence, not stored.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:307</div><div class="code"><div class="cl ctx">    /// A Ready-state direct extension of the active head failed its Tier 2 /</div>
+<div class="cl del">    /// Tier 3 checks or the FR48 binding (Story 6.0 D2) &#x2014; exact evidence; the</div>
+<div class="cl del">    /// block is not stored. One residual (DEC-138): a vote-arithmetic refusal</div>
+<div class="cl add">    /// Tier 3 checks or the FR48 binding (Story 6.0 D2), or a block whose</div>
+<div class="cl add">    /// parent is Connected or Active but not the head failed Tier 2 (Story 6.1</div>
+<div class="cl add">    /// D4) &#x2014; exact evidence; the block is not stored. One residual (DEC-138): a vote-arithmetic refusal</div>
+<div class="cl ctx">    /// comes after the durable write, so the block is written and then</div>
+<div class="cl ctx">    /// deleted before anything links to it, its bytes left in the freed slot.</div>
+<div class="cl ctx">    InvalidExtension,</div></div></div>
+</article>
+<article class="card" id="a-admit">
+  <header><p class="kicker">modified</p><h4><code>tier1_admit</code> &#x2014; pre-store side Tier 2</h4><div class="tags"><span class="tag mod">D4</span><span class="tag fr">DEC-145</span><span class="tag fr">FR16</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A block whose parent is Connected or Active but not the head is judged at Tier 2 before the write; after <code>chain_heads</code> sees it, it is connected and valued. The parent&#x2019;s value is read before event (i) moves the entry.</p>
+    <p><span class="lab">Why it matters</span>Check first, then write (DEC-019): its ancestry already reaches the active chain, so its Tier 2 verdict is final at intake.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the parent is read Connected <i>before</i> <code>on_block_admitted</code>; confirm no path between the two reads changes its status or its entry (eviction inside event (i) never evicts a Connected parent&#x2019;s entry that the block extends, because that entry is the one being moved).</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2179</div><div class="code"><div class="cl el">Tier 1 gate, genesis guard, slot, FR8 load, parent, entry, 6.0 head judgment (unchanged)</div>
+<div class="cl ctx">                // continuation retries it at a later admission.</div>
+<div class="cl ctx">                Extension::Local =&gt; {}</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl add">        // Story 6.1 D4: in Ready, a block whose parent is Connected or Active</div>
+<div class="cl add">        // but not the head already reaches the active chain, so its Tier 2</div>
+<div class="cl add">        // verdict is final now &#x2014; check first, then write (DEC-019). Only Tier</div>
+<div class="cl add">        // 2: its Tier 3 is the chain switch&#x27;s (6.3).</div>
+<div class="cl add">        let mut side_judged = false;</div>
+<div class="cl add">        if let Some(p) = parent</div>
+<div class="cl add">            &amp;&amp; self.lifecycle_phase == LifecyclePhase::Ready</div>
+<div class="cl add">            &amp;&amp; p != self.active_chain_head_idx</div>
+<div class="cl add">            &amp;&amp; self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(p)</div>
+<div class="cl add">                .is_some_and(|entry| entry.status() != BlockStatus::Stored)</div>
+<div class="cl add">        {</div>
+<div class="cl add" data-tip="Tier 2 only; its Tier 3 is the chain switch&#x27;s.">            match self.tier2_check(block, idx, p) {</div>
+<div class="cl add">                Ok(()) =&gt; side_judged = true,</div>
+<div class="cl add">                Err(err) if is_evidence(&amp;err) =&gt; {</div>
+<div class="cl add">                    self.blocks.delete(idx);</div>
+<div class="cl add" data-tip="Nothing stored (D4).">                    return Err(AdmitError::InvalidExtension);</div>
+<div class="cl add">                }</div>
+<div class="cl add">                // No evidence (FR16): stored as Stored; the side-branch</div>
+<div class="cl add">                // driver judges it again.</div>
+<div class="cl add">                Err(_) =&gt; {}</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl ctx">        if self.persist(idx, block).is_err() {</div>
+<div class="cl el">durable write, commit of a judged extension, genesis anchor (unchanged)</div>
+<div class="cl ctx">            self.tentative_config_block_idx = idx;</div>
+<div class="cl ctx">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        // A Connected parent that is a head is extended (FR21 (i)): its value</div>
+<div class="cl add">        // is read before event (i) moves its entry onto this block.</div>
+<div class="cl add">        let parent_value = match parent {</div>
+<div class="cl add">            Some(p)</div>
+<div class="cl add">                if side_judged</div>
+<div class="cl add">                    &amp;&amp; self</div>
+<div class="cl add">                        .blocks</div>
+<div class="cl add">                        .get(p)</div>
+<div class="cl add">                        .is_some_and(|entry| entry.status() == BlockStatus::Connected) =&gt;</div>
+<div class="cl add">            {</div>
+<div class="cl add" data-tip="Some only if the parent is a head: the EXTEND case.">                self.chain_heads.branch_value_of(p)</div>
+<div class="cl add">            }</div>
+<div class="cl add">            _ =&gt; None,</div>
+<div class="cl add">        };</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        // FR19 chain_heads mutation events (i) + (ii).</div>
+<div class="cl ctx">        let active_head = self.active_chain_head_idx;</div>
+<div class="cl ctx">        self.chain_heads.on_block_admitted(</div>
+<div class="cl ctx">            &amp;mut self.blocks,</div>
+<div class="cl ctx">            idx,</div>
+<div class="cl ctx">            parent,</div>
+<div class="cl ctx">            prev_hash,</div>
+<div class="cl ctx">            now,</div>
+<div class="cl ctx">            active_head,</div>
+<div class="cl ctx">        );</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        if let Some(advance) = promote {</div>
+<div class="cl del">            self.promote_head_extension(idx, advance);</div>
+<div class="cl add" data-tip="Event (i) value from the view.">            self.promote_head_extension(idx, block_value(block), advance);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        if side_judged &amp;&amp; let Some(p) = parent {</div>
+<div class="cl add" data-tip="Connected and valued; the block itself is never read back.">            self.connect_judged_side_block(idx, p, block_value(block), parent_value);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        Ok(idx)</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-receive">
+  <header><p class="kicker">modified</p><h4><code>receive_block</code> &#x2014; driver last</h4><div class="tags"><span class="tag mod">AC6</span><span class="tag mod">review P2</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The driver runs after every Ready admission and on the call that reaches Ready.</p>
+    <p><span class="lab">Why it matters</span>After the continuation, which can turn a sibling into a side block; after the acquisition&#x2019;s cleanups.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2371</div><div class="code"><div class="cl ctx">        if outcome == ReceiveBlockOutcome::AcceptedSilently &amp;&amp; was_ready {</div>
+<div class="cl ctx">            self.drive_forward_extension();</div>
+<div class="cl ctx">        }</div>
+<div class="cl add">        // Story 6.1 AC6: after the continuation, whose promotion turns a</div>
+<div class="cl add">        // sibling into a side block, and at the end of a Ready entry, after</div>
+<div class="cl add">        // the FR8 lock-time cleanups (a cleanup retarget onto a Connected block</div>
+<div class="cl add">        // must not keep a value the driver computed before it).</div>
+<div class="cl add" data-tip="Ready after the call, whether it was Ready before or not.">        if outcome == ReceiveBlockOutcome::AcceptedSilently &amp;&amp; self.is_ready() {</div>
+<div class="cl add">            self.connect_side_branches();</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">        (outcome, self.next_parent_recovery_call())</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-connect-judged">
+  <header><p class="kicker">added</p><h4><code>connect_judged_side_block</code></h4><div class="tags"><span class="tag add">D4</span><span class="tag fr">FR21 (i)</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Merged away by an orphan: Connected, interior. Extension of a Connected head: <code>parent value + v</code>. Fork: the walk from the parent plus <code>v</code>.</p>
+    <p><span class="lab">Why it matters</span>The incremental FR21 (i) for side heads, with the walk only where the entry&#x2019;s field is not the parent&#x2019;s value.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4421</div><div class="code"><div class="cl add">    /// Story 6.1 D4 &#x2014; connects a side block judged at Tier 2 before its write,</div>
+<div class="cl add">    /// once `chain_heads` has seen it: interior after a merge (the surviving</div>
+<div class="cl add">    /// orphan head is the driver&#x27;s); the extension of a Connected side head,</div>
+<div class="cl add">    /// valued incrementally from the parent&#x27;s value read before the admission</div>
+<div class="cl add">    /// (FR21 (i)); otherwise a fork, valued by the walk from its Connected or</div>
+<div class="cl add">    /// Active `parent` plus its own `value` in hand &#x2014; the block itself is never</div>
+<div class="cl add">    /// read back. A local failure there leaves it Stored, and the driver judges</div>
+<div class="cl add">    /// it again.</div>
+<div class="cl add">    fn connect_judged_side_block(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add">        idx: u32,</div>
+<div class="cl add">        parent: u32,</div>
+<div class="cl add">        value: u64,</div>
+<div class="cl add">        parent_value: Option&lt;u64&gt;,</div>
+<div class="cl add">    ) {</div>
+<div class="cl add">        if self.chain_heads.branch_value_of(idx).is_none() {</div>
+<div class="cl add">            self.blocks.set_status(idx, BlockStatus::Connected);</div>
+<div class="cl add">            return;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let value = match parent_value {</div>
+<div class="cl add" data-tip="EXTEND: no read.">            Some(parent_value) =&gt; parent_value + value,</div>
+<div class="cl add" data-tip="FORK: from the parent, value in hand (review P1).">            None =&gt; match self.walk_side_branch(parent) {</div>
+<div class="cl add">                Ok(walk) =&gt; self.side_value(walk.active, walk.branch + value),</div>
+<div class="cl add" data-tip="Local: stays Stored, the driver judges it again.">                Err(()) =&gt; return,</div>
+<div class="cl add">            },</div>
+<div class="cl add">        };</div>
+<div class="cl add">        self.blocks.set_status(idx, BlockStatus::Connected);</div>
+<div class="cl add">        self.chain_heads.set_branch_value(idx, value);</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-resolve">
+  <header><p class="kicker">modified</p><h4><code>resolve_and_spend_utxo</code> &#x2014; factored</h4><div class="tags"><span class="tag mod">D6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Steps 1&#x2013;3 and the read move into two helpers shared with Tier 2; the spend adds the bit check and clear.</p>
+    <p><span class="lab">Why it matters</span>One implementation of the ancestor walk, the <code>W</code> bound and the output read.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3984</div><div class="code"><div class="cl del">    // Its own frame (stack budget, DEC-136): the read buffer must not merge</div>
+<div class="cl del">    // into the per-block step&#x27;s frame with the signature preimage.</div>
+<div class="cl del">    #[inline(never)]</div>
+<div class="cl ctx">    pub(crate) fn resolve_and_spend_utxo(</div>
+<div class="cl ctx">        &amp;mut self,</div>
+<div class="cl ctx">        parent_idx: u32,</div>
+<div class="cl ctx">        consuming_seq: u32,</div>
+<div class="cl ctx">        block_sequence: u32,</div>
+<div class="cl ctx">        output_index: u8,</div>
+<div class="cl ctx">        declared_amount: u64,</div>
+<div class="cl ctx">        trust_below_anchor: bool,</div>
+<div class="cl ctx">    ) -&gt; Result&lt;Option&lt;[u8; 32]&gt;, UtxoSpendError&gt; {</div>
+<div class="cl del">        let unresolvable = UtxoSpendError::Invalid(ValidationReason::UtxoUnresolvable);</div>
+<div class="cl del">        if block_sequence &gt;= consuming_seq {</div>
+<div class="cl del">            return Err(unresolvable);</div>
+<div class="cl del">        }</div>
+<div class="cl del">        // The held configuration&#x27;s `W`. In the FR3 pass the preload has already</div>
+<div class="cl del">        // made it the candidate&#x27;s own, tentative or durable (DEC-129).</div>
+<div class="cl del">        if self</div>
+<div class="cl del">            .active_chain_length()</div>
+<div class="cl del">            .is_some_and(|w| consuming_seq - block_sequence &gt; w)</div>
+<div class="cl del">        {</div>
+<div class="cl del">            return Err(unresolvable);</div>
+<div class="cl del">        }</div>
+<div class="cl del">        let ref_idx = match self.ancestor_at(parent_idx, block_sequence)? {</div>
+<div class="cl add" data-tip="Causality, W bound, ancestor walk.">        let ref_idx = match self.locate_utxo_source(parent_idx, consuming_seq, block_sequence)? {</div>
+<div class="cl ctx">            Some(ref_idx) =&gt; ref_idx,</div>
+<div class="cl ctx">            None if trust_below_anchor =&gt; return Ok(None),</div>
+<div class="cl del">            None =&gt; return Err(unresolvable),</div>
+<div class="cl add">            None =&gt; {</div>
+<div class="cl add">                return Err(UtxoSpendError::Invalid(ValidationReason::UtxoUnresolvable));</div>
+<div class="cl add">            }</div>
+<div class="cl ctx">        };</div>
+<div class="cl ctx">        let bit = output_index as usize;</div>
+<div class="cl ctx">        if self.blocks.utxo_available(ref_idx, bit) != Some(true) {</div>
+<div class="cl ctx">            return Err(UtxoSpendError::Invalid(ValidationReason::UtxoUnavailable));</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl del">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl del">        let view = self</div>
+<div class="cl del">            .view_retained(ref_idx, &amp;mut buf)</div>
+<div class="cl del">            .ok_or(UtxoSpendError::StorageRead)?;</div>
+<div class="cl ctx">        // The bit said the output exists; bytes that lack it are the node&#x27;s own</div>
+<div class="cl ctx">        // fault, not evidence against the spending block.</div>
+<div class="cl del">        let (address, amount) =</div>
+<div class="cl del">            utxo_output_at(&amp;view, output_index).ok_or(UtxoSpendError::StorageRead)?;</div>
+<div class="cl add">        let (address, amount) = self</div>
+<div class="cl add" data-tip="The read, in its own frame.">            .utxo_output_of(ref_idx, output_index)?</div>
+<div class="cl add">            .ok_or(UtxoSpendError::StorageRead)?;</div>
+<div class="cl ctx">        if amount != declared_amount {</div>
+<div class="cl ctx">            return Err(UtxoSpendError::Invalid(</div>
+<div class="cl ctx">                ValidationReason::UtxoAmountMismatch,</div>
+<div class="cl ctx">            ));</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        self.blocks.set_utxo_available(ref_idx, bit, false);</div>
+<div class="cl ctx">        Ok(Some(address))</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-locate">
+  <header><p class="kicker">added</p><h4><code>locate_utxo_source</code></h4><div class="tags"><span class="tag add">D6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Causality, the <code>W</code> distance bound and the ancestor walk.</p>
+    <p><span class="lab">Why it matters</span><code>Ok(None)</code> means below the anchor; each caller decides whether that is trusted.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4020</div><div class="code"><div class="cl add">    /// Steps 1&#x2013;3 of [`Self::resolve_and_spend_utxo`], shared with the Tier 2</div>
+<div class="cl add">    /// structural check (Story 6.1 D6): causality, the `W` distance bound and</div>
+<div class="cl add">    /// the ancestor walk. `Ok(None)` when the walk reaches the anchor first &#x2014;</div>
+<div class="cl add">    /// the output lies below it; each caller decides whether that is trusted.</div>
+<div class="cl add">    fn locate_utxo_source(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        parent_idx: u32,</div>
+<div class="cl add">        consuming_seq: u32,</div>
+<div class="cl add">        block_sequence: u32,</div>
+<div class="cl add">    ) -&gt; Result&lt;Option&lt;u32&gt;, UtxoSpendError&gt; {</div>
+<div class="cl add">        let unresolvable = UtxoSpendError::Invalid(ValidationReason::UtxoUnresolvable);</div>
+<div class="cl add">        if block_sequence &gt;= consuming_seq {</div>
+<div class="cl add">            return Err(unresolvable);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // The held configuration&#x27;s `W`. In the FR3 pass the preload has already</div>
+<div class="cl add">        // made it the candidate&#x27;s own, tentative or durable (DEC-129).</div>
+<div class="cl add">        if self</div>
+<div class="cl add">            .active_chain_length()</div>
+<div class="cl add">            .is_some_and(|w| consuming_seq - block_sequence &gt; w)</div>
+<div class="cl add">        {</div>
+<div class="cl add">            return Err(unresolvable);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        self.ancestor_at(parent_idx, block_sequence)</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-output">
+  <header><p class="kicker">added</p><h4><code>utxo_output_of</code></h4><div class="tags"><span class="tag add">D6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One read of the referenced block; <code>Ok(None)</code> when it holds no such output.</p>
+    <p><span class="lab">Why it matters</span>Keeps the 2 KB buffer out of the caller&#x2019;s frame (DEC-136).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4045</div><div class="code"><div class="cl add">    /// Reads the referenced block once for the output at `output_index`:</div>
+<div class="cl add">    /// `Ok(None)` when its bytes hold no such output, `StorageRead` on a</div>
+<div class="cl add">    /// failed read. Its own frame (stack budget, DEC-136): the read buffer</div>
+<div class="cl add">    /// must not merge into the per-block step&#x27;s frame with the signature</div>
+<div class="cl add">    /// preimage.</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add">    fn utxo_output_of(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        ref_idx: u32,</div>
+<div class="cl add">        output_index: u8,</div>
+<div class="cl add">    ) -&gt; Result&lt;Option&lt;([u8; 32], u64)&gt;, UtxoSpendError&gt; {</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        let view = self</div>
+<div class="cl add">            .view_retained(ref_idx, &amp;mut buf)</div>
+<div class="cl add">            .ok_or(UtxoSpendError::StorageRead)?;</div>
+<div class="cl add">        Ok(utxo_output_at(&amp;view, output_index))</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-tier2">
+  <header><p class="kicker">added</p><h4><code>tier2_check</code></h4><div class="tags"><span class="tag add">D6</span><span class="tag fr">FR9 Tier 2</span><span class="tag fr">DEC-129</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>UTXO structural completion per input: within <code>W</code> the output must exist with the declared amount; below <code>S_tail</code> it is trusted. No available bit.</p>
+    <p><span class="lab">Why it matters</span>The one Tier 2 item built now; later owners extend this function and the head step together.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the trust of a below-<code>S_tail</code> reference relies on the ancestor walk ending exactly at the tail root (its <code>parent_ref</code> is <code>NONE_REF</code> after the 9.1 unlink); confirm no side block can reach a different root.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4063</div><div class="code"><div class="cl add">    /// FR9 Tier 2 of a side block in Ready (Story 6.1 D6): the UTXO-input</div>
+<div class="cl add">    /// structural completion of every complex transaction, along the block&#x27;s</div>
+<div class="cl add">    /// own ancestry from `parent_idx`. A reference within `W` resolves to its</div>
+<div class="cl add">    /// block, whose bytes must hold the output with the declared amount; one</div>
+<div class="cl add">    /// below `S_tail` is trusted pre-window history, as in the FR3 pass</div>
+<div class="cl add">    /// (DEC-129, DEC-131). No available-UTXO bit is read: the bits follow the</div>
+<div class="cl add">    /// active chain, so whether the output is unspent on this branch is Tier 3.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// The other FR9 Tier 2 items join here and in the shared head step</div>
+<div class="cl add">    /// together: `mined_amount`, fee and price rules (7.2 / 7.3), the approval</div>
+<div class="cl add">    /// threshold (6.7), the structural `snake_chain` checks (9.2 / 9.3 / 9.5 /</div>
+<div class="cl add">    /// 6.6). Registration-key uniqueness is Tier 3 on a side branch (D6).</div>
+<div class="cl add">    fn tier2_check(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        view: &amp;BlockView&lt;&#x27;_&gt;,</div>
+<div class="cl add">        idx: u32,</div>
+<div class="cl add">        parent_idx: u32,</div>
+<div class="cl add">    ) -&gt; Result&lt;(), ProcessingError&gt; {</div>
+<div class="cl add">        let Some(txs) = view.transactions() else {</div>
+<div class="cl add">            return Ok(());</div>
+<div class="cl add">        };</div>
+<div class="cl add">        for tx in txs.iter() {</div>
+<div class="cl add">            let Some(cx) = tx.as_complex() else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            for input in cx.inputs() {</div>
+<div class="cl add">                let Some(ui) = input.as_utxo() else {</div>
+<div class="cl add">                    continue;</div>
+<div class="cl add">                };</div>
+<div class="cl add">                let reason =</div>
+<div class="cl add">                    match self.locate_utxo_source(parent_idx, view.sequence(), ui.block_sequence())</div>
+<div class="cl add">                    {</div>
+<div class="cl add" data-tip="Below S_tail within W: trusted pre-window history (D6).">                        Ok(None) =&gt; continue,</div>
+<div class="cl add">                        Ok(Some(ref_idx)) =&gt; {</div>
+<div class="cl add">                            match self.utxo_output_of(ref_idx, ui.output_index()) {</div>
+<div class="cl add">                                Ok(Some((_, amount))) if amount == ui.amount() =&gt; continue,</div>
+<div class="cl add" data-tip="Declared amount differs: evidence.">                                Ok(Some(_)) =&gt; ValidationReason::UtxoAmountMismatch,</div>
+<div class="cl add" data-tip="No such output: evidence.">                                Ok(None) =&gt; ValidationReason::UtxoUnresolvable,</div>
+<div class="cl add" data-tip="A read fault is local.">                                Err(_) =&gt; return Err(ProcessingError::StorageRead),</div>
+<div class="cl add">                            }</div>
+<div class="cl add">                        }</div>
+<div class="cl add">                        Err(UtxoSpendError::Invalid(reason)) =&gt; reason,</div>
+<div class="cl add">                        Err(_) =&gt; return Err(ProcessingError::MissingBlock),</div>
+<div class="cl add">                    };</div>
+<div class="cl add">                return Err(ProcessingError::Invalid {</div>
+<div class="cl add">                    block_idx: idx,</div>
+<div class="cl add">                    reason,</div>
+<div class="cl add">                });</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        Ok(())</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-judge">
+  <header><p class="kicker">modified</p><h4><code>judge_head_extension</code> &#x2014; new-tail pre-read</h4><div class="tags"><span class="tag mod">AC5</span><span class="tag fr">D1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>When the gate advances the tail, the new tail&#x2019;s value is read before the derive half runs.</p>
+    <p><span class="lab">Why it matters</span>A failed read is <code>Extension::Local</code>: no evidence, nothing mutated, retried later.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4122</div><div class="code"><div class="cl ctx">    fn judge_head_extension(&amp;mut self, view: &amp;BlockView&lt;&#x27;_&gt;, idx: u32) -&gt; Extension {</div>
+<div class="cl ctx">        let head = self.active_chain_head_idx;</div>
+<div class="cl ctx">        let Some(head_hash) = self.blocks.get(head).map(|entry| *entry.hash()) else {</div>
+<div class="cl ctx">            return Extension::Local;</div>
+<div class="cl ctx">        };</div>
+<div class="cl ctx">        // FR48 window gate (9.1): an extension that would make the active</div>
+<div class="cl ctx">        // chain longer than `W` drops the tail block, which its binding must</div>
+<div class="cl ctx">        // allow. `W` is read now (FR56), never the capacity.</div>
+<div class="cl del">        let mut advance = false;</div>
+<div class="cl add" data-tip="None = no advance.">        let mut advance = None;</div>
+<div class="cl ctx">        if let Some(w) = self.active_chain_length() {</div>
+<div class="cl ctx">            let (Some(tail), Some(head)) = (</div>
+<div class="cl ctx">                self.blocks.get(self.snake_chain_tail_idx),</div>
+<div class="cl ctx">                self.blocks.get(head),</div>
+<div class="cl ctx">            ) else {</div>
+<div class="cl ctx">                return Extension::Local;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            // New length `S_head + 1 &#x2212; S_tail + 1` exceeds `W`.</div>
+<div class="cl ctx">            if (head.sequence() + 1).saturating_sub(tail.sequence()) &gt;= w {</div>
+<div class="cl ctx">                let Ok(obligation) =</div>
+<div class="cl ctx">                    classify_tail_drop(&amp;self.blocks, &amp;self.node_info, self.snake_chain_tail_idx)</div>
+<div class="cl ctx">                else {</div>
+<div class="cl ctx">                    return Extension::Local;</div>
+<div class="cl ctx">                };</div>
+<div class="cl ctx">                if tail_drop_binding(obligation, view) == TailBinding::Invalid {</div>
+<div class="cl ctx">                    return Extension::Invalid;</div>
+<div class="cl ctx">                }</div>
+<div class="cl del">                advance = true;</div>
+<div class="cl add">                // FR21 (iii): the block that becomes `S_tail` leaves every</div>
+<div class="cl add">                // sum; its value is read now, before anything is mutated, so</div>
+<div class="cl add">                // a failed read is a local failure (Story 6.1 D1).</div>
+<div class="cl add" data-tip="Read before any mutation.">                let Some(tail_value) = self.new_tail_value() else {</div>
+<div class="cl add" data-tip="FR16: no evidence.">                    return Extension::Local;</div>
+<div class="cl add">                };</div>
+<div class="cl add">                advance = Some(tail_value);</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        let mut projection = Projection::COMPLETE;</div>
+<div class="cl ctx">        match self.derive_block(view, idx, Some(head_hash), &amp;mut projection) {</div>
+<div class="cl ctx">            Ok(derivation) =&gt; Extension::Valid {</div>
+<div class="cl ctx">                advance,</div>
+<div class="cl ctx">                derivation,</div>
+<div class="cl ctx">            },</div>
+<div class="cl ctx">            Err(err) if is_evidence(&amp;err) =&gt; Extension::Invalid,</div>
+<div class="cl ctx">            Err(_) =&gt; Extension::Local,</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-newtail">
+  <header><p class="kicker">added</p><h4><code>new_tail_value</code>, <code>block_value_at</code></h4><div class="tags"><span class="tag add">AC5</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The current tail&#x2019;s active child, read in its own frame.</p>
+    <p><span class="lab">Why it matters</span>On <code>W = 1</code> the tail would be the head, but FR60 refuses every extension there, so there is no such case (review).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4168</div><div class="code"><div class="cl add">    /// The FR21 value of the block that becomes `S_tail` when the window</div>
+<div class="cl add">    /// advances: the current tail&#x27;s active-chain child. `None` on a failed</div>
+<div class="cl add">    /// read &#x2014; a local failure. The tail is never the head here: that needs</div>
+<div class="cl add">    /// `W = 1`, where FR60 refuses every extension (`s_new &#x2265; s_head + W`).</div>
+<div class="cl add">    fn new_tail_value(&amp;self) -&gt; Option&lt;u64&gt; {</div>
+<div class="cl add">        let tail = self.snake_chain_tail_idx;</div>
+<div class="cl add">        let child = (0..MAX_BLOCKS as u32).find(|idx| {</div>
+<div class="cl add">            self.blocks</div>
+<div class="cl add">                .get(*idx)</div>
+<div class="cl add">                .is_some_and(|entry| entry.parent_ref() == tail &amp;&amp; entry.is_on_active_chain())</div>
+<div class="cl add">        })?;</div>
+<div class="cl add">        self.block_value_at(child)</div>
+<div class="cl add">    }</div>
+<div class="cl add">    /// Reads a retained block and returns its FR21 value; `None` on a failed</div>
+<div class="cl add">    /// read. The read copy lives only in this frame (DEC-136).</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add">    fn block_value_at(&amp;self, idx: u32) -&gt; Option&lt;u64&gt; {</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        self.view_retained(idx, &amp;mut buf)</div>
+<div class="cl add">            .map(|view| block_value(&amp;view))</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-promote">
+  <header><p class="kicker">modified</p><h4><code>promote_head_extension</code></h4><div class="tags"><span class="tag mod">AC4</span><span class="tag mod">AC5</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Adds the block&#x2019;s value, then after a successful advance subtracts the new tail&#x2019;s value from the active value and every Connected head.</p>
+    <p><span class="lab">Why it matters</span>The two incremental events of the active branch, at the one promotion point both entry points share.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the subtraction is applied only after <code>advance_snake_chain_tail()</code> returns <code>true</code>, and that step first deletes every fork at the released block &#x2014; so every remaining Connected sum contains the new tail.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4191</div><div class="code"><div class="cl ctx">    /// Promotes a block that passed the whole per-block step to the active</div>
+<div class="cl ctx">    /// head (AC3/AC4, D7: Stored &#x2192; Active directly), refreshes its</div>
+<div class="cl del">    /// `chain_heads` entry (AC7) and, when the window gate said so, advances</div>
+<div class="cl del">    /// the tail (9.1).</div>
+<div class="cl del">    fn promote_head_extension(&amp;mut self, idx: u32, advance: bool) {</div>
+<div class="cl add">    /// `chain_heads` entry (AC7), adds its FR21 `value` to the active value</div>
+<div class="cl add">    /// (event (i)) and, when the window gate said so, advances the tail (9.1)</div>
+<div class="cl add">    /// and subtracts the new `S_tail` block&#x27;s value from every value (event</div>
+<div class="cl add">    /// (iii), Story 6.1 D1).</div>
+<div class="cl add">    fn promote_head_extension(&amp;mut self, idx: u32, value: u64, advance: Option&lt;u64&gt;) {</div>
+<div class="cl ctx">        self.blocks.set_status(idx, BlockStatus::Active);</div>
+<div class="cl ctx">        self.blocks.set_on_active_chain(idx, true);</div>
+<div class="cl ctx">        self.active_chain_head_idx = idx;</div>
+<div class="cl ctx">        self.chain_heads.refresh_head(&amp;self.blocks, idx);</div>
+<div class="cl del">        // Story 6.1 (FR19 event (i)): the head&#x27;s `branch_value` increment</div>
+<div class="cl del">        // goes here, once per promoted block.</div>
+<div class="cl del">        //</div>
+<div class="cl add" data-tip="FR21 (i).">        self.active_branch_value += value;</div>
+<div class="cl ctx">        // FR64 (Epic 11 `LogSink`): emit the head-extension event carrying the</div>
+<div class="cl ctx">        // promoted block&#x27;s hash and sequence. Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl del">        if advance {</div>
+<div class="cl del">            self.advance_snake_chain_tail();</div>
+<div class="cl add">        if let Some(tail_value) = advance</div>
+<div class="cl add">            &amp;&amp; self.advance_snake_chain_tail()</div>
+<div class="cl add">        {</div>
+<div class="cl add" data-tip="FR21 (iii), D1.">            self.active_branch_value = self.active_branch_value.saturating_sub(tail_value);</div>
+<div class="cl add">            self.chain_heads</div>
+<div class="cl add" data-tip="Every Connected side head.">                .subtract_branch_value(&amp;self.blocks, tail_value);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-advance">
+  <header><p class="kicker">modified</p><h4><code>advance_snake_chain_tail</code> &#x2014; comment</h4><div class="tags"><span class="tag mod">AC5</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The placeholder becomes a note on where the subtraction lives.</p>
+    <p><span class="lab">Why it matters</span>The step also serves the Ready-entry trim, which runs before the seeding and must not subtract.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4793</div><div class="code"><div class="cl ctx">        self.reclaim_stale_fragments(s_tail);</div>
+<div class="cl del">        // Story 6.1 adds the FR21 `branch_value` tail-eviction subtraction</div>
+<div class="cl del">        // (event (iii)) here, once per released block.</div>
+<div class="cl add">        // The FR21 subtraction of event (iii) is the head-extension caller&#x27;s</div>
+<div class="cl add">        // (`promote_head_extension`): this step also serves the Ready-entry</div>
+<div class="cl add">        // trim, which runs before the window value is seeded.</div>
+<div class="cl ctx">        true</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-drive">
+  <header><p class="kicker">modified</p><h4><code>drive_forward_extension</code></h4><div class="tags"><span class="tag mod">AC8</span><span class="tag fr">D9</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The child is chosen by <code>best_stored_child</code>; the promoted value rides <code>ChildStep::Applied</code>.</p>
+    <p><span class="lab">Why it matters</span>Replaces the lowest-hash scan.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4214</div><div class="code"><div class="cl ctx">    /// Story 6.0 AC4 &#x2014; continues the active head over children that are</div>
+<div class="cl ctx">    /// already stored: orphans that became children of the head when their</div>
+<div class="cl ctx">    /// parent arrived and was promoted, and an earlier local-failure retry.</div>
+<div class="cl ctx">    /// Runs after every Ready admission and after every direct extension.</div>
+<div class="cl ctx">    ///</div>
+<div class="cl del">    /// Each pass picks one Stored child of the head (D5, interim: the lowest</div>
+<div class="cl del">    /// block hash; Story 6.1 replaces it with the FR22 tie-break), judges it,</div>
+<div class="cl del">    /// and either promotes it, deletes it with its descendants (its verdict is</div>
+<div class="cl del">    /// final, D2), or stops on a local failure, leaving it Stored. At most</div>
+<div class="cl del">    /// `MAX_BLOCKS` passes; each costs an O(`MAX_BLOCKS`) child scan (there is</div>
+<div class="cl del">    /// no child index) and one storage read.</div>
+<div class="cl add">    /// Each pass picks one Stored child of the head by the FR21 rank (Story</div>
+<div class="cl add">    /// 6.1 D9, [`Self::best_stored_child`]), judges it, and either promotes it,</div>
+<div class="cl add">    /// deletes it with its descendants (its verdict is final, D2), or stops on</div>
+<div class="cl add">    /// a local failure, leaving it Stored. At most `MAX_BLOCKS` passes. Each</div>
+<div class="cl add">    /// costs O(`MAX_BLOCKS`) child scans (there is no child index), one read of</div>
+<div class="cl add">    /// the chosen child, one read per sibling when there are several (their</div>
+<div class="cl add">    /// rank), and one read of the new tail when the window advances.</div>
+<div class="cl ctx">    fn drive_forward_extension(&amp;mut self) {</div>
+<div class="cl ctx">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl del">            let head = self.active_chain_head_idx;</div>
+<div class="cl del">            let mut child: Option&lt;(u32, [u8; 32])&gt; = None;</div>
+<div class="cl del">            for idx in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl del">                if let Some(entry) = self.blocks.get(idx)</div>
+<div class="cl del">                    &amp;&amp; entry.parent_ref() == head</div>
+<div class="cl del">                    &amp;&amp; entry.status() == BlockStatus::Stored</div>
+<div class="cl del">                    &amp;&amp; child.is_none_or(|(_, hash)| *entry.hash() &lt; hash)</div>
+<div class="cl del">                {</div>
+<div class="cl del">                    child = Some((idx, *entry.hash()));</div>
+<div class="cl del">                }</div>
+<div class="cl del">            }</div>
+<div class="cl del">            let Some((child, _)) = child else {</div>
+<div class="cl add" data-tip="None: no child, or a sibling unreadable.">            let Some(child) = self.best_stored_child() else {</div>
+<div class="cl ctx">                return;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            // The child&#x27;s read copy lives in its own frame, gone before any</div>
+<div class="cl ctx">            // deletion or tail advance, whose delete-set buffer (2.4 KB) must</div>
+<div class="cl ctx">            // not share the stack with it (D4, DEC-136).</div>
+<div class="cl ctx">            match self.apply_stored_child(child) {</div>
+<div class="cl del">                ChildStep::Applied { advance } =&gt; self.promote_head_extension(child, advance),</div>
+<div class="cl add">                ChildStep::Applied { advance, value } =&gt; {</div>
+<div class="cl add">                    self.promote_head_extension(child, value, advance);</div>
+<div class="cl add">                }</div>
+<div class="cl ctx">                // A local failure: the child stays Stored for a later retry.</div>
+<div class="cl ctx">                ChildStep::Local =&gt; return,</div>
+<div class="cl ctx">                // AC5: no derived state was touched (D1), the head stays, and</div>
+<div class="cl ctx">                // the node stays Ready &#x2014; never the FR5 recovery.</div>
+<div class="cl ctx">                //</div>
+<div class="cl ctx">                // FR64 (Epic 11 `LogSink`): emit the deletion event carrying</div>
+<div class="cl ctx">                // the child&#x27;s hash. Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl ctx">                ChildStep::Invalid =&gt; {</div>
+<div class="cl ctx">                    self.delete_subtree_with_followup(child);</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-best">
+  <header><p class="kicker">added</p><h4><code>best_stored_child</code>, <code>child_rank</code></h4><div class="tags"><span class="tag add">AC8</span><span class="tag fr">D9</span><span class="tag fr">DEC-151</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A single child needs no read; several are ranked by value and creator (one read each), size and hash (RAM).</p>
+    <p><span class="lab">Why it matters</span>All siblings share the active value, so each one&#x2019;s own value decides.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4451</div><div class="code"><div class="cl add">    /// The Stored child of the active head the continuation takes next: the</div>
+<div class="cl add">    /// only one without a read, else the FR21 rank winner at the child level</div>
+<div class="cl add">    /// (Story 6.1 D9). All siblings share the active value, so each one&#x27;s own</div>
+<div class="cl add">    /// value decides. `None` when there is no child, or when any candidate</div>
+<div class="cl add">    /// cannot be read &#x2014; a local failure, never a choice: the continuation stops</div>
+<div class="cl add">    /// and retries at a later admission (code review 2026-10-20). Greedy per</div>
+<div class="cl add">    /// level: a heavier deeper subtree is reached by the FR22 trigger (6.2).</div>
+<div class="cl add">    fn best_stored_child(&amp;self) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        let head = self.active_chain_head_idx;</div>
+<div class="cl add">        let is_candidate = |idx: u32| {</div>
+<div class="cl add">            self.blocks.get(idx).is_some_and(|entry| {</div>
+<div class="cl add">                entry.parent_ref() == head &amp;&amp; entry.status() == BlockStatus::Stored</div>
+<div class="cl add">            })</div>
+<div class="cl add">        };</div>
+<div class="cl add">        let mut candidates = (0..MAX_BLOCKS as u32).filter(|idx| is_candidate(*idx));</div>
+<div class="cl add">        let first = candidates.next()?;</div>
+<div class="cl add">        if candidates.next().is_none() {</div>
+<div class="cl add" data-tip="One child: no read.">            return Some(first);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let mut best: Option&lt;(u32, Rank)&gt; = None;</div>
+<div class="cl add">        for idx in (0..MAX_BLOCKS as u32).filter(|idx| is_candidate(*idx)) {</div>
+<div class="cl add" data-tip="DEC-151: any unreadable sibling stops the continuation.">            let rank = self.child_rank(idx)?;</div>
+<div class="cl add">            if best.as_ref().is_none_or(|(_, top)| rank.outranks(top)) {</div>
+<div class="cl add">                best = Some((idx, rank));</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        best.map(|(idx, _)| idx)</div>
+<div class="cl add">    }</div>
+<div class="cl add">    /// The FR21 rank of a stored child of the head: its value and creator from</div>
+<div class="cl add">    /// one read, its size and hash from RAM. The read copy lives only in this</div>
+<div class="cl add">    /// frame (DEC-136).</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add">    fn child_rank(&amp;self, idx: u32) -&gt; Option&lt;Rank&gt; {</div>
+<div class="cl add">        let entry = self.blocks.get(idx)?;</div>
+<div class="cl add">        let (len, hash) = (entry.len(), *entry.hash());</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        let view = self.view_retained(idx, &amp;mut buf)?;</div>
+<div class="cl add">        Some(Rank {</div>
+<div class="cl add">            value: block_value(&amp;view),</div>
+<div class="cl add">            len,</div>
+<div class="cl add">            creator: view.creator(),</div>
+<div class="cl add">            hash,</div>
+<div class="cl add">        })</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-applychild">
+  <header><p class="kicker">modified</p><h4><code>apply_stored_child</code></h4><div class="tags"><span class="tag mod">AC4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Returns the child&#x2019;s value with the verdict.</p>
+    <p><span class="lab">Why it matters</span>The view is in this frame; the value leaves it before the frame does.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4499</div><div class="code"><div class="cl ctx">    fn apply_stored_child(&amp;mut self, child: u32) -&gt; ChildStep {</div>
+<div class="cl ctx">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl ctx">        let Some(view) = self.view_retained(child, &amp;mut buf) else {</div>
+<div class="cl ctx">            return ChildStep::Local;</div>
+<div class="cl ctx">        };</div>
+<div class="cl ctx">        match self.judge_head_extension(&amp;view, child) {</div>
+<div class="cl ctx">            Extension::Valid {</div>
+<div class="cl ctx">                advance,</div>
+<div class="cl ctx">                derivation,</div>
+<div class="cl ctx">            } =&gt; match self.commit_block(&amp;view, child, derivation) {</div>
+<div class="cl del">                Ok(()) =&gt; ChildStep::Applied { advance },</div>
+<div class="cl add">                Ok(()) =&gt; ChildStep::Applied {</div>
+<div class="cl add">                    advance,</div>
+<div class="cl add">                    value: block_value(&amp;view),</div>
+<div class="cl add">                },</div>
+<div class="cl ctx">                Err(err) if is_evidence(&amp;err) =&gt; ChildStep::Invalid,</div>
+<div class="cl ctx">                Err(_) =&gt; ChildStep::Local,</div>
+<div class="cl ctx">            },</div>
+<div class="cl ctx">            Extension::Invalid =&gt; ChildStep::Invalid,</div>
+<div class="cl ctx">            Extension::Local =&gt; ChildStep::Local,</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-driver">
+  <header><p class="kicker">added</p><h4><code>connect_side_branches</code></h4><div class="tags"><span class="tag add">AC6</span><span class="tag fr">D7</span><span class="tag fr">D8</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Rounds over the slots: each pending side head is walked once and either connected, cut at its lowest failing block, or left pending on a local failure.</p>
+    <p><span class="lab">Why it matters</span>Handles every block stored before its Tier 2 could run: orphans, blocks retained while Collecting, retries.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> after a deletion the parent&#x2019;s value is <code>side_value(active, branch &#x2212; through)</code> &#x2014; the walk&#x2019;s sum minus the deleted part; confirm <code>through</code> covers exactly the blocks from the head down to the failing block.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4252</div><div class="code"><div class="cl add">    /// Story 6.1 AC6 &#x2014; Tier 2 and Stored &#x2192; Connected for side blocks in</div>
+<div class="cl add">    /// Ready, and their FR21 values. Runs after every Ready admission (after</div>
+<div class="cl add">    /// the continuation, whose promotion turns a sibling into a side block)</div>
+<div class="cl add">    /// and at every Ready entry.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// It handles the blocks stored before their Tier 2 could run &#x2014; orphans</div>
+<div class="cl add">    /// connected later, blocks retained while Collecting, local-failure</div>
+<div class="cl add">    /// retries; a new block with a Connected or Active parent was judged before</div>
+<div class="cl add">    /// its write (D4). Each pending side head ([`Self::is_pending_side_head`])</div>
+<div class="cl add">    /// is walked once ([`Self::walk_side_branch`]):</div>
+<div class="cl add">    /// - every Stored block passes: they become Connected and the head&#x27;s value</div>
+<div class="cl add">    ///   is `active &#x2212; &#x3A3;_active + &#x3A3;_branch` (FR21 (ii));</div>
+<div class="cl add">    /// - exact evidence: the lowest failing block goes with its descendants;</div>
+<div class="cl add">    ///   the passed blocks below it become Connected, and the entry the</div>
+<div class="cl add">    ///   deletion retargets onto its parent takes the value the same walk</div>
+<div class="cl add">    ///   gives it (FR21 (v) in Ready, D8). The table changed, so the scan</div>
+<div class="cl add">    ///   restarts;</div>
+<div class="cl add">    /// - a local failure leaves the head pending for the next admission.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Bounded: each round connects a head or deletes a block, or ends.</div>
+<div class="cl add">    fn connect_side_branches(&amp;mut self) {</div>
+<div class="cl add">        if self.snake_chain_tail_idx == NONE_REF {</div>
+<div class="cl add">            return;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        for _ in 0..MAX_BRANCH_COUNT + MAX_BLOCKS {</div>
+<div class="cl add">            let mut progressed = false;</div>
+<div class="cl add">            for slot in 0..MAX_BRANCH_COUNT {</div>
+<div class="cl add">                let Some(head) = self.chain_heads.connected_head_at(slot) else {</div>
+<div class="cl add">                    continue;</div>
+<div class="cl add">                };</div>
+<div class="cl add">                if !self.is_pending_side_head(head) {</div>
+<div class="cl add">                    continue;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                let Ok(walk) = self.walk_side_branch(head) else {</div>
+<div class="cl add">                    continue;</div>
+<div class="cl add">                };</div>
+<div class="cl add">                progressed = true;</div>
+<div class="cl add">                match walk.failing {</div>
+<div class="cl add">                    None =&gt; {</div>
+<div class="cl add">                        // FR64 (Epic 11 `LogSink`): emit the connect event.</div>
+<div class="cl add">                        // Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl add">                        self.mark_connected(head);</div>
+<div class="cl add">                        let value = self.side_value(walk.active, walk.branch);</div>
+<div class="cl add">                        self.chain_heads.set_branch_value(head, value);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    Some((failing, through)) =&gt; {</div>
+<div class="cl add">                        let parent = self</div>
+<div class="cl add">                            .blocks</div>
+<div class="cl add">                            .get(failing)</div>
+<div class="cl add">                            .map_or(NONE_REF, |entry| entry.parent_ref());</div>
+<div class="cl add" data-tip="Blocks below the lowest failure passed Tier 2.">                        self.mark_connected(parent);</div>
+<div class="cl add">                        // FR64 (Epic 11 `LogSink`): emit the deletion event</div>
+<div class="cl add">                        // carrying the block&#x27;s hash. Deferred &#x2014; see</div>
+<div class="cl add">                        // deferred-work.md.</div>
+<div class="cl add" data-tip="Stored to deleted on Tier 2 failure (FR9).">                        self.delete_subtree_with_followup(failing);</div>
+<div class="cl add">                        if self</div>
+<div class="cl add">                            .blocks</div>
+<div class="cl add">                            .get(parent)</div>
+<div class="cl add">                            .is_some_and(|entry| entry.status() == BlockStatus::Connected)</div>
+<div class="cl add">                        {</div>
+<div class="cl add" data-tip="FR21 (v) in Ready, from the same walk (D8).">                            let value = self.side_value(walk.active, walk.branch - through);</div>
+<div class="cl add">                            self.chain_heads.set_branch_value(parent, value);</div>
+<div class="cl add">                        }</div>
+<div class="cl add" data-tip="The table changed: rescan.">                        break;</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">            if !progressed {</div>
+<div class="cl add">                return;</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-pending">
+  <header><p class="kicker">added</p><h4><code>is_pending_side_head</code></h4><div class="tags"><span class="tag add">AC6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Stored head whose lowest Stored block is not a child of the active head.</p>
+    <p><span class="lab">Why it matters</span>A Stored child of the head belongs to the continuation; marking it Connected would hide it from that loop.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4325</div><div class="code"><div class="cl add">    /// A pending side head: Stored, and the lowest Stored block of its branch</div>
+<div class="cl add">    /// is not a child of the active head &#x2014; those stay with the Story 6.0</div>
+<div class="cl add">    /// continuation (Tier 2 + 3 in one step), which only extends into Stored</div>
+<div class="cl add">    /// children. The caller has checked the `connected` cache.</div>
+<div class="cl add">    fn is_pending_side_head(&amp;self, head: u32) -&gt; bool {</div>
+<div class="cl add">        let mut lowest = NONE_REF;</div>
+<div class="cl add">        let mut cur = head;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            match self.blocks.get(cur) {</div>
+<div class="cl add">                Some(entry) if entry.status() == BlockStatus::Stored =&gt; {</div>
+<div class="cl add">                    lowest = cur;</div>
+<div class="cl add">                    cur = entry.parent_ref();</div>
+<div class="cl add">                }</div>
+<div class="cl add">                _ =&gt; break,</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="Excludes the continuation&#x27;s children.">        lowest != NONE_REF &amp;&amp; cur != NONE_REF &amp;&amp; cur != self.active_chain_head_idx</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-walk">
+  <header><p class="kicker">added</p><h4><code>walk_side_branch</code></h4><div class="tags"><span class="tag add">AC6</span><span class="tag fr">FR21 (ii)</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One read per block down to the connection point (Tier 2 on Stored blocks), then one per active block above it.</p>
+    <p><span class="lab">Why it matters</span>The FR21 (ii) sums; reports the lowest failure with its partial sum.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4344</div><div class="code"><div class="cl add">    /// Walks the side branch of `head` down to its connection point (the first</div>
+<div class="cl add">    /// block on the active chain), reading each block once, then the active</div>
+<div class="cl add">    /// chain from the head down to the same point: the FR21 sums of FR21 (ii).</div>
+<div class="cl add">    /// Every Stored block runs the Tier 2 check; the lowest failing one is</div>
+<div class="cl add">    /// reported. `Err` on a local failure &#x2014; nothing is changed. The read copy lives only in this</div>
+<div class="cl add">    /// frame (DEC-136), gone before the caller deletes anything.</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add">    fn walk_side_branch(&amp;self, head: u32) -&gt; Result&lt;SideWalk, ()&gt; {</div>
+<div class="cl add">        // Every FR21 sum adds at most `MAX_BLOCKS` `u32` values (a branch, or</div>
+<div class="cl add">        // the active window), so plain `u64` additions cannot overflow.</div>
+<div class="cl add" data-tip="AC1: the sums cannot overflow.">        const { assert!((MAX_BLOCKS as u128) * (u32::MAX as u128) &lt;= u64::MAX as u128) };</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        let mut branch = 0u64;</div>
+<div class="cl add">        let mut failing = None;</div>
+<div class="cl add">        let mut cur = head;</div>
+<div class="cl add">        let mut connection = NONE_REF;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            let entry = self.blocks.get(cur).ok_or(())?;</div>
+<div class="cl add">            if entry.is_on_active_chain() {</div>
+<div class="cl add">                connection = cur;</div>
+<div class="cl add">                break;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let (stored, parent) = (entry.status() == BlockStatus::Stored, entry.parent_ref());</div>
+<div class="cl add">            let view = self.view_retained(cur, &amp;mut buf).ok_or(())?;</div>
+<div class="cl add">            branch += block_value(&amp;view);</div>
+<div class="cl add">            if stored {</div>
+<div class="cl add">                match self.tier2_check(&amp;view, cur, parent) {</div>
+<div class="cl add">                    Ok(()) =&gt; {}</div>
+<div class="cl add">                    // Walking down, a later failure is a lower one.</div>
+<div class="cl add" data-tip="Walking down, a later failure is a lower one.">                    Err(err) if is_evidence(&amp;err) =&gt; failing = Some((cur, branch)),</div>
+<div class="cl add">                    Err(_) =&gt; return Err(()),</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">            cur = parent;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        if connection == NONE_REF {</div>
+<div class="cl add">            return Err(());</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let mut active = 0u64;</div>
+<div class="cl add">        let mut cur = self.active_chain_head_idx;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            if cur == connection {</div>
+<div class="cl add">                return Ok(SideWalk {</div>
+<div class="cl add">                    active,</div>
+<div class="cl add">                    branch,</div>
+<div class="cl add">                    failing,</div>
+<div class="cl add">                });</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let parent = self.blocks.get(cur).ok_or(())?.parent_ref();</div>
+<div class="cl add">            active += block_value(&amp;self.view_retained(cur, &amp;mut buf).ok_or(())?);</div>
+<div class="cl add">            cur = parent;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        Err(())</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-small">
+  <header><p class="kicker">added</p><h4><code>side_value</code>, <code>mark_connected</code></h4><div class="tags"><span class="tag add">AC6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The FR21 (ii) formula; Stored &#x2192; Connected down a path.</p>
+    <p><span class="lab">Why it matters</span>Shared by the driver and the D4 connect.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4399</div><div class="code"><div class="cl add">    /// FR21 (ii): a side head&#x27;s value from the walk&#x27;s sums. Exact: the active</div>
+<div class="cl add">    /// blocks above the connection point are part of the active value.</div>
+<div class="cl add">    fn side_value(&amp;self, active: u64, branch: u64) -&gt; u64 {</div>
+<div class="cl add">        self.active_branch_value.saturating_sub(active) + branch</div>
+<div class="cl add">    }</div>
+<div class="cl add">    /// Stored &#x2192; Connected for `from` and every Stored ancestor below it &#x2014; the</div>
+<div class="cl add">    /// blocks a side walk found passing Tier 2.</div>
+<div class="cl add">    fn mark_connected(&amp;mut self, from: u32) {</div>
+<div class="cl add">        let mut cur = from;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            match self.blocks.get(cur) {</div>
+<div class="cl add">                Some(entry) if entry.status() == BlockStatus::Stored =&gt; {</div>
+<div class="cl add">                    let parent = entry.parent_ref();</div>
+<div class="cl add">                    self.blocks.set_status(cur, BlockStatus::Connected);</div>
+<div class="cl add">                    cur = parent;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                _ =&gt; return,</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-branch_value-rs"><header class="fh"><h3>moonblokz-blockchain/src/branch_value.rs</h3><span class="badge">+94 / &#x2212;7</span><p>The skeleton becomes the value and the rank (and their unit test).</p></header><article class="card" id="v-file">
+  <header><p class="kicker">added</p><h4><code>branch_value.rs</code> &#x2014; value and rank</h4><div class="tags"><span class="tag add">AC1</span><span class="tag add">AC8</span><span class="tag fr">FR21</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The skeleton becomes the FR21 vocabulary: where the values live, the per-block value, and the rank.</p>
+    <p><span class="lab">Why it matters</span>Every value in the story is a sum of <code>block_value</code>; the continuation and, from 6.2, the FR22 trigger order candidates by <code>Rank</code>.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/branch_value.rs:1</div><div class="code"><div class="cl ctx">//! `branch_value.rs` &#x2014; FR21.</div>
+<div class="cl ctx">//!</div>
+<div class="cl del">//! Stateless &#x2014; operates on `ChainHeadEntry.branch_value` and supplies</div>
+<div class="cl del">//! Algorithm 8 branch-value computation across Connected/Active heads,</div>
+<div class="cl del">//! deterministic tie-breaks, and incremental maintenance under</div>
+<div class="cl del">//! forward extension + chain-switch reconciliation.</div>
+<div class="cl add">//! Stateless: the FR21 per-block value and the FR21 rank. The values</div>
+<div class="cl add">//! themselves live elsewhere (Story 6.1 D3):</div>
+<div class="cl ctx">//!</div>
+<div class="cl del">//! Skeleton placeholder (Story 1.2). Branch-value computation arrives in</div>
+<div class="cl del">//! Story 6.1; the two-stage deviation scoring extension in Story 6.2.</div>
+<div class="cl add">//! - the active branch&#x27;s value is `Blockchain::active_branch_value`, because</div>
+<div class="cl add">//!   the active head is not always a `chain_heads` tip (a Stored child makes</div>
+<div class="cl add">//!   it interior and FR19 event (i) moves its entry to the child);</div>
+<div class="cl add">//! - a side head&#x27;s value is its `ChainHeadEntry.branch_value`, meaningful iff</div>
+<div class="cl add">//!   the head block&#x27;s status is `Connected`.</div>
+<div class="cl add">//!</div>
+<div class="cl add">//! A branch&#x27;s value is the sum of the per-block values of the blocks on its</div>
+<div class="cl add">//! ancestry with sequence in `(S_tail, head]` &#x2014; `S_tail` exclusive, so a tail</div>
+<div class="cl add">//! advance subtracts the value of the block that becomes the new `S_tail`</div>
+<div class="cl add">//! (D1). Every value shares `S_tail`, so values compare across branches.</div>
+<div class="cl add">//!</div>
+<div class="cl add">//! FR21 (iv), the chain switch (Story 6.3), changes no value: the new active</div>
+<div class="cl add">//! value is the new head&#x27;s entry value, and the old active head&#x27;s entry (if</div>
+<div class="cl add">//! one exists) receives the old `active_branch_value`.</div>
+<div class="cl ctx"> </div>
+<div class="cl del">// stateless</div>
+<div class="cl add">use moonblokz_chain_types::BlockView;</div>
+<div class="cl add"> </div>
+<div class="cl add">/// The FR21 per-block value: the header `consumed_votes`. A replay block</div>
+<div class="cl add">/// between a deviation and its evidence block contributes 0 through its FR27</div>
+<div class="cl add">/// header override. A sum of at most `MAX_BLOCKS` such values cannot overflow</div>
+<div class="cl add">/// a `u64` (asserted at compile time in `Blockchain::walk_side_branch`).</div>
+<div class="cl add">/// The approval-evidence `supporter_vote_sum` arm is Story</div>
+<div class="cl add">/// 6.7&#x27;s, added together with its validation (D2): until then an evidence</div>
+<div class="cl add">/// block contributes its header `consumed_votes`, which FR27 fixes at 0.</div>
+<div class="cl add">pub(crate) fn block_value(view: &amp;BlockView&lt;&#x27;_&gt;) -&gt; u64 {</div>
+<div class="cl add" data-tip="D2: header consumed_votes for every payload type.">    u64::from(view.consumed_votes())</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div>
+<div class="cl add">/// The FR21 rank of a candidate tip: the branch value, then the larger</div>
+<div class="cl add">/// serialized tip size, then the lowest tip creator node id, then the lowest</div>
+<div class="cl add">/// tip hash read big-endian (PRD FR21; E6-9 / O-008). Byte arrays compare</div>
+<div class="cl add">/// lexicographically, which is the big-endian order.</div>
+<div class="cl add">pub(crate) struct Rank {</div>
+<div class="cl add">    pub(crate) value: u64,</div>
+<div class="cl add">    pub(crate) len: u16,</div>
+<div class="cl add">    pub(crate) creator: u32,</div>
+<div class="cl add">    pub(crate) hash: [u8; 32],</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div>
+<div class="cl add">impl Rank {</div>
+<div class="cl add">    /// `true` iff `self` wins over `other` under the FR21 order.</div>
+<div class="cl add">    pub(crate) fn outranks(&amp;self, other: &amp;Rank) -&gt; bool {</div>
+<div class="cl add">        use core::cmp::Reverse;</div>
+<div class="cl add" data-tip="Tuple order = FR21 order; Reverse makes the lower creator and hash win.">        (</div>
+<div class="cl add">            self.value,</div>
+<div class="cl add">            self.len,</div>
+<div class="cl add">            Reverse(self.creator),</div>
+<div class="cl add">            Reverse(self.hash),</div>
+<div class="cl add">        ) &gt; (</div>
+<div class="cl add">            other.value,</div>
+<div class="cl add">            other.len,</div>
+<div class="cl add">            Reverse(other.creator),</div>
+<div class="cl add">            Reverse(other.hash),</div>
+<div class="cl add">        )</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div></div></div>
+</article></section>
+<section class="filesec" id="f-src-chain_heads-rs"><header class="fh"><h3>moonblokz-blockchain/src/chain_heads.rs</h3><span class="badge">+51 / &#x2212;4</span><p>The field&#x2019;s meaning and four accessors.</p></header><article class="card" id="c-field">
+  <header><p class="kicker">modified</p><h4><code>ChainHeadEntry.branch_value</code> &#x2014; meaning</h4><div class="tags"><span class="tag mod">AC2</span><span class="tag fr">D3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The field is a side head&#x2019;s value, valid iff its head is Connected; the active value is elsewhere.</p>
+    <p><span class="lab">Why it matters</span>Stored-head entries keep a stale number on purpose: every consumer gates on <code>status == Connected</code>.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:16</div><div class="code"><div class="cl ctx">//! **specified** (documented below) but **driven** by Epic 6.</div>
+<div class="cl del">//! `branch_value` (FR21) is present but unpopulated (Epic 6).</div>
+<div class="cl add">//! `branch_value` (FR21) is a side head&#x27;s value, valid iff the head block is</div>
+<div class="cl add">//! Connected; the active branch&#x27;s value lives on `Blockchain` (Story 6.1 D3).</div>
+<div class="cl ctx">//!</div>
+<div class="cl del">#[allow(dead_code)] // `arrival_timestamp`/`branch_value` are Epic-8/Epic-6 consumers.</div>
+<div class="cl add">#[allow(dead_code)] // `arrival_timestamp` is an Epic-8 consumer.</div>
+<div class="cl ctx">#[cfg_attr(test, derive(PartialEq, Eq))]</div>
+<div class="cl ctx">pub(crate) struct ChainHeadEntry {</div>
+<div class="cl ctx">    /// Index into `blocks` of the head (tip) block. `head_sequence` /</div>
+<div class="cl ctx">    /// `head_block_id` (the FR63 tie-break keys) are read from `blocks[head_idx]`</div>
+<div class="cl ctx">    /// &#x2014; no cached copies (architecture &#xA7;6.3).</div>
+<div class="cl ctx">    head_idx: u32,</div>
+<div class="cl ctx">    /// Stored &#x2192; tail-point index (lowest-sequence block on the branch whose</div>
+<div class="cl ctx">    /// parent is unresolved); Connected &#x2192; connection-point index (highest-sequence</div>
+<div class="cl ctx">    /// block on the branch that lies on the active chain). Overlaid per &#xA7;6.3.</div>
+<div class="cl ctx">    tail_or_connection_idx: u32,</div>
+<div class="cl ctx">    /// Stored-only cache: the tail-point block&#x27;s `previous_hash` &#x2014; the missing</div>
+<div class="cl ctx">    /// parent the FR19 request targets. Recomputable from the block-tree; cached</div>
+<div class="cl ctx">    /// here so neither the scheduler nor event (ii) reads durable storage.</div>
+<div class="cl ctx">    missing_parent_hash: [u8; 32],</div>
+<div class="cl ctx">    /// FR19 parent-recovery scheduling: local wall-clock time of this head&#x27;s last</div>
+<div class="cl ctx">    /// emitted request (`0` = never &#x2192; immediately eligible). Stored-only.</div>
+<div class="cl ctx">    last_request_timestamp: u64,</div>
+<div class="cl ctx">    /// FR18 head-scoped arrival timestamp (local wall-clock time the head block</div>
+<div class="cl ctx">    /// was admitted/advanced). Populated but **unread in Epic 4** &#x2014; the FR9 Tier 3</div>
+<div class="cl ctx">    /// block-creation pacing rule (Epic 8) reads the parent-to-current</div>
+<div class="cl ctx">    /// arrival-time difference. **Never** a selection/eviction tie-break input</div>
+<div class="cl ctx">    /// (FR19/FR63 &#x2014; wall-clock is non-deterministic across nodes).</div>
+<div class="cl ctx">    arrival_timestamp: u64,</div>
+<div class="cl del">    /// FR21 relative branch value (Connected/Active only). Present but</div>
+<div class="cl del">    /// **unpopulated** in Epic 4 &#x2014; computed by Epic 6.</div>
+<div class="cl add">    /// FR21 relative branch value of a side head, meaningful iff the head</div>
+<div class="cl add">    /// block&#x27;s status is `Connected` (Story 6.1 D3). A Stored head has none,</div>
+<div class="cl add">    /// and the active branch&#x27;s value is `Blockchain::active_branch_value`,</div>
+<div class="cl add">    /// never this field: the active head is not always a tip.</div>
+<div class="cl ctx">    branch_value: u64,</div>
+<div class="cl ctx">    /// State flags (bit 0 = `connected`).</div>
+<div class="cl ctx">    flags: u8,</div></div></div>
+</article>
+<article class="card" id="c-acc">
+  <header><p class="kicker">added</p><h4>Four value accessors</h4><div class="tags"><span class="tag add">AC2</span><span class="tag add">AC5</span><span class="tag add">AC6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Read and write by head index, the event (iii) subtraction over Connected heads, and the driver&#x2019;s candidate iterator.</p>
+    <p><span class="lab">Why it matters</span>Each has a production caller; the table stays the only owner of its slots.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:341</div><div class="code"><div class="cl add">    /// The `branch_value` of the entry whose head is `head_idx`, if one names</div>
+<div class="cl add">    /// it. Meaningful only while that head block is Connected (Story 6.1 D3).</div>
+<div class="cl add">    pub(crate) fn branch_value_of(&amp;self, head_idx: u32) -&gt; Option&lt;u64&gt; {</div>
+<div class="cl add">        self.slot_of_head(head_idx)</div>
+<div class="cl add">            .map(|slot| self.heads[slot].branch_value)</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// Sets the `branch_value` of the entry whose head is `head_idx`, if one</div>
+<div class="cl add">    /// names it.</div>
+<div class="cl add">    pub(crate) fn set_branch_value(&amp;mut self, head_idx: u32, value: u64) {</div>
+<div class="cl add">        if let Some(slot) = self.slot_of_head(head_idx) {</div>
+<div class="cl add">            self.heads[slot].branch_value = value;</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// FR21 event (iii): subtracts the value of the block that became the new</div>
+<div class="cl add">    /// `S_tail` from every entry whose head is Connected &#x2014; the block left every</div>
+<div class="cl add">    /// sum. Exact by construction: every such sum contains it.</div>
+<div class="cl add">    pub(crate) fn subtract_branch_value&lt;const MAX_BLOCKS: usize&gt;(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add">        blocks: &amp;BlockTable&lt;MAX_BLOCKS&gt;,</div>
+<div class="cl add">        value: u64,</div>
+<div class="cl add">    ) {</div>
+<div class="cl add">        for head in self.heads.iter_mut() {</div>
+<div class="cl add">            if blocks</div>
+<div class="cl add">                .get(head.head_idx)</div>
+<div class="cl add">                .is_some_and(|entry| entry.status() == BlockStatus::Connected)</div>
+<div class="cl add">            {</div>
+<div class="cl add" data-tip="Exact by construction: every Connected sum contains the new tail.">                head.branch_value = head.branch_value.saturating_sub(value);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// The head block of the entry in `slot`, if that entry exists and its</div>
+<div class="cl add">    /// `connected` cache says the head&#x27;s ancestry reaches the active chain &#x2014;</div>
+<div class="cl add">    /// the candidates of the Story 6.1 side-branch driver.</div>
+<div class="cl add">    pub(crate) fn connected_head_at(&amp;self, slot: usize) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        self.heads</div>
+<div class="cl add">            .get(slot)</div>
+<div class="cl add" data-tip="The FR19 ancestry cache, not Tier 2: the caller checks the block status.">            .filter(|head| !head.is_empty() &amp;&amp; head.is_connected())</div>
+<div class="cl add">            .map(|head| head.head_idx)</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div></div></div>
+</article></section>
+<section class="filesec" id="f-src-staged_validation-rs"><header class="fh"><h3>moonblokz-blockchain/src/staged_validation.rs</h3><span class="badge">+8 / &#x2212;3</span><p>Docs only.</p></header><article class="card" id="s-docs">
+  <header><p class="kicker">modified</p><h4>Docs: where Tier 2 and Connected now live</h4><div class="tags"><span class="tag mod">docs</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Documentation only.</p>
+    <p><span class="lab">Why it matters</span><code>tier2_check</code> reads storage, so it lives in <code>api.rs</code>, not in this stateless module.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/staged_validation.rs:9</div><div class="code"><div class="cl ctx">//! Tier 2 ancestry/lookup completion is realized by the FR3 processing pass</div>
+<div class="cl del">//! (Epic 5) and FR23 chain-switch (Epic 6); Tier 3 derived-state replay by</div>
+<div class="cl del">//! the same paths plus transaction/balance/UTXO validation (Epic 7).</div>
+<div class="cl add">//! (Epic 5), the Ready head extension (Story 6.0), the Ready side-block Tier 2</div>
+<div class="cl add">//! (Story 6.1, `Blockchain::tier2_check` in `api.rs` &#x2014; it reads storage, so it</div>
+<div class="cl add">//! is not one of this module&#x27;s stateless checks) and FR23 chain-switch (6.3);</div>
+<div class="cl add">//! Tier 3 derived-state replay by the same paths plus transaction/balance/UTXO</div>
+<div class="cl add">//! validation (Epic 7).</div>
+<div class="cl ctx">    /// A Stored block whose ancestry reaches the active chain and which passed</div>
+<div class="cl del">    /// Tier 2. *Driver tagged forward (Epic 6/7).*</div>
+<div class="cl add">    /// Tier 2 &#x2014; a side block in Ready, set by the Story 6.1 side-branch</div>
+<div class="cl add">    /// driver or at intake when its parent is Connected or Active</div>
+<div class="cl add">    /// (`Blockchain::tier2_check`, `api.rs`).</div>
+<div class="cl ctx">    Connected,</div></div></div>
+</article></section>
+  </section>
+
+  <section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">Fourteen new tests (295 &#x2192; 309). Negative checks: subtracting the released block instead of the new
+      tail fails <code>tail_advance_subtracts_the_new_tail_everywhere</code> (24 &#x2260; 23) and
+      <code>failed_new_tail_read_is_a_local_failure</code>; removing the driver call after the continuation fails five tests.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>File</th><th>AC</th><th>What it asserts</th></tr></thead>
+      <tbody><tr><td class="mono">branch_value_is_seeded_at_every_ready_entry</td><td class="mono dim">api.rs</td><td class="mono">AC10.1 / AC3</td><td>Genesis 0; a genesis-anchored mesh join with a valued #1 holds 5; the W4 window-anchored join holds 3+5+7; each equals the brute force.</td></tr><tr><td class="mono">tail_advance_subtracts_the_new_tail_everywhere</td><td class="mono dim">api.rs</td><td class="mono">AC10.3 / AC5 / AC9</td><td>W4: a fork at #101 is valued 3+13 before the write path; #104 advances the tail: active 23, side 13, both brute; a fresh FR3 node over the same blocks holds the same.</td></tr><tr><td class="mono">failed_new_tail_read_is_a_local_failure</td><td class="mono dim">api.rs</td><td class="mono">AC10.3 / AC5</td><td>The new tail unreadable: the extension stays Stored, value and window unchanged; extended at the next admission.</td></tr><tr><td class="mono">branch_value_follows_direct_and_continuation_extensions</td><td class="mono dim">api.rs</td><td class="mono">AC10.2 / AC4</td><td>A direct extension adds 5; an orphan continuation adds 3 and 7; brute force.</td></tr><tr><td class="mono">sibling_choice_follows_the_fr21_rank</td><td class="mono dim">api.rs</td><td class="mono">AC10.6 / AC8</td><td>The higher value wins over the lower hash; on equal value the larger block wins over the lower hash; the loser is a Connected side head valued <code>active &#x2212; v(winner) + v(loser)</code>.</td></tr><tr><td class="mono">unreadable_sibling_stops_the_continuation</td><td class="mono dim">api.rs</td><td class="mono">AC8 / DEC-151</td><td>One sibling unreadable: the head stays at the parent, both Stored; after the fault the higher rank is taken.</td></tr><tr><td class="mono">side_blocks_are_judged_before_their_write_and_valued</td><td class="mono dim">api.rs</td><td class="mono">AC10.4 / AC10.12 / D4</td><td>Fork from an older active block, extension of a Connected head (its slot&#x2019;s reads fail &#x2014; no read), fork from an interior Connected block: Connected, brute-force values, active value untouched.</td></tr><tr><td class="mono">side_block_failing_tier2_at_intake_is_not_stored</td><td class="mono dim">api.rs</td><td class="mono">AC10.7 / AC10.12</td><td>Amount mismatch, index beyond the outputs, and a fork from an interior Connected block: InvalidEvidence, no slot, storage and state equal to a twin; a matching amount passes with no bit touched.</td></tr><tr><td class="mono">tier2_read_failure_at_intake_is_retried_by_the_driver</td><td class="mono dim">api.rs</td><td class="mono">AC6 / D4</td><td>The referenced block unreadable at intake: stored Stored; connected and valued once the fault clears.</td></tr><tr><td class="mono">driver_deletes_a_failing_side_block_and_values_the_retarget</td><td class="mono dim">api.rs</td><td class="mono">AC10.5 / AC10.7 / D8</td><td>Orphan chains through the driver: amount mismatch, index beyond the outputs (W16) and a reference more than W back (W4) each delete the failing block with its descendants; the surviving parent is Connected and valued; node_info, votes, active value and the active UTXO bits equal a twin. A valid orphan chain connects whole.</td></tr><tr><td class="mono">side_reference_below_the_tail_within_w_is_trusted</td><td class="mono dim">api.rs</td><td class="mono">AC10.8 / D6</td><td>W4: a reference to #99 (below S_tail, within W) passes Tier 2; to #97 (more than W back) is refused.</td></tr><tr><td class="mono">side_walk_read_failure_is_retried</td><td class="mono dim">api.rs</td><td class="mono">AC10.9</td><td>A side block unreadable during the walk: left pending; connected at the next admission.</td></tr><tr><td class="mono">branch_values_are_order_independent_and_survive_a_restart</td><td class="mono dim">api.rs</td><td class="mono">AC10.11 / AC9</td><td>Active first vs the side branch first (child first): same values and statuses; a restart rebuilds them.</td></tr><tr><td class="mono">branch_value::rank_orders_by_value_then_size_then_creator_then_hash</td><td class="mono dim">branch_value.rs</td><td class="mono">AC8</td><td>Each criterion decides only a tie on the earlier ones; a rank never outranks itself.</td></tr></tbody></table></div>
+    <p class="prose" style="margin-top:14px"><b>Changed tests:</b></p>
+    <ul class="prose"><li><code>forward_extension_takes_the_lowest_hash_sibling</code> &#x2192; <code>&#x2026;_on_an_equal_rank</code>: equal value, size and creator still fall to the hash; the loser is now a Connected side head.</li><li><code>init_is_equivalent_to_new</code> and the construction test name and compare the new field.</li><li>Four tests compare <code>run_processing_pass(..).map(|_| ())</code> now that it returns the window value.</li><li>AC10.10 (a Stored child of the head left by a local failure is not the driver&#x2019;s) is covered by the 6.0 test <code>read_failure_at_intake_stores_the_extension_and_retries_it</code>, still green.</li></ul>
+  </section>
+
+  <section class="b prose" id="open">
+    <h2>Handed on</h2>
+    <ul><li><b>Story&#xA0;6.2</b>: the FR22 trigger and the admissibility predicate, reusing <code>Rank</code> for heads (creator read only on a value-and-size tie); E6-8 (<code>consumed_votes</code> verification) &#x2014; until then values are unvalidated header fields.</li><li><b>Story&#xA0;6.3</b>: the value hand-over on a switch; the below-<code>S_tail</code> trust in the replay (<code>trust_below_anchor</code>); registration-key uniqueness on side branches (Tier 3).</li><li><b>Story&#xA0;6.6 / 6.7</b>: the approval payload format; the <code>supporter_vote_sum</code> accessor and value arm with its validation (DEC-143).</li><li><b>Stories&#xA0;7.2, 7.3, 9.2, 9.3, 9.5, 6.6</b>: the remaining FR9 Tier 2 items, in <code>tier2_check</code> and the head step together.</li><li><b>Story&#xA0;9.6</b>: FR57 eviction by value &#x2014; Stored side heads carry none.</li><li><b>Open decisions:</b> O-026 (release and re-fetch a slot that fails its integrity check); <code>W = 1</code> under FR60 (deferred-work).</li><li><b>Merge order:</b> moonblokz-blockchain&#xA0;#28, then moonblokz-info&#xA0;#36.</li></ul>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span>Event (iii): every Connected side sum contains the new tail at the moment of the subtraction (forks at the released block are deleted first, Stored fragments carry no value).</span></label></li><li><label><input type="checkbox" id="ck1"><span><code>tier1_admit</code>: the D4 path runs only in Ready with a durably locked configuration, so no tentative load can be pending when it refuses.</span></label></li><li><label><input type="checkbox" id="ck2"><span><code>connect_judged_side_block</code>: the EXTEND test (<code>branch_value_of(idx).is_some()</code> plus a <code>parent_value</code>) cannot confuse a FORK entry or a merged entry with an extended one.</span></label></li><li><label><input type="checkbox" id="ck3"><span><code>is_pending_side_head</code> plus the continuation: a Stored child of the active head is never Connected by the driver, and every other Stored block reachable from the active chain is eventually walked.</span></label></li><li><label><input type="checkbox" id="ck4"><span>The driver&#x2019;s retarget value after a deletion equals a fresh walk of the parent (compare with <code>brute_value</code> mentally on a two-level side branch).</span></label></li><li><label><input type="checkbox" id="ck5"><span>Restart: <code>initialize_from_storage</code> runs the driver after step 6; <code>drive_dominant_chain_acquisition</code> no longer runs it, and its other caller (<code>receive_block</code>) runs it after the spine.</span></label></li><li><label><input type="checkbox" id="ck6"><span><code>tier2_check</code>&#x2019;s trust of a below-<code>S_tail</code> reference matches DEC-129&#x2019;s FR3 rule, including the trusted declared amount (DEC-131).</span></label></li><li><label><input type="checkbox" id="ck7"><span>DEC-151: a permanently unreadable sibling now stalls the continuation until FR19 eviction (O-026). Acceptable for now?</span></label></li></ol>
+  </section>
+
+  <footer>Generated by <code>story-6-1-review.gen.py</code> from git objects only (<code>git show</code> of the merge base and
+    <code>origin/story-6-1-branch-value</code>; no working tree) and the footprint measurement. Re-run it after any change
+    to the branch: the code comes from the source, the prose does not.</footer>
+</main>
+</div>
+<div id="tip"></div>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+let gen = 0;
+function renderDiagrams(){
+  const my = ++gen;
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    flowchart:{htmlLabels:true, useMaxWidth:true},
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+my, src);
+      if (my !== gen) return;
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>
+</body>
+</html>

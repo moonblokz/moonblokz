@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR27 – Proposer accumulator és approval evidence block construction</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #155e75 0%, #06b6d4 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(21, 94, 117, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #155e75;
+    border-bottom: 2px solid #a5f3fc;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #0e7490;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #ecfeff;
+    color: #155e75;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #a5f3fc;
+  }
+  .quote {
+    background: #ecfeff;
+    border-left: 4px solid #06b6d4;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #155e75;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .gate-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+    position: relative;
+  }
+  .gate-card.shortcut {
+    background: #f7fee7;
+    border-color: #84cc16;
+  }
+  .gate-card.authoritative {
+    background: #ecfeff;
+    border-color: #06b6d4;
+  }
+  .gate-card .role {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .gate-card.shortcut .role {
+    background: #4d7c0f;
+    color: white;
+  }
+  .gate-card.authoritative .role {
+    background: #155e75;
+    color: white;
+  }
+  .gate-card h4 {
+    margin: 6px 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .gate-card.shortcut h4 { color: #4d7c0f; }
+  .gate-card.authoritative h4 { color: #155e75; }
+  .gate-card p {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .gate-card ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .gate-card li { margin-bottom: 4px; }
+  .bound-card {
+    background: linear-gradient(180deg, #ecfeff 0%, white 100%);
+    border: 2px solid #67e8f9;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .bound-card h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    color: #155e75;
+    font-weight: 700;
+  }
+  .bound-card .formula {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 8px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .bound-card p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .formula-box {
+    background: #0c3640;
+    color: #cffafe;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: auto;
+    border: 1px solid #06b6d4;
+  }
+  .formula-box .label { color: #67e8f9; font-weight: 700; margin-right: 8px; }
+  .formula-box .var { color: #fcd34d; }
+  .formula-box .keyword { color: #f9a8d4; }
+  .header-rule {
+    background: linear-gradient(90deg, #ecfeff 0%, #f0fdfa 100%);
+    border-left: 4px solid #06b6d4;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 18px;
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+  }
+  .header-rule .key {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: #155e75;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-right: 14px;
+    flex-shrink: 0;
+    min-width: 200px;
+    text-align: center;
+  }
+  .header-rule .val {
+    font-size: 13.5px;
+    color: #334155;
+    line-height: 1.5;
+  }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #155e75 0%, #06b6d4 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(21, 94, 117, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #ecfeff;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #06b6d4;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #0891b2;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #155e75;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #155e75;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.lime { background: #4d7c0f; }
+  .ref-tag.red { background: #9f1239; }
+  .ref-tag.indigo { background: #312e81; }
+  .schema-box {
+    background: #1e293b;
+    color: #cffafe;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    border-left: 4px solid #06b6d4;
+  }
+  .schema-box .field { color: #fcd34d; }
+  .schema-box .comment { color: #94a3b8; font-style: italic; }
+  .impact-card {
+    background: linear-gradient(180deg, #ecfeff 0%, white 100%);
+    border: 2px solid #67e8f9;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .impact-card h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #155e75;
+    font-weight: 700;
+  }
+  .impact-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 27</div>
+  <h1>Proposer accumulator és approval evidence block construction</h1>
+  <p>Ha a lokális node a deviating block proposer-e, akkor authoritative subgroup-eligibility check után aggregálja az Accepted támogatás-üzeneteket, és a <code>required_support</code> küszöb elérésekor megépíti az approval evidence blokkot (<code>payload_type=4</code>) — a deviation-bearing branch felett kizárólag ő alkothat blokkokat.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR27 szöveg -->
+<section>
+  <h2>1. Az FR27 követelmény szövege (kivonat)</h2>
+  <div class="quote">
+    When the local node is the proposer of a deviating block, the blockchain module shall <strong>accumulate every Accepted support message (per FR26)</strong> addressed to that proposal whose supporter belongs to the deterministic <strong>ADR-015 subgroup</strong>, evaluate whether the accumulated support satisfies the configured <code>required_support</code> threshold, and upon reaching that threshold <strong>construct an approval evidence block (<code>payload_type=4</code>)</strong>. The proposer is the only node authorized to extend the deviation-bearing branch above the deviation block.
+  </div>
+  <div class="banner">
+    <span class="icon">🏗️</span> Az FR27 a proposer-oldali <strong>authoritative gate</strong> + <strong>evidence-builder</strong>: a támogatások szűrése, aggregálása, a küszöb-figyelés, és a deviation-bearing branch <strong>kizárólagos</strong> kiterjesztése a proposer-által.
+  </div>
+</section>
+
+<!-- 2. Proposer-only accumulator + lifecycle -->
+<section>
+  <h2>2. Proposer-only accumulator és lifecycle</h2>
+  <p>Az accumulator <strong>kizárólag a proposer node-on jön létre</strong>; non-proposer nodeok soha nem instanciálnak ilyet. Az accumulator életciklusa szigorúan a deviation-bearing branch sorsához kapcsolódik.</p>
+  <div class="info-box">
+    <strong>Proposer's-active-chain invariant:</strong> a proposer <em>mindig</em> a saját lokális active chain-jén látja a deviation blokkot, mert ő maga hozza létre úgy, hogy a saját active chain-jét kiterjeszti vele (<span class="ref-tag">FR45</span> / <span class="ref-tag">FR37</span> deviation creation). Ezért az <span class="ref-tag lime">FR26</span> intake-time subgroup gate (iv) <em>mindig</em> lefut a proposer beérkező support üzenetein — minden Accepted üzenet, ami az accumulator-ig eljut, már átment az intake-time subgroup-ellenőrzésen. Az FR27 accumulator-time subgroup-eligibility check ezért <strong>megerősítő autoritatív re-check</strong>, nem backup path. Ha a proposer lokális active chain-je később olyan ágra vált, amelyen a deviation blokk nincs rajta (a deviation-bearing branch demoted az <span class="ref-tag red">FR23</span> chain-switch reconciliation által), az accumulator eldobódik és a support gyűjtés <strong>megszűnik</strong> ezen a proposalon — a proposer többé nem terjeszti ki a deviation-bearing branch-et és nem tesz további evidence-block kibocsátási kísérletet erre a deviation-re.
+  </div>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart LR
+    Init([Nincs accumulator<br/>non-proposer alaphelyzet]):::init
+    Init -->|"FR45: lokális node deviation blokkot hoz létre"| Acc[Accumulating<br/>aggregating signatures<br/>+ node_id list]:::acc
+    Acc -->|"Accepted support FR26-tól<br/>+ ADR-015 subgroup"| Acc
+    Acc -->|"required_support elérve"| Emit[Evidence block emitted<br/>payload_type=4]:::emit
+    Emit --> Released[Accumulator released]:::released
+    Acc -->|"FR23 chain-switch<br/>demotes branch"| Discarded[Discarded]:::discarded
+    Acc -->|"FR59 module restart"| Discarded
+
+    classDef init fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    classDef acc fill:#155e75,stroke:#67e8f9,color:#cffafe
+    classDef emit fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef released fill:#0f766e,stroke:#5eead4,color:#ccfbf1
+    classDef discarded fill:#991b1b,stroke:#fca5a5,color:#fee2e2
+    </div>
+  </div>
+  <table>
+    <tr>
+      <th style="width: 22%;">Esemény</th>
+      <th>Forrás</th>
+      <th>Hatás</th>
+    </tr>
+    <tr>
+      <td><strong>Létrehozás</strong></td>
+      <td><span class="ref-tag">FR45</span> — deviation block creation</td>
+      <td>Új accumulator init.</td>
+    </tr>
+    <tr>
+      <td><strong>Hold</strong></td>
+      <td>Folyamatos: <span class="ref-tag lime">FR26</span> Accepted message-ek</td>
+      <td>Signature aggregation + node_id list append.</td>
+    </tr>
+    <tr>
+      <td><strong>Release</strong></td>
+      <td>Threshold + evidence emit</td>
+      <td>Evidence block kibocsátva, accumulator felszabadítva.</td>
+    </tr>
+    <tr>
+      <td><strong>Discard (chain-switch)</strong></td>
+      <td><span class="ref-tag red">FR23</span> demotes branch</td>
+      <td>Accumulator eldobva. Új csak akkor, ha újra proposer-ré válunk.</td>
+    </tr>
+    <tr>
+      <td><strong>Discard (restart)</strong></td>
+      <td><span class="ref-tag">FR59</span> module restart</td>
+      <td>Accumulator nem durable — restart-on törlődik.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 3. Subgroup gate hierarchy -->
+<section>
+  <h2>3. Subgroup-eligibility gate — két réteg</h2>
+  <p>A subgroup-eligibility check a proposer számára <strong>két szekvenciális szakaszban</strong> fut le ugyanazon az üzeneten. Mivel a proposer mindig a saját lokális active chain-jén látja a deviation blokkot (ő hozta létre úgy, hogy az active chain-jét kiterjesztette vele), az FR26 intake-time gate <strong>mindig lefut</strong> — az FR27 accumulator-time gate ezt megerősítő autoritatív re-check.</p>
+  <div class="grid-2">
+    <div class="gate-card shortcut">
+      <span class="role">INTAKE-TIME</span>
+      <h4>FR26 intake-time gate (iv)</h4>
+      <p>A support üzenet intake-jénél fut. A proposer esetén <strong>mindig lefut</strong>, mert a deviation blokk a saját active chain-jén van. Korai elkapás a hibás üzeneteknek a relay döntés előtt.</p>
+      <ul>
+        <li>Cél: <strong>relay-friendly</strong> propagáció + korai szűrés.</li>
+        <li>Csak collecting / window-out / side-branch esetén skip (de az nem a proposer esete).</li>
+      </ul>
+    </div>
+    <div class="gate-card authoritative">
+      <span class="role">AUTHORITATIVE</span>
+      <h4>FR27 accumulator-time gate</h4>
+      <p>A proposer accumulator-jában fut, az FR26 intake-time check után. Megerősítő autoritatív re-check ugyanazon ADR-015 subgroup-tagság ellen, a deviation-bearing branch (proposer saját active chain-je) projekciójára vetítve.</p>
+      <ul>
+        <li>Cél: <strong>autoritatív megerősítés</strong> — a végleges evidence-be kizárólag subgroup-tag supporter kerül.</li>
+        <li>Confirming re-check, nem backup path.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="success-box">
+    <strong>Miért két szakasz?</strong> Az FR26 intake-time check a relay-réteget védi (hibás üzenetet ne propagáljunk), és a proposer esetén garantáltan lefut. Az FR27 accumulator-time check ugyanazt az invariánst állítja a végleges evidence block payload-jára: kizárólag ADR-015 subgroup-tag supporter-ek aláírása kerülhet a kibocsátott evidence-be. Ha a proposer lokális active chain-je olyan ágra vált, ahol a deviation blokk nincs rajta (FR23 chain-switch demote), az accumulator eldobódik és a support gyűjtés <strong>megszűnik</strong>.
+  </div>
+</section>
+
+<!-- 4. Storage policy + memory bounds -->
+<section>
+  <h2>4. Storage policy + memory bounds</h2>
+  <p>A storage policy <strong>aszimmetrikus</strong>: csak a proposer őrzi meg a támogatás-tartalmat:</p>
+  <div class="grid-2">
+    <div class="gate-card shortcut">
+      <span class="role">NON-PROPOSER</span>
+      <h4>📭 Nincs tárolás</h4>
+      <p>A non-proposer node-ok <strong>nem tárolják</strong> a support-message bytes-okat az FR26 relay-döntésen túl. Az FR26 fixed-size LRU cache csak relay-deduplication kulcsokat tart, nem teljes payload-okat.</p>
+    </div>
+    <div class="gate-card authoritative">
+      <span class="role">PROPOSER</span>
+      <h4>📥 Evidence-block-under-construction</h4>
+      <p>A proposer storage shape-je <strong>maga az épülő evidence block</strong>: signature aggregation accumulator + supporter node_id list, a kriptográfiai backend incremental-aggregation contract-ja szerint.</p>
+    </div>
+  </div>
+  <h3>Memory bounds</h3>
+  <div class="grid-2">
+    <div class="bound-card">
+      <h4>📦 MAX_BLOCK_SIZE</h4>
+      <div class="formula">working_memory ≤ MAX_BLOCK_SIZE</div>
+      <p>A proposer's working memory ezen accumuláció-ra korlátozott — nem nőhet a végleges evidence-blokk méretén túl.</p>
+    </div>
+    <div class="bound-card">
+      <h4>🔐 MAX_AGGREGATED_SIGNATURES</h4>
+      <div class="formula">required_support ≤<br/>MAX_AGGREGATED_SIGNATURES(backend)</div>
+      <p>A kriptográfiai evidence-méret cap in-memory work-set bound-ként érvényesül. Minden subgroup-tag kontribúciója befér.</p>
+    </div>
+  </div>
+  <div class="warning-box">
+    <strong>Emit után:</strong> az evidence blokk emitálása után <strong>nem fogad el</strong> további support kontribúciókat ugyanazon <code>(deviation_sequence, deviation_block_hash)</code> tuple-ra. Az accumulator zárolódik.
+  </div>
+</section>
+
+<!-- 5. Evidence block construction -->
+<section>
+  <h2>5. Evidence block construction — payload és formula</h2>
+  <p>A küszöb elérésekor a proposer megépíti az evidence blokkot. A payload az alábbi sorrendben kezdődik:</p>
+  <div class="schema-box">
+    <span class="comment">// Approval Evidence Block (payload_type=4)</span><br/>
+    <span class="field">supporter_vote_sum</span>: u64       <span class="comment">// FR12 closed-form (lásd alább)</span><br/>
+    <span class="field">aggregated_signature</span>: bytes   <span class="comment">// ADR-015 backend output</span><br/>
+    <span class="field">supporter_node_ids</span>: [NodeId]  <span class="comment">// szupportáló identitások listája</span>
+  </div>
+  <h3>FR12 zárt képlet — supporter_vote_sum</h3>
+  <div class="formula-box">
+    <span class="label">// Computed at evidence-block creation:</span><br/>
+    <span class="var">supporter_vote_sum</span> = (<span class="var">m</span> / 2 + 1) · <span class="var">deviance_creator_vote</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="var">original_creator_vote</span><br/><br/>
+    <span class="label">// integer division (FR12)</span><br/>
+    <span class="label">// m</span> = subgroup size<br/>
+    <span class="label">// deviance_creator_vote</span> = a deviation block creator vote score-ja<br/>
+    <span class="label">// original_creator_vote</span> = a "would-have-been" original creator vote score-ja<br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sequence (<span class="var">proposed_sequence − 1</span>)
+  </div>
+  <div class="info-box">
+    <strong>Miért zárt képlet?</strong> A <code>supporter_vote_sum</code> így egyetlen, deterministically reprodukálható számértékkel hivatkozik a támogatás "súlyára" — branch-value compute-hoz (<span class="ref-tag indigo">FR21</span>) projection-free módon olvasható ki a payload-ból.
+  </div>
+</section>
+
+<!-- 6. Branch authority + intervening replay blocks -->
+<section>
+  <h2>6. Branch authority — proposer-exclusive a deviation block felett</h2>
+  <p>A deviation block felett a deviation-bearing branch-en <strong>kizárólag a proposer</strong> alkothat blokkokat. Bármely más creator által kibocsátott blokk a deviation block-ra hivatkozó <code>previous_hash</code>-szel <strong>FR16 exact evidence of invalidity</strong>:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph TD
+    Pre[Deviation block<br/>creator: NodeP<br/>seq=N]:::dev
+    Pre --> R1[Replay block<br/>creator: NodeP - PROPOSER<br/>seq=N+1<br/>cv=0]:::replay
+    R1 --> R2[Replay block<br/>creator: NodeP - PROPOSER<br/>seq=N+2<br/>cv=0]:::replay
+    R2 --> Evid[Evidence block<br/>creator: NodeP - PROPOSER<br/>seq=N+3<br/>cv=0<br/>payload_type=4]:::evid
+    Pre -.->|"más creator (NodeQ)"| Bad[FR16 EXACT EVIDENCE<br/>OF INVALIDITY]:::bad
+
+    classDef dev fill:#155e75,stroke:#67e8f9,color:#cffafe
+    classDef replay fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    classDef evid fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef bad fill:#991b1b,stroke:#fca5a5,color:#fee2e2
+    </div>
+  </div>
+  <h3>Intervening replay blocks — tail-fallout sorrend</h3>
+  <p>Ha az <span class="ref-tag">FR29</span> precedence rule megköveteli a snake_chain essential-state replay blokkokat (chain-config replay <span class="ref-tag">FR49</span>, balance replay <span class="ref-tag">FR50</span>, zero-input UTXO carry-forward <span class="ref-tag">FR51</span>), a proposer azokat is megalkotja, <strong>az evidence blokk előtt</strong>. A sorrendet <strong>nem</strong> egy fix payload-type sorrend adja meg, hanem <strong>az, hogy melyik tail blokk milyen sorrendben esik ki az aktív <code>snake_chain</code> ablakból</strong>: a chain-config / balance / UTXO carry-forward replay-ek a saját FR48 / FR50 / FR51 tail-imminent triggereik szerint kerülnek beütemezésre, ahogy a tail előrehalad a deviation-bearing branch-en — a proposer kibocsátási sorrendje a post-deviation ágon ezt a tail-fallout sorrendet követi. A proposer addig folytatja a replay blokkok kibocsátását egyenként, amíg a következő replay obligáció el nem fogyott; csak ekkor tudja az evidence blokkot kibocsátani.</p>
+  <div class="info-box">
+    <strong>Inter-replay pacing:</strong> a deviation block és az evidence block között a replay blokkok kibocsátása konfigurálható késleltetéssel pace-elve van — a részleteket az <span class="ref-tag">FR29</span> definiálja (a késleltetés a <code>configuration_module</code>-tól érkezik chain-config-derived paraméterként, és <em>már a deviation block utáni első replay blokk előtt is</em> érvényes, hogy a két szomszédos kibocsátás ne csússzon össze a rádión).
+  </div>
+  <div class="info-box">
+    <strong>Authority forrása:</strong> a proposer authority-je <em>nem</em> a standard creator-order top-entry rule-ből vagy grace-period eligibility-ből (mindkettő <span class="ref-tag">FR44</span>) ered, hanem <strong>kizárólag</strong> a proposer szerepéből — a deviation block creator-ja.
+  </div>
+</section>
+
+<!-- 7. Header overrides -->
+<section>
+  <h2>7. Header override-ok — a 6 fix érték</h2>
+  <p>Az evidence blokk és minden közbenső replay blokk header-építése felülírja az <span class="ref-tag">FR45</span> megfelelő szabályait. Az alábbi 6 érték <strong>uniformly</strong> érvényes minden post-deviation blokkra:</p>
+  <div class="header-rule">
+    <span class="key">sequence</span>
+    <span class="val">Növekszik normálisan — pontosan 1-gyel nagyobb, mint az előző blokk a deviation-bearing branch-en.</span>
+  </div>
+  <div class="header-rule">
+    <span class="key">consumed_votes</span>
+    <span class="val"><strong>= 0</strong> (header override, FR45 normal rule felülírva)</span>
+  </div>
+  <div class="header-rule">
+    <span class="key">first_voted_node</span>
+    <span class="val">= a lokális node (azaz a <strong>proposer / self</strong>)</span>
+  </div>
+  <div class="header-rule">
+    <span class="key">consumed_votes_from_first_voted_node</span>
+    <span class="val"><strong>= 0</strong></span>
+  </div>
+  <div class="header-rule">
+    <span class="key">previous_hash</span>
+    <span class="val">= az előző blokk hash-e a deviation-bearing branch-en (FR45 normál szabály)</span>
+  </div>
+  <div class="header-rule">
+    <span class="key">signature</span>
+    <span class="val">= a proposer block-creator signature-ja header + payload felett (FR45 normál szabály)</span>
+  </div>
+</section>
+
+<!-- 8. Vote-score + branch-value impact -->
+<section>
+  <h2>8. Vote-score &amp; branch-value impact</h2>
+  <div class="grid-2">
+    <div class="impact-card">
+      <h4>🗳️ Vote-score impact (FR37)</h4>
+      <p>Mivel <code>consumed_votes = 0</code> az evidence és replay blokkokra, a proposer's <strong>accumulated vote score-ját nem fogyasztják</strong>. A vote-score reset (<span class="ref-tag">FR35</span> / <span class="ref-tag">FR37</span>) akkor történik, amikor a <em>deviation block</em> kerül active chain-re — <strong>NEM várja meg az evidence block-ot</strong>.</p>
+    </div>
+    <div class="impact-card">
+      <h4>📊 Branch-value impact (Algorithm 8)</h4>
+      <p>Az <span class="ref-tag indigo">FR21</span> Algorithm 8 szerint:<br/>
+      • <strong>Deviation block</strong> → saját <code>consumed_votes</code><br/>
+      • <strong>Evidence block</strong> → evidence-block valuation rule (<code>supporter_vote_sum</code>)<br/>
+      • <strong>Replay blokkok</strong> → 0 (<code>consumed_votes=0</code>)</p>
+    </div>
+  </div>
+  <div class="success-box">
+    <strong>Miért fontos a 0?</strong> A replay blokkok pusztán "infrastrukturális" funkciót látnak el (snake_chain essential-state karbantartás) — nem érdemelnek vote-súlyt. Az evidence block <em>tényleges</em> branch-value-t hoz a kibocsátott <code>supporter_vote_sum</code>-mal.
+  </div>
+</section>
+
+<!-- 9. Trigger source -->
+<section>
+  <h2>9. Evidence block trigger — kizárólag support package</h2>
+  <p>Az evidence block megépítését <strong>egyetlen dolog</strong> indítja el: a teljes support package összegyűlése (a deterministic ADR-015 subgroup 50%+1 többsége, <code>required_support</code> alapján):</p>
+  <div class="formula-box">
+    <span class="label">// Trigger condition:</span><br/>
+    accumulator.signatures.count() ≥ <span class="var">required_support</span><br/><br/>
+    <span class="label">// Trigger source: ONLY this. NOT:</span><br/>
+    &nbsp;&nbsp;<span class="keyword">×</span> FR45 ordinary mempool-fill threshold<br/>
+    &nbsp;&nbsp;<span class="keyword">×</span> FR45 ordinary block-creation timer<br/>
+    &nbsp;&nbsp;<span class="keyword">×</span> ordinary mempool transaction presence
+  </div>
+  <div class="warning-box">
+    <strong>Felülírt FR45 mechanizmusok:</strong> az evidence block megépítése egyetlen kivételt jelent az FR45 normál block-creation szabályaihoz képest — a content-assembly priority-szabály a közbenső essential replay blokkokra továbbra is érvényes, de az evidence-trigger nem függ a mempool-állapottól vagy timer-től.
+  </div>
+</section>
+
+<!-- 10. Összefoglaló -->
+<section>
+  <h2>10. Összefoglaló — az FR27 kulcspontjai</h2>
+  <ul class="summary">
+    <li>Csak a <strong>proposer</strong> node instanciál accumulator-t — a deviation block megalkotásakor (<span class="ref-tag">FR45</span>).</li>
+    <li>Az <strong>FR27 subgroup-eligibility check</strong> az authoritative gate; az FR26 intake-time check egy relay-shortcut.</li>
+    <li>Storage: csak a proposer őrzi a támogatás-tartalmat; non-proposer-eknél nincs payload-tárolás.</li>
+    <li>Memory bound: <code>working_memory ≤ MAX_BLOCK_SIZE</code> és <code>required_support ≤ MAX_AGGREGATED_SIGNATURES(backend)</code>.</li>
+    <li>Threshold elérésekor az evidence block (<code>payload_type=4</code>) felépül: <code>supporter_vote_sum</code> (FR12 zárt képlet) + aggregated signature + supporter node_id list.</li>
+    <li>A deviation block <strong>fölött</strong> kizárólag a proposer alkothat blokkokat; más creator = <span class="ref-tag red">FR16</span> exact evidence of invalidity.</li>
+    <li><span class="ref-tag">FR29</span> sorrend szerint a proposer megalkotja a közbenső replay blokkokat (FR49 / FR50 / FR51), majd az evidence blokkot.</li>
+    <li>Header override-ok minden post-deviation blokkra: <code>consumed_votes=0</code>, <code>first_voted_node=self</code>, <code>cv_from_first=0</code> stb.</li>
+    <li>Vote-score reset (<span class="ref-tag">FR35</span>/<span class="ref-tag">FR37</span>) a <em>deviation block</em> elfogadásakor — nem az evidence-re vár.</li>
+    <li>Trigger: kizárólag a támogatáscsomag completion. Nem függ FR45 mempool-fill / timer / mempool tx-től.</li>
+    <li>Accumulator <strong>nem durable</strong>: <span class="ref-tag red">FR23</span> chain-switch demote vagy <span class="ref-tag">FR59</span> module restart törli.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#155e75',
+      primaryBorderColor: '#67e8f9',
+      primaryTextColor: '#cffafe',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

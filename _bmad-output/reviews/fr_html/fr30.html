@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR30 – Mempool: külön modul, runtime state, blockchain-vezérelt mutation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #134e4a 0%, #0d9488 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(19, 78, 74, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #134e4a;
+    border-bottom: 2px solid #99f6e4;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #115e59;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #f0fdfa;
+    color: #134e4a;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #99f6e4;
+  }
+  .quote {
+    background: #f0fdfa;
+    border-left: 4px solid #0d9488;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #134e4a;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .character-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+    position: relative;
+  }
+  .character-card.indep {
+    background: #eff6ff;
+    border-color: #3b82f6;
+  }
+  .character-card.gov {
+    background: #f0fdf4;
+    border-color: #22c55e;
+  }
+  .character-card .stamp {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .character-card.indep .stamp { background: #1e3a8a; color: white; }
+  .character-card.gov .stamp { background: #15803d; color: white; }
+  .character-card h4 {
+    margin: 6px 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .character-card.indep h4 { color: #1e3a8a; }
+  .character-card.gov h4 { color: #14532d; }
+  .character-card p {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .character-card ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .character-card li { margin-bottom: 4px; }
+  .field-card {
+    background: linear-gradient(180deg, #f0fdfa 0%, white 100%);
+    border: 2px solid #5eead4;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .field-card .icon {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .field-card .name {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #134e4a;
+    margin-bottom: 4px;
+  }
+  .field-card .desc {
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .schema-box {
+    background: #042f2e;
+    color: #ccfbf1;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    overflow-x: auto;
+    border: 1px solid #0d9488;
+  }
+  .schema-box .label { color: #5eead4; font-weight: 700; margin-right: 8px; }
+  .schema-box .field { color: #fcd34d; }
+  .schema-box .comment { color: #94a3b8; font-style: italic; }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #134e4a 0%, #0d9488 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(19, 78, 74, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #f0fdfa;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #0d9488;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #0f766e;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #134e4a;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #134e4a;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.red { background: #9f1239; }
+  .ref-tag.indigo { background: #312e81; }
+  .compare-card {
+    border-radius: 10px;
+    padding: 16px;
+    border: 2px solid;
+  }
+  .compare-card.bad {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+  .compare-card.good {
+    background: #f0fdf4;
+    border-color: #22c55e;
+  }
+  .compare-card h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .compare-card.bad h4 { color: #991b1b; }
+  .compare-card.good h4 { color: #14532d; }
+  .compare-card .formula {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 6px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+  }
+  .compare-card p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 30</div>
+  <h1>Mempool — külön modul, runtime state, blockchain-vezérelt mutation</h1>
+  <p>A mempool <strong>külön modulként</strong> (<code>mempool_module</code>) valósul meg, a blockchain modultól strukturálisan különálló — analóg a <code>configuration_module</code>-lal és a <code>scoring_module</code>-lal. A mempool runtime állapotát a <code>mempool_module</code> birtokolja; a blockchain modul a <code>mempool_module</code> tipizált mutation/accessor felületét hívja, hogy hozzáadjon, eltávolítson, evict-eljen, reconciliation-t végezzen, vagy olvasson belőle. A tartalom chain-vezérelt (minden mutation deterministikus blockchain hívásból ered), nem persisted blockchain truth, és kompakt belső reprezentációban (byte buffer + fix-méretű index) tárolódik.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR30 szöveg -->
+<section>
+  <h2>1. Az FR30 követelmény szövege (kivonat)</h2>
+  <div class="quote">
+    A mempool <strong>külön modulként</strong> (<code>mempool_module</code>) valósul meg, a blockchain modultól strukturálisan különálló. A blockchain modul nem birtokol mempool storage-ot belül; ehelyett a <code>mempool_module</code> birtokolja a mempool runtime állapotát és tipizált mutation/accessor felületet expose-ol, amit a blockchain modul hív: <em>add</em> tranzakciók, <em>remove</em> confirmed/window-expired tx-ek, capacity-pressure <em>eviction</em>, <em>reconciliation</em> chain-switch-en (FR23 / FR32), és <em>read</em> mempool tartalom (block creation FR45 / top-mempool-items FR42 / query FR40). Minden mutation deterministikus blockchain hívásból ered (chain state + FR63 seeded RNG), így a replay determinizmus a modulhatáron keresztül megőrződik. A <code>mempool_module</code> nem persisted blockchain truth — restart után üres (FR59). Storage-kontraktus: kompakt reprezentáció (contiguous byte buffer + fix-méretű index <code>start</code>, <code>length</code>, <code>arrival_time</code>, <code>crc32</code> mezőkkel); a contiguous-storage invariáns minden mutation alatt megőrződik. Capacity konfigurálva FR55-ban (<code>mempool capacity</code> accessor), enforced a <code>mempool_module</code> által FR33 eviction rule szerint.
+  </div>
+  <div class="banner">
+    <span class="icon">🗂️</span> Az FR30 a mempool-t <strong>külön modulként</strong> rögzíti: <code>mempool_module</code> birtokolja az állapotot, a blockchain modul a tipizált mutation/accessor felületet hívja — minden mutation chain-vezérelt és replay-determinisztikus.
+  </div>
+</section>
+
+<!-- 2. Karakterisztika: independent yet chain-governed -->
+<section>
+  <h2>2. Mempool karakterisztika — két oldal</h2>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph TD
+    Mempool([Mempool<br/>authoritative runtime state]):::mempool
+    Mempool --> Indep[INDEPENDENT<br/>nem durable blockchain truth<br/>nem persisted restart-on át]:::indep
+    Mempool --> Gov[CHAIN-GOVERNED<br/>tartalmat chain-szabályok korrigálják<br/>chain-switch befolyásolhatja]:::gov
+
+    classDef mempool fill:#134e4a,stroke:#5eead4,color:#ccfbf1
+    classDef indep fill:#1e3a8a,stroke:#93c5fd,color:#dbeafe
+    classDef gov fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="character-card indep">
+      <span class="stamp">INDEPENDENT</span>
+      <h4>🆓 Saját döntés a tagságról</h4>
+      <p>A mempool <strong>membership-jét</strong> a blockchain modul döntései vezérlik a <code>mempool_module</code>-ra irányuló mutation hívásokon keresztül:</p>
+      <ul>
+        <li>A blockchain modul dönti el, mely tx kerül be (FR14 / FR31), és hívja a <code>mempool_module.add()</code> műveletet.</li>
+        <li>A blockchain modul dönti el, melyik kerül ki (FR32 reconciliation / FR33 eviction) és hívja a megfelelő <code>mempool_module</code> műveletet.</li>
+        <li>A capacity bound a <code>mempool_module</code> belső invariánsa, FR55 (<code>mempool capacity</code>) szerint konfigurálva.</li>
+        <li>Nem durable blockchain truth — restart után <code>mempool_module</code> üres (FR59).</li>
+      </ul>
+    </div>
+    <div class="character-card gov">
+      <span class="stamp">CHAIN-GOVERNED</span>
+      <h4>⚖️ Tartalom chain-szabályok alatt</h4>
+      <p>A mempool <strong>tartalmát</strong> a chain authoritative interpretation-je korrigálhatja — a blockchain modul a <code>mempool_module</code>-ra irányuló mutation hívásokkal érvényesíti:</p>
+      <ul>
+        <li>Chain-switch (<span class="ref-tag red">FR23</span>) reconciliation a <code>mempool_module</code> állapotát is updateli (FR32).</li>
+        <li>Konfirmált tx-ek kikerülnek; visszademoted tx-ek visszakerülhetnek a <code>mempool_module</code>-ba.</li>
+        <li>Replay determinizmus: minden mutation deterministikus chain state input-ból + FR63 seeded RNG-ből származik.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Modulhatár:</strong> a <code>mempool_module</code> tipizált mutation/accessor felületet expose-ol; a blockchain modul kívülről hívja. A blockchain modul <em>nem bypassolja</em> ezt a felületet — minden mempool állapotváltozás rajta keresztül történik, így a contiguous-storage invariáns, capacity enforcement és eviction discipline a <code>mempool_module</code> kizárólagos felelőssége.
+  </div>
+</section>
+
+<!-- 3. Restart-resilience -->
+<section>
+  <h2>3. Restart-resilience — nem persisted blockchain truth</h2>
+  <p>Az FR30 explicit kimondja: a mempool <strong>nem</strong> persisted blockchain igazságként a restartokon át. Ennek két fontos következménye:</p>
+  <div class="grid-2">
+    <div class="compare-card good">
+      <h4>✅ Megengedett</h4>
+      <div class="formula">implementation MAY recover<br/>via external transport retransmission</div>
+      <p>Az implementáció <strong>megengedett</strong>, hogy a mempool tartalmat újratöltse a hálózati transport-rétegtől származó retransmission-ből (peer-eknek érdemes újraküldeni a függő tx-eket).</p>
+    </div>
+    <div class="compare-card bad">
+      <h4>🚫 Tiltott</h4>
+      <div class="formula">SHALL NOT treat pre-restart<br/>mempool contents as durable</div>
+      <p>A pre-restart mempool tartalmat <strong>nem</strong> kezelheti durable / authoritative módon. Még ha valamilyen módon megőrződne is (debug, snapshot), nem építhet rá blockchain-szintű döntéseket.</p>
+    </div>
+  </div>
+  <div class="warning-box">
+    <strong>Restart-modell:</strong> a node restart során a mempool elveszik. Ez tervezett — a hálózati layer (radio + peer retransmit) felelőssége újratölteni. A blockchain igazság maga (chain-tree, balance, vote, durable state) természetesen <em>persisted</em> — csak a mempool nem.
+  </div>
+</section>
+
+<!-- 4. Compacted representation -->
+<section>
+  <h2>4. Compacted representation — buffer + index</h2>
+  <p>A mempool <strong>belső</strong> tárolása kompakt: egy contiguous byte buffer tartja a tx-eket egymás mellett, és egy fix-méretű index tartja a slot-metaadatokat:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph LR
+    Index[Fixed-size index<br/>start - length<br/>arrival_time - crc32]:::index
+    Buffer[Contiguous byte buffer<br/>tx_1 . tx_2 . tx_3 . ...<br/>per-tx actual size]:::buffer
+    Index -->|"slot ref"| Buffer
+
+    classDef index fill:#134e4a,stroke:#5eead4,color:#ccfbf1
+    classDef buffer fill:#0d9488,stroke:#99f6e4,color:#f0fdfa
+    </div>
+  </div>
+  <h3>Index-mezők (per slot)</h3>
+  <div class="grid-4">
+    <div class="field-card">
+      <div class="icon">📍</div>
+      <div class="name">start</div>
+      <div class="desc">A buffer-en belüli kezdő-offset.</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">📏</div>
+      <div class="name">length</div>
+      <div class="desc">A tx tényleges hossza (byte).</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">⏱️</div>
+      <div class="name">arrival_time</div>
+      <div class="desc">Beérkezés ideje (eviction döntéshez, FR33).</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">🔐</div>
+      <div class="name">crc32</div>
+      <div class="desc">Integritás-check + dedup-kulcs része.</div>
+    </div>
+  </div>
+  <h3>Reprezentáció-séma</h3>
+  <div class="schema-box">
+    <span class="comment">// Mempool layout</span><br/><br/>
+    byte_buffer: <span class="field">[u8; CAPACITY_BYTES]</span><br/>
+    &nbsp;&nbsp;<span class="comment">// contiguous, packed transaction bytes</span><br/><br/>
+    index: <span class="field">[Slot; MAX_SLOTS]</span><br/>
+    where Slot = {<br/>
+    &nbsp;&nbsp;<span class="field">start</span>: usize,<br/>
+    &nbsp;&nbsp;<span class="field">length</span>: usize,<br/>
+    &nbsp;&nbsp;<span class="field">arrival_time</span>: u64,<br/>
+    &nbsp;&nbsp;<span class="field">crc32</span>: u32,<br/>
+    }
+  </div>
+</section>
+
+<!-- 5. Storage efficiency -->
+<section>
+  <h2>5. Storage efficiency — actual size vs maximum size</h2>
+  <p>A kompakt reprezentáció kulcs-előnye: a tárolás-felhasználás a <strong>tényleges</strong> per-tx méretet tükrözi, nem a maximális tx-méretet:</p>
+  <div class="grid-2">
+    <div class="compare-card bad">
+      <h4>🚫 Naïv reprezentáció</h4>
+      <div class="formula">storage = N_slots × MAX_TX_SIZE</div>
+      <p>Minden slot <strong>fix MAX_TX_SIZE</strong> méretű — a kis tx-ek pazaroljk a helyet. Pl. 1000 slot × 4 KB = 4 MB akkor is, ha a tx-ek átlagosan 200 byte-osak.</p>
+    </div>
+    <div class="compare-card good">
+      <h4>✅ FR30 compacted</h4>
+      <div class="formula">storage = Σ actual_tx_size + index</div>
+      <p>A buffer csak a tényleges tx-byte-okat tárolja egymás mellett, az index pedig fix-méretű (de jóval kisebb, mint MAX_TX_SIZE × N). 1000 × 200 byte tx + index ≈ 200 KB + index.</p>
+    </div>
+  </div>
+  <div class="success-box">
+    <strong>Embedded-friendly:</strong> alacsony erőforrású node-okon (ahol a memória korlátozott) a kompakt reprezentáció lehetővé teszi, hogy ugyanazon a memória-budgeten <strong>több</strong> tx férjen el a mempoolban — különösen, ha a tx-méret eloszlás alulról-skewed (sok kis tx).
+  </div>
+</section>
+
+<!-- 6. Kapcsolódó FR-ek -->
+<section>
+  <h2>6. Kapcsolódó FR-ek</h2>
+  <table>
+    <tr>
+      <th style="width: 14%;">FR</th>
+      <th>Kapcsolat</th>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR14</span></td>
+      <td>Tx classification — Accepted-to-mempool / Rejected stb. — meghatározza, mely tx-ek kerülnek a mempoolba.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR31</span></td>
+      <td>Tx hozzáadás a mempoolhoz: csak Accepted-to-mempool után, kompakt buffer + index frissítés.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR33</span></td>
+      <td>Randomized eviction with own-transaction prioritization — a kapacitás-túlcsordulás esetén egyetlen slot felszabadítása.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag red">FR23</span></td>
+      <td>Chain-switch reconciliation: mempool-inclusion assumptions része a derived state rollback-nek; tx-ek vissza-kerülhetnek vagy ki-kerülhetnek.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag indigo">FR59</span></td>
+      <td>Module restart: a mempool nem őrződik meg restart-on át, de external transport retransmit alapján visszatöltődhet.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR36 / FR45</span></td>
+      <td>Block-creation / block-extension folyamat: a mempool fogyaszt-elhasznál tx-eket (konfirmált tx-ek kikerülnek).</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 7. Összefoglaló -->
+<section>
+  <h2>7. Összefoglaló — az FR30 kulcspontjai</h2>
+  <ul class="summary">
+    <li>A mempool <strong>authoritative runtime state</strong>: a modul birtokolja és kezeli, de nem durable blockchain igazság.</li>
+    <li><strong>Independent</strong> — a tagság-döntéseket kizárólag a modul hozza meg.</li>
+    <li><strong>Chain-governed</strong> — a tartalom korrigálható, ha a chain authoritative interpretation-je megváltozik (pl. <span class="ref-tag red">FR23</span> chain-switch reconciliation).</li>
+    <li><strong>Nem persisted</strong> a restartokon át; external transport retransmission megengedett a recovery-hez, de pre-restart tartalom nem durable.</li>
+    <li><strong>Compacted reprezentáció</strong>: contiguous byte buffer + fix-méretű index 4 mezővel: <code>start</code>, <code>length</code>, <code>arrival_time</code>, <code>crc32</code>.</li>
+    <li>A storage felhasználás a <strong>tényleges</strong> per-tx méretet tükrözi, nem MAX_TX_SIZE — embedded-friendly.</li>
+    <li>Az FR30 a mempool-szabályok alapja; a részletes operációk az FR31-FR33-ban definiáltak.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#134e4a',
+      primaryBorderColor: '#5eead4',
+      primaryTextColor: '#ccfbf1',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

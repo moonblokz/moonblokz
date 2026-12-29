@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story 6.2 review</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px;max-width:260px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:first-child,#api td:first-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{white-space:nowrap;font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px;flex-wrap:wrap}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.risk{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.state.deferred{color:var(--warn)}.state.decided{color:var(--accent)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px;max-width:90ch}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.dia-svg{overflow-x:auto;text-align:center}
+.dia-svg svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding-inline:16px}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+table.fp{max-width:760px}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.grow{color:var(--warn);font-weight:600}td.shrink{color:var(--ok);font-weight:600}td.flat{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#footprint">Node footprint</a></li>
+<li><a href="#rulings">Decisions</a></li>
+<li><a href="#shape">Shape of the change</a></li>
+<li><a href="#api">API surface</a></li>
+<li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+<li><a href="#findings">Review findings</a></li>
+</ul>
+<p class="side-h">vote/src/lib.rs</p><ul>
+<li><a href="#v-doc">Module doc &#x2014; deviation and header snapshots</a></li>
+<li><a href="#v-apply"><code>apply_block</code></a></li>
+<li><a href="#v-undo"><code>undo_block</code></a></li>
+<li><a href="#v-undo-value"><code>undo_value_for</code></a></li>
+<li><a href="#v-check"><code>check_header</code></a></li>
+<li><a href="#v-clippy">Clippy cleanup (review)</a></li>
+</ul>
+<p class="side-h">blockchain/src/api.rs</p><ul>
+<li><a href="#a-state">State: the test-only seam field; a new <code>ValidationReason</code></a></li>
+<li><a href="#a-admit-sig"><code>tier1_admit</code> &#x2014; the intake signature</a></li>
+<li><a href="#a-admit-entry"><code>tier1_admit</code> &#x2014; the entry carries the mark</a></li>
+<li><a href="#a-derive-sig"><code>derive_block</code> &#x2014; verify once</a></li>
+<li><a href="#a-derive-i09"><code>derive_block</code> &#x2014; the vote-header check</a></li>
+<li><a href="#a-keyind"><code>key_is_branch_independent</code></a></li>
+<li><a href="#a-receive"><code>receive_block</code> &#x2014; the comparison at the end</a></li>
+<li><a href="#a-restart">Restart step 6 compares too</a></li>
+<li><a href="#a-driver"><code>connect_side_branches</code> returns its best</a></li>
+<li><a href="#a-compare">The comparison and the seam</a></li>
+<li><a href="#a-child">The sibling rank follows the new tie-break</a></li>
+</ul>
+<p class="side-h">blockchain/src/blocks.rs</p><ul>
+<li><a href="#b-flag"><code>FLAG_SIGNATURE_VERIFIED</code></a></li>
+<li><a href="#b-entry">Entry and table accessors for the bit</a></li>
+</ul>
+<p class="side-h">blockchain/src/branch_value.rs</p><ul>
+<li><a href="#bv-file">Rank without the creator; <code>is_admissible</code></a></li>
+</ul>
+<p class="side-h">blockchain/src/staged_validation.rs</p><ul>
+<li><a href="#s-variants">Two <code>Tier1Failure</code> variants</a></li>
+<li><a href="#s-form"><code>tier1_gate</code> &#x2014; the header vote form</a></li>
+</ul>
+<p class="side-h">blockchain/src/intake.rs</p><ul>
+<li><a href="#i-classify"><code>classify_block</code> returns the admitted slot</a></li>
+</ul>
+<p class="side-h">blockchain/src/node_info.rs</p><ul>
+<li><a href="#n-seed"><code>seed_source_of</code></a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#tests">Tests</a></li><li><a href="#open">Handed on</a></li><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+  <section id="overview">
+    <p class="kicker">Story 6.2 &#xB7; branch re-evaluation trigger, admissibility, two-stage deviation scoring and the vote-header check</p>
+    <h1>A side branch is compared with the active branch exactly when its value can have risen, on values the chain now verifies</h1>
+    <p class="prose">Three things land together. <b>The re-evaluation trigger:</b> the heads an admission values &#x2014; the
+      block judged at intake and the side-branch driver&#x2019;s best &#x2014; are compared once with the active branch at
+      the end of the admission, by the branch rank (value, size, hash: the creator criterion is gone) and only if
+      operationally admissible; a win reaches a no-op switch seam that the chain-switch story (6.3) fills. <b>The
+      vote-header check:</b> every block on the active chain now
+      carries verified vote headers &#x2014; post-interest, pre-credit snapshots that make a deviation never worth more than
+      the normal block it replaces, and that the vote engine&#x2019;s undo restores from. <b>Ready intake:</b> a header-form
+      check in every phase, an early signature verdict for creators whose key is the same on every branch, and a
+      &#x201C;verified&#x201D; bit so no block is verified twice.</p>
+    <div class="stats"><div class="stat"><span class="k">story</span><span class="v">6.2</span><span class="n">branch re-evaluation trigger, admissibility, two-stage deviation scoring, vote-header check</span></div><div class="stat"><span class="k">repos</span><span class="v">2</span><span class="n">moonblokz-vote (1 file) and moonblokz-blockchain (6 files)</span></div><div class="stat"><span class="k">lines</span><span class="v">+1666 / &#x2212;203</span><span class="n">1213 of the additions are test code</span></div><div class="stat"><span class="k">tests</span><span class="v">309 &#x2192; 326</span><span class="n">blockchain <code>cargo test</code>; vote 51 &#x2192; 58</span></div><div class="stat"><span class="k">clippy</span><span class="v">0 &#x2192; 0</span><span class="n">blockchain; vote 7 &#x2192; 0 (pre-existing warnings fixed in review)</span></div><div class="stat"><span class="k">new unsafe</span><span class="v">0</span><span class="n">Miri <code>init_</code>, <code>chain_heads::</code>, <code>blocks::</code>, <code>lifecycle::</code>, <code>branch_value::</code>; vote and mempool <code>init_</code></span></div><div class="stat"><span class="k">public API</span><span class="v">+1</span><span class="n"><code>VoteEngine::check_header</code> (vote crate); blockchain additions are <code>pub(crate)</code> or private</span></div><div class="stat"><span class="k">new state</span><span class="v">+0 B</span><span class="n">a spare <code>flags</code> bit; a <code>#[cfg(test)]</code> field only in tests</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:15.55%" title="production logic: 259"></span><span class="seg doc" style="width:8.40%" title="doc-comments: 140"></span><span class="seg test" style="width:72.81%" title="test code: 1213"></span><span class="seg misc" style="width:3.24%" title="comments / blank / attrs: 54"></span></div><div class="legend"><span class="lg"><i class="add"></i>production logic <b>259</b></span><span class="lg"><i class="doc"></i>doc-comments <b>140</b></span><span class="lg"><i class="test"></i>test code <b>1213</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>54</b></span></div><p class="note">Of the +1666 added lines, only the <b>logic</b> slice is rendered as diffs below. Long doc-comments are elided behind an ellipsis marker, test code is tabulated rather than shown, and the unchanged middle of a long method is replaced by a marker line.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the two diagrams; then the vote engine &#x2014;
+      <a href="#v-check"><code>check_header</code></a>, <a href="#v-apply"><code>apply_block</code></a>,
+      <a href="#v-undo-value"><code>undo_value_for</code></a>; then the blockchain intake &#x2014;
+      <a href="#s-form">the header form</a>, <a href="#a-admit-sig">the intake signature</a>,
+      <a href="#a-keyind"><code>key_is_branch_independent</code></a>, <a href="#a-derive-i09">the vote-header
+      check in <code>derive_block</code></a>; last the comparison &#x2014; <a href="#a-receive"><code>receive_block</code></a>,
+      <a href="#a-driver"><code>connect_side_branches</code></a>, <a href="#a-compare"><code>switch_target</code></a>.
+      The scrutiny boxes sit on the load-bearing ones.</div>
+    <p class="prose dim" style="margin-top:14px">Branches against their merge base with <code>origin/main</code>:
+      moonblokz-vote <code>82fbe7d</code> &#x2192; <code>8f09171</code> (draft PR #4) and moonblokz-blockchain
+      <code>3a30b7d</code> &#x2192; <code>ae0ae3c</code> (draft PR #29), including the code-review patches. The decisions
+      landed in the KB ahead of development (moonblokz-info #37: the staged-validation, branch-value,
+      re-evaluation, deviation-scoring and vote-accumulation requirements in the PRD, and the seven decisions below); Built cells and the review&#x2019;s register fixes are in moonblokz-info #38. Neither is shown as a
+      diff.</p>
+  </section>
+
+  <section class="b" id="footprint">
+    <h2>Node footprint</h2>
+    <p class="prose">Measured by <code>tools/footprint/footprint.py --base moonblokz-blockchain=main,moonblokz-vote=main</code>
+      after the review patches: the <code>moonblokz-node</code> release firmware plus the blockchain&#x2019;s flash and static
+      RAM from the footprint probe at the architecture &#xA7;5 defaults (the node does not yet instantiate the blockchain, so
+      these are estimates); stack is the Core 1 reservation and the probe&#x2019;s worst-case path per API entry point. The
+      node itself is local, uncommitted work, copied unchanged to both sides.</p>
+    <div class="scroll"><table class="fp">
+      <thead><tr><th>Metric</th><th class="num">Before</th><th class="num">After</th><th class="num">Change</th></tr></thead>
+      <tbody><tr><td>Binary size (flash, estimated node)</td><td class="num">72.8 KiB</td><td class="num">72.7 KiB</td><td class="num shrink">-56 B</td></tr><tr><td>RAM without stack (static, estimated node)</td><td class="num">107.9 KiB</td><td class="num">107.9 KiB</td><td class="num flat">0</td></tr><tr><td>Stack: Core 1 reservation (blockchain task)</td><td class="num">24.0 KiB</td><td class="num">24.0 KiB</td><td class="num flat">0</td></tr><tr><td>Stack: blockchain worst-case peak</td><td class="num">18.8 KiB</td><td class="num">18.8 KiB</td><td class="num flat">0</td></tr><tr><td>Stack peak: <code>receive_block</code></td><td class="num">11.3 KiB</td><td class="num">11.3 KiB</td><td class="num flat">0</td></tr><tr><td>Stack peak: <code>initialize_from_storage</code></td><td class="num">15.2 KiB</td><td class="num">15.2 KiB</td><td class="num flat">0</td></tr><tr><td>Stack peak: <code>process_genesis</code></td><td class="num">18.8 KiB</td><td class="num">18.8 KiB</td><td class="num flat">0</td></tr><tr><td>Stack peak: <code>on_tick</code></td><td class="num">1.0 KiB</td><td class="num">1.0 KiB</td><td class="num flat">0</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="rulings">
+    <h2>Decisions on the record</h2>
+    <p class="prose">The seven story decisions were ratified by the Project Lead at create-story (2026-10-20; the
+      tie-break, the snapshots and the Ready intake in the form the Project Lead revised them). Each heading carries its
+      story label and register number for reference (D1&#x2013;D7, DEC-152..158). The verified bit replaces the earlier
+      rule that kept no signature-verification cache (DEC-001).</p>
+    <section class="ruling"><header><span class="rid">D1 &#xB7; DEC-152</span><h3>One comparison at the end of the admission, over the heads it valued</h3></header><p>The places that value a side head hand it up in the same call; nothing is stored. The candidates are the block judged at intake and the side-branch driver&#x2019;s best admissible valued head (a newly connected branch or the head a Tier 2 deletion retargets); the higher-ranked one is compared with the active branch once, after the continuation and the driver, never inside them. The Ready entry and the restart count as places that value heads.</p></section><section class="ruling"><header><span class="rid">D2 &#xB7; DEC-153</span><h3>A no-op switch seam until the chain-switch story</h3></header><p>A win calls <code>switch_toward(head)</code>, which only carries the logging placeholder (and, in tests, records the target). A win dropped before Story 6.3 resurfaces at the head&#x2019;s next extension or at a restart; no pending state is kept.</p></section><section class="ruling"><header><span class="rid">D3 &#xB7; DEC-154</span><h3>Operational admissibility from the window</h3></header><p>The chain has matured once the window spans <code>W</code> blocks (<code>S_head &#x2212; S_tail + 1 &#x2265; W</code>); then a candidate must reach <code>S_tail + W &#x2212; 1</code>; before maturity every connected candidate starts at genesis and is admissible. No flag. Interaction with the replay-insertion delay: a late normal block at a deviation&#x2019;s sequence competes once its branch reaches the head&#x2019;s sequence.</p></section><section class="ruling"><header><span class="rid">D4 &#xB7; DEC-155</span><h3>The branch tie-break drops the creator</h3></header><p>Value, then the larger tip, then the lowest tip hash &#x2014; for heads and the continuation&#x2019;s sibling choice alike. Every head comparison is RAM-only. The Project Lead&#x2019;s revision of the first proposal (a creator read on a tie).</p></section><section class="ruling"><header><span class="rid">D5 &#xB7; DEC-156</span><h3>Vote-header check with pre-credit snapshots</h3></header><p><code>consumed_votes</code> and <code>consumed_votes_from_first_voted_node</code> are the post-interest, pre-credit votes of the creator and of the originally-top node. The step order stays, so the creator reset still wipes the credits a creator puts in its own block: no new lever for colluders concentrating votes (AR-003) or for node 0&#x2019;s self-vote (AR-012). A deviation is therefore never worth more than the normal block it replaces (&#x201C;strictly lower&#x201D; holds by construction, E6-8; a deviation outweighed by its own credits is fixed, AR-005). Applying the credits after the reset was recommended first and reversed after the risk-register check.</p></section><section class="ruling"><header><span class="rid">D6 &#xB7; DEC-157</span><h3>Ready intake: header form, branch-independent signatures, verify once</h3></header><p>The intake checks the header vote form in every phase. In Ready the creator signature is exact evidence before the write when the creator&#x2019;s key is the same on every branch that can connect (node 0, or seeded at or below <code>S_tail</code>). A <code>flags</code> bit marks a verified signature, and the per-block step never verifies it again. Replaces the earlier no-signature-cache rule (DEC-001).</p></section><section class="ruling"><header><span class="rid">D7 &#xB7; DEC-158</span><h3>Short-chain Ready entry goes to the verification-horizon story</h3></header><p>A node can go Ready on a short config-bearing chain while a higher window-anchored segment exists (D56). That segment can never connect, because its missing parents are out of window, so no re-evaluation event occurs for it. Story 9.7 rules on it, weighing acquisition capture by a forged segment (AR-014).</p></section>
+  </section>
+
+  <section class="b" id="shape">
+    <h2>Shape of the change</h2>
+    <figure class="dia" id="d-admission"><figcaption class="dia-h">A Ready receive_block after Story 6.2</figcaption><pre class="mermaid">flowchart TD
+  R["receive_block - Ready"] --&gt; G["tier1_gate: header vote form, every phase"]
+  G --&gt;|fails| RJ["Rejected InvalidEvidence"]
+  G --&gt; K["creator key branch-independent?"]
+  K --&gt;|"yes: verify now"| V["signature"]
+  V --&gt;|"Some false"| RJ
+  V --&gt;|"Some true"| M["entry marked verified"]
+  K --&gt;|no| A["admission as in 6.1"]
+  M --&gt; A
+  A --&gt;|"head extension or continuation"| D["derive_block: skip a marked signature; vote-header check"]
+  D --&gt;|mismatch| RJ2["evidence: refused or deleted"]
+  A --&gt;|"side block judged at intake"| J["candidate 1: the admitted slot"]
+  A --&gt; F["drive_forward_extension"]
+  F --&gt; S["connect_side_branches: candidate 2, best admissible valued head"]
+  J --&gt; C["switch_target over both candidates"]
+  S --&gt; C
+  C --&gt;|"outranks the active branch"| W["switch_toward - no-op until 6.3"]
+  C --&gt;|otherwise| E["AcceptedSilently"]
+  W --&gt; E</pre><figcaption class="dia-c">The intake gains a header-form check (every phase) and, in Ready, an early signature verdict for creators whose key is the same on every branch; the per-block step skips a signature already verified and checks the vote header against the parent state. The branch comparison runs once, after both loops, over the admitted slot and the driver&#x2019;s best; anything no longer a valued, connected, admissible head drops out.</figcaption></figure>
+<figure class="dia" id="d-votes"><figcaption class="dia-h">Per-block vote accumulation and the two header snapshots</figcaption><pre class="mermaid">flowchart TD
+  P["parent state av"] --&gt; I["1 interest to every node"]
+  I --&gt; SN["snapshots: consumed_votes = I(av creator); cvffvn = I(av top)"]
+  SN --&gt; CR["2 this block's vote credits"]
+  CR --&gt; RS["3 creator reset; deviation: top reset"]
+  RS --&gt; Q["new state"]</pre><figcaption class="dia-c">The header records the creator&#x2019;s (and, for a deviation, the top&#x2019;s) vote between steps 1 and 2, so a block&#x2019;s own credits never enter its value; step 3 still wipes the credits a block gave its creator and, for a deviation, the top. Undo restores those two nodes as the interest pre-image of the snapshot, with no credit subtraction.</figcaption></figure>
+  </section>
+
+  <section class="b" id="api">
+    <h2>API surface</h2>
+    <p class="prose">One public addition, in moonblokz-vote. The blockchain&#x2019;s public API is unchanged.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Kind</th><th>What it is</th><th>File</th></tr></thead>
+      <tbody><tr><td><code>VoteEngine::check_header</code></td><td class="mono">fn(&amp;self, &amp;BlockView, bool, impl Fn(u32) -&gt; bool) -&gt; Result&lt;bool, VoteEngineError&gt;</td><td><span class="pill added">added pub</span></td><td>The vote-header check: creator value, normal form, the deviation&#x2019;s top and its snapshot, each judged only where the vote state is authoritative.</td><td class="mono">moonblokz-vote lib.rs</td></tr><tr><td><code>VoteEngine::apply_block</code> / <code>undo_block</code></td><td class="mono">unchanged signatures</td><td><span class="pill modified">modified pub</span></td><td>A deviation is recognized by <code>first_voted_node != creator</code>; undo restores the two snapshots without subtracting credits.</td><td class="mono">moonblokz-vote lib.rs</td></tr><tr><td><code>branch_value::is_admissible</code></td><td class="mono">fn(u32, u32, u32, u32) -&gt; bool</td><td><span class="pill added">added crate</span></td><td>Operational admissibility from the window.</td><td class="mono">branch_value.rs</td></tr><tr><td><code>branch_value::Rank</code></td><td class="mono">struct, <code>outranks</code></td><td><span class="pill modified">modified crate</span></td><td>No <code>creator</code> field: value, size, hash.</td><td class="mono">branch_value.rs</td></tr><tr><td><code>BlockEntry::is_signature_verified / set_signature_verified</code>, <code>BlockTable::mark_signature_verified</code></td><td class="mono">fns on flags bit 5</td><td><span class="pill added">added crate</span></td><td>The verify-once mark.</td><td class="mono">blocks.rs</td></tr><tr><td><code>NodeInfoState::seed_source_of</code></td><td class="mono">fn(&amp;self, u32) -&gt; Option&lt;u32&gt;</td><td><span class="pill added">added crate</span></td><td>Read by the branch-independent-key test.</td><td class="mono">node_info.rs</td></tr><tr><td><code>Tier1Failure::VoteHeaderForm / CreatorSignatureInvalid</code></td><td class="mono">enum variants</td><td><span class="pill added">added crate</span></td><td>The header-form refusal; the intake signature refusal.</td><td class="mono">staged_validation.rs</td></tr><tr><td><code>classify_block</code></td><td class="mono">-&gt; (ReceiveBlockOutcome, Option&lt;u32&gt;)</td><td><span class="pill modified">modified crate</span></td><td>Also returns the admitted slot, the first comparison candidate.</td><td class="mono">intake.rs</td></tr><tr><td><code>ValidationReason::VoteHeaderMismatch</code></td><td class="mono">enum variant</td><td><span class="pill added">added crate</span></td><td>A vote-header mismatch.</td><td class="mono">api.rs</td></tr><tr><td><code>connect_side_branches</code></td><td class="mono">-&gt; Option&lt;u32&gt;</td><td><span class="pill modified">modified private</span></td><td>Returns its best admissible valued head.</td><td class="mono">api.rs</td></tr><tr><td><code>switch_target</code>, <code>switch_toward</code>, <code>consider</code>, <code>head_rank</code>, <code>active_rank</code>, <code>is_admissible_head</code>, <code>key_is_branch_independent</code></td><td class="mono">private fns</td><td><span class="pill added">added private</span></td><td>The comparison, the switch seam, the branch-independent-key rule.</td><td class="mono">api.rs</td></tr><tr><td><code>Blockchain::last_switch_target</code></td><td class="mono"><code>#[cfg(test)] Option&lt;u32&gt;</code></td><td><span class="pill added">added test-only</span></td><td>What the switch seam received; the chain-switch story removes it.</td><td class="mono">api.rs</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="acs">
+    <h2>Acceptance criteria &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>AC</th><th>What it requires</th><th>Where it lives</th><th>What covers it</th></tr></thead>
+      <tbody><tr><th scope="row">AC1</th><td>The places that value a side head hand it up; one comparison at the end of the admission; the Ready entry and the restart count.</td><td><code>classify_block</code>, <code>connect_side_branches</code>, <code>receive_block</code>, <code>initialize_from_storage</code></td><td><code>fr22_side_extension_and_fork_that_outrank_switch</code>, <code>fr22_connected_orphans_and_the_retarget_reach_the_seam</code>, <code>fr22_ready_entry_and_restart_compare_side_heads</code>, <code>fr22_compares_after_the_continuation</code></td></tr><tr><th scope="row">AC2</th><td>A head wins only if admissible and it outranks the active branch; the rank (value, size, hash) reads nothing.</td><td><code>switch_target</code>, <code>consider</code>, <code>head_rank</code>, <code>active_rank</code>, <code>Rank</code></td><td><code>fr22_equal_value_goes_to_the_larger_tip</code>, <code>fr22_tie_goes_to_the_lower_hash_not_the_creator</code>, <code>fr22_comparison_reads_nothing</code></td></tr><tr><th scope="row">AC3</th><td>Admissibility derived from the window.</td><td><code>is_admissible</code>, <code>is_admissible_head</code></td><td><code>admissibility_follows_the_window</code>, <code>fr22_admissibility_follows_the_w4_window</code></td></tr><tr><th scope="row">AC4</th><td>The switch seam; the decision observable in tests.</td><td><code>switch_toward</code>, <code>last_switch_target</code></td><td>every branch-comparison test; direct <code>switch_target</code> cases</td></tr><tr><th scope="row">AC5</th><td>The vote-header check: pre-credit snapshots, judged where authoritative, exact evidence, undo from the snapshots.</td><td><code>derive_block</code>, <code>check_header</code>, <code>undo_value_for</code>, <code>apply_block</code></td><td><code>i09_vote_headers_are_verified_at_ready_intake</code>, <code>i09_mismatch_in_the_fr3_pass_is_deleted</code>, the vote round-trip and <code>check_header</code> tests</td></tr><tr><th scope="row">AC6</th><td>Header form in every phase; intake signature for branch-independent keys; the verified bit.</td><td><code>tier1_gate</code>, <code>tier1_admit</code>, <code>key_is_branch_independent</code>, <code>derive_block</code>, flags bit 5</td><td><code>header_vote_form_is_refused_while_collecting</code>, <code>ready_intake_checks_branch_independent_signatures</code>, <code>branch_independent_keys_beyond_node_zero</code>, <code>a_verified_block_is_not_verified_again</code></td></tr><tr><th scope="row">AC7</th><td>Events that cannot raise a side value compare nothing.</td><td>candidate filtering in <code>switch_target</code></td><td><code>fr22_non_triggers_compare_nothing</code></td></tr><tr><th scope="row">AC8</th><td>A deviation on the active path rides the ordinary extension step.</td><td><code>derive_block</code> (only the vote-header check is new)</td><td><code>fr28_two_stage_scoring_end_to_end</code></td></tr><tr><th scope="row">AC9</th><td>The same decisions in every arrival order.</td><td>&#x2014;</td><td>three arrival orders in <code>fr22_connected_orphans_and_the_retarget_reach_the_seam</code></td></tr><tr><th scope="row">AC10</th><td>The required tests and negative checks.</td><td>&#x2014;</td><td>see Tests; negative checks: comparing before the continuation, the old post-credit snapshot definition, the creator credit subtraction in undo &#x2014; each fails its test</td></tr><tr><th scope="row">AC11</th><td>Gates, Miri, footprint, knowledge base.</td><td>&#x2014;</td><td>326 / 58 tests, clippy 0 in both crates, fmt, release, dep-tree, Miri; footprint above; KB in moonblokz-info #37 and #38</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">One BMAD <code>code-review</code> pass, 2026-10-21, three layers on Fable 5.1 &#x2014; Blind Hunter, Edge
+      Case Hunter, Acceptance Auditor &#x2014; over both branches and the Built-cell PR. No decision; fifteen patches (all
+      applied); two deferred; twenty-six dismissed in triage.</p>
+    <article class="finding warn"><header><span class="fid">code</span><h4>The intake verdict rejected on a missing key verdict too</h4><span class="state fixed">fixed</span></header><p><code>!= Some(true)</code> treated <code>None</code> as evidence.</p><p class="res"><span class="lab">Resolution</span>Rejects only <code>Some(false)</code>, marks only <code>Some(true)</code>.</p></article><article class="finding warn"><header><span class="fid">code</span><h4>A deviation could name a nonexistent first-voted node</h4><span class="state fixed">fixed</span></header><p>In a partial projection the snapshot is not judged, so a block naming node 60000 applied with no penalty.</p><p class="res"><span class="lab">Resolution</span>Refused as an out-of-range node id through <code>check_node_id_in_range</code>, as transaction node ids are.</p></article><article class="finding info"><header><span class="fid">tests</span><h4>Test strength (nine findings)</h4><span class="state fixed">fixed</span></header><p>A vacuous <code>None &lt; Some</code> assertion; a tie expectation computed with the code&#x2019;s own rule; a size case that could pass because the per-block step refused the other sibling; missing cases (smaller tip, keys seeded at the tail, a released seed source, deviation deletions in the processing pass, the header form while collecting, direct <code>switch_target</code>, the vote overflow path); naming.</p><p class="res"><span class="lab">Resolution</span>All added or strengthened; <code>ae0ae3c</code>, <code>8f09171</code>.</p></article><article class="finding info"><header><span class="fid">vote crate</span><h4>Seven pre-existing clippy warnings in moonblokz-vote</h4><span class="state fixed">fixed</span></header><p>The gates ask for zero.</p><p class="res"><span class="lab">Resolution</span><code>clippy --fix</code> plus one unused binding; the <code>check_header</code> doc on the context-free normal form.</p></article><article class="finding info"><header><span class="fid">KB</span><h4>Decision-register drift</h4><span class="state fixed">fixed</span></header><p>The switch-seam decision (DEC-153) placed the seam in <code>reconciliation.rs</code>; the interim branch-value decision (DEC-143) still named 6.2 as an owner.</p><p class="res"><span class="lab">Resolution</span>moonblokz-info <code>57062b8</code>.</p></article><article class="finding warn"><header><span class="fid">deferred</span><h4>Undo of pre-seed-zone blocks restores unverified snapshots</h4><span class="state deferred">deferred</span></header><p>A window-anchored join judges a node&#x2019;s snapshot only once the node is seeded; a backward walk over such a block can restore an unverified value or fail with <code>UnreachableInterestState</code>.</p><p class="res"><span class="lab">Resolution</span>Owner: the chain-switch story (6.3).</p></article><article class="finding info"><header><span class="fid">deferred</span><h4>Creator id range in a partial projection</h4><span class="state deferred">deferred</span></header><p>Pre-existing; no creator range check exists.</p><p class="res"><span class="lab">Resolution</span>Owner: the creator-entitlement work in Epic 8 (I-10).</p></article><article class="finding info"><header><span class="fid">dismissed</span><h4>&#x201C;Head extensions are verified twice&#x201D;</h4><span class="state dismissed">dismissed</span></header><p>The diff-only reviewer could not see that the mark is set on the entry before <code>insert_at</code>, and the judge runs after it.</p><p class="res"><span class="lab">Resolution</span>Verified in the source; a test now asserts the marked head extension. 25 more dismissed (style, recorded decisions, unreachable cases).</p></article>
+  </section>
+
+  <section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Each card shows the changed item as a diff against the merge base. Lines carrying a
+      <span style="color:var(--accent)">&#x25CF;</span> have a hover note; an italic <span style="color:var(--faint)">&#x22EF;</span>
+      line marks elided doc-comments or an unchanged stretch of a long function. Not carded: the <code>use</code> line that
+      imports <code>SEED_SOURCE_RELEASED</code>, the test modules, and the 6.1 test fixtures moved to real vote headers
+      (listed under Tests).</p>
+    <section class="filesec" id="f-moonblokz-vote-src-lib-rs"><header class="fh"><h3>moonblokz-vote/src/lib.rs</h3><span class="badge">+349 / &#x2212;87</span><p>The pre-credit snapshots, <code>check_header</code>, the deviation recognition and undo.</p></header><article class="card" id="v-doc">
+  <header><p class="kicker">modified</p><h4>Module doc &#x2014; deviation and header snapshots</h4><div class="tags"><span class="tag mod" data-tip="D5, DEC-156">pre-credit snapshots</span><span class="tag fr" data-tip="FR37">vote accumulation</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The crate states how a deviation is recognized and where the header snapshots are taken.</p>
+    <p><span class="lab">Why it matters</span>The doc is the contract the blockchain&#x2019;s vote-header check relies on.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:40</div><div class="code"><div class="cl del">//! Deviation-block penalty: if the block&#x27;s `consumed_votes_from_first_voted_node`</div>
+<div class="cl del">//! header field is `&gt; 0`, the `first_voted_node`&#x27;s accumulated vote is also</div>
+<div class="cl del">//! reset (grace-period penalty per FR47, once per fallback cycle).</div>
+<div class="cl add">//! Deviation-block penalty: a deviation block is one whose `first_voted_node`</div>
+<div class="cl add">//! differs from its creator (FR45); the `first_voted_node`&#x27;s accumulated vote is</div>
+<div class="cl add">//! also reset (grace-period penalty per FR47, once per fallback cycle).</div>
+<div class="cl add">//!</div>
+<div class="cl add">//! ## Header snapshots (FR37, Story 6.2 D5 / DEC-156)</div>
+<div class="cl add">//!</div>
+<div class="cl add">//! A block&#x27;s `consumed_votes` is its creator&#x27;s accumulated vote after step 1</div>
+<div class="cl add">//! and **before** step 2, and a deviation block&#x27;s</div>
+<div class="cl add">//! `consumed_votes_from_first_voted_node` is the first-voted node&#x27;s value at the</div>
+<div class="cl add">//! same point. A block&#x27;s own credits therefore never enter its value, while</div>
+<div class="cl add">//! step 3 still wipes the credits a block gives its own creator. Because the</div>
+<div class="cl add">//! first-voted node leads the creator order (FR38) and interest is monotone, a</div>
+<div class="cl add">//! deviation block is never valued above the normal block it replaces.</div>
+<div class="cl add">//! [`VoteEngine::check_header`] verifies the snapshots (I-09, FR9 Tier 3), and</div>
+<div class="cl add">//! [`VoteEngine::undo_block`] restores both nodes from them.</div>
+<div class="cl ctx"> </div></div></div>
+</article>
+<article class="card" id="v-apply">
+  <header><p class="kicker">modified</p><h4><code>apply_block</code></h4><div class="tags"><span class="tag mod" data-tip="D5, DEC-156">pre-credit snapshots</span><span class="tag fr" data-tip="FR37">vote accumulation</span><span class="tag fr" data-tip="FR47">grace-period penalty</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The penalty keys on <code>first_voted_node != creator</code>; the no-op mismatch comment goes; two <code>if</code>s are collapsed by clippy.</p>
+    <p><span class="lab">Why it matters</span>With pre-credit snapshots a top whose snapshot is 0 can still have received credits in the deviation block; the old <code>cvffvn &gt; 0</code> test would have let it keep them.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the penalty runs for every deviation, including <code>cvffvn == 0</code>, and only within <code>MAX_NODES</code>; the blockchain refuses an out-of-range first-voted node before this runs.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:323</div><div class="code"><div class="cl ctx">    pub fn apply_block(&amp;mut self, block: BlockView&lt;&#x27;_&gt;) -&gt; Result&lt;(), VoteEngineError&gt; {</div>
+<div class="cl ctx">        let params = self.params()?;</div>
+<div class="cl ctx">        let creator = block.creator();</div>
+<div class="cl el">7 unchanged lines</div>
+<div class="cl ctx">            if let Some(payload) = block.transactions() {</div>
+<div class="cl ctx">                let mut credit_count = 0u32;</div>
+<div class="cl ctx">                for tx in payload.iter() {</div>
+<div class="cl del">                    if let Some(complex) = tx.as_complex() {</div>
+<div class="cl del">                        if complex.input_count() == 0 {</div>
+<div class="cl del">                            continue;</div>
+<div class="cl del">                        }</div>
+<div class="cl add">                    if let Some(complex) = tx.as_complex()</div>
+<div class="cl add">                        &amp;&amp; complex.input_count() == 0</div>
+<div class="cl add">                    {</div>
+<div class="cl add">                        continue;</div>
+<div class="cl ctx">                    }</div>
+<div class="cl ctx">                    if tx.vote() as usize == node_id {</div>
+<div class="cl ctx">                        credit_count = credit_count</div>
+<div class="cl el">23 unchanged lines</div>
+<div class="cl ctx">            for tx in payload.iter() {</div>
+<div class="cl ctx">                // FR51 replay-safety: zero-input UTXO carry-forward</div>
+<div class="cl ctx">                // contributes no vote credit.</div>
+<div class="cl del">                if let Some(complex) = tx.as_complex() {</div>
+<div class="cl del">                    if complex.input_count() == 0 {</div>
+<div class="cl del">                        continue;</div>
+<div class="cl del">                    }</div>
+<div class="cl add">                if let Some(complex) = tx.as_complex()</div>
+<div class="cl add">                    &amp;&amp; complex.input_count() == 0</div>
+<div class="cl add">                {</div>
+<div class="cl add">                    continue;</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">                let target = tx.vote() as usize;</div>
+<div class="cl ctx">                if target &gt;= MAX_NODES {</div>
+<div class="cl el">14 unchanged lines</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        // === Deviation-block penalty (FR47) ===</div>
+<div class="cl del">        // Ordinary blocks have `consumed_votes_from_first_voted_node == 0`.</div>
+<div class="cl del">        // Deviation blocks carry a non-zero value indicating the grace-period</div>
+<div class="cl del">        // penalty against the originally-top node.</div>
+<div class="cl del" data-tip="The old detection, removed.">        let consumed_from_first_voted_node = block.consumed_votes_from_first_voted_node();</div>
+<div class="cl del">        if consumed_from_first_voted_node &gt; 0 {</div>
+<div class="cl del">            let victim = block.first_voted_node() as usize;</div>
+<div class="cl del">            if victim &lt; MAX_NODES {</div>
+<div class="cl del">                if self.accumulated_vote[victim] != consumed_from_first_voted_node {</div>
+<div class="cl del">                    // Story 11.2 / FR64 logging hook: emit a structured warning here.</div>
+<div class="cl del">                    // A deviation block&#x27;s `consumed_votes_from_first_voted_node`</div>
+<div class="cl del">                    // should match the first-voted node&#x27;s post-interest,</div>
+<div class="cl del">                    // post-credit, pre-penalty accumulated vote at this point.</div>
+<div class="cl del">                    // For Story 3.1 we keep the defensive behavior unchanged and</div>
+<div class="cl del">                    // still apply the penalty reset below.</div>
+<div class="cl del">                }</div>
+<div class="cl del">                self.accumulated_vote[victim] = 0;</div>
+<div class="cl del">            }</div>
+<div class="cl add">        // A deviation block names a first-voted node other than its creator</div>
+<div class="cl add">        // (FR45). Its snapshot is verified by `check_header` before the apply;</div>
+<div class="cl add">        // the penalty resets the node whatever credits this block gave it.</div>
+<div class="cl add" data-tip="A deviation names someone else as the top (FR45).">        let victim = block.first_voted_node();</div>
+<div class="cl add" data-tip="Applies whatever the snapshot; the header was checked first.">        if victim != creator &amp;&amp; (victim as usize) &lt; MAX_NODES {</div>
+<div class="cl add">            self.accumulated_vote[victim as usize] = 0;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        Ok(())</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="v-undo">
+  <header><p class="kicker">modified</p><h4><code>undo_block</code></h4><div class="tags"><span class="tag mod" data-tip="D5, DEC-156">pre-credit snapshots</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The victim is the first-voted node of a deviation, carried with its snapshot.</p>
+    <p><span class="lab">Why it matters</span>The same recognition as the forward step, so apply and undo stay inverses.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:404</div><div class="code"><div class="cl ctx">    /// Applies the exact inverse of [`apply_block`](Self::apply_block).</div>
+<div class="cl ctx">    ///</div>
+<div class="cl ctx">    /// Reverses the FR37 forward steps in reverse order (deviation penalty &#x2192; creator</div>
+<div class="cl ctx">    /// reset &#x2192; vote credits &#x2192; anti-capture interest) using the two pre-reset</div>
+<div class="cl ctx">    /// snapshots stored in the block header:</div>
+<div class="cl ctx">    ///</div>
+<div class="cl del">    /// - `block.consumed_votes()` &#x2014; creator&#x27;s post-interest, post-credit value</div>
+<div class="cl del">    ///   (the pre-reset snapshot captured by the block author per epics.md &#xA7;Story 3.1).</div>
+<div class="cl del">    /// - `block.consumed_votes_from_first_voted_node()` &#x2014; the penalized node&#x27;s</div>
+<div class="cl del">    ///   pre-penalty value (zero for ordinary blocks, non-zero for deviation blocks).</div>
+<div class="cl add">    /// - `block.consumed_votes()` &#x2014; the creator&#x27;s post-interest, pre-credit value</div>
+<div class="cl add">    ///   (FR37, DEC-156).</div>
+<div class="cl add">    /// - `block.consumed_votes_from_first_voted_node()` &#x2014; for a deviation block</div>
+<div class="cl add">    ///   (`first_voted_node != creator`), the penalized node&#x27;s post-interest,</div>
+<div class="cl add">    ///   pre-credit value.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Both snapshots precede the block&#x27;s credits, and the reset or penalty wiped</div>
+<div class="cl add">    /// those credits, so neither node gets a credit subtraction: each is restored</div>
+<div class="cl add">    /// as the interest pre-image of its snapshot. The headers must be true</div>
+<div class="cl add">    /// ([`Self::check_header`]); the blockchain verifies them before applying.</div>
+<div class="cl ctx">    ///</div>
+<div class="cl ctx">    /// Interest rollback uses an exact monotonic inverse search for the configured</div>
+<div class="cl ctx">    /// capped growth function. If a post-interest value is not reachable, the method</div>
+<div class="cl ctx">    /// returns [`VoteEngineError::UnreachableInterestState`] rather than guessing.</div>
+<div class="cl ctx">    ///</div>
+<div class="cl ctx">    /// Atomic on failure: every node&#x27;s post-undo value is preflighted before</div>
+<div class="cl ctx">    /// any slot is written (the same fail-closed discipline as</div>
+<div class="cl ctx">    /// [`apply_block`](Self::apply_block)), so an error leaves the</div>
+<div class="cl ctx">    /// accumulated-vote state unchanged.</div>
+<div class="cl ctx">    pub fn undo_block(&amp;mut self, block: BlockView&lt;&#x27;_&gt;) -&gt; Result&lt;(), VoteEngineError&gt; {</div>
+<div class="cl ctx">        let params = self.params()?;</div>
+<div class="cl ctx">        let creator_idx = block.creator() as usize;</div>
+<div class="cl del">        // Ordinary blocks carry `consumed_votes_from_first_voted_node == 0`; only</div>
+<div class="cl del">        // deviation blocks record the penalized node&#x27;s pre-penalty snapshot.</div>
+<div class="cl del">        let consumed_from_first = block.consumed_votes_from_first_voted_node();</div>
+<div class="cl del">        let victim = if consumed_from_first &gt; 0 {</div>
+<div class="cl del">            let victim_idx = block.first_voted_node() as usize;</div>
+<div class="cl del">            (victim_idx &lt; MAX_NODES).then_some((victim_idx, consumed_from_first))</div>
+<div class="cl del">        } else {</div>
+<div class="cl del">            None</div>
+<div class="cl del">        };</div>
+<div class="cl add">        // Only a deviation block (`first_voted_node != creator`, FR45) penalized</div>
+<div class="cl add">        // a second node and recorded its snapshot.</div>
+<div class="cl add">        let first_voted = block.first_voted_node() as usize;</div>
+<div class="cl add" data-tip="Mirror of apply_block&#x27;s recognition.">        let victim = (first_voted != creator_idx &amp;&amp; first_voted &lt; MAX_NODES)</div>
+<div class="cl add">            .then_some((first_voted, block.consumed_votes_from_first_voted_node()));</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        // Preflight: compute every node&#x27;s post-undo value without mutating, so</div>
+<div class="cl ctx">        // arithmetic errors fail closed and leave the state unchanged.</div>
+<div class="cl ctx">        for node_id in 0..MAX_NODES {</div>
+<div class="cl ctx">            self.undo_value_for(params, node_id, &amp;block, creator_idx, victim)?;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        // Commit: repeat the identical per-node computation, now writing. Each</div>
+<div class="cl ctx">        // node&#x27;s value depends only on its own pre-undo slot plus the block,</div>
+<div class="cl ctx">        // so in-place writes cannot influence later nodes.</div>
+<div class="cl ctx">        for node_id in 0..MAX_NODES {</div>
+<div class="cl ctx">            self.accumulated_vote[node_id] =</div>
+<div class="cl ctx">                self.undo_value_for(params, node_id, &amp;block, creator_idx, victim)?;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        Ok(())</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="v-undo-value">
+  <header><p class="kicker">modified</p><h4><code>undo_value_for</code></h4><div class="tags"><span class="tag mod" data-tip="D5, DEC-156">pre-credit snapshots</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The creator and the victim restore as the interest pre-image of their snapshot, with no credit subtraction; every other node as before.</p>
+    <p><span class="lab">Why it matters</span>The snapshots precede the credits, and the reset or penalty wiped them; subtracting them again would underflow or restore a wrong value.</p>
+    <p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> the early return covers exactly the two overwritten slots; a snapshot the partial projection never judged (pre-seed zone) is restored as is &#x2014; deferred to the chain-switch story.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:454</div><div class="code"><div class="cl ctx">    /// Computes one node&#x27;s post-undo accumulated vote from the current state</div>
+<div class="cl ctx">    /// and the block header/payload, without mutating anything. Reverses the</div>
+<div class="cl ctx">    /// FR37 steps for that node in reverse order:</div>
+<div class="cl ctx">    ///</div>
+<div class="cl del">    /// - Step 4/3 rollback (base selection): the creator slot restores from</div>
+<div class="cl del">    ///   `consumed_votes`, the deviation victim from</div>
+<div class="cl del">    ///   `consumed_votes_from_first_voted_node`. Step 3 ran after step 4</div>
+<div class="cl del">    ///   forward, so the creator snapshot wins when both name the same node.</div>
+<div class="cl del">    /// - Step 2 rollback: subtract one `vote_scale` per credit the block&#x27;s</div>
+<div class="cl del">    ///   payload gave this node (FR51 zero-input carry-forward skip mirrored).</div>
+<div class="cl add">    /// - Creator and deviation victim: the slot restores from its pre-credit</div>
+<div class="cl add">    ///   snapshot (`consumed_votes` / `consumed_votes_from_first_voted_node`),</div>
+<div class="cl add">    ///   with no credit subtraction &#x2014; the reset or penalty wiped the credits.</div>
+<div class="cl add">    /// - Every other node &#x2014; step 2 rollback: subtract one `vote_scale` per</div>
+<div class="cl add">    ///   credit the block&#x27;s payload gave it (FR51 zero-input carry-forward skip</div>
+<div class="cl add">    ///   mirrored).</div>
+<div class="cl ctx">    /// - Step 1 rollback: exact pre-image of the capped interest growth.</div>
+<div class="cl ctx">    fn undo_value_for(</div>
+<div class="cl ctx">        &amp;self,</div>
+<div class="cl ctx">        params: VoteParams,</div>
+<div class="cl ctx">        node_id: usize,</div>
+<div class="cl ctx">        block: &amp;BlockView&lt;&#x27;_&gt;,</div>
+<div class="cl ctx">        creator_idx: usize,</div>
+<div class="cl ctx">        victim: Option&lt;(usize, u32)&gt;,</div>
+<div class="cl ctx">    ) -&gt; Result&lt;u32, VoteEngineError&gt; {</div>
+<div class="cl del">        let mut value = match victim {</div>
+<div class="cl del">            _ if node_id == creator_idx =&gt; block.consumed_votes(),</div>
+<div class="cl del">            Some((victim_idx, consumed)) if victim_idx == node_id =&gt; consumed,</div>
+<div class="cl del">            _ =&gt; self.accumulated_vote[node_id],</div>
+<div class="cl add">        let snapshot = match victim {</div>
+<div class="cl add" data-tip="The creator&#x27;s pre-credit snapshot.">            _ if node_id == creator_idx =&gt; Some(block.consumed_votes()),</div>
+<div class="cl add">            Some((victim_idx, consumed)) if victim_idx == node_id =&gt; Some(consumed),</div>
+<div class="cl add">            _ =&gt; None,</div>
+<div class="cl ctx">        };</div>
+<div class="cl add">        if let Some(pre_credit) = snapshot {</div>
+<div class="cl add" data-tip="Snapshot to pre-interest value; no credits involved.">            return Self::undo_growth_value(params, pre_credit);</div>
+<div class="cl add">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl add">        let mut value = self.accumulated_vote[node_id];</div>
+<div class="cl ctx">        if let Some(payload) = block.transactions() {</div>
+<div class="cl ctx">            for tx in payload.iter() {</div>
+<div class="cl del">                if let Some(complex) = tx.as_complex() {</div>
+<div class="cl del">                    if complex.input_count() == 0 {</div>
+<div class="cl del">                        continue;</div>
+<div class="cl del">                    }</div>
+<div class="cl add">                if let Some(complex) = tx.as_complex()</div>
+<div class="cl add">                    &amp;&amp; complex.input_count() == 0</div>
+<div class="cl add">                {</div>
+<div class="cl add">                    continue;</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">                if tx.vote() as usize == node_id {</div>
+<div class="cl ctx">                    value = value</div>
+<div class="cl ctx">                        .checked_sub(params.vote_scale.get() as u32)</div>
+<div class="cl ctx">                        .ok_or(VoteEngineError::AccumulatedVoteUnderflow)?;</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        Self::undo_growth_value(params, value)</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="v-check">
+  <header><p class="kicker">added</p><h4><code>check_header</code></h4><div class="tags"><span class="tag add" data-tip="AC5, I-09">vote-header check</span><span class="tag fr" data-tip="FR9">staged validation, Tier 3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The read-only vote-header check: the creator&#x2019;s value, the normal form, the deviation&#x2019;s top and its snapshot.</p>
+    <p><span class="lab">Why it matters</span>The blockchain calls it before every vote apply; it reads no payload.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> where each rule applies: a node&#x2019;s own value in a complete projection or for a seeded node; the top&#x2019;s identity only in a complete projection; the normal form always.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:501</div><div class="code"><div class="cl add">    /// Checks a block&#x27;s vote header fields against the current (parent) state:</div>
+<div class="cl add">    /// FR9 Tier 3 invariant I-09 (FR37, FR45; Story 6.2 D5, DEC-156). Read-only,</div>
+<div class="cl add">    /// and it reads no payload.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// - The creator&#x27;s `consumed_votes` equals its post-interest, pre-credit value.</div>
+<div class="cl add">    /// - A normal block (`first_voted_node == creator`) carries</div>
+<div class="cl add">    ///   `consumed_votes_from_first_voted_node == 0`.</div>
+<div class="cl add">    /// - A deviation block names the creator-order top (FR38) and carries that</div>
+<div class="cl add">    ///   node&#x27;s post-interest, pre-credit value.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Each value is checked only where the state is authoritative. In a</div>
+<div class="cl add">    /// `complete` projection everything is checked. Otherwise, a node&#x27;s own</div>
+<div class="cl add">    /// value is checked once `is_seeded` holds for it, and the top identity is</div>
+<div class="cl add">    /// not checked, because a partial seeding cannot tell who leads. The normal</div>
+<div class="cl add">    /// form (`consumed_votes_from_first_voted_node == 0` when the creator is the</div>
+<div class="cl add">    /// first-voted node) reads no state, so it is checked in every case; it is</div>
+<div class="cl add">    /// also the blockchain&#x27;s FR9 Tier 1 header form.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Returns `Ok(false)` on a mismatch (exact evidence for the caller), and</div>
+<div class="cl add">    /// `Err` only for [`VoteEngineError::NotParameterized`] or an interest</div>
+<div class="cl add">    /// overflow.</div>
+<div class="cl add">    pub fn check_header(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        block: &amp;BlockView&lt;&#x27;_&gt;,</div>
+<div class="cl add">        complete: bool,</div>
+<div class="cl add">        is_seeded: impl Fn(u32) -&gt; bool,</div>
+<div class="cl add">    ) -&gt; Result&lt;bool, VoteEngineError&gt; {</div>
+<div class="cl add">        let params = self.params()?;</div>
+<div class="cl add">        let snapshot =</div>
+<div class="cl add">            |node: u32| Self::apply_growth_to_value(params, self.accumulated_vote_of(node));</div>
+<div class="cl add">        let creator = block.creator();</div>
+<div class="cl add" data-tip="The creator&#x27;s value; the &amp;&amp; short-circuits before the snapshot for an unseeded node.">        if (complete || is_seeded(creator)) &amp;&amp; block.consumed_votes() != snapshot(creator)? {</div>
+<div class="cl add">            return Ok(false);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let first_voted = block.first_voted_node();</div>
+<div class="cl add">        let recorded = block.consumed_votes_from_first_voted_node();</div>
+<div class="cl add">        if first_voted == creator {</div>
+<div class="cl add" data-tip="The normal form, context-free (also the intake form).">            return Ok(recorded == 0);</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="Only a complete projection knows the top.">        if complete &amp;&amp; self.top_creator() != Some(first_voted) {</div>
+<div class="cl add">            return Ok(false);</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="The top&#x27;s snapshot.">        if (complete || is_seeded(first_voted)) &amp;&amp; recorded != snapshot(first_voted)? {</div>
+<div class="cl add">            return Ok(false);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        Ok(true)</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="v-clippy">
+  <header><p class="kicker">modified</p><h4>Clippy cleanup (review)</h4><div class="tags"><span class="tag mod" data-tip="AC11">zero-warning gate</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>div_ceil</code>, a collapsed <code>if let</code> and a <code>?</code>; behaviour unchanged.</p>
+    <p><span class="lab">Why it matters</span>The gates ask for zero clippy warnings; these predate the story.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:234</div><div class="code"><div class="cl ctx">    fn compute_cap_threshold(vote_scale: NonZeroU16, vote_interest: u8) -&gt; u32 {</div>
+<div class="cl ctx">        if vote_interest == 0 {</div>
+<div class="cl ctx">            return u32::MAX;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        let scale = vote_scale.get() as u32;</div>
+<div class="cl ctx">        let interest = vote_interest as u32;</div>
+<div class="cl ctx">        // `u16::MAX * u16::MAX + u8::MAX` still fits in `u32`.</div>
+<div class="cl del">        ((scale * scale) + interest - 1) / interest</div>
+<div class="cl add">        (scale * scale).div_ceil(interest)</div>
+<div class="cl ctx">    }</div>
+<div class="cl el">undo_growth_value</div>
+<div class="cl ctx">        // Fast path for the capped linear region: `after = before + vote_scale`.</div>
+<div class="cl del">        if let Some(min_capped_after) = p.cap_threshold.checked_add(scale) {</div>
+<div class="cl del">            if after &gt;= min_capped_after {</div>
+<div class="cl del">                let before = after - scale;</div>
+<div class="cl del">                if before &gt;= p.cap_threshold &amp;&amp; Self::apply_growth_to_value(p, before) == Ok(after)</div>
+<div class="cl del">                {</div>
+<div class="cl del">                    return Ok(before);</div>
+<div class="cl del">                }</div>
+<div class="cl add">        if let Some(min_capped_after) = p.cap_threshold.checked_add(scale)</div>
+<div class="cl add">            &amp;&amp; after &gt;= min_capped_after</div>
+<div class="cl add">        {</div>
+<div class="cl add">            let before = after - scale;</div>
+<div class="cl add">            if before &gt;= p.cap_threshold &amp;&amp; Self::apply_growth_to_value(p, before) == Ok(after) {</div>
+<div class="cl add">                return Ok(before);</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl el">39 unchanged lines</div>
+<div class="cl el">creator_at_rank</div>
+<div class="cl ctx">            let mut best: Option&lt;(u32, u32)&gt; = None;</div>
+<div class="cl ctx">            for node_id in 0..MAX_NODES {</div>
+<div class="cl ctx">                let key = (self.accumulated_vote[node_id], node_id as u32);</div>
+<div class="cl el">14 unchanged lines</div>
+<div class="cl ctx">                    _ =&gt; {}</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">            }</div>
+<div class="cl del">            if best.is_none() {</div>
+<div class="cl del">                // `rank &gt;= MAX_NODES` &#x2014; the total order is exhausted.</div>
+<div class="cl del">                return None;</div>
+<div class="cl del">            }</div>
+<div class="cl add">            best?;</div>
+<div class="cl ctx">            cursor = best;</div></div></div>
+</article></section>
+<section class="filesec" id="f-moonblokz-blockchain-src-api-rs"><header class="fh"><h3>moonblokz-blockchain/src/api.rs</h3><span class="badge">+1165 / &#x2212;65</span><p>The intake signature, the vote-header check, the comparison and the seam (most additions are tests).</p></header><article class="card" id="a-state">
+  <header><p class="kicker">modified</p><h4>State: the test-only seam field; a new <code>ValidationReason</code></h4><div class="tags"><span class="tag add" data-tip="AC4">switch seam</span><span class="tag add" data-tip="AC5">vote-header check</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>last_switch_target</code> exists only under <code>cfg(test)</code>, written in <code>init</code> and <code>new</code>; <code>VoteHeaderMismatch</code> is the evidence reason of the vote-header check.</p>
+    <p><span class="lab">Why it matters</span>The firmware layout is unchanged; the chain-switch story removes the field when the switch is observable.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:808</div><div class="code"><div class="cl ctx">    // block&#x27;s value on every tail advance (D1), 0 without a window.</div>
+<div class="cl ctx">    active_branch_value: u64,</div>
+<div class="cl add">    // Test-only observation of the FR22 decision (Story 6.2 D2, DEC-153): the</div>
+<div class="cl add">    // last head `switch_toward` was called with. Story 6.3 removes it once the</div>
+<div class="cl add">    // switch is observable through the active head.</div>
+<div class="cl add">    #[cfg(test)]</div>
+<div class="cl add" data-tip="Test-only: the last head switch_toward received.">    last_switch_target: Option&lt;u32&gt;,</div>
+<div class="cl ctx">    //</div>
+<div class="cl el">init</div>
+<div class="cl ctx">            (&amp;raw mut (*p).active_branch_value).write(0);</div>
+<div class="cl add">            #[cfg(test)]</div>
+<div class="cl add">            (&amp;raw mut (*p).last_switch_target).write(None);</div>
+<div class="cl ctx">        }</div>
+<div class="cl el">new</div>
+<div class="cl ctx">            active_branch_value: 0,</div>
+<div class="cl add">            #[cfg(test)]</div>
+<div class="cl add">            last_switch_target: None,</div>
+<div class="cl ctx">        }</div>
+<div class="cl el">ValidationReason</div>
+<div class="cl ctx">    /// Block-creator signature invalid against the creator&#x27;s derived key.</div>
+<div class="cl ctx">    CreatorSignatureInvalid,</div>
+<div class="cl add">    /// I-09 (FR9 Tier 3, FR37, FR45): `consumed_votes`, `first_voted_node` or</div>
+<div class="cl add">    /// `consumed_votes_from_first_voted_node` disagrees with the parent-state</div>
+<div class="cl add">    /// vote snapshots (Story 6.2 D5, DEC-156).</div>
+<div class="cl add">    VoteHeaderMismatch,</div></div></div>
+</article>
+<article class="card" id="a-admit-sig">
+  <header><p class="kicker">modified</p><h4><code>tier1_admit</code> &#x2014; the intake signature</h4><div class="tags"><span class="tag mod" data-tip="AC6, D6, DEC-157">branch-independent signatures</span><span class="tag fr" data-tip="FR9">intake checks, Tier 1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>In Ready, the signature of a creator whose key is the same on every branch is verified before the slot is taken; a definite failure is evidence, a success marks the entry.</p>
+    <p><span class="lab">Why it matters</span>Check first, then write (DEC-019): a forged block in such a creator&#x2019;s name never reaches storage or the head table, which partly closes eviction of side branches by forged heads (AR-009).</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> it also runs for a direct head extension; the mark set here is what makes the judge skip the second verification.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2091</div><div class="code"><div class="cl ctx">        if block.sequence() == 0 &amp;&amp; self.active_chain_head_idx != NONE_REF {</div>
+<div class="cl ctx">            return Err(AdmitError::Rejected(Tier1Failure::DuplicateGenesis));</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl add">        // FR9 Tier 1 case (2) (Story 6.2 D6, DEC-157): in Ready, the creator</div>
+<div class="cl add">        // signature is exact evidence, before anything is written, whenever the</div>
+<div class="cl add">        // creator&#x27;s key is the same on every branch that can connect. A pass</div>
+<div class="cl add">        // marks the entry, so the per-block step never verifies it again.</div>
+<div class="cl add">        let signature_verified = self.lifecycle_phase == LifecyclePhase::Ready</div>
+<div class="cl add" data-tip="RAM-only rule: node 0, or seeded at or below S_tail.">            &amp;&amp; self.key_is_branch_independent(block.creator())</div>
+<div class="cl add">            &amp;&amp; match self.verify_block_creator_signature(block) {</div>
+<div class="cl add" data-tip="A definite failure: Rejected(InvalidEvidence).">                Some(false) =&gt; {</div>
+<div class="cl add">                    return Err(AdmitError::Rejected(Tier1Failure::CreatorSignatureInvalid));</div>
+<div class="cl add">                }</div>
+<div class="cl add">                Some(true) =&gt; true,</div>
+<div class="cl add">                // No key verdict: nothing is judged or marked here.</div>
+<div class="cl add" data-tip="No key verdict: nothing judged, nothing marked.">                None =&gt; false,</div>
+<div class="cl add">            };</div>
+<div class="cl add"> </div>
+<div class="cl ctx">        // Peek the slot; the entry and the durable write both land there</div>
+<div class="cl ctx">        // (`persist` reconstructs the owned `Block` the storage seam takes).</div>
+<div class="cl ctx">        let idx = self.blocks.next_free_index().ok_or(AdmitError::TableFull)?;</div></div></div>
+</article>
+<article class="card" id="a-admit-entry">
+  <header><p class="kicker">modified</p><h4><code>tier1_admit</code> &#x2014; the entry carries the mark</h4><div class="tags"><span class="tag mod" data-tip="AC6">verify once</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The bit is set on the entry before it is inserted.</p>
+    <p><span class="lab">Why it matters</span>The judge of a head extension runs after <code>insert_at</code>, so it already sees the mark.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2181</div><div class="code"><div class="cl ctx">        let mut entry = BlockEntry::new(*hash, parent.unwrap_or(NONE_REF), block.sequence());</div>
+<div class="cl ctx">        entry.set_status(BlockStatus::Stored);</div>
+<div class="cl ctx">        entry.set_len(block.len() as u16); // exact length for the FR6 byte-exact checks (Story 5.4)</div>
+<div class="cl ctx">        entry.set_payload_type(block.payload_type()); // cached in flags for the FR3 floor scan (Story 5.4 review)</div>
+<div class="cl add">        if signature_verified {</div>
+<div class="cl add" data-tip="Before insert_at: the per-block step skips the check.">            entry.set_signature_verified();</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">        if is_genesis {</div>
+<div class="cl ctx">            entry.set_on_active_chain(true);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        // The entry takes its slot before the durable write and leaves it again</div>
+<div class="cl ctx">        // on any refusal below, so a refused block leaves the tree as it was.</div>
+<div class="cl ctx">        // The per-block step needs it there: the UTXO resolver walks from it</div>
+<div class="cl ctx">        // and the commit tail sets its bits.</div>
+<div class="cl ctx">        self.blocks.insert_at(idx, entry);</div></div></div>
+</article>
+<article class="card" id="a-derive-sig">
+  <header><p class="kicker">modified</p><h4><code>derive_block</code> &#x2014; verify once</h4><div class="tags"><span class="tag mod" data-tip="AC6, D6, DEC-157">verify once</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A marked block skips the signature; a successful verification marks it.</p>
+    <p><span class="lab">Why it matters</span>The chain-switch replay and its restore of the original chain will not re-verify, which removes the re-verification amplifier of forced switch attempts (E6-12).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3360</div><div class="code"><div class="cl ctx">        // (c) block-creator signature. Skipped when the creator&#x27;s key is not</div>
+<div class="cl ctx">        //     yet derivable (pre-seed zone &#x2192; trusted); node #0 always resolves</div>
+<div class="cl ctx">        //     to the FR69 trust anchor. In a complete projection a non-derivable</div>
+<div class="cl ctx">        //     creator past block #0 is exact evidence of invalidity (D3).</div>
+<div class="cl del">        match self.verify_block_creator_signature(view) {</div>
+<div class="cl del">            Some(false) =&gt; return Err(invalid(ValidationReason::CreatorSignatureInvalid)),</div>
+<div class="cl del">            None if projection.complete &amp;&amp; !is_genesis_zero =&gt; {</div>
+<div class="cl del">                return Err(invalid(ValidationReason::UnseededActor));</div>
+<div class="cl add">        //     A block whose signature already verified against its own</div>
+<div class="cl add">        //     ancestry key is not verified again (Story 6.2 D6, DEC-157).</div>
+<div class="cl add">        if !self</div>
+<div class="cl add">            .blocks</div>
+<div class="cl add">            .get(idx)</div>
+<div class="cl add">            .is_some_and(|entry| entry.is_signature_verified())</div>
+<div class="cl add">        {</div>
+<div class="cl add">            match self.verify_block_creator_signature(view) {</div>
+<div class="cl add">                Some(false) =&gt; return Err(invalid(ValidationReason::CreatorSignatureInvalid)),</div>
+<div class="cl add" data-tip="Marks the block: its ancestry, hence its key, never changes.">                Some(true) =&gt; {</div>
+<div class="cl add">                    self.blocks.mark_signature_verified(idx);</div>
+<div class="cl add">                }</div>
+<div class="cl add">                None if projection.complete &amp;&amp; !is_genesis_zero =&gt; {</div>
+<div class="cl add">                    return Err(invalid(ValidationReason::UnseededActor));</div>
+<div class="cl add">                }</div>
+<div class="cl add">                None =&gt; {}</div>
+<div class="cl ctx">            }</div>
+<div class="cl del">            _ =&gt; {}</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div></div></div>
+</article>
+<article class="card" id="a-derive-i09">
+  <header><p class="kicker">added</p><h4><code>derive_block</code> &#x2014; the vote-header check</h4><div class="tags"><span class="tag add" data-tip="AC5, I-09">vote-header check</span><span class="tag fr" data-tip="FR9">staged validation, Tier 3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The first-voted node of a deviation must exist; then <code>check_header</code> against the parent state.</p>
+    <p><span class="lab">Why it matters</span>Every block on the active chain now carries verified vote headers &#x2014; the branch values and the undo of the chain-switch story rely on them.</p>
+    <p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> placement: after the balance-block seeding (a floor-seeded creator is judged) and before <code>commit_block</code>&#x2019;s apply (the engine still holds the parent state); both refusals invert the transactions already applied.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3495</div><div class="code"><div class="cl add">        // I-09 (FR9 Tier 3; Story 6.2 D5, DEC-156): the vote header snapshots</div>
+<div class="cl add">        // against the parent state, which the vote engine still holds &#x2014; its</div>
+<div class="cl add">        // apply runs in `commit_block`. After the balance-block seeding above,</div>
+<div class="cl add">        // so a floor-seeded creator is judged. Genesis #0 holds as built: I(0) = 0.</div>
+<div class="cl add">        // A deviation&#x27;s first-voted node must exist, as every node id a</div>
+<div class="cl add">        // transaction names must (FR6): a partial projection cannot judge its</div>
+<div class="cl add">        // snapshot, but it can bound the id.</div>
+<div class="cl add">        let first_voted = view.first_voted_node();</div>
+<div class="cl add">        if first_voted != view.creator()</div>
+<div class="cl add" data-tip="Review fix: a nonexistent top is evidence.">            &amp;&amp; let Err(reason) = self.check_node_id_in_range(first_voted)</div>
+<div class="cl add">        {</div>
+<div class="cl add">            self.invert_transactions(view, idx, applied);</div>
+<div class="cl add">            return Err(invalid(reason));</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let header = self</div>
+<div class="cl add">            .vote_engine</div>
+<div class="cl add" data-tip="Judged where the projection is complete or the node seeded.">            .check_header(view, projection.complete, |node| {</div>
+<div class="cl add">                self.node_info.is_seeded(node)</div>
+<div class="cl add">            });</div>
+<div class="cl add">        if header != Ok(true) {</div>
+<div class="cl add">            self.invert_transactions(view, idx, applied);</div>
+<div class="cl add">            return Err(match header {</div>
+<div class="cl add">                Err(e) =&gt; ProcessingError::Vote(e),</div>
+<div class="cl add" data-tip="Exact evidence; an unparameterized engine stays local.">                _ =&gt; invalid(ValidationReason::VoteHeaderMismatch),</div>
+<div class="cl add">            });</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl ctx">        // FR36 creator credit, checked here so the commit tail cannot fail.</div></div></div>
+</article>
+<article class="card" id="a-keyind">
+  <header><p class="kicker">added</p><h4><code>key_is_branch_independent</code></h4><div class="tags"><span class="tag add" data-tip="AC6, D6">branch-independent signatures</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Node 0, the released sentinel, or a seed-source block at or below <code>S_tail</code>.</p>
+    <p><span class="lab">Why it matters</span>Every branch that can connect contains the chain up to <code>S_tail</code> (forks at or below it are deleted, DEC-125), so such a node has one key on all of them.</p>
+    <p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> a seed source is always an active-chain block, and the tail release replaces it with the sentinel; a stale slot would compare an unrelated block&#x2019;s sequence.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4012</div><div class="code"><div class="cl add">    /// Whether `creator`&#x27;s key is the same on every branch that can connect</div>
+<div class="cl add">    /// (FR9 Tier 1 case (2); Story 6.2 D6, DEC-157): node #0 (the FR69 trust</div>
+<div class="cl add">    /// anchor), or a node seeded at or below `S_tail`. Every branch that can</div>
+<div class="cl add">    /// connect contains the chain up to `S_tail` (DEC-125), so such a node holds</div>
+<div class="cl add">    /// one key on all of them; a node registered inside the window may hold</div>
+<div class="cl add">    /// another key on a side branch. RAM only.</div>
+<div class="cl add">    fn key_is_branch_independent(&amp;self, creator: u32) -&gt; bool {</div>
+<div class="cl add">        if creator == 0 {</div>
+<div class="cl add">            return true;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        match self.node_info.seed_source_of(creator) {</div>
+<div class="cl add">            None =&gt; false,</div>
+<div class="cl add" data-tip="Seeded below the released tail.">            Some(SEED_SOURCE_RELEASED) =&gt; true,</div>
+<div class="cl add">            Some(source) =&gt; match (</div>
+<div class="cl add">                self.blocks.get(source),</div>
+<div class="cl add">                self.blocks.get(self.snake_chain_tail_idx),</div>
+<div class="cl add">            ) {</div>
+<div class="cl add" data-tip="Seeded at or below S_tail.">                (Some(source), Some(tail)) =&gt; source.sequence() &lt;= tail.sequence(),</div>
+<div class="cl add">                _ =&gt; false,</div>
+<div class="cl add">            },</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-receive">
+  <header><p class="kicker">modified</p><h4><code>receive_block</code> &#x2014; the comparison at the end</h4><div class="tags"><span class="tag mod" data-tip="AC1, D1, DEC-152">one comparison per admission</span><span class="tag fr" data-tip="FR22">branch re-evaluation</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The admitted slot and the driver&#x2019;s best go to <code>switch_target</code> once, after both loops.</p>
+    <p><span class="lab">Why it matters</span>The continuation can raise the active value between a valuation and the end; a switch inside a loop would rewrite the table under it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2376</div><div class="code"><div class="cl ctx">        let window = self.active_snake_chain_window().ok();</div>
+<div class="cl ctx">        // Read before the Collecting branch below, which can reach Ready</div>
+<div class="cl ctx">        // inside this same call (AC4).</div>
+<div class="cl ctx">        let was_ready = self.lifecycle_phase == LifecyclePhase::Ready;</div>
+<div class="cl del">        let outcome = classify_block(self, &amp;block, window, now);</div>
+<div class="cl add" data-tip="Candidate 1.">        let (outcome, admitted) = classify_block(self, &amp;block, window, now);</div>
+<div class="cl ctx">        // FR2 dominant-chain acquisition (Story 5.2): a successful collecting-phase</div>
+<div class="cl ctx">        // admission may complete a candidate segment. Evaluate the stopping</div>
+<div class="cl ctx">        // condition and, on success, transition Collecting&#x2192;Processing. Runs only</div>
+<div class="cl el">27 unchanged lines</div>
+<div class="cl ctx">        // sibling into a side block, and at the end of a Ready entry, after</div>
+<div class="cl ctx">        // the FR8 lock-time cleanups (a cleanup retarget onto a Connected block</div>
+<div class="cl ctx">        // must not keep a value the driver computed before it).</div>
+<div class="cl add">        let mut driver_best = None;</div>
+<div class="cl ctx">        if outcome == ReceiveBlockOutcome::AcceptedSilently &amp;&amp; self.is_ready() {</div>
+<div class="cl del">            self.connect_side_branches();</div>
+<div class="cl add" data-tip="Candidate 2.">            driver_best = self.connect_side_branches();</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // Story 6.2 D1 (DEC-152): FR22 &#x2014; one comparison at the end of the</div>
+<div class="cl add">        // admission, after the continuation and the driver, between the active</div>
+<div class="cl add">        // branch and the higher-ranked admissible of the block judged at intake</div>
+<div class="cl add">        // and the driver&#x27;s best. Never inside the loops: a switch (6.3) rewrites</div>
+<div class="cl add">        // `chain_heads` and the active chain under them.</div>
+<div class="cl add">        if outcome == ReceiveBlockOutcome::AcceptedSilently</div>
+<div class="cl add">            &amp;&amp; self.is_ready()</div>
+<div class="cl add" data-tip="One RAM-only comparison.">            &amp;&amp; let Some(head) = self.switch_target([admitted, driver_best])</div>
+<div class="cl add">        {</div>
+<div class="cl add">            self.switch_toward(head);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        (outcome, self.next_parent_recovery_call())</div></div></div>
+</article>
+<article class="card" id="a-restart">
+  <header><p class="kicker">modified</p><h4>Restart step 6 compares too</h4><div class="tags"><span class="tag mod" data-tip="AC1">one comparison per admission</span><span class="tag fr" data-tip="D2, DEC-153">switch seam</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Every head the restart driver values went Stored &#x2192; Connected: one comparison follows.</p>
+    <p><span class="lab">Why it matters</span>This is where a win dropped before the chain-switch story resurfaces.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1702</div><div class="code"><div class="cl ctx">        // Story 6.1 AC3: side branches get their Tier 2 and their values after</div>
+<div class="cl ctx">        // the cleanups, so no retarget lands on a value computed before them.</div>
+<div class="cl add">        // Every head valued here went Stored &#x2192; Connected, an FR22 trigger</div>
+<div class="cl add">        // (Story 6.2 D1): one comparison follows.</div>
+<div class="cl ctx">        if self.is_ready() {</div>
+<div class="cl del">            self.connect_side_branches();</div>
+<div class="cl add">            let driver_best = self.connect_side_branches();</div>
+<div class="cl add">            if let Some(head) = self.switch_target([None, driver_best]) {</div>
+<div class="cl add">                self.switch_toward(head);</div>
+<div class="cl add">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div></div></div>
+</article>
+<article class="card" id="a-driver">
+  <header><p class="kicker">modified</p><h4><code>connect_side_branches</code> returns its best</h4><div class="tags"><span class="tag mod" data-tip="AC1">comparison candidates</span><span class="tag fr" data-tip="FR22 (ii)">newly connected branch</span><span class="tag fr" data-tip="FR21 (v)">retarget after a deletion</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Each valued head &#x2014; a connected branch or a retarget &#x2014; is offered to <code>consider</code>.</p>
+    <p><span class="lab">Why it matters</span>Filtering by admissibility before choosing keeps an inadmissible top from hiding an admissible runner-up.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4380</div><div class="code"><div class="cl ctx">    /// Bounded: each round connects a head or deletes a block, or ends.</div>
+<div class="cl del">    fn connect_side_branches(&amp;mut self) {</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Returns the highest-ranked admissible head it valued (FR22 (ii) and the</div>
+<div class="cl add">    /// FR21 (v) retarget; Story 6.2 D1): filtered by admissibility before the</div>
+<div class="cl add">    /// choice, so an inadmissible top cannot hide an admissible runner-up.</div>
+<div class="cl add">    /// The continuation ran before, so the window is final here.</div>
+<div class="cl add">    fn connect_side_branches(&amp;mut self) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        let mut best = None;</div>
+<div class="cl ctx">        if self.snake_chain_tail_idx == NONE_REF {</div>
+<div class="cl del">            return;</div>
+<div class="cl add">            return None;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        for _ in 0..MAX_BRANCH_COUNT + MAX_BLOCKS {</div>
+<div class="cl ctx">            let mut progressed = false;</div>
+<div class="cl el">15 unchanged lines</div>
+<div class="cl ctx">                        self.mark_connected(head);</div>
+<div class="cl ctx">                        let value = self.side_value(walk.active, walk.branch);</div>
+<div class="cl ctx">                        self.chain_heads.set_branch_value(head, value);</div>
+<div class="cl add" data-tip="A newly connected branch.">                        self.consider(&amp;mut best, head);</div>
+<div class="cl ctx">                    }</div>
+<div class="cl ctx">                    Some((failing, through)) =&gt; {</div>
+<div class="cl ctx">                        let parent = self</div>
+<div class="cl el">12 unchanged lines</div>
+<div class="cl ctx">                        {</div>
+<div class="cl ctx">                            let value = self.side_value(walk.active, walk.branch - through);</div>
+<div class="cl ctx">                            self.chain_heads.set_branch_value(parent, value);</div>
+<div class="cl add" data-tip="The head a Tier 2 deletion retargets.">                            self.consider(&amp;mut best, parent);</div>
+<div class="cl ctx">                        }</div>
+<div class="cl ctx">                        break;</div>
+<div class="cl ctx">                    }</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            if !progressed {</div>
+<div class="cl del">                return;</div>
+<div class="cl add">                return best.map(|(head, _)| head);</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl add">        best.map(|(head, _)| head)</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-compare">
+  <header><p class="kicker">added</p><h4>The comparison and the seam</h4><div class="tags"><span class="tag add" data-tip="AC2">rank</span><span class="tag add" data-tip="AC3">admissibility</span><span class="tag add" data-tip="AC4">switch seam</span><span class="tag fr" data-tip="FR22">branch re-evaluation</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>head_rank</code>, <code>active_rank</code>, <code>is_admissible_head</code>, <code>consider</code>, <code>switch_target</code>, <code>switch_toward</code>.</p>
+    <p><span class="lab">Why it matters</span>The whole re-evaluation decision, RAM-only, with the chain-switch story&#x2019;s entry point.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> <code>head_rank</code> is the filter: Connected and a valued entry. A Stored block, the active extension, a merged-away block and a released fork all drop out there.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4443</div><div class="code"><div class="cl add">    /// The FR21 rank of a valued side head &#x2014; Connected, and named by a</div>
+<div class="cl add">    /// `chain_heads` entry with its value (DEC-144) &#x2014; from RAM only (D4).</div>
+<div class="cl add">    fn head_rank(&amp;self, head: u32) -&gt; Option&lt;Rank&gt; {</div>
+<div class="cl add">        let entry = self.blocks.get(head)?;</div>
+<div class="cl add" data-tip="The candidate filter.">        if entry.status() != BlockStatus::Connected {</div>
+<div class="cl add">            return None;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        Some(Rank {</div>
+<div class="cl add" data-tip="A side value is valid only while the head is Connected (DEC-144).">            value: self.chain_heads.branch_value_of(head)?,</div>
+<div class="cl add">            len: entry.len(),</div>
+<div class="cl add">            hash: *entry.hash(),</div>
+<div class="cl add">        })</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// The FR21 rank of the active branch: `active_branch_value` (never an</div>
+<div class="cl add">    /// entry, DEC-144) with the active tip&#x27;s size and hash.</div>
+<div class="cl add">    fn active_rank(&amp;self) -&gt; Option&lt;Rank&gt; {</div>
+<div class="cl add">        let entry = self.blocks.get(self.active_chain_head_idx)?;</div>
+<div class="cl add">        Some(Rank {</div>
+<div class="cl add" data-tip="The active value is never an entry (DEC-144).">            value: self.active_branch_value,</div>
+<div class="cl add">            len: entry.len(),</div>
+<div class="cl add">            hash: *entry.hash(),</div>
+<div class="cl add">        })</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// FR21 operational admissibility of a side head on the current window</div>
+<div class="cl add">    /// (Story 6.2 D3, DEC-154; [`crate::branch_value::is_admissible`]).</div>
+<div class="cl add">    fn is_admissible_head(&amp;self, head: u32) -&gt; bool {</div>
+<div class="cl add">        let (Some(tail), Some(top), Some(tip), Some(w)) = (</div>
+<div class="cl add">            self.blocks.get(self.snake_chain_tail_idx),</div>
+<div class="cl add">            self.blocks.get(self.active_chain_head_idx),</div>
+<div class="cl add">            self.blocks.get(head),</div>
+<div class="cl add">            self.active_chain_length(),</div>
+<div class="cl add">        ) else {</div>
+<div class="cl add">            return false;</div>
+<div class="cl add">        };</div>
+<div class="cl add">        crate::branch_value::is_admissible(tail.sequence(), top.sequence(), tip.sequence(), w)</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// Keeps the higher-ranked admissible valued side head in `best`.</div>
+<div class="cl add">    fn consider(&amp;self, best: &amp;mut Option&lt;(u32, Rank)&gt;, head: u32) {</div>
+<div class="cl add">        if head == self.active_chain_head_idx || !self.is_admissible_head(head) {</div>
+<div class="cl add">            return;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let Some(rank) = self.head_rank(head) else {</div>
+<div class="cl add">            return;</div>
+<div class="cl add">        };</div>
+<div class="cl add">        if best.as_ref().is_none_or(|(_, top)| rank.outranks(top)) {</div>
+<div class="cl add">            *best = Some((head, rank));</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// FR22 (Story 6.2 D1, DEC-152): the head an FR23 switch should go to,</div>
+<div class="cl add">    /// if any. `candidates` are the heads this admission valued &#x2014; the block</div>
+<div class="cl add">    /// judged at intake and the side-branch driver&#x27;s best; anything no longer</div>
+<div class="cl add">    /// a valued Connected head (the active extension, a Stored block, a block</div>
+<div class="cl add">    /// an orphan merged away, a fork the tail advance released) drops out.</div>
+<div class="cl add">    /// The higher-ranked admissible one wins iff it outranks the active</div>
+<div class="cl add">    /// branch. RAM only; with no candidate, nothing is read.</div>
+<div class="cl add">    fn switch_target(&amp;self, candidates: [Option&lt;u32&gt;; 2]) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        let mut best = None;</div>
+<div class="cl add">        for head in candidates.into_iter().flatten() {</div>
+<div class="cl add">            self.consider(&amp;mut best, head);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let (head, rank) = best?;</div>
+<div class="cl add" data-tip="Wins only by outranking the active branch.">        rank.outranks(&amp;self.active_rank()?).then_some(head)</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// The FR23 chain switch toward `head` (FR22): the entry point Story 6.3</div>
+<div class="cl add">    /// implements (with `reconciliation.rs`&#x27;s walk). Until then a win is</div>
+<div class="cl add">    /// detected and not acted on (Story 6.2 D2, DEC-153); it is reconsidered at</div>
+<div class="cl add">    /// the head&#x27;s next trigger or at a restart, whose Ready entry re-values</div>
+<div class="cl add">    /// every side head. No pending-switch state is kept.</div>
+<div class="cl add">    #[cfg_attr(not(test), allow(unused_variables))]</div>
+<div class="cl add">    fn switch_toward(&amp;mut self, head: u32) {</div>
+<div class="cl add">        // FR64 (Epic 11 `LogSink`): emit the active-branch change per FR22</div>
+<div class="cl add">        // with the common ancestor. Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl add">        #[cfg(test)]</div>
+<div class="cl add">        {</div>
+<div class="cl add" data-tip="The test-only observation; the chain-switch story removes it.">            self.last_switch_target = Some(head);</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div></div></div>
+</article>
+<article class="card" id="a-child">
+  <header><p class="kicker">modified</p><h4>The sibling rank follows the new tie-break</h4><div class="tags"><span class="tag mod" data-tip="D4, DEC-155">rank: value, size, hash</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>child_rank</code> no longer fills a creator; the read stays, for the value.</p>
+    <p><span class="lab">Why it matters</span>One rank order for heads and siblings; an unreadable sibling still stops the continuation (DEC-151).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4682</div><div class="code"><div class="cl del">    /// The FR21 rank of a stored child of the head: its value and creator from</div>
+<div class="cl del">    /// one read, its size and hash from RAM. The read copy lives only in this</div>
+<div class="cl del">    /// frame (DEC-136).</div>
+<div class="cl add">    /// The FR21 rank of a stored child of the head: its value from one read,</div>
+<div class="cl add">    /// its size and hash from RAM. The read copy lives only in this frame</div>
+<div class="cl add">    /// (DEC-136).</div>
+<div class="cl ctx">    #[inline(never)]</div>
+<div class="cl ctx">    fn child_rank(&amp;self, idx: u32) -&gt; Option&lt;Rank&gt; {</div>
+<div class="cl ctx">        let entry = self.blocks.get(idx)?;</div>
+<div class="cl ctx">        let (len, hash) = (entry.len(), *entry.hash());</div>
+<div class="cl ctx">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl ctx">        let view = self.view_retained(idx, &amp;mut buf)?;</div>
+<div class="cl ctx">        Some(Rank {</div>
+<div class="cl ctx">            value: block_value(&amp;view),</div>
+<div class="cl ctx">            len,</div>
+<div class="cl del">            creator: view.creator(),</div>
+<div class="cl ctx">            hash,</div>
+<div class="cl ctx">        })</div>
+<div class="cl ctx">    }</div>
+<div class="cl el">best_stored_child doc</div>
+<div class="cl ctx">    /// The Stored child of the active head the continuation takes next: the</div>
+<div class="cl ctx">    /// only one without a read, else the FR21 rank winner at the child level</div>
+<div class="cl ctx">    /// (Story 6.1 D9). All siblings share the active value, so each one&#x27;s own</div>
+<div class="cl ctx">    /// value decides. `None` when there is no child, or when any candidate</div>
+<div class="cl ctx">    /// cannot be read &#x2014; a local failure, never a choice: the continuation stops</div>
+<div class="cl ctx">    /// and retries at a later admission (code review 2026-10-20). Greedy per</div>
+<div class="cl del">    /// level: a heavier deeper subtree is reached by the FR22 trigger (6.2).</div>
+<div class="cl add">    /// level: a heavier deeper subtree is reached by the FR22 comparison at the</div>
+<div class="cl add">    /// end of the admission (Story 6.2) and the FR23 switch (6.3).</div></div></div>
+</article></section>
+<section class="filesec" id="f-moonblokz-blockchain-src-blocks-rs"><header class="fh"><h3>moonblokz-blockchain/src/blocks.rs</h3><span class="badge">+36 / &#x2212;1</span><p>The verified bit.</p></header><article class="card" id="b-flag">
+  <header><p class="kicker">modified</p><h4><code>FLAG_SIGNATURE_VERIFIED</code></h4><div class="tags"><span class="tag add" data-tip="AC6, D6, DEC-157">verify once</span><span class="tag fr">+0 B</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Bit 5 of <code>flags</code> marks a creator signature verified against the block&#x2019;s own ancestry key.</p>
+    <p><span class="lab">Why it matters</span>The verify-once rule needs one bit of state, and the flags byte had three spare.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/blocks.rs:77</div><div class="code"><div class="cl ctx">/// `flags` bit assignment: bit 0 is `is_on_active_chain` (Story 4.1); bits 1-2</div>
+<div class="cl ctx">/// carry the FR9 `BlockStatus` (Story 4.2, see [`crate::staged_validation::BlockStatus`]);</div>
+<div class="cl ctx">/// bits 3-4 carry the block&#x27;s `payload_type` (Story 5.4 review, see</div>
+<div class="cl del">/// [`FLAG_PAYLOAD_TYPE_MASK`]); bits 5-7 are unused.</div>
+<div class="cl add">/// [`FLAG_PAYLOAD_TYPE_MASK`]); bit 5 marks a verified creator signature</div>
+<div class="cl add">/// ([`FLAG_SIGNATURE_VERIFIED`]); bits 6-7 are unused.</div>
+<div class="cl ctx">const FLAG_ON_ACTIVE_CHAIN: u8 = 0b0000_0001;</div>
+<div class="cl ctx">const FLAG_PAYLOAD_TYPE_MASK: u8 = 0b0001_1000;</div>
+<div class="cl add"> </div>
+<div class="cl add">/// Bit 5 of `flags` (Story 6.2 D6, DEC-157): the block&#x27;s creator signature</div>
+<div class="cl add">/// verified against the key derived along the block&#x27;s own ancestry, so the</div>
+<div class="cl add">/// per-block step never verifies it again (a chain-switch replay or restore,</div>
+<div class="cl add">/// the continuation). A block&#x27;s ancestry never changes, so the verdict holds</div>
+<div class="cl add">/// for the block&#x27;s lifetime. RAM-only: a new entry starts with `flags == 0`,</div>
+<div class="cl add">/// and nothing persists it.</div>
+<div class="cl add" data-tip="RAM-only; a new entry starts at 0.">const FLAG_SIGNATURE_VERIFIED: u8 = 0b0010_0000;</div></div></div>
+</article>
+<article class="card" id="b-entry">
+  <header><p class="kicker">added</p><h4>Entry and table accessors for the bit</h4><div class="tags"><span class="tag add" data-tip="AC6, D6">verify once</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Read, set on a not-yet-inserted entry (intake), and mark an inserted one (the per-block step).</p>
+    <p><span class="lab">Why it matters</span>One-way and value-based like the module&#x2019;s other narrow setters; nothing unverifies a block.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/blocks.rs:213</div><div class="code"><div class="cl add">    /// See [`FLAG_SIGNATURE_VERIFIED`].</div>
+<div class="cl add">    pub(crate) fn is_signature_verified(&amp;self) -&gt; bool {</div>
+<div class="cl add">        self.flags &amp; FLAG_SIGNATURE_VERIFIED != 0</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    /// Marks a not-yet-inserted entry&#x27;s creator signature verified (the</div>
+<div class="cl add">    /// ready-state intake check, FR9 Tier 1). One-way: nothing unverifies a</div>
+<div class="cl add">    /// block. See [`FLAG_SIGNATURE_VERIFIED`].</div>
+<div class="cl add">    pub(crate) fn set_signature_verified(&amp;mut self) {</div>
+<div class="cl add">        self.flags |= FLAG_SIGNATURE_VERIFIED;</div>
+<div class="cl add">    }</div>
+<div class="cl add">    /// Marks the creator signature of an **already-inserted** block verified</div>
+<div class="cl add">    /// (the per-block step, FR9 Tier 3). One-way, non-identity metadata, like</div>
+<div class="cl add">    /// the setters below. Returns `false` for an empty/out-of-bounds slot. See</div>
+<div class="cl add">    /// [`FLAG_SIGNATURE_VERIFIED`].</div>
+<div class="cl add">    pub(crate) fn mark_signature_verified(&amp;mut self, idx: u32) -&gt; bool {</div>
+<div class="cl add">        match self.blocks.get_mut(idx as usize) {</div>
+<div class="cl add">            Some(entry) if !entry.is_empty_slot() =&gt; {</div>
+<div class="cl add">                entry.set_signature_verified();</div>
+<div class="cl add">                true</div>
+<div class="cl add">            }</div>
+<div class="cl add">            _ =&gt; false,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-moonblokz-blockchain-src-branch_value-rs"><header class="fh"><h3>moonblokz-blockchain/src/branch_value.rs</h3><span class="badge">+48 / &#x2212;27</span><p>The rank and admissibility.</p></header><article class="card" id="bv-file">
+  <header><p class="kicker">modified</p><h4>Rank without the creator; <code>is_admissible</code></h4><div class="tags"><span class="tag mod" data-tip="AC2, D4, DEC-155">rank: value, size, hash</span><span class="tag add" data-tip="AC3, D3, DEC-154">admissibility from the window</span><span class="tag fr" data-tip="FR21">branch value</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>Rank</code> is <code>(value, len, Reverse(hash))</code>; <code>is_admissible</code> decides admissibility from four numbers.</p>
+    <p><span class="lab">Why it matters</span>Both are pure and unit-tested; the blockchain supplies the window.</p>
+    <p class="scrutiny info"><span class="glyph">i</span><span><b>Verify:</b> the arithmetic is done in <code>u64</code>, so no sequence near <code>u32::MAX</code> wraps.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/branch_value.rs:1</div><div class="code"><div class="cl ctx">//! `branch_value.rs` &#x2014; FR21.</div>
+<div class="cl ctx">//!</div>
+<div class="cl del">//! Stateless: the FR21 per-block value and the FR21 rank. The values</div>
+<div class="cl add">//! Stateless: the FR21 per-block value, the FR21 rank and operational</div>
+<div class="cl add">//! admissibility. The values</div>
+<div class="cl ctx">//! themselves live elsewhere (Story 6.1 D3):</div>
+<div class="cl ctx">//!</div>
+<div class="cl ctx">//! - the active branch&#x27;s value is `Blockchain::active_branch_value`, because</div>
+<div class="cl ctx">//!   the active head is not always a `chain_heads` tip (a Stored child makes</div>
+<div class="cl ctx">//!   it interior and FR19 event (i) moves its entry to the child);</div>
+<div class="cl ctx">//! - a side head&#x27;s value is its `ChainHeadEntry.branch_value`, meaningful iff</div>
+<div class="cl ctx">//!   the head block&#x27;s status is `Connected`.</div>
+<div class="cl ctx">//!</div>
+<div class="cl ctx">//! A branch&#x27;s value is the sum of the per-block values of the blocks on its</div>
+<div class="cl ctx">//! ancestry with sequence in `(S_tail, head]` &#x2014; `S_tail` exclusive, so a tail</div>
+<div class="cl ctx">//! advance subtracts the value of the block that becomes the new `S_tail`</div>
+<div class="cl ctx">//! (D1). Every value shares `S_tail`, so values compare across branches.</div>
+<div class="cl ctx">//!</div>
+<div class="cl ctx">//! FR21 (iv), the chain switch (Story 6.3), changes no value: the new active</div>
+<div class="cl ctx">//! value is the new head&#x27;s entry value, and the old active head&#x27;s entry (if</div>
+<div class="cl ctx">//! one exists) receives the old `active_branch_value`.</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">use moonblokz_chain_types::BlockView;</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">/// The FR21 per-block value: the header `consumed_votes`. A replay block</div>
+<div class="cl ctx">/// between a deviation and its evidence block contributes 0 through its FR27</div>
+<div class="cl ctx">/// header override. A sum of at most `MAX_BLOCKS` such values cannot overflow</div>
+<div class="cl ctx">/// a `u64` (asserted at compile time in `Blockchain::walk_side_branch`).</div>
+<div class="cl ctx">/// The approval-evidence `supporter_vote_sum` arm is Story</div>
+<div class="cl ctx">/// 6.7&#x27;s, added together with its validation (D2): until then an evidence</div>
+<div class="cl ctx">/// block contributes its header `consumed_votes`, which FR27 fixes at 0.</div>
+<div class="cl ctx">pub(crate) fn block_value(view: &amp;BlockView&lt;&#x27;_&gt;) -&gt; u64 {</div>
+<div class="cl ctx">    u64::from(view.consumed_votes())</div>
+<div class="cl ctx">}</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">/// The FR21 rank of a candidate tip: the branch value, then the larger</div>
+<div class="cl del">/// serialized tip size, then the lowest tip creator node id, then the lowest</div>
+<div class="cl del">/// tip hash read big-endian (PRD FR21; E6-9 / O-008). Byte arrays compare</div>
+<div class="cl add">/// serialized tip size, then the lowest tip hash read big-endian (PRD FR21;</div>
+<div class="cl add">/// Story 6.2 D4, DEC-155: the tip creator is no criterion). Size and hash are</div>
+<div class="cl add">/// in RAM (`BlockEntry`), so ranking a head reads nothing. Byte arrays compare</div>
+<div class="cl ctx">/// lexicographically, which is the big-endian order.</div>
+<div class="cl ctx">pub(crate) struct Rank {</div>
+<div class="cl ctx">    pub(crate) value: u64,</div>
+<div class="cl ctx">    pub(crate) len: u16,</div>
+<div class="cl del">    pub(crate) creator: u32,</div>
+<div class="cl ctx">    pub(crate) hash: [u8; 32],</div>
+<div class="cl ctx">}</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">impl Rank {</div>
+<div class="cl ctx">    /// `true` iff `self` wins over `other` under the FR21 order.</div>
+<div class="cl ctx">    pub(crate) fn outranks(&amp;self, other: &amp;Rank) -&gt; bool {</div>
+<div class="cl ctx">        use core::cmp::Reverse;</div>
+<div class="cl del">        (</div>
+<div class="cl del">            self.value,</div>
+<div class="cl del">            self.len,</div>
+<div class="cl del">            Reverse(self.creator),</div>
+<div class="cl del">            Reverse(self.hash),</div>
+<div class="cl del">        ) &gt; (</div>
+<div class="cl del">            other.value,</div>
+<div class="cl del">            other.len,</div>
+<div class="cl del">            Reverse(other.creator),</div>
+<div class="cl del">            Reverse(other.hash),</div>
+<div class="cl del">        )</div>
+<div class="cl add" data-tip="No creator criterion.">        (self.value, self.len, Reverse(self.hash)) &gt; (other.value, other.len, Reverse(other.hash))</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">}</div>
+<div class="cl ctx"> </div>
+<div class="cl add">/// FR21 operational admissibility of a Connected / Active candidate whose tip</div>
+<div class="cl add">/// is at sequence `tip`, on an active window `[tail, head]` (`S_tail`,</div>
+<div class="cl add">/// `S_head`) of configured length `w` (Story 6.2 D3, DEC-154).</div>
+<div class="cl add">///</div>
+<div class="cl add">/// The window only grows to `w` in Ready and then stays there (every extension</div>
+<div class="cl add">/// past it advances the tail once), so no maturity flag is kept: the chain has</div>
+<div class="cl add">/// matured iff `head &#x2212; tail + 1 &#x2265; w`. Before that every candidate is</div>
+<div class="cl add">/// genesis-anchored and spans `#0` to its tip &#x2014; the bootstrap case, always</div>
+<div class="cl add">/// admissible. Once matured, a candidate forks at or above `S_tail` (DEC-125)</div>
+<div class="cl add">/// and the active chain is retained down to `S_tail` (below-tail retention 0,</div>
+<div class="cl add">/// `snake_chain::BELOW_TAIL_RETENTION`), so its continuous tip-ending segment</div>
+<div class="cl add">/// is `[tail, tip]`: admissible iff it covers `w`, i.e. `tip &#x2265; tail + w &#x2212; 1`.</div>
+<div class="cl add">/// Story 9.7 revisits this if it retains blocks below `S_tail`.</div>
+<div class="cl add">pub(crate) fn is_admissible(tail: u32, head: u32, tip: u32, w: u32) -&gt; bool {</div>
+<div class="cl add" data-tip="The window has reached W.">    let matured = u64::from(head) + 1 &gt;= u64::from(tail) + u64::from(w);</div>
+<div class="cl add" data-tip="tip &gt;= tail + W - 1.">    !matured || u64::from(tip) + 1 &gt;= u64::from(tail) + u64::from(w)</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div></div></div>
+</article></section>
+<section class="filesec" id="f-moonblokz-blockchain-src-staged_validation-rs"><header class="fh"><h3>moonblokz-blockchain/src/staged_validation.rs</h3><span class="badge">+21</span><p>The header form.</p></header><article class="card" id="s-variants">
+  <header><p class="kicker">added</p><h4>Two <code>Tier1Failure</code> variants</h4><div class="tags"><span class="tag add" data-tip="AC6">header form, intake signature</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>VoteHeaderForm</code> (from the gate) and <code>CreatorSignatureInvalid</code> (from the stateful intake).</p>
+    <p><span class="lab">Why it matters</span>Both map to <code>Rejected(InvalidEvidence)</code>; the cause stays distinguishable in tests.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/staged_validation.rs:132</div><div class="code"><div class="cl add">    /// FR9 Tier 1 header vote form (Story 6.2 D6, DEC-157): a normal block</div>
+<div class="cl add">    /// (`first_voted_node == creator`) with a non-zero</div>
+<div class="cl add">    /// `consumed_votes_from_first_voted_node`, or a deviation block whose</div>
+<div class="cl add">    /// `consumed_votes` exceeds it. Every valid block satisfies the form in</div>
+<div class="cl add">    /// every phase (the FR37 pre-credit snapshots and FR38, DEC-156).</div>
+<div class="cl add">    VoteHeaderForm,</div>
+<div class="cl add">    /// FR9 Tier 1 case (2) (Story 6.2 D6, DEC-157): in ready state, the block</div>
+<div class="cl add">    /// creator signature fails against a key that is the same on every branch</div>
+<div class="cl add">    /// that can connect (node #0, or a node seeded at or below `S_tail`).</div>
+<div class="cl add">    /// Produced in `Blockchain::tier1_admit`, which holds the key state.</div>
+<div class="cl add">    CreatorSignatureInvalid,</div></div></div>
+</article>
+<article class="card" id="s-form">
+  <header><p class="kicker">modified</p><h4><code>tier1_gate</code> &#x2014; the header vote form</h4><div class="tags"><span class="tag mod" data-tip="AC6">header form</span><span class="tag fr" data-tip="FR9">intake checks, Tier 1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Normal form: no deviation field; deviation form: <code>consumed_votes &#x2264; cvffvn</code>.</p>
+    <p><span class="lab">Why it matters</span>Every valid block satisfies it (the pre-credit snapshots, and the top holding the most votes), so it is exact evidence in every phase, side blocks included.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/staged_validation.rs:260</div><div class="code"><div class="cl ctx">    if block.len() &gt; block_size_limit as usize {</div>
+<div class="cl ctx">        return Err(Tier1Failure::BlockTooLarge); // AC8 (durable-locked config)</div>
+<div class="cl ctx">    }</div>
+<div class="cl add">    // Header vote form (Story 6.2 D6, DEC-157): implied by the FR37 snapshots</div>
+<div class="cl add">    // and FR38 for every valid block, so it is exact evidence in every phase.</div>
+<div class="cl add">    let form_holds = if block.first_voted_node() == block.creator() {</div>
+<div class="cl add">        block.consumed_votes_from_first_voted_node() == 0</div>
+<div class="cl add">    } else {</div>
+<div class="cl add" data-tip="I(av x) &lt;= I(av top).">        block.consumed_votes() &lt;= block.consumed_votes_from_first_voted_node()</div>
+<div class="cl add">    };</div>
+<div class="cl add">    if !form_holds {</div>
+<div class="cl add">        return Err(Tier1Failure::VoteHeaderForm);</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-moonblokz-blockchain-src-intake-rs"><header class="fh"><h3>moonblokz-blockchain/src/intake.rs</h3><span class="badge">+37 / &#x2212;23</span><p>The admitted slot (tests adapted).</p></header><article class="card" id="i-classify">
+  <header><p class="kicker">modified</p><h4><code>classify_block</code> returns the admitted slot</h4><div class="tags"><span class="tag mod" data-tip="AC1, D1, DEC-152">comparison candidates</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Every return becomes a pair; only a Tier 1 admission carries <code>Some(idx)</code>.</p>
+    <p><span class="lab">Why it matters</span>The judged head reaches <code>receive_block</code> without changing <code>tier1_admit</code>&#x2019;s 104 call sites.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/intake.rs:101</div><div class="code"><div class="cl add">/// Also returns the admitted block&#x27;s slot, so the caller can hand it to the</div>
+<div class="cl add">/// FR22 comparison at the end of the admission (Story 6.2 D1, DEC-152).</div>
+<div class="cl add">///</div>
+<div class="cl ctx">pub(crate) fn classify_block&lt;</div>
+<div class="cl ctx">    C,</div>
+<div class="cl ctx">    S,</div>
+<div class="cl el">17 unchanged lines</div>
+<div class="cl ctx">    block: &amp;BlockView&lt;&#x27;_&gt;,</div>
+<div class="cl ctx">    window: Option&lt;(u32, u32)&gt;,</div>
+<div class="cl ctx">    now: u64,</div>
+<div class="cl del">) -&gt; ReceiveBlockOutcome</div>
+<div class="cl add">) -&gt; (ReceiveBlockOutcome, Option&lt;u32&gt;)</div>
+<div class="cl ctx">where</div>
+<div class="cl ctx">    C: CryptoTrait,</div>
+<div class="cl ctx">    S: StorageTrait,</div>
+<div class="cl el">6 unchanged lines</div>
+<div class="cl ctx">    //    retained).</div>
+<div class="cl ctx">    let hash = block.hash();</div>
+<div class="cl ctx">    if bc.block_tree_contains(block.sequence(), &amp;hash) {</div>
+<div class="cl del">        return ReceiveBlockOutcome::DuplicateKnown;</div>
+<div class="cl add">        return (ReceiveBlockOutcome::DuplicateKnown, None);</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    // 2. FR60 out-of-snake-chain-window discard &#x2014; ready state only. `None`</div>
+<div class="cl el">17 unchanged lines</div>
+<div class="cl ctx">                // FR64 (Epic 11 `LogSink`): emit `long-disconnect-detected`</div>
+<div class="cl ctx">                // carrying S_new = block.sequence(), the incoming block hash,</div>
+<div class="cl ctx">                // and the local (S_tail, S_head). Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl del">                return ReceiveBlockOutcome::Rejected(RejectReason::OutOfWindow);</div>
+<div class="cl add">                return (</div>
+<div class="cl add">                    ReceiveBlockOutcome::Rejected(RejectReason::OutOfWindow),</div>
+<div class="cl add">                    None,</div>
+<div class="cl add">                );</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            WindowVerdict::BelowTail =&gt; {</div>
+<div class="cl del">                return ReceiveBlockOutcome::Rejected(RejectReason::OutOfWindow);</div>
+<div class="cl add">                return (</div>
+<div class="cl add">                    ReceiveBlockOutcome::Rejected(RejectReason::OutOfWindow),</div>
+<div class="cl add">                    None,</div>
+<div class="cl add">                );</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            WindowVerdict::InWindow =&gt; {}</div>
+<div class="cl ctx">        }</div>
+<div class="cl el">13 unchanged lines</div>
+<div class="cl ctx">        // FR64 (Epic 11 `LogSink`): emit `chain-config-mismatch-discarded`</div>
+<div class="cl ctx">        // carrying the discarded block hash, block.sequence(), and</div>
+<div class="cl ctx">        // block.creator(). Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl del">        return ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence);</div>
+<div class="cl add">        return (</div>
+<div class="cl add">            ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence),</div>
+<div class="cl add">            None,</div>
+<div class="cl add">        );</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    // 4. Story 4.2 Tier 1 admission. `hash` (computed once in step 1) is</div>
+<div class="cl ctx">    //    threaded in; admission trusts this dispatcher&#x27;s FR11 dedup and does</div>
+<div class="cl ctx">    //    not re-check it, then does the storage-first insert at `Stored` and</div>
+<div class="cl ctx">    //    runs the Story 4.4 FR19 chain_heads mutation events (`now` stamps the</div>
+<div class="cl ctx">    //    head arrival timestamp / bootstrap scheduling).</div>
+<div class="cl ctx">    match bc.tier1_admit(block, &amp;hash, now) {</div>
+<div class="cl del">        Ok(_) =&gt; ReceiveBlockOutcome::AcceptedSilently,</div>
+<div class="cl del">        Err(AdmitError::Rejected(_)) | Err(AdmitError::InvalidExtension) =&gt; {</div>
+<div class="cl del">            ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence)</div>
+<div class="cl del">        }</div>
+<div class="cl add" data-tip="The first comparison candidate.">        Ok(idx) =&gt; (ReceiveBlockOutcome::AcceptedSilently, Some(idx)),</div>
+<div class="cl add">        Err(AdmitError::Rejected(_)) | Err(AdmitError::InvalidExtension) =&gt; (</div>
+<div class="cl add">            ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence),</div>
+<div class="cl add">            None,</div>
+<div class="cl add">        ),</div>
+<div class="cl ctx">        // Operational (capacity/persistence) refusal &#x2014; NOT an FR10 validity</div>
+<div class="cl ctx">        // classification. `TableFull` becomes unreachable once Story 4.4</div>
+<div class="cl ctx">        // `chain_heads` eviction lands.</div>
+<div class="cl del">        Err(AdmitError::TableFull) | Err(AdmitError::StorageSaveFailed) =&gt; {</div>
+<div class="cl del">            ReceiveBlockOutcome::Rejected(RejectReason::Unstorable)</div>
+<div class="cl del">        }</div>
+<div class="cl add">        Err(AdmitError::TableFull) | Err(AdmitError::StorageSaveFailed) =&gt; (</div>
+<div class="cl add">            ReceiveBlockOutcome::Rejected(RejectReason::Unstorable),</div>
+<div class="cl add">            None,</div>
+<div class="cl add">        ),</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">}</div></div></div>
+</article></section>
+<section class="filesec" id="f-moonblokz-blockchain-src-node_info-rs"><header class="fh"><h3>moonblokz-blockchain/src/node_info.rs</h3><span class="badge">+10</span><p>The seed-source read.</p></header><article class="card" id="n-seed">
+  <header><p class="kicker">added</p><h4><code>seed_source_of</code></h4><div class="tags"><span class="tag add" data-tip="AC6, D6">branch-independent keys</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A node&#x2019;s seed-source slot, or the released sentinel; <code>None</code> if unseeded.</p>
+    <p><span class="lab">Why it matters</span>The branch-independent-key test compares that block&#x2019;s sequence with <code>S_tail</code>.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/node_info.rs:128</div><div class="code"><div class="cl add">    /// `node_id`&#x27;s FR50 seed-source block-table index, or</div>
+<div class="cl add">    /// [`SEED_SOURCE_RELEASED`] once that block left the tail; `None` while the</div>
+<div class="cl add">    /// node is unseeded. Read by the ready-state intake&#x27;s branch-independent-key</div>
+<div class="cl add">    /// test (Story 6.2 D6).</div>
+<div class="cl add">    pub(crate) fn seed_source_of(&amp;self, node_id: u32) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        self.slot(node_id)</div>
+<div class="cl add">            .map(|slot| self.seed_source_idx[slot])</div>
+<div class="cl add">            .filter(|&amp;idx| idx != NONE_REF)</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+  </section>
+
+  <section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">Seventeen new blockchain tests (309 &#x2192; 326) and seven new vote tests (51 &#x2192; 58). Negative
+      checks: comparing before the continuation fails <code>fr22_compares_after_the_continuation</code>; the old post-credit
+      snapshot definition (DEC-074) in <code>check_header</code> fails <code>i09_vote_headers_are_verified_at_ready_intake</code>; restoring the
+      creator&#x2019;s credit subtraction in undo fails two vote tests.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>File</th><th>Covers</th><th>What it asserts</th></tr></thead>
+      <tbody><tr><td class="mono">fr22_side_extension_and_fork_that_outrank_switch</td><td class="mono dim">api.rs</td><td>side extension and fork reach the seam (AC10.1-2, AC4)</td><td>A lower fork does not switch; its extension past the active value does; a fork from #1 does; direct <code>switch_target</code> cases (valued head, interior block, active head, none).</td></tr><tr><td class="mono">fr22_equal_value_goes_to_the_larger_tip</td><td class="mono dim">api.rs</td><td>tie-break by size (AC10.1)</td><td>Equal value: a smaller tip never switches (both hash orders); a larger tip does.</td></tr><tr><td class="mono">fr22_tie_goes_to_the_lower_hash_not_the_creator</td><td class="mono dim">api.rs</td><td>tie-break by hash, no creator (AC10.1)</td><td>Equal value and size: node 0&#x2019;s tip wins only with the lower hash &#x2014; never by its lower creator id.</td></tr><tr><td class="mono">fr22_connected_orphans_and_the_retarget_reach_the_seam</td><td class="mono dim">api.rs</td><td>newly connected branches and retargets, in any arrival order (AC10.3-4, AC9)</td><td>Two orphans connected in one driver pass: the higher is the target in three arrival orders; a Tier 2 deletion&#x2019;s retarget onto a heavier parent is the target.</td></tr><tr><td class="mono">fr22_ready_entry_and_restart_compare_side_heads</td><td class="mono dim">api.rs</td><td>Ready entry and restart compare (AC10.5, AC10.11)</td><td>A join through the processing pass with a heavier side fork reports it; so does the restart, whose rebuild marks the active blocks.</td></tr><tr><td class="mono">fr22_admissibility_follows_the_w4_window</td><td class="mono dim">api.rs</td><td>admissibility on a matured window (AC10.6, AC10.10)</td><td>Matured four-block window: a shorter heavier branch waits until it covers the window; the late case after the head moved on.</td></tr><tr><td class="mono">fr22_non_triggers_compare_nothing</td><td class="mono dim">api.rs</td><td>events that cannot raise a side value (AC10.7)</td><td>A dropped win stays uncompared through direct and continuation extensions and a tail advance; a 0-valued side block does not switch.</td></tr><tr><td class="mono">fr22_comparison_reads_nothing</td><td class="mono dim">api.rs</td><td>the comparison reads nothing (AC10.8)</td><td>A size-and-value tie decided by hash while the active tip&#x2019;s slot fails every read.</td></tr><tr><td class="mono">fr22_compares_after_the_continuation</td><td class="mono dim">api.rs</td><td>comparison after the continuation (AC10.13)</td><td>A fork outranking the active branch at intake but not after the same admission&#x2019;s continuation does not switch.</td></tr><tr><td class="mono">i09_vote_headers_are_verified_at_ready_intake</td><td class="mono dim">api.rs</td><td>vote-header check at Ready intake (AC10.9, AC5)</td><td>Seven inconsistent headers refused with nothing stored; the correct deviation accepted; the penalty and reset wipe the credits it carried.</td></tr><tr><td class="mono">i09_mismatch_in_the_fr3_pass_is_deleted</td><td class="mono dim">api.rs</td><td>vote-header check in the processing pass (AC10.9)</td><td>A wrong normal value and three deviation cases each deleted by the processing pass; Ready on the valid prefix.</td></tr><tr><td class="mono">header_vote_form_is_refused_while_collecting</td><td class="mono dim">api.rs</td><td>header form in every phase (AC6)</td><td>Both form violations refused by a collecting node.</td></tr><tr><td class="mono">fr28_two_stage_scoring_end_to_end</td><td class="mono dim">api.rs</td><td>two-stage deviation scoring (AC10.10)</td><td>An active deviation loses to the late normal block; reversed, it does not win; the all-zero tie pinned for both hash orders.</td></tr><tr><td class="mono">ready_intake_checks_branch_independent_signatures</td><td class="mono dim">api.rs</td><td>intake signature for node 0 (AC10.11, AC6)</td><td>Node 0: a forged fork, a forged orphan and a malformed form refused with nothing stored; a good fork marked; node 1 inside the window not judged.</td></tr><tr><td class="mono">branch_independent_keys_beyond_node_zero</td><td class="mono dim">api.rs</td><td>intake signature beyond node 0 (AC10.11, AC6)</td><td>A node seeded at <code>S_tail</code> and one with a released source are judged; one seeded inside the window is not; a head extension and a good orphan are marked.</td></tr><tr><td class="mono">a_verified_block_is_not_verified_again</td><td class="mono dim">api.rs</td><td>verify once (AC10.11)</td><td>A marked Stored child with a bad signature is promoted unverified; unmarked it is deleted; the freed slot&#x2019;s next occupant starts unmarked.</td></tr><tr><td class="mono">branch_value::admissibility_follows_the_window</td><td class="mono dim">branch_value.rs</td><td>admissibility from the window (AC3)</td><td>Before maturity, the matured bound, the first matured window, no overflow.</td></tr><tr><td class="mono">deviation_credits_are_wiped_and_undo_restores_from_snapshots</td><td class="mono dim">vote lib.rs</td><td>undo from the snapshots (AC5)</td><td>A deviation crediting creator and top: header passes, both wiped, undo restores the pre-state.</td></tr><tr><td class="mono">penalty_applies_when_the_first_voted_node_holds_no_vote</td><td class="mono dim">vote lib.rs</td><td>deviation recognition (AC5)</td><td>A top at 0 credited in the deviation is still reset; undo restores 0.</td></tr><tr><td class="mono">creator_self_credit_round_trips_through_undo</td><td class="mono dim">vote lib.rs</td><td>undo from the snapshots (AC5)</td><td>Own-block credit wiped; undo does not subtract it.</td></tr><tr><td class="mono">check_header_rejects_each_inconsistent_field</td><td class="mono dim">vote lib.rs</td><td>vote-header check (AC5)</td><td>Each rule&#x2019;s mismatch, a deviation counting its own credit, and the partial-projection skip of the top&#x2019;s identity.</td></tr><tr><td class="mono">check_header_skips_unseeded_values_in_a_partial_projection</td><td class="mono dim">vote lib.rs</td><td>where the check applies (AC5)</td><td>Unseeded creator not judged; the normal form still is.</td></tr><tr><td class="mono">check_header_reports_interest_overflow_only_where_it_judges</td><td class="mono dim">vote lib.rs</td><td>vote-header check errors (AC5)</td><td>Overflow is an error where a value is judged, nothing for an unseeded node.</td></tr><tr><td class="mono">check_header_requires_parameters</td><td class="mono dim">vote lib.rs</td><td>vote-header check errors (AC5)</td><td>NotParameterized before a configuration.</td></tr></tbody></table></div>
+    <p class="prose" style="margin-top:14px"><b>Changed tests:</b></p>
+    <ul class="prose"><li>Twelve Story 6.1 branch-value tests moved to real vote headers (commit <code>b0d6971</code>, green before the check was switched on): new helpers <code>alt</code>, <code>real_on</code>, <code>resign</code>, <code>votes_for</code>, <code>vote_snapshot</code>, <code>v</code>; active blocks alternate node 0 and node 1, side blocks keep free values.</li><li><code>rank_orders_by_value_then_size_then_hash</code> replaces the creator-aware rank test.</li><li>The eleven <code>classify_block</code> callers in <code>intake.rs</code> tests take <code>.0</code>; the init equivalence tests name <code>last_switch_target</code>.</li><li>moonblokz-vote fixtures use the normal form (<code>first_voted_node = creator</code>).</li></ul>
+  </section>
+
+  <section class="b prose" id="open">
+    <h2>Handed on</h2>
+    <ul><li><b>Chain switch (Story&#xA0;6.3)</b>: implement <code>switch_toward</code> and remove <code>last_switch_target</code>; skip re-verification of marked blocks in the replay and the restore; decide the undo of pre-seed-zone blocks; rule on the cheap verification zone being empty while the verification horizon is 0; bound repeated forced attempts by registered forgers.</li><li><b>Support messages (Story&#xA0;6.4)</b>: the deviation-endorsement formula still assumes every registered node holds at least one vote (FR12 (a)).</li><li><b>Approval evidence (Stories&#xA0;6.6 / 6.7)</b>: the value of the evidence block (DEC-143), and the rule that only the deviation&#x2019;s creator extends its branch (I-11).</li><li><b>Ordinary block creation (Story&#xA0;8.3)</b>: building headers with the pre-credit snapshots.</li><li><b>Verification horizon (Story&#xA0;9.7)</b>: Ready on a short chain beside a higher segment (D56, O-013), weighing acquisition capture by a forged segment (AR-014); admissibility if blocks below <code>S_tail</code> are retained.</li><li><b>Creator entitlement (Epic&#xA0;8)</b>: the creator id range in a partial projection (I-10).</li><li><b>Merge order:</b> moonblokz-vote&#xA0;#4, then moonblokz-blockchain&#xA0;#29, then moonblokz-info&#xA0;#38.</li></ul>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span>Where <code>check_header</code> judges matches the processing-pass seeding: a floor-seeded creator is judged (the check runs after the balance-block seeding), an unseeded one is not, and the top&#x2019;s identity only in a complete projection.</span></label></li><li><label><input type="checkbox" id="ck1"><span><code>undo_value_for</code>: the early return covers exactly the creator and a deviation&#x2019;s top, and <code>apply_block</code> overwrote exactly those two slots.</span></label></li><li><label><input type="checkbox" id="ck2"><span><code>key_is_branch_independent</code>: no path leaves a seed source pointing at a freed or reused slot (the tail release sets the sentinel; atomic recovery resets the projection).</span></label></li><li><label><input type="checkbox" id="ck3"><span><code>switch_target</code>: every candidate that is not a valued, Connected, admissible head drops out in <code>head_rank</code> / <code>consider</code>, including a fork the same admission&#x2019;s tail advance released.</span></label></li><li><label><input type="checkbox" id="ck4"><span>The intake mark is set before <code>insert_at</code>, and nothing clears it short of a new entry; a local failure after a successful verification leaves a correctly marked Stored block.</span></label></li><li><label><input type="checkbox" id="ck5"><span>The comparison is RAM-only: no storage read on any path from <code>switch_target</code>.</span></label></li><li><label><input type="checkbox" id="ck6"><span>The vote economics are unchanged: the creator reset still wipes own-block credits, so neither colluders concentrating votes (AR-003) nor node 0&#x2019;s self-vote (AR-012) gains a lever.</span></label></li><li><label><input type="checkbox" id="ck7"><span>Interim behaviour: a win before the chain-switch story is dropped and resurfaces at the head&#x2019;s next extension or at a restart. Acceptable until then?</span></label></li></ol>
+  </section>
+
+  <footer>Generated by <code>story-6-2-review.gen.py</code> from git objects only (<code>git show</code> of each merge base
+    and the story branches; no working tree) and the footprint measurement. Re-run it after any change to the branches:
+    the code comes from the source, the prose does not.</footer>
+</main>
+</div>
+<div id="tip"></div>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+let gen = 0;
+function renderDiagrams(){
+  const my = ++gen;
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    flowchart:{htmlLabels:true, useMaxWidth:true},
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+my, src);
+      if (my !== gen) return;
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>
+</body>
+</html>

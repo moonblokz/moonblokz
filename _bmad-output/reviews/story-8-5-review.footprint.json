@@ -1,0 +1,149 @@
+{
+ "schnorr": {
+  "node": {
+   "flash": 181596,
+   "ram_static": 136448,
+   "core1_stack": 8192,
+   "links_blockchain": true,
+   "chain_pool": 120224,
+   "peak": 29688,
+   "poll_frame": 4144,
+   "vm_mnemonics": []
+  },
+  "blockchain": {
+   "flash": 129808,
+   "ram": 115736,
+   "stack": {
+    "receive_block": 19964,
+    "initialize_from_storage": 22948,
+    "process_genesis": 17436,
+    "on_tick": 23812,
+    "receive_support": 10588
+   }
+  },
+  "budget": {
+   "limit": 270336,
+   "total": 249334,
+   "margin": 21002,
+   "estimated_rows": {
+    "radio-lib memory-config-medium": 61440,
+    "crypto-lib scratch": 4096,
+    "Core 1 radio tasks (not linked yet)": 10240
+   },
+   "chain_pool": 120224,
+   "pool_overhead": 4488,
+   "task_poll_frame": 4144,
+   "main_stack_available": 58112,
+   "stack_required": 37110,
+   "stack_ok": true,
+   "slot_per_node": 50,
+   "max_nodes_fit": 1436
+  },
+  "estimate": {
+   "flash": 181596,
+   "ram_other": 128256,
+   "stack_reserved": 8192,
+   "stack_peak": 29688,
+   "blockchain_added": false
+  },
+  "scheme": "schnorr"
+ },
+ "bls-min-sig": {
+  "node": {
+   "flash": 255348,
+   "ram_static": 114432,
+   "core1_stack": 8192,
+   "links_blockchain": true,
+   "chain_pool": 98208,
+   "peak": 47616,
+   "poll_frame": 4272,
+   "vm_mnemonics": []
+  },
+  "blockchain": {
+   "flash": 172576,
+   "ram": 93664,
+   "stack": {
+    "receive_block": 39664,
+    "initialize_from_storage": 42656,
+    "process_genesis": 31016,
+    "on_tick": 43480,
+    "receive_support": 23136
+   }
+  },
+  "budget": {
+   "limit": 270336,
+   "total": 249728,
+   "margin": 20608,
+   "estimated_rows": {
+    "radio-lib memory-config-medium": 61440,
+    "crypto-lib scratch": 4096,
+    "Core 1 radio tasks (not linked yet)": 10240
+   },
+   "chain_pool": 98208,
+   "pool_overhead": 4544,
+   "task_poll_frame": 4272,
+   "main_stack_available": 80128,
+   "stack_required": 59520,
+   "stack_ok": true,
+   "slot_per_node": 115,
+   "max_nodes_fit": 437
+  },
+  "estimate": {
+   "flash": 255348,
+   "ram_other": 106240,
+   "stack_reserved": 8192,
+   "stack_peak": 47616,
+   "blockchain_added": false
+  },
+  "scheme": "bls-min-sig"
+ },
+ "bls-min-pk": {
+  "node": {
+   "flash": 251176,
+   "ram_static": 101056,
+   "core1_stack": 8192,
+   "links_blockchain": true,
+   "chain_pool": 84832,
+   "peak": 58080,
+   "poll_frame": 4120,
+   "vm_mnemonics": []
+  },
+  "blockchain": {
+   "flash": 172272,
+   "ram": 80384,
+   "stack": {
+    "receive_block": 46768,
+    "initialize_from_storage": 49392,
+    "process_genesis": 49904,
+    "on_tick": 50568,
+    "receive_support": 34216
+   }
+  },
+  "budget": {
+   "limit": 270336,
+   "total": 249432,
+   "margin": 20904,
+   "estimated_rows": {
+    "radio-lib memory-config-medium": 61440,
+    "crypto-lib scratch": 4096,
+    "Core 1 radio tasks (not linked yet)": 10240
+   },
+   "chain_pool": 84832,
+   "pool_overhead": 4448,
+   "task_poll_frame": 4120,
+   "main_stack_available": 93504,
+   "stack_required": 72600,
+   "stack_ok": true,
+   "slot_per_node": 67,
+   "max_nodes_fit": 522
+  },
+  "estimate": {
+   "flash": 251176,
+   "ram_other": 92864,
+   "stack_reserved": 8192,
+   "stack_peak": 58080,
+   "blockchain_added": false
+  },
+  "scheme": "bls-min-pk"
+ }
+}

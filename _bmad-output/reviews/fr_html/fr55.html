@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR55 – Dedicated local transaction-creation surface</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#f3e8ff', primaryTextColor:'#581c87', primaryBorderColor:'#a855f7', lineColor:'#581c87', secondaryColor:'#e9d5ff', tertiaryColor:'#faf5ff'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #581c87 0%, #a855f7 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(88,28,135,0.30);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.05em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #581c87;
+    border-bottom: 3px solid #a855f7;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #7e22ce; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #581c87, #a855f7);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR55)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #e9d5ff;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #faf5ff; color: #581c87; font-weight: 700; }
+  tr:nth-child(even) td { background: #f5f3ff; }
+  code {
+    background: #faf5ff;
+    color: #581c87;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #a855f7;
+    background: #faf5ff;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #581c87; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #e9d5ff;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.rule { background: #ede9fe; color: #5b21b6; }
+  .badge.no { background: #fee2e2; color: #991b1b; }
+  .badge.yes { background: #d1fae5; color: #065f46; }
+  .badge.outcome { background: #fef3c7; color: #92400e; }
+  .badge.contract { background: #dbeafe; color: #1e40af; }
+  .outcome-card {
+    border-left: 5px solid;
+    padding: 14px 18px;
+    margin: 12px 0;
+    border-radius: 6px;
+  }
+  .outcome-card.created {
+    border-left-color: #10b981;
+    background: #ecfdf5;
+  }
+  .outcome-card.held {
+    border-left-color: #f59e0b;
+    background: #fffbeb;
+  }
+  .outcome-card.rejected {
+    border-left-color: #dc2626;
+    background: #fef2f2;
+  }
+  .outcome-card h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.05em;
+  }
+  .outcome-card.created h4 { color: #064e3b; }
+  .outcome-card.held h4 { color: #92400e; }
+  .outcome-card.rejected h4 { color: #991b1b; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #faf5ff 0%, white 100%);
+    border: 1px solid #e9d5ff;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #581c87; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #e9d5ff, transparent); margin: 22px 0; }
+  .contract-block {
+    background: #faf5ff;
+    border: 2px dashed #a855f7;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }
+  .contract-block h4 {
+    margin: 0 0 10px 0;
+    color: #581c87;
+    font-size: 1.05em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR55 – Dedicated local transaction-creation surface</h1>
+  <div class="subtitle">Külön lokális interfész tranzakció-létrehozáshoz – disztinkt az FR14/FR10 generikus submission felülettől. A hívó előre aláírt, complete tx-et ad át; a modul nem mutál, nem keres vote-target-et, csak validál és kategorizál.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A blockchain modulnak külön lokális tranzakció-létrehozó felületet kell exponálnia, megkülönböztetve az FR14 / FR10 generikus tranzakció-submission felületétől. Input contract — minden támogatott tranzakció-típushoz (<code>type=1</code> node transfer, <code>type=2</code> registration, <code>type=3</code> complex transaction) a hívó komplet tranzakció-struktúrát ad át az adott típushoz, már teljesen összeállítva és már a hívó által előállított signature byte-okat hordozva. <strong>A tranzakció-struktúra a <code>moonblokz-chain-types</code> crate-ben definiált tranzakció struct, ugyanaz, amit a radio-layer (FR14 / FR10) is fogad</strong> — NINCS külön local-interface tranzakció-formátum; a két felület byte-azonos tranzakciókat fogad. A blockchain modul nem konstruálja a tranzakció objektumot, nem tölt ki egyetlen mezőt sem, nem mutál egyetlen tranzakció-mezőt sem (a <code>vote</code> mezőt sem), és nem állít elő aláírást a hívó nevében. Vote-target rule: a hívó felelőssége megoldani a kívánt vote-target értéket (tipikusan a külső <code>scoring_module</code>-t konzultálva) és beilleszteni a tranzakció <code>vote</code> mezőjébe a felület hívása előtt. A blockchain modul <strong>nem módosítja a <code>vote</code> mezőt és nem konzultál a <code>scoring_module</code>-lal</strong> — viszont a kapott <code>vote</code> értéket <strong>ugyanazokkal a vote-target validation szabályokkal</strong> ellenőrzi, mint az ordinary FR14 / FR10 intake (vote-target validity FR37 szerint: az aktív láncon létező node-ra mutasson vagy essen a permanens node #0 kivétel alá; no-self-vote FR6; egyéb vote-invariánsok); érvénytelen <code>vote</code> ugyanúgy Deferred vagy Rejected outcome-mal tér vissza, mint radio-on. A signature scope tehát mindig lefedi az aktuálisan benne lévő <code>vote</code> értéket. A blockchain modul nem expone semmilyen sentinel marker-t, semmilyen szinkron <code>scoring_module</code> meghívást, és semmilyen kétfázisú assemble-then-sign workflow-t ezen a felületen. <strong>Caller-side post-acceptance commit protokoll a <code>scoring_module</code>-lal:</strong> külső megegyezés szerint a hívó a <code>scoring_module</code>-tól a query-kor csak <em>megkapja</em> a vote értéket (a score-t a scoring_module még NEM vonja le); csak akkor commit-tálja vissza a hívó a vote értéket a <code>scoring_module</code>-nak (jelezve, hogy a vote ténylegesen használatba került), ha az FR55 felület nem-Rejected outcome-mal tért vissza (Created vagy Held). Ezt a protokollt a blockchain modul nem implementálja és nem érvényesíti — de ez a rationale a fenti modify-nothing posture-ért. Validation contract — a kapott tranzakciót ugyanazon readiness, strukturális, és szemantikai szabályok szerint kell értékelni, amelyek a hagyományos FR14 / FR10 intake-et szabályozzák, ugyanazokkal az active-chain-függő ellenőrzésekkel: vote-target validity, no-self-vote, uniqueness, anchor-window bounds, UTXO-window bounds és signature validity. Outcome contract — a felület pontosan három top-level kimenetet ad vissza: <strong>Created</strong>, <strong>Held(reason)</strong>, vagy <strong>Rejected(reason)</strong>. Created azt jelenti, hogy a tranzakció lokálisan elfogadva és beillesztve a mempoolba ugyanazon hívás részeként az FR14 evaluable Accepted-to-mempool sub-state-ben; nincs külön submit lépés, és a tranzakció azonnal jogosult a következő blokk-létrehozásba beemelésre az FR45 szerint. Held(reason) azt jelenti, hogy a tranzakció be lett illesztve a mempoolba, de még nincs az evaluable Accepted-to-mempool sub-state-ben, mert valamilyen kontextus, ami a teljes klasszifikációhoz szükséges, még hiányzik; a tranzakciót az FR14 Deferred internal not-yet-evaluable marker-rel tartjuk, automatikusan újra értékelődik az FR15 szerint, amikor a hiányzó kontextus megérkezik, és további hívói akció nélkül felemelkedhet rendes mempool státuszba (az FR40 számára végig <code>In-mempool</code>-ként látszik, sub-state-megkülönböztetés nélkül). Az egyetlen Held reason a PRD-ben a <code>deferred</code>, amely az FR14 Deferred klasszifikációjának felel meg. Held tehát az explicit FR55-felületi jel arra, hogy a tranzakció a mempoolban van, de még nem értékelhető — disztinkt a Created (mempoolban, evaluable) és Rejected (nincs mempoolban) közül. Rejected(reason) lefed minden olyan eredményt, ami nem illesztett tranzakciót a mempoolba. Minimum, a rejection okok megkülönböztetik: (a) <code>not-ready</code>, amikor a modul nincs ready state-ben; és (b) <code>validation-failed(kind)</code>, ahol <code>kind</code> egy determinisztikus klasszifikáció a tranzakció mempool-be-nem-illesztésének okára. A <code>validation-failed(kind)</code> tér lefedi ugyanazokat a szemantikai kategóriákat, amelyeket az ordinary intake különben FR14 / FR10-on át nem-mempool-insertion kimenetekként expone — beleértve a duplicate / already-confirmed és ordinary invalidity okokat —, de ez a felület csak típusos rejection okokként expone, az egyetlen Rejected top-level kimenet alatt. Az FR14 Deferred eset szándékosan nem része a <code>validation-failed(kind)</code>-nak, mert beillesztett tranzakciót a mempoolba; a Held(deferred) top-level kimenet alatt jelentésre kerül, ezzel megőrizve az FR40 <code>In-mempool</code> reprezentációjának konzisztenciáját ugyanarra a fizikai állapotra. A <code>scoring_module</code> (külső, radio-message-sender-alapú scoring, amelyet upstream használnak, amikor a hívó kiválasztja a <code>vote</code> mezőt egy lokálisan készített tranzakcióhoz) disztinkt marad a blockchain modul belső vote moduljától (lásd FR34–FR38 és ADR-007), amely birtokolja a per-node accumulált vote-count tracking-et — beleértve az anti-capture interest growth-ot, creator reset block-létrehozáskor, és grace-period reset-et — és meghatározza a következő várt blokk-létrehozót abból az akkumulált állapotból.
+  </div>
+</div>
+
+<h2>1. A dedikált felület: FR14/FR10 vs FR55</h2>
+<div class="section">
+  <p>Az FR55 egy <strong>külön lokális interfész</strong>, ami szándékosan elkülönül az FR14/FR10 generikus tranzakció-submission felülettől:</p>
+
+  <div class="mermaid">
+graph LR
+    subgraph GEN ["FR14/FR10 - Generic submission surface"]
+        G1[Barki kuldhet tx-et<br/>radio-on at]
+        G2[Beerkezett tx]
+        G3[Mempool admission]
+    end
+    subgraph DED ["FR55 - Dedicated local creation surface"]
+        D1[Lokalis hivo<br/>mar alairva, complete]
+        D2[Direkt mempool<br/>insertion]
+        D3[Outcome: Created/Held/Rejected]
+    end
+    G1 --> G2
+    G2 --> G3
+    D1 --> D2
+    D2 --> D3
+  </div>
+
+  <table>
+    <thead><tr><th>Aspektus</th><th>FR14 / FR10 (generikus)</th><th>FR55 (dedikált, lokális)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Forrás</td>
+        <td>Hálózati radio-tx érkezés (peer-ek)</td>
+        <td>Lokális hívó (CLI, API, app)</td>
+      </tr>
+      <tr>
+        <td>Bemenet</td>
+        <td>Wire-formátumú serialized tx</td>
+        <td>Komplett tx-struktúra, már aláírva</td>
+      </tr>
+      <tr>
+        <td>Eredmény</td>
+        <td>Implicit mempool admission státusz</td>
+        <td>Tipusos outcome: Created / Held(reason) / Rejected(reason)</td>
+      </tr>
+      <tr>
+        <td>Submit lépés</td>
+        <td>FR14 + külön submit szakasz</td>
+        <td>Nincs külön submit – egy híváson belül</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> A lokális tranzakció-létrehozás <em>tipusos, szinkron, deterministic</em> visszajelzést igényel ahhoz, hogy a felhasználói felület (CLI/app) azonnal tudja, mi történt – ezért nem elegendő az FR14/FR10 implicit státusz, és ezért kell külön FR55 outcome contract.
+  </div>
+</div>
+
+<h2>2. Input contract: mit ad át a hívó és mit NEM csinál a modul</h2>
+<div class="section">
+  <div class="callout ok">
+    📦 <strong>Közös tranzakció-struct:</strong> A bemenet a <code>moonblokz-chain-types</code> crate-ben definiált tranzakció struct — <strong>ugyanaz a struct, amit a radio-layer (FR14 / FR10) is fogad</strong>. NINCS külön local-interface tranzakció-formátum; a két felület byte-azonos tranzakciókat fogad. Tehát egy lokálisan létrehozott tx és egy radio-on érkezett tx <em>strukturálisan megkülönböztethetetlen</em>.
+  </div>
+
+  <div class="contract-block">
+    <h4>Hívó felelőssége (kötelező)</h4>
+    <ul>
+      <li><span class="badge contract">complete</span> A komplett tranzakció-struktúra a megfelelő típushoz: <code>type=1</code> (node transfer), <code>type=2</code> (registration), <code>type=3</code> (complex).</li>
+      <li><span class="badge contract">complete</span> Minden mező kitöltve (semmi „opcionálisan üresen hagyott”).</li>
+      <li><span class="badge contract">signature</span> A hívó által előállított signature byte-ok már a struktúrában.</li>
+      <li><span class="badge contract">vote</span> A <code>vote</code> mező már beállítva a kívánt vote-target értékre (tipikusan külső <code>scoring_module</code> konzultáció után).</li>
+    </ul>
+  </div>
+
+  <div class="contract-block">
+    <h4>A modul NEM csinálja</h4>
+    <ul>
+      <li><span class="badge no">NEM</span> konstruálja a tranzakció objektumot.</li>
+      <li><span class="badge no">NEM</span> tölt ki kihagyott mezőket.</li>
+      <li><span class="badge no">NEM</span> mutál egyetlen tranzakció-mezőt sem (a <code>vote</code> mezőt sem).</li>
+      <li><span class="badge no">NEM</span> állít elő aláírást a hívó nevében.</li>
+      <li><span class="badge no">NEM</span> konzultál a <code>scoring_module</code>-lal.</li>
+    </ul>
+  </div>
+
+  <div class="callout warn">
+    <strong>Strikt input contract:</strong> A modul „read-only / validation-only" az input tranzakcióra nézve. Bármi, ami a tx-szerkezetében hibás, hiányos vagy mutált, validation-failed-be megy – nem javítja a modul. <strong>A validáció UGYANAZ, mint az FR14 / FR10 radio-path</strong> — a <code>vote</code> mező sem kivétel, azt is validálja a modul (lásd 3. szakasz).
+  </div>
+</div>
+
+<h2>3. Vote-target rule</h2>
+<div class="section">
+  <p>A <code>vote</code> mező egy speciális eset, ami fontos a vote-akkumulációs rendszerhez (FR37, ADR-007). Az FR55 szabálya:</p>
+
+  <ul>
+    <li><span class="badge rule">felelősség</span> A hívó <strong>előre megoldja</strong> a vote-target értéket – tipikusan a külső <code>scoring_module</code> konzultációja útján.</li>
+    <li><span class="badge rule">commit</span> A hívó <strong>beilleszti</strong> a vote-target értéket a <code>vote</code> mezőbe a felület hívása előtt.</li>
+    <li><span class="badge rule">signature scope</span> Az aláírás <strong>lefedi</strong> az aktuálisan benne lévő <code>vote</code> értéket – tehát ha utólag módosulna, az aláírás invalid lenne.</li>
+    <li><span class="badge rule">no-mutation</span> A modul a kapott <code>vote</code>-ot <strong>NEM módosítja</strong>, NEM hívja meg a <code>scoring_module</code>-t, és NEM ír alá.</li>
+    <li><span class="badge rule">validation IGEN</span> A modul <strong>validálja a <code>vote</code> mezőt is</strong> ugyanazon szabályok szerint, mint a radio-path FR14 / FR10 intake — vote-target validity (FR37: létező node az aktív láncon, vagy a permanens node #0 kivétel), no-self-vote (FR6), egyéb vote-invariánsok. Egy érvénytelen <code>vote</code> ugyanúgy Deferred vagy Rejected outcome-mal tér vissza, mintha radio-on érkezett volna.</li>
+  </ul>
+
+  <div class="callout info">
+    💡 <strong>"As-is" elfogadás vs "validation":</strong> A modul nem <em>módosítja</em> és nem <em>helyettesíti</em> a <code>vote</code> értéket — ezért a hívó által beadott aláírás minden esetben pontosan azon <code>vote</code> érték felett érvényes. Viszont a <code>vote</code> mezőt is <strong>validálja</strong> a vote-target invariánsok ellen — ez NEM ellentmondás: a validáció csak elfogadás/elutasítás döntést jelent, nem érték-mutációt.
+  </div>
+
+  <h3>3.1 Vote-target resolution flow (caller-side post-acceptance commit protokoll)</h3>
+  <div class="mermaid">
+sequenceDiagram
+    participant Caller
+    participant Scoring as scoring_module<br/>(external)
+    participant BC as Blockchain module<br/>(FR55 surface)
+
+    Caller->>Scoring: query desired vote-target
+    Scoring-->>Caller: vote value<br/>(NEM von le score-t még)
+    Caller->>Caller: commit vote into tx field<br/>+ sign tx (signature scope incl. vote)
+    Caller->>BC: FR55.create(signed_tx)
+    Note over BC: NEM hívja a scoring_module-t<br/>NEM módosítja a vote-ot<br/>NEM ír alá<br/>VALIDÁLJA a vote-ot is (FR14/FR10 szabályok)
+    BC->>BC: validate
+    BC-->>Caller: Created / Held / Rejected
+
+    alt Created vagy Held (NEM Rejected)
+        Caller->>Scoring: commit vote value (use confirmation)
+        Note over Scoring: score levonás<br/>(vote ténylegesen használva tx-ben)
+    else Rejected
+        Note over Caller,Scoring: NEM commit-eli vissza<br/>scoring_module NEM von le<br/>(legközelebb újrahasználható)
+    end
+  </div>
+
+  <div class="callout warn">
+    🔁 <strong>Caller-side post-acceptance commit protokoll:</strong> A <code>scoring_module</code> a query-kor csak <em>visszaadja</em> a vote értéket — NEM vonja le még a belső score-t. A score levonás csak akkor történik, amikor a hívó visszacommit-tálja az értéket a sikeres FR55 hívás után (Created vagy Held outcome). Ha az FR55 Rejected-tel tér vissza, a hívó NEM commit-tálja vissza — így a <code>scoring_module</code> a következő tranzakcióhoz <strong>újra használhatja</strong> az ott lévő score-t. Ez a protokoll <strong>teljesen a blockchain modulon KÍVÜL</strong> implementálódik — a modul nem ismeri, nem érvényesíti, de ez a rationale a fenti modify-nothing posture-ért.
+  </div>
+
+  <div class="callout danger">
+    <strong>Explicit kizárások a blockchain modul felé:</strong>
+    <ul>
+      <li>Semmilyen sentinel marker (pl. „resolve later” érték).</li>
+      <li>Semmilyen szinkron <code>scoring_module</code> meghívás a modul által.</li>
+      <li>Semmilyen kétfázisú assemble-then-sign workflow.</li>
+    </ul>
+    Minden vote-target resolution <strong>teljesen a blockchain modulon kívül</strong> történik (caller-side); a modul csak a már megoldott, beillesztett, aláírt tx-szel találkozik.
+  </div>
+</div>
+
+<h2>4. Validation contract</h2>
+<div class="section">
+  <p>A kapott tx ugyanazon szabályok szerint validálódik, mint az ordinary FR14/FR10 intake:</p>
+
+  <table>
+    <thead><tr><th>Ellenőrzés-kategória</th><th>Részletek</th></tr></thead>
+    <tbody>
+      <tr><td>Readiness</td><td>Modul ready state-ben van?</td></tr>
+      <tr><td>Strukturális</td><td>Tx-struktúra parseable, mezők típusosan helyesek</td></tr>
+      <tr><td>Szemantikai</td><td>Type-specifikus szabályok (transfer, registration, complex)</td></tr>
+      <tr><td>Vote-target validity</td><td>A <code>vote</code> érték érvényes vote-target az active chain szerint</td></tr>
+      <tr><td>No-self-vote</td><td><code>initializer != vote</code> (kivéve FR54 chain-wide kivétel: <code>0 == 0</code>)</td></tr>
+      <tr><td>Uniqueness</td><td>Nem duplikálva (nem szerepel már aktív chain-en vagy mempoolban)</td></tr>
+      <tr><td>Anchor-window bounds</td><td><code>anchor_sequence ≥ S_tail</code> és <code>anchor_sequence ≤ active_head_sequence</code></td></tr>
+      <tr><td>UTXO-window bounds</td><td>Referált UTXO-k az aktív ablakban</td></tr>
+      <tr><td>Signature validity</td><td>Aláírás verifikál a deklarált aláíró kulcsával</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>„Ugyanaz, mint FR14/FR10”:</strong> Az FR55 felület „semantikai shortcut”-ot ad a lokális tx-létrehozáshoz, de nem ad „lazább” validációt. Egy FR55-create-rel beadott tx ugyanúgy érvényes (vagy érvénytelen), mint ha radio-on érkezett volna.
+  </div>
+</div>
+
+<h2>5. Outcome contract: három top-level kimenet</h2>
+<div class="section">
+  <p>Az FR55 felület <strong>pontosan három</strong> top-level kimenetet adhat vissza:</p>
+
+  <div class="outcome-card created">
+    <h4>✅ Created</h4>
+    <ul>
+      <li>Tx <strong>elfogadva</strong> lokálisan és <strong>beillesztve a mempoolba</strong> ugyanazon hívás részeként.</li>
+      <li>FR14 <strong>Accepted-to-mempool sub-state</strong> – evaluable.</li>
+      <li>Nincs külön submit lépés.</li>
+      <li>Azonnal jogosult a következő blokk-létrehozásba beemelésre (FR45).</li>
+    </ul>
+  </div>
+
+  <div class="outcome-card held">
+    <h4>⏸ Held(reason)</h4>
+    <ul>
+      <li>Tx <strong>beillesztve a mempoolba</strong>, de még nincs az evaluable Accepted-to-mempool sub-state-ben.</li>
+      <li>FR14 <strong>Deferred internal not-yet-evaluable marker</strong>.</li>
+      <li>FR15 szerint <strong>automatikusan újra értékelődik</strong>, amikor a hiányzó kontextus megérkezik.</li>
+      <li>További hívói akció nélkül promóválódhat rendes mempool státuszba.</li>
+      <li>FR40-nek végig <code>In-mempool</code>-ként látszik (sub-state-megkülönböztetés nélkül).</li>
+      <li><strong>Egyetlen Held reason:</strong> <code>deferred</code>.</li>
+    </ul>
+  </div>
+
+  <div class="outcome-card rejected">
+    <h4>❌ Rejected(reason)</h4>
+    <ul>
+      <li>Tx <strong>NEM</strong> került a mempoolba.</li>
+      <li>Minimum két reason-kategória:
+        <ul>
+          <li><code>not-ready</code> – modul nincs ready state-ben.</li>
+          <li><code>validation-failed(kind)</code> – <code>kind</code> determinisztikus klasszifikáció.</li>
+        </ul>
+      </li>
+      <li><code>validation-failed(kind)</code> lefedi a FR14/FR10 nem-mempool-insertion kategóriáit: duplicate / already-confirmed / ordinary invalidity – ezek tipusos rejection okokként.</li>
+    </ul>
+  </div>
+
+  <h3>5.1 Outcome decision flow</h3>
+  <div class="mermaid">
+graph TD
+    A[Caller hivja FR55-ot<br/>signed, complete tx-szel] --> B{Module ready state?}
+    B -->|nem| R1[Rejected: not-ready]
+    B -->|igen| C[FR14/FR10 validation<br/>same readiness/structural/semantic rules]
+    C --> D{Validation eredmeny}
+    D -->|valid + ready| E[Created<br/>Accepted-to-mempool<br/>immediately eligible]
+    D -->|missing context| F[Held: deferred<br/>FR14 Deferred marker<br/>auto re-evaluation FR15]
+    D -->|invalid / duplicate| R2[Rejected: validation-failed kind]
+  </div>
+
+  <div class="callout warn">
+    <strong>Held(deferred) NEM része a validation-failed(kind)-nak:</strong> Mert <em>beillesztett</em> tx-et a mempoolba. A Held(deferred) top-level kimenet ad konzisztens reprezentációt az FR40 <code>In-mempool</code> állapotnak (ami a fizikai állapotot tükrözi), miközben a hívó tudja, hogy a tx még nem evaluable.
+  </div>
+</div>
+
+<h2>6. Created vs Held vs Rejected – fizikai vs FR40-megjelenés</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>Outcome</th><th>Mempool-ban van?</th><th>Evaluable?</th><th>FR40-megjelenés</th><th>Hívói akció szükséges?</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Created</strong></td>
+        <td><span class="badge yes">IGEN</span></td>
+        <td><span class="badge yes">IGEN</span></td>
+        <td><code>In-mempool</code></td>
+        <td>Nem – készen áll blokk-beillesztésre</td>
+      </tr>
+      <tr>
+        <td><strong>Held(deferred)</strong></td>
+        <td><span class="badge yes">IGEN</span></td>
+        <td><span class="badge no">NEM (még)</span></td>
+        <td><code>In-mempool</code></td>
+        <td>Nem – FR15 auto re-evaluálja, ha megjön a kontextus</td>
+      </tr>
+      <tr>
+        <td><strong>Rejected(not-ready)</strong></td>
+        <td><span class="badge no">NEM</span></td>
+        <td>-</td>
+        <td>-</td>
+        <td>Igen – várni a ready state-re</td>
+      </tr>
+      <tr>
+        <td><strong>Rejected(validation-failed(kind))</strong></td>
+        <td><span class="badge no">NEM</span></td>
+        <td>-</td>
+        <td>-</td>
+        <td>Igen – javítani a tx-et és újra próbálkozni</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Konzisztencia-szempont:</strong> Az FR40 számára a Created és Held(deferred) ugyanaz – <code>In-mempool</code>. A megkülönböztetés <em>csak</em> az FR55 felületen jelenik meg, mint top-level outcome. Belül ugyanazon mempool tárolja mindkettőt.
+  </div>
+</div>
+
+<h2>7. <code>scoring_module</code> vs internal vote module</h2>
+<div class="section">
+  <p>Két különböző „vote”-rendszer fontos megérteni az FR55 kontextusában:</p>
+
+  <table>
+    <thead><tr><th>Modul</th><th>Hatókör</th><th>Funkció</th><th>FR55 kapcsolat</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>scoring_module</code> (külső)</td>
+        <td>Upstream a tx-létrehozás előtt</td>
+        <td>Radio-message-sender-alapú scoring – „melyik node-ra szavazzak?”</td>
+        <td>A hívó konzultálja, kiválasztja a <code>vote</code> mező értékét; az FR55 modul NEM hívja meg</td>
+      </tr>
+      <tr>
+        <td>Internal vote module (FR34–FR38, ADR-007)</td>
+        <td>A blockchain modulon belül</td>
+        <td>Per-node accumulált vote-count tracking, anti-capture growth, creator reset, grace-period reset; meghatározza a következő várt blokk-létrehozót</td>
+        <td>Nincs közvetlen kapcsolat az FR55-tel; a vote-akkumuláció a tx blokkba kerülésekor történik FR37 step (2) szerint</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Két különálló rendszer:</strong> A <code>scoring_module</code> azt segíti a hívónak megválaszolni, hogy „melyik node-ot szeretném legközelebbi blokk-létrehozóként látni” – ez egy radio-réteg-szintű döntés. Az internal vote module azt számolja, hogy „melyik node lesz a következő várt blokk-létrehozó” a chain-állapot alapján – ez a konszenzus-réteg.
+  </div>
+</div>
+
+<h2>8. FR14 Deferred és FR15 re-evaluation</h2>
+<div class="section">
+  <p>A Held(deferred) kimenet konkrét működése:</p>
+
+  <ol>
+    <li>Hívó FR55.create(signed_tx)-t hív.</li>
+    <li>Modul validációkor észleli, hogy <strong>valamilyen kontextus hiányzik</strong> a teljes klasszifikációhoz – pl. egy referált blokk még nincs feldolgozva, vagy egy függőség függőben van.</li>
+    <li>Modul beilleszti a tx-et a mempoolba <strong>FR14 Deferred markerrel</strong>.</li>
+    <li>Modul visszaad Held(deferred)-et a hívónak.</li>
+    <li>Mempool közben tartja a tx-et.</li>
+    <li>FR15 szerint <strong>automatikusan újra értékelődik</strong>, amint a hiányzó kontextus megérkezik (pl. egy új blokk feldolgozása).</li>
+    <li>Ha most már evaluable → előlép Accepted-to-mempool sub-state-be.</li>
+    <li>FR40-megjelenés végig <code>In-mempool</code> – a hívónak <strong>nincs</strong> külön értesítés erről a sub-state-promócióról.</li>
+  </ol>
+
+  <div class="callout">
+    <strong>„Deferred” == „még nem evaluable”:</strong> Nem szabad „rejected”-ként kezelni. A tx fizikailag a mempoolban van; csak a klasszifikáció (validity bizonyítása) vár valamilyen kontextusra.
+  </div>
+</div>
+
+<h2>9. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR10</strong></td><td>Generikus tranzakció/blokk intake – FR55 ezzel disztinkt felület.</td></tr>
+      <tr><td><strong>FR14</strong></td><td>Mempool admission rules – ugyanazok a szabályok FR55-en is; Accepted-to-mempool és Deferred sub-state-ek itt jelennek meg.</td></tr>
+      <tr><td><strong>FR15</strong></td><td>Auto re-evaluation Deferred tx-ekre – Held(deferred) kimenet ide kapcsolódik.</td></tr>
+      <tr><td><strong>FR34–FR38</strong></td><td>Internal vote module – disztinkt a külső <code>scoring_module</code>-tól.</td></tr>
+      <tr><td><strong>FR37 step (2)</strong></td><td>Vote-accumulation – a <code>vote</code> mező hatása a tx blokkba kerülésekor.</td></tr>
+      <tr><td><strong>FR40</strong></td><td>Tx állapot-megjelenés – <code>In-mempool</code> végig Created és Held esetén egyaránt.</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Block content-assembly – Created tx-ek azonnal jogosultak inkludálásra.</td></tr>
+      <tr><td><strong>FR54</strong></td><td>Genesis chain-wide vote-kivételek (<code>vote == 0</code> always valid, node #0 self-vote) – FR55 validáció ezeket figyelembe veszi.</td></tr>
+      <tr><td><strong>ADR-007</strong></td><td>Internal vote module szerkezete – disztinkt a scoring_module-tól.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>10. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🚪 Külön felület</h4>
+      <p>Dedikált lokális tranzakció-létrehozó interfész – disztinkt az FR14/FR10 generikus submission felülettől.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📦 Input contract</h4>
+      <p>Hívó komplett, aláírt, vote-mezővel kitöltött tx-et ad át 3 típusra (transfer, registration, complex). <strong>Ugyanaz a <code>moonblokz-chain-types</code> struct, mint a radio-path FR14/FR10</strong>. Modul NEM mutál, NEM ír alá, NEM keres vote-target-et.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🗳️ Vote-target rule</h4>
+      <p>Hívó megoldja és beilleszti a vote értéket, signature scope lefedi. Modul NEM módosítja, DE <strong>validálja</strong> a vote-ot is (vote-target validity, no-self-vote — ugyanaz, mint radio-on).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔁 Post-acceptance commit</h4>
+      <p>Caller-side protokoll: <code>scoring_module</code> a query-kor NEM von le score-t; csak ha az FR55 NEM Rejected-tel tér vissza, akkor commit-tálja vissza a hívó (akkor levonás). Rejected esetén score újra használható.</p>
+    </div>
+    <div class="summary-card">
+      <h4>✅ Validation contract</h4>
+      <p>Ugyanazon readiness/strukturális/szemantikai szabályok, mint FR14/FR10 ordinary intake – semmilyen lazítás.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Outcome contract</h4>
+      <p>Pontosan 3 top-level: Created / Held(reason) / Rejected(reason). Tipusos, szinkron, deterministic visszajelzés.</p>
+    </div>
+    <div class="summary-card">
+      <h4>⏸ Held(deferred)</h4>
+      <p>Tx mempoolban van, de még nem evaluable; FR15 auto re-evalu. FR40-nek In-mempool végig. Egyetlen Held reason: <code>deferred</code>.</p>
+    </div>
+    <div class="summary-card">
+      <h4>❌ Rejected</h4>
+      <p>not-ready / validation-failed(kind) – minden tx ami NEM került mempoolba. Determinisztikus kind-klasszifikáció.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔀 scoring_module ≠ vote module</h4>
+      <p>scoring_module külső, radio-alapú, vote-target javaslat. Internal vote module (FR34–FR38) chain-állapot-alapú per-node tracking. Két különálló rendszer.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR55 a lokális tranzakció-létrehozás „tisztaszobás” kapuja:</strong> A modul nem mutál, nem ír alá, nem keres semmilyen kontextust; minden adat előre megoldva érkezik. Cserébe szinkron, tipusos, determinisztikus outcome-ot ad vissza, hogy a lokális UI/CLI azonnal tudja, mi történt. A Created/Held(deferred)/Rejected hármas precízen elválasztja a „mempoolban van + ready” / „mempoolban van + várakozik” / „nincs mempoolban” fizikai állapotokat. A vote-target rule biztosítja, hogy a vote-szándék már aláírás előtt eldől – ezzel kompatibilis lesz az FR37 vote-accumulation lépésével és az ADR-007 internal vote moduljával.</p>
+</div>
+
+</body>
+</html>

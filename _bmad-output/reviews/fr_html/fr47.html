@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR47 — Grace-period expiry firing</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #fef2f2;
+    color: #450a0a;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(127,29,29,0.08);
+    border: 1px solid #fecaca;
+  }
+  section h2 {
+    color: #7f1d1d;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #fca5a5;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #b91c1c;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #fef2f2;
+    border-left: 4px solid #dc2626;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #450a0a;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #450a0a;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #dc2626;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #7f1d1d, #dc2626);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .does-card {
+    border-radius: 10px;
+    padding: 18px 20px;
+    border: 2px solid;
+  }
+  .does-card.does {
+    background: #d1fae5;
+    border-color: #10b981;
+  }
+  .does-card.doesnt {
+    background: #fee2e2;
+    border-color: #dc2626;
+  }
+  .does-card h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.1em;
+  }
+  .does-card.does h4 { color: #064e3b; }
+  .does-card.doesnt h4 { color: #7f1d1d; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #fecaca;
+  }
+  th {
+    background: #fef2f2;
+    color: #7f1d1d;
+    font-weight: 600;
+  }
+  tr:hover { background: #fee2e2; }
+  code {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #b91c1c;
+  }
+  .formula-box {
+    background: #450a0a;
+    color: #fecaca;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #fecaca;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.crimson { background: #fecaca; color: #7f1d1d; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR47 — Grace-period expiry firing</h1>
+  <div class="subtitle">FR46 deadline → FR44 fallback progression: Algorithm 5 expansion window advance + re-eval; NEM vote-score reset; first-class path (FR25), NEM error condition</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR47?</h2>
+  <div class="quote-box">
+    Amikor a <strong>grace-period expiry deadline fire-elődik</strong> az FR46 szerint, a blockchain modul az FR44-ben definiált <strong>fallback-cycle progression</strong>-t hajtja végre: <em>(a) advance az Algorithm 5 expansion window-t egy lépéssel</em> (admit egy további next-eligible creator-t az admitted set-be), és <em>(b) re-evaluate, hogy a local node most admitted-e block creation initiálásra</em> az FR45 szerint az FR37 grace-period vote-state szabályok alatt. <strong>A grace-period expiry-k NEM alkalmaznak vote-score reset-et</strong> — az originally-top node reset-je az FR37 felelőssége, és csak a megfelelő deviation block aktív láncra fogadásakor érvényesül. Az FR47 firing csupán <em>szélesíti</em> az eligible-creator set-et, és önmagában <strong>NEM mutál</strong> semmilyen vote score-t. A fallback activation <strong>first-class path</strong> (FR25), megfigyelhető ugyanazon event és state surface-eken, mint az ordinary creator activation; a grace-period expiry <strong>NEM</strong> error condition.
+  </div>
+  <div class="banner">⏰ Grace-period fire → Algorithm 5 expansion advance + re-eval; NEM reset; first-class path</div>
+</section>
+
+<section>
+  <h2>2. Trigger flow</h2>
+  <div class="mermaid">
+flowchart TD
+    Tick[FR46 tick callback]:::tick
+    Tick --> Fire[Grace-period expiry<br/>deadline fires]:::fire
+    Fire --> FR47[FR47 executes<br/>fallback-cycle progression]:::fr47
+    FR47 --> A1[Advance Algorithm 5<br/>expansion window one step<br/>= admit ONE additional<br/>next-eligible creator]:::a
+    A1 --> Re[Re-evaluate local node<br/>admitted set membership]:::re
+    Re --> Q{Local node admitted?}
+    Q -->|igen| Init[FR45 block creation<br/>FR37 vote-state rules]:::init
+    Q -->|nem| Wait[Várj következő<br/>grace-period expiry-re]:::wait
+
+    classDef tick fill:#7f1d1d,stroke:#450a0a,color:#fff
+    classDef fire fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef fr47 fill:#dc2626,stroke:#7f1d1d,color:#fff
+    classDef a fill:#fecaca,stroke:#dc2626,color:#7f1d1d
+    classDef re fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef init fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef wait fill:#e5e7eb,stroke:#6b7280,color:#374151
+  </div>
+</section>
+
+<section>
+  <h2>3. Mit csinál vs mit NEM csinál FR47</h2>
+  <div class="mermaid">
+graph LR
+    FR47[FR47 firing]:::fr47
+    FR47 -->|IGEN| D1[Advance Algorithm 5<br/>expansion window]:::do
+    FR47 -->|IGEN| D2[Re-evaluate admitted set]:::do
+    FR47 -->|IGEN| D3[Observable via FR25<br/>first-class path]:::do
+    FR47 -.NEM.-> N1[Vote-score reset]:::not
+    FR47 -.NEM.-> N2[Originally-top punishment]:::not
+    FR47 -.NEM.-> N3[Error condition treatment]:::not
+
+    classDef fr47 fill:#7f1d1d,stroke:#450a0a,color:#fff
+    classDef do fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef not fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+  <div class="grid-2">
+    <div class="does-card does">
+      <h4>✅ FR47 IGEN csinálja</h4>
+      <ul class="tight">
+        <li>Algorithm 5 <strong>expansion window</strong> egy lépéssel előrelép — azaz <strong>egy további</strong> next-eligible creator admit-tálódik az admitted set-be</li>
+        <li><strong>Re-evaluate</strong>: local node admitted-e most?</li>
+        <li>Ha admitted: <strong>FR45 block creation</strong> indul (FR37 vote-state szabályok alatt)</li>
+        <li>Observable a <strong>FR25 first-class path</strong> event/state surface-eken</li>
+      </ul>
+    </div>
+    <div class="does-card doesnt">
+      <h4>❌ FR47 NEM csinálja</h4>
+      <ul class="tight">
+        <li><strong>Nem</strong> mutál semmilyen vote score-t</li>
+        <li><strong>Nem</strong> reset-eli az originally-top node-ot</li>
+        <li><strong>Nem</strong> reset-el semmilyen subsequent top entry-t sem</li>
+        <li><strong>Nem</strong> treats error condition-ként</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>4. Miért az FR37 felelőssége a reset?</h2>
+  <div class="mermaid">
+graph LR
+    GP[Grace-period<br/>expiry fires]:::gp
+    Dev[Fallback creator<br/>készít deviation blokkot]:::dev
+    Acc[Deviation block<br/>accepted az aktív láncon]:::acc
+
+    GP -.NEM.-> Reset1[Originally-top<br/>vote-score reset]:::no_reset
+    Dev -.NEM.-> Reset2[Originally-top<br/>vote-score reset]:::no_reset
+    Acc -->|IGEN FR37 alkalmazza| Reset3[Originally-top<br/>vote-score = 0<br/>FR37 grace-period penalty]:::reset
+
+    Acc -.->|first_voted_node<br/>header| Field[Mely node<br/>kapja a reset-et]:::field
+
+    classDef gp fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef dev fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef acc fill:#7f1d1d,stroke:#450a0a,color:#fff
+    classDef no_reset fill:#e5e7eb,stroke:#6b7280,color:#374151
+    classDef reset fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef field fill:#cffafe,stroke:#0891b2,color:#164e63
+  </div>
+  <div class="info-box">
+    💡 <strong>A reset timing kritikus invariáns:</strong> Az originally-top node vote-score reset-je <em>kizárólag</em> akkor lép életbe, ha a deviation-bearing branch <strong>elfogadásra kerül az aktív láncon</strong> — vagyis ha egy fallback creator deviation blokkja kiterjeszti az aktív láncot.
+  </div>
+  <div class="info-box">
+    📌 <strong>first_voted_node header field:</strong> a deviation block header-je tárolja, mely node-ot kell reset-elni. A reset az FR35/FR37 forward-extension update set részeként effektuálódik a deviation block acceptance-ekor.
+  </div>
+  <div class="success-box">
+    ✅ <strong>Originally-top node előnye:</strong> az originally-top node a vote score-ját <em>teljesen megtartja</em> a fallback cycle alatt, és <strong>bármikor</strong> előállíthat egy ordinary blokkot az expansion window során. Az ő ordinary blokkja az FR28 kettős scoring szerint <strong>branch-value-superior</strong> minden evidence-mentes deviation-bearing branch-szel szemben — így a network őt választja, ha mielőtt a deviation-bearing branch competitive-ré válna az evidence block-on keresztül.
+  </div>
+</section>
+
+<section>
+  <h2>5. First-class path per FR25</h2>
+  <div class="danger-box">
+    🚫 <strong>NEM error condition:</strong> A grace-period expiry NEM treated error condition-ként. Sem log warning-ként, sem alarm-ként. Ez a normal cycle progression része.
+  </div>
+  <div class="success-box">
+    ✅ <strong>Observable through:</strong>
+    <ul class="tight">
+      <li>Same event surface mint az ordinary creator activation</li>
+      <li>Same state surface mint az ordinary creator activation</li>
+      <li>First-class metric / telemetry path</li>
+      <li>Test-friendly determinizmus</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>6. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR25</strong></td><td>Fallback activation first-class path — observable event/state surfaces</td></tr>
+      <tr><td><strong>FR28</strong></td><td>Kettős scoring — originally-top ordinary blokkja branch-value-superior evidence-mentes deviation-bearing branch-szel szemben</td></tr>
+      <tr><td><strong>FR35 / FR37</strong></td><td>Forward-extension update set — reset effektuálódik deviation block acceptance-kor</td></tr>
+      <tr><td><strong>FR38</strong></td><td>Creator-order projection — admitted set forrása</td></tr>
+      <tr><td><strong>FR44</strong></td><td>Binary determination + grace-period kezelés</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Block assembly — admitted node creation initiálja</td></tr>
+      <tr><td><strong>FR46</strong></td><td>Time driver — grace-period expiry deadline forrása</td></tr>
+      <tr><td><strong>Algorithm 5</strong></td><td>Expansion window definíció</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR47 = <strong>grace-period expiry firing handler</strong>: FR46 deadline fire → fallback-cycle progression (FR44)</li>
+      <li><strong>2 művelet:</strong> ① Algorithm 5 expansion window <strong>advance</strong> egy lépéssel; ② re-evaluate local node admission</li>
+      <li>Ha local node admitted: <strong>FR45 block creation</strong> indul FR37 vote-state szabályok alatt</li>
+      <li><strong>NEM mutál semmilyen vote score-t</strong> — sem originally-top sem subsequent top</li>
+      <li>A vote-score reset az <strong>FR37 felelőssége</strong>, és <em>kizárólag</em> a deviation block <strong>aktív láncra fogadása</strong>kor érvényesül</li>
+      <li><code>first_voted_node</code> header field a deviation blockon: rögzíti, mely node-ot kell reset-elni</li>
+      <li>Originally-top node <strong>teljes vote score-t megtart</strong> a cycle alatt; bármikor előállíthat ordinary blokkot (FR28 branch-value-superior)</li>
+      <li><strong>First-class path</strong> (FR25); <strong>NEM error condition</strong></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

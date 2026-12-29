@@ -1,0 +1,49 @@
+
+# Story 8.7 mutation run, scheme schnorr — 2026-12-15 19:45:54
+head moonblokz-blockchain 2e39cb1, dirty=False
+head moonblokz-chain-types 698665a, dirty=False
+head moonblokz-configuration 25d32e1, dirty=False
+head moonblokz-vote a81d928, dirty=False
+M1 [FR70 hold restored in compare_and_switch] rc=[101] passed=915 failed=12 verdict=KILLED
+   named killers hit: ['fr21_switches_to_the_heavier_twin', 'twins_of_a_tie_converge_on_the_fr21_best', 'twin_deviations_converge_on_the_fr21_best']
+   failing: ['a_failed_read_deletes_nothing', 'a_forged_value_twin_is_attempted_and_deleted_on_the_replay', 'a_restart_resumes_on_the_fr21_best_twin', 'a_second_evidence_of_one_deviation_is_a_twin_fr21_decides', 'fr21_switches_to_the_heavier_twin', 'fr23_restore_failure_reenters_collecting', 'fr23_signature_prepass', 'fr72_is_undone_and_reapplied_across_a_real_switch', 'tier_two_judges_a_literal_fee_or_price_and_skips_a_chain_info_bound_one', 'twin_deviations_converge_on_the_fr21_best', 'twin_handling_is_replay_deterministic', 'twins_of_a_tie_converge_on_the_fr21_best']
+M2 [scan order inverted (highest s first)] rc=[101] passed=925 failed=2 verdict=KILLED
+   named killers hit: ['of_two_conflicts_the_lower_sequence_is_recorded_first']
+   failing: ['of_two_conflicts_the_lower_sequence_is_recorded_first', 'the_conflict_nearest_its_horizon_is_recorded_first']
+M3a [scan horizon f-H narrowed by one] rc=[101] passed=920 failed=7 verdict=KILLED
+   named killers hit: ['the_scan_reaches_from_f_minus_h_to_f_minus_one', 'a_late_conflict_is_built_at_s_plus_h']
+   failing: ['a_late_conflict_is_built_at_s_plus_h', 'a_lower_rank_makes_the_penalty_only_fact_block', 'a_node_that_is_not_the_top_waits_for_its_rank', 'a_peer_admits_the_penalty_only_form_and_applies_fr72', 'a_silent_penalty_only_proposer_gets_a_sibling', 'the_conflict_nearest_its_horizon_is_recorded_first', 'the_scan_reaches_from_f_minus_h_to_f_minus_one']
+M3b [scan horizon f-H widened by one] rc=[101] passed=926 failed=1 verdict=KILLED
+   named killers hit: ['the_scan_reaches_from_f_minus_h_to_f_minus_one']
+   failing: ['the_scan_reaches_from_f_minus_h_to_f_minus_one']
+M4 [type-5 arm of build_sibling_into removed] rc=[101] passed=926 failed=1 verdict=KILLED
+   named killers hit: ['a_silent_penalty_only_proposer_gets_a_sibling']
+   failing: ['a_silent_penalty_only_proposer_gets_a_sibling']
+M5 [sibling_due excludes every type 5] rc=[101] passed=926 failed=1 verdict=KILLED
+   named killers hit: ['a_silent_penalty_only_proposer_gets_a_sibling']
+   failing: ['a_silent_penalty_only_proposer_gets_a_sibling']
+M6 [FR72 undo skipped (vote undo_block ignores the twin snapshot)] rc=[101] passed=924 failed=3 verdict=KILLED
+   named killers hit: ['fr72_is_undone_and_reapplied_across_a_real_switch']
+   failing: ['a_penalty_only_fact_block_in_deviation_form_is_an_ordinary_deviation', 'a_silent_penalty_only_proposer_gets_a_sibling', 'fr72_is_undone_and_reapplied_across_a_real_switch']
+M7 [deviation_sum accepts k = 0] rc=[101] passed=926 failed=1 verdict=KILLED
+   named killers hit: ['a_deviation_sum_with_no_rank_above_the_proposer_is_refused']
+   failing: ['a_deviation_sum_with_no_rank_above_the_proposer_is_refused']
+M8 [approval_live_reads_with lets type 5 skip the u stop] rc=[101] passed=926 failed=1 verdict=KILLED
+   named killers hit: ['a_deviation_form_fact_block_gets_the_ordinary_u_stop']
+   failing: ['a_deviation_form_fact_block_gets_the_ordinary_u_stop']
+M9 [check 20 fact term removed] rc=[101, 101] passed=108 failed=2 verdict=KILLED
+   named killers hit: ['the_block_size_limit_holds_an_evidence_fixed_part_one_late_entry_and_a_fact_block']
+   failing: ['the_acceptance_checks_of_the_runtime_are_applied', 'the_block_size_limit_holds_an_evidence_fixed_part_one_late_entry_and_a_fact_block']
+M10a [frame shortened by one byte (content_length)] rc=[101, 101] passed=1010 failed=30 verdict=KILLED
+   named killers hit: ['content_length_refuses_a_short_twin_payload_and_frames_padding_away', 'twin_view_reads_every_field']
+   failing: ['a_conflict_at_s_plus_h_minus_one_is_built_penalty_only', 'a_deviation_form_fact_block_gets_the_ordinary_u_stop', 'a_fact_block_is_accepted_silently_and_resets_the_equivocator', 'a_late_conflict_is_built_at_s_plus_h', 'a_late_twin_gets_its_fact_block_at_s_plus_h', 'a_lower_rank_makes_the_penalty_only_fact_block', 'a_peer_admits_the_penalty_only_form_and_applies_fr72', 'a_penalty_only_fact_block_in_deviation_form_is_an_ordinary_deviation', 'a_recorded_conflict_is_not_due_again', 'a_restart_restamps_the_fact_block', 'a_second_fact_block_for_one_conflict_is_refused', 'a_silent_penalty_only_proposer_gets_a_sibling'] …
+M10b [frame lengthened by one byte (content_length)] rc=[101, 101] passed=1010 failed=30 verdict=KILLED
+   named killers hit: ['content_length_refuses_a_short_twin_payload_and_frames_padding_away']
+   failing: ['a_conflict_at_s_plus_h_minus_one_is_built_penalty_only', 'a_deviation_form_fact_block_gets_the_ordinary_u_stop', 'a_fact_block_is_accepted_silently_and_resets_the_equivocator', 'a_late_conflict_is_built_at_s_plus_h', 'a_late_twin_gets_its_fact_block_at_s_plus_h', 'a_lower_rank_makes_the_penalty_only_fact_block', 'a_peer_admits_the_penalty_only_form_and_applies_fr72', 'a_penalty_only_fact_block_in_deviation_form_is_an_ordinary_deviation', 'a_recorded_conflict_is_not_due_again', 'a_restart_restamps_the_fact_block', 'a_second_fact_block_for_one_conflict_is_refused', 'a_silent_penalty_only_proposer_gets_a_sibling'] …
+M10c [view frame shortened by one byte] rc=[101, 101] passed=1005 failed=35 verdict=KILLED
+   named killers hit: ['content_length_refuses_a_short_twin_payload_and_frames_padding_away']
+   failing: ['a_conflict_at_s_plus_h_minus_one_is_built_penalty_only', 'a_deviation_form_fact_block_gets_the_ordinary_u_stop', 'a_fact_block_is_accepted_silently_and_resets_the_equivocator', 'a_fact_block_past_the_window_is_refused', 'a_failed_match_read_verifies_the_proof_in_full', 'a_late_conflict_is_built_at_s_plus_h', 'a_late_twin_gets_its_fact_block_at_s_plus_h', 'a_lower_rank_makes_the_penalty_only_fact_block', 'a_peer_admits_the_penalty_only_form_and_applies_fr72', 'a_penalty_only_fact_block_in_deviation_form_is_an_ordinary_deviation', 'a_recorded_conflict_is_not_due_again', 'a_restart_restamps_the_fact_block'] …
+M11 [ring empty marker collides with a live entry] rc=[101] passed=924 failed=3 verdict=KILLED
+   named killers hit: ['an_empty_ring_slot_never_reads_as_a_live_support']
+   failing: ['an_empty_ring_slot_never_reads_as_a_live_support', 'the_ring_records_and_detects_conflicts', 'the_ring_reuses_resolved_then_same_sequence_slots_else_abstains']
+# end 19:47:22

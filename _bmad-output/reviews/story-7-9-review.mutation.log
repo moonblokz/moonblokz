@@ -1,0 +1,68 @@
+Story 7.9 mutation pass (schnorr, cargo test --lib, full suite per mutant)
+2026-12-01 06:55
+
+M1 evidence: roster dropped from the window gate: KILLED (1 failed: api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone)
+M2 evidence: window condition dropped: KILLED (3 failed: api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone, api::tests::evidence::the_window_condition_is_judged_before_d, api::tests::window::a_window_anchored_pass_holds_a_listed_node_past_a_plus_h)
+M3 evidence: votes_known always true: KILLED (4 failed: api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows, api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone, api::tests::evidence::a_vote_trusted_evidence_checks_its_subgroup_and_aggregate, api::tests::evidence::the_pointer_fallback_alone_still_judges_the_aggregate)
+M4 evidence: votes_known always false: KILLED (12 failed: api::tests::evidence::a_genesis_anchored_pass_refuses_an_invalid_evidence, api::tests::evidence::a_restore_verifies_no_registration_again, api::tests::evidence::a_failed_restore_in_the_evidence_check_reenters_at_the_root, api::tests::evidence::a_failed_restore_in_the_pass_marks_no_reentry)
+M5 evidence: the pre-7.9 early return (trust all when a vote is unknown): KILLED (7 failed: api::tests::evidence::a_read_fault_in_the_vote_trusted_zone_is_local, api::tests::evidence::a_vote_trusted_evidence_checks_its_subgroup_and_aggregate, api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows, api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone)
+M6 DEC-397: watermark bound dropped: KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows)
+M7 DEC-397: watermark bound off by one: KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows)
+M8 DEC-397: every listed value judged (predicate true): KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows)
+M9 DEC-397: no listed value judged (predicate false): KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows)
+M10 DEC-397: value comparison dropped: KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows)
+M11 fact: window gate always open: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+M12 fact: roster dropped from the window gate: SURVIVED (0 failed: )
+M13 fact: votes_known always true: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+M14 fact: the pre-7.9 skip of rule 6 when a vote is unknown: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+M15 fact: carried round replaced by 0: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+
+Re-run after the roster assertion was added to a_vote_trusted_round_checks_its_subgroup_under_the_carried_round:
+M12 fact: roster dropped from the window gate: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+
+
+Story 7.9 mutation pass after the code review (schnorr, cargo test --lib, full suite per mutant)
+2026-12-01 09:30
+
+M1 evidence: roster dropped from the window gate: KILLED (1 failed: api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone)
+M2 evidence: window condition dropped: KILLED (3 failed: api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone, api::tests::evidence::the_window_condition_is_judged_before_d, api::tests::window::a_window_anchored_pass_holds_a_listed_node_past_a_plus_h)
+M3 evidence: votes_known always true: KILLED (4 failed: api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows, api::tests::evidence::a_vote_trusted_evidence_checks_its_subgroup_and_aggregate, api::tests::evidence::a_window_anchored_pass_checks_its_exact_zone, api::tests::evidence::the_pointer_fallback_alone_still_judges_the_aggregate)
+M4 evidence: votes_known always false: KILLED (12 failed: api::tests::evidence::a_genesis_anchored_pass_refuses_an_invalid_evidence, api::tests::evidence::a_restore_verifies_no_registration_again, api::tests::evidence::a_failed_restore_in_the_evidence_check_reenters_at_the_root, api::tests::evidence::a_failed_restore_in_the_pass_marks_no_reentry)
+M5 evidence: the pre-7.9 early return (trust all when a vote is unknown): KILLED (10 failed: api::tests::evidence::a_late_value_is_judged_at_the_tip_not_at_p_minus_one, api::tests::evidence::a_read_fault_in_the_vote_trusted_zone_is_local, api::tests::evidence::a_restart_judges_the_aggregate_of_its_vote_trusted_evidence, api::tests::evidence::a_restart_refuses_a_junk_aggregate_in_its_vote_trusted_zone)
+M6 DEC-397: watermark bound dropped: KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_its_late_list_shape)
+M7 DEC-397: watermark bound off by one (>= last_node + 1 allowed): KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_its_late_list_shape)
+M8 DEC-397: every listed value judged (predicate true): KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows)
+M9 DEC-397: no listed value judged (predicate false): KILLED (2 failed: api::tests::evidence::a_late_value_is_judged_at_the_tip_not_at_p_minus_one, api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows)
+M10 DEC-397: value comparison dropped: KILLED (2 failed: api::tests::evidence::a_late_value_is_judged_at_the_tip_not_at_p_minus_one, api::tests::evidence::a_vote_trusted_evidence_checks_the_late_values_it_knows)
+M16 DEC-397: values judged at p - 1 instead of the tip: KILLED (1 failed: api::tests::evidence::a_late_value_is_judged_at_the_tip_not_at_p_minus_one)
+M17 DEC-398: proposer listing allowed: KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_its_late_list_shape)
+M18 DEC-398: u-first rule dropped: SURVIVED (0 failed: )
+M19 DEC-398: duplicate ids allowed: KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_its_late_list_shape)
+M20 DEC-398: room bound dropped: SURVIVED (0 failed: )
+M21 DEC-398: empty list allowed: KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_its_late_list_shape)
+M22 DEC-398: room bound off by one: SURVIVED (0 failed: )
+M11 fact: window gate always open: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+M12 fact: roster dropped from the window gate: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+M13 fact: votes_known always true: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+M23 fact: votes_known always false: SURVIVED (0 failed: )
+M14 fact: the pre-7.9 skip of rule 6 when a vote is unknown: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+M15 fact: carried round replaced by 0: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+M24 fact: exact normal-form j != 0 check dropped: KILLED (1 failed: api::tests::fact::the_round_seed_is_bound_to_the_openers_rank)
+M25 DEC-398 fact: carried round's form check dropped: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+M26 DEC-398 fact: carried round's watermark bound dropped: KILLED (1 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round)
+
+Re-run of the four survivors after the u-first test (a stand-in in u's place) and the Ready retry-rank assertion were added:
+2026-12-01 09:31
+
+M18 DEC-398: u-first rule dropped: KILLED (1 failed: api::tests::evidence::a_vote_trusted_evidence_checks_its_late_list_shape)
+M20 DEC-398: room bound dropped: SURVIVED (0 failed: )
+M22 DEC-398: room bound off by one: SURVIVED (0 failed: )
+M23 fact: votes_known always false: SURVIVED (0 failed: )
+
+Re-run of the four survivors after the u-first test (a stand-in in u's place) and the Ready retry-rank assertion were added:
+2026-12-01 09:33
+
+M23 fact: votes_known always false (whole expression; the first run's mutant kept the || clause by precedence): KILLED (2 failed: api::tests::fact::a_vote_trusted_round_checks_its_subgroup_under_the_carried_round, api::tests::fact::the_round_seed_is_bound_to_the_openers_rank)
+(The section above is the M23 re-run only; its header line was carried over by mistake.)
+
+Summary after the code review: 27 mutants. Killed 25 — M18 after the u-first test put a stand-in in u's place; M23 with a corrected mutant (the first one, `false && !trusted_zone || ...`, kept the `||` clause by operator precedence, so it was no mutant). Equivalent in the fixture world: M20 / M22 (the late-list room bound) — in a six-node chain any list past its room also repeats an id or names a non-node, so another DEC-398 rule refuses it first; the rule matters only where a network has more nodes than the room holds. RD1 (e), the structure checked before the key fallback, is pinned by code order only (no fixture can unseed a signer's key without breaking FR50).

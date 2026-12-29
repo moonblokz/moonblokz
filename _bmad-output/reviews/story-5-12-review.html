@@ -1,0 +1,820 @@
+<meta charset="utf-8">
+<title>Story 5.12 &#x2014; review companion</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+/* Long unbroken identifiers in the last column were crushing the prose columns to
+   one word per line. Give the wide tables a floor and let the container scroll,
+   and allow the identifier lists themselves to wrap. */
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:last-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.pill.removed{color:var(--risk);border-color:var(--del-edge)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.high{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.mermaid svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#rulings">Rulings</a></li>
+<li><a href="#shape">Shape of the change</a></li>
+<li><a href="#api">API surface</a></li>
+<li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+<li><a href="#findings">Review findings</a></li>
+</ul>
+<p class="side-h">moonblokz-vm/src/lib.rs</p><ul>
+<li><a href="#v-op"><code>GETCHAININFO</code> &#x2014; the opcode</a></li>
+<li><a href="#v-host"><code>HOST_READ_CHAIN_INFO</code> &#x2014; the second <code>func_id</code></a></li>
+<li><a href="#v-exec">execute arm &#x2014; <code>GETCONFIG</code> without the nesting</a></li>
+</ul>
+<p class="side-h">moonblokz-configuration/src/lib.rs</p><ul>
+<li><a href="#c-space">the chain-info space &#x2014; registry, arity, source trait</a></li>
+<li><a href="#c-struct"><code>ActiveConfig</code> &#x2014; holds a <code>&amp;dyn</code> source</a></li>
+<li><a href="#c-bind"><code>with_chain_info</code> &#x2014; binding at the call site</a></li>
+<li><a href="#c-host"><code>VmHost::call</code> &#x2014; dispatching the second capability</a></li>
+<li><a href="#c-resolve"><code>resolve_with</code> &#x2014; no argument slice</a></li>
+<li><a href="#c-price"><code>registration_price</code> &#x2014; the last argument goes</a></li>
+</ul>
+<p class="side-h">moonblokz-configuration/tools/config-encoder/src/lib.rs</p><ul>
+<li><a href="#c-enc"><code>check_host_call_arity</code> &#x2014; the founder&#x2019;s diagnostic</a></li>
+<li><a href="#c-at"><code>resolve_references</code> &#x2014; no <code>@name</code> on a chain-info line</a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/api.rs</p><ul>
+<li><a href="#b-pri"><code>parent_recovery_intervals</code> &#x2014; the one bound consumer</a></li>
+<li><a href="#b-head"><code>chain_info_at_head</code> &#x2014; Ready only</a></li>
+<li><a href="#b-src"><code>ChainInfoAtHead</code> &#x2014; the source</a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#tests">Tests</a></li><li><a href="#open">Handed on</a></li><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+  <section id="overview">
+    <p class="kicker">Story 5.12 &#xB7; FR56 / FR34: the chain-info space, GETCHAININFO and the registered-node count</p>
+    <h1>A configuration program can read the chain</h1>
+    <p class="prose">Until now a parameter&#x2019;s program could compute only from other parameters and from the
+      arguments its caller passed &#x2014; and an argument-less parameter, which is most of them, could never follow the
+      state of the network at all, because an arity is permanent once a chain exists. This story adds the second input
+      class: a program <i>pulls</i> a chain-derived value through a new instruction, the host answers from a source the
+      caller bound, and the build never needs to know which parameter will read it. The first value is the
+      registered-node count; the circulating currency waits for Story&#xA0;7.1&#x2019;s UTXO values (Story&#xA0;7.6).</p>
+    <div class="stats"><div class="stat"><span class="k">story</span><span class="v">5.12</span><span class="n">unblocked 2026-10-09; circulating currency split to 7.6</span></div><div class="stat"><span class="k">files</span><span class="v">10</span><span class="n">three crates &#x2014; vm, configuration, blockchain</span></div><div class="stat"><span class="k">lines</span><span class="v">+809 / -278</span><span class="n">486 of the additions are test code</span></div><div class="stat"><span class="k">tests</span><span class="v">+21</span><span class="n">vm +6, configuration +8 net, blockchain +3 (226 total)</span></div><div class="stat"><span class="k">clippy</span><span class="v">0 new</span><span class="n">all three crates, <code>--all-targets</code></span></div><div class="stat"><span class="k">new unsafe</span><span class="v">none</span><span class="n">Miri: <code>init_</code>&#xA0;6, <code>lifecycle::</code>&#xA0;2</span></div><div class="stat"><span class="k">RAM delta</span><span class="v">0 bytes</span><span class="n">no field; the source is a stack value at bind time</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:23.28%" title="production logic: 186"></span><span class="seg doc" style="width:10.26%" title="doc-comments: 82"></span><span class="seg test" style="width:60.83%" title="test code: 486"></span><span class="seg misc" style="width:5.63%" title="comments / blank / attrs: 45"></span></div><div class="legend"><span class="lg"><i class="add"></i>production logic <b>186</b></span><span class="lg"><i class="doc"></i>doc-comments <b>82</b></span><span class="lg"><i class="test"></i>test code <b>486</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>45</b></span></div><p class="note">Only the <b>logic</b> slice is rendered as diffs below. Doc-comments are elided behind an ellipsis marker where they run long, and test code is tabulated rather than shown.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the first diagram &#x2014; it is the whole mechanism in
+      one picture &#x2014; then rulings R1&#x2013;R5, then the second diagram, which says where a value is and is not
+      served. R5 holds the two calls taken in review that still need your confirmation; the
+      <code>ActiveConfig</code> and <code>chain_info_at_head</code> cards carry them as scrutiny boxes.</div>
+    <p class="prose dim" style="margin-top:14px">Base <code>main</code> in every repo, head branch
+      <code>story-5-12-chain-info</code>. VM: <code>08aae40</code>, <code>0bb50ea</code>. Configuration:
+      <code>a6b3387</code>, <code>6bb5fe4</code>, <code>1cd6dd3</code>, <code>0eb0494</code>, <code>b753d87</code>,
+      <code>425133b</code>. VM follow-ups: <code>b4767bf</code>, <code>e0dba54</code>. Blockchain: <code>d225631</code>, <code>15219d4</code>. The
+      specification and planning changes (moonblokz-info <code>docs/story-5-12-chain-info</code>, epics, 7.2 and 7.6)
+      are not shown as diffs.</p>
+  </section>
+
+  <section class="b" id="rulings">
+    <h2>Rulings on the record</h2>
+    <p class="prose">R1&#x2013;R4 were made by the Project Lead while the story was being shaped; R5 records the two
+      calls taken during the code review, applied and awaiting confirmation.</p>
+    <section class="ruling"><header><span class="rid">R1</span><h3>The admission gate is a product decision (2026-10-09)</h3></header><p>Programs <i>pull</i> chain-info, so once an identifier exists any <code>L/B</code> parameter of any chain can read it and the build never needs to know which. The 2026-08-31 gate &#x2014; allocate only when a parameter &#x201C;needs an input its arity cannot carry&#x201D; &#x2014; assumed the argument path was the consumer.</p></section><section class="ruling"><header><span class="rid">R2</span><h3>Identifier 1 is the registered-node count &#x2014; superseding 2026-08-31</h3></header><p>The earlier ruling excluded the watermark because identifier&#xA0;24 already receives it as an argument. Under R1 every argument-less <code>L/B</code> parameter is a consumer no argument can reach. Both paths now coexist; at the same anchor they agree, and a program that has the argument should prefer it.</p></section><section class="ruling"><header><span class="rid">R3</span><h3>Circulating currency is Story 7.6, after 7.1</h3></header><p>The sum of balances and unspent UTXOs needs UTXO <i>values</i>, which nothing tracks before Story&#xA0;7.1. The Ready-state completeness argument (FR48&#x2013;FR51) holds for it unchanged.</p></section><section class="ruling"><header><span class="rid">R4</span><h3>Ready-state chain-info is a function of the chain</h3></header><p>The Project Lead corrected a review concern that conflated the reconstruction pass with Ready: every node&#x2019;s latest seed source and every live UTXO lie inside the window, so the head state depends on the last <code>W</code> blocks only. What remains is narrow &#x2014; a window-anchored pass&#x2019;s intermediate positions are incomplete, and a consumer must <i>skip</i> there, never fall back (spec &#xA7;4.6 rule 5).</p></section><section class="ruling"><header><span class="rid">R6</span><h3>Parameters take no arguments (2026-10-09, after the review)</h3></header><p><code>registration_price</code> was the one parameter with an argument &#x2014; the registered-node count, which chain-info 1 now serves. Which inputs a value depends on is the bytecode&#x2019;s decision, not the accessor&#x2019;s, so the whole argument machinery left the configuration module: the registry arity, the resolve argument slice, the arity asserts and spec &#xA7;4.5 rule 5. The host declines any <code>GETCONFIG</code> with <code>argc &#x2260; 0</code>; FR56 is amended. The VM&#x2019;s <code>ARG</code> stays, as a general capability.</p></section><section class="ruling"><header><span class="rid">R5</span><h3>Two calls taken in review, awaiting confirmation</h3></header><p>(a) The handle holds its source as <code>&amp;dyn ChainInfoSource</code>, not a type parameter: the handle is the VM&#x2019;s host and <code>Vm::execute</code> is generic over it, so a generic handle compiled the interpreter twice. (b) The value is served in Ready now, as a per-node snapshot until Story&#xA0;7.2 implements FR35 forward extension &#x2014; the only bound consumer is the non-consensus parent-recovery cadence.</p></section>
+  </section>
+
+  <section class="b" id="shape">
+    <h2>Shape of the change</h2>
+    <figure class="dia" id="d-read"><figcaption class="dia-h">One chain-info read, end to end</figcaption><pre class="mermaid">flowchart TD
+  P["program: GETCHAININFO 1, 0"] --&gt; VM["VM - pops argc operands, no nesting depth"]
+  VM --&gt;|"host.call HOST_READ_CHAIN_INFO, selector 1"| H["ActiveConfig as VmHost"]
+  H --&gt; A["chain_info_arity - allocated and argc matches?"]
+  A --&gt;|no| D["decline"]
+  A --&gt;|yes| S["bound source - read id, args"]
+  S --&gt;|"NoChainInfo - unbound call site"| D
+  S --&gt;|"ChainInfoAtHead - Ready?"| R["watermark + 1"]
+  S --&gt;|"ChainInfoAtHead - not Ready"| D
+  R --&gt; V["value pushed, program continues"]
+  D --&gt; T["trap HostCallUnresolved - tier falls through to default"]</pre><figcaption class="dia-c">The VM knows only an identifier and a count. The configuration host owns the registry check, the bound source owns availability, and every decline lands on the same deterministic outcome: the parameter&#x2019;s next tier.</figcaption></figure>
+<figure class="dia" id="d-where"><figcaption class="dia-h">Where a value is served (spec section 4.6 rule 5)</figcaption><pre class="mermaid">flowchart TD
+  C["call site"] --&gt; B["binds a source?"]
+  B --&gt;|"no - e.g. vote_scale at pass start"| X["declined everywhere"]
+  B --&gt;|"yes - parent_recovery_intervals"| Ph["lifecycle phase"]
+  Ph --&gt;|"Collecting or Processing"| X2["declined - no active chain"]
+  Ph --&gt;|Ready| Y["served at the head post-state"]
+  Y --&gt; N["until Story 7.2: per-node snapshot at the Ready transition"]
+  Y --&gt; M["after Story 7.2: same value on every node at the same head"]
+  F["future per-block consumer in a pass"] -.-&gt; G["genesis-anchored: complete from block 0"]
+  F -.-&gt; W["window-anchored: skip at intermediate positions, never fall back"]</pre><figcaption class="dia-c">Only the solid path is built. The dashed branch is the rule the first in-pass consumer (Story 7.2) inherits; it is recorded as a 7.2 acceptance criterion rather than pre-built.</figcaption></figure>
+  </section>
+
+  <section class="b" id="api">
+    <h2>API surface</h2>
+    <p class="prose">The chain-info mechanism is additive: <code>VmHost</code> is unchanged and the blockchain gains no
+      field. One public signature changed &#x2014; <code>registration_price</code> lost its argument (ruling R6) &#x2014;
+      and <code>ParameterSpec</code> lost its <code>args</code> field; no crate in the workspace used either.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Kind</th><th>What it is</th><th>Crate</th></tr></thead>
+      <tbody><tr><td><code>opcode::GETCHAININFO</code> (0x71)</td><td class="mono">u8</td><td><span class="pill added">added pub</span></td><td><code>GETCONFIG</code>&#x2019;s operand form, no nesting.</td><td class="mono">vm</td></tr><tr><td><code>HOST_READ_CHAIN_INFO</code></td><td class="mono">u16 = 1</td><td><span class="pill added">added pub</span></td><td>The second <code>func_id</code>; permanent.</td><td class="mono">vm</td></tr><tr><td><code>chain_info::REGISTERED_NODE_COUNT</code></td><td class="mono">u8 = 1</td><td><span class="pill added">added pub</span></td><td>First identifier of the chain-info space; arity 0.</td><td class="mono">configuration</td></tr><tr><td><code>chain_info_arity</code></td><td class="mono">fn(u8) -&gt; Option&lt;u8&gt;</td><td><span class="pill added">added pub</span></td><td>Shared by the host and <code>config-encoder</code>.</td><td class="mono">configuration</td></tr><tr><td><code>ChainInfoSource</code> / <code>NoChainInfo</code></td><td class="mono">trait / struct</td><td><span class="pill added">added pub</span></td><td>Implemented by the owner of the chain state.</td><td class="mono">configuration</td></tr><tr><td><code>ActiveConfig::with_chain_info</code></td><td class="mono">-&gt; Self</td><td><span class="pill added">added pub</span></td><td>Binds a <code>&amp;dyn</code> source; no accessor signature changes.</td><td class="mono">configuration</td></tr><tr><td><code>ActiveConfig::registration_price</code></td><td class="mono">-&gt; u64</td><td><span class="pill modified">modified pub</span></td><td>Takes no argument; a size-dependent price reads chain-info 1.</td><td class="mono">configuration</td></tr><tr><td><code>ParameterSpec.args</code></td><td class="mono">u8</td><td><span class="pill removed">removed pub</span></td><td>Parameters have no arity (R6).</td><td class="mono">configuration</td></tr><tr><td><code>ChainInfoAtHead</code> / <code>chain_info_at_head</code></td><td class="mono">struct / fn</td><td><span class="pill added">added crate</span></td><td>Ready-only watermark + 1, read at bind time.</td><td class="mono">blockchain</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="acs">
+    <h2>Acceptance criteria &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>AC</th><th>What it requires</th><th>Where it lives</th><th>What covers it</th></tr></thead>
+      <tbody><tr><th scope="row">AC1</th><td><code>GETCHAININFO</code> in the VM: operand form, no depth, priced, asm/dis round-trip.</td><td><code>vm/src/lib.rs</code> execute arm, opcode table</td><td><code>getchaininfo_*</code> (4), census test, asm + dis tests</td></tr><tr><th scope="row">AC2</th><td>A second, separate, permanent identifier space; id 1 = registered-node count.</td><td><code>chain_info</code> module, <code>CHAIN_INFO_ARITY</code> + const assert</td><td><code>an_unallocated_chain_info_identifier_is_declined</code></td></tr><tr><th scope="row">AC3</th><td>Source bound at the handle; no accessor signature change; host checks arity.</td><td><code>ActiveConfig</code>, <code>with_chain_info</code>, <code>VmHost::call</code></td><td><code>a_program_reads_the_bound_chain_info_source</code>, <code>*_wrong_argument_count_*</code>, <code>*_source_reaches_nested_evaluations</code></td></tr><tr><th scope="row">AC4</th><td>Availability: Ready only; declined elsewhere; pass rules recorded for 7.2.</td><td><code>chain_info_at_head</code>; spec &#xA7;4.6 rule 5; 7.2 AC</td><td><code>chain_info_is_declined_while_collecting</code>, <code>chain_info_reads_the_derived_watermark</code></td></tr><tr><th scope="row">AC5</th><td>Thin read over FR34; bound at the parent-recovery cadence; no mempool.</td><td><code>ChainInfoAtHead</code>, <code>parent_recovery_intervals</code></td><td><code>chain_info_reaches_the_scheduler_in_ready</code></td></tr><tr><th scope="row">AC6</th><td>Neutral for content without chain-info programs; bound violation falls back.</td><td>unchanged resolution tiers</td><td>full existing suites green; <code>*_violating_its_bound_*</code></td></tr><tr><th scope="row">AC8</th><td>Parameters take no arguments; encoder refuses <code>ARG</code> and non-zero <code>GETCONFIG</code> counts.</td><td><code>resolve_with</code>, <code>VmHost::call</code>, <code>registration_price</code>, <code>check_host_call_arity</code></td><td><code>a_getconfig_declaring_an_argument_is_declined</code>, <code>a_program_reading_an_argument_traps_*</code>, <code>registration_price_follows_the_node_count_through_chain_info</code>, <code>an_arg_in_a_parameter_program_is_refused</code></td></tr><tr><th scope="row">AC7</th><td>Spec, epics, 7.6, sprint-status, deferred-work.</td><td>&#xA7;4.6 / &#xA7;5.2 / &#xA7;7.2&#x2013;7.4 / &#xA7;11, index, glossary</td><td>Review: Acceptance Auditor</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">One BMAD <code>code-review</code> pass with three layers &#x2014; Blind Hunter (diff only), Edge
+      Case Hunter (diff plus repository), Acceptance Auditor (against the story, the epics and the specification).
+      First pass (C1&#x2013;C6): fifteen patches, two calls taken, two deferred, nine dismissed. A second three-layer pass
+      over the argument removal (D1&#x2013;D4): thirteen patches, one deferred, six dismissed; the code was confirmed
+      clean and the spec examples&#x2019; byte counts, offsets and fuel re-verified. Only findings that changed code or
+      direction are listed.</p>
+    <article class="finding medium"><header><span class="fid">C1</span><h4>A generic handle duplicated the VM interpreter</h4><span class="state">fixed (confirm)</span></header><p><code>Vm::execute&lt;H: VmHost&gt;</code> is monomorphized per host type, and the handle <i>is</i> the host: <code>ActiveConfig&lt;NoChainInfo&gt;</code> and <code>ActiveConfig&lt;ChainInfoAtHead&gt;</code> compiled the interpreter and every accessor twice &#x2014; against the binary-size rule.</p><p class="res"><span class="lab">Resolution</span>Source held as <code>&amp;dyn ChainInfoSource</code>; one instantiation. Epics AC wording amended.</p></article><article class="finding medium"><header><span class="fid">C2</span><h4>Ready serves a per-node snapshot until Story 7.2</h4><span class="state">kept (confirm)</span></header><p>Projections are written only by the FR3 pass; FR35 forward extension is Story 7.2. Node #0, Ready by genesis without a pass, stays at the genesis count. Two Ready nodes at the same head can read different counts.</p><p class="res"><span class="lab">Resolution</span>Served anyway &#x2014; the one bound consumer is non-consensus. Story 7.2 gained the AC that makes it uniform.</p></article><article class="finding medium"><header><span class="fid">C3</span><h4><code>GETCHAININFO @param</code> silently became a chain-info id</h4><span class="state">fixed</span></header><p>The encoder rewrites <code>@name</code> to a parameter id before checking; <code>@inter_block_interval_ms</code> is 1, which as chain-info is the node count.</p><p class="res"><span class="lab">Resolution</span><code>config-encoder</code> refuses <code>@name</code> on a <code>GETCHAININFO</code> line.</p></article><article class="finding low"><header><span class="fid">C4</span><h4>Spec rule 4 contradicted rule 5</h4><span class="state">fixed</span></header><p>Rule 4 required binding inside a block application step; the scheduler binds at the head.</p><p class="res"><span class="lab">Resolution</span>Carve-out added; rule 5 now says &#x201C;at the same head&#x201D; and documents per-call-site binding.</p></article><article class="finding low"><header><span class="fid">C5</span><h4>Ready test could not tell a real read from a never-populated one</h4><span class="state">fixed</span></header><p>Right after genesis the watermark is the init value 0, so &#x201C;1&#x201D; proved nothing.</p><p class="res"><span class="lab">Resolution</span>New test: a registration makes it 3, and a non-empty argument list is declined.</p></article><article class="finding low"><header><span class="fid">C6</span><h4>A chain-info program in a parameter read only at unbound call sites never takes effect</h4><span class="state">deferred</span></header><p>E.g. <code>vote_interest</code>, read once at pass start. The encoder cannot know call sites.</p><p class="res"><span class="lab">Resolution</span>Documented in &#xA7;4.6; the consuming story binds its call site.</p></article><article class="finding high"><header><span class="fid">D1</span><h4>FR56 still gave registration price an input</h4><span class="state">fixed</span></header><p>The parameter list inside FR56 kept &#x201C;input: the current registered-node count&#x201D;, contradicting the amended &#x201C;takes no arguments&#x201D; sentence of the same FR, in both PRD mirrors.</p><p class="res"><span class="lab">Resolution</span>Rewritten in both mirrors; the planning architecture mirror updated too.</p></article><article class="finding medium"><header><span class="fid">D2</span><h4><code>ARG</code> in a parameter program always traps, and the encoder let it through</h4><span class="state">fixed</span></header><p>With the argument vector always empty, <code>registration_price = { ARG 0 &#x2026; }</code> encoded fine and fell back to the default on every node.</p><p class="res"><span class="lab">Resolution</span><code>config-encoder</code> refuses <code>ARG</code>; the <code>GETCONFIG</code> diagnostic no longer cites an arity.</p></article><article class="finding medium"><header><span class="fid">D3</span><h4>The fuel-limit-first ordering claim was false</h4><span class="state">fixed</span></header><p>Spec &#xA7;4.3, &#xA7;6 and the README said check 12 runs before any other bound; acceptance runs no program and checks in entry order.</p><p class="res"><span class="lab">Resolution</span>Claims removed; &#xA7;6 now says the order carries no meaning.</p></article><article class="finding medium"><header><span class="fid">D4</span><h4>A size-dependent price is effective only at a bound call site</h4><span class="state">deferred</span></header><p>The argument used to carry the caller&#x2019;s anchor everywhere; a chain-info read falls back silently where no source is bound, and the accessor cannot tell.</p><p class="res"><span class="lab">Resolution</span>Owned by the first story validating a registration&#x2019;s price against the configuration: bind at the block pre-state, skip where not served (<code>deferred-work.md</code>).</p></article>
+  </section>
+
+  <section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Each card shows the whole changed item as a diff against <code>main</code>. Lines carrying a
+      <span style="color:var(--accent)">&#x25CF;</span> have a hover note. Doc-only edits (the VM README, the
+      <code>VmHost</code> docs, the <code>vote_scale</code> comment) are not carded.</p>
+    <section class="filesec" id="f-vm-src-lib-rs"><header class="fh"><h3>moonblokz-vm/src/lib.rs</h3><span class="badge">+38 / -9</span><p>The instruction and its host identifier.</p></header><article class="card" id="v-op">
+  <header><p class="kicker">added</p><h4><code>GETCHAININFO</code> &#x2014; the opcode</h4><div class="tags"><span class="tag add">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Opcode <code>0x71</code>, allocated on 2026-08-31 and built now.</p>
+    <p><span class="lab">Why it matters</span>An opcode is permanent once a chain exists; its number was fixed when it was specified.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vm/src/lib.rs:191</div><div class="code"><div class="cl ctx">    pub const GETCONFIG: u8 = 0x70;</div>
+<div class="cl add">    /// Read a chain-info value through the host, consuming the number of</div>
+<div class="cl add">    /// operands the instruction itself declares. Cannot re-enter the VM.</div>
+<div class="cl add" data-tip="Was a trap (undefined opcode) until this story.">    pub const GETCHAININFO: u8 = 0x71;</div></div></div>
+</article>
+<article class="card" id="v-host">
+  <header><p class="kicker">added</p><h4><code>HOST_READ_CHAIN_INFO</code> &#x2014; the second <code>func_id</code></h4><div class="tags"><span class="tag add">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A new identifier on the existing <code>VmHost::call</code>; the trait is unchanged.</p>
+    <p><span class="lab">Why it matters</span>This is why the seam was general from the start: a second capability is an identifier, not a trait method that would break every implementor.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vm/src/lib.rs:386</div><div class="code"><div class="cl ctx">/// The `func_id` of chain-configuration resolution: the selector is the</div>
+<div class="cl ctx">/// configuration parameter&#x27;s identifier and `args` are its arguments.</div>
+<div class="cl del">///</div>
+<div class="cl del">/// The ratified chain-info capability (`GETCHAININFO`, specification &#xA7;4.6) is</div>
+<div class="cl del">/// `func_id` 1 and is not implemented yet.</div>
+<div class="cl ctx">pub const HOST_RESOLVE_CONFIG: u16 = 0;</div>
+<div class="cl add"> </div>
+<div class="cl add">/// The `func_id` of a chain-info read (specification &#xA7;4.6): the selector is the</div>
+<div class="cl add">/// chain-info identifier and `args` are its arguments.</div>
+<div class="cl add" data-tip="Permanent, like the opcode that reaches it.">pub const HOST_READ_CHAIN_INFO: u16 = 1;</div></div></div>
+</article>
+<article class="card" id="v-exec">
+  <header><p class="kicker">added</p><h4>execute arm &#x2014; <code>GETCONFIG</code> without the nesting</h4><div class="tags"><span class="tag add">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Same immediate decoding, underflow check and operand slice as <code>GETCONFIG</code>; no depth increment, no <code>MAX_NESTING</code> check.</p>
+    <p><span class="lab">Why it matters</span>A chain-info read is answered from the host&#x2019;s own state and cannot run a program, so there is no depth to count and no cycle to stop. Fuel is charged by the dispatcher before the arm, from the instruction table (cost 1).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vm/src/lib.rs:804</div><div class="code"><div class="cl add">                op::GETCHAININFO =&gt; {</div>
+<div class="cl add">                    // `GETCONFIG`&#x27;s operand form, without its nesting: a chain-info</div>
+<div class="cl add">                    // read is answered from the host&#x27;s own state and cannot run a</div>
+<div class="cl add">                    // program, so there is no depth to count and no cycle to stop.</div>
+<div class="cl add">                    let operands = imm!(2);</div>
+<div class="cl add">                    let key = operands[0];</div>
+<div class="cl add">                    let argc = operands[1] as usize;</div>
+<div class="cl add"> </div>
+<div class="cl add">                    if argc &gt; sp {</div>
+<div class="cl add">                        return VmOutcome::Trapped(TrapReason::StackUnderflow);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    let base = sp - argc;</div>
+<div class="cl add" data-tip="No fuel.depth += 1 around this call, unlike GETCONFIG.">                    let read = host.call(HOST_READ_CHAIN_INFO, key, &amp;stack[base..sp], fuel);</div>
+<div class="cl add"> </div>
+<div class="cl add">                    sp = base;</div>
+<div class="cl add">                    match read {</div>
+<div class="cl add">                        Some(value) =&gt; push!(value),</div>
+<div class="cl add" data-tip="Every decline is the same trap; the configuration module maps it to the next tier.">                        None =&gt; return VmOutcome::Trapped(TrapReason::HostCallUnresolved),</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    pc += 3;</div>
+<div class="cl add">                }</div></div></div>
+</article></section>
+<section class="filesec" id="f-cfg-src-lib-rs"><header class="fh"><h3>moonblokz-configuration/src/lib.rs</h3><span class="badge">+173 / -154</span><p>The chain-info space, the handle&#x2019;s source, the host dispatch, and the removal of parameter arguments (most of the deletions are the registry losing its arity column).</p></header><article class="card" id="c-space">
+  <header><p class="kicker">added</p><h4>the chain-info space &#x2014; registry, arity, source trait</h4><div class="tags"><span class="tag add">AC2</span><span class="tag add">AC3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Identifier 1, its arity table with a const assertion tying it to the highest id, <code>chain_info_arity</code>, the <code>ChainInfoSource</code> trait, and <code>NoChainInfo</code>.</p>
+    <p><span class="lab">Why it matters</span>A second identifier space beside <code>parameter</code>: no key byte and no width, so no content region can declare one &#x2014; but equally permanent, because it appears inside signed bytecode.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/src/lib.rs:299</div><div class="code"><div class="cl el">8 doc-comment lines</div>
+<div class="cl add">pub mod chain_info {</div>
+<div class="cl add">    /// Number of nodes registered on the active chain. Node ids are contiguous,</div>
+<div class="cl add">    /// so this is the node-id watermark plus one. Arity 0.</div>
+<div class="cl add" data-tip="Ruling R2: supersedes the 2026-08-31 exclusion.">    pub const REGISTERED_NODE_COUNT: u8 = 1;</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div>
+<div class="cl add">/// Arity of each chain-info identifier, indexed by `id - 1`.</div>
+<div class="cl add">const CHAIN_INFO_ARITY: [u8; 1] = [0];</div>
+<div class="cl add"> </div>
+<div class="cl add">// One entry per allocated identifier: the table ends at the highest one.</div>
+<div class="cl add" data-tip="Review: the table cannot silently lag behind a new identifier.">const _: () = assert!(CHAIN_INFO_ARITY.len() == chain_info::REGISTERED_NODE_COUNT as usize);</div>
+<div class="cl add"> </div>
+<div class="cl add">/// The arity of chain-info `id`, or `None` if it is not allocated.</div>
+<div class="cl add">pub fn chain_info_arity(id: u8) -&gt; Option&lt;u8&gt; {</div>
+<div class="cl add">    CHAIN_INFO_ARITY.get((id as usize).checked_sub(1)?).copied()</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div>
+<div class="cl el">7 doc-comment lines</div>
+<div class="cl add">pub trait ChainInfoSource {</div>
+<div class="cl add">    /// The value of chain-info `id` over `args`, or `None`.</div>
+<div class="cl add">    fn read(&amp;self, id: u8, args: &amp;[u64]) -&gt; Option&lt;u64&gt;;</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div>
+<div class="cl add">/// The source of a handle with nothing bound: every read is declined.</div>
+<div class="cl add">pub struct NoChainInfo;</div>
+<div class="cl add"> </div>
+<div class="cl add">impl ChainInfoSource for NoChainInfo {</div>
+<div class="cl add">    fn read(&amp;self, _id: u8, _args: &amp;[u64]) -&gt; Option&lt;u64&gt; {</div>
+<div class="cl add">        None</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div></div></div>
+</article>
+<article class="card" id="c-struct">
+  <header><p class="kicker">modified</p><h4><code>ActiveConfig</code> &#x2014; holds a <code>&amp;dyn</code> source</h4><div class="tags"><span class="tag mod">AC3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One new field, a reference to the bound source.</p>
+    <p><span class="lab">Why it matters</span>Review C1: a type parameter would have compiled the interpreter and every accessor once per source type.</p>
+    <p class="scrutiny info"><span class="glyph">i</span><span><b>Verify:</b> ruling R5(a) awaits your confirmation; the epics originally said &#x201C;generic parameter&#x201D;.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/src/lib.rs:960</div><div class="code"><div class="cl ctx">/// Borrowed accessor surface over the loaded configuration.</div>
+<div class="cl ctx">///</div>
+<div class="cl ctx">/// Every accessor re-resolves: the value is read at the moment it is needed and</div>
+<div class="cl ctx">/// is not retained (FR56). Because the last resolution tier is a constant,</div>
+<div class="cl ctx">/// **every accessor on an obtained handle returns a value** &#x2014; there is no</div>
+<div class="cl ctx">/// not-available case to handle per parameter.</div>
+<div class="cl add">///</div>
+<div class="cl add">/// The chain-info source programs read through `GETCHAININFO` is held by</div>
+<div class="cl add">/// reference: a handle is obtained with [`NoChainInfo`] and bound with</div>
+<div class="cl add">/// [`Self::with_chain_info`] by the caller that knows the evaluation anchor, so no</div>
+<div class="cl add">/// accessor signature carries it. A trait object rather than a type parameter,</div>
+<div class="cl add">/// because the handle is the VM&#x27;s host: a generic handle would compile the whole</div>
+<div class="cl add">/// interpreter and every accessor once per source type.</div>
+<div class="cl ctx">pub struct ActiveConfig&lt;&#x27;a&gt; {</div>
+<div class="cl ctx">    /// The envelope, walked and validated **once** when the handle was acquired.</div>
+<div class="cl ctx">    /// Every accessor re-resolves against it, but none re-validates the framing:</div>
+<div class="cl ctx">    /// re-deriving the content boundary per accessor &#x2014; twice per accessor, in</div>
+<div class="cl ctx">    /// fact, and again per nested `GETCONFIG` &#x2014; was measurable work for no</div>
+<div class="cl ctx">    /// information.</div>
+<div class="cl ctx">    view: ChainConfigBlockPayloadView&lt;&#x27;a&gt;,</div>
+<div class="cl ctx">    commitment: Commitment,</div>
+<div class="cl add" data-tip="One instantiation of the VM, whatever the source.">    chain_info: &amp;&#x27;a dyn ChainInfoSource,</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="c-bind">
+  <header><p class="kicker">added</p><h4><code>with_chain_info</code> &#x2014; binding at the call site</h4><div class="tags"><span class="tag add">AC3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Returns the same handle with the source replaced.</p>
+    <p><span class="lab">Why it matters</span>The caller that knows the evaluation anchor states it once; accessors stay unchanged.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/src/lib.rs:990</div><div class="code"><div class="cl add">    /// This handle with `source` answering its programs&#x27; chain-info reads.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Bind it where the evaluation anchor is known (specification &#xA7;4.6 rule 4);</div>
+<div class="cl add">    /// a handle left unbound declines every read.</div>
+<div class="cl add" data-tip="The only way a source reaches a handle.">    pub fn with_chain_info(self, source: &amp;&#x27;a dyn ChainInfoSource) -&gt; Self {</div>
+<div class="cl add">        Self {</div>
+<div class="cl add">            chain_info: source,</div>
+<div class="cl add">            ..self</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="c-host">
+  <header><p class="kicker">modified</p><h4><code>VmHost::call</code> &#x2014; dispatching the second capability</h4><div class="tags"><span class="tag mod">AC3</span><span class="tag fr">FR56</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>HOST_READ_CHAIN_INFO</code> is answered first: allocated id, matching argument count, then the bound source.</p>
+    <p><span class="lab">Why it matters</span>The VM passes what the program declares and checks nothing; the host owns both registries. Nested <code>GETCONFIG</code> evaluations reuse <code>self</code> as the host, so they inherit the binding.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/src/lib.rs:1307</div><div class="code"><div class="cl ctx">impl VmHost for ActiveConfig&lt;&#x27;_&gt; {</div>
+<div class="cl ctx">    fn call(&amp;self, func_id: u16, selector: u8, args: &amp;[u64], fuel: &amp;mut Fuel) -&gt; Option&lt;u64&gt; {</div>
+<div class="cl add">        if func_id == HOST_READ_CHAIN_INFO {</div>
+<div class="cl add">            // The declared count must match the chain-info registry&#x27;s arity &#x2014;</div>
+<div class="cl add">            // the VM passes what the program claims and checks nothing.</div>
+<div class="cl add" data-tip="Unallocated id (incl. 0) or wrong argc: declined.">            if args.len() != chain_info_arity(selector)? as usize {</div>
+<div class="cl add">                return None;</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Availability is the source&#x27;s decision.">            return self.chain_info.read(selector, args);</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">        if func_id != HOST_RESOLVE_CONFIG || !is_allocated(selector) {</div>
+<div class="cl ctx">            return None;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        let spec = spec(selector);</div>
+<div class="cl del">        // `args.len()` is the count the *program* declared. The registry holds</div>
+<div class="cl del">        // the arity, and the VM deliberately does not, so validating that the</div>
+<div class="cl del">        // two agree is this seam&#x27;s responsibility and no one else&#x27;s.</div>
+<div class="cl del">        if args.len() != spec.args as usize {</div>
+<div class="cl add">        // Parameters take no arguments (specification &#xA7;4.5): a chain-derived</div>
+<div class="cl add">        // input is read through `GETCHAININFO`. `args.len()` is the count the</div>
+<div class="cl add">        // *program* declared, which the VM does not check, so a `GETCONFIG`</div>
+<div class="cl add">        // declaring any is declined here.</div>
+<div class="cl add">        if !args.is_empty() {</div>
+<div class="cl ctx">            return None;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        // The nested evaluation draws from the caller&#x27;s budget, so exhaustion</div>
+<div class="cl ctx">        // aborts the whole invocation rather than just this sub-evaluation.</div>
+<div class="cl del">        Some(self.resolve_with(spec, args, fuel))</div>
+<div class="cl add">        Some(self.resolve_with(spec, fuel))</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="c-resolve">
+  <header><p class="kicker">modified</p><h4><code>resolve_with</code> &#x2014; no argument slice</h4><div class="tags"><span class="tag mod">AC8</span><span class="tag fr">FR56</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Resolution no longer threads arguments; every program runs with an empty argument vector.</p>
+    <p><span class="lab">Why it matters</span>Ruling R6. Which inputs a value depends on is the bytecode&#x2019;s decision: other parameters through <code>GETCONFIG</code>, the chain through <code>GETCHAININFO</code>. An <code>ARG</code> traps and the tier falls through.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/src/lib.rs:1237</div><div class="code"><div class="cl del">    fn resolve_with(&amp;self, spec: &amp;ParameterSpec, args: &amp;[u64], fuel: &amp;mut Fuel) -&gt; u64 {</div>
+<div class="cl add">    fn resolve_with(&amp;self, spec: &amp;ParameterSpec, fuel: &amp;mut Fuel) -&gt; u64 {</div>
+<div class="cl ctx">        // Tier 1 &#x2014; the chain-config override, on the caller&#x27;s budget.</div>
+<div class="cl ctx">        if let Some(entry) = self.entry(spec.id)</div>
+<div class="cl del">            &amp;&amp; let Some(value) = self.evaluate(&amp;entry, spec, args, fuel)</div>
+<div class="cl add">            &amp;&amp; let Some(value) = self.evaluate(&amp;entry, spec, fuel)</div>
+<div class="cl ctx">        {</div>
+<div class="cl ctx">            return value;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        // Tier 2 &#x2014; the code-baked default. A program default gets its own fresh</div>
+<div class="cl ctx">        // budget, which is the whole reason the tiers are separate.</div>
+<div class="cl ctx">        match spec.default {</div>
+<div class="cl ctx">            DefaultValue::Literal(value) =&gt; return value,</div>
+<div class="cl ctx">            DefaultValue::Program(program) =&gt; {</div>
+<div class="cl ctx">                let mut tier_fuel = Fuel::new(self.fuel_limit());</div>
+<div class="cl ctx">                if let VmOutcome::Completed(value) =</div>
+<div class="cl del">                    ConfigVm::execute(program, args, &amp;mut tier_fuel, self)</div>
+<div class="cl add" data-tip="Tier 2 runs with no arguments too.">                    ConfigVm::execute(program, &amp;[], &amp;mut tier_fuel, self)</div>
+<div class="cl ctx">                    &amp;&amp; let Some(value) = bounded(spec.id, value)</div>
+<div class="cl ctx">                {</div>
+<div class="cl ctx">                    return value;</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        // Tier 3 &#x2014; the code-baked fallback literal. A constant, which is what</div>
+<div class="cl ctx">        // makes the accessor surface total.</div>
+<div class="cl ctx">        spec.fallback</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="c-price">
+  <header><p class="kicker">modified</p><h4><code>registration_price</code> &#x2014; the last argument goes</h4><div class="tags"><span class="tag mod">AC8</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>registration_price(&amp;self) -&gt; u64</code>; it was <code>registration_price(&amp;self, registered_nodes: u32)</code>.</p>
+    <p><span class="lab">Why it matters</span>Its argument was exactly the value chain-info 1 now serves. A chain wanting a size-dependent price writes a program reading <code>GETCHAININFO 1, 0</code> &#x2014; effective where the consumer binds a source.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> review D4: the first consumer that validates a registration&#x2019;s price must bind a source and skip where the value is not served; otherwise it compares against the default.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/src/lib.rs:1120</div><div class="code"><div class="cl del">    pub fn registration_price(&amp;self, registered_nodes: u32) -&gt; u64 {</div>
+<div class="cl del">        self.resolve(parameter::REGISTRATION_PRICE, &amp;[registered_nodes as u64])</div>
+<div class="cl add" data-tip="No argument; the registry has no arity any more.">    pub fn registration_price(&amp;self) -&gt; u64 {</div>
+<div class="cl add">        self.resolve(parameter::REGISTRATION_PRICE)</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-cfg-tools-config-encoder-src-lib-rs"><header class="fh"><h3>moonblokz-configuration/tools/config-encoder/src/lib.rs</h3><span class="badge">+116 / -18</span><p>The founder-facing diagnostics.</p></header><article class="card" id="c-enc">
+  <header><p class="kicker">modified</p><h4><code>check_host_call_arity</code> &#x2014; the founder&#x2019;s diagnostic</h4><div class="tags"><span class="tag mod">AC2</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The <code>GETCONFIG</code> check generalized to <code>GETCHAININFO</code> against the chain-info registry.</p>
+    <p><span class="lab">Why it matters</span>On the device a wrong identifier or count only ever falls back silently; the encoder is where it can name the line.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/tools/config-encoder/src/lib.rs:363</div><div class="code"><div class="cl del">fn check_getconfig_arity(line_no: usize, line: &amp;str) -&gt; Result&lt;(), EncodeError&gt; {</div>
+<div class="cl add">fn check_host_call_arity(line_no: usize, line: &amp;str) -&gt; Result&lt;(), EncodeError&gt; {</div>
+<div class="cl ctx">    // A label may precede an instruction on the same line (specification &#xA7;7.2.4),</div>
+<div class="cl ctx">    // so the mnemonic is not always the first token. Missing that would silently</div>
+<div class="cl ctx">    // skip the check for a labelled `GETCONFIG` &#x2014; and the program would then fall</div>
+<div class="cl ctx">    // back on-device with no diagnostic, which is exactly what this check exists</div>
+<div class="cl ctx">    // to prevent.</div>
+<div class="cl ctx">    let code = strip_label(line.split(&#x27;;&#x27;).next().unwrap_or(&quot;&quot;).trim());</div>
+<div class="cl ctx">    let mut tokens = code.split_whitespace();</div>
+<div class="cl ctx">    let Some(mnemonic) = tokens.next() else {</div>
+<div class="cl ctx">        return Ok(());</div>
+<div class="cl ctx">    };</div>
+<div class="cl del">    if !mnemonic.eq_ignore_ascii_case(&quot;GETCONFIG&quot;) {</div>
+<div class="cl add">    if mnemonic.eq_ignore_ascii_case(&quot;ARG&quot;) {</div>
+<div class="cl add">        return Err(err(</div>
+<div class="cl add">            line_no,</div>
+<div class="cl add">            &quot;ARG: parameters take no arguments; read chain-info with GETCHAININFO instead&quot;,</div>
+<div class="cl add">        ));</div>
+<div class="cl add">    }</div>
+<div class="cl add" data-tip="Case-insensitive, after the label.">    let chain_info = mnemonic.eq_ignore_ascii_case(&quot;GETCHAININFO&quot;);</div>
+<div class="cl add">    if !chain_info &amp;&amp; !mnemonic.eq_ignore_ascii_case(&quot;GETCONFIG&quot;) {</div>
+<div class="cl ctx">        return Ok(());</div>
+<div class="cl ctx">    }</div>
+<div class="cl add">    let (name, space) = if chain_info {</div>
+<div class="cl add">        (&quot;GETCHAININFO&quot;, &quot;chain-info registry&quot;)</div>
+<div class="cl add">    } else {</div>
+<div class="cl add">        (&quot;GETCONFIG&quot;, &quot;registry&quot;)</div>
+<div class="cl add">    };</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    let operands: Vec&lt;&amp;str&gt; = code[code.find(mnemonic).unwrap_or(0) + mnemonic.len()..]</div>
+<div class="cl ctx">        .split(&#x27;,&#x27;)</div>
+<div class="cl ctx">        .flat_map(|part| part.split_whitespace())</div>
+<div class="cl ctx">        .collect();</div>
+<div class="cl ctx">    if operands.len() != 2 {</div>
+<div class="cl ctx">        return Err(err(</div>
+<div class="cl ctx">            line_no,</div>
+<div class="cl del">            &quot;GETCONFIG takes a parameter identifier and an argument count&quot;,</div>
+<div class="cl add">            format!(&quot;{name} takes an identifier and an argument count&quot;),</div>
+<div class="cl ctx">        ));</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">    let (Ok(id), Ok(argc)) = (parse_number(operands[0]), parse_number(operands[1])) else {</div>
+<div class="cl ctx">        // A malformed operand is the assembler&#x27;s diagnostic to give.</div>
+<div class="cl ctx">        return Ok(());</div>
+<div class="cl ctx">    };</div>
+<div class="cl ctx"> </div>
+<div class="cl del">    let Some(spec) = u8::try_from(id).ok().and_then(parameter_spec) else {</div>
+<div class="cl add">    let arity = u8::try_from(id).ok().and_then(|id| {</div>
+<div class="cl add">        if chain_info {</div>
+<div class="cl add">            chain_info_arity(id)</div>
+<div class="cl add">        } else {</div>
+<div class="cl add">            // Parameters take no arguments (specification &#xA7;4.5).</div>
+<div class="cl add">            parameter_spec(id).map(|_| 0)</div>
+<div class="cl add">        }</div>
+<div class="cl add">    });</div>
+<div class="cl add">    let Some(arity) = arity else {</div>
+<div class="cl ctx">        return Err(err(</div>
+<div class="cl ctx">            line_no,</div>
+<div class="cl del">            format!(&quot;GETCONFIG names identifier {id}, which the registry does not allocate&quot;),</div>
+<div class="cl add">            format!(&quot;{name} names identifier {id}, which the {space} does not allocate&quot;),</div>
+<div class="cl ctx">        ));</div>
+<div class="cl ctx">    };</div>
+<div class="cl del">    if argc != spec.args as u64 {</div>
+<div class="cl del">        return Err(err(</div>
+<div class="cl del">            line_no,</div>
+<div class="cl add">    if argc != arity as u64 {</div>
+<div class="cl add">        let message = if chain_info {</div>
+<div class="cl ctx">            format!(</div>
+<div class="cl del">                &quot;GETCONFIG declares {argc} argument(s) for identifier {id}, but the registry records arity {}&quot;,</div>
+<div class="cl del">                spec.args</div>
+<div class="cl del">            ),</div>
+<div class="cl del">        ));</div>
+<div class="cl add">                &quot;{name} declares {argc} argument(s) for identifier {id}, but the {space} records arity {arity}&quot;</div>
+<div class="cl add">            )</div>
+<div class="cl add">        } else {</div>
+<div class="cl add">            format!(</div>
+<div class="cl add">                &quot;{name} declares {argc} argument(s) for identifier {id}, but parameters take no arguments&quot;</div>
+<div class="cl add">            )</div>
+<div class="cl add">        };</div>
+<div class="cl add">        return Err(err(line_no, message));</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">    Ok(())</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="c-at">
+  <header><p class="kicker">modified</p><h4><code>resolve_references</code> &#x2014; no <code>@name</code> on a chain-info line</h4><div class="tags"><span class="tag mod">review C3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Refuses <code>@name</code> on a <code>GETCHAININFO</code> line.</p>
+    <p><span class="lab">Why it matters</span><code>@name</code> resolves to a <i>parameter</i> id; <code>@inter_block_interval_ms</code> is 1, which as chain-info is the node count.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/tools/config-encoder/src/lib.rs:306</div><div class="code"><div class="cl ctx">fn resolve_references(body: &amp;[&amp;str], offset: usize) -&gt; Result&lt;String, EncodeError&gt; {</div>
+<div class="cl ctx">    let mut resolved = String::new();</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    for (index, raw) in body.iter().enumerate() {</div>
+<div class="cl ctx">        let line_no = offset + index + 1;</div>
+<div class="cl ctx">        let mut line = String::new();</div>
+<div class="cl ctx">        // Only the code half is scanned for `@`; the comment is appended</div>
+<div class="cl ctx">        // untouched, so prose containing an `@` is not read as a reference.</div>
+<div class="cl ctx">        let code = strip_asm_comment(raw);</div>
+<div class="cl ctx">        let comment = &amp;raw[code.len()..];</div>
+<div class="cl ctx">        let mut rest = code;</div>
+<div class="cl add"> </div>
+<div class="cl add">        // `@name` names a *parameter*. On a `GETCHAININFO` line it would be</div>
+<div class="cl add">        // rewritten into a parameter identifier and then read as a chain-info</div>
+<div class="cl add">        // identifier of the same number &#x2014; a different space, silently.</div>
+<div class="cl add">        let is_chain_info = strip_label(code.trim())</div>
+<div class="cl add">            .split_whitespace()</div>
+<div class="cl add">            .next()</div>
+<div class="cl add">            .is_some_and(|mnemonic| mnemonic.eq_ignore_ascii_case(&quot;GETCHAININFO&quot;));</div>
+<div class="cl add" data-tip="Review C3.">        if is_chain_info &amp;&amp; code.contains(&#x27;@&#x27;) {</div>
+<div class="cl add">            return Err(err(</div>
+<div class="cl add">                line_no,</div>
+<div class="cl add">                &quot;GETCHAININFO takes a chain-info identifier; `@name` names a configuration parameter&quot;,</div>
+<div class="cl add">            ));</div>
+<div class="cl add">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        while let Some(at) = rest.find(&#x27;@&#x27;) {</div>
+<div class="cl ctx">            line.push_str(&amp;rest[..at]);</div>
+<div class="cl ctx">            let after = &amp;rest[at + 1..];</div>
+<div class="cl ctx">            let end = after</div>
+<div class="cl ctx">                .find(|c: char| !c.is_ascii_alphanumeric() &amp;&amp; c != &#x27;_&#x27;)</div>
+<div class="cl ctx">                .unwrap_or(after.len());</div>
+<div class="cl ctx">            let name = &amp;after[..end];</div>
+<div class="cl ctx">            let id = identifier_of(name)</div>
+<div class="cl ctx">                .ok_or_else(|| err(line_no, format!(&quot;unknown parameter `@{name}`&quot;)))?;</div>
+<div class="cl ctx">            line.push_str(&amp;id.to_string());</div>
+<div class="cl ctx">            rest = &amp;after[end..];</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        line.push_str(rest);</div>
+<div class="cl ctx">        line.push_str(comment);</div>
+<div class="cl ctx"> </div>
+<div class="cl del">        check_getconfig_arity(line_no, &amp;line)?;</div>
+<div class="cl add">        check_host_call_arity(line_no, &amp;line)?;</div>
+<div class="cl ctx">        resolved.push_str(&amp;line);</div>
+<div class="cl ctx">        resolved.push(&#x27;\n&#x27;);</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    Ok(resolved)</div>
+<div class="cl ctx">}</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-api-rs"><header class="fh"><h3>moonblokz-blockchain/src/api.rs</h3><span class="badge">+149 / -1</span><p>The source over the watermark and its one binding.</p></header><article class="card" id="b-pri">
+  <header><p class="kicker">modified</p><h4><code>parent_recovery_intervals</code> &#x2014; the one bound consumer</h4><div class="tags"><span class="tag mod">AC5</span><span class="tag fr">FR19 / FR46</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Binds the head source before reading the two cadence parameters.</p>
+    <p><span class="lab">Why it matters</span>The scheduler runs outside any block application step, so it reads at the head post-state (rule 5). It is not consensus-relevant, which is what makes the interim snapshot acceptable.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4160</div><div class="code"><div class="cl ctx">    fn parent_recovery_intervals(&amp;self) -&gt; Option&lt;(u64, u64)&gt; {</div>
+<div class="cl add">        let chain_info = self.chain_info_at_head();</div>
+<div class="cl ctx">        self.chain_config.active_configuration().map(|config| {</div>
+<div class="cl add" data-tip="The source lives on this stack frame.">            let config = config.with_chain_info(&amp;chain_info);</div>
+<div class="cl ctx">            (</div>
+<div class="cl ctx">                config.parent_recovery_min_emit_interval_ms() as u64,</div>
+<div class="cl ctx">                config.parent_recovery_per_head_retry_interval_ms() as u64,</div>
+<div class="cl ctx">            )</div>
+<div class="cl ctx">        })</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="b-head">
+  <header><p class="kicker">added</p><h4><code>chain_info_at_head</code> &#x2014; Ready only</h4><div class="tags"><span class="tag add">AC4</span><span class="tag add">AC5</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Watermark plus one when Ready, otherwise <code>None</code>.</p>
+    <p><span class="lab">Why it matters</span>Node ids are contiguous, so the count is the watermark plus one; <code>u64</code> cannot overflow.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> ruling R5(b): until Story 7.2 this is a per-node snapshot (node #0 stays at the genesis count). Confirm serving it now rather than declining in Ready.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4185</div><div class="code"><div class="cl add">    fn chain_info_at_head(&amp;self) -&gt; ChainInfoAtHead {</div>
+<div class="cl add">        ChainInfoAtHead {</div>
+<div class="cl add">            registered_node_count: self</div>
+<div class="cl add">                .is_ready()</div>
+<div class="cl add" data-tip="The FR34 watermark; written today only by the FR3 pass.">                .then(|| u64::from(self.node_info.max_known_node_id()) + 1),</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="b-src">
+  <header><p class="kicker">added</p><h4><code>ChainInfoAtHead</code> &#x2014; the source</h4><div class="tags"><span class="tag add">AC5</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A value read once at bind time, matched strictly on <code>(id, [])</code>.</p>
+    <p><span class="lab">Why it matters</span>No field, no cache, no maintenance of its own &#x2014; the minimal shape the minimalism rule asks for.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4194</div><div class="code"><div class="cl add">/// The blockchain&#x27;s chain-info source: values read once, at bind time, from the</div>
+<div class="cl add">/// FR34 projections. A thin read: no field, no cache, no maintenance of its own.</div>
+<div class="cl add">struct ChainInfoAtHead {</div>
+<div class="cl add">    /// Node ids are contiguous, so the count is the node-id watermark plus one.</div>
+<div class="cl add">    registered_node_count: Option&lt;u64&gt;,</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div>
+<div class="cl add">impl ChainInfoSource for ChainInfoAtHead {</div>
+<div class="cl add">    fn read(&amp;self, id: u8, args: &amp;[u64]) -&gt; Option&lt;u64&gt; {</div>
+<div class="cl add">        match (id, args) {</div>
+<div class="cl add" data-tip="Review: a non-empty argument list is declined here as well as at the host.">            (chain_info::REGISTERED_NODE_COUNT, []) =&gt; self.registered_node_count,</div>
+<div class="cl add">            _ =&gt; None,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div></div></div>
+</article></section>
+  </section>
+
+  <section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">Twenty-one added across the three crates, none weakened. The opcode-census test was updated from
+      one host call to two. The blockchain test that matters most came out of the review: the first Ready test could
+      not tell a real read from a never-populated watermark.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>File</th><th>AC</th><th>What it asserts</th></tr></thead>
+      <tbody><tr><td class="mono">getchaininfo_reads_through_the_host_without_nesting</td><td class="mono dim">vm/tests.rs</td><td class="mono">AC1</td><td>Value 7 &#xD7; 3; depth observed by the host stays 0.</td></tr><tr><td class="mono">getchaininfo_consumes_its_declared_operands</td><td class="mono dim">vm/tests.rs</td><td class="mono">AC1</td><td>One argument consumed, the value below survives.</td></tr><tr><td class="mono">getchaininfo_declined_traps_and_does_not_reach_config_resolution</td><td class="mono dim">vm/tests.rs</td><td class="mono">AC1</td><td>A config-only host never sees a resolve call.</td></tr><tr><td class="mono">getchaininfo_with_too_few_operands_underflows</td><td class="mono dim">vm/tests.rs</td><td class="mono">AC1</td><td><code>argc</code> above the stack depth.</td></tr><tr><td class="mono">getchaininfo_assembles_like_getconfig / _disassembles_and_round_trips</td><td class="mono dim">vm-asm, vm-dis</td><td class="mono">AC1</td><td>Byte-exact both ways.</td></tr><tr><td class="mono">a_program_reads_the_bound_chain_info_source</td><td class="mono dim">configuration/tests.rs</td><td class="mono">AC3</td><td>12 nodes &#x2192; 12&#xA0;000&#xA0;ms.</td></tr><tr><td class="mono">an_unbound_handle_declines_chain_info_and_falls_back</td><td class="mono dim">configuration/tests.rs</td><td class="mono">AC3/AC6</td><td>Default 10&#xA0;000&#xA0;ms.</td></tr><tr><td class="mono">a_chain_info_read_with_the_wrong_argument_count_is_declined</td><td class="mono dim">configuration/tests.rs</td><td class="mono">AC3</td><td>Arity 0, declared 1.</td></tr><tr><td class="mono">an_unallocated_chain_info_identifier_is_declined</td><td class="mono dim">configuration/tests.rs</td><td class="mono">AC2</td><td>Ids 0, 2, 255.</td></tr><tr><td class="mono">getconfig_and_getchaininfo_mix_and_the_source_reaches_nested_evaluations</td><td class="mono dim">configuration/tests.rs</td><td class="mono">AC3</td><td>3&#xA0;000 + 3 through a nested read.</td></tr><tr><td class="mono">a_chain_info_value_violating_its_bound_falls_to_the_next_tier</td><td class="mono dim">configuration/tests.rs</td><td class="mono">AC6</td><td><code>vote_scale</code> = 1 &#x2212; 1 &#x2192; default; 5 &#x2212; 1 &#x2192; 4.</td></tr><tr><td class="mono">a_program_may_read_chain_info / unallocated_or_wrong_arity / parameter_name_on_a_getchaininfo_line</td><td class="mono dim">config-encoder</td><td class="mono">AC2, C3</td><td>Encoded, refused, refused.</td></tr><tr><td class="mono">registration_price_follows_the_node_count_through_chain_info</td><td class="mono dim">configuration/tests.rs</td><td class="mono">AC8</td><td>5 &#xD7; 200 nodes = 1000 when bound; the default 100 when not.</td></tr><tr><td class="mono">a_getconfig_declaring_an_argument_is_declined / a_program_reading_an_argument_traps_*</td><td class="mono dim">configuration/tests.rs</td><td class="mono">AC8</td><td>Both fall back to the default.</td></tr><tr><td class="mono">an_arg_in_a_parameter_program_is_refused</td><td class="mono dim">config-encoder</td><td class="mono">AC8, D2</td><td>Labelled, lower-case <code>arg</code> refused with the line number.</td></tr><tr><td class="mono">chain_info_reaches_the_scheduler_in_ready</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC5</td><td>Genesis node: 1 node &#x2192; 1000&#xA0;ms.</td></tr><tr><td class="mono">chain_info_is_declined_while_collecting</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC4</td><td>Same content, Collecting &#x2192; 10&#xA0;000&#xA0;ms.</td></tr><tr><td class="mono">chain_info_reads_the_derived_watermark</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC4/AC5</td><td><b>Review C5.</b> After a registration: 3; declined before Ready and with an argument.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b prose" id="open">
+    <h2>Handed on</h2>
+    <ul><li><b>Story&#xA0;7.2</b> owns making the value uniform: watermark current at the head on every Ready node, node #0 included, and the skip-not-fall-back rule for any in-pass consumer (AC added 2026-10-09).</li><li><b>Story&#xA0;7.6</b> adds chain-info 2, the circulating currency, after 7.1 supplies UTXO values.</li><li><b>Consuming stories</b> that want a consensus-relevant parameter to read chain-info must bind at its call site under rule 5; a program in a parameter read only at unbound sites never takes effect.</li><li><b>Merge order:</b> vm&#xA0;#2, configuration&#xA0;#4, blockchain&#xA0;#20, info&#xA0;#11.</li></ul>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span>Ruling R6: parameters take no arguments, permanently once a chain exists. Confirm that every future chain-derived input will come through chain-info, and that removing the argument path is what you want.</span></label></li><li><label><input type="checkbox" id="ck1"><span>Ruling R5(a): <code>&amp;dyn</code> instead of the generic parameter the epics originally named. Confirm.</span></label></li><li><label><input type="checkbox" id="ck2"><span>Ruling R5(b): serve the per-node snapshot in Ready until 7.2, rather than decline. Confirm.</span></label></li><li><label><input type="checkbox" id="ck3"><span>Chain-info identifier 1 is permanent once any chain&#x2019;s bytecode uses it. Confirm the name and the &#x201C;watermark plus one&#x201D; meaning are what you want forever.</span></label></li><li><label><input type="checkbox" id="ck4"><span><code>GETCHAININFO</code> costs one fuel unit like every other instruction, although it calls the host. Confirm that stays uniform (the cost model is permanent).</span></label></li><li><label><input type="checkbox" id="ck5"><span>The scheduler binding uses the head <i>post</i>-state while in-pass consumers will use the applied block&#x2019;s <i>pre</i>-state. Confirm the two anchors are what you intend.</span></label></li><li><label><input type="checkbox" id="ck6"><span>Encoder strictness: it now refuses content the network would accept (it would only fall back). Confirm this extension of &#x201C;no more and no less&#x201D; (spec &#xA7;11) is welcome.</span></label></li></ol>
+  </section>
+
+  <footer>Generated by <code>story-5-12-review.gen.py</code> from the working trees (<code>main</code>..<code>HEAD</code>
+    per repo). Re-run it after any change to the branches: the code comes from the source, the prose does not.</footer>
+</main>
+</div>
+<div id="tip"></div>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+function renderDiagrams(){
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+Date.now(), src);
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>

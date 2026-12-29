@@ -1,0 +1,141 @@
+Story 8.4 mutation run (DEC-402 test ledger), 2026-12-06 17:40
+blockchain 0157f8b (uncommitted story-8-4-scheduler working tree), configuration 652bcf2
+Each mutant: back up the file, apply, cargo test (no -q, schnorr), restore by rewriting the original bytes (fresh mtime), byte-compare.
+
+=== M1 — pacing condition removed (a small early block promoted)
+file: src/api/pacing.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 832 passed; 17 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.48s
+failed (17): a_block_at_the_threshold_is_promoted, a_deferred_intake_leaves_the_mempool_unchanged, a_driver_following_next_call_releases_and_relays_the_held_block, a_full_block_is_promoted_and_a_small_one_held, a_full_sibling_is_promoted_and_the_held_one_connected, a_local_failure_on_a_small_early_block_is_deferred_unverified, a_release_comes_before_a_creation, a_released_block_that_is_not_the_head_at_the_end_is_not_relayed, a_released_blocks_small_child_is_held_again_from_the_release, a_restart_takes_a_held_block_like_a_fresh_join, a_small_early_block_is_deferred_with_the_exact_wait, a_switch_replay_promotes_a_small_block …
+verdict: KILLED; named test a_small_early_block_is_deferred_with_the_exact_wait: failed
+restore: cmp identical
+
+=== M2 — pacing judged before the step (an invalid block stored)
+file: src/api/admission.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: ok. 849 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.47s
+failed (0): 
+verdict: SURVIVED; named test an_invalid_small_block_is_refused_not_held: did NOT fail
+restore: cmp identical
+
+=== M3 — the continuation releases a held child
+file: src/api/forward.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 842 passed; 7 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.46s
+failed (7): a_stored_own_child_blocks_a_second_child, one_pass_per_call, a_released_blocks_small_child_is_held_again_from_the_release, an_orphan_child_is_held_a_full_interval_from_its_parents_promotion, an_unrelated_block_after_the_instant_does_not_release, no_support_after_the_head_advanced_past_the_horizon, fr22_compares_after_the_continuation
+verdict: KILLED; named test an_unrelated_block_after_the_instant_does_not_release: failed
+restore: cmp identical
+
+=== M4 — origin = t_accept inside the root (the head change does not re-date it, F3)
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 845 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.51s
+failed (4): a_fill_without_creation_restores_the_state, a_stored_own_child_blocks_a_second_child, a_released_blocks_small_child_is_held_again_from_the_release, an_orphan_child_is_held_a_full_interval_from_its_parents_promotion
+verdict: KILLED; named test an_orphan_child_is_held_a_full_interval_from_its_parents_promotion: failed
+restore: cmp identical
+
+=== M5 — the release term missing from next_call
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 842 passed; 7 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.43s
+failed (7): a_stored_own_child_blocks_a_second_child, a_driver_following_next_call_releases_and_relays_the_held_block, a_local_failure_on_a_small_early_block_is_deferred_unverified, a_released_blocks_small_child_is_held_again_from_the_release, a_small_early_block_is_deferred_with_the_exact_wait, an_orphan_child_is_held_a_full_interval_from_its_parents_promotion, the_earliest_of_release_and_replenishment_wins
+verdict: KILLED; named test a_driver_following_next_call_releases_and_relays_the_held_block: failed
+restore: cmp identical
+
+=== M6 — precedence (2) before (1)
+file: src/api/calls.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 847 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.43s
+failed (2): a_stored_own_child_blocks_a_second_child, a_release_comes_before_a_creation
+verdict: KILLED; named test a_release_comes_before_a_creation: failed
+restore: cmp identical
+
+=== M7 — the replenishment Ready gate removed
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: ok. 849 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.43s
+failed (0): 
+verdict: SURVIVED; named test collecting_schedules_no_replenishment: did NOT fail
+restore: cmp identical
+
+=== M8 — the threshold gate removed
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 846 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.45s
+failed (3): an_excursion_above_never_requests_sooner_than_the_interval, an_instant_elapsed_above_is_redrawn_at_the_drop, at_or_above_the_threshold_nothing_is_requested
+verdict: KILLED; named test at_or_above_the_threshold_nothing_is_requested: failed
+restore: cmp identical
+
+=== M9 — replenishment_at not advanced by ID 22 at emission
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 846 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.44s
+failed (3): a_parent_recovery_comes_before_a_replenishment, an_excursion_above_never_requests_sooner_than_the_interval, the_first_request_waits_the_seeded_jitter_then_every_interval
+verdict: KILLED; named test the_first_request_waits_the_seeded_jitter_then_every_interval: failed
+restore: cmp identical
+
+=== M10 — receive_support's At(now) removed (the evidence term)
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 848 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.43s
+failed (1): a_completing_support_emits_the_evidence_on_the_tick
+verdict: KILLED; named test a_completing_support_emits_the_evidence_on_the_tick: failed
+restore: cmp identical
+
+=== M11 — the own evidence aggregate re-verified
+file: src/api/evidence.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 848 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.46s
+failed (1): a_completing_support_emits_the_evidence_on_the_tick
+verdict: KILLED; named test a_completing_support_emits_the_evidence_on_the_tick: failed
+restore: cmp identical
+
+=== M12 — the D9 bound removed
+file: src/lib.rs
+$ (cd /Users/slp/moonblokz/moonblokz-configuration && cargo test --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 74 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+failed (2): a_computed_zero_repeat_interval_falls_back_to_its_default, a_repeat_interval_may_not_be_zero
+verdict: KILLED; named test (configuration D9 tests): failed
+restore: cmp identical
+
+=== M13 — the jitter removed (j = 0)
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 845 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.44s
+failed (4): an_instant_elapsed_above_is_redrawn_at_the_drop, at_or_above_the_threshold_nothing_is_requested, the_first_request_waits_the_seeded_jitter_then_every_interval, the_replenishment_term_alone_returns_its_instant
+verdict: KILLED; named test the_first_request_waits_the_seeded_jitter_then_every_interval: failed
+restore: cmp identical
+
+=== M14 — the start-of-root step removed
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 848 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.43s
+failed (1): an_instant_elapsed_above_is_redrawn_at_the_drop
+verdict: KILLED; named test an_instant_elapsed_above_is_redrawn_at_the_drop: failed
+restore: cmp identical
+
+=== M15 — a future instant cleared above the threshold (the floor lost)
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 846 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.44s
+failed (3): an_excursion_above_never_requests_sooner_than_the_interval, an_instant_elapsed_above_is_redrawn_at_the_drop, at_or_above_the_threshold_nothing_is_requested
+verdict: KILLED; named test an_excursion_above_never_requests_sooner_than_the_interval: failed
+restore: cmp identical
+
+--- re-run of M2 (the first M2 mutant was equivalent: the earlier Invalid arm still matched first) and M7 (a test added: a_root_ending_outside_ready_clears_the_schedule) ---
+
+=== M2 — pacing judged before the step (an invalid block stored)
+file: src/api/admission.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 849 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.45s
+failed (1): an_invalid_small_block_is_refused_not_held
+verdict: KILLED; named test an_invalid_small_block_is_refused_not_held: failed
+restore: cmp identical
+
+=== M7 — the replenishment Ready gate removed
+file: src/api/schedule.rs
+$ (cd /Users/slp/moonblokz/moonblokz-blockchain && cargo test --lib --no-default-features --features schnorr,block-size-2015)
+test result: FAILED. 849 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.46s
+failed (1): a_root_ending_outside_ready_clears_the_schedule
+verdict: KILLED; named test a_root_ending_outside_ready_clears_the_schedule: failed
+restore: cmp identical

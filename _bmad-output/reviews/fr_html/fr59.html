@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR59 – Lifecycle &amp; Recovery: durable store és restart-rebuild</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#e2e8f0', primaryTextColor:'#0f172a', primaryBorderColor:'#475569', lineColor:'#0f172a', secondaryColor:'#cbd5e1', tertiaryColor:'#f1f5f9'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #475569 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(15,23,42,0.35);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.0em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #0f172a;
+    border-bottom: 3px solid #475569;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #334155; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #0f172a, #475569);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR59)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  code {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #475569;
+    background: #f1f5f9;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #0f172a; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.durable { background: #d1fae5; color: #065f46; }
+  .badge.transient { background: #fef3c7; color: #92400e; }
+  .badge.discard { background: #fee2e2; color: #991b1b; }
+  .badge.preserve { background: #dbeafe; color: #1e40af; }
+  .badge.rebuild { background: #ddd6fe; color: #5b21b6; }
+  .badge.rule { background: #e0e7ff; color: #3730a3; }
+  .step-card {
+    background: #f1f5f9;
+    border-left: 5px solid #475569;
+    padding: 14px 18px;
+    margin: 12px 0;
+    border-radius: 6px;
+  }
+  .step-card h4 {
+    margin: 0 0 8px 0;
+    color: #0f172a;
+    font-size: 1.05em;
+  }
+  .step-card .clabel {
+    display: inline-block;
+    font-weight: 700;
+    color: white;
+    background: #475569;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-right: 8px;
+    font-size: 0.85em;
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #f1f5f9 0%, white 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #0f172a; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #cbd5e1, transparent); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR59 – Lifecycle &amp; Recovery: durable store és restart-rebuild</h1>
+  <div class="subtitle">A durable storage minimális: csak <strong>node_id</strong>, <strong>privát kulcs</strong>, <strong>chain_config block</strong> (locked/non-locked flag-gel) és a <strong>retained blokkok</strong>. Restart-on a modul mindig <strong>collecting state-ben indul</strong>, és a blokkokból teljesen újraépíti a chain-t. Egy restart gyakorlatilag egy fresh chain reconstruction.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A durable storage csak a következő tételeket perszisztálja: a node saját <code>node_id</code>-jét, a node saját privát kulcsát, az elmentett <code>chain_config</code> blokkot (egy flag-gel, hogy elérte-e a final/locked formát az FR54 szerint), és a block-tree retained blokkjait (active-chain plusz retained side branches az FR20 szerint, az FR57 capacity policy által korlátozva). Nem perszisztálódik külön lifecycle-state marker, FR34 derived projection, és <code>snake_chain</code> replay buffer. Restart-kor a modul feltétel nélkül collecting state-be lép, és a következőképpen folytatja: (1) újraépíti az in-memory block-tree-t és a collecting-state bookkeeping-et — chain_heads list, ancestor mapping, branch bookkeeping az FR20 szerint — a retained durable blokkokból; (2) értékeli az FR2 dominant-chain acquisition stopping condition-jeit az újraépített block-tree ellen; (3) ha azok teljesülnek, a modul végrehajt egy teljes FR3 forward-traversal processing pass-t a kiválasztott active chain-en, hogy az aktív chain plusz a <code>snake_chain</code> ablak alapján az összes FR34 projekciót (registered-node set, balances, <code>seed_source_sequence</code>, scheduling state stb.) lederiválja, majd átlép ready state-be; (4) ha az FR2 stopping condition-ök még nem teljesülnek, a modul collecting state-ben marad, és folytatja az ordinary collecting-state intake-et az FR2 / FR9 szerint, amíg teljesülnek. Egy restart tehát szemantikailag egyenértékű a retained blokkokból végzett fresh chain reconstruction-nel: derived projection sosem olvasódik durable storage-ból, és bármilyen folyamatban-lévő processing-pass state az előző session-ből eldobódik. A mempool nem durable az FR30 szerint, és restart-on üres az előző állapottól függetlenül; az ordinary FR14 / FR46 aktivitáson keresztül kell újra-feltölteni. A retained side-branch state az FR20 szerint megmarad restart-on át mint a block-tree része, és re-evaluálható az FR58 chain-switch trigger discipline szerint, miután a modul visszatér ready state-be. Resumable partial processing nem aktuális követelmény, és a hívók nem feltételezhetik.
+  </div>
+</div>
+
+<h2>1. Központi szabály: minimális durable store + rebuild</h2>
+<div class="section">
+  <div class="callout">
+    <strong>Egyetlen mondatban:</strong> A durable storage csak a <strong>minimálisan szükséges</strong> állapotot tárolja (identity + chain_config + blokkok). Minden derived információ – chain heads, balances, registered-node set, seed_source_sequence, projections – <strong>restart-on újra-derválódik</strong> a blokkokból a normál FR2 → FR3 → ready úton.
+  </div>
+
+  <p>Nincs külön „durable lifecycle marker”, nincs „ready-state checkpoint”, nincs perszisztált derived state. A modul a restart-ot úgy kezeli, mint egy első bootstrap-et: <strong>egy fresh chain reconstruction a retained blokkokból</strong>.</p>
+</div>
+
+<h2>2. Mi van a durable storage-ban?</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>Elem</th><th>Tartalom</th><th>Megjegyzés</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong><code>node_id</code></strong></td>
+        <td><span class="badge durable">PERSISTED</span></td>
+        <td>A node saját azonosítója (registration utáni).</td>
+      </tr>
+      <tr>
+        <td><strong>Privát kulcs</strong></td>
+        <td><span class="badge durable">PERSISTED</span></td>
+        <td>A node aláíró kulcsa.</td>
+      </tr>
+      <tr>
+        <td><strong><code>chain_config</code> blokk</strong></td>
+        <td><span class="badge durable">PERSISTED</span></td>
+        <td>Az elmentett chain-config blokk + egy <strong>flag</strong>, hogy <em>final/locked</em>-e az FR54 szerint.</td>
+      </tr>
+      <tr>
+        <td><strong>Retained blokkok</strong></td>
+        <td><span class="badge durable">PERSISTED</span></td>
+        <td>Active-chain blokkok + retained side branches az FR20 szerint, az FR57 capacity policy által korlátozva.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <strong>Ami EXPLICIT NINCS a durable store-ban:</strong>
+    <ul>
+      <li>Lifecycle-state marker (collecting / ready / processing)</li>
+      <li>FR34 derived projections (chain heads, balances, vote scores, public-key map, seed_source_sequence, max_known_node_id watermark, UTXO spent-bit vectors, creator-order projection)</li>
+      <li><code>snake_chain</code> replay buffer</li>
+      <li>Active-chain head/tail checkpoint</li>
+      <li>Mempool (FR30 alapján külön szabály)</li>
+      <li>Signature-verification cache (FR9-ben definiált; nem durable, restart-on üres)</li>
+    </ul>
+  </div>
+</div>
+
+<h2>3. Restart-flow: collecting → rebuild → (FR2?) → FR3 → ready</h2>
+<div class="section">
+  <h3>3.1 Folyamat-ábra</h3>
+  <div class="mermaid">
+graph TD
+    START[Restart esemeny] --> READ[Olvasd a durable store-t:<br/>node_id, privat kulcs,<br/>chain_config + locked flag,<br/>retained blokkok]
+    READ --> ENTER[Lepj be collecting state-be<br/>FELTETEL NELKUL]
+    ENTER --> STEP1[1. Build in-memory<br/>block-tree + chain_heads<br/>+ branch bookkeeping<br/>a blokkokbol]
+    STEP1 --> STEP2{2. FR2 stopping<br/>conditions<br/>teljesulnek?}
+    STEP2 -->|igen| STEP3[3. Run FULL FR3 pass<br/>a candidate active chain-en<br/>FR34 projections derive]
+    STEP3 --> READY[Tranzit ready state-be]
+    STEP2 -->|nem| STEP4[4. Maradj collecting-ben<br/>Folytasd az ordinary FR2/FR9<br/>intake-et]
+    STEP4 --> WAIT[Tovabbi blokkok varasa]
+    WAIT --> STEP2
+    classDef start fill:#e0e7ff,color:#3730a3,stroke:#6366f1
+    classDef step fill:#f1f5f9,color:#0f172a,stroke:#475569
+    classDef ok fill:#d1fae5,color:#065f46,stroke:#10b981
+    class START start
+    class READ,ENTER,STEP1,STEP4,WAIT step
+    class STEP3,READY ok
+  </div>
+
+  <h3>3.2 A négy lépés részletesen</h3>
+
+  <div class="step-card">
+    <h4><span class="clabel">1</span> In-memory block-tree rebuild</h4>
+    <ul>
+      <li>A durable blokkokból újra-felépíti a <strong>block-tree</strong>-t.</li>
+      <li>Felépíti a collecting-state bookkeeping-et: <strong>chain_heads list</strong>, <strong>ancestor mapping</strong>, <strong>branch bookkeeping</strong> az FR20 szerint.</li>
+      <li>Minden retained block (active-chain + side branches) bekerül az in-memory struktúrákba.</li>
+      <li>Ez determinisztikus, lokális művelet – nincs hálózati IO.</li>
+    </ul>
+  </div>
+
+  <div class="step-card">
+    <h4><span class="clabel">2</span> FR2 stopping conditions értékelése</h4>
+    <ul>
+      <li>A modul lefuttatja az <strong>FR2 dominant-chain acquisition stopping condition</strong>-jeit az újraépített block-tree-n.</li>
+      <li>Ezek alapján eldől, hogy a retained blokkok elegendőek-e egy active chain kialakításához.</li>
+    </ul>
+  </div>
+
+  <div class="step-card">
+    <h4><span class="clabel">3</span> Teljes FR3 processing pass (ha FR2 OK)</h4>
+    <ul>
+      <li>Ha az FR2 conditions teljesülnek, a modul végrehajt egy <strong>teljes FR3 forward-traversal pass-t</strong> a kiválasztott candidate active chain-en.</li>
+      <li>Lederivál minden <strong>FR34 projection</strong>-t: registered-node set, balances, <code>seed_source_sequence</code>, scheduling state, vote scores, public-key map, UTXO spent-bit vectors, creator-order projection, max_known_node_id watermark stb.</li>
+      <li>A pass az aktív chain és annak <code>snake_chain</code> ablaka alapján dolgozik.</li>
+      <li>Siker esetén a modul átlép <strong>ready state-be</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="step-card">
+    <h4><span class="clabel">4</span> Maradj collecting-ben (ha FR2 még nem OK)</h4>
+    <ul>
+      <li>Ha az FR2 stopping conditions <strong>még nem teljesülnek</strong> (pl. túl kevés blokk a retained store-ban), a modul collecting state-ben marad.</li>
+      <li>Folytatja az ordinary collecting-state intake-et az <strong>FR2 / FR9</strong> szerint.</li>
+      <li>Új blokkok érkezésével később az FR2 conditions teljesülhetnek, és a modul a normál collecting → processing → ready úton átlép ready-be.</li>
+    </ul>
+  </div>
+
+  <div class="callout info">
+    <strong>Kulcs gondolat:</strong> A restart tehát szemantikailag <em>nem különbözik</em> az első bootstrap-tól – ugyanazt az FR2 → FR3 → ready utat járja be, csak a retained blokkok már rendelkezésre állnak a durable store-ból, így gyakran azonnal teljesülnek az FR2 conditions.
+  </div>
+
+  <h3>3.3 Intake suspension a rebuild-flow alatt</h3>
+  <div class="callout danger">
+    <strong>A rebuild-flow alatt a modul SEMMILYEN bejövő kérést/üzenetet NEM fogad</strong> – sem a radio modul felől, sem a local interface felől. Az intake suspension a rebuild-flow teljes időtartamára vonatkozik.
+  </div>
+
+  <table>
+    <thead><tr><th>Fázis</th><th>Intake állapot</th><th>Magyarázat</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Step 1</strong> – block-tree rebuild</td>
+        <td><span class="badge discard">SUSPENDED</span></td>
+        <td>A modul kizárólag a durable blokkokon dolgozik; sem radio, sem local interface intake nem fogadható.</td>
+      </tr>
+      <tr>
+        <td><strong>Step 2</strong> – FR2 stopping conditions értékelése</td>
+        <td><span class="badge discard">SUSPENDED</span></td>
+        <td>Determinisztikus, lokális értékelés; intake továbbra is suspended.</td>
+      </tr>
+      <tr>
+        <td><strong>Step 3</strong> – FR3 processing pass (ha FR2 OK)</td>
+        <td><span class="badge discard">SUSPENDED</span></td>
+        <td>A teljes forward-traversal pass alatt intake nem fogadható.</td>
+      </tr>
+      <tr>
+        <td><strong>Step 3 vége: ready</strong></td>
+        <td><span class="badge preserve">RESUMED</span></td>
+        <td>Sikeres FR3 pass után ordinary ready-state intake folytatódik.</td>
+      </tr>
+      <tr>
+        <td><strong>Step 4: collecting-state idle</strong> (ha FR2 még nem OK)</td>
+        <td><span class="badge preserve">RESUMED</span></td>
+        <td>Ordinary collecting-state intake folytatódik az FR2 / FR9 szerint.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Implicit garantia:</strong> Az intake suspension a modul <strong>szinkron egyszálú execution model</strong>-jéből is automatikusan következik – nem lehetséges concurrent intake, amíg a rebuild-flow fut. Az FR59 ezt explicit szemantikai követelményként is kimondja, hogy a radio és local-interface hívók erre számíthassanak függetlenül bármilyen jövőbeli threading vagy scheduling reorganizációtól.
+  </div>
+</div>
+
+<h2>4. Mempool: nem durable (FR30)</h2>
+<div class="section">
+  <div class="callout danger">
+    <strong>Mempool NEM durable (FR30):</strong> Restart után a mempool <strong>üres</strong>, az előző állapottól függetlenül. Az ordinary <strong>FR14</strong> (mempool admission) és <strong>FR46</strong> (mempool replenishment) aktivitáson keresztül kell újra-feltölteni.
+  </div>
+</div>
+
+<h2>5. Discard vs Preserve vs Rebuild áttekintés</h2>
+<div class="section">
+  <h3>5.1 Vizuális összefoglaló</h3>
+  <div class="mermaid">
+graph LR
+    subgraph PRES ["PRESERVED durable store-ban"]
+        ID[node_id + privat kulcs]
+        CFG[chain_config blokk<br/>+ locked flag]
+        DBT[Retained blokkok<br/>active chain + side branches]
+    end
+    subgraph DISC ["DISCARDED restart-on"]
+        PARTIAL[Partially reconstructed<br/>FR3 derived state]
+        MEMPOOL[Mempool - FR30]
+        SIGCACHE[Signature-verification cache]
+    end
+    subgraph REBUILD ["REBUILT restart-on"]
+        BTREE[In-memory block-tree<br/>+ chain_heads<br/>+ branch bookkeeping]
+        PROJ[FR34 derived projections<br/>FR3 pass-el]
+    end
+    classDef preserve fill:#d1fae5,color:#065f46,stroke:#10b981
+    classDef discard fill:#fee2e2,color:#991b1b,stroke:#dc2626
+    classDef rebuild fill:#dbeafe,color:#1e40af,stroke:#3b82f6
+    class ID,CFG,DBT preserve
+    class PARTIAL,MEMPOOL,SIGCACHE discard
+    class BTREE,PROJ rebuild
+  </div>
+
+  <h3>5.2 Részletes tábla</h3>
+  <table>
+    <thead><tr><th>Elem</th><th>Restart utáni státusz</th><th>Indoklás</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>node_id</code> + privát kulcs</td>
+        <td><span class="badge preserve">PRESERVED</span></td>
+        <td>Durable identity.</td>
+      </tr>
+      <tr>
+        <td><code>chain_config</code> blokk + locked flag</td>
+        <td><span class="badge preserve">PRESERVED</span></td>
+        <td>Durable konfiguráció; FR54-es locked flag jelzi a final formát.</td>
+      </tr>
+      <tr>
+        <td>Retained blokkok (active chain + side branches)</td>
+        <td><span class="badge preserve">PRESERVED</span></td>
+        <td>FR20-as block-tree, FR57 capacity policy által korlátozva.</td>
+      </tr>
+      <tr>
+        <td>In-memory block-tree, chain_heads, branch bookkeeping</td>
+        <td><span class="badge rebuild">REBUILT</span></td>
+        <td>Step 1: blokkokból determinisztikus rebuild.</td>
+      </tr>
+      <tr>
+        <td>FR34 derived projections</td>
+        <td><span class="badge rebuild">REBUILT</span></td>
+        <td>Step 3: teljes FR3 pass; nem perszisztált.</td>
+      </tr>
+      <tr>
+        <td>Partially reconstructed FR3 state (előző session-ből)</td>
+        <td><span class="badge discard">DISCARDED</span></td>
+        <td>Folyamatban-lévő pass eldobódik.</td>
+      </tr>
+      <tr>
+        <td>Mempool</td>
+        <td><span class="badge discard">EMPTY</span></td>
+        <td>FR30: nem durable; FR14/FR46 tölti újra.</td>
+      </tr>
+      <tr>
+        <td>Signature-verification cache</td>
+        <td><span class="badge discard">EMPTY</span></td>
+        <td>FR9-ben definiált; nem durable; on-demand újra-feltöltődik.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>6. „Resumable partial processing” SOSEM követelmény</h2>
+<div class="section">
+  <div class="callout danger">
+    <strong>Explicit, végleges kizárás:</strong> „Resumable partial processing is not a requirement of this module and will not become one; callers shall not assume it under any current or future MVP scope.”
+  </div>
+
+  <ul>
+    <li><span class="badge rule">no-assume</span> Hívók <strong>nem feltételezhetik</strong>, hogy processing-félben restart után „onnan folytatódik”.</li>
+    <li><span class="badge rule">always-restart</span> Egy FR3 reconstruction pass megszakítása <strong>mindig teljes újrakezdést</strong> eredményez.</li>
+    <li><span class="badge rule">never</span> Sem jelenleg, sem a jövőben NEM lesz követelmény ennek a modulnak.</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> A részleges processing-state perszisztálása összetett invariáns-kezelést igényelne. Az újrakezdés egyszerű, determinisztikus, és az FR2 + FR3 normál flow-jával triviálisan kompatibilis. A minimális durable store + restart-rebuild megközelítés egyúttal teljesen elkerüli a derived state ↔ blokkok közötti inkonzisztencia kockázatát is – ha mindig blokkokból derválódik, akkor mindig konzisztens.
+  </div>
+</div>
+
+<h2>7. FR58 deep-zone és restart kombináció</h2>
+<div class="section">
+  <p>Ha a modul az FR58 deep-zone full-reconstruction közben restart-ol (ready → processing → ready út megszakítva), az új FR59 model szerint:</p>
+  <ul>
+    <li>A durable store-ban megmaradnak az <strong>eredetileg-aktív chain blokkjai</strong> (a deep-zone kísérlet nem módosította őket).</li>
+    <li>A durable store-ban megmarad a <strong>candidate side branch</strong> is, mint retained side-branch state az FR20 szerint.</li>
+    <li>Restart után a modul collecting-be lép, újraépíti a block-tree-t (mindkét chain benne van), és lefuttatja az FR2/FR3 pass-t.</li>
+    <li>Az FR3 a <strong>branch value</strong> alapján választ aktív chain-et – a kimenet ekvivalens azzal, mintha az eredeti FR58 kísérlet sikeresen befejeződött volna (candidate győzött) vagy fallback-elt (original győzött).</li>
+  </ul>
+
+  <div class="callout ok">
+    <strong>Egyszerűsítés:</strong> Nem kell külön (c1)/(c2) sub-case-eket kezelni. A retained block-tree + FR3 branch-value-alapú döntés mindig a helyes aktív chain-et választja, függetlenül attól, hogy a megszakított deep-zone kísérlet melyik fázisban volt.
+  </div>
+</div>
+
+<h2>8. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR2</strong></td><td>Dominant-chain acquisition stopping conditions – restart utáni Step 2-ben értékelve.</td></tr>
+      <tr><td><strong>FR3</strong></td><td>Forward-traversal processing pass – restart utáni Step 3-ban teljes derive. Megszakítás esetén minden részleges state eldobódik.</td></tr>
+      <tr><td><strong>FR9</strong></td><td>Signature-verification cache – nem durable, restart-on üres; on-demand újra-feltöltődik.</td></tr>
+      <tr><td><strong>FR14</strong></td><td>Mempool admission – restart utáni üres mempool ezzel töltődik újra.</td></tr>
+      <tr><td><strong>FR20</strong></td><td>Retained side-branch state – restart-on át megmarad a block-tree részeként.</td></tr>
+      <tr><td><strong>FR30</strong></td><td>Mempool nem durable – restart után üres.</td></tr>
+      <tr><td><strong>FR34</strong></td><td>Derived projections – sosem perszisztáltak; az FR3 pass mindig újra-derválja blokkokból.</td></tr>
+      <tr><td><strong>FR46</strong></td><td>Mempool replenishment – restart utáni mempool repopuláció.</td></tr>
+      <tr><td><strong>FR54</strong></td><td>Chain-config locked/final flag – a chain_config blokk locked formáját jelzi a durable store-ban.</td></tr>
+      <tr><td><strong>FR57</strong></td><td>Capacity policy – a retained blokkok bounded store-ban; restart után ugyanaz a capacity continue.</td></tr>
+      <tr><td><strong>FR58</strong></td><td>Deep-zone full-reconstruction – ha közben restart történik, a retained candidate side branch FR20-on át megmarad, és az FR3 branch-value-alapján választ aktív chain-et.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>9. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🗄 Minimális durable store</h4>
+      <p>Csak <code>node_id</code>, privát kulcs, <code>chain_config</code> (+ locked flag), retained blokkok. Semmi derived state.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Nincs lifecycle marker</h4>
+      <p>Nincs külön perszisztált collecting/ready jelölés. A modul restart-on mindig collecting-be lép.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔄 Restart = rebuild</h4>
+      <p>4 lépés: block-tree rebuild → FR2 check → (ha OK) FR3 pass → ready. Semantikailag fresh chain reconstruction.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📦 Step 1: block-tree</h4>
+      <p>Determinisztikus, lokális. chain_heads + ancestor mapping + branch bookkeeping a retained blokkokból.</p>
+    </div>
+    <div class="summary-card">
+      <h4>⚖ Step 2: FR2 check</h4>
+      <p>Az FR2 stopping conditions értékelése az újraépített block-tree-n.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔧 Step 3: teljes FR3</h4>
+      <p>Ha FR2 OK, teljes FR3 pass minden FR34 projektion-t lederivál és tranzit ready-be.</p>
+    </div>
+    <div class="summary-card">
+      <h4>⏸ Step 4: marad collecting</h4>
+      <p>Ha FR2 még nem OK, ordinary FR2/FR9 intake folytatódik további blokkokra várva.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📭 Mempool empty</h4>
+      <p>FR30 alapján NEM durable. Restart után üres, FR14/FR46 tölti újra.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🛡 Side branches preserved</h4>
+      <p>FR20 retained side-branch state restart-on át megmarad. FR58 chain-switch trigger discipline újra alkalmazható.</p>
+    </div>
+    <div class="summary-card">
+      <h4>⛔ Intake suspended</h4>
+      <p>A rebuild-flow alatt (step 1–3) sem radio, sem local-interface intake nem fogadható. Implicit garantálva a szinkron egyszálú modell által.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 No partial-resume (sosem)</h4>
+      <p>Resumable partial processing SOSEM lesz követelmény. Mindig teljes újrakezdés blokkokból.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR59 a minimális durable store + restart-rebuild FR-je:</strong> A durable storage csak a strukturálisan szükséges állapotot tárolja – identity (<code>node_id</code> + privát kulcs), chain konfiguráció (<code>chain_config</code> + locked flag), és a retained blokkok. Minden derived projektion – chain heads, balances, registered-node set, <code>seed_source_sequence</code>, vote scores, public-key map, UTXO spent-bit vectors stb. – restart-on újra-derválódik a blokkokból a normál FR2 → FR3 → ready úton. A modul nem tárol külön lifecycle marker-t, ready-state checkpoint-ot, vagy <code>snake_chain</code> replay buffer-t; restart-on mindig collecting-be lép, és a retained blokkokat úgy kezeli, mint egy első bootstrap-nél érkezett blokkokat. Ez az egységes „restart = fresh reconstruction” modell elkerüli a derived state ↔ blokkok inkonzisztencia kockázatát, leegyszerűsíti az FR58 deep-zone közbeni restart kezelését (FR3 branch-value döntés mindig helyes), és teljesen kompatibilis marad az FR2 + FR3 normál flow-jával. A mempool (FR30 szerint) és a signature-verification cache (FR9 szerint) nem durable – restart után üresek, on-demand újra-feltöltődnek. A retained side-branch state az FR20 szerint a block-tree részeként megmarad, és az FR58 chain-switch trigger discipline szerint re-evaluálható, amint a modul visszatér ready state-be. A rebuild-flow teljes időtartama alatt a modul SEMMILYEN intake-et nem fogad sem a radio modulról, sem a local interface-ről – ezt a szinkron egyszálú execution model implicit módon garantálja, az FR59 pedig explicit szemantikai követelményként is kimondja a hívók függetlenedéséhez bármilyen jövőbeli threading reorganizációtól. Resumable partial processing SOSEM lesz követelmény ennek a modulnak – jelenleg sem, és a jövőben sem; a hívók erre semmilyen MVP scope-ban nem támaszkodhatnak.</p>
+</div>
+
+</body>
+</html>

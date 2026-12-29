@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR61 – Module Boundary: csak teljes serialized blokkok</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#dbeafe', primaryTextColor:'#1e40af', primaryBorderColor:'#60a5fa', lineColor:'#1e40af', secondaryColor:'#bfdbfe', tertiaryColor:'#eff6ff'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #1e40af 0%, #60a5fa 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(30,64,175,0.30);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.0em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #1e40af;
+    border-bottom: 3px solid #60a5fa;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #2563eb; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #1e40af, #60a5fa);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR61)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #bfdbfe;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #eff6ff; color: #1e40af; font-weight: 700; }
+  tr:nth-child(even) td { background: #f0f9ff; }
+  code {
+    background: #eff6ff;
+    color: #1e40af;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #60a5fa;
+    background: #eff6ff;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #1e40af; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #bfdbfe;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.radio { background: #dbeafe; color: #1e40af; }
+  .badge.bc { background: #d1fae5; color: #065f46; }
+  .badge.no { background: #fee2e2; color: #991b1b; }
+  .badge.yes { background: #d1fae5; color: #065f46; }
+  .badge.rule { background: #ddd6fe; color: #5b21b6; }
+  .boundary-box {
+    border: 2px solid #60a5fa;
+    background: #eff6ff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }
+  .boundary-box h4 {
+    margin: 0 0 8px 0;
+    color: #1e40af;
+    font-size: 1.05em;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #eff6ff 0%, white 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #1e40af; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #bfdbfe, transparent); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR61 – Module Boundary: csak teljes serialized blokkok + canonical types</h1>
+  <div class="subtitle">A blockchain modul kizárólag <strong>teljes, serialized, byte-complete blokkokon</strong> dolgozik. A fragment reassembly (több radio packet egyetlen blokká kombinálása) <strong>kizárólag a radio layer felelőssége</strong>, és nem keresztez át a blockchain modul határán. Mid-reassembly state nem látható a modulnak. A modul külső felülete minden block- és transaction-shape-ű értéket a <strong><code>moonblokz-chain-types</code> crate</strong> kanonikus típusaival (<code>Block</code>, <code>Transaction</code>) reprezentál.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A blockchain modulnak kizárólag teljes serialized blokkokon kell dolgoznia. A fragment reassembly — több radio packet egy teljes serialized blokká kombinálása — a radio layer felelőssége, és nem keresztezheti át a blockchain modult. A modul block-intake felülete csak teljesen újraépített, byte-complete blokkokat fogad el; partial vagy mid-reassembly state nem látható a modul számára. Minden block-shape-ű és transaction-shape-ű érték, amely a blockchain modul külső határát átszeli — mind be-, mind kifelé, mind a radio-layer felületen, mind a local-interface felületen — a <code>moonblokz-chain-types</code> crate-ben definiált kanonikus típusokkal kell reprezentálva legyen: <code>Block</code> a blokkokhoz és <code>Transaction</code> a tranzakciókhoz. A radio-layer transaction-submission path (FR14 / FR10) és a local-interface transaction-submission path (FR55) byte-identical <code>moonblokz-chain-types::Transaction</code> értékeket fogad el, a block-intake / block-emission utak és az FR40-series local query felület pedig byte-identical <code>moonblokz-chain-types::Block</code> értékeket fogad el vagy állít elő; nincs alternatív wire-only struct, alternatív API-only struct, vagy alternatív payload-shape a modul határán. Az egyedüli kanonikus <code>moonblokz-chain-types::Block</code> és <code>moonblokz-chain-types::Transaction</code> típusok a modul külső határának contract-jai ezen adat-shape-ekhez.
+  </div>
+</div>
+
+<h2>1. Központi szabály: clean module boundary</h2>
+<div class="section">
+  <p>Az FR61 egy <strong>szigorú architekturális határt</strong> húz a radio layer és a blockchain modul között:</p>
+
+  <div class="boundary-box">
+    <h4>A blockchain modul kizárólag teljes serialized blokkokon működik</h4>
+    <p>Semmilyen részleges, fragmentált, mid-reassembly állapot nem látható a modul számára.</p>
+  </div>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> Tiszta layer-szeparáció. A radio rétegnek a maga sajátos feladata (csomagok elvesztése, sorrend-helyreállítás, reassembly), a blockchain modulnak pedig a maga komplex feladatai (validation, chain-management). Ezek nem keveredhetnek.
+  </div>
+</div>
+
+<h2>2. Felelősség-elosztás: radio vs blockchain</h2>
+<div class="section">
+  <h3>2.1 Layered architecture</h3>
+  <div class="mermaid">
+graph TB
+    subgraph RADIO ["Radio layer (FR61 felelos a reassembly-ert)"]
+        PKT1[Radio packet 1]
+        PKT2[Radio packet 2]
+        PKT3[Radio packet 3]
+        REASS[Fragment reassembly]
+        PKT1 --> REASS
+        PKT2 --> REASS
+        PKT3 --> REASS
+    end
+    REASS -->|csak fully reassembled<br/>byte-complete block| INTAKE
+    subgraph BC ["Blockchain modul"]
+        INTAKE[Block-intake surface]
+        VAL[FR9 staged validation]
+        CHAIN[Block-tree / active chain]
+        INTAKE --> VAL
+        VAL --> CHAIN
+    end
+  </div>
+
+  <h3>2.2 Felelősség-mátrix</h3>
+  <table>
+    <thead><tr><th>Feladat</th><th>Radio layer</th><th>Blockchain modul</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Radio packet vétel / küldés</td>
+        <td><span class="badge yes">IGEN</span></td>
+        <td><span class="badge no">NEM</span></td>
+      </tr>
+      <tr>
+        <td>Fragment reassembly</td>
+        <td><span class="badge yes">IGEN</span> – kizárólag itt</td>
+        <td><span class="badge no">NEM</span></td>
+      </tr>
+      <tr>
+        <td>Partial / mid-reassembly state tárolása</td>
+        <td><span class="badge yes">IGEN</span> – belső</td>
+        <td><span class="badge no">NEM látható</span></td>
+      </tr>
+      <tr>
+        <td>Block-intake (csak teljes blokk)</td>
+        <td><span class="badge no">NEM</span></td>
+        <td><span class="badge yes">IGEN</span></td>
+      </tr>
+      <tr>
+        <td>FR9 staged validation</td>
+        <td><span class="badge no">NEM</span></td>
+        <td><span class="badge yes">IGEN</span></td>
+      </tr>
+      <tr>
+        <td>Block-tree / active chain management</td>
+        <td><span class="badge no">NEM</span></td>
+        <td><span class="badge yes">IGEN</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>3. Block-intake felület contract</h2>
+<div class="section">
+  <p>A blockchain modul <strong>block-intake felülete</strong> egy szigorú input contract-ot definiál:</p>
+
+  <div class="boundary-box">
+    <h4>Mit fogad el az intake-felület?</h4>
+    <ul>
+      <li><span class="badge bc">elfogadva</span> <strong>Fully reassembled</strong> blokk.</li>
+      <li><span class="badge bc">elfogadva</span> <strong>Byte-complete</strong> blokk – minden szükséges bájt jelen van.</li>
+    </ul>
+  </div>
+
+  <div class="boundary-box" style="border-color:#dc2626; background:#fef2f2;">
+    <h4 style="color:#991b1b;">Mit NEM fogad el?</h4>
+    <ul>
+      <li><span class="badge no">NEM</span> Partial blokk (hiányzó bájtok).</li>
+      <li><span class="badge no">NEM</span> Mid-reassembly állapot (in-progress reassembly).</li>
+      <li><span class="badge no">NEM</span> Fragment-szintű packet.</li>
+    </ul>
+  </div>
+
+  <h3>3.1 Boundary flow</h3>
+  <div class="mermaid">
+graph LR
+    A[Radio packets<br/>fragmented bytes] -->|reassemble| B[Complete block]
+    B -->|FR61 boundary| C[Blockchain modul intake]
+    classDef radio fill:#dbeafe,color:#1e40af,stroke:#3b82f6
+    classDef bound fill:#fef3c7,color:#92400e,stroke:#f59e0b
+    classDef bc fill:#dcfce7,color:#14532d,stroke:#16a34a
+    class A radio
+    class B bound
+    class C bc
+  </div>
+</div>
+
+<h2>4. Canonical types a határon: <code>moonblokz-chain-types</code></h2>
+<div class="section">
+  <p>A modul külső felületén minden block-shape-ű és transaction-shape-ű érték a <strong><code>moonblokz-chain-types</code> crate</strong>-ben definiált kanonikus típusokkal kell reprezentálva legyen. Ez egységes, single-source-of-truth contract a modul határán.</p>
+
+  <div class="boundary-box">
+    <h4>Két kanonikus típus</h4>
+    <ul>
+      <li><code>moonblokz-chain-types::Block</code> – minden block-shape-ű értékhez (intake, emission, query response).</li>
+      <li><code>moonblokz-chain-types::Transaction</code> – minden transaction-shape-ű értékhez (radio-side és local-side submission, mempool, query).</li>
+    </ul>
+  </div>
+
+  <h3>4.1 Hol jelennek meg ezek a határon?</h3>
+  <table>
+    <thead><tr><th>Felület</th><th>Irány</th><th>Adat</th><th>Típus</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Radio-layer block intake</td>
+        <td>be</td>
+        <td>Teljes blokk</td>
+        <td><code>moonblokz-chain-types::Block</code></td>
+      </tr>
+      <tr>
+        <td>Radio-layer block emission (dissemination)</td>
+        <td>ki</td>
+        <td>Teljes blokk</td>
+        <td><code>moonblokz-chain-types::Block</code></td>
+      </tr>
+      <tr>
+        <td>Radio-layer transaction submission (FR14 / FR10)</td>
+        <td>be</td>
+        <td>Tranzakció</td>
+        <td><code>moonblokz-chain-types::Transaction</code></td>
+      </tr>
+      <tr>
+        <td>Local-interface transaction submission (FR55)</td>
+        <td>be</td>
+        <td>Tranzakció</td>
+        <td><code>moonblokz-chain-types::Transaction</code></td>
+      </tr>
+      <tr>
+        <td>FR40-series local query surface</td>
+        <td>ki</td>
+        <td>Block / Transaction adat</td>
+        <td><code>moonblokz-chain-types::Block</code> / <code>::Transaction</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <strong>Tilos a határon:</strong>
+    <ul>
+      <li>Alternatív wire-only struct – pl. külön „radio-format” típus.</li>
+      <li>Alternatív API-only struct – pl. külön „client-API” reprezentáció.</li>
+      <li>Alternatív payload-shape – pl. csak a transaction payload-jainak kibontott view.</li>
+      <li>Raw byte-slice mint elsődleges interface (deserialize-elés a modulon kívül van, vagy belül – de a contract típusos).</li>
+    </ul>
+  </div>
+
+  <div class="callout info">
+    <strong>Miért single canonical types?</strong>
+    <ul>
+      <li><span class="badge rule">single-source-of-truth</span> Ha a Block/Transaction shape változik, egyetlen helyen kell módosítani (a crate-ben).</li>
+      <li><span class="badge rule">byte-identical</span> A radio-side és local-side surfaces ugyanazt a byte-identical értéket fogadják el – nincs konverziós különbség.</li>
+      <li><span class="badge rule">FR55-konzisztens</span> A local-interface (FR55) és a radio-layer transaction-submission ugyanazt a <code>Transaction</code> struktúrát használja – egyetlen format a teljes modul határán.</li>
+      <li><span class="badge rule">tesztelhető</span> A tesztek triviálisan tudják az értékeket előállítani / verifikálni a crate-típusokkal.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>5. Miért fontos ez a határ?</h2>
+<div class="section">
+  <ul>
+    <li><span class="badge rule">tisztaság</span> <strong>Layer-szeparáció:</strong> a két modul külön optimalizálható, tesztelhető, cserélhető anélkül, hogy egymás belső állapotát kellene ismerniük.</li>
+    <li><span class="badge rule">determinizmus</span> <strong>FR-szintű determinizmus:</strong> ha a blockchain modul csak teljes blokkokat lát, akkor a kimenete kizárólag a teljes-blokk-bemenet függvénye – ne is kelljen tudnia, hogy a blokk hány packetből jött össze, sem milyen sorrendben.</li>
+    <li><span class="badge rule">implementáció</span> <strong>Egyszerű intake-implementáció:</strong> a modulnak nem kell fragment-puffert vezetnie, nem kell timeout-okat kezelnie reassembly-re, nem kell out-of-order packet logikát alkalmaznia.</li>
+    <li><span class="badge rule">teszt</span> <strong>Tesztelhetőség:</strong> a modul tesztje során egyszerűen <em>teljes blokkokat</em> kell beadni a felületre – nem kell radio-szimulációval foglalkozni.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Architektúra-elv:</strong> „Egy modul, egy felelősség.” A radio modul a kommunikációért, a blockchain modul a chain-szabályokért felel.
+  </div>
+</div>
+
+<h2>6. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR9</strong></td><td>Staged validation – a teljes blokkot itt validálja a modul, miután átment a block-intake felületen.</td></tr>
+      <tr><td><strong>FR10</strong></td><td>Block intake klasszifikáció (Accepted-new / Already-known / Invalid-evidence / OOSCW) – csak teljes blokkokra alkalmazható.</td></tr>
+      <tr><td><strong>FR14</strong></td><td>Radio-layer transaction submission – <code>moonblokz-chain-types::Transaction</code> értékeket fogad.</td></tr>
+      <tr><td><strong>FR40-series</strong></td><td>Local query surface – Block / Transaction adat <code>moonblokz-chain-types</code> kanonikus típusokkal exposed.</td></tr>
+      <tr><td><strong>FR55</strong></td><td>Local-interface transaction submission – ugyanazt a <code>moonblokz-chain-types::Transaction</code> struktúrát használja, mint a radio-side.</td></tr>
+      <tr><td><strong>FR60</strong></td><td>OOSCW silent-discard – szintén csak teljes, byte-complete blokkokra értelmezhető.</td></tr>
+      <tr>
+        <td><strong><code>moonblokz-chain-types</code> crate</strong></td>
+        <td>Single source of truth a <code>Block</code> és <code>Transaction</code> shape-ekhez. A modul külső határa kizárólag ezekkel a típusokkal dolgozik.</td>
+      </tr>
+      <tr>
+        <td><strong>Radio layer</strong></td>
+        <td>Külön modul, amely a fragment reassembly-t (és a megfordítva: küldéskor a fragmentációt) végzi.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>7. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🚪 Tiszta határ</h4>
+      <p>A blockchain modul kizárólag teljes serialized blokkokon dolgozik. Architekturális elválasztás a radio layer-től.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📦 Reassembly = radio</h4>
+      <p>Több radio packet → egy teljes blokk összeállítása kizárólag a radio layer feladata. Nem keresztez át a határon.</p>
+    </div>
+    <div class="summary-card">
+      <h4>✅ Intake contract</h4>
+      <p>Csak fully reassembled, byte-complete blokk lép be a modul block-intake felületére.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Mid-state láthatatlan</h4>
+      <p>Partial / mid-reassembly állapot NEM látható a blockchain modul számára. Fragment-szintű packet sem.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Determinizmus</h4>
+      <p>A modul kimenete kizárólag a teljes-blokk-bemenet függvénye – fragmentációs detail nem szivárog be.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧪 Tesztelhetőség</h4>
+      <p>Modul tesztelése egyszerű: teljes blokkokat adunk be a felületre, nincs radio-szimulációs kényszer.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔧 Implementáció</h4>
+      <p>Nincs fragment-puffer, nincs timeout, nincs out-of-order packet logika a modulban – mind a radio layer-ben él.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📐 Architektúra-elv</h4>
+      <p>„Egy modul, egy felelősség.” Radio = kommunikáció. Blockchain = chain-szabályok. Tiszta szeparáció.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📚 Canonical types</h4>
+      <p>A modul külső határa kizárólag <code>moonblokz-chain-types::Block</code> és <code>::Transaction</code> típusokat használ. Single source of truth, nincs alternatív format.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔁 Surface-uniformitás</h4>
+      <p>Radio-side és local-side transaction submission ugyanazt a <code>Transaction</code> structot fogadja (FR55-konzisztens). Block-intake/emission és FR40 query ugyanazt a <code>Block</code> structot használja.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR61 a clean module boundary FR-je:</strong> Egy precíz, rövid architekturális szabály, ami szigorúan elválasztja a radio layer és a blockchain modul felelősségét. A fragment reassembly mint feladat <em>kizárólag</em> a radio layer-ben él – a blockchain modul soha nem lát partial vagy mid-reassembly állapotot. Ezen felül a modul külső határa kizárólag a <code>moonblokz-chain-types</code> crate-ben definiált kanonikus <code>Block</code> és <code>Transaction</code> típusokkal dolgozik – sem a radio-side, sem a local-side felületeken nincs alternatív wire/API format vagy payload-shape, így a Block/Transaction shape egyetlen helyen (a crate-ben) van definiálva. Ez a határ teszi lehetővé a modul determinizmusát, tesztelhetőségét, és cserélhetőségét anélkül, hogy a radio implementációs részleteibe kelljen mélyedni.</p>
+</div>
+
+</body>
+</html>

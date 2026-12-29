@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FR7 – Chain-config content-signature validation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-soft: #1e293b;
+    --bg-card: #ffffff;
+    --bg-page: #f8fafc;
+    --primary: #d97706;
+    --primary-dark: #b45309;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #6366f1;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+    --code-bg: #f1f5f9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 30px rgba(217, 119, 6, 0.2);
+  }
+
+  header .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-size: 36px;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  header p {
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 800px;
+  }
+
+  .tldr {
+    background: var(--bg-card);
+    border-left: 4px solid var(--primary);
+    padding: 24px 28px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .tldr h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .tldr p {
+    font-size: 16px;
+    color: var(--text-soft);
+  }
+
+  section {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  section h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  section h2 .step {
+    background: var(--primary);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  section .lead {
+    color: var(--text-soft);
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+
+  .mermaid-wrapper {
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .mermaid {
+    text-align: center;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  code {
+    background: var(--code-bg);
+    color: var(--primary-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Monaco, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  .quote {
+    background: var(--code-bg);
+    border-left: 3px solid var(--text-muted);
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: var(--text-soft);
+    font-size: 14px;
+    border-radius: 4px;
+  }
+
+  .key-points {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .key-points h3 {
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+    font-size: 17px;
+  }
+
+  .key-points ul {
+    list-style: none;
+  }
+
+  .key-points li {
+    padding: 8px 0;
+    padding-left: 28px;
+    position: relative;
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+
+  .key-points li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .info-box {
+    background: linear-gradient(to right, #eef2ff, #e0e7ff);
+    border: 1px solid #c7d2fe;
+    border-left: 4px solid var(--info);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .info-box h4 {
+    color: #4338ca;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .info-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .danger-box {
+    background: linear-gradient(to right, #fef2f2, #fee2e2);
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--danger);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .danger-box h4 {
+    color: #b91c1c;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .danger-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .warning-box {
+    background: linear-gradient(to right, #fffbeb, #fef3c7);
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--warning);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .warning-box h4 {
+    color: #b45309;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .warning-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .success-box {
+    background: linear-gradient(to right, #ecfdf5, #d1fae5);
+    border: 1px solid #6ee7b7;
+    border-left: 4px solid var(--success);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .success-box h4 {
+    color: #047857;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .success-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .signature-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+  }
+
+  .signature-card.creator {
+    background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+    border-color: #818cf8;
+  }
+
+  .signature-card.content {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: var(--accent);
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.15);
+  }
+
+  .signature-card .sig-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    color: white;
+  }
+
+  .signature-card.creator .sig-tag { background: #4f46e5; }
+  .signature-card.content .sig-tag { background: var(--primary); }
+
+  .signature-card h3 {
+    font-size: 17px;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .signature-card p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .signature-card .field {
+    background: rgba(255, 255, 255, 0.7);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    color: var(--primary-dark);
+    margin: 8px 0;
+  }
+
+  .block-anatomy {
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 16px;
+  }
+
+  .block-anatomy h4 {
+    color: var(--primary-dark);
+    font-size: 17px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .block-anatomy .anatomy-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .block-anatomy .anatomy-row {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 14px;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  @media (max-width: 768px) {
+    .block-anatomy .anatomy-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+
+  .block-anatomy .anatomy-row .label {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .block-anatomy .anatomy-row .desc {
+    color: var(--text-soft);
+    font-size: 13px;
+  }
+
+  .block-anatomy .anatomy-row.highlight {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-color: var(--accent);
+  }
+
+  .independence-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .independence-grid { grid-template-columns: 1fr; }
+  }
+
+  .independence-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    border-top: 4px solid var(--accent);
+  }
+
+  .independence-card .independence-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .independence-card h4 {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .independence-card p {
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+  }
+
+  .pill.danger { background: var(--danger); color: white; }
+  .pill.success { background: var(--success); color: white; }
+  .pill.warning { background: var(--warning); color: white; }
+  .pill.info { background: var(--info); color: white; }
+  .pill.primary { background: var(--primary); color: white; }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 40px;
+    padding: 20px;
+  }
+
+  .compare-card {
+    border-radius: 10px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+
+  .compare-card.valid {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #6ee7b7;
+  }
+
+  .compare-card.invalid {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #fca5a5;
+  }
+
+  .compare-card h3 {
+    margin-bottom: 12px;
+    font-size: 17px;
+  }
+
+  .compare-card.valid h3 { color: var(--success); }
+  .compare-card.invalid h3 { color: var(--danger); }
+
+  .compare-card .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .compare-card.valid .tag { background: var(--success); color: white; }
+  .compare-card.invalid .tag { background: var(--danger); color: white; }
+
+  .anchor-banner {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+    color: white;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .anchor-banner .anchor-icon {
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .anchor-banner .content h4 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .anchor-banner .content p {
+    font-size: 14px;
+    opacity: 0.95;
+  }
+
+  .anchor-banner code {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="badge">Functional Requirement</span>
+  <h1>FR7 – Chain-config content-signature validation</h1>
+  <p>A chain-config blokkok kettős aláírás-szerződése: a normál creator-aláírás <em>mellett</em> egy node #0 által készített content-aláírás is kötelező — ez a teljes lánc-élettartam alatti immutability és az intake-szintű ancestry-független ellenőrzés alapja.</p>
+</header>
+
+<div class="tldr">
+  <h2>Egy mondatban</h2>
+  <p>Az FR7 minden chain-config blokkhoz <strong>két</strong> aláírást követel: a megszokott block-creator signature-t (FR6) <em>és</em> egy <strong>content-level signature-t node #0 perzisztens registering kulcsával</strong>. Ez utóbbi az FR69 trust anchor (<code>node_zero_public_key</code>) ellen verifikálódik, már intake-kor (FR9 Tier 1), <em>függetlenül</em> az ancestry-től, FR50 balance-replay-től és FR8 lock-állapottól. Bukás = exact evidence, nem kerül durable storage-ba.</p>
+</div>
+
+<section>
+  <h2><span class="step">1</span>A két aláírás dualitása</h2>
+  <p class="lead">Egy chain-config blokk (<code>payload_type=3</code>) <strong>két, egymástól független</strong> kriptográfiai aláírást hordoz. Mindkettő külön ellenőrzendő, és az egyik bukása a másikat <em>nem</em> menti meg.</p>
+
+  <div class="grid-2">
+    <div class="signature-card creator">
+      <span class="sig-tag">FR6 hatóköre</span>
+      <h3>Block-creator signature</h3>
+      <p>A blokkot létrehozó node ír alá a teljes blokk-tartalommal — ez a megszokott blokk-szintű authentikáció. Az aláírást a creator candidate-chain-ből származtatott public key ellen ellenőrizzük.</p>
+      <div class="field">verify(creator_pubkey, block_bytes, creator_sig)</div>
+      <p style="margin-top: 8px;"><strong>Mikor:</strong> FR3 forward traversal, FR6 invariáns ellenőrzés.</p>
+      <p><strong>Cél:</strong> a blokk-szintű integritás és creator-attribúció.</p>
+    </div>
+
+    <div class="signature-card content">
+      <span class="sig-tag">FR7 hatóköre</span>
+      <h3>Content-level signature</h3>
+      <p><strong>Node #0</strong> írja alá a chain-config <em>tartalmának</em> kanonikus byte-jait perzisztens registering kulcsával. Ez független a blokk-creator-tól, és a lánc <em>egész élettartamán</em> változatlan.</p>
+      <div class="field">verify(node_zero_pubkey, config_bytes, content_sig)</div>
+      <p style="margin-top: 8px;"><strong>Mikor:</strong> intake-kor, FR9 Tier 1.</p>
+      <p><strong>Cél:</strong> a chain-config tartalom hitelesítése a trust anchor ellen.</p>
+    </div>
+  </div>
+
+  <div class="block-anatomy">
+    <h4>Chain-config blokk anatómiája (FR7 fókusz)</h4>
+    <div class="anatomy-grid">
+      <div class="anatomy-row">
+        <span class="label">block_header</span>
+        <span class="desc">version, sequence, previous_hash, timestamp, ...</span>
+      </div>
+      <div class="anatomy-row">
+        <span class="label">creator_signature</span>
+        <span class="desc">FR6 — a block creator aláírja az egész blokkot</span>
+      </div>
+      <div class="anatomy-row highlight">
+        <span class="label">configuration_content</span>
+        <span class="desc">A kanonikus chain-config bájtok (fee, registration policy, custodian fee, stb.)</span>
+      </div>
+      <div class="anatomy-row highlight">
+        <span class="label">node_zero_content_signature</span>
+        <span class="desc">FR7 — node #0 perzisztens kulcsával aláírt configuration_content</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">2</span>A trust anchor — node_zero_public_key</h2>
+  <p class="lead">A content-signature ellenőrzéséhez egy <em>kód-szintű</em> trust anchor szükséges, amelyet a modul az építéskor megkap, és amely független minden runtime állapottól.</p>
+
+  <div class="anchor-banner">
+    <span class="anchor-icon">🔑</span>
+    <div class="content">
+      <h4>node_zero_public_key</h4>
+      <p>Code-level trust anchor a modulnak <strong>építéskor</strong> átadva (FR68). Mindig elérhető, soha nem változik runtime közben.</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Miért kód-szintű, nem chain-szintű?</h4>
+    <p>Ha a trust anchor a chain-en lenne — például az első chain-config blokk aláírná önmagát — körkörös függőség alakulna ki: a chain-config validáláshoz validált chain-config kéne. Az FR68 megoldása: a kulcsot <strong>kívülről</strong>, a modul építésekor injektáljuk, így az ellenőrzés <em>minden</em> chain-config blokkra (akár a #1-re is) azonnal alkalmazható.</p>
+    <p style="margin-top: 8px;"><strong>Implikáció:</strong> minden node-nak ugyanazt a kódba sütött <code>node_zero_public_key</code>-t kell ismernie a hálózati konzisztencia érdekében.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">3</span>Mit ír alá node #0?</h2>
+  <p class="lead">Nem a blokkot, nem a tranzakciókat — kizárólag a <strong>configuration_content kanonikus bájtjait</strong>. Ez a content-signature mező a konfiguráció tartalmával együtt utazik.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph LR
+    Cfg[Configuration content<br/>fee policy, registration,<br/>custodian fee, stb.]:::cfg
+    Canon[Canonical bytes<br/>determinisztikus serialization]:::canon
+    Sign[Sign with<br/>node_zero_private_key]:::sign
+    Sig[content_signature]:::sig
+
+    Cfg --> Canon --> Sign --> Sig
+
+    Embed[Beágyazás minden<br/>chain-config blokkba]:::embed
+    Sig --> Embed
+
+    Embed --> B1[Block #1<br/>eredeti chain-config]:::block
+    Embed --> B2[FR49 replay #1]:::block
+    Embed --> B3[FR49 replay #2]:::block
+    Embed --> Bn[... minden további<br/>FR49 replay]:::block
+
+    classDef cfg fill:#fff7ed,stroke:#d97706,stroke-width:2px
+    classDef canon fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    classDef sign fill:#fed7aa,stroke:#ea580c,stroke-width:2px
+    classDef sig fill:#fdba74,stroke:#d97706,stroke-width:3px
+    classDef embed fill:#fde68a,stroke:#ca8a04,stroke-width:2px
+    classDef block fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="success-box">
+    <h4>Invariáns: byte-identical reproduction</h4>
+    <p>A content-signature <strong>változatlan a lánc teljes élettartamán</strong>, és <em>byte-szintű azonossággal</em> reprodukálódik <strong>minden</strong> FR49 replay chain-config blokkban — <em>függetlenül</em> attól, melyik node hozza létre a replay blokkot.</p>
+    <p style="margin-top: 8px;">Mivel a replay blokkok creator-aláírása <em>különböző</em> (más-más node készíti), a content-signature az egyetlen mező, amely az eredeti #1 blokkból átöröklődik. Ez biztosítja, hogy az FR49 replay nem tudja "újraírni" a chain-config tartalmát.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">4</span>Mikor és hol fut az ellenőrzés?</h2>
+  <p class="lead">Az FR7 verifikáció <strong>intake-kor, FR9 Tier 1-ben</strong> fut — vagyis még azelőtt, hogy a blokk durable storage-ba kerülne. A trust anchor lokális elérhetősége miatt ez a verifikáció <em>mindig</em> kiértékelhető.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart TD
+    Recv([Chain-config blokk érkezik<br/>radio layer-ről]) --> T1[FR9 Tier 1<br/>strukturális ellenőrzés]
+    T1 --> FR7[FR7 verifikáció:<br/>verify content_signature<br/>against node_zero_public_key]:::primary
+    FR7 --> Q{Verifikáció<br/>sikerül?}
+    Q -->|igen| Store[Durable storage-ba<br/>helyezés]:::ok
+    Q -->|nem| Reject[FR16 / FR68:<br/>elutasítás durable storage-ből]:::danger
+
+    Store --> T2[Tier 2 / további<br/>intake feldolgozás]
+    T2 --> FR8[FR8 tentative load<br/>collecting állapotban]
+    FR8 --> FR3[Esetleg később<br/>FR3 forward traversal]
+    FR3 --> FR6Sig[FR6 creator signature<br/>+ chain-config compliance]
+
+    classDef primary fill:#fef3c7,stroke:#d97706,stroke-width:3px
+    classDef ok fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef danger fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">5</span>"Always evaluable" — független a runtime állapottól</h2>
+  <p class="lead">Mivel a trust anchor (<code>node_zero_public_key</code>) a modul <strong>építéskor</strong> kerül átadásra, az FR7 verifikáció soha nem függ chain-állapottól. Ez radikálisan különbözik az FR6 többi ellenőrzéstől, amelyekhez a chain érintett részeit derive-olni kell.</p>
+
+  <div class="independence-grid">
+    <div class="independence-card">
+      <span class="independence-icon">🌳</span>
+      <h4>Ancestry-független</h4>
+      <p>A blokk <em>nem</em> kell, hogy kapcsolódjon az aktív lánchoz. Minden chain-config blokk önállóan ellenőrizhető intake-kor — akár orphan, akár connected.</p>
+    </div>
+    <div class="independence-card">
+      <span class="independence-icon">⚖</span>
+      <h4>FR50 balance-replay-független</h4>
+      <p>Nem kell, hogy a snake_chain coverage invariáns kielégített legyen. A content-signature ellenőrzés tisztán a configuration_content bájtjain operál.</p>
+    </div>
+    <div class="independence-card">
+      <span class="independence-icon">🔒</span>
+      <h4>FR8 lock-független</h4>
+      <p>Nem számít, hogy van-e tentative chain-config betöltve, vagy hogy durable lock megtörtént-e. Az FR7 a tentative-vs-durable-lock state-től függetlenül fut.</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Miért fontos ez az "always evaluable" tulajdonság?</h4>
+    <p>A radio-network környezetben a blokkok <em>késve, részlegesen, és gyakran ősük nélkül</em> érkeznek. Ha az FR7 ellenőrzés ancestry-t igényelne, sok chain-config blokk határozatlanul lebegne. Az FR7 garantálja, hogy egy hamisított chain-config <strong>azonnal</strong> elutasításra kerül — nem várja meg a kontextus megérkezését.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">6</span>Bukás esetén — exact evidence</h2>
+  <p class="lead">Egy content-signature, amely a <code>node_zero_public_key</code> ellen <strong>nem</strong> verifikálódik, exact evidence az érvénytelenségre az FR16 / FR68 alatt — a chain-config blokk nem kerül durable storage-ba.</p>
+
+  <div class="grid-2">
+    <div class="compare-card valid">
+      <span class="tag">Verify success</span>
+      <h3>Content-signature valid</h3>
+      <p style="color: var(--text-soft); font-size: 14px;">A chain-config blokk durable storage-ba kerül. Ezt követően:</p>
+      <ul style="font-size: 13px; color: var(--text-soft); padding-left: 20px; margin-top: 8px;">
+        <li>FR8 tentative load (collecting fázisban)</li>
+        <li>FR6 creator signature és chain-config compliance ellenőrzés (forward traversal során)</li>
+      </ul>
+    </div>
+
+    <div class="compare-card invalid">
+      <span class="tag">Verify failure</span>
+      <h3>Content-signature invalid</h3>
+      <p style="color: var(--text-soft); font-size: 14px;">A blokk soha nem kerül durable storage-ba. Az exact evidence rendszer FR16 / FR68 alatt elutasítja.</p>
+      <div style="margin-top: 8px;">
+        <span class="pill danger">FR16: intake rejection</span>
+        <span class="pill danger">FR68: trust anchor mismatch</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h4>Mi NEM történik bukás esetén</h4>
+    <p>• <strong>Nincs FR5 rollback</strong> — az FR5 a processing-fázis bukására vonatkozik. Az FR7 már intake-kor szűr.</p>
+    <p>• <strong>Nincs forward progress effekt</strong> — a hamisított blokk soha be sem kerül a block-tree-be, így az FR2 sem talál rá.</p>
+    <p>• <strong>Nincs network-level büntetés</strong> — a node csak lokálisan dobja el; más peer-ek külön döntenek.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">7</span>Független az FR6 creator signature-től</h2>
+  <p class="lead">Az FR7 explicit kimondja: a block-creator signature követelmény (FR6) <strong>változatlanul és függetlenül</strong> érvényes. Két aláírás, két különböző hatókör, két különböző kulcs — egyik sem helyettesíti a másikat.</p>
+
+  <div class="quote">
+    "The block-creator signature requirement of FR6 applies independently and unchanged."
+  </div>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph TB
+    Block[Chain-config blokk<br/>érkezik]:::block
+
+    Block --> Sig1[FR7: content-signature<br/>vs node_zero_public_key<br/>INTAKE FÁZIS]:::sig1
+    Block --> Sig2[FR6: creator signature<br/>vs creator public key<br/>FORWARD TRAVERSAL FÁZIS]:::sig2
+
+    Sig1 --> Q1{Valid?}
+    Sig2 --> Q2{Valid?}
+
+    Q1 -->|nem| Reject1[FR16 / FR68<br/>durable rejection]:::danger
+    Q2 -->|nem| FR5[FR5 rollback<br/>processing failure]:::danger
+
+    Q1 -->|igen| OK1[Durable storage<br/>elfogadva]:::ok
+    Q2 -->|igen| OK2[Forward traversal<br/>folytatódik]:::ok
+
+    classDef block fill:#fff7ed,stroke:#d97706,stroke-width:3px
+    classDef sig1 fill:#fed7aa,stroke:#ea580c,stroke-width:2px
+    classDef sig2 fill:#e0e7ff,stroke:#4338ca,stroke-width:2px
+    classDef danger fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef ok fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Miért kell mindkettő?</h4>
+    <p>A <strong>creator signature</strong> a blokk-szintű integritást biztosítja: a creator nem tagadhatja le, hogy ő készítette a blokkot, és a blokk-tartalom nem manipulálható észrevétlenül.</p>
+    <p style="margin-top: 8px;">A <strong>content signature</strong> a chain-config tartalom <em>auctorialitását</em> garantálja: az egész lánc életében csak node #0 hozhat létre érvényes konfigurációs tartalmat. Ez akadályozza meg, hogy egy malicious replay-creator becsempésszen módosított konfigot egy FR49 replay-ben.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">8</span>Összefoglaló — FR7 a teljes verifikációs láncban</h2>
+  <p class="lead">Az FR7 helye a chain-config blokk teljes verifikációs útvonalában:</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart LR
+    Recv([Chain-config<br/>blokk érkezik]) --> Anchor{node_zero_public_key<br/>elérhető?}
+    Anchor -->|"igen<br/>(FR68 garantálja)"| FR7[FR7 content-sig<br/>verifikáció]
+    FR7 --> Sig{Valid?}
+    Sig -->|nem| Drop([Eldobás<br/>FR16/FR68]):::danger
+    Sig -->|igen| Durable[Durable<br/>storage]:::ok
+    Durable --> FR8Tent[FR8 tentative load<br/>collecting fázisban]
+    FR8Tent --> FR3FT[FR3 forward<br/>traversal idővel]
+    FR3FT --> FR6Cr[FR6 creator sig<br/>+ chain-config<br/>compliance]
+    FR6Cr --> FinalQ{Minden OK?}
+    FinalQ -->|igen| FR8Lock[FR8 durable<br/>lock]:::ok2
+    FinalQ -->|nem| FR5([FR5 rollback]):::danger
+
+    classDef danger fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef ok fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    classDef ok2 fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="key-points">
+    <h3>FR7 lényege egy oldalban</h3>
+    <ul>
+      <li><strong>Két aláírás kötelező</strong> minden chain-config blokkon: FR6 creator signature + FR7 node #0 content signature.</li>
+      <li><strong>Trust anchor</strong>: <code>node_zero_public_key</code> kód-szinten átadva a modulnak építéskor (FR68).</li>
+      <li><strong>Aláírt tartalom</strong>: a configuration_content kanonikus bájtjai — nem a teljes blokk.</li>
+      <li><strong>Invariáns életen át</strong>: a content-signature minden FR49 replay chain-config blokkban byte-azonosan reprodukálódik.</li>
+      <li><strong>Always evaluable intake-kor (FR9 Tier 1)</strong>: nem függ ancestry-től, FR50 balance-replay-től, FR8 lock-állapottól.</li>
+      <li><strong>Bukás → durable rejection</strong>: exact evidence FR16 / FR68 alatt; nem kerül a block-tree-be.</li>
+      <li><strong>FR6 független</strong>: a creator signature követelmény változatlan; egyik aláírás sem helyettesíti a másikat.</li>
+      <li><strong>Védelmi cél</strong>: malicious replay-creator nem tudja módosítani a chain-config tartalmat egy FR49 replay-ben.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Forrás: <code>_bmad-output/planning-artifacts/prd.md</code> · Functional Requirement FR7 · MoonBlokz Blockchain Module
+</footer>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#fef3c7',
+      primaryTextColor: '#1e293b',
+      primaryBorderColor: '#d97706',
+      lineColor: '#64748b',
+      secondaryColor: '#fed7aa',
+      tertiaryColor: '#f1f5f9',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    },
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { useMaxWidth: true, mirrorActors: false },
+    state: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

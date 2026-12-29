@@ -1,0 +1,43 @@
+     /// parameter's declared width is a registry question, checked by
+     /// `moonblokz-configuration`.
+     pub fn add_literal(&mut self, parameter_id: u8, value: &[u8]) -> Result<&mut Self, BlockError> {
+-        self.add_entry(parameter_id, value)
++        self.add_entry(parameter_id, false, value)
+     }
+ 
+     /// Appends a bytecode-valued entry.
+         parameter_id: u8,
+         program: &[u8],
+     ) -> Result<&mut Self, BlockError> {
+-        self.add_entry(parameter_id | CONFIG_KEY_BYTECODE_FLAG, program)
++        self.add_entry(parameter_id, true, program)
+     }
+ 
+-    fn add_entry(&mut self, key_byte: u8, value: &[u8]) -> Result<&mut Self, BlockError> {
+-        if !is_valid_key_byte(key_byte) {
++    /// The value form is a separate argument rather than bit 7 of `parameter_id`,
++    /// and `parameter_id` is range-checked *before* any masking. Validating the
++    /// masked byte instead would accept `add_literal(129, …)` — identifier 1 with
++    /// the flag bit set — and frame it as a **bytecode** entry the caller never
++    /// asked for, permanently, under a signature.
++    fn add_entry(
++        &mut self,
++        parameter_id: u8,
++        bytecode: bool,
++        value: &[u8],
++    ) -> Result<&mut Self, BlockError> {
++        if parameter_id == 0 || parameter_id > CONFIG_PARAMETER_ID_MAX {
+             return Err(BlockError::MalformedBlock(
+                 "chain-config parameter identifier out of range",
+             ));
+         }
+-        let id_bit = 1u128 << parameter_id_of(key_byte);
++        let key_byte = if bytecode {
++            parameter_id | CONFIG_KEY_BYTECODE_FLAG
++        } else {
++            parameter_id
++        };
++        let id_bit = 1u128 << parameter_id;
+         if self.seen & id_bit != 0 {
+             return Err(BlockError::MalformedBlock(
+                 "duplicate chain-config parameter identifier",

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR58 – Verification horizon (H) és chain-switch zónák</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#fef3c7', primaryTextColor:'#713f12', primaryBorderColor:'#eab308', lineColor:'#713f12', secondaryColor:'#fde68a', tertiaryColor:'#fffbeb'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #713f12 0%, #eab308 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(113,63,18,0.32);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.0em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #713f12;
+    border-bottom: 3px solid #eab308;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #a16207; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #713f12, #eab308);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR58)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #fde68a;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #fffbeb; color: #713f12; font-weight: 700; }
+  tr:nth-child(even) td { background: #fefce8; }
+  code {
+    background: #fffbeb;
+    color: #713f12;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #eab308;
+    background: #fffbeb;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fff7ed; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #713f12; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #fde68a;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.cheap { background: #d1fae5; color: #065f46; }
+  .badge.deep { background: #fee2e2; color: #991b1b; }
+  .badge.param { background: #fef3c7; color: #92400e; }
+  .badge.det { background: #dbeafe; color: #1e40af; }
+  .badge.rule { background: #ddd6fe; color: #5b21b6; }
+  .formula {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    text-align: center;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 1.05em;
+    color: #713f12;
+  }
+  .zone-box {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .zone-box.cheap {
+    background: #ecfdf5;
+    border: 2px solid #10b981;
+  }
+  .zone-box.deep {
+    background: #fef2f2;
+    border: 2px solid #dc2626;
+  }
+  .zone-box h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.05em;
+  }
+  .zone-box.cheap h4 { color: #064e3b; }
+  .zone-box.deep h4 { color: #991b1b; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #fffbeb 0%, white 100%);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #713f12; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #fde68a, transparent); margin: 22px 0; }
+  .horizon-viz {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    background: #fffbeb;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 14px 0;
+    border: 1px solid #fde68a;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.88em;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .horizon-viz .seg {
+    padding: 12px 14px;
+    border-radius: 6px;
+    color: white;
+    font-weight: 600;
+    text-align: center;
+    min-width: 140px;
+  }
+  .horizon-viz .seg.horizon { background: #ca8a04; }
+  .horizon-viz .seg.deep { background: #dc2626; }
+  .horizon-viz .seg.cheap { background: #10b981; }
+  .horizon-viz .lbl {
+    font-size: 0.75em;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR58 – Verification horizon (H) és chain-switch zónák</h1>
+  <div class="subtitle">Az aktív <code>snake_chain</code> ablakon (W) túl megőrzött H darab korábbi active-chain blokk a chain-switch reconciliation hatékonyság-segédlete. Implementation-defined, per-node választható (FR63 determinizmus érintetlen). Két zóna (cheap / deep) különbözteti meg az olcsó és a teljes-rekonstrukciós switch-eket.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A blockchain modulnak az aktív <code>snake_chain</code> ablakon, amelynek hossza <code>W</code>, túl <strong>további verification horizon</strong>-t kell megőriznie <code>H</code> darab korábbi active-chain blokkal. <code>H</code> implementation-defined paraméter — minden node a saját elérhető durable-storage kapacitásából és a konfigurált <code>W</code>-ből méretezi —, a <code>0 ≤ H ≤ W</code> kényszer alatt. Az alapérték, ha nincs implementation-specifikus tuning, <code>H = ⌊W / 10⌋</code>. A <code>H = W</code> érvényes (és operatívan bőkezű) választás, amely egy teljes chain-hossznyi extra történetet őriz meg az aktív ablakon túl, egyezően az implementation-document „roughly an extra chain-length worth of history” ajánlásával olyan node-ok számára, amelyek storage budget-je ezt megengedi. A <code>H</code> paraméter <strong>nem chain-config-derived</strong>: minden node függetlenül választhat saját <code>H</code>-t, és az FR63 által garantált determinizmus érintetlen marad a per-node <code>H</code> különbségektől (a <code>H</code> választása csak a chain-switch reconciliation események lokális hatékonyság-osztályát befolyásolja, nem a végleges active-chain kiválasztást — minden node ugyanarra az active chain-re konvergál <code>H</code>-tól függetlenül). A verification horizon célja, hogy elegendő prior active-chain történetet megőrizzen ahhoz, hogy támogassa a <code>snake_chain</code>-preservation validálást chain-switch divergenciáknál az aktív <code>snake_chain</code> ablakon belül. Egy candidate side branch divergence point-jánál sequence <code>D ∈ [S_tail, S_head]</code> (ahol <code>S_tail</code> és <code>S_head</code> az aktuális active-chain tail és head sequence), a divergence blokk <code>snake_chain</code>-preservation invariánsa hivatkozik a <code>D − W</code> historikus blokkra (az a blokk, amely kihullott volna az aktív ablakból, amikor a divergence blokk elfogadódott). A verification horizon megőrzi a <code>D − W</code>-t a <strong>cheap zone</strong> divergenciákra <code>D ∈ [S_tail + (W − H), S_head]</code>. A <strong>deep zone</strong> divergenciákra <code>D ∈ [S_tail, S_tail + (W − H) − 1]</code> a <code>D − W</code> blokk kihullott a verification-horizon megőrzésen kívülre. Cheap-zone chain switch — amikor egy candidate side branch divergence point-ja <code>D</code> a cheap zone-ban van, és a candidate branch value-ja (FR21 szerint header-mezőkből számolva) meghaladja az aktuális active chain branch value-ját, a modulnak a standard FR23 chain-switch reconciliation workflow-t kell végrehajtania FR9 Tier 3 forward replay-vel a candidate-en a common ancestor-tól, in-place az active-chain-derived projekciók ellen. Deep-zone chain switch — amikor egy candidate side branch divergence point-ja <code>D</code> a deep zone-ban van, in-place Tier 3 reconciliation nem lehetséges (a <code>snake_chain</code>-preservation invariánsok nem validálhatók a hiányzó <code>D − W</code> referencia ellen). A modulnak a chain-switch kísérletet <strong>full-reconstruction event</strong>-ként kell kezelnie az alábbi <strong>kétrészes trigger discipline</strong> alatt: (i) a candidate side branch tip-je legalább <code>W</code> blokkal a current active-chain tail (<code>S_tail</code>) felett van — vagyis <code>side_branch.tip.sequence ≥ S_tail + W − 1</code> (sima unsigned-integer <code>u32</code> comparison az MVP scope-ban FR53 szerint; nincs modular távolság, nincs ancestry traversal a wrap ponton); és (ii) a candidate branch value-ja (FR21 header-field summation szerint) meghaladja az aktuális active chain branch value-ját. Csak akkor indítható a deep-zone full reconstruction, amikor mindkét feltétel egyszerre teljesül. Full-reconstruction path: a modul ready state-ből processing state-be vált, és egy dedikált FR3 forward-traversal pass-ot hajt végre a candidate side branch-en a per-node seed szabállyal és pre-seed auto-acceptance-vel az FR3 szerint, pontosan úgy, mint a collecting → ready initial-establishment path-ban. Sikeresség esetén a candidate az új active chain-né válik, és a modul visszatér ready state-be. Sikertelenség esetén (bármely FR3 / FR6 invariáns sérülés FR5 deletion-and-reversion-t kiváltva a candidate-en belül) a modul visszaesik a korábban-aktív chain-re egy második dedikált FR3 forward-traversal pass végrehajtásával az eredetileg-aktív chain-en (amely intakt marad a durable storage-ban, mivel a deep-zone kísérlet nem módosította az eredeti active-chain blokkokat az FR5 working-set reset-en túl). A fallback pass sikerességekor az eredetileg-aktív chain újra-aktívvá válik, és a modul visszatér ready state-be. Csak a fallback pass sikertelenségekor (egy korábban-valid chain meghibásodása unexpected, és corruption-t jelez) tér vissza a modul collecting state-be, és újraértékeli az FR2 dominant-chain acquisition stopping conditions-t a fennmaradó retained block-tree-n a regular FR3 / FR5 szabályok szerint. A deep-zone trigger discipline biztosítja, hogy a full reconstruction magas költsége csak akkor fizetendő, amikor a candidate elég érett (tip <code>S_tail + W − 1</code>-en vagy felette), és attestablely nagyobb branch value-t mutat, mint az active chain. Stale side branch reclamation: egy side branch <strong>azonnal törlendő</strong>, amikor a divergence point <code>D</code> kiesik az aktív-lánc tailen (<code>D &lt; S_tail</code>) — ekkor a side branch már nem csatlakozhat vissza a fő láncba (sem a cheap zone, sem a deep zone követelménye nem teljesül), ezért a modul minden tail-advance lépésnél felszabadítja az ilyen "tail-out" side branchek tárolását, az FR57 capacity pressure-t nem várja meg. A stale side branchek, amelyek divergence-e az aktuális verification horizon alá csúszott, DE még a deep zone-ban van, és sosem akkumulálnak elég hosszt a deep-zone trigger kielégítéséhez, megmaradnak a durable storage-ban mint retained side-branch state per FR20, amíg vagy (a) a divergence point ki nem esik a tailen (lásd fenti azonnali törlés), vagy (b) az FR57 capacity-pressure eviction el nem szabadítja őket korábban; semmilyen chain-switch kísérlet nem kezdeményezhető ellenük. Egy side branch, amely elvben még növekedhetne valid deep-zone candidate-té, evikálódhat az FR57 capacity pressure által, mielőtt elérné a trigger küszöböt; a modul elfogadja ezt a trade-off-ot — a capacity pressure prioritást élvez a hipotetikus deep-zone candidacy-vel szemben, és semmilyen megőrzési garancia nem nyújtható in-progress side branch-eknek a bounded block-tree budget-en túl. A verification horizon megőrzése ugyanazon FR57 capacity-pressure eviction politika alá tartozik, mint a retained block-tree többi része: extrém storage-pressure esetekben a verification horizon megőrzés csökkenthető (effektíve csökkentve a <code>H</code>-t átmenetileg), mielőtt bármely side-branch storage eviction továbblépne, konzisztensen azzal a politikával, hogy a verification horizon hatékonyság-segédlet a cheap chain-switch reconciliation-höz, nem helyességi garancia.
+  </div>
+</div>
+
+<h2>1. Mi a verification horizon?</h2>
+<div class="section">
+  <p>Az FR58 egy <strong>extra retention sávot</strong> definiál a chain-history-ban, közvetlenül az aktív <code>snake_chain</code> ablak előtt:</p>
+
+  <div class="horizon-viz">
+    <div class="seg horizon">
+      Verification horizon<br/>
+      <span class="lbl">H blokk (S_tail-tól lefelé)</span>
+    </div>
+    <div class="seg deep">
+      Deep zone<br/>
+      <span class="lbl">S_tail ... S_tail+W−H−1</span>
+    </div>
+    <div class="seg cheap">
+      Cheap zone<br/>
+      <span class="lbl">S_tail+W−H ... S_head</span>
+    </div>
+  </div>
+
+  <p>A verification horizon a <strong>S_tail-tól visszafelé</strong> H darab blokkot tart meg. Ezek a blokkok már <strong>nincsenek</strong> az aktív ablakon belül, de elérhetők chain-switch reconciliation során.</p>
+
+  <div class="callout info">
+    <strong>Miért kell?</strong> Egy chain-switch a snake_chain-preservation invariánst ellenőrzi: minden divergence blokknál a <code>D − W</code> historikus blokkra kell hivatkozni. Ha ez a blokk már nincs durable storage-ban, az invariáns nem validálható → az olcsó (in-place) reconciliation nem alkalmazható.
+  </div>
+</div>
+
+<h2>2. A <code>H</code> paraméter</h2>
+<div class="section">
+  <h3>2.1 Tulajdonságok</h3>
+  <ul>
+    <li><span class="badge param">implementation-defined</span> Nem chain-config-derived; minden node a saját storage-jából méretezi.</li>
+    <li><span class="badge param">tartomány</span> <code>0 ≤ H ≤ W</code></li>
+    <li><span class="badge param">default</span> <code>H = ⌊W / 10⌋</code> (10%-a a chain-hossznak)</li>
+    <li><span class="badge param">generous</span> <code>H = W</code> – egy teljes chain-hossznyi extra history</li>
+  </ul>
+
+  <div class="formula">
+    <strong>Default:</strong> H = ⌊W / 10⌋ &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Constraint:</strong> 0 ≤ H ≤ W
+  </div>
+
+  <h3>2.2 Per-node választás és FR63 determinizmus</h3>
+  <div class="callout ok">
+    <strong>Determinizmus garancia:</strong> Minden node függetlenül választhat saját <code>H</code>-t, és az FR63 által garantált determinizmus <strong>érintetlen</strong>. A <code>H</code> választása csak a chain-switch reconciliation események <em>lokális hatékonyság-osztályát</em> változtatja, NEM a végleges active-chain kiválasztást – minden node ugyanarra az active chain-re konvergál <code>H</code>-tól függetlenül.
+  </div>
+
+  <table>
+    <thead><tr><th>Storage budget</th><th>Tipikus <code>H</code> választás</th><th>Következmény</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Korlátozott (pl. embedded device)</td>
+        <td><code>H = 0</code> vagy alacsony</td>
+        <td>Sok divergencia kerül a deep zone-ba → gyakoribb full-reconstruction</td>
+      </tr>
+      <tr>
+        <td>Mérsékelt</td>
+        <td><code>H = ⌊W / 10⌋</code> (default)</td>
+        <td>Tipikus kompromisszum</td>
+      </tr>
+      <tr>
+        <td>Bőkezű (server-class)</td>
+        <td><code>H = W</code></td>
+        <td>Minden divergencia cheap zone-ban → mindig olcsó in-place reconciliation</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>3. Cheap zone vs Deep zone</h2>
+<div class="section">
+  <p>Egy candidate side branch divergence pontjánál (sequence <code>D</code>) az aktív ablakon belül a divergence blokk snake_chain-preservation invariánsa <strong>hivatkozik a <code>D − W</code> historikus blokkra</strong> (az a blokk, amely kihullott volna az aktív ablakból, amikor a divergence blokk elfogadódott).</p>
+
+  <p>Két zónát különböztetünk meg attól függően, hogy a <code>D − W</code> blokk elérhető-e:</p>
+
+  <h3>3.1 Cheap zone</h3>
+  <div class="zone-box cheap">
+    <h4><span class="badge cheap">CHEAP</span> Divergence: <code>D ∈ [S_tail + (W − H), S_head]</code></h4>
+    <p>A <code>D − W</code> blokk <strong>a verification horizon-on belül</strong> van → elérhető.</p>
+    <p>→ In-place chain-switch reconciliation: standard FR23 + FR9 Tier 3 forward replay az active-chain-derived projekciók ellen.</p>
+  </div>
+
+  <h3>3.2 Deep zone</h3>
+  <div class="zone-box deep">
+    <h4><span class="badge deep">DEEP</span> Divergence: <code>D ∈ [S_tail, S_tail + (W − H) − 1]</code></h4>
+    <p>A <code>D − W</code> blokk <strong>kihullott a verification horizon-on kívülre</strong> → nem elérhető.</p>
+    <p>→ In-place Tier 3 reconciliation <strong>nem lehetséges</strong>. A snake_chain-preservation invariánsok nem validálhatók a hiányzó <code>D − W</code> referencia ellen. Csak full-reconstruction esemény lehetséges, kétrészes trigger discipline alatt.</p>
+  </div>
+
+  <h3>3.3 Zóna határok vizualizáció</h3>
+  <div class="mermaid">
+graph LR
+    H_START[Horizon start<br/>S_tail - H] --> H_END[Horizon end<br/>= S_tail]
+    H_END --> DZ_START[Deep zone start<br/>= S_tail]
+    DZ_START --> DZ_END[Deep zone end<br/>= S_tail + W - H - 1]
+    DZ_END --> CZ_START[Cheap zone start<br/>= S_tail + W - H]
+    CZ_START --> CZ_END[Cheap zone end<br/>= S_head]
+    classDef horizon fill:#ca8a04,color:#fff
+    classDef deep fill:#dc2626,color:#fff
+    classDef cheap fill:#10b981,color:#fff
+    class H_START,H_END horizon
+    class DZ_START,DZ_END deep
+    class CZ_START,CZ_END cheap
+  </div>
+
+  <div class="callout warn">
+    <strong>Megfigyelés:</strong> Ha <code>H = W</code>, akkor a deep zone teljesen eltűnik (üres tartomány), és minden divergencia cheap zone-ba esik. Ha <code>H = 0</code>, akkor cheap zone üres, és minden divergencia deep zone-ban.
+  </div>
+</div>
+
+<h2>4. Cheap-zone chain switch</h2>
+<div class="section">
+  <p>A cheap zone-ban a chain-switch egyszerű:</p>
+
+  <ol>
+    <li><span class="badge cheap">feltétel</span> Candidate side branch divergence point-ja a cheap zone-ban.</li>
+    <li><span class="badge cheap">feltétel</span> Candidate branch value (FR21 header-field summation) <strong>meghaladja</strong> az aktuális active chain branch value-ját.</li>
+    <li><span class="badge cheap">akció</span> Standard FR23 chain-switch reconciliation workflow.</li>
+    <li><span class="badge cheap">akció</span> FR9 Tier 3 forward replay a candidate-en a common ancestor-tól.</li>
+    <li><span class="badge cheap">akció</span> In-place működés az active-chain-derived projekciók ellen.</li>
+  </ol>
+
+  <div class="callout">
+    <strong>Miért „cheap”?</strong> A reconciliation nem igényli a teljes chain újrakonstruálását – csak a divergence-től felfelé kell végrehajtani a Tier 3 forward replay-t, az already-derived projection-okat módosítva.
+  </div>
+</div>
+
+<h2>5. Deep-zone chain switch: kétrészes trigger discipline</h2>
+<div class="section">
+  <p>A deep zone-ban a full-reconstruction csak akkor indítható, ha <strong>mindkét</strong> feltétel teljesül:</p>
+
+  <div class="zone-box deep">
+    <h4>Trigger (i): érettség (tip <code>S_tail + W − 1</code>-en vagy felette)</h4>
+    <p>A candidate side branch <strong>tip-je legalább <code>W</code> blokkal a current active-chain tail (<code>S_tail</code>) felett</strong> van — tehát a candidate elég hosszú ahhoz, hogy önálló snake_chain ablakot fedjen le.</p>
+    <div class="formula">
+      <code>side_branch.tip.sequence ≥ S_tail + W − 1</code><br/>
+      (sima <code>u32</code> integer comparison az MVP scope-ban — FR53 szerint a chain nem wrap-elhet, ezért NINCS modular távolság, NINCS ancestry traversal a wrap ponton)
+    </div>
+  </div>
+
+  <div class="zone-box deep">
+    <h4>Trigger (ii): branch-value dominancia</h4>
+    <p>A candidate branch value (FR21 header-field summation) <strong>meghaladja</strong> az aktuális active chain branch value-ját.</p>
+  </div>
+
+  <h3>5.1 Trigger döntési fa</h3>
+  <div class="mermaid">
+graph TD
+    A[Side branch detected<br/>divergence D in deep zone] --> B{Trigger i:<br/>side_branch.tip.sequence<br/>>= S_tail + W − 1?}
+    B -->|nem| W1[NEM teljesul<br/>nincs reconstruction<br/>varakozas]
+    B -->|igen| C{Trigger ii:<br/>candidate branch value<br/>greater than active branch value?}
+    C -->|nem| W2[NEM teljesul<br/>nincs reconstruction<br/>varakozas]
+    C -->|igen| D[BOTH true<br/>indithato a<br/>full reconstruction]
+  </div>
+
+  <div class="callout warn">
+    <strong>Miért szigorú a trigger discipline?</strong> A full reconstruction <em>drága</em> – egy dedikált FR3 forward-traversal a teljes candidate side branch-en. Csak akkor érdemes elindítani, ha a candidate elég érett (tip legalább <code>S_tail + W − 1</code>-en, azaz teljes snake_chain ablakot lefed), és attestablely dominánsabb az active chain-nél.
+  </div>
+</div>
+
+<h2>6. Full-reconstruction path</h2>
+<div class="section">
+  <p>Amikor a kétrészes trigger discipline mindkét feltétele teljesül:</p>
+
+  <ol>
+    <li><strong>Ready → Processing state</strong> átmenet.</li>
+    <li><strong>Dedikált FR3 forward-traversal</strong> a candidate side branch-en:
+      <ul>
+        <li>Per-node seed szabály (FR3-konform)</li>
+        <li>Pre-seed auto-acceptance (FR3-konform)</li>
+        <li>Pontosan úgy, mint a collecting → ready initial-establishment path-ban</li>
+      </ul>
+    </li>
+    <li><strong>Outcome:</strong>
+      <ul>
+        <li><strong>Success:</strong> candidate az új active chain → Ready state</li>
+        <li><strong>Failure:</strong> FR3/FR6 invariáns sérülés (FR5 deletion-and-reversion) → <em>fallback</em></li>
+      </ul>
+    </li>
+    <li><strong>Fallback:</strong> második dedikált FR3 forward-traversal az <strong>eredetileg-aktív chain</strong>-en:
+      <ul>
+        <li>Az eredeti active-chain blokkok <em>intaktak</em> a durable storage-ban (FR5 working-set reset csak working-state-et reset-eli).</li>
+        <li><strong>Fallback success:</strong> eredetileg-aktív chain újra-aktív → Ready state</li>
+        <li><strong>Fallback failure:</strong> corruption gyanú → Collecting state, FR2 dominant-chain acquisition újraértékelése</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h3>6.1 State diagram</h3>
+  <div class="mermaid">
+stateDiagram-v2
+    [*] --> Ready: trigger BOTH true
+    Ready --> Processing: dedicated FR3 forward<br/>traversal on candidate
+    Processing --> Ready_NewActive: success<br/>candidate becomes active chain
+    Processing --> Processing_Fallback: failure<br/>FR3/FR6 violation
+    Processing_Fallback --> Ready_OldActive: fallback success<br/>FR3 pass on original active
+    Processing_Fallback --> Collecting: fallback failure<br/>corruption suspected
+    Ready_NewActive --> [*]
+    Ready_OldActive --> [*]
+    Collecting --> [*]: re-evaluate FR2
+  </div>
+
+  <div class="callout danger">
+    <strong>Collecting state-be visszatérés:</strong> Ez egy <strong>kivételes</strong> eset – egy korábban-valid chain meghibásodása reconstruction-kor unexpected, és korrupciót jelez. Az FR2 dominant-chain acquisition stopping conditions újraértékelése a fennmaradó retained block-tree-n történik a regular FR3 / FR5 szabályok szerint.
+  </div>
+</div>
+
+<h2>7. Stale side branches kezelése</h2>
+<div class="section">
+  <h3>7.1 Azonnali törlés: divergence point kiesik a tailen</h3>
+  <div class="callout danger">
+    🚫 <strong>Egy side branch azonnal törlendő, ha a divergence point <code>D</code> kiesik az aktív-lánc tailen</strong> (<code>D &lt; S_tail</code>). Ekkor a side branch <strong>már nem csatlakozhat vissza</strong> a fő láncba:
+    <ul>
+      <li>Cheap zone (<code>D ∈ [S_tail + (W − H), S_head]</code>) → követelmény <code>D ≥ S_tail</code> NEM teljesül</li>
+      <li>Deep zone (<code>D ∈ [S_tail, S_tail + (W − H) − 1]</code>) → követelmény <code>D ≥ S_tail</code> NEM teljesül</li>
+      <li>A divergence point szülő blokkja is már az ablakon kívül van</li>
+    </ul>
+    Ezért a modul minden tail-advance lépésnél felszabadítja az ilyen "tail-out" side branchek tárolását — <strong>nem várja meg az FR57 capacity pressure-t</strong>.
+  </div>
+
+  <h3>7.2 In-storage deep-zone stale side branch kezelés</h3>
+  <p>Egy side branch, amelynek divergence-e az aktuális verification horizon alá csúszott, DE még a deep zone-ban van (<code>D ∈ [S_tail, S_tail + (W − H) − 1]</code>), és sosem akkumulál elég hosszt a deep-zone trigger kielégítéséhez:</p>
+  <ul>
+    <li><span class="badge rule">megmarad</span> Durable storage-ban mint retained side-branch state (FR20), <strong>amíg vagy</strong>:
+      <ul>
+        <li>(a) A divergence point kiesik a tailen (7.1 szerint azonnali törlés), <strong>VAGY</strong></li>
+        <li>(b) FR57 capacity-pressure eviction el szabadítja korábban.</li>
+      </ul>
+    </li>
+    <li><span class="badge rule">nincs switch</span> Semmilyen chain-switch kísérlet <strong>NEM</strong> kezdeményezhető ellene, amíg a deep-zone trigger nem teljesül.</li>
+  </ul>
+
+  <h3>7.3 In-progress trade-off (FR57 capacity pressure)</h3>
+  <div class="callout">
+    <strong>Trade-off:</strong> Egy side branch, amely elvben még növekedhetne valid deep-zone candidate-té, evikálódhat az FR57 capacity pressure által, mielőtt elérné a trigger küszöböt. A modul elfogadja ezt a trade-off-ot:
+    <ul>
+      <li>Capacity pressure <strong>prioritást élvez</strong> a hipotetikus deep-zone candidacy-vel szemben.</li>
+      <li>Semmilyen megőrzési garancia <strong>nem nyújtható</strong> in-progress side branch-eknek a bounded block-tree budget-en túl.</li>
+    </ul>
+  </div>
+
+  <h3>7.4 Verification horizon FR57 alatt</h3>
+  <div class="callout warn">
+    <strong>Extrém storage-pressure:</strong> A verification horizon megőrzése <strong>ugyanazon FR57 capacity-pressure eviction politika</strong> alá tartozik, mint a retained block-tree többi része. Extrém esetekben a verification horizon megőrzés csökkenthető (<strong>effektíve csökkentve H-t átmenetileg</strong>), <strong>mielőtt</strong> bármely side-branch storage eviction továbblépne.
+    <br><br>
+    Konzisztens a politikával: a verification horizon <em>hatékonyság-segédlet</em> a cheap chain-switch reconciliation-höz, <strong>NEM helyességi garancia</strong>.
+  </div>
+</div>
+
+<h2>8. Determinizmus garancia (FR63 kapcsolat)</h2>
+<div class="section">
+  <p>Az FR58 explicit kimondja, hogy a per-node <code>H</code> különbségek <strong>nem törik</strong> az FR63 determinizmust:</p>
+
+  <table>
+    <thead><tr><th>Aspektus</th><th>H hatása</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Active chain kiválasztás (chain-switch outcome)</td>
+        <td><span class="badge det">VÁLTOZATLAN</span> Minden node ugyanarra az active chain-re konvergál</td>
+      </tr>
+      <tr>
+        <td>Chain-switch reconciliation hatékonyság-osztálya</td>
+        <td><span class="badge param">VÁLTOZHAT</span> Cheap vs deep zone elhatárolás node-specifikus</td>
+      </tr>
+      <tr>
+        <td>Full-reconstruction trigger</td>
+        <td><span class="badge param">VÁLTOZHAT</span> Egyik node-on deep, másikon cheap lehet ugyanaz a divergencia</td>
+      </tr>
+      <tr>
+        <td>Validation szabályok</td>
+        <td><span class="badge det">VÁLTOZATLAN</span> Standard FR9 / FR21 / FR23 mind érvényes</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout ok">
+    <strong>Konvergencia garantált:</strong> Két node, amely különböző <code>H</code>-val működik, lehet hogy különböző hatékonyság-osztályban old meg ugyanazt a chain-switch-et – de a <em>végeredmény</em> (melyik chain lesz az aktív) ugyanaz lesz.
+  </div>
+</div>
+
+<h2>9. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR2</strong></td><td>Dominant-chain acquisition stopping conditions – újraértékelés collecting state-be visszatéréskor.</td></tr>
+      <tr><td><strong>FR3</strong></td><td>Forward-traversal + per-node seed + pre-seed auto-acceptance – a full-reconstruction path használja.</td></tr>
+      <tr><td><strong>FR5</strong></td><td>Deletion-and-reversion – full-reconstruction failure esetén kiváltja a fallback-et.</td></tr>
+      <tr><td><strong>FR6</strong></td><td>Invariáns sérülés (block linkage, signature) – full-reconstruction failure forrása.</td></tr>
+      <tr><td><strong>FR9 Tier 3</strong></td><td>Forward replay – cheap-zone in-place reconciliation magja.</td></tr>
+      <tr><td><strong>FR20</strong></td><td>Retained side-branch state – stale side branch tárolása.</td></tr>
+      <tr><td><strong>FR21</strong></td><td>Header-field summation branch value – mindkét trigger használja.</td></tr>
+      <tr><td><strong>FR23</strong></td><td>Chain-switch reconciliation workflow – cheap-zone path.</td></tr>
+      <tr><td><strong>FR53</strong></td><td>MVP <code>u32</code> sequence (nincs wrap-around) – trigger (i) számítás sima unsigned-integer comparison-nal.</td></tr>
+      <tr><td><strong>FR56</strong></td><td><code>H</code> mint accessor – NEM chain-config-derived, implementation-defined.</td></tr>
+      <tr><td><strong>FR57</strong></td><td>Capacity-pressure eviction – ugyanezen politika alatt a verification horizon is.</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Replay determinizmus – per-node H különbségektől érintetlen.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>10. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>📦 Verification horizon</h4>
+      <p>Az aktív W ablakon túl megőrzött H darab korábbi active-chain blokk, hogy a snake_chain-preservation invariáns elérhető legyen chain-switch reconciliation során.</p>
+    </div>
+    <div class="summary-card">
+      <h4>⚙️ H paraméter</h4>
+      <p>Implementation-defined, per-node. 0 ≤ H ≤ W. Default: ⌊W/10⌋. Generous: H = W. NEM chain-config-derived.</p>
+    </div>
+    <div class="summary-card">
+      <h4>✅ FR63 determinizmus</h4>
+      <p>Per-node H különbségek nem törik a determinizmust – csak a chain-switch hatékonyság-osztálya változik node-onként, az active-chain kiválasztás nem.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🟢 Cheap zone</h4>
+      <p>D ∈ [S_tail+(W−H), S_head]. D−W elérhető. FR23 + FR9 Tier 3 forward replay in-place.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔴 Deep zone</h4>
+      <p>D ∈ [S_tail, S_tail+(W−H)−1]. D−W kihullott. In-place reconciliation NEM lehetséges → full-reconstruction.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Trigger discipline</h4>
+      <p>BOTH: (i) candidate ≥ W blocks above D + (ii) candidate branch value &gt; active branch value. Drága full-reconstruction csak indokolt esetben.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔄 Full-reconstruction</h4>
+      <p>Ready → Processing. Success: candidate active. Failure: fallback FR3 pass az original active-en. Fallback fail: Collecting state.</p>
+    </div>
+    <div class="summary-card">
+      <h4>♻️ FR57 alatt</h4>
+      <p>Verification horizon ugyanezen capacity-pressure politika alatt. Extrém pressure: H átmenetileg csökken side-branch eviction előtt – efficiency aid, nem correctness.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR58 a chain-switch reconciliation hatékonyság FR-je:</strong> A verification horizon (H prior active-chain blokk a S_tail előtt) lehetővé teszi a snake_chain-preservation invariáns validálását cheap divergenciákra, anélkül hogy teljes chain-rekonstruktálás kellene. A H per-node választott implementation-paraméter (NEM chain-config), és a kétrészes trigger discipline a deep-zone-ban biztosítja, hogy a drága full-reconstruction csak akkor induljon, amikor a candidate elég érett és dominánsabb. Az FR57 interakció elismeri, hogy a verification horizon csak hatékonyság-segédlet – kapacitás-pressure alatt előbb csökken, mint a side-branch storage evikálása. A determinizmus garancia (FR63) biztosítja, hogy minden node ugyanarra az active chain-re konvergáljon, függetlenül a H választásától.</p>
+</div>
+
+</body>
+</html>

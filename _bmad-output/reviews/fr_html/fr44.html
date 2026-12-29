@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR44 — Block creator binary determination & fallback expansion</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f0fdfa;
+    color: #134e4a;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #115e59 0%, #2dd4bf 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(17,94,89,0.08);
+    border: 1px solid #99f6e4;
+  }
+  section h2 {
+    color: #115e59;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #5eead4;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #0f766e;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #f0fdfa;
+    border-left: 4px solid #14b8a6;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #134e4a;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #f0fdfa;
+    border: 1px solid #5eead4;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #134e4a;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #115e59, #2dd4bf);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .det-card {
+    border-radius: 10px;
+    padding: 18px 20px;
+    border: 2px solid;
+  }
+  .det-card.cur {
+    background: #d1fae5;
+    border-color: #10b981;
+  }
+  .det-card.notcur {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  .det-card h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.1em;
+  }
+  .det-card.cur h4 { color: #064e3b; }
+  .det-card.notcur h4 { color: #78350f; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #99f6e4;
+  }
+  th {
+    background: #f0fdfa;
+    color: #115e59;
+    font-weight: 600;
+  }
+  tr:hover { background: #ccfbf1; }
+  code {
+    background: #f0fdfa;
+    border: 1px solid #5eead4;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #0f766e;
+  }
+  .formula-box {
+    background: #134e4a;
+    color: #99f6e4;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #115e59 0%, #2dd4bf 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #99f6e4;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.teal { background: #ccfbf1; color: #115e59; }
+  .timeline {
+    background: #f0fdfa;
+    border: 2px solid #5eead4;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .timeline-step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 10px 0;
+    border-bottom: 1px solid #99f6e4;
+  }
+  .timeline-step:last-child { border-bottom: none; }
+  .timeline-step .num {
+    background: #14b8a6;
+    color: white;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1em;
+  }
+  .timeline-step .desc { color: #134e4a; }
+  .timeline-step .desc strong { color: #115e59; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR44 — Block creator binary determination &amp; fallback expansion</h1>
+  <div class="subtitle">Local node ↔ FR38 top entry binary check; grace-period: every expiry = Algorithm 5 expansion (top-1 → top-2 → ...); no vote-score reset at expiry (FR37 handles reset at deviation-block acceptance); no pre-computed fallback set</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR44?</h2>
+  <div class="quote-box">
+    Bármely adott pillanatban a blockchain modul <strong>binárisan</strong> meghatározza, hogy a local node a currently expected block creator-e: a local node identifier-t összehasonlítja az <strong>FR38 creator-order projection</strong> top entry-jével. Ha egyezik (<em>local-is-current-creator</em>), FR45 block assembly indul. Ha nem (<em>local-is-not-current-creator</em>), a modul a következő grace-period expiry event-re vár. <strong>Grace-period expiries NEM alkalmaznak vote-score reset-et</strong> — a reset kizárólag a deviation blokk acceptance-ekor érvényesül (FR37). Minden expiry csupán az <strong>Algorithm 5 expansion window-t</strong> lépteti előre (top-1 → top-1+2 → top-1+2+3 → ...), és az admitted set-et újraértékeli. <strong>Az originally-top node a vote score-ját és a top pozícióját megtartja</strong>, amíg vagy maga is megalkotja a blokkját (akkor saját creator vote-reset alkalmazódik FR37 step (3) szerint), vagy egy fallback creator által készített deviation blokk elfogadásra kerül az aktív láncon (akkor FR37 grace-period reset alkalmazódik). Az originally-top node tehát <em>bármikor</em> megalkothatja a saját blokkját az expansion alatt is — a branch-value-ja superior marad bármilyen evidence-mentes deviation-bearing branch-szel szemben (FR28 kettős scoring).
+  </div>
+  <div class="banner">⚖️ Binary check (local == FR38 top?); grace-period expiries CSAK Algorithm 5 expansion-t léptetnek; reset CSAK deviation blokk acceptance-kor (FR37)</div>
+</section>
+
+<section>
+  <h2>2. Binary determination</h2>
+  <div class="mermaid">
+flowchart TD
+    Now[Adott pillanatban]:::now
+    Now --> Cmp{local node_id ==<br/>FR38 creator-order<br/>TOP entry?}
+    Cmp -->|igen| Cur[local-is-current-creator]:::cur
+    Cmp -->|nem| NotCur[local-is-not-current-creator]:::notcur
+    Cur --> Init[FR45 block assembly<br/>initiate]:::init
+    NotCur --> Wait[Várj grace-period<br/>expiry event-re]:::wait
+
+    classDef now fill:#115e59,stroke:#0f766e,color:#fff
+    classDef cur fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef notcur fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef init fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef wait fill:#e5e7eb,stroke:#6b7280,color:#374151
+  </div>
+  <div class="grid-2">
+    <div class="det-card cur">
+      <h4>local-is-current-creator <span class="pill green">match</span></h4>
+      <p>A local node a top entry. → <strong>FR45 block assembly</strong> azonnal indul, a feltételeknek megfelelően (mempool fill threshold vagy FR46 timer + tx).</p>
+    </div>
+    <div class="det-card notcur">
+      <h4>local-is-not-current-creator <span class="pill amber">no match</span></h4>
+      <p>A local node nem a top entry. → <strong>Nincs creation action</strong>, a modul a <em>következő grace-period expiry event</em>-re vár.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Grace-period expiry kezelés (csak expansion, nincs reset)</h2>
+  <div class="mermaid">
+flowchart TD
+    GE[Grace-period expiry event]:::ge
+    GE --> Adv[Algorithm 5 expansion<br/>window egyel előrelép<br/>NINCS vote-score reset]:::adv
+    Adv --> Reeval[Admitted set re-evaluation:<br/>local ∈ admitted prefix?]:::reeval
+    Reeval --> R{Local node admitted set-ben?}
+    R -->|igen| Init[FR45 block creation<br/>fallback creator-ként]:::init
+    R -->|nem| Wait[Várj következő<br/>expiry-re]:::wait
+
+    Note[Originally-top node vote score<br/>VÁLTOZATLAN minden expiry-nél]:::note
+    Note -.-> Adv
+
+    classDef ge fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef adv fill:#ccfbf1,stroke:#0d9488,color:#115e59
+    classDef reeval fill:#115e59,stroke:#0f766e,color:#fff
+    classDef init fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef wait fill:#e5e7eb,stroke:#6b7280,color:#374151
+    classDef note fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+
+  <h3>Minden expiry ugyanazt csinálja — nincs első/subsequent megkülönböztetés</h3>
+  <table>
+    <thead>
+      <tr><th>Esemény</th><th>Vote-score reset?</th><th>Mit csinál</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Bármely grace-period expiry (1., 2., 3., ...)</td>
+        <td><span class="pill green">NEM</span></td>
+        <td>Algorithm 5 expansion window egyet előre (top-N → top-N+1); admitted set újraértékelve. Originally-top node vote score-ja és pozíciója változatlan.</td>
+      </tr>
+      <tr>
+        <td>Originally-top node saját blokkot készít</td>
+        <td><span class="pill amber">FR37 step (3) creator reset</span></td>
+        <td>Az ordinary forward extension creator-reset-je alkalmazódik (csakúgy, mint bármely más blokk acceptance-énél). Cycle vége.</td>
+      </tr>
+      <tr>
+        <td>Fallback creator deviation blokkját elfogadják az aktív láncon</td>
+        <td><span class="pill red">FR37 grace-period reset</span></td>
+        <td>A deviation blokk forward extension lépésében az originally-top node vote-score reset → 0 (lásd FR37). Cycle vége.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="info-box">
+    💡 <strong>Miért csak a deviation blokk acceptance-énél van reset?</strong> Így a chain content-ből (blokk header <code>first_voted_node</code>) deterministically replay-elhető a reset. Plusz egyszerűsíti a grace-time bookkeeping-et: nincs per-expiry refresh, nincs creator-order shift az expiries alatt — a chain branch-value comparison-je magától a megfelelő branch-et választja (originally-top node branch-e branch-value-ban felülmúlja az evidence-mentes deviation branch-et FR28 szerint).
+  </div>
+  <div class="success-box">
+    ✅ <strong>Originally-top node bármikor készíthet blokkot:</strong> az expansion ablak alatt is, akár a 3. vagy 4. expiry után is. Ha megérkezik a saját blokkja, az automatikusan branch-value-superior bármely evidence-mentes deviation-bearing branch-szel szemben — a hálózat azt választja.
+  </div>
+</section>
+
+<section>
+  <h2>4. Algorithm 5 expansion window</h2>
+  <div class="mermaid">
+graph LR
+    E0[Steady state<br/>admitted = top-1]:::e0
+    E0 -->|1st expiry| E1[admitted = top-1 + top-2]:::e1
+    E1 -->|2nd expiry| E2[admitted = top-1 + top-2 + top-3]:::e2
+    E2 -->|3rd expiry| E3[admitted = top-1 + ... + top-4]:::e3
+    E3 -->|... continues| E4[admitted = top-N]:::e4
+
+    classDef e0 fill:#ccfbf1,stroke:#0d9488,color:#115e59
+    classDef e1 fill:#86efac,stroke:#16a34a,color:#14532d
+    classDef e2 fill:#4ade80,stroke:#15803d,color:#fff
+    classDef e3 fill:#22c55e,stroke:#15803d,color:#fff
+    classDef e4 fill:#16a34a,stroke:#15803d,color:#fff
+  </div>
+  <p>Az admitted set folyamatosan bővül az expiry-kkel. <strong>Az originally-top node mindig a halmaz része marad</strong> (top-1), mert vote score-ja és pozíciója nem változik az expiries alatt. Egy local node, aki kezdetben pl. a 3. helyen volt, általában a <strong>2. expiry után</strong> kerül be az admitted set-be (top-1+2+3) — és akkor (egyéb FR45 feltételek mellett) initiate-elheti a block creation-t fallback creator-ként.</p>
+</section>
+
+<section>
+  <h2>5. NO pre-computed fallback set</h2>
+  <div class="warning-box">
+    📌 <strong>Kritikus invariáns:</strong> Nincs előre-számolt fallback set. A következő creator <em>mindig</em> egyszerűen az aktuális top a creator-order-ben — bármilyen alkalmazott penalty után.
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért fontos ez?</strong> Egyszerűsíti a logikát: a modul nem tartja karban egy "fallback list"-et külön — csak az FR38 creator-order van, és minden penalty alkalmazás után ezt frissíti. A binary determination ugyanaz az összehasonlítás (<code>local == top?</code>) marad, csak a TOP változik az expansion-nal.
+  </div>
+  <div class="formula-box">
+fallback_creator(post-penalty creator-order) := top(creator_order)<br/>
+<br/>
+// Nincs külön fallback_set változó<br/>
+// Minden expiry után: refresh creator-order → check top
+  </div>
+</section>
+
+<section>
+  <h2>6. Példa fallback cycle</h2>
+  <p>Tegyük fel a kezdeti creator-order: <code>[node_42, node_7, node_15, node_31, node_3, ...]</code> (top→bottom). Local node = <code>node_15</code>.</p>
+  <div class="timeline">
+    <div class="timeline-step">
+      <div class="num">0</div>
+      <div class="desc"><strong>Steady state:</strong> <code>node_42</code> a TOP (expected creator). Admitted set = <code>{node_42}</code>. <code>node_15</code> nem egyezik → wait.</div>
+    </div>
+    <div class="timeline-step">
+      <div class="num">1</div>
+      <div class="desc"><strong>1. grace-period expiry:</strong> <code>node_42</code> nem készített blokkot. <strong>NINCS reset</strong>; <code>node_42.vote_score</code> változatlan. Algorithm 5 expansion: admitted = <code>{node_42, node_7}</code>. <code>node_15</code> még mindig nem ∈ admitted → wait. <code>node_42</code> még mindig készíthet blokkot bármikor.</div>
+    </div>
+    <div class="timeline-step">
+      <div class="num">2</div>
+      <div class="desc"><strong>2. grace-period expiry:</strong> NINCS reset. Algorithm 5 expansion: admitted = <code>{node_42, node_7, node_15}</code>. <code>node_15</code> ∈ admitted → ✅ <strong>FR45 block creation indulhat</strong> deviation blokk-ként. <code>node_42</code> továbbra is készíthet ordinary blokkot — branch-value-superior az evidence-mentes deviation branch-szel szemben.</div>
+    </div>
+    <div class="timeline-step">
+      <div class="num">3a</div>
+      <div class="desc"><strong>Outcome A — node_42 megérkezik:</strong> <code>node_42</code> végül megalkotja és terjeszti a saját blokkját. A hálózat azt választja (branch-value-ban superior). FR37 step (3) creator-reset alkalmazódik <code>node_42</code>-re az ordinary forward extension során. Cycle vége, deviation branch demoteolva.</div>
+    </div>
+    <div class="timeline-step">
+      <div class="num">3b</div>
+      <div class="desc"><strong>Outcome B — evidence block kész:</strong> <code>node_15</code> deviation blokkjához összegyűlt a 50%+1 majority support, evidence block kibocsátva, deviation branch competitivvá válik. A deviation blokk acceptance-ekor FR37 grace-period reset alkalmazódik <code>node_42</code>-re (<code>vote_score := 0</code>). Cycle vége.</div>
+    </div>
+  </div>
+  <div class="success-box">
+    ✅ A reset csak az Outcome A vagy B-ben érvényesül, NEM a grace-period expiry-knél. Ez a két-fázisú scoring (FR28) természetes következménye: amíg az evidence block nincs kész, az originally-top node előnye megmarad.
+  </div>
+</section>
+
+<section>
+  <h2>7. FR45 trigger interakció</h2>
+  <div class="info-box">
+    🔗 <strong>FR45 block assembly:</strong> A binary determination eredménye (<code>local-is-current-creator</code> vagy fallback eligibility az expansion-nal) <em>nem</em> önmagában indítja a block creation-t — még szükséges:
+    <ul class="tight">
+      <li>Mempool fill threshold elérése (transactional content), VAGY</li>
+      <li>FR46 timer event + elegendő idő telt + ≥1 ordinary tx, VAGY</li>
+      <li>Pending essential snake_chain replay obligation (FR49/FR50/FR51)</li>
+    </ul>
+  </div>
+  <div class="info-box">
+    💡 <strong>Replay obligation kivétel:</strong> A pending replay obligation-ek <em>azonnal</em> emit-elődnek, amint a local node eligible — fill threshold-ra és inter-block timer-re sem várnak. Lásd FR45 részletek.
+  </div>
+</section>
+
+<section>
+  <h2>8. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR37</strong></td><td>Vote state — vote score forrás a creator-order-hez</td></tr>
+      <tr><td><strong>FR38</strong></td><td>Creator-order projection — top entry a binary check input-ja</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Block assembly — initiate trigger ha eligible</td></tr>
+      <tr><td><strong>FR46</strong></td><td>External block-creation timer event</td></tr>
+      <tr><td><strong>FR47</strong></td><td>Grace-period expiry firing handler — Algorithm 5 expansion advance trigger</td></tr>
+      <tr><td><strong>FR37</strong> (vote state)</td><td>Grace-period vote-score reset autoritatív timing-ja: a deviation blokk acceptance-énél, NEM a grace-period expiry-nél</td></tr>
+      <tr><td><strong>FR28</strong></td><td>Két-fázisú scoring (deviation block branch-value-gyengébb evidence block nélkül) — ez biztosítja, hogy az originally-top node branch-e felülmúlja az evidence-mentes deviation branch-et</td></tr>
+      <tr><td><strong>Algorithm 5</strong></td><td>Expansion window definíció (top-1 → top-2 → top-3 → ...)</td></tr>
+      <tr><td><strong>FR49 / FR50 / FR51</strong></td><td>snake_chain replay obligation — speciális trigger ami nem várja a fill threshold-ot</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR44 = <strong>binary determination</strong>: <code>local == FR38 top?</code></li>
+      <li><strong>local-is-current-creator</strong> → FR45 block assembly initiate</li>
+      <li><strong>local-is-not-current-creator</strong> → várj a következő grace-period expiry-re</li>
+      <li><strong>Grace-period expiries NEM alkalmaznak vote-score reset-et</strong> — csak az Algorithm 5 expansion window-t léptetik előre (top-1 → 1+2 → 1+2+3 → ...)</li>
+      <li>Originally-top node vote score-ja és pozíciója <strong>változatlan</strong> az expiries alatt — bármikor készíthet ordinary blokkot, ami branch-value-superior bármely evidence-mentes deviation branch-szel szemben (FR28)</li>
+      <li>Re-eval: ha local node admitted set-ben → FR45 block creation (deviation blokk-ként, ha nem TOP)</li>
+      <li><strong>Reset csak akkor történik:</strong> (a) ha az originally-top node a saját blokkját készíti (FR37 step 3 ordinary creator reset), VAGY (b) ha a fallback creator deviation blokkját elfogadják az aktív láncon (FR37 grace-period reset)</li>
+      <li><strong>NO pre-computed fallback set</strong> — admitted set = creator-order első <em>k</em> entry-je (k = 1 + expiry count)</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

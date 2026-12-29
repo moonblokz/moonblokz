@@ -1,0 +1,43 @@
+# Story 8.1 gates (after code review) — 2026-12-04 01:03:13
+head moonblokz-blockchain 97087dd (story-8-1-sequence-ceiling)
+head moonblokz-info 6949506 (story-8-1-sequence-ceiling)
+head moonblokz-node-rp2040 1d0993c (main)
+== blockchain test schnorr
+test result: ok. 758 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.26s
+exit 0
+== blockchain clippy schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.56s
+exit 0
+== blockchain test bls-min-sig
+test result: ok. 758 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 8.10s
+exit 0
+== blockchain clippy bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.48s
+exit 0
+== blockchain test bls-min-pk
+test result: ok. 758 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.71s
+exit 0
+== blockchain clippy bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.44s
+exit 0
+== blockchain fmt --check
+exit 0
+== blockchain miri init_
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 753 filtered out; finished in 8.12s
+exit 0
+== blockchain rustdoc --document-private-items (schnorr): warnings main 11, branch 11
+== footprint status
+before schnorr exit 0
+before bls-min-sig exit 0
+before bls-min-pk exit 0
+after-text schnorr exit 0
+after schnorr exit 0
+after-text bls-min-sig exit 0
+after bls-min-sig exit 0
+after-text bls-min-pk exit 0
+after bls-min-pk exit 0
+# done 01:04:02
+== footprint summary (footprint.py --json, same path; before = blockchain main, after = 97087dd)
+schnorr: identical=True; flash 147916 static 136736 pool 120512 peak 29664; max_nodes_fit 1406; vm_mnemonics []
+bls-min-sig: identical=True; flash 221328 static 114712 pool 98488 peak 46808; max_nodes_fit 445; vm_mnemonics []
+bls-min-pk: identical=True; flash 217128 static 101336 pool 85112 peak 58016; max_nodes_fit 524; vm_mnemonics []

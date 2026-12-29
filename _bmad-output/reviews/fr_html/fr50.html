@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR50 — Balance replay</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #ecfeff;
+    color: #083344;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #155e75 0%, #06b6d4 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(21,94,117,0.08);
+    border: 1px solid #a5f3fc;
+  }
+  section h2 {
+    color: #155e75;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #67e8f9;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #0891b2;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #ecfeff;
+    border-left: 4px solid #06b6d4;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #083344;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #ecfeff;
+    border: 1px solid #67e8f9;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #083344;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #155e75, #06b6d4);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .trig-card {
+    background: #ecfeff;
+    border: 2px solid #67e8f9;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .trig-card h4 {
+    margin: 0 0 8px 0;
+    color: #155e75;
+    font-size: 1.05em;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .not-card {
+    background: #fee2e2;
+    border: 2px solid #dc2626;
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: #7f1d1d;
+  }
+  .not-card h5 {
+    margin: 0 0 6px 0;
+    font-size: 0.98em;
+    font-weight: 700;
+  }
+  .not-card p {
+    margin: 0;
+    font-size: 0.88em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #a5f3fc;
+  }
+  th {
+    background: #ecfeff;
+    color: #155e75;
+    font-weight: 600;
+  }
+  tr:hover { background: #cffafe; }
+  code {
+    background: #ecfeff;
+    border: 1px solid #67e8f9;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #0891b2;
+  }
+  .formula-box {
+    background: #083344;
+    color: #a5f3fc;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #155e75 0%, #06b6d4 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #a5f3fc;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.cyan { background: #cffafe; color: #155e75; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR50 — Balance replay</h1>
+  <div class="subtitle">2 trigger (tail-imminent + spacing-driven smoothing); seed_source_sequence projection (FR34); deterministic bonus pack to MAX_BLOCK_SIZE; NodeInfo snapshot semantics; W-coverage</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR50?</h2>
+  <div class="quote-box">
+    Amikor egy registered node <strong>latest seed source</strong>-ja (egy balance entry egy balance blokkban, vagy ha még nincs subsequent balance entry, akkor a node registration tranzakcióját tartalmazó blokk) <em>kiesni készül</em> az aktív-lánc ablakból, vagy az alábbi <strong>spacing trigger</strong> fire-el, a blockchain modul <strong>schedule</strong>-eli egy új balance block létrehozását a head-en. Minden NodeInfo entry az affected node <em>balance</em>-át, <em>accumulated vote score</em>-ját, és <em>public key</em>-jét hordozza — az <strong>előző blokk acceptance utáni / ennek elfogadása előtti</strong> állapotban. <strong>2 független trigger</strong> (precedence: tail-imminent → spacing): (1) <em>tail-imminent</em> — bármely node seed source kiesik; (2) <em>spacing-driven smoothing</em> (Algorithm 16, MVP) — average spacing meghaladva, és NINCS más mandatory state-preservation kötelezettség (FR49 chain-config / FR51 UTXO carry-forward sem fire-el). Trigger 2-nek <strong>nincs mandatory entry-set</strong>: a balance block tartalmát teljes egészében a bonus-pack adja. <strong>Bonus-pack</strong> mindkét triggerre: trigger-mandatory entry-k után (trigger 2-nél üres a mandatory) további NodeInfo entry-k pakolva ascending <code>seed_source_sequence</code> + ascending <code>node_id</code> sorrendben, MAX_BLOCK_SIZE-ig. Új projection: <strong><code>seed_source_sequence[N]</code></strong> per node (FR34 derived state) — annak a blokknak a sequence-e, amelyik az adott node jelenlegi seed source-a. Determinisztikus (<strong>FR62</strong> replay determinism), strict-validation szerint a creator nem hagyhatja ki az eligible entry-ket.
+  </div>
+  <div class="banner">💼 Balance replay: 2 trigger + mandatory bonus-pack; seed_source_sequence per-node projection; deterministic full-fill MAX_BLOCK_SIZE-ig</div>
+</section>
+
+<section>
+  <h2>2. seed_source_sequence projection (FR34)</h2>
+  <div class="info-box">
+    📍 <strong>Új projekció:</strong> Per-node <code>seed_source_sequence: u32</code> — annak az aktív-lánc blokknak a sequence-e, amelyik az adott node jelenlegi seed source-a (balance entry vagy registration tx).
+  </div>
+  <div class="formula-box">
+on accept(block):<br/>
+&nbsp;&nbsp;if block is balance block:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;for each NodeInfo entry for node N in block:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;seed_source_sequence[N] := block.sequence<br/>
+&nbsp;&nbsp;if block contains registration tx for new node N:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;seed_source_sequence[N] := block.sequence<br/>
+<br/>
+on FR23 chain-switch rollback:<br/>
+&nbsp;&nbsp;for each affected node N:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;seed_source_sequence[N] := bounded backward scan along<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rolled-back chain until balance/registration for N<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(scan bounded by W per coverage invariant)
+  </div>
+  <div class="success-box">
+    ✅ <strong>Mit tesz lehetővé:</strong>
+    <ul class="tight">
+      <li>O(1) check: "ez a dropping block még valóban seed source bárkire?" (compare entries' node id-s vs <code>seed_source_sequence</code>)</li>
+      <li>Deterministic bonus-pack sort key (ascending sequence + ascending node_id)</li>
+      <li>Spacing-driven smoothing trigger eligible-set kiszámítása (a legrégebbi seed source-okat először refresheli)</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>3. A 2 trigger + bonus-pack — részletes magyarázat</h2>
+
+  <div class="info-box">
+    🎯 <strong>Mit oldanak meg együtt:</strong> a 2 trigger együttesen biztosítja, hogy <em>(a)</em> minden registered node állapota visszanyerhető legyen az aktív lánc <code>W</code>-blokkos ablakából (state-megőrzés), és <em>(b)</em> a balance blokkok lassan az egyenletes eloszlás irányába konvergáljanak a láncon (smoothing). Mindkettő evaluálva minden active-chain extension után, <strong>precedence-sorrendben</strong>: a magasabb prioritású fire-elése elnyomja az alacsonyabbat. Csak egy trigger fire-el per next-head-block emisszió. A registration-cluster proaktív feltakarítása NEM külön trigger: a bonus-pack ascending <code>seed_source_sequence</code> ordering miatt minden balance-blokk emisszió természetes módon felszippantja a régebbi registration-seeded node-okat is.
+  </div>
+
+  <div class="mermaid">
+flowchart TD
+    Active[Active-chain extension]:::act
+    Active --> Eval[FR50 evaluation<br/>minden extension után]:::eval
+    Eval --> T1{1. Tail-imminent?<br/>seed_source_sequence N == S_tail}
+    T1 -->|igen| Em1[Balance block emit:<br/>mandatory = tail-imminent node-ok<br/>+ bonus-pack MAX_BLOCK_SIZE-ig]:::em
+    T1 -->|nem| T2{2. Spacing-driven smoothing?<br/>steady state<br/>+ spacing exceeded<br/>+ nincs más mandatory replay obligation<br/>FR49 chain-config + FR51 UTXO sem}
+    T2 -->|igen| Em2[Balance block emit:<br/>mandatory = EMPTY<br/>tartalom = csak bonus-pack<br/>MAX_BLOCK_SIZE-ig]:::em
+    T2 -->|nem| Wait[Nincs emisszió<br/>várjuk a következő extension-t]:::wait
+
+    classDef act fill:#155e75,stroke:#083344,color:#fff
+    classDef eval fill:#cffafe,stroke:#06b6d4,color:#164e63
+    classDef em fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef wait fill:#e5e7eb,stroke:#6b7280,color:#374151
+  </div>
+
+  <h3>3.1 Trigger 1 — Tail-imminent replay (kötelező state-megőrzés)</h3>
+  <div class="info-box">
+    <strong>Probléma:</strong> ha egy node seed source-a (akár a registration tx-et tartalmazó blokk, akár egy korábbi balance blokk) <em>kiesik</em> az aktív <code>W</code>-blokkos ablakból, az adott node állapotát (balance, vote score, public key) <strong>nem lehetne</strong> deriválni a candidate chain-ből egy FR3 forward traversal során. Ez korruptált state-et jelentene.
+    <br/><br/>
+    <strong>Megoldás:</strong> <em>mielőtt</em> a seed source kiesne, ki kell adni egy balance blokkot a head-en, ami a node állapotát NodeInfo entry formájában megőrzi.
+  </div>
+  <ul class="tight">
+    <li><strong>Mikor fire-el:</strong> bármely registered N-re <code>seed_source_sequence[N] == S_tail</code> (a tail blokk az N node jelenlegi seed source-a, és a következő extension a tailt advance-elné).</li>
+    <li><strong>Egyszerre több node-ra is fire-elhet:</strong> ha a tail egy korábbi balance blokk, és abban több NodeInfo entry volt, akkor mindezen node-ok seed source-a egyszerre lejár — a balance blokk MIND a node-okat tartalmazza.</li>
+    <li><strong>Mandatory entry-set:</strong> egy NodeInfo entry minden olyan N-re, ahol <code>seed_source_sequence[N] == S_tail</code>.</li>
+    <li><strong>Single-block-conservation garancia:</strong> a mandatory entry-set <em>mindig</em> belefér 1 head blokkba (FR48 invariáns) — a kieső tail blokk maga is befért MAX_BLOCK_SIZE-ba, és a NodeInfo entry (~48B) ≤ a megfelelő registration tx vagy korábbi NodeInfo entry méreténél.</li>
+    <li><strong>Legmagasabb precedence:</strong> ha ez nem fire-el (és kéne), state-vesztés lenne — FR3 traversal nem tudná derive-olni a node állapotát, ami FR5 invalidity-t okozna.</li>
+    <li><strong>Bonus-pack:</strong> a kötelező entry-k után további NodeInfo entry-k pakolódnak MAX_BLOCK_SIZE-ig (lásd 3.3) — így ugyanaz a balance blokk proaktívan refresheli a régebbi seed source-ú node-okat is (beleértve a registration-seeded node-okat is — emiatt nincs külön efficiency-fill trigger).</li>
+  </ul>
+
+  <h3>3.2 Trigger 2 — Spacing-driven smoothing emission (egyenletes eloszlás)</h3>
+  <div class="info-box">
+    <strong>Probléma:</strong> a balance blokkok alapjában véve <em>kvázi-véletlenszerűen</em> helyezkednek el a láncon — pontosan ott jelennek meg, ahol egy korábbi seed source (registration tx vagy balance entry) kiesni készülne (trigger 1). Ez a tail-imminent-driven eloszlás nem optimális:
+    <ul class="tight">
+      <li><strong>Cold start replay (FR3):</strong> ha egy candidate chain-en visszafelé haladva sok blokkot kell olvasni, mire ráakadunk egy seed source-ra, az lassít.</li>
+      <li><strong>Tail-imminent burst:</strong> sok seed source egyidejű lejárata egyetlen balance blokkba sűríti az összes mandatory entry-t — egyenetlen radio-load.</li>
+    </ul>
+    <strong>Megoldás:</strong> a replay logika <em>folyamatosan az egyenletes eloszlás irányába</em> vezesse a balance blokkokat. Ha az átlagos elvárt távolság már letelt a legutóbbi balance blokk óta, és nincs egyéb kizáró feltétel (sem tail-imminent, sem chain-config replay, sem UTXO carry-forward), akkor el kell indítani egy új balance blokk létrehozását. Ennek nincs mandatory entry-szettje — kizárólag a bonus-pack tölti meg, ami ascending <code>seed_source_sequence</code> sorrendben a legrégebbi seed source-okat preferálja: így természetes módon a tail-hez legközelebbi balance blokk NodeInfo entry-jeit "eszi meg" először, majd a következő legrégebbi seed source-okat, amíg fér.
+  </div>
+  <ul class="tight">
+    <li><strong>Feltételek (mind teljesülnie kell):</strong>
+      <ul class="tight">
+        <li>(i) Trigger 1 NEM fire-el (azaz nincs tail-imminent balance preservation)</li>
+        <li>(ii) NINCS más mandatory state-preservation obligation: <span class="ref-tag">FR49</span> chain-config replay sem, <span class="ref-tag">FR51</span> UTXO carry-forward replay sem</li>
+        <li>(iii) Chain length == <code>W</code> (steady state, NEM bootstrap phase)</li>
+        <li>(iv) <code>blocks_since_latest_balance_block &gt; expected_balance_block_spacing</code></li>
+      </ul>
+    </li>
+    <li><strong>Az "elvárt spacing" számolása:</strong> <code>expected_balance_block_spacing = ⌈W / ⌈N_active / K_max⌉⌉</code>, ahol <code>N_active</code> a registered node-ok száma (FR34 <code>max_node_id</code>+1), <code>K_max</code> a max NodeInfo entry-k száma egy balance blokkban. Ez az átlagos távolság, ami szükséges N_active node teljes lefedéséhez a W ablakban.</li>
+    <li><strong>Mandatory entry-set:</strong> <em>üres</em> — trigger 2-nek nincs trigger-specifikus mandatory tartalma. A teljes balance blokk tartalmát a bonus-pack adja.</li>
+    <li><strong>Tartalom (bonus-pack baseline):</strong> a bonus-pack ascending <code>seed_source_sequence</code> ordering miatt elsőként mindig a tail-hez legközelebbi balance blokk node-jainak NodeInfo entry-jeit veszi (mert ezek minimális <code>seed_source_sequence</code>-űek), majd a következő legrégebbi seed source-okat, amíg MAX_BLOCK_SIZE-be fér.</li>
+    <li><strong>Post-emission hatás:</strong> az érintett node-ok seed source-a a new head blokkra váltódik. A korábbi tail-közeli balance blokknak már nincs olyan node-ja, akinek current seed source-a lenne, ezért az ő drop-ja már nem trigger-el replay-t — a balance blokkok eloszlása folyamatosan az egyenletes irányba tolódik.</li>
+    <li><strong>Algorithm 16</strong> a <code>moonblokz-blockchain-algorythm.md</code>-ban — most MVP-ben (a <code>seed_source_sequence</code> projection bevezetésével).</li>
+  </ul>
+
+  <h3>3.3 Bonus-pack (közös, mandatory mindkét triggerre)</h3>
+  <div class="info-box">
+    <strong>Probléma:</strong> ha a balance blokk csak a trigger-mandatory entry-ket tartalmazza, és a maradék hely ki nem használt, akkor:
+    <ul class="tight">
+      <li>Pazarlás per-blokk byte budgetben.</li>
+      <li>Több jövőbeli balance blokk emisszió, mert sok node seed source-ja továbbra is régi.</li>
+    </ul>
+    <strong>Megoldás:</strong> a mandatory entry-k után további NodeInfo entry-k pakolódnak deterministikus sorrendben, amíg el nem érjük a MAX_BLOCK_SIZE-t. Minden balance blokk maximálisan kihasználva. A bonus entry-k előre refreshelik a régebbi seed source-okat — így a jövőbeli tail-imminent triggerek ritkábban fire-elnek, és a registration-seeded node-ok természetes módon felzárkóznak.
+  </div>
+  <ul class="tight">
+    <li><strong>Sort key:</strong> primary = ascending <code>seed_source_sequence[N]</code> (legrégebbi seed source először → legközelebb kiesnek); secondary = ascending <code>node_id</code> (deterministic tie-break).</li>
+    <li><strong>Cutoff:</strong> a következő entry akkor kerül be, ha még belefér MAX_BLOCK_SIZE-ba. Greedy packing, de mivel az entry-méret fix (NodeInfo ~48B), ez egyenértékű egy deterministic count-cutoff-fal.</li>
+    <li><strong>Eligible set:</strong> minden registered N, akinek <code>seed_source_sequence[N] &lt; S_head</code>, KIVÉVE azokat, akik már a mandatory entry-set-ben vannak.</li>
+    <li><strong>Trigger 2 esetén:</strong> mivel a mandatory entry-set üres, a teljes blokk-tartalmat a bonus-pack iteráció határozza meg.</li>
+    <li><strong>Miért kötelező (strict deterministic):</strong> ha a creator kihagyhatna eligible entry-ket, a balance blokk tartalma divergálna a creator döntésétől függően. Validation: minden node ugyanazt a kanonikus entry-set-et várja a feltételek alapján — eltérő entry-set <strong>exact evidence of invalidity</strong> (FR5).</li>
+    <li><strong>Hatás:</strong> a balance blokk a triggerelt entry-ken felül akár 5-50× több node-ot is refreshelhet — drámaian csökkentve a jövőbeli emisszió-frekvenciát. A registration-seeded node-ok is természetes módon felszedődnek, így nincs szükség külön efficiency-fill triggerre.</li>
+  </ul>
+
+  <h3>3.4 Precedence és összegzés</h3>
+  <div class="formula-box">
+// Spacing-driven trigger paraméterei (a teljesség kedvéért)<br/>
+N_active := max_node_id + 1                  <span style="color:#94a3b8">// FR34 watermark</span><br/>
+K_max := floor((MAX_BLOCK_SIZE - overhead) / sizeof(NodeInfo))<br/>
+expected_balance_block_spacing := ceil(W / ceil(N_active / K_max))<br/>
+blocks_since_latest_balance_block := S_head - sequence_of_latest_balance_block<br/>
+<br/>
+trigger_2_fires:<br/>
+&nbsp;&nbsp;chain_length == W<br/>
+&nbsp;&nbsp;AND NOT trigger_1_fires<br/>
+&nbsp;&nbsp;AND NOT FR49_chain_config_replay_due<br/>
+&nbsp;&nbsp;AND NOT FR51_utxo_carry_forward_replay_due<br/>
+&nbsp;&nbsp;AND blocks_since_latest_balance_block > expected_balance_block_spacing<br/>
+<br/>
+trigger_2 mandatory_entries := EMPTY  <span style="color:#94a3b8">// teljes blokk = bonus-pack</span>
+  </div>
+  <div class="warning-box">
+    ⚠️ <strong>Mindkét trigger MANDATORY:</strong> ha a feltételek teljesülnek, a creator KÖTELES a megfelelő balance blokkot emit-elni. Az incoming validation a deterministic kanonikus entry-set ellen ellenőrzi — bármely deviáció (entry kihagyás, hozzáadás, sorrend-eltérés, vagy a triggerelt emisszió elmaradása) <strong>exact evidence of invalidity per FR5</strong>.
+  </div>
+  <div class="info-box">
+    💡 <strong>Precedence-sorrend:</strong> Tail-imminent (1) → Spacing-driven smoothing (2). <strong>Csak egy trigger fire-el</strong> per next-head-block emisszió, az első olyan, amelynek feltétele teljesül. Ez biztosítja, hogy egy head blokk legfeljebb egy balance blokk emisszióra okoz.
+  </div>
+  <div class="success-box">
+    ✅ <strong>Együttes hatás:</strong>
+    <ul class="tight">
+      <li>(1) <strong>State-megőrzés garantáltan</strong> — tail-imminent sosem hagy kiesni seed source-t (FR3 mindig találja a state-et)</li>
+      <li>(2) <strong>Egyenletes balance-blokk eloszlás (folyamatosan)</strong> — spacing-driven smoothing folyamatosan az egyenletes eloszlás felé vezeti a balance blokkokat, simítva a radio-load-ot és gyorsítva a cold-start replay-t</li>
+      <li>+ <strong>Maximális per-blokk kihasználtság</strong> — bonus-pack mindkét triggerre, MAX_BLOCK_SIZE-ig csomagolva</li>
+      <li>+ <strong>Registration-cluster természetes feltakarítása</strong> — bonus-pack ordering miatt a registration-seeded node-ok is felszedődnek minden balance-blokk emisszióval, így nincs szükség külön efficiency-fill triggerre</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>4. Single-block-conservation invariáns (mandatory entry-set)</h2>
+  <div class="success-box">
+    ✅ <strong>Bizonyítás röviden:</strong> a replay balance block <em>mindig</em> belefér egy blokkba (≤ <code>MAX_BLOCK_SIZE</code>).
+    <ul class="tight">
+      <li>Egy tail advance-en <strong>pontosan 1</strong> active-chain block hagyja el az ablakot</li>
+      <li>Az a dropping block már teljesítette: <code>block_size ≤ MAX_BLOCK_SIZE</code> belépéskor</li>
+      <li>A replay <strong>egy NodeInfo entry per node</strong> (akinek seed source-ja a dropping block-ban volt)</li>
+      <li>NodeInfo entry (~48B + 6B header) <strong>≤</strong> mint az originating struktúra (registration tx vagy korábbi NodeInfo)</li>
+      <li>Ezért ugyanannyi entry, strict equal-or-smaller per-entry size → <strong>direct conservation</strong> ≤ MAX_BLOCK_SIZE</li>
+    </ul>
+  </div>
+  <div class="formula-box">
+size(replay_balance_block)<br/>
+&nbsp;&nbsp;= n_affected × size(NodeInfo) + payload_header<br/>
+&nbsp;&nbsp;≤ n_affected × size(originating_structure)<br/>
+&nbsp;&nbsp;≤ size(dropping_block)<br/>
+&nbsp;&nbsp;≤ MAX_BLOCK_SIZE       ✓
+  </div>
+</section>
+
+<section>
+  <h2>5. NodeInfo snapshot semantics</h2>
+  <div class="info-box">
+    📅 <strong>Snapshot pont:</strong> minden NodeInfo entry az affected node állapotát rögzíti <strong>sequence <code>(this_balance_block.sequence − 1)</code></strong> végén — vagyis a <em>post-previous-block / pre-this-block</em> állapotban.
+  </div>
+  <div class="mermaid">
+flowchart LR
+    Snap[NodeInfo snapshot semantics<br/>state at sequence -1]:::snap
+    Snap -.NEM.-> E1[i - Creator mining-reward<br/>+ tx-fee credit FR36]:::not
+    Snap -.NEM.-> E2[ii - Creator vote-score<br/>reset to 0 FR37 step 3]:::not
+    Snap -.NEM.-> E3[iii - Deviation block<br/>first_voted_node grace-reset]:::not
+    Snap -.NEM.-> E4[iv - Anti-capture growth<br/>FR37 every non-creator]:::not
+
+    Snap --> Apply[FR3 forward traversal:<br/>seed from NodeInfo<br/>THEN apply block effects on top]:::apply
+
+    classDef snap fill:#155e75,stroke:#083344,color:#fff
+    classDef not fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef apply fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+  <h3>4 hatás, ami NEM tükröződik a NodeInfo-ban</h3>
+  <div class="grid-4">
+    <div class="not-card">
+      <h5>(i) FR36 creator credit</h5>
+      <p>Mining-reward + tx-fee credit a creator-nak. Pure balance block esetén tx-fee = 0, de a szabály egységes.</p>
+    </div>
+    <div class="not-card">
+      <h5>(ii) FR37 step (3) creator reset</h5>
+      <p>Creator vote-score → 0. NodeInfo a pre-reset score-t hordozza.</p>
+    </div>
+    <div class="not-card">
+      <h5>(iii) Deviation: first_voted_node reset</h5>
+      <p>Ha a balance block egyben deviation block (<code>first_voted_node ≠ creator</code>), az orig-top grace-period reset NodeInfo-ban <em>pre-reset</em> érték = <code>consumed_votes_from_first_voted_node</code> header.</p>
+    </div>
+    <div class="not-card">
+      <h5>(iv) Anti-capture growth (FR37)</h5>
+      <p>Minden non-creator node-nak alkalmazott anti-capture vote-interest growth. NodeInfo a pre-growth <code>vote_count</code>-ot hordozza.</p>
+    </div>
+  </div>
+  <div class="success-box">
+    ✅ <strong>FR3 forward traversal:</strong> <em>seed</em> from NodeInfo entries → THEN apply block's own acceptance effects (creator credit, vote reset, grace-period reset, anti-capture growth) ON TOP — exact same path mint bármilyen más block.
+  </div>
+</section>
+
+<section>
+  <h2>6. Validation invariáns</h2>
+  <div class="danger-box">
+    🚫 <strong>Byte-consistency requirement:</strong> Minden balance block NodeInfo entry-jének <em>byte-consistent</em>-nek kell lennie a candidate-projected per-node state-tel <strong>sequence <code>block.sequence − 1</code></strong>-en. Bármely <code>(balance, vote_count, public_key)</code> triple, amely nem egyezik a candidate projection pre-this-block state-jével → <strong>exact evidence of invalidity</strong> (FR5).
+  </div>
+  <div class="info-box">
+    💡 <strong>Regular transactions NEM triggerelnek balance-block emission-t:</strong> <code>type=1</code> node transfer és <code>type=3</code> complex tx balance-input/output oldalai csak az FR34 derived projection-t módosítják <em>forward from the latest seed source</em>. A trigger <strong>kizárólag</strong> seed-source impending loss esetén.
+  </div>
+</section>
+
+<section>
+  <h2>7. Collective W-coverage</h2>
+  <div class="mermaid">
+graph LR
+    Win[Active-chain window<br/>length W]:::win
+    Win --> Inv[INVARIÁNS:<br/>minden registered node<br/>≥ 1 seed source W-ban]:::inv
+    Inv --> S1[Balance entry<br/>egy balance block-ban]:::s
+    Inv --> S2[Registration transaction<br/>egy tx blokkban]:::s
+
+    S1 -.->|equivalent seed for FR34| FR34[Per-node derived state:<br/>balance, vote score, public_key]:::fr34
+    S2 -.->|equivalent seed:<br/>balance=0, vote=0,<br/>public_key = new_public_key| FR34
+
+    classDef win fill:#155e75,stroke:#083344,color:#fff
+    classDef inv fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef s fill:#cffafe,stroke:#06b6d4,color:#164e63
+    classDef fr34 fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+  <div class="info-box">
+    📦 <strong>Egy balance block NEM enumerálja minden node-ot:</strong> embedded scope-ban a NodeInfo-array struktúra (≈48B + 6B header) <code>MAX_BLOCK_SIZE</code>-ban korlátozott — full enumeration egy blokkban structurally infeasible nagy chain esetén.
+  </div>
+  <div class="info-box">
+    🌐 <strong>Coverage collective, NEM per-block:</strong> <em>across</em> bármely W hosszú aktív-chain ablak, minden registered node-nak van legalább 1 seed source — vagy balance entry valamelyik balance blokkban, vagy registration transaction valamelyik tx blokkban.
+  </div>
+  <div class="success-box">
+    ✅ Az FR50 trigger discipline realizes the coverage invariant: emit fresh balance entry whenever any node's latest seed source about to fall out → minden correct implementation continuously satisfies per-node W-coverage; FR3 forward traversal reliable-en találja a seed source-t minden registered node-ra ≥W hosszú candidate segment-ben.
+  </div>
+</section>
+
+<section>
+  <h2>8. max_node_id field</h2>
+  <div class="formula-box">
+balance_block.payload.max_node_id: u32<br/>
+<br/>
+// Global node-id watermark a balance block sequence-énél<br/>
+// (NEM per-block subset count)<br/>
+<br/>
+// FR3 forward traversal:<br/>
+//   1. Init max_known_node_id from earliest balance block<br/>
+//   2. +1 on each registration encountered forward<br/>
+//   3. Later balance block max_node_id != tracked watermark<br/>
+//      → invalidity FR5 / FR6
+  </div>
+  <div class="warning-box">
+    ⚠️ <strong>Validation:</strong> Bármely későbbi balance block, amelynek <code>max_node_id</code> field-je nem egyezik a forward-traversal-tracked watermark-kal annál a sequence-nél, <strong>exact evidence of invalidity</strong> az FR5 / FR6 snake_chain preservation invariánsai szerint.
+  </div>
+</section>
+
+<section>
+  <h2>9. Mindkét trigger MVP-ben (post-MVP forward-shift NEM létezik többé)</h2>
+  <div class="success-box">
+    ✅ <strong>Mindkét trigger MVP scope-ban:</strong> tail-imminent + spacing-driven smoothing (Algorithm 16). A korábbi "post-MVP forward-shift" optimalizáció a <code>seed_source_sequence</code> projection és deterministic bonus-pack bevezetésével MVP-be került. <strong>Node #0 NEM kap speciális kezelést</strong> — a fenti általános logika ugyanúgy működik rá, mint bármely más registered node-ra (W-coverage + bonus-pack természetes módon refresheli, ha közelít a kieséshez).
+  </div>
+  <table>
+    <thead>
+      <tr><th>Trigger</th><th>Eljárás</th><th>Mandatory?</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Tail-imminent</strong></td>
+        <td>Bármely <code>seed_source_sequence[N] == S_tail</code> → next head block, mandatory entries (tail-imminent node-ok) + bonus-pack MAX_BLOCK_SIZE-ig</td>
+        <td><span class="pill green">IGEN</span></td>
+      </tr>
+      <tr>
+        <td><strong>2. Spacing-driven smoothing</strong></td>
+        <td>Steady state + spacing exceeded + nincs más mandatory replay obligation (FR49 chain-config, FR51 UTXO sem) → next head block, <strong>mandatory = EMPTY</strong>, tartalom = csak bonus-pack</td>
+        <td><span class="pill green">IGEN</span></td>
+      </tr>
+      <tr>
+        <td><strong>Bonus-pack</strong> (közös)</td>
+        <td>Sort ascending <code>seed_source_sequence</code>, then ascending <code>node_id</code> → pack until MAX_BLOCK_SIZE; registration-seeded node-ok természetes módon felszedődnek</td>
+        <td><span class="pill green">IGEN (strict deterministic)</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="info-box">
+    💡 <strong>Determinism preserved:</strong> Minden trigger feltétel deterministikus chain state-ből; entry-selection deterministic sort key; cutoff deterministic MAX_BLOCK_SIZE — minden node ugyanazt a balance blokkot produkálja a creator-i pillanatban.
+  </div>
+  <div class="warning-box">
+    ⚠️ <strong>Strict validation:</strong> non-conforming emission (e.g., a creator nem emit-eli a kötelező balance blokkot, vagy rossz entry-set-et csomagol) <strong>exact evidence of invalidity</strong> per FR5 — a blokk elutasításra kerül.
+  </div>
+</section>
+
+<section>
+  <h2>10. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR3</strong></td><td>Forward traversal — seed NodeInfo-ból, then apply block effects</td></tr>
+      <tr><td><strong>FR5 / FR6</strong></td><td>Validity / structural snake_chain preservation invariáns</td></tr>
+      <tr><td><strong>FR7</strong></td><td>Chain-config content-signature verifikáció — FR68 trust anchor</td></tr>
+      <tr><td><strong>FR9 Tier 1</strong></td><td>node #0 public_key cross-check trust anchor ellen</td></tr>
+      <tr><td><strong>FR16 / FR68</strong></td><td>node_zero_public_key trust anchor; mismatch invalidity</td></tr>
+      <tr><td><strong>FR34</strong></td><td>Per-node derived projections (balance, vote score, public_key)</td></tr>
+      <tr><td><strong>FR36</strong></td><td>Creator mining-reward + tx-fee credit — NOT in NodeInfo</td></tr>
+      <tr><td><strong>FR37</strong></td><td>Vote state — creator reset, anti-capture growth, grace-period reset</td></tr>
+      <tr><td><strong>FR44</strong></td><td>Creator determination — balance block emission csak local creator-nál</td></tr>
+      <tr><td><strong>FR48</strong></td><td>snake_chain window <code>W</code>, tail-drop trigger forrása</td></tr>
+      <tr><td><strong>FR49</strong></td><td>Chain-config replay — analóg replay obligation; spacing trigger gate-jeli</td></tr>
+      <tr><td><strong>FR51</strong></td><td>UTXO carry-forward — analóg replay obligation; spacing trigger gate-jeli</td></tr>
+      <tr><td><strong>FR55</strong></td><td>configuration_module — <code>W</code></td></tr>
+      <tr><td><strong>FR23</strong></td><td>Chain-switch reverzibilitás — <code>seed_source_sequence</code> bounded backward scan-nel restore-olódik</td></tr>
+      <tr><td><strong>FR35</strong></td><td>Per-block update set — <code>seed_source_sequence</code> forward/rollback update</td></tr>
+      <tr><td><strong>FR62</strong></td><td>Replay determinism — megőrzés alapja</td></tr>
+      <tr><td><strong>Algorithm 16</strong></td><td>Spacing-driven smoothing — MVP (a <code>seed_source_sequence</code> projection révén)</td></tr>
+      <tr><td><strong>Section 7</strong></td><td>NodeInfo struktúra ≈48B + 6B header</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR50 = <strong>balance replay</strong>: 2 független trigger (tail-imminent → spacing-driven smoothing), precedence order, csak egy fire-el per emisszió</li>
+      <li><strong>Új projection: <code>seed_source_sequence[N]</code></strong> per node (FR34 derived state) — annak a blokknak a sequence-e, amelyik az N node jelenlegi seed source-a</li>
+      <li><strong>Tail-imminent:</strong> bármely <code>seed_source_sequence[N] == S_tail</code> → next head block, mandatory entries az affected node-okra + bonus-pack</li>
+      <li><strong>Spacing-driven smoothing (Alg 16, MVP):</strong> steady state + <code>blocks_since_latest_balance_block &gt; expected_spacing</code> + nincs más mandatory replay obligation (FR49 chain-config, FR51 UTXO sem) → next head block, <strong>mandatory = EMPTY</strong>, tartalom = csak bonus-pack</li>
+      <li><strong>expected_spacing:</strong> <code>ceil(W / ceil(N_active / K_max))</code> ahol N_active = max_node_id+1, K_max = max NodeInfo / MAX_BLOCK_SIZE</li>
+      <li><strong>Mandatory bonus-pack (mindkét triggerre):</strong> trigger-mandatory entry-k után további NodeInfo entry-k ascending <code>seed_source_sequence</code> + ascending <code>node_id</code> sorrendben, MAX_BLOCK_SIZE-ig pakolva — STRICT validation, deviáció = FR5 invalidity</li>
+      <li><strong>Registration-cluster természetes felszedése:</strong> bonus-pack ordering miatt a registration-seeded node-ok minden balance-blokk emisszióval refresheltek — emiatt NINCS külön efficiency-fill trigger</li>
+      <li><strong>Single-block-conservation (mandatory minimum):</strong> trigger-1 strict minimum mindig befér; bonus-pack MAX_BLOCK_SIZE határáig terjed</li>
+      <li><strong>NodeInfo snapshot semantics:</strong> state at sequence <code>(seq − 1)</code> end; <strong>4 hatás NEM tükröződik</strong> (creator credit, vote reset, grace reset, anti-capture growth)</li>
+      <li><strong>Validation:</strong> NodeInfo (balance, vote_count, public_key) byte-consistent candidate projection pre-this-block state-vel; mismatch = FR5</li>
+      <li><strong>Collective W-coverage:</strong> minden registered node ≥1 seed source W ablakban (beleértve node #0-t is — semmilyen speciális kezelés)</li>
+      <li><strong>Determinism (FR62):</strong> minden trigger feltétel chain state-ből deterministikus; entry-selection deterministic sort + MAX_BLOCK_SIZE cutoff</li>
+      <li><strong>FR23 reverzibilitás:</strong> <code>seed_source_sequence</code> chain-switch rollback-kor bounded backward scan-nel restore-olódik (max W lépés a coverage invariáns alapján)</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

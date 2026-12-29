@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR38 — Next-eligible block creators ordered list (2 refresh trigger)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f0f9ff;
+    color: #0c4a6e;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #075985 0%, #0ea5e9 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(7,89,133,0.08);
+    border: 1px solid #bae6fd;
+  }
+  section h2 {
+    color: #075985;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #7dd3fc;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #0369a1;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #f0f9ff;
+    border-left: 4px solid #0ea5e9;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #0c4a6e;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #f0f9ff;
+    border: 1px solid #7dd3fc;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #0c4a6e;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #075985, #0ea5e9);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .trig-card {
+    background: #f0f9ff;
+    border: 2px solid #7dd3fc;
+    border-radius: 10px;
+    padding: 14px 14px;
+    text-align: center;
+  }
+  .trig-card .num {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #0ea5e9;
+  }
+  .trig-card .title {
+    font-weight: 600;
+    color: #075985;
+    margin: 6px 0 4px 0;
+    font-size: 0.96em;
+  }
+  .trig-card .fr {
+    font-size: 0.8em;
+    color: #0369a1;
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #bae6fd;
+  }
+  th {
+    background: #f0f9ff;
+    color: #075985;
+    font-weight: 600;
+  }
+  tr:hover { background: #e0f2fe; }
+  code {
+    background: #f0f9ff;
+    border: 1px solid #7dd3fc;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #0369a1;
+  }
+  .formula-box {
+    background: #0c4a6e;
+    color: #bae6fd;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .leaderboard {
+    background: #f0f9ff;
+    border: 2px solid #0ea5e9;
+    border-radius: 10px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+  .leaderboard-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 100px 80px;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid #bae6fd;
+  }
+  .leaderboard-row:last-child { border-bottom: none; }
+  .leaderboard-row.header {
+    background: #075985;
+    color: white;
+    font-weight: 600;
+  }
+  .leaderboard-row.top {
+    background: linear-gradient(90deg, #fbbf24, #f59e0b);
+    color: #78350f;
+    font-weight: 700;
+  }
+  .leaderboard-row .rank {
+    font-weight: 700;
+    text-align: center;
+  }
+  .leaderboard-row .nodeid {
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  .leaderboard-row .score {
+    text-align: right;
+    font-family: "SF Mono", Menlo, monospace;
+    font-weight: 600;
+  }
+  .leaderboard-row .role {
+    text-align: center;
+    font-size: 0.85em;
+  }
+  .summary {
+    background: linear-gradient(135deg, #075985 0%, #0ea5e9 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #bae6fd;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.sky { background: #bae6fd; color: #075985; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR38 — Next-eligible block creators ordered list</h1>
+  <div class="subtitle">FR37 vote score derived projection: descending score, ascending node_id tie-break, ugyanazon 2 refresh trigger mint az FR35-ben (forward extension + chain-switch)</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR38?</h2>
+  <div class="quote-box">
+    A blockchain modul az FR37-ből származó <strong>derived projection</strong>-ként karbantart egy <em>ordered list</em>-et a következő-eligibilis block creator-okról. A lista <strong>descending</strong> a felhalmozott vote score szerint; ties-t deterministikusan az <strong>ascending node identifier</strong> tör fel. A lista <em>top entry</em>-je az aktuálisan elvárt block creator; a következő entry-k a fallback eligibility progression-t adják az FR44 grace-period expansion rule-jához. A lista <strong>pontosan ugyanazon 2 trigger esetén refresh-elődik, mint az FR34 projekciók az FR35 szerint</strong>: forward extension és chain-switch reconciliation.
+  </div>
+  <div class="banner">📊 Sorted leaderboard: vote score DESC, node_id ASC; top = expected creator, többi = FR44 fallback</div>
+</section>
+
+<section>
+  <h2>2. Sort order &amp; tie-break</h2>
+  <div class="formula-box">
+sort_key := (-vote_score, +node_id)<br/>
+<br/>
+// Primary:   accumulated vote score, DESCENDING<br/>
+// Secondary: node identifier, ASCENDING (deterministic tie-break)
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért determinisztikus a tie-break?</strong> Mert az összes node-nak <em>ugyanazt</em> a creator-order-t kell látnia ugyanabból a vote state-ből — különben divergálna a network. Az ascending node_id tie-break egy stabil, network-wide reproducible szabály.
+  </div>
+</section>
+
+<section>
+  <h2>3. Példa — leaderboard snapshot</h2>
+  <div class="leaderboard">
+    <div class="leaderboard-row header">
+      <div class="rank">#</div>
+      <div class="nodeid">node_id</div>
+      <div class="score">vote score</div>
+      <div class="role">role</div>
+    </div>
+    <div class="leaderboard-row top">
+      <div class="rank">1</div>
+      <div class="nodeid">node_42</div>
+      <div class="score">1850</div>
+      <div class="role">👑 Expected</div>
+    </div>
+    <div class="leaderboard-row">
+      <div class="rank">2</div>
+      <div class="nodeid">node_7</div>
+      <div class="score">1620</div>
+      <div class="role">Fallback #1</div>
+    </div>
+    <div class="leaderboard-row">
+      <div class="rank">3</div>
+      <div class="nodeid">node_15</div>
+      <div class="score">1480</div>
+      <div class="role">Fallback #2</div>
+    </div>
+    <div class="leaderboard-row">
+      <div class="rank">4</div>
+      <div class="nodeid">node_31</div>
+      <div class="score">1480</div>
+      <div class="role">Fallback #3</div>
+    </div>
+    <div class="leaderboard-row">
+      <div class="rank">5</div>
+      <div class="nodeid">node_3</div>
+      <div class="score">920</div>
+      <div class="role">Fallback #4</div>
+    </div>
+  </div>
+  <div class="info-box">
+    💡 <strong>Tie-break az példában:</strong> node_15 és node_31 ugyanazt a 1480 score-t hordozza. A tie-break <em>ascending node_id</em>: 15 &lt; 31, tehát node_15 előbb áll a listán.
+  </div>
+</section>
+
+<section>
+  <h2>4. A 2 refresh trigger</h2>
+  <div class="mermaid">
+graph TD
+    Triggers[2 refresh trigger - ugyanaz mint FR35]:::trig
+    Triggers --> T1[1 - Forward extension<br/>új blokk accepted az aktív láncon]:::t
+    Triggers --> T2[2 - Chain-switch reconciliation<br/>FR22/FR23 step-wise walk]:::t
+    T1 --> Refresh[Ordered list REFRESH<br/>desc by score,<br/>asc node_id tie-break]:::refresh
+    T2 --> Refresh
+
+    classDef trig fill:#075985,stroke:#0c4a6e,color:#fff
+    classDef t fill:#e0f2fe,stroke:#0ea5e9,color:#075985
+    classDef refresh fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+  <div class="grid-2">
+    <div class="trig-card">
+      <div class="num">1</div>
+      <div class="title">Forward extension</div>
+      <div class="fr">Új blokk accepted az aktív láncon — FR37 vote state per-block update (anti-capture interest + vote accum + creator reset). Ide tartozik a deviation blokk acceptance-e is, ami az FR37 grace-period reset-et magában hordozza.</div>
+    </div>
+    <div class="trig-card">
+      <div class="num">2</div>
+      <div class="title">Chain-switch reconciliation</div>
+      <div class="fr">FR22/FR23 step-wise backward+forward walk — a creator-order minden walk-step-en újrarendeződik a per-block update set részeként, FR35 szerint.</div>
+    </div>
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért nem 4 trigger?</strong> A korábbi megfogalmazás 4 triggert sorolt fel — ebből 2 valójában az 1-es trigger része vagy követelménye:
+    <ul class="tight">
+      <li><strong>Grace-period penalty</strong> nem külön trigger: az originally-top node vote-score reset-je a deviation blokk acceptance-ekor történik (FR37), tehát az 1-es trigger (forward extension) automatikusan magával hozza.</li>
+      <li><strong>snake_chain replay block</strong> nem külön trigger sem: FR49 chain-config replay és FR51 zero-input UTXO carry-forward NEM tartalmaz <code>vote</code> mezőt, FR50 balance replay pedig NodeInfo snapshot-okkal reprodukálja a vote state-et az FR37 standard sorrend (1)-(2)-(3) szerint — minden ilyen replay block forward extension keretében dolgozódik fel, tehát az 1-es trigger lefedi.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>5. Top entry vs fallback progression</h2>
+  <div class="mermaid">
+graph LR
+    List[Ordered list of<br/>next-eligible creators]:::list
+    List --> Top[Top entry<br/>Currently expected<br/>block creator]:::top
+    List --> F1[Fallback #1]:::f
+    List --> F2[Fallback #2]:::f
+    List --> F3[Fallback #3 ...]:::f
+    Top -.-> Used[Block creation<br/>this round]:::used
+    F1 -.-> FR44[FR44 grace-period<br/>expansion progression]:::fr44
+    F2 -.-> FR44
+    F3 -.-> FR44
+
+    classDef list fill:#075985,stroke:#0c4a6e,color:#fff
+    classDef top fill:#bae6fd,stroke:#0284c7,color:#075985
+    classDef f fill:#e0f2fe,stroke:#0ea5e9,color:#075985
+    classDef used fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef fr44 fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+  <table>
+    <thead>
+      <tr><th>Pozíció</th><th>Szerep</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Top (#1)</strong></td>
+        <td><span class="pill sky">Currently expected block creator</span> — ő az aktuális round-ban a kötelezett (vagy: ha nem készít, jön a grace-period FR44)</td>
+      </tr>
+      <tr>
+        <td><strong>#2, #3, ...</strong></td>
+        <td>Fallback eligibility progression — az FR44 grace-period <strong>expansion rule</strong>-ja ezeken halad végig, ha az előzőek nem készítenek blokkot</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>6. Derived projection természet</h2>
+  <div class="info-box">
+    🔁 <strong>Derivátum, nem külön durable state:</strong> Az ordered list teljes egészében az FR37 vote state-ből származik. <em>Bármikor recomputable</em> egy egyszerű sort művelettel — nincs benne "saját" elhagyható információ, ami ne lenne benne a vote score-okban + node_id-kben.
+  </div>
+  <div class="info-box">
+    🔄 <strong>Refresh = re-sort:</strong> A 4 trigger bármelyikénél a modul újrarendezi a listát az aktuális vote state alapján. Inkrementális update logikát is lehetne csinálni, de a spec a refresh-et követeli — ez egyszerűbb és mindig coherent.
+  </div>
+</section>
+
+<section>
+  <h2>7. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR37</strong></td><td>Forrás projection — vote score, anti-capture growth, creator reset, grace-period reset (utóbbi a deviation blokk acceptance-ekor)</td></tr>
+      <tr><td><strong>FR44</strong></td><td>Grace-period expansion rule — fallback eligibility progression-t használja</td></tr>
+      <tr><td><strong>FR22 / FR23</strong></td><td>Chain-switch reconciliation step-wise walk → trigger 2</td></tr>
+      <tr><td><strong>FR34</strong></td><td>Derived projections családja — FR38 logikailag ennek a „bővítménye" az FR37-en keresztül</td></tr>
+      <tr><td><strong>FR35</strong></td><td>A 2 trigger autoritatív definíciója — FR38 ugyanazt a két triggert használja</td></tr>
+      <tr><td><strong>FR49 / FR50 / FR51</strong></td><td>snake_chain replay blokkok — NEM külön trigger; forward extension keretében feldolgozva</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR38 = <strong>derived projection</strong> az FR37 vote score-okból: ordered list a következő-eligibilis block creator-okról</li>
+      <li>Sort: <strong>vote score DESC</strong>, tie-break <strong>node_id ASC</strong> — deterministic, network-wide reproducible</li>
+      <li><strong>Top entry</strong> = currently expected block creator (this round)</li>
+      <li><strong>Subsequent entries</strong> = fallback eligibility progression FR44 grace-period expansion-höz</li>
+      <li><strong>2 refresh trigger</strong> (ugyanaz mint FR35): <strong>(1) forward extension</strong> (új blokk az aktív láncon — magában foglalja a deviation blokk acceptance-et és a grace-period reset-et), <strong>(2) chain-switch reconciliation</strong> (FR22/FR23 step-wise walk). Grace-period penalty és snake_chain replay block NEM külön trigger — mindkettő forward extension keretében dolgozódik fel.</li>
+      <li>Nincs külön durable state — mindig recomputable az FR37 vote state-ből</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

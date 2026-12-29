@@ -1,0 +1,563 @@
+<title>Story 5.2 Review — FR2 Dominant-Chain Acquisition</title>
+<style>
+  :root {
+    --bg:#eaeef4; --surface:#ffffff; --surface-2:#f4f6fa; --ink:#1a2130; --muted:#5b6676;
+    --border:#d9dfe9; --accent:#4a5fd6; --accent-soft:#e7eafb; --faint:#9aa6b6;
+    --add-bg:#e4f5ea; --add-edge:#1f9350; --add-ink:#1f9350;
+    --del-bg:#fdeaea; --del-edge:#d64545; --del-ink:#d64545;
+    --warn:#b7791f; --risk:#c23b3b; --ok:#1f9350;
+    --warn-soft:#f6ecd6; --risk-soft:#f7dede; --ok-soft:#dcefe3;
+    --shadow:0 1px 2px rgba(20,30,48,.05), 0 4px 14px rgba(20,30,48,.05);
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0d1117; --surface:#151b24; --surface-2:#1b222d; --ink:#e7ecf4; --muted:#98a4b6;
+      --border:#27303c; --accent:#8496ff; --accent-soft:#1e2740; --faint:#5c6b7e;
+      --add-bg:#12261a; --add-edge:#2ea043; --add-ink:#4ac47a;
+      --del-bg:#2a1618; --del-edge:#d05353; --del-ink:#f28d8d;
+      --warn:#e0b458; --risk:#f28d8d; --ok:#4ac47a;
+      --warn-soft:#33290f; --risk-soft:#331819; --ok-soft:#123328;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg:#eaeef4; --surface:#ffffff; --surface-2:#f4f6fa; --ink:#1a2130; --muted:#5b6676;
+    --border:#d9dfe9; --accent:#4a5fd6; --accent-soft:#e7eafb; --faint:#9aa6b6;
+    --add-bg:#e4f5ea; --add-edge:#1f9350; --add-ink:#1f9350;
+    --del-bg:#fdeaea; --del-edge:#d64545; --del-ink:#d64545;
+    --warn:#b7791f; --risk:#c23b3b; --ok:#1f9350;
+    --warn-soft:#f6ecd6; --risk-soft:#f7dede; --ok-soft:#dcefe3;
+    --shadow:0 1px 2px rgba(20,30,48,.05), 0 4px 14px rgba(20,30,48,.05);
+  }
+  :root[data-theme="dark"] {
+    --bg:#0d1117; --surface:#151b24; --surface-2:#1b222d; --ink:#e7ecf4; --muted:#98a4b6;
+    --border:#27303c; --accent:#8496ff; --accent-soft:#1e2740; --faint:#5c6b7e;
+    --add-bg:#12261a; --add-edge:#2ea043; --add-ink:#4ac47a;
+    --del-bg:#2a1618; --del-edge:#d05353; --del-ink:#f28d8d;
+    --warn:#e0b458; --risk:#f28d8d; --ok:#4ac47a;
+    --warn-soft:#33290f; --risk-soft:#331819; --ok-soft:#123328;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .layout{display:grid;grid-template-columns:248px 1fr;gap:0;max-width:1240px;margin:0 auto}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}.sidebar{display:none}}
+
+  /* sidebar */
+  .sidebar{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:22px 16px 40px;border-right:1px solid var(--border)}
+  .sb-title{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);letter-spacing:.02em}
+  .sb-sub{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
+  .sb-theme{margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:5px 9px;cursor:pointer}
+  .sb-theme:hover{color:var(--ink);border-color:var(--accent)}
+  nav{margin-top:20px;display:flex;flex-direction:column;gap:1px}
+  nav .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:14px 0 5px}
+  nav a{font-size:13px;color:var(--muted);text-decoration:none;padding:5px 9px;border-radius:7px;border-left:2px solid transparent;transition:color .12s}
+  nav a:hover{color:var(--ink)}
+  nav a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+  nav a .mono{font-family:var(--mono);font-size:11.5px}
+
+  /* main */
+  main{padding:30px 34px 90px;min-width:0}
+  @media (max-width:900px){main{padding:24px 18px 70px}}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-size:clamp(24px,3.4vw,34px);line-height:1.12;margin:9px 0 8px;letter-spacing:-.01em;text-wrap:balance}
+  h2{font-size:20px;margin:0 0 4px;letter-spacing:-.005em;scroll-margin-top:20px}
+  .lede{color:var(--muted);font-size:15.5px;max-width:64ch;margin:0}
+  section{margin-top:44px}
+  .sec-note{color:var(--muted);font-size:14px;margin:4px 0 18px;max-width:66ch}
+
+  /* stat chips */
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+  .chip{display:inline-flex;align-items:baseline;gap:7px;font-family:var(--mono);font-size:12px;padding:6px 11px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+  .chip b{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+  .chip.ok b{color:var(--ok)} .chip.acc b{color:var(--accent)}
+  a.chip{text-decoration:none} a.chip:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* line-split */
+  .split{margin-top:22px;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:15px 16px;box-shadow:var(--shadow)}
+  .split .h{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .segbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--surface-2)}
+  .segbar > i{display:block;height:100%}
+  .seg-logic{background:var(--accent)} .seg-doc{background:#7c88b8} .seg-test{background:#59b98a} .seg-etc{background:var(--faint)}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:11px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .split .foot{font-size:12.5px;color:var(--muted);margin-top:11px;font-family:var(--sans)}
+  .split .foot b{color:var(--ink)}
+
+  .callout{margin-top:18px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border));border-radius:10px;padding:13px 15px;font-size:13.5px;color:var(--ink)}
+  .callout b{color:var(--accent)}
+
+  /* diagrams */
+  .diagrams{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:820px){.diagrams{grid-template-columns:1fr}}
+  .diagram{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:14px;box-shadow:var(--shadow);overflow-x:auto}
+  .diagram .cap{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .mermaid{font-size:13px}
+
+  /* tables */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface)}
+  th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--border);vertical-align:top}
+  thead th{position:sticky;top:0;background:var(--surface-2);font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  tbody tr:last-child td{border-bottom:none}
+  td .mono,.mono{font-family:var(--mono);font-size:12px}
+  td code{font-family:var(--mono);font-size:11.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  .fr{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600}
+
+  /* findings */
+  .finding{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:9px}
+  .sev{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap;margin-top:1px}
+  .sev.warn{background:var(--warn-soft);color:var(--warn)} .sev.risk{background:var(--risk-soft);color:var(--risk)} .sev.info{background:var(--accent-soft);color:var(--accent)}
+  .finding .fn{font-weight:600;font-size:14px} .finding .fd{font-size:13px;color:var(--muted);margin-top:3px}
+  .res{font-family:var(--mono);font-size:10.5px;font-weight:600;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap;margin-top:1px}
+  .res.fixed{background:var(--ok-soft);color:var(--ok)} .res.acc{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+
+  /* change cards */
+  .file-head{display:flex;align-items:baseline;gap:11px;margin:8px 0 4px;scroll-margin-top:20px}
+  .file-head .fname{font-family:var(--mono);font-size:15px;font-weight:700}
+  .badge{font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--add-bg);color:var(--add-ink)}
+  .file-head .role{font-size:13px;color:var(--muted)}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin:14px 0;overflow:hidden}
+  .card-head{padding:13px 16px;border-bottom:1px solid var(--border)}
+  .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .kicker .add-k{color:var(--add-ink)} .kicker .mod-k{color:var(--warn)}
+  .card-title{font-family:var(--mono);font-size:14px;font-weight:700;margin-top:4px;color:var(--ink);word-break:break-word}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .tag{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid var(--border);color:var(--muted);background:var(--surface-2)}
+  .tag.add{color:var(--add-ink);border-color:transparent;background:var(--add-bg)}
+  .tag.mod{color:var(--warn);border-color:transparent;background:var(--warn-soft)}
+  .tag.fr{color:var(--accent);border-color:transparent;background:var(--accent-soft)}
+
+  .explain{padding:13px 16px;display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--border)}
+  .field{font-size:13.5px;color:var(--ink)}
+  .field .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:2px}
+  .field .lab.why{color:var(--muted)}
+  .field code{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+  .field ul{margin:4px 0 0;padding-left:18px} .field li{margin:2px 0;color:var(--muted);font-size:13px}
+
+  .scrutiny{margin:13px 16px 0;border-radius:9px;padding:11px 13px;font-size:13px;display:flex;gap:9px}
+  .scrutiny .ic{font-weight:700;font-family:var(--mono)}
+  .scrutiny.warn{background:var(--warn-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
+  .scrutiny.warn .ic{color:var(--warn)}
+  .scrutiny.risk{background:var(--risk-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--risk) 35%,transparent)}
+  .scrutiny.risk .ic{color:var(--risk)}
+  .scrutiny b{color:var(--ink)}
+
+  .code{overflow-x:auto;background:var(--surface-2);margin:13px 0 0;padding:12px 0 4px}
+  .code .cap{font-family:var(--mono);font-size:11px;color:var(--faint);padding:0 16px 8px}
+  .cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+  .cl::before{position:absolute;left:12px;color:var(--faint)}
+  .cl.ctx::before{content:" "}
+  .cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+  .cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+  .cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+  .cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+  .cl.el{color:var(--faint);font-style:italic}.cl.el::before{content:"\22EF"}
+  .cl[data-tip]{cursor:help}
+  .cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+
+  /* checklist */
+  .chk{display:flex;flex-direction:column;gap:8px}
+  .chk label{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);cursor:pointer;font-size:14px}
+  .chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent);flex-shrink:0}
+  .chk .done{text-decoration:line-through;color:var(--muted)}
+  .chk small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+
+  #tip{position:fixed;z-index:99;max-width:320px;background:var(--ink);color:var(--bg);font-family:var(--sans);font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .12s}
+  @media (prefers-reduced-motion:reduce){#tip{transition:none}.bar>i{transition:none}}
+  #tip.on{opacity:1}
+  #tip code{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.14);padding:0 3px;border-radius:3px}
+
+  footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--border);font-size:12px;color:var(--faint);font-family:var(--mono)}
+  a{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+</style>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-title">Story 5.2 · FR2 acquisition</div>
+    <div class="sb-sub">main..story-5-2-fr2-acquisition</div>
+    <button class="sb-theme" id="themeToggle" type="button">◐ toggle theme</button>
+    <nav id="nav">
+      <div class="grp">Orient</div>
+      <a href="#overview">Overview &amp; stats</a>
+      <a href="#diagrams">Diagrams</a>
+      <a href="#api">API surface</a>
+      <a href="#trace">AC ↔ code ↔ test</a>
+      <a href="#findings">Review findings</a>
+      <div class="grp">Changes</div>
+      <a href="#f-api"><span class="mono">api.rs</span></a>
+      <a href="#f-chainheads"><span class="mono">chain_heads.rs</span></a>
+      <a href="#f-lifecycle"><span class="mono">lifecycle.rs</span></a>
+      <div class="grp">Confirm</div>
+      <a href="#tests">Tests</a>
+      <a href="#checklist">Reviewer checklist</a>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="overview" style="margin-top:6px">
+      <div class="eyebrow">Epic 5 · Lifecycle &amp; Startup · Story 5.2</div>
+      <h1>FR2 Dominant-Chain Acquisition</h1>
+      <p class="lede">A review companion: understand <em>what changed and why</em> before reading the source line by line. The story adds one pure stopping-condition evaluator and wires the first runtime <span class="mono">Collecting → Processing</span> transition — everything else is tests and docs.</p>
+      <div class="chips">
+        <span class="chip">files <b>3</b></span>
+        <span class="chip"><b style="color:var(--add-ink)">+364</b> / <b style="color:var(--del-ink)">−8</b></span>
+        <span class="chip ok">tests <b>116→123</b></span>
+        <span class="chip acc">clippy new <b>0</b></span>
+        <span class="chip acc">new unsafe <b>0</b></span>
+        <a class="chip" href="https://github.com/petersallai/moonblokz-blockchain/pull/7" target="_blank" rel="noopener">↗ draft PR #7</a>
+      </div>
+
+      <div class="split">
+        <div class="h">What the +364 actually is</div>
+        <div class="segbar">
+          <i class="seg-logic" style="width:11.3%"></i>
+          <i class="seg-doc" style="width:9.6%"></i>
+          <i class="seg-test" style="width:70.9%"></i>
+          <i class="seg-etc" style="width:8.2%"></i>
+        </div>
+        <div class="legend">
+          <span><i class="seg-logic"></i>production logic 41</span>
+          <span><i class="seg-doc"></i>doc-comments 35</span>
+          <span><i class="seg-test"></i>test code 258</span>
+          <span><i class="seg-etc"></i>comments·blank·attr 30</span>
+        </div>
+        <div class="foot">Only the <b>41 lines of production logic</b> are rendered as diffs below; the 258 test lines are tabulated (§ Tests) and doc-comments are elided in the code cards (the explanation blocks carry the "why").</div>
+      </div>
+
+      <div class="callout"><b>Reading order that works →</b> skim the two diagrams for the runtime shape, scan the AC ↔ code ↔ test table for the traceability spine, then read the three change cards (all logic lives in one evaluator + one hook + one iterator). Finish on the reviewer checklist.</div>
+    </section>
+
+    <section id="diagrams">
+      <h2>Orientation</h2>
+      <p class="sec-note">The lifecycle spine (which edge this story lights up) and the intake decision that drives it.</p>
+      <div class="diagrams">
+        <div class="diagram">
+          <div class="cap">Lifecycle — Story 5.2 lights the first runtime edge</div>
+          <pre class="mermaid">
+stateDiagram-v2
+    [*] --> Collecting: join / restart init
+    [*] --> Ready: genesis bootstrap, node-0
+    Collecting --> Processing: FR2 stopping condition — Story 5.2
+    Processing --> Ready: FR6 validated — Story 5.4
+    Processing --> Collecting: FR5 recovery — Story 5.5
+    note right of Collecting: intake + parent-recovery stay active
+</pre>
+        </div>
+        <div class="diagram">
+          <div class="cap">The FR2 hook in <span class="mono">receive_block</span></div>
+          <pre class="mermaid">
+flowchart TD
+    A[block admitted] --> B{"outcome == AcceptedSilently?"}
+    B -->|no| Z[return · no transition]
+    B -->|yes| C{"phase == Collecting?"}
+    C -->|no| Z
+    C -->|yes| D["evaluate_stopping_condition()"]
+    D --> E{candidate?}
+    E -->|None| Z
+    E -->|Some| F["set_lifecycle_phase(Processing)"]
+    F --> G[FR3 pass seam · Story 5.3]
+</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="api">
+      <h2>API surface</h2>
+      <p class="sec-note">No new public API. The story adds two <code>pub(crate)</code> helpers and un-gates two existing ones that now have a runtime caller.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Symbol</th><th>Signature</th><th>Kind</th><th>This story</th><th>FR</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">evaluate_stopping_condition</td><td class="mono">(&amp;self) -&gt; Option&lt;u32&gt;</td><td>pub(crate) · added</td><td>Full FR2 evaluator + hash-only tie-break</td><td class="fr">FR2</td></tr>
+          <tr><td class="mono">occupied_heads</td><td class="mono">(&amp;self) -&gt; impl Iterator&lt;(u32,u32)&gt;</td><td>pub(crate) · added</td><td>Feeds the evaluator</td><td class="fr">FR19</td></tr>
+          <tr><td class="mono">set_lifecycle_phase</td><td class="mono">(&amp;mut self, to)</td><td>pub(crate) · un-gated</td><td>First runtime caller (was dead-code)</td><td class="fr">FR1/4</td></tr>
+          <tr><td class="mono">is_legal_transition</td><td class="mono">(from, to) -&gt; bool</td><td>pub(crate) · un-gated</td><td>Now live via the guarded setter</td><td class="fr">FR1/4</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="trace">
+      <h2>AC ↔ code ↔ test</h2>
+      <p class="sec-note">The traceability spine — every acceptance criterion, where it lives, and the test that pins it.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>AC</th><th>Requires</th><th>Lives in</th><th>Test</th></tr></thead>
+        <tbody>
+          <tr><td class="fr">AC1</td><td>Pure, side-effect-free, in-memory, O(heads)</td><td class="mono">evaluate_stopping_condition</td><td class="mono">all FR2 tests</td></tr>
+          <tr><td class="fr">AC2</td><td>Genesis-anchored OR active-length ≥ W</td><td class="mono">the qualify condition</td><td class="mono">active_length_triggers_at_w · genesis_anchored_multiblock_below_w</td></tr>
+          <tr><td class="fr">AC3</td><td>Highest seq, hash-only tie-break, no branch_value</td><td class="mono">the selection match</td><td class="mono">selection_highest_sequence_then_lowest_hash</td></tr>
+          <tr><td class="fr">AC4</td><td>No candidate → stays Collecting, NextCall untouched</td><td class="mono">the <code>.is_some()</code> gate</td><td class="mono">no_candidate_stays_collecting</td></tr>
+          <tr><td class="fr">AC5</td><td>Guarded transition; dead-code removed; FR3 seam</td><td class="mono">receive_block hook</td><td class="mono">genesis_anchored_triggers_processing</td></tr>
+          <tr><td class="fr">AC6</td><td>Genesis recognized, not pre-empting</td><td class="mono">uniform earliest read</td><td class="mono">anchored_genesis_does_not_preempt_higher_branch</td></tr>
+          <tr><td class="fr">AC7</td><td>Hook fires only on a real collecting admission</td><td class="mono">the hook gate</td><td class="mono">(gate) genesis_anchored_triggers_processing</td></tr>
+          <tr><td class="fr">AC8</td><td>Replay-deterministic (order &amp; now independent)</td><td class="mono">no now/PRNG; total-order tie-break</td><td class="mono">selection_is_order_independent</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="findings">
+      <h2>Code-review findings</h2>
+      <p class="sec-note">Three-layer adversarial review (Blind Hunter 11 · Edge Case Hunter 3 · Acceptance Auditor: AC1–AC8 met). Every finding re-verified against source; no correctness or spec defect survived.</p>
+      <div class="finding"><span class="sev warn">harden</span><div><div class="fn">segment_len <code>+ 1</code> overflow</div><div class="fd">Guarded by the FR53 intake ceiling (<code>u32::MAX</code> rejected). Switched to <code>saturating_add(1)</code> so the evaluator is self-contained.</div></div><span class="res fixed">fixed</span></div>
+      <div class="finding"><span class="sev warn">harden</span><div><div class="fn">tail-above-tip corruption unguarded</div><div class="fd">Added <code>debug_assert!(earliest_seq &lt;= tip_seq)</code> — surfaces tree/cache corruption in debug; saturating math fails safe in release.</div></div><span class="res fixed">fixed</span></div>
+      <div class="finding"><span class="sev info">coverage</span><div><div class="fn">AC6 pre-emption untested</div><div class="fd">Added <code>anchored_genesis_does_not_preempt_higher_branch</code> — a higher-seq non-genesis ≥W branch wins over the anchored genesis.</div></div><span class="res fixed">fixed</span></div>
+      <div class="finding"><span class="sev info">coverage</span><div><div class="fn">AC2/AC8 gaps</div><div class="fd">Added a multi-block genesis-anchored &lt; W test and extended order-independence to also vary <code>now</code>.</div></div><span class="res fixed">fixed</span></div>
+      <div class="finding"><span class="sev info">doc</span><div><div class="fn">Blind #1/#5 — accept-variant &amp; index semantics</div><div class="fd">Commented that future <code>AcceptedAndSend*</code> variants must join the gate; clarified the returned index is a node-local handle to the deterministically-chosen tip.</div></div><span class="res fixed">fixed</span></div>
+      <div class="finding"><span class="sev info">verified</span><div><div class="fn">10 findings verified not-a-defect</div><div class="fd">Length-1 genesis (spec), connection-point==genesis invariant (only genesis on active chain in collecting), continuity⇒consecutive (enforced by <code>find_parent</code>'s seq−1 keying), the staging items, and W≤1 (compile-guarded).</div></div><span class="res acc">no change</span></div>
+    </section>
+
+    <!-- ===== api.rs ===== -->
+    <div id="f-api" class="file-head"><span class="fname">api.rs</span><span class="badge">+348 / −6</span><span class="role">the evaluator, the hook, the un-gated setter</span></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="kicker"><span class="add-k">added method</span> · Blockchain</div>
+        <div class="card-title">evaluate_stopping_condition</div>
+        <div class="tags"><span class="tag add">add</span><span class="tag fr">FR2</span><span class="tag fr">FR63</span></div>
+      </div>
+      <div class="explain">
+        <div class="field"><span class="lab">What</span>A pure evaluator: scans the occupied chain-heads and returns the block-table index of the dominant candidate tip (or <code>None</code>) that satisfies the FR2 stopping condition.</div>
+        <div class="field"><span class="lab why">Why it matters</span>This is the decision that ends the collecting phase. Its <code>Some</code> result is the sole trigger for the <code>Collecting → Processing</code> transition, handing a candidate to the (Story 5.3) FR3 reconstruction pass.</div>
+        <div class="field"><span class="lab">Notes</span>
+          <ul>
+            <li>Qualifies on <b>genesis-anchored</b> (<code>earliest.sequence()==0</code>) OR <b>active-length</b> (<code>segment_len &gt;= SNAKE_CHAIN_LENGTH</code>).</li>
+            <li>Tie-break is <b>hash-only</b> (lowest tip hash, big-endian); the PRD's size→creator→hash rule is a ratified-deferred optimization — <code>branch_value</code> is never read here.</li>
+            <li>Earliest read via <code>tail_or_connection_idx</code> is uniform for Stored (tail) and Connected (connection-point) heads.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="scrutiny warn"><span class="ic">▲</span><div><b>Verify the collecting invariant.</b> The uniform earliest read is correct only because the sole on-active-chain block while collecting is the bootstrap genesis (seq 0). Confirm no non-genesis block is marked <code>on_active_chain</code> before Ready — the one production writer is the <code>tier1_admit</code> genesis branch.</div></div>
+      <div class="code">
+        <div class="cap">src/api.rs · pub(crate) fn (whole method, doc elided)</div>
+        <div class="cl el">/// FR2 dominant-chain acquisition — pure, side-effect-free … [doc trimmed]</div>
+        <div class="cl add" data-tip="Takes only &amp;self — no now, no PRNG. Returns a node-local block-table index (Option) of the chosen tip.">pub(crate) fn evaluate_stopping_condition(&amp;self) -&gt; Option&lt;u32&gt; {</div>
+        <div class="cl add">    let mut best: Option&lt;(u32, u32, [u8; 32])&gt; = None;</div>
+        <div class="cl add" data-tip="Iterates (head_idx, earliest_idx) for every occupied tip — the new chain_heads iterator. No ancestry re-walk.">    for (head_idx, earliest_idx) in self.chain_heads.occupied_heads() {</div>
+        <div class="cl add">        let (Some(tip), Some(earliest)) =</div>
+        <div class="cl add">            (self.blocks.get(head_idx), self.blocks.get(earliest_idx))</div>
+        <div class="cl add" data-tip="A head always resolves in the tree; skip defensively rather than panic.">        else { continue; };</div>
+        <div class="cl add">        let tip_seq = tip.sequence();</div>
+        <div class="cl add">        let earliest_seq = earliest.sequence();</div>
+        <div class="cl add" data-tip="Added in review (Blind #7): surfaces a tail/connection above its tip (tree corruption) in debug.">        debug_assert!(earliest_seq &lt;= tip_seq, "chain-head earliest above tip");</div>
+        <div class="cl add">        let genesis_anchored = earliest_seq == 0;</div>
+        <div class="cl add" data-tip="Continuity ⇒ consecutive sequences (parent keys on child_seq−1), so length is exact. saturating_add guards the FR53 u32::MAX sentinel.">        let segment_len = tip_seq.saturating_sub(earliest_seq).saturating_add(1);</div>
+        <div class="cl add" data-tip="The FR2 stopping condition: reach genesis, or span at least the active-chain window W.">        if !(genesis_anchored || segment_len &gt;= SNAKE_CHAIN_LENGTH) {</div>
+        <div class="cl add">            continue;</div>
+        <div class="cl add">        }</div>
+        <div class="cl add">        let tip_hash = *tip.hash();</div>
+        <div class="cl add">        let better = match best {</div>
+        <div class="cl add">            None =&gt; true,</div>
+        <div class="cl add" data-tip="Selection: highest tip sequence; a same-sequence tie breaks on the lowest tip hash (big-endian) — a total, deterministic order.">            Some((_, best_seq, best_hash)) =&gt; {</div>
+        <div class="cl add">                tip_seq &gt; best_seq || (tip_seq == best_seq &amp;&amp; tip_hash &lt; best_hash)</div>
+        <div class="cl add">            }</div>
+        <div class="cl add">        };</div>
+        <div class="cl add">        if better { best = Some((head_idx, tip_seq, tip_hash)); }</div>
+        <div class="cl add">    }</div>
+        <div class="cl add">    best.map(|(head_idx, _, _)| head_idx)</div>
+        <div class="cl add">}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="kicker"><span class="mod-k">modified method</span> · Blockchain</div>
+        <div class="card-title">receive_block — the FR2 hook</div>
+        <div class="tags"><span class="tag mod">mod</span><span class="tag fr">FR2</span></div>
+      </div>
+      <div class="explain">
+        <div class="field"><span class="lab">What</span>Inserted the FR2 evaluation and the transition between <code>classify_block</code> and the <code>NextCall</code> return.</div>
+        <div class="field"><span class="lab why">Why it matters</span>The single trigger point. A block admission is the only event that can complete a candidate segment, so FR2 is re-evaluated exactly there — never on a duplicate/reject, never in Processing/Ready, never from <code>on_tick</code>.</div>
+      </div>
+      <div class="scrutiny warn"><span class="ic">▲</span><div><b>Verify the gate.</b> The three-part condition (<code>AcceptedSilently &amp;&amp; Collecting &amp;&amp; is_some()</code>) is what keeps the transition from re-firing. Note <code>AcceptedSilently</code> is the sole accept outcome today — Epic 6/8's <code>AcceptedAndSend*</code> variants must be added here later.</div></div>
+      <div class="code">
+        <div class="cap">src/api.rs · inside receive_block</div>
+        <div class="cl ctx"> let outcome = classify_block(self, &amp;block, window, now);</div>
+        <div class="cl add">        // FR2 dominant-chain acquisition (Story 5.2): a successful collecting-phase</div>
+        <div class="cl add">        // admission may complete a candidate segment. Evaluate and, on success,</div>
+        <div class="cl add">        // transition. Only after a real admission, only while Collecting.</div>
+        <div class="cl add" data-tip="AcceptedSilently is currently the only accept variant of ReceiveBlockOutcome; duplicate/reject do not enter.">        if outcome == ReceiveBlockOutcome::AcceptedSilently</div>
+        <div class="cl add" data-tip="Processing/Ready never re-trigger FR2 — the transition happens once, out of Collecting.">            &amp;&amp; self.lifecycle_phase == LifecyclePhase::Collecting</div>
+        <div class="cl add" data-tip="Short-circuits: the evaluator only runs after the two cheap phase/outcome checks pass.">            &amp;&amp; self.evaluate_stopping_condition().is_some()</div>
+        <div class="cl add">        {</div>
+        <div class="cl add" data-tip="Routes through the guarded setter (debug-asserts the Collecting→Processing edge is legal). Story 5.2 is its first runtime caller.">            self.set_lifecycle_phase(LifecyclePhase::Processing);</div>
+        <div class="cl add">            // Story 5.3 (FR3): run the reconstruction pass on the selected</div>
+        <div class="cl add">            // candidate here — no persistent field; the anchored-genesis</div>
+        <div class="cl add">            // active_chain_head_idx is a placeholder FR3 overwrites.</div>
+        <div class="cl add">        }</div>
+        <div class="cl ctx"> (outcome, self.next_parent_recovery_call())</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="kicker"><span class="mod-k">modified</span> · Blockchain</div>
+        <div class="card-title">set_lifecycle_phase — dead-code gate removed</div>
+        <div class="tags"><span class="tag mod">mod</span><span class="tag fr">FR1/FR4</span></div>
+      </div>
+      <div class="explain">
+        <div class="field"><span class="lab">What</span>Removed <code>#[allow(dead_code)]</code> now that the FR2 hook is the first runtime caller; refreshed the forward-tag comment. The guarded body (debug-asserting the legal edge) is unchanged.</div>
+      </div>
+      <div class="code">
+        <div class="cap">src/api.rs · guarded transition mutator</div>
+        <div class="cl del">    // First caller lands in Story 5.2 (Collecting→Processing); declared-and-tagged-</div>
+        <div class="cl del">    // forward, so allow dead_code until then.</div>
+        <div class="cl del" data-tip="Removed: FR2 now calls this at runtime, so it is no longer dead code.">    #[allow(dead_code)]</div>
+        <div class="cl add">    // First runtime caller is the Story 5.2 FR2 dominant-chain acquisition hook in</div>
+        <div class="cl add">    // `receive_block` (Collecting→Processing); Stories 5.4/5.5 add the other edges.</div>
+        <div class="cl ctx">    pub(crate) fn set_lifecycle_phase(&amp;mut self, to: LifecyclePhase) {</div>
+        <div class="cl ctx">        debug_assert!(is_legal_transition(&amp;self.lifecycle_phase, &amp;to), "…");</div>
+        <div class="cl ctx">        self.lifecycle_phase = to;</div>
+        <div class="cl ctx">    }</div>
+      </div>
+    </div>
+
+    <!-- ===== chain_heads.rs ===== -->
+    <div id="f-chainheads" class="file-head"><span class="fname">chain_heads.rs</span><span class="badge">+15 / −2</span><span class="role">the iterator the evaluator consumes</span></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="kicker"><span class="add-k">added method</span> · ChainHeadsTable</div>
+        <div class="card-title">occupied_heads</div>
+        <div class="tags"><span class="tag add">add</span><span class="tag fr">FR19</span><span class="tag fr">FR2</span></div>
+      </div>
+      <div class="explain">
+        <div class="field"><span class="lab">What</span>Yields <code>(head_idx, earliest_idx)</code> for each occupied tip, where <code>earliest_idx</code> is the cached <code>tail_or_connection_idx</code>.</div>
+        <div class="field"><span class="lab why">Why it matters</span>It is precisely this uniform read — tail for a Stored head, connection-point for a Connected one — that lets the evaluator treat the bootstrap-anchored genesis as a genesis-anchored candidate with no special-casing (AC6).</div>
+      </div>
+      <div class="code">
+        <div class="cap">src/chain_heads.rs · pub(crate) fn (doc elided)</div>
+        <div class="cl el">/// Iterate (head_idx, earliest_idx) for every occupied tip … [doc trimmed]</div>
+        <div class="cl add" data-tip="Borrows &amp;self for the loop; yields Copy (u32,u32) tuples so the evaluator can read blocks[] concurrently (disjoint fields).">pub(crate) fn occupied_heads(&amp;self) -&gt; impl Iterator&lt;Item = (u32, u32)&gt; + '_ {</div>
+        <div class="cl add">    self.heads</div>
+        <div class="cl add">        .iter()</div>
+        <div class="cl add" data-tip="Empty slots (head_idx == NONE_REF) are skipped.">        .filter(|h| !h.is_empty())</div>
+        <div class="cl add">        .map(|h| (h.head_idx, h.tail_or_connection_idx))</div>
+        <div class="cl add">}</div>
+      </div>
+    </div>
+
+    <!-- ===== lifecycle.rs ===== -->
+    <div id="f-lifecycle" class="file-head"><span class="fname">lifecycle.rs</span><span class="badge">+3 / −4</span><span class="role">un-gate the transition predicate</span></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="kicker"><span class="mod-k">modified</span> · free fn</div>
+        <div class="card-title">is_legal_transition — dead-code gate removed</div>
+        <div class="tags"><span class="tag mod">mod</span><span class="tag fr">FR1/FR4</span></div>
+      </div>
+      <div class="explain">
+        <div class="field"><span class="lab">What</span>Removed <code>#[allow(dead_code)]</code> — the predicate is now live via <code>set_lifecycle_phase</code>'s <code>debug_assert!</code>. The transition table itself is unchanged.</div>
+      </div>
+      <div class="code">
+        <div class="cap">src/lifecycle.rs · transition predicate</div>
+        <div class="cl del">// Consumed by `set_lifecycle_phase`; both go live when the FR2/FR6/FR5</div>
+        <div class="cl del">// runtime-transition drivers land … allow dead_code until the first driver.</div>
+        <div class="cl del" data-tip="Removed: the guarded setter now references this in its debug_assert, so it is live.">#[allow(dead_code)]</div>
+        <div class="cl add">// Consumed by `set_lifecycle_phase`, whose first runtime caller is the Story 5.2</div>
+        <div class="cl add">// FR2 hook (`Collecting → Processing`); 5.4/5.5 add the other edges.</div>
+        <div class="cl ctx">pub(crate) fn is_legal_transition(from: &amp;LifecyclePhase, to: &amp;LifecyclePhase) -&gt; bool {</div>
+        <div class="cl ctx">    matches!((from, to),</div>
+        <div class="cl ctx">        (Collecting, Processing) | (Processing, Ready) | (Processing, Collecting))</div>
+        <div class="cl ctx">}</div>
+      </div>
+    </div>
+
+    <section id="tests">
+      <h2>Tests</h2>
+      <p class="sec-note">Seven new FR2 tests — 116 → 123 total, all green. Built via <code>tier1_admit</code> (bypasses the hook, so a multi-head tree can be assembled) or <code>receive_block</code> (exercises the transition).</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Test</th><th>Asserts</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">fr2_no_candidate_stays_collecting</td><td>A short orphan → <code>None</code>, stays Collecting, parent-recovery still scheduled</td><td class="fr">AC4</td></tr>
+          <tr><td class="mono">fr2_genesis_anchored_triggers_processing</td><td>Receiving genesis → anchored (<code>active_head==Some(0)</code>) and transitions to Processing</td><td class="fr">AC5·AC6</td></tr>
+          <tr><td class="mono">fr2_active_length_triggers_at_w</td><td>Len 3 &lt; W stays Collecting; len 4 == W → Processing (W=4 chain)</td><td class="fr">AC2</td></tr>
+          <tr><td class="mono">fr2_selection_highest_sequence_then_lowest_hash</td><td>Same-seq fork → lower tip hash wins; a higher-seq tip outranks the tie</td><td class="fr">AC3</td></tr>
+          <tr><td class="mono">fr2_selection_is_order_independent</td><td>Same winning tip regardless of admission order <em>and</em> <code>now</code> base</td><td class="fr">AC8</td></tr>
+          <tr><td class="mono">fr2_anchored_genesis_does_not_preempt_higher_branch</td><td>A non-genesis ≥W branch at higher tip seq is selected over the anchored genesis</td><td class="fr">AC6</td></tr>
+          <tr><td class="mono">fr2_genesis_anchored_multiblock_below_w_qualifies</td><td>A length-2 genesis-anchored segment (&lt; W=16) still qualifies</td><td class="fr">AC2</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="checklist">
+      <h2>Reviewer checklist</h2>
+      <p class="sec-note">The load-bearing calls a human should confirm before merging. Ticks are session-local (not saved across reloads).</p>
+      <div class="chk" id="chk">
+        <label><input type="checkbox"><span>The collecting invariant holds: only the bootstrap genesis is <code>on_active_chain</code> before Ready, so the uniform <code>tail_or_connection_idx</code> read is sound — and Story 5.3's FR3 pass runs in Processing, not Collecting, so it won't break it.<small>Card: evaluate_stopping_condition · scrutiny ▲</small></span></label>
+        <label><input type="checkbox"><span>Hash-only tie-break is acceptable vs. the PRD's size→creator→hash: branch value (FR21/22/23) governs the final chain once Ready, so a differing pick costs at most one chain-switch.<small>Ratified 2026-07-22 · PRD FR2 + KB updated</small></span></label>
+        <label><input type="checkbox"><span>Resolving the genesis pre-anchor by <em>recognition</em> (not re-gating the <code>tier1_admit</code> anchor) is the right call — keeps the single-genesis guard and the seq-0 parent-recovery fix intact.<small>deferred-work.md:142</small></span></label>
+        <label><input type="checkbox"><span>The same-call FR3 hand-off with no persistent candidate field is acceptable, and the transient Processing state (no exit edge until 5.3) is intended staging.<small>Cards: hook · AC5</small></span></label>
+        <label><input type="checkbox"><span>Gates confirmed locally: <code>cargo test</code> 123 pass · <code>clippy</code> 0 new · release + <code>cargo tree</code> clean · no new <code>unsafe</code>.<small>§ Verify — run on the branch</small></span></label>
+      </div>
+    </section>
+
+    <footer>moonblokz-blockchain · Story 5.2 review companion · built per moonblokz-info/skills/story-review-html-companion · 123 tests · draft PR #7</footer>
+  </main>
+</div>
+
+<div id="tip"></div>
+
+<script>
+  (function () {
+    "use strict";
+    // theme toggle
+    var root = document.documentElement, TK = "s52.theme", saved = null;
+    try { saved = localStorage.getItem(TK); } catch (e) {}
+    if (saved) root.setAttribute("data-theme", saved);
+    document.getElementById("themeToggle").addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem(TK, next); } catch (e) {}
+    });
+
+    // scrollspy
+    var links = Array.prototype.slice.call(document.querySelectorAll("#nav a"));
+    var map = {};
+    links.forEach(function (a) { var id = a.getAttribute("href").slice(1); map[id] = a; });
+    var targets = Object.keys(map).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          links.forEach(function (l) { l.classList.remove("active"); });
+          if (map[en.target.id]) map[en.target.id].classList.add("active");
+        }
+      });
+    }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
+    targets.forEach(function (t) { obs.observe(t); });
+
+    // tooltip
+    var tip = document.getElementById("tip"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.addEventListener("mouseover", function (e) {
+      var el = e.target.closest("[data-tip]");
+      if (!el) return;
+      tip.textContent = el.getAttribute("data-tip");
+      tip.classList.add("on");
+      position(e);
+    });
+    document.addEventListener("mousemove", function (e) { if (tip.classList.contains("on")) position(e); });
+    document.addEventListener("mouseout", function (e) {
+      if (e.target.closest("[data-tip]")) tip.classList.remove("on");
+    });
+    function position(e) {
+      var pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+      var x = e.clientX + pad, y = e.clientY + pad;
+      if (x + w > innerWidth - 8) x = e.clientX - w - pad;
+      if (y + h > innerHeight - 8) y = e.clientY - h - pad;
+      tip.style.left = Math.max(8, x) + "px";
+      tip.style.top = Math.max(8, y) + "px";
+    }
+
+    // checklist — session-local strike-through only
+    document.querySelectorAll("#chk label").forEach(function (lab) {
+      var box = lab.querySelector("input"), span = lab.querySelector("span");
+      box.addEventListener("change", function () { span.classList.toggle("done", box.checked); });
+    });
+    // Note: the <pre class="mermaid"> diagrams are rendered natively by the
+    // Artifact runtime — no library import (the CSP blocks external scripts).
+  })();
+</script>

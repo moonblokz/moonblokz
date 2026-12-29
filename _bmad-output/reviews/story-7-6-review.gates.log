@@ -1,0 +1,27 @@
+cca69c2 Story 7.6: supersede DEC-391 — the creator term needs no seeded condition
+== blockchain schnorr
+test result: ok. 728 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+clippy done
+== blockchain bls-min-sig
+test result: ok. 728 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.57s
+clippy done
+== blockchain bls-min-pk
+test result: ok. 728 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.88s
+clippy done
+== miri
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 722 filtered out; finished in 7.89s
+== tree
+tree done
+== node schnorr
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+footprint exit 0
+== node bls-min-sig
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+footprint exit 0
+== node bls-min-pk
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+footprint exit 0
+moonblokz-blockchain fmt ok
+moonblokz-configuration fmt ok
+moonblokz-node-runtime fmt ok
+moonblokz-node-rp2040 fmt ok

@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story 6.12 review</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px;max-width:260px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:first-child,#api td:first-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{white-space:nowrap;font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px;flex-wrap:wrap}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.risk{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.state.deferred{color:var(--warn)}.state.decided{color:var(--accent)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px;max-width:90ch}
+.strip-wrap{overflow-x:auto}
+.strip-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.78rem;color:var(--muted);margin:2px 0 12px}
+.strip-legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid var(--border)}
+.strip-legend i.z-rel{background:var(--surface2);border-style:dashed}
+.strip-legend i.z-hor{background:var(--surface);border:2px solid var(--warn)}
+.strip-legend i.z-win{background:var(--accent-soft);border-color:var(--accent)}
+.strip-legend i.z-new{background:var(--add-bg);border-color:var(--add-edge)}
+.strip-legend i.z-bnd{background:none;border:none;border-left:2px dashed var(--accent);border-radius:0}
+.strip-h{font-size:.84rem;font-weight:600;margin:12px 0 6px}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(58px,1fr));gap:6px;min-width:520px}
+.strip.forks{margin-top:6px}
+.sc{position:relative;font-family:var(--mono);font-size:.9rem;font-weight:600;text-align:center;padding:7px 2px 5px;border-radius:4px;border:1px solid var(--border);background:var(--surface);font-variant-numeric:tabular-nums;line-height:1.25}
+.sc small{display:block;font-family:var(--ui);font-weight:500;font-size:.66rem;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.sc.z-rel{background:var(--surface2);border-style:dashed;color:var(--faint)}
+.sc.z-hor{border:2px solid var(--warn)}
+.sc.z-win{background:var(--accent-soft);border-color:var(--accent)}
+.sc.z-new{background:var(--add-bg);border-color:var(--add-edge)}
+.sc.z-empty{border:none;background:none}
+.sc.bnd::before{content:"";position:absolute;left:-5px;top:-6px;bottom:-6px;border-left:2px dashed var(--accent)}
+.sc.fork{font-size:.84rem;border-style:solid}
+.sc.fork.keep{background:var(--surface);border-color:var(--add-edge)}
+.sc.fork.gone{background:var(--del-bg);border-color:var(--del-edge);color:var(--del-ink);text-decoration:line-through}
+.sc.fork.gone small{text-decoration:none;color:var(--del-ink)}
+.sc.fork.undone{background:var(--surface2);border:1px dashed var(--muted);color:var(--muted)}
+.strip-legend i.z-und{background:var(--surface2);border:1px dashed var(--muted)}
+.strip-legend i.z-del{background:var(--del-bg);border-color:var(--del-edge)}
+.sc[data-tip]{cursor:help}
+ol.steps{margin:14px 0 0;padding-left:20px;max-width:90ch;font-size:.9rem}
+ol.steps li{margin-bottom:6px}
+table.sites{margin-top:12px;font-size:.84rem}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.dia-svg{overflow-x:auto;text-align:center}
+.dia-svg svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding-inline:16px}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+table.fp{max-width:820px}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.grow{color:var(--warn);font-weight:600}td.shrink{color:var(--ok);font-weight:600}td.flat{color:var(--muted)}
+.seg.md{background:var(--warn)}.lg i.md{background:var(--warn)}
+aside .side-h{overflow-wrap:anywhere}
+.state.dismissed{color:var(--muted)}.state.noticed{color:var(--accent)}.state.fixed{color:var(--ok)}
+.fw{margin:0 0 8px}.fw .notes{margin-top:0}
+table.sites td.ok,.ok{color:var(--ok)}table.sites td.no,.no{color:var(--risk)}
+table.sites th.lbl{font-family:var(--ui);color:var(--ink);font-weight:500;white-space:normal}
+table.sizes td.num{font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:6px;min-width:930px}
+.fl{border:1px solid var(--border);border-radius:4px;background:var(--surface);padding:8px 9px;font-size:.78rem;line-height:1.4;
+  display:flex;flex-direction:column;gap:3px;cursor:help}
+.fl b{font-size:.86rem}
+.fl .bd{display:block}
+.fl code{overflow-wrap:anywhere}
+#api td:first-child{min-width:190px}
+.fl .st{font-family:var(--mono);font-size:.7rem;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.fl .who{font-size:.72rem;color:var(--muted)}
+.fl .cost{margin-top:auto;font-family:var(--mono);font-size:.72rem;color:var(--muted);border-top:1px dashed var(--border);padding-top:4px}
+.fl.here{background:var(--accent-soft);border-color:var(--accent)}
+.fl.prev{background:var(--surface)}
+.fl.next{background:var(--surface2);border-style:dashed}
+.strip-legend i.f-here{background:var(--accent-soft);border-color:var(--accent)}
+.strip-legend i.f-prev{background:var(--surface)}
+.strip-legend i.f-next{background:var(--surface2);border-style:dashed}
+.bytes-h{font-size:.84rem;font-weight:600;margin:16px 0 4px}
+.buds{min-width:700px;display:flex;flex-direction:column;gap:10px}
+.bud{display:grid;grid-template-columns:120px 1fr 130px;gap:10px;align-items:center;font-size:.8rem}
+.bud .sbl b{display:block;font-family:var(--mono)}.bud .sbl small{color:var(--muted)}
+.budt{position:relative;height:26px;display:flex;gap:2px;background:var(--surface);border-radius:3px}
+.budt i{display:block;height:100%;cursor:help}
+.budt i:first-child{border-radius:3px 0 0 3px}
+.b-slot{background:var(--accent)}.b-core{background:var(--warn)}.b-node{background:var(--muted)}
+.b-est{background:repeating-linear-gradient(45deg,var(--border) 0 4px,var(--surface2) 4px 8px);border:1px solid var(--border)}
+.budt i.lim{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--risk);background:none}
+.strip-legend i.b-slot{background:var(--accent)}.strip-legend i.b-core{background:var(--warn)}
+.strip-legend i.b-node{background:var(--muted)}
+.strip-legend i.b-est{background:repeating-linear-gradient(45deg,var(--border) 0 3px,var(--surface2) 3px 6px)}
+.strip-legend i.b-lim{background:none;border:none;border-left:2px dashed var(--risk);border-radius:0}
+.sbn{font-family:var(--mono);font-size:.76rem;color:var(--muted);white-space:nowrap}
+table.budtab td.num,table.stk td{white-space:nowrap}
+.regs{min-width:720px;display:flex;flex-direction:column;gap:8px}
+.regrow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;font-size:.78rem}
+.regrow .sbl b{display:block;font-family:var(--mono)}.regrow .sbl small{color:var(--muted)}
+.regbar{display:flex;gap:2px;width:100%}
+.rf{display:block;border:1px solid var(--border);border-radius:3px;padding:4px 5px;font-size:.72rem;text-align:center;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:help}
+.rf small{display:block;font-family:var(--mono);color:var(--muted);font-size:.68rem}
+.rf.fx{background:var(--surface2)}.rf.pk{background:var(--accent-soft);border-color:var(--accent)}
+.rf.pop{background:var(--add-bg);border-color:var(--add-edge)}.rf.sg{background:var(--del-bg);border-color:var(--del-edge)}
+.mb{display:inline-block;width:110px;height:9px;background:var(--surface2);border-radius:2px;vertical-align:middle;margin-right:8px}
+.mb i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.mb i.c1{background:var(--warn)}
+.mbn{font-family:var(--mono);font-size:.8rem;font-variant-numeric:tabular-nums}
+tr.core1 th,tr.core1 td{border-top:2px solid var(--border)}
+
+.sw{display:grid;grid-template-columns:34px repeat(4,minmax(170px,1fr));
+  border:1px solid var(--border);border-radius:6px;overflow:hidden;font-size:.8rem;min-width:860px}
+.sw>div{padding:7px 9px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);background:var(--surface);line-height:1.4}
+.sw>div.h{background:var(--surface2);font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sw>div.n{font-family:var(--mono);color:var(--muted);text-align:center}
+.sw .act{border-radius:4px;padding:5px 7px;border:1px solid var(--border);background:var(--surface2);cursor:help;margin-bottom:4px}
+.sw .act:last-child{margin-bottom:0}
+.sw .act.here{background:var(--accent-soft);border-color:var(--accent)}
+.sw .act.bad{background:var(--del-bg);border-color:var(--risk)}
+.sw .act.later{color:var(--muted);border-style:dashed;background:transparent}
+.sw .act small{display:block;color:var(--muted);font-size:.7rem;margin-top:2px}
+.sw .act code{font-size:.75rem}
+.mx{border-collapse:collapse;font-size:.79rem;min-width:900px}
+.mx td,.mx th{border:1px solid var(--border);padding:6px 8px;vertical-align:top}
+.mx td.v{text-align:center;font-family:var(--mono);white-space:nowrap;cursor:help}
+.mx td.v.p{color:var(--ok)}.mx td.v.f{color:var(--risk);font-weight:700;background:var(--del-bg)}
+.mx td.v.s{color:var(--faint)}
+.mx td.out{font-weight:600}.mx td.out.ok{color:var(--ok)}.mx td.out.no{color:var(--risk)}
+.mx td.blk small{display:block;color:var(--muted)}
+.fld{border-collapse:collapse;font-size:.79rem;min-width:640px}
+.fld td,.fld th{border:1px solid var(--border);padding:5px 8px}
+.fld td.mono{font-family:var(--mono);word-break:break-all}
+.fld tr.grp td{background:var(--surface2);font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num.grow{color:var(--warn)}td.num.shrink{color:var(--ok)}td.num.flat{color:var(--muted)}
+.tree{display:grid;grid-template-columns:repeat(4,auto) 1fr;gap:6px 14px;align-items:center;min-width:760px;font-size:.78rem}
+.tree .b{border:1px solid var(--border);border-radius:5px;padding:6px 9px;background:var(--surface);cursor:help;text-align:center;min-width:92px}
+.tree .b b{display:block;font-family:var(--mono);font-size:.9rem}
+.tree .b small{display:block;color:var(--muted);font-size:.7rem}
+.tree .b.act{border-color:var(--ok);background:var(--add-bg)}
+.tree .b.held{border-color:var(--risk);background:var(--del-bg)}
+.tree .b.win{border-color:var(--accent);background:var(--accent-soft)}
+.tree .ar{color:var(--muted);text-align:center}
+.tree .lab{color:var(--muted);font-size:.72rem}
+.pre{display:flex;min-width:760px;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-size:.74rem}
+.pre div{padding:7px 8px;border-right:1px solid var(--border);cursor:help;background:var(--surface)}
+.pre div:last-child{border-right:0}
+.pre div b{display:block;font-family:var(--mono);font-size:.78rem}
+.pre div small{display:block;color:var(--muted)}
+.pre div.h{background:var(--accent-soft)}
+.pre div.out{background:var(--surface2);color:var(--muted);border-style:dashed}
+#acs tbody th{white-space:normal;min-width:180px;max-width:240px}
+#acs td:last-child{min-width:220px}
+</style>
+</head><body>
+<div id="tip"></div>
+<div class="layout">
+<aside>
+  <div class="side-h">Story 6.12</div>
+  <ul>
+    <li><a href="#top">Overview</a></li>
+    <li><a href="#footprint">Node footprint</a></li>
+    <li><a href="#essence">What this story is</a></li>
+    <li><a href="#api">API surface</a></li>
+    <li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+    <li><a href="#findings">Code review</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+  </ul>
+  <div class="side-h">Files</div>
+  <ul>
+    <li><a href="#f-ct">chain-types block.rs</a></li>
+    <li><a href="#f-step">api/step.rs</a></li>
+    <li><a href="#f-switch">api/switch.rs</a></li>
+    <li><a href="#f-gen">api/genesis.rs</a></li>
+    <li><a href="#f-docs">knowledge base</a></li>
+  </ul>
+  <div class="side-h">Closing</div>
+  <ul>
+    <li><a href="#tests">Tests</a></li>
+    <li><a href="#checklist">Checklist</a></li>
+  </ul>
+</aside>
+<main>
+  <section id="top">
+    <p class="kicker">moonblokz-chain-types &#xB7; moonblokz-blockchain &#xB7; moonblokz-info &#xB7; twin blocks &#xB7; FR22</p>
+    <h1>Story 6.12 &#x2014; twin blocks: the signature preimage and the fork-choice hold</h1>
+    <p class="dim mono" style="margin-top:6px">chain-types 92d6fab &#x2192; ce64b56 (PR #10) &#xB7; blockchain b3256c6 &#x2192; 8ae5b03 (PR #42) &#xB7; KB 2ce5340 &#x2192; a8d1123 (PR #87)</p>
+    <div class="stats">
+      <div class="stat"><span class="k">source files</span><span class="v">12</span><span class="n">4 production, the rest tests</span></div>
+      <div class="stat"><span class="k">lines (src)</span><span class="v">+1&#xA0;320 / &#x2212;341</span><span class="n">95 production logic</span></div>
+      <div class="stat"><span class="k">tests</span><span class="v">533 &#x2192; 546</span><span class="n">blockchain, per scheme; chain-types 93 &#x2192; 97</span></div>
+      <div class="stat"><span class="k">clippy / unsafe</span><span class="v">0 / 0</span><span class="n">new warnings / new unsafe</span></div>
+      <div class="stat"><span class="k">public API</span><span class="v">+1 method</span><span class="n"><code>BlockView::signing_preimage</code></span></div>
+      <div class="stat"><span class="k">decisions</span><span class="v">DEC-272..275</span><span class="n">preimage, hold, owners, prevention</span></div>
+    </div>
+    <div class="budget">
+      <div class="bar"><div class="seg add" style="width:7.20%"></div><div class="seg doc" style="width:4.09%"></div>
+        <div class="seg" style="width:86.52%;background:var(--muted)"></div><div class="seg misc" style="width:2.20%"></div></div>
+      <div class="legend"><span class="lg"><i class="add"></i>production logic 95</span>
+        <span class="lg"><i class="doc"></i>doc-comments 54</span>
+        <span class="lg"><i style="background:var(--muted)"></i>test code 1&#xA0;142</span>
+        <span class="lg"><i class="misc"></i>comments / blank / attributes 29</span></div>
+      <p class="note">Both code repositories. The raw +1&#xA0;320 is mostly tests: 17 existing switch tests had forks that FR70 now calls
+        twins and were rebuilt (worked example 3). Only the production-logic slice is rendered as diffs below, function by function;
+        long doc-comments collapse behind a marker (hover it). Tests are tabulated; the knowledge base is listed.</p>
+    </div>
+    <div class="callout"><b>Reading order that works.</b> Figure 1 follows one equivocating creator through a node, with what 6.12
+      built in the accent colour and the later stories dashed; figure 2 runs the real next-ranked test fixture through the twin check.
+      Then read <code>twin_of</code> and <code>twin_held</code> in <code>api/switch.rs</code>; the preimage is two short functions in chain-types.</div>
+  </section>
+
+  <section class="b" id="footprint">
+    <h2>Node footprint</h2>
+    <p class="prose"><b>Schnorr, before &#x2192; after</b>, measured by <code>tools/footprint/footprint.py --scheme S --json</code> on the
+      <b>same workspace path</b>, once at the merge bases and once at the branches after the code-review patches. Flash and RAM are
+      estimates: the node does not instantiate the blockchain yet, so the blockchain&#x2019;s probe binary is added to it.
+      <code>--base</code> was not used: it builds the baseline elsewhere, which shifts the numbers by itself, and it refuses BLS.</p>
+    <div class="scroll"><table class="fp"><thead><tr><th>Schnorr</th><th class="num">Before</th><th class="num">After</th>
+      <th class="num">Change</th></tr></thead><tbody><tr><td>Binary size (flash, estimated node)</td><td class="num">103.72&#xA0;KiB</td><td class="num">104.16&#xA0;KiB</td><td class="num grow">+456&#xA0;B</td></tr><tr><td>&#xA0;&#xA0;of which the blockchain probe</td><td class="num">75.02&#xA0;KiB</td><td class="num">75.47&#xA0;KiB</td><td class="num grow">+456&#xA0;B</td></tr><tr><td>&#xA0;&#xA0;of which the node firmware itself</td><td class="num">28.70&#xA0;KiB</td><td class="num">28.70&#xA0;KiB</td><td class="num flat">0</td></tr><tr><td>RAM without stack (static, estimated node)</td><td class="num">117.43&#xA0;KiB</td><td class="num">117.43&#xA0;KiB</td><td class="num flat">0</td></tr><tr><td>Stack: Core 1 reservation (blockchain task)</td><td class="num">32.00&#xA0;KiB</td><td class="num">32.00&#xA0;KiB</td><td class="num flat">0</td></tr><tr><td>Stack: blockchain worst-case peak</td><td class="num">22.87&#xA0;KiB</td><td class="num">21.53&#xA0;KiB</td><td class="num shrink">-1376&#xA0;B</td></tr><tr><td>Stack peak: <code>process_genesis</code></td><td class="num">22.87&#xA0;KiB</td><td class="num">21.09&#xA0;KiB</td><td class="num shrink">-1824&#xA0;B</td></tr><tr><td>Stack peak: <code>initialize_from_storage</code></td><td class="num">21.81&#xA0;KiB</td><td class="num">21.53&#xA0;KiB</td><td class="num shrink">-288&#xA0;B</td></tr><tr><td>Stack peak: <code>receive_block</code></td><td class="num">18.22&#xA0;KiB</td><td class="num">17.94&#xA0;KiB</td><td class="num shrink">-288&#xA0;B</td></tr><tr><td>Stack peak: <code>receive_support</code></td><td class="num">10.47&#xA0;KiB</td><td class="num">10.47&#xA0;KiB</td><td class="num flat">0</td></tr><tr><td>Stack peak: <code>on_tick</code></td><td class="num">0.98&#xA0;KiB</td><td class="num">0.98&#xA0;KiB</td><td class="num flat">0</td></tr></tbody></table></div>
+    <p class="prose" style="margin-top:16px"><b>All three schemes</b>, bytes. The verifier lost its 2&#xA0;KB block copy, so Schnorr&#x2019;s
+      roots shrink and <code>process_genesis</code> shrinks under every scheme but <code>bls-min-pk</code>, where the payload hash in
+      <code>build_signed</code> adds 32&#xA0;B on the BLS signing path. Under BLS the twin check&#x2019;s frame beside the switch walk adds
+      16&#x2013;24&#xA0;B to <code>receive_block</code>. Static RAM is unchanged; the Core 1 gate (reservation &#x2265; 1.25 &#xD7; peak) holds
+      under every scheme: <code>bls-min-sig</code>&#x2019;s reservation equals its requirement, with about 150&#xA0;B of peak slack left.
+      Accepted by the Project Lead (code review decision 2a).</p>
+    <div class="scroll"><table class="fp"><thead><tr><th>Scheme</th><th class="num" colspan="2"><code>process_genesis</code></th>
+      <th class="num" colspan="2"><code>receive_block</code></th><th class="num" colspan="2">stack peak</th>
+      <th class="num" colspan="2">blockchain flash</th><th class="num" colspan="2">blockchain RAM</th>
+      <th class="num" colspan="2">264&#xA0;KB margin</th><th class="num">Core 1 gate (required / reserved)</th></tr></thead><tbody><tr><th scope="row">schnorr</th><td class="num">23&#xA0;420 &#x2192; 21&#xA0;596</td><td class="num shrink">-1824&#xA0;B</td><td class="num">18&#xA0;660 &#x2192; 18&#xA0;372</td><td class="num shrink">-288&#xA0;B</td><td class="num">23&#xA0;420 &#x2192; 22&#xA0;044</td><td class="num shrink">-1376&#xA0;B</td><td class="num">76&#xA0;824 &#x2192; 77&#xA0;280</td><td class="num grow">+456&#xA0;B</td><td class="num">108&#xA0;528 &#x2192; 108&#xA0;528</td><td class="num flat">0</td><td class="num">4&#xA0;373 &#x2192; 4&#xA0;373</td><td class="num flat">0</td><td class="num">ok (27&#xA0;648 / 32&#xA0;768)</td></tr><tr><th scope="row">bls-min-sig</th><td class="num">36&#xA0;128 &#x2192; 34&#xA0;336</td><td class="num shrink">-1792&#xA0;B</td><td class="num">42&#xA0;864 &#x2192; 42&#xA0;888</td><td class="num grow">+24&#xA0;B</td><td class="num">46&#xA0;520 &#x2192; 46&#xA0;544</td><td class="num grow">+24&#xA0;B</td><td class="num">112&#xA0;228 &#x2192; 112&#xA0;760</td><td class="num grow">+532&#xA0;B</td><td class="num">87&#xA0;200 &#x2192; 87&#xA0;200</td><td class="num flat">0</td><td class="num">101 &#x2192; 101</td><td class="num flat">0</td><td class="num">ok (58&#xA0;368 / 58&#xA0;368)</td></tr><tr><th scope="row">bls-min-pk</th><td class="num">54&#xA0;256 &#x2192; 54&#xA0;288</td><td class="num grow">+32&#xA0;B</td><td class="num">47&#xA0;544 &#x2192; 47&#xA0;560</td><td class="num grow">+16&#xA0;B</td><td class="num">54&#xA0;256 &#x2192; 54&#xA0;288</td><td class="num grow">+32&#xA0;B</td><td class="num">117&#xA0;796 &#x2192; 118&#xA0;212</td><td class="num grow">+416&#xA0;B</td><td class="num">73&#xA0;968 &#x2192; 73&#xA0;968</td><td class="num flat">0</td><td class="num">21 &#x2192; 21</td><td class="num flat">0</td><td class="num">ok (68&#xA0;608 / 71&#xA0;680)</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="essence">
+    <h2>What this story is</h2>
+    <div class="dia">
+      <div class="dia-h">Figure 1 &#x2014; one equivocation, end to end: what 6.12 built (accent), the attack (red), later stories (dashed)</div>
+      <div class="scroll"><div class="sw"><div class="h">#</div><div class="h">Creator c (equivocates)</div><div class="h">Node N: intake</div><div class="h">Node N: FR22 comparison</div><div class="h">Later stories</div><div class="n">1</div><div><div class="act bad" data-tip="FR70's definition of twins. Both carry a valid creator signature.">signs two children of <code>P</code><small>y and x: same creator, sequence, parent; different hashes</small></div></div><div><div></div></div><div><div></div></div><div><div class="act later" data-tip="Story 6.12 hands FR70 prevention to 8.3: block kinds never compete for one head extension, and while a node holds its own child of P, P cannot become its head again.">8.3: an honest node never signs a second child<small>DEC-275; the check is built with the creator path</small></div></div><div class="n">2</div><div><div class="act here" data-tip="DEC-272, built here in chain-types. Story 6.13's twin evidence carries the other twin's header and payload hash as the proof.">each signature covers header &#x2016; H(payload)<small>90 B, so a header plus a payload hash proves it</small></div></div><div><div class="act same" data-tip="Ordinary head extension (Story 6.0).">y arrives first, becomes active<small>the twin N adopted first</small></div></div><div><div></div></div><div><div></div></div><div class="n">3</div><div><div></div></div><div><div class="act same" data-tip="No conflict state is kept (DEC-273). Intake detection is built with the twin vote, its first consumer (DEC-274, Story 6.13).">x arrives: stored as a side block<small>not detected here (6.13)</small></div></div><div><div></div></div><div><div class="act later" data-tip="FR71 / FR72, Story 6.13.">6.13: detect, vote, twin evidence block<small>subgroup verdict; FR72 exclusion</small></div></div><div class="n">4</div><div><div></div></div><div><div class="act same" data-tip="Anyone may extend it; its value grows.">x's branch is extended<small>until FR21 ranks it above N's branch</small></div></div><div><div class="act here" data-tip="twin_held -&gt; twin_of, in compare_and_switch (DEC-273). Two block reads; x verified once.">first divergent pair (x, y): same creator<small>x held &#x2192; dropped; the next-ranked candidate is compared</small></div></div><div><div></div></div><div class="n">5</div><div><div></div></div><div><div class="act same" data-tip="Ready intake verifies a side child of an active parent; a forgery can still be stored while collecting.">a forged x (bad signature)<small>stored unverified while collecting</small></div></div><div><div class="act here" data-tip="Code review P1, FR16.">Forged &#x2192; deleted as evidence<small>no switch walk, no second verification</small></div></div><div><div></div></div><div class="n">6</div><div><div></div></div><div><div class="act same" data-tip="DEC-163: nothing is frozen.">the chain keeps extending<small>N's own head moves on</small></div></div><div><div class="act later" data-tip="Story 6.13 adds 'unless the candidate carries a verdict for its twin'.">6.13: a verdict lifts the hold<small>at this same site</small></div></div><div><div class="act later" data-tip="DEC-274: derived at query time with twin_of; 9.6 adds FR57's own-block exemption.">10.1: <code>Confirmed</code> carries <code>disputed</code><small>never at depth &#x2265; H</small></div></div></div></div>
+      <p class="dia-c">Rows are steps, columns are actors. Before 6.12 a node switched to whichever twin FR21 ranked higher, so an
+        equivocating creator could steer it (the larger twin wins a value tie). Now FR22 keeps the twin the node adopted first until
+        Story 6.13&#x2019;s verdict; the signature covers header &#x2016; H(payload) so that verdict can carry a compact proof. Hover any box.</p>
+    </div>
+    <div class="dia">
+      <div class="dia-h">Figure 2 &#x2014; the twin check on a real fixture: <code>a_held_twin_yields_to_the_next_ranked_candidate</code></div>
+      <div class="scroll"><div class="tree"><div class="b act" data-tip="ready_genesis(16): node #0's block #0 and the chain-config block #1."><b>#0, #1</b><small>genesis</small></div><div class="ar">&#x2192;</div><div class="b act" data-tip="alt(2, b1, 0, 0, 1, 7, true): node #0's block, registering node #1 and voting for it."><b>a2</b><small>node #0, registers #1</small></div><div class="ar">&#x2192;</div><div style="display:grid;gap:6px"><div class="b act" data-tip="node_zero_on_a2(&amp;a2, salt): node #0 created a2, so it holds no vote; the salt is searched so d3 has the lowest tip hash and FR2 picks it at the Ready entry."><b>d3 &#xB7; node #0</b><small>value 0 &#xB7; active (FR2: lowest hash)</small></div><div class="b held" data-tip="revalue(node_zero_on_a2(&amp;a2, salt + 5000), 5000): node #0 again, on the same parent a2, a different payload: a twin of d3. The forged value only ranks it; it is never replayed."><b>x &#xB7; node #0</b><small>claims 5000 &#xB7; twin of d3</small></div><div class="b win" data-tip="alt(3, a2, 1, 1, 0, 8, false): node #1 holds the vote a2 gave it, 1 000 plus interest = 1 005."><b>a3 &#xB7; node #1</b><small>value 1005 &#xB7; honest fork</small></div></div><div></div></div></div>
+      <div class="scroll" style="margin-top:10px"><table class="mx"><thead><tr><th>Candidate</th><th>FR21 rank</th><th>Common ancestor, FR58 bound</th><th>First divergent pair</th><th>Creators</th><th>x&#x2019;s signature</th><th>Result</th></tr></thead><tbody><tr><td class="blk"><code>x</code><small>claims 5000</small></td><td class="v p" data-tip="switch_target ranks by value first: 5 000 &gt; 1 005 &gt; 0. RAM only.">1st</td><td class="v p" data-tip="common_ancestor walks parent_ref to the first active block; in_place_switch_allowed checks D &gt;= S_head - H + 1.">a2 &#xB7; in bound</td><td class="v p" data-tip="ancestor_at(head, 3) and ancestor_at(active head, 3): both children of a2.">(x, d3)</td><td class="v f" data-tip="Same creator: node #0 signed both d3 and x on a2.">0 = 0</td><td class="v p" data-tip="x was stored unverified while collecting; twin_of verifies it (1 verification) and twin_held marks bit 5. The test asserts the mark.">valid, verified once</td><td class="out no">held &#x2192; dropped</td></tr><tr><td class="blk"><code>a3</code><small>value 1005</small></td><td class="v p" data-tip="Next after x is removed from the candidates; still above the active branch (0).">2nd</td><td class="v p" data-tip="Same ancestor.">a2 &#xB7; in bound</td><td class="v p" data-tip="Both children of a2.">(a3, d3)</td><td class="v p" data-tip="Different creators: an honest fork. twin_of returns No before any verification.">1 &#x2260; 0</td><td class="v s" data-tip="Not checked: 0 verifications for an honest fork (the counter test asserts it).">&#x2014;</td><td class="out ok">switch_toward(a3) &#x2192; head a3</td></tr></tbody></table></div>
+      <p class="dia-c">The fixture is built while collecting, so neither side head is switched to on arrival. At the Ready entry FR2
+        picks <code>d3</code>; the test then runs one comparison with both candidates. Values: <code>a3</code> = 1&#xA0;000 credited by
+        <code>a2</code> plus interest (<code>vote_snapshot</code>); <code>d3</code> = 0; <code>x</code>&#x2019;s 5&#xA0;000 is a free header value
+        that only ranks it. All read from the test source by the generator, which asserts them.</p>
+    </div>
+  </section>
+
+  <section class="b" id="api">
+    <h2>API surface</h2>
+    <div class="scroll"><table><thead><tr><th>Item</th><th>State</th><th>Note</th><th>Built / owner</th></tr></thead>
+      <tbody><tr><td><code>BlockView::signing_preimage(&amp;self) -&gt; [u8; 90]</code></td><td>added (pub)</td><td>the bytes the creator signature signs (FR70)</td><td>built</td></tr><tr><td><code>BlockBuilder::build_signed</code></td><td>behaviour</td><td>signs the 90-byte preimage instead of the zero-filled block</td><td>built</td></tr><tr><td><code>SIGNING_PREIMAGE_SIZE</code></td><td>added (crate-private)</td><td>58 + 32; two compile-time assertions</td><td>built</td></tr><tr><td><code>Twin</code>, <code>twin_of</code> (pub(super))</td><td>added</td><td>the twin check; reused by 6.13 (intake detection) and 10.1 (disputed flag)</td><td>built; consumers 6.13, 10.1</td></tr><tr><td><code>twin_held</code> (pub(super)), <code>unheld_switch_target</code></td><td>added</td><td>the hold in the FR22 comparison</td><td>built; verdict exception 6.13; DEC-193 retry 9.7</td></tr><tr><td><code>verify_block_creator_signature</code></td><td>changed</td><td>verifies the preimage; no 2 KB copy</td><td>built</td></tr><tr><td>public blockchain API</td><td>unchanged</td><td>no outcome, method or type changed</td><td>&#x2014;</td></tr><tr><td>FR70 prevention, FR57 own-block exemption, FR40 disputed flag</td><td>deferred</td><td>DEC-274, DEC-275</td><td>8.3, 9.6, 10.1</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="acs">
+    <h2>AC &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table><thead><tr><th>Acceptance criterion</th><th>Requires</th><th>Where</th><th>Covered by</th></tr></thead>
+      <tbody><tr><th scope="row">The preimage is header-before-signature &#x2016; H(payload) (AC1)</th><td>90 B under every scheme; the hash still covers the whole block; domain separation pinned</td><td><code>BlockView::signing_preimage</code>, <code>build_signed</code>, <code>verify_block_creator_signature</code></td><td>golden, round trip, flips, signature-field flip (chain-types, 4 tests); the hand-signer test now asserts <code>MalformedPayload</code></td></tr><tr><th scope="row">One twin check derived at the decision point (AC2)</th><td>same creator, valid signature on x; no state; reads only, verify once</td><td><code>twin_of</code>, <code>Twin</code></td><td><code>the_twin_check_verifies_once&#x2026;</code>, <code>&#x2026;is_unknown_when_a_read_fails</code></td></tr><tr><th scope="row">The FR22 hold (AC3)</th><td>a twin of the active block is held; the next-ranked candidate is compared; bound first; every caller</td><td><code>twin_held</code>, <code>unheld_switch_target</code>, <code>compare_and_switch</code></td><td><code>a_twin_of_the_active_block_is_held</code>, <code>&#x2026;yields_to_the_next_ranked&#x2026;</code>, restart, bound, index fault</td></tr><tr><th scope="row">Prevention handed to 8.3 (AC4)</th><td>no prevention code; <code>holds_own_evidence</code> already stops a second evidence build</td><td>&#x2014;</td><td>epics 8.3 note</td></tr><tr><th scope="row">Hand-offs (AC5)</th><td>intake detection 6.13, FR57 exemption 9.6, disputed flag 10.1; sequence 0 by the single-genesis guard</td><td>epics notes, deferred-work</td><td>&#x2014;</td></tr><tr><th scope="row">Tests (AC6)</th><td>the hold, honest forks, counters, replay; migrate the twin-shaped forks</td><td>tests</td><td>533 &#x2192; 546 (blockchain), 93 &#x2192; 97 (chain-types)</td></tr><tr><th scope="row">Knowledge base (AC7)</th><td>DEC-272..275, PRD FR70 / FR45 / FR40, FR index, operating model, architecture, risk register</td><td>moonblokz-info (8 files)</td><td>operating-model built-check: 0 findings</td></tr><tr><th scope="row">Gates and footprint (AC8)</th><td>3-scheme tests and clippy, fmt, Miri, footprint; peak growth reported</td><td>&#x2014;</td><td>all green; BLS peaks +24 / +32 B accepted (decision 2a)</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Code review</h2>
+    <p class="prose">Three layers (Blind Hunter on the diff alone, Edge Case Hunter with repository access, Acceptance Auditor against
+      the story), 2026-11-20: 2 decisions (both accepted by the Project Lead), 15 patches (all applied), 2 deferred to
+      <code>deferred-work.md</code>, 7 dismissed. The mutation run after the patches kills all 13 mutants (N1, N1b, N1c, N2, N4&#x2013;N12).</p>
+    <article class="finding warn"><header><span class="fid">D1</span><h4>A held twin that is the driver&#x2019;s best hides a lower honest head on driver-only comparisons</h4><span class="state deferred">accepted</span></header><p>The side-branch driver returns one best head (Ready entry, restart, re-entry).</p><p class="res"><span class="lab">Resolution</span>Decision (a): the honest head is compared at its next extension; AR-002 residual.</p></article><article class="finding warn"><header><span class="fid">D2</span><h4>BLS stack peaks grew (+24 / +32 B)</h4><span class="state deferred">accepted</span></header><p>AC8 said &#x2018;must not grow&#x2019;; the Core 1 gate holds under every scheme.</p><p class="res"><span class="lab">Resolution</span>Decision (a): accepted and recorded.</p></article><article class="finding risk"><header><span class="fid">P1</span><h4>A proven-forged same-creator sibling was verified twice and walked</h4><span class="state fixed">fixed</span></header><p>twin_of discarded the invalid result; the switch walk verified it again (13&#x2013;52 s with BLS).</p><p class="res"><span class="lab">Resolution</span><code>Twin::Forged</code>: deleted as evidence by the twin check; end-to-end test (control + 1 verification).</p></article><article class="finding warn"><header><span class="fid">P2</span><h4>An index fault let the candidate through</h4><span class="state fixed">fixed</span></header><p class="res"><span class="lab">Resolution</span>Held; test <code>an_index_fault_holds</code>.</p></article><article class="finding warn"><header><span class="fid">P3</span><h4>Two 2 KB buffers live in <code>twin_of</code>; a false stack comment</h4><span class="state fixed">fixed</span></header><p class="res"><span class="lab">Resolution</span>One buffer; comment corrected.</p></article><article class="finding risk"><header><span class="fid">P4</span><h4>Two FR22 tests still passed only through the hold</h4><span class="state fixed">fixed</span></header><p>Their forks were twins; the pre-pass local fault had lost all coverage.</p><p class="res"><span class="lab">Resolution</span>Honest forks; mutant N12 now killed.</p></article><article class="finding warn"><header><span class="fid">P5</span><h4>The read-failure test did not discriminate</h4><span class="state fixed">fixed</span></header><p class="res"><span class="lab">Resolution</span>Pins 4 reads (no pre-pass, no undo); direct Unknown tests.</p></article><article class="finding info"><header><span class="fid">P6&#x2013;P10</span><h4>Test gaps and docs</h4><span class="state fixed">fixed</span></header><p>A lost descendant assertion, the exact refusal reason, the restart outcome, the FR21 rank, docs.</p><p class="res"><span class="lab">Resolution</span>All fixed.</p></article><article class="finding info"><header><span class="fid">P11&#x2013;P15</span><h4>Stale comments, public surface, KB and story text</h4><span class="state fixed">fixed</span></header><p class="res"><span class="lab">Resolution</span><code>SIGNING_PREIMAGE_SIZE</code> private; KB wording, AR-002 / AR-026, epics.</p></article><article class="finding info"><header><span class="fid">W1</span><h4>Node #0&#x2019;s block preimage vs its chain-config content signature</h4><span class="state deferred">deferred</span></header><p>Same key, no domain tag; pre-existing class.</p><p class="res"><span class="lab">Resolution</span>deferred-work.md</p></article><article class="finding info"><header><span class="fid">W2</span><h4>A <code>y</code> committed under pre-seed trust is never re-proved</h4><span class="state deferred">deferred</span></header><p>Pre-existing trust model.</p><p class="res"><span class="lab">Resolution</span>deferred-work.md</p></article>
+  </section>
+
+  <section class="b" id="examples">
+    <h2>Worked examples</h2>
+    <div class="dia">
+      <div class="dia-h">Example 1 &#x2014; the 90-byte preimage of the chain-types golden</div>
+      <div class="scroll"><div class="pre"><div class="h" data-tip="Byte 0. Still the first byte: the PoP and transaction domain separation keys on it (DEC-248)."><b>01</b><small>version</small></div><div class="h" data-tip="0x04030201 in the golden."><b>01 02 03 04</b><small>sequence LE</small></div><div class="h" data-tip="0x08070605 in the golden."><b>05 06 07 08</b><small>creator LE</small></div><div class="h" data-tip="mined_amount LE."><b>09 0A 0B 0C</b><small>mined</small></div><div class="h" data-tip="Chain-config (set by set_chain_config_payload)."><b>03</b><small>payload type</small></div><div class="h" data-tip="consumed_votes, first_voted_node, consumed_votes_from_first_voted_node, LE."><b>0E..19</b><small>vote fields</small></div><div class="h" data-tip="Bytes 26..58."><b>AA &#xD7; 32</b><small>previous hash</small></div><div class="out" data-tip="Bytes 58..58+SIGNATURE_SIZE (64 / 48 / 96). Changing it changes the block hash but not the preimage (test)."><b>signature</b><small>not signed</small></div><div class="h" data-tip="SHA-256(01 02 03) = 039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81; bytes 58..90 of the preimage."><b>039058c6&#x2026;</b><small>SHA-256(payload)</small></div></div></div>
+      <p class="dia-c"><code>signing_preimage_is_the_header_before_the_signature_then_the_payload_hash</code>: a block with a fixed header
+        and the chain-config payload <code>01 02 03</code>. Accent: the 90 signed bytes (58 header bytes, then the payload hash);
+        dashed: the signature field, outside the preimage. The hash is recomputed by the generator.</p>
+    </div>
+    <div class="dia">
+      <div class="dia-h">Example 2 &#x2014; every answer of the twin check, with its cost</div>
+      <div class="scroll"><table class="fld"><thead><tr><th>Case</th><th><code>twin_of</code></th><th>What the hold does</th><th class="num">Reads</th><th class="num">Verifications</th><th>Test</th></tr></thead><tbody><tr><td>Another creator at the divergence point</td><td><code>No</code></td><td>compared; may switch</td><td class="num">2</td><td class="num">0</td><td><code>an_honest_fork_switches</code>; <code>the_twin_check_verifies_once_and_only_a_same_creator_sibling</code></td></tr><tr><td>Same creator, bit 5 already set</td><td><code>Yes</code></td><td>held</td><td class="num">2</td><td class="num">0</td><td><code>the_twin_check_verifies_once_and_only_a_same_creator_sibling</code> (second check)</td></tr><tr><td>Same creator, unverified, valid</td><td><code>Yes</code>, verified now</td><td>held; the caller marks bit 5</td><td class="num">2</td><td class="num">1</td><td><code>the_twin_check_verifies_once_and_only_a_same_creator_sibling</code>; <code>a_held_twin_yields_to_the_next_ranked_candidate</code></td></tr><tr><td>Same creator, invalid signature</td><td><code>Forged</code></td><td>x and its descendants deleted; candidate dropped</td><td class="num">2</td><td class="num">1</td><td><code>a_forged_sibling_is_deleted_by_the_twin_check</code> (control run + 1)</td></tr><tr><td>A read fails, or the key is underivable</td><td><code>Unknown</code></td><td>held, nothing deleted</td><td class="num">&#x2264; 2</td><td class="num">0</td><td><code>a_failed_read_holds_and_deletes_nothing</code> (4 reads in all); <code>the_twin_check_is_unknown_when_a_read_fails</code></td></tr><tr><td>Index fault finding the pair</td><td>not called</td><td>held</td><td class="num">0</td><td class="num">0</td><td><code>an_index_fault_holds</code></td></tr><tr><td>Outside the FR58 switch bound</td><td>not called</td><td>not held; <code>switch_toward</code> refuses</td><td class="num">0</td><td class="num">0</td><td><code>a_candidate_outside_the_switch_bound_costs_no_read</code></td></tr><tr><td>No active block above the ancestor</td><td>not called</td><td>not held (an extension)</td><td class="num">0</td><td class="num">0</td><td>by construction</td></tr></tbody></table></div>
+      <p class="dia-c">Reads are block reads (a header read is a block read on this storage). A verification costs 0.21&#xA0;s with
+        Schnorr and 11.7&#x2013;12.7&#xA0;s with BLS on the RP2040; each block is verified at most once (bit 5).</p>
+    </div>
+    <div class="dia">
+      <div class="dia-h">Example 3 &#x2014; why 17 existing switch tests changed: their forks were twins</div>
+      <div class="scroll"><div class="tree" style="grid-template-columns:auto auto auto auto 1fr"><div class="lab">before</div><div class="b act" data-tip="two_creator_chain"><b>a2</b><small>node #0</small></div><div class="ar">&#x2192;</div><div style="display:grid;gap:6px"><div class="b act" data-tip="alt(3, a2, 1, 1, 0, 8)"><b>a3 &#xB7; node #1</b><small>active, 1 005</small></div><div class="b held" data-tip="heavier_sibling: alt(3, a2, 1, 1, 3, 40). Same creator, same parent: an FR70 twin. 6.3 switched to it; 6.12 holds it."><b>s3 &#xB7; node #1</b><small>1 005, larger: wins FR21</small></div></div><div></div><div class="lab">after</div><div class="b act" data-tip="zero_tip_chain"><b>a2</b><small>node #0</small></div><div class="ar">&#x2192;</div><div style="display:grid;gap:6px"><div class="b act" data-tip="zero_tip: alt(3, a2, 0, 0, 1, 8)"><b>z3 &#xB7; node #0</b><small>active, 0</small></div><div class="b win" data-tip="Node #1's block beside node #0's tip: an honest fork. The walk under test is the same."><b>s3 &#xB7; node #1</b><small>1 005: wins by value</small></div></div><div></div></div></div>
+      <p class="dia-c"><code>heavier_sibling</code> (Story 6.3) was node #1&#x2019;s sibling of node #1&#x2019;s <code>a3</code>: an FR70 twin, now held.
+        In the two-node fixture no higher-valued sibling by another creator exists at #3, so the honest fork reverses the roles:
+        node #0&#x2019;s worthless <code>z3</code> is active and node #1&#x2019;s block wins by value (<code>zero_tip_chain</code>). The walk under test is
+        the same; literal values that changed are listed in the Tests table.</p>
+    </div>
+  </section>
+
+  <section class="b" id="files">
+    <h2>Per-file changes</h2>
+    <section class="filesec" id="f-ct"><div class="fh"><h3>moonblokz-chain-types src/block.rs</h3><span class="badge">+152 &#x2212;10</span>
+      <p>The preimage: one constant, one public method, the signer.</p></div><article class="card"><header><p class="kicker">added &#xB7; +12 &#x2212;0</p><h4><code>const SIGNING_PREIMAGE_SIZE</code></h4><div class="tags"><span class="tag add">added</span><span class="tag mod" data-tip="DEC-272: the creator signature signs the header before the signature field followed by H(payload), 90 B.">signature preimage</span></div></header><div class="expl"><p><span class="lab">What</span>The preimage length and two compile-time assertions.</p><p><span class="lab">Why / where it runs</span>Crate-private: nothing outside chain-types needs the number (code review P12).</p></div><div class="codewrap"><div class="cap">src/block.rs:80 &#xB7; git diff -U3 hunks, 92d6fab &#x2192; ce64b56</div><div class="code"><div class="cl ctx">const _: () = assert!(PREVIOUS_HASH_OFFSET + 32 == SIGNATURE_OFFSET);</div><div class="cl ctx">const _: () = assert!(PAYLOAD_OFFSET == HEADER_SIZE);</div><div class="cl ctx">&#xA0;</div><div class="cl add">/// Length of the block-creator signature preimage (FR70, DEC-272): the header bytes</div><div class="cl add">/// before the signature field followed by the SHA-256 hash of the payload &#x2014; 90 bytes</div><div class="cl add">/// under every signature scheme, since the signature is the header's last field.</div><div class="cl add" data-tip="58 + 32 = 90, scheme-independent; crate-private after the code review (no consumer outside).">const SIGNING_PREIMAGE_SIZE: usize = SIGNATURE_OFFSET + HASH_SIZE;</div><div class="cl add">&#xA0;</div><div class="cl add">// Domain separation is by message form (DEC-248): the preimage starts with the</div><div class="cl add">// version byte. A node transfer is the one fixed-size signed transaction whose</div><div class="cl add">// type byte (1) equals the block version (1), so the two must differ in length.</div><div class="cl add" data-tip="Domain separation (DEC-248): a node transfer (101 / 85 / 133 B) is the only fixed-size signed message that starts with the block version byte 1.">const _: () = assert!(SIGNING_PREIMAGE_SIZE != crate::transaction::NODE_TRANSFER_SIZE);</div><div class="cl add">// `build_signed` writes the payload hash into the signature field to sign.</div><div class="cl add" data-tip="build_signed writes the hash into the signature field; the field is at least 48 B.">const _: () = assert!(SIGNING_PREIMAGE_SIZE &lt;= HEADER_SIZE);</div><div class="cl add">&#xA0;</div><div class="cl ctx">/// Maximum payload bytes that can fit in a block.</div><div class="cl ctx">pub const MAX_PAYLOAD_SIZE: usize = MAX_BLOCK_SIZE - HEADER_SIZE;</div><div class="cl ctx">&#xA0;</div></div></div></article><article class="card"><header><p class="kicker">added &#xB7; +10 &#x2212;0</p><h4><code>signing_preimage</code></h4><div class="tags"><span class="tag add">added</span><span class="tag mod" data-tip="DEC-272: the creator signature signs the header before the signature field followed by H(payload), 90 B.">signature preimage</span></div></header><div class="expl"><p><span class="lab">What</span>New public method: the 58 header bytes before the signature field, then SHA-256 of the payload.</p><p><span class="lab">Why / where it runs</span>The verifier&#x2019;s side of the preimage (the blockchain&#x2019;s <code>verify_block_creator_signature</code>), and the proof form Story 6.13&#x2019;s twin evidence needs: a header plus a payload hash verifies a creator signature without the payload.</p><ul class="notes"><li>The length is the view&#x2019;s: a padded storage slot must be cut to the block&#x2019;s exact length first, which <code>view_retained</code> and <code>exact_view</code> already do; Tier 1 refuses trailing bytes.</li></ul></div><div class="codewrap"><div class="cap">src/block.rs:272 &#xB7; whole function, 92d6fab &#x2192; ce64b56</div><div class="code"><div class="cl el" data-tip="4 doc-comment lines (added), elided. First line: /// The bytes the block-creator signature signs (FR70, DEC-272): the header">    /// 4 doc-comment lines</div><div class="cl add" data-tip="The verifier's copy of the FR70 preimage (DEC-272): 90 bytes under every scheme. The only new public item.">    pub fn signing_preimage(&amp;self) -&gt; [u8; SIGNING_PREIMAGE_SIZE] {</div><div class="cl add">        let mut preimage = [0u8; SIGNING_PREIMAGE_SIZE];</div><div class="cl add" data-tip="The 58 header bytes before the signature field: version, sequence, creator, mined amount, payload type, the three vote fields, previous hash.">        preimage[..SIGNATURE_OFFSET].copy_from_slice(&amp;self.bytes[..SIGNATURE_OFFSET]);</div><div class="cl add" data-tip="SHA-256 of the exact payload: the view's length is the block's framed end (Tier 1 refuses trailing bytes; restored blocks use entry.len).">        preimage[SIGNATURE_OFFSET..].copy_from_slice(&amp;calculate_hash(self.payload()));</div><div class="cl add">        preimage</div><div class="cl add">    }</div></div></div></article><article class="card"><header><p class="kicker">modified &#xB7; +12 &#x2212;8</p><h4><code>build_signed</code></h4><div class="tags"><span class="tag mod">modified</span><span class="tag mod" data-tip="DEC-272: the creator signature signs the header before the signature field followed by H(payload), 90 B.">signature preimage</span></div></header><div class="expl"><p><span class="lab">What</span>Signs the 90-byte preimage built in place: the payload hash is written into the signature field, <code>data[..90]</code> is signed, and the signature overwrites the hash. The zero-fill is gone.</p><p><span class="lab">Why / where it runs</span>Every block any node signs: genesis, the approval evidence builder, and Epic 8&#x2019;s creator later.</p></div><div class="scrutiny warn"><span class="glyph">&#x25B2;</span><div><b>Two builders of one preimage.</b> The signer builds it in place, the verifier copies it (<code>BlockView::signing_preimage</code>). The golden and the round-trip test (<code>build_signed_signs_the_preimage</code>) pin them together; mutants N1, N1b, N1c each fail it.</div></div><div class="codewrap"><div class="cap">src/block.rs:977 &#xB7; whole function, unchanged runs collapsed, 92d6fab &#x2192; ce64b56</div><div class="code"><div class="cl ctx">    /// Builds and signs the immutable block.</div><div class="cl ctx">    ///</div><div class="cl del">    /// The signing input is the full canonical block byte sequence with the</div><div class="cl del">    /// header signature field zero-filled. The returned owned [`Block`] stores</div><div class="cl del">    /// the signer-produced signature in the header signature field.</div><div class="cl el" data-tip="4 doc-comment lines (added), elided. First line: /// The signing input is the FR70 preimage ([`BlockView::signing_preimage`]):">    /// 4 doc-comment lines</div><div class="cl el" data-tip="4 doc-comment lines (unchanged), elided. First line: /// `BlockHeader::signature` is intentionally ignored: builders must finish">    /// 4 doc-comment lines</div><div class="cl el" data-tip="66 unchanged lines of this function, elided (no changed line inside).">66 unchanged lines</div><div class="cl ctx">                    .to_le_bytes(),</div><div class="cl ctx">            );</div><div class="cl ctx">        data[PREVIOUS_HASH_OFFSET..PREVIOUS_HASH_OFFSET + 32]</div><div class="cl ctx">            .copy_from_slice(&amp;self.header.previous_hash);</div><div class="cl del">        // The signature signs the full canonical block with this field</div><div class="cl del">        // zero-filled. This avoids a self-referential signature while still</div><div class="cl del">        // including the payload bytes in the signed content.</div><div class="cl del" data-tip="Before: the zero-fill. Not needed any more: the field is not signed.">        data[SIGNATURE_OFFSET..HEADER_SIZE].copy_from_slice(&amp;[0u8; SIGNATURE_SIZE]);</div><div class="cl ctx">&#xA0;</div><div class="cl ctx">        if self.payload_len &gt; 0 {</div><div class="cl ctx">            data[PAYLOAD_OFFSET..PAYLOAD_OFFSET + self.payload_len]</div><div class="cl ctx">                .copy_from_slice(&amp;self.payload[..self.payload_len]);</div><div class="cl ctx">        }</div><div class="cl ctx">&#xA0;</div><div class="cl del" data-tip="Before: the whole block with the signature field zero-filled.">        let signature = crypto.sign(&amp;data[..len]);</div><div class="cl add">        // FR70: the signature field is not part of what is signed. With</div><div class="cl add">        // `H(payload)` written where the signature goes, the preimage is</div><div class="cl add">        // `data[..SIGNING_PREIMAGE_SIZE]`: no second buffer stays live</div><div class="cl add">        // across the signing call (stack budget), and the signature then</div><div class="cl add">        // overwrites the hash.</div><div class="cl add" data-tip="The payload is hashed first, then written where the signature goes.">        let payload_hash = calculate_hash(&amp;data[PAYLOAD_OFFSET..len]);</div><div class="cl add" data-tip="In place: data[..90] is now exactly the preimage, so no second buffer is live during the signing call (bls-min-pk process_genesis: +120 B with a separate buffer, +32 B this way).">        data[SIGNATURE_OFFSET..SIGNING_PREIMAGE_SIZE].copy_from_slice(&amp;payload_hash);</div><div class="cl add" data-tip="Signs 90 bytes instead of the whole block with a zeroed field. The signature then overwrites the hash.">        let signature = crypto.sign(&amp;data[..SIGNING_PREIMAGE_SIZE]);</div><div class="cl ctx">        data[SIGNATURE_OFFSET..HEADER_SIZE].copy_from_slice(signature.serialize());</div><div class="cl ctx">&#xA0;</div><div class="cl ctx">        Ok(Block { data, len })</div><div class="cl ctx">    }</div></div></div></article></section>
+    <section class="filesec" id="f-step"><div class="fh"><h3>src/api/step.rs</h3><span class="badge">+11 &#x2212;18</span>
+      <p>The creator-signature verifier.</p></div><article class="card"><header><p class="kicker">modified &#xB7; +11 &#x2212;18</p><h4><code>verify_block_creator_signature</code></h4><div class="tags"><span class="tag mod">modified</span><span class="tag mod" data-tip="DEC-272: the creator signature signs the header before the signature field followed by H(payload), 90 B.">signature preimage</span><span class="tag mod" data-tip="DEC-136: one read buffer per frame; no block copy for the signature check.">stack budget</span></div></header><div class="expl"><p><span class="lab">What</span>Verifies <code>view.signing_preimage()</code> instead of copying the block into a 2 KB buffer with the field zeroed.</p><p><span class="lab">Why / where it runs</span>The one creator-signature verifier: block #0 at intake, the Ready conditional check at intake, the per-block step, the switch pre-pass and now the twin check.</p></div><div class="codewrap"><div class="cap">src/api/step.rs:824 &#xB7; whole function, b3256c6 &#x2192; 8ae5b03</div><div class="code"><div class="cl el" data-tip="7 doc-comment lines (removed), elided. First line: /// Verifies the FR6 block-creator signature (AC2b) over the canonical signing">    /// 7 doc-comment lines</div><div class="cl del">    // Its own frame (stack budget, DEC-136): the 2 KB preimage is live only</div><div class="cl del">    // here, never alongside the UTXO resolver's read buffer.</div><div class="cl el" data-tip="7 doc-comment lines (added), elided. First line: /// Verifies the FR6 block-creator signature (AC2b) over the FR70 preimage,">    /// 7 doc-comment lines</div><div class="cl add">    // Its own frame (stack budget, DEC-136): it holds the payload hash and the</div><div class="cl add">    // 90-byte preimage, no block copy; the caller's read buffer, which the</div><div class="cl add">    // view borrows, stays live in the caller's frame.</div><div class="cl ctx">    #[inline(never)]</div><div class="cl ctx">    pub(super) fn verify_block_creator_signature(&amp;self, view: &amp;BlockView) -&gt; Option&lt;bool&gt; {</div><div class="cl ctx">        #[cfg(test)]</div><div class="cl ctx">        crate::approval::test_seams::count(</div><div class="cl ctx">            &amp;crate::approval::test_seams::BLOCK_SIGNATURE_VERIFICATIONS,</div><div class="cl ctx">        );</div><div class="cl ctx">        let creator = view.creator();</div><div class="cl ctx">        let key: [u8; PUBLIC_KEY_SIZE] = if creator == 0 {</div><div class="cl ctx">            self.node_zero_public_key</div><div class="cl ctx">        } else {</div><div class="cl ctx">            *self.node_info.public_key_of(creator)?</div><div class="cl ctx">        };</div><div class="cl del">        let sig_off = HEADER_SIZE - SIGNATURE_SIZE;</div><div class="cl del">        let bytes = view.serialized_bytes();</div><div class="cl del">        let len = bytes.len();</div><div class="cl del" data-tip="Before: a 2 KB copy of the whole block in this frame.">        let mut preimage = [0u8; MAX_BLOCK_SIZE];</div><div class="cl del">        preimage[..len].copy_from_slice(bytes);</div><div class="cl del">        for b in preimage[sig_off..HEADER_SIZE].iter_mut() {</div><div class="cl del">            *b = 0;</div><div class="cl del">        }</div><div class="cl ctx">        Some(verify_signature_bytes(</div><div class="cl ctx">            &amp;self.crypto,</div><div class="cl del">            &amp;preimage[..len],</div><div class="cl add" data-tip="The verifier now hashes the payload and verifies 90 bytes.">            &amp;view.signing_preimage(),</div><div class="cl ctx">            view.signature(),</div><div class="cl ctx">            &amp;key,</div><div class="cl ctx">        ))</div><div class="cl ctx">    }</div></div></div></article></section>
+    <section class="filesec" id="f-switch"><div class="fh"><h3>src/api/switch.rs</h3><span class="badge">+128 &#x2212;1</span>
+      <p>The twin check and the hold in the FR22 comparison.</p></div><article class="card"><header><p class="kicker">added &#xB7; +18 &#x2212;0</p><h4><code>enum Twin</code></h4><div class="tags"><span class="tag add">added</span><span class="tag mod" data-tip="DEC-273: no conflict state; FR22 drops a candidate whose first divergent block is a twin of the active block.">twin hold</span><span class="tag mod" data-tip="Code review P1: an invalid signature under the shared key is exact evidence.">forged sibling deleted</span></div></header><div class="expl"><p><span class="lab">What</span>Four answers of the twin check.</p><p><span class="lab">Why / where it runs</span><code>pub(super)</code>: <code>twin_of</code>&#x2019;s result, for the hold now and 6.13 / 10.1 later.</p></div><div class="codewrap"><div class="cap">src/api/switch.rs:8 &#xB7; git diff -U3 hunks, b3256c6 &#x2192; 8ae5b03</div><div class="code"><div class="cl ctx">/// seed-source scan (Story 6.3 AC2).</div><div class="cl ctx">const MAX_BALANCE_ENTRIES: usize = MAX_PAYLOAD_SIZE / NODE_INFO_SIZE;</div><div class="cl ctx">&#xA0;</div><div class="cl add">/// What an FR70 twin check found (Story 6.12 AC2, DEC-273).</div><div class="cl add">#[cfg_attr(test, derive(Debug, PartialEq))]</div><div class="cl add">pub(super) enum Twin {</div><div class="cl add">    /// Another creator: an honest fork.</div><div class="cl add" data-tip="Another creator: an honest fork.">    No,</div><div class="cl add">    /// The candidate block claims the active block's creator but its creator</div><div class="cl add">    /// signature is invalid under that creator's key, which every branch</div><div class="cl add">    /// through the parent shares: exact evidence against it.</div><div class="cl add" data-tip="New: invalid signature under the shared key, exact evidence.">    Forged,</div><div class="cl add">    /// A twin; `verified_now` when this check verified the candidate block's</div><div class="cl add">    /// signature, for a caller that may mark it (DEC-157).</div><div class="cl add" data-tip="verified_now tells the &amp;mut caller to mark bit 5.">    Yes { verified_now: bool },</div><div class="cl add">    /// A read failed, or the key was not derivable (only under pre-seed</div><div class="cl add">    /// trust, DEC-157): not evidence either way. A same-creator candidate is</div><div class="cl add">    /// never switched to in any case, so the caller holds.</div><div class="cl add" data-tip="Not evidence; the caller holds.">    Unknown,</div><div class="cl add">}</div><div class="cl add">&#xA0;</div><div class="cl ctx">impl&lt;</div><div class="cl ctx">    Crypto: CryptoTrait,</div><div class="cl ctx">    Storage: StorageTrait,</div></div></div></article><article class="card"><header><p class="kicker">added &#xB7; +40 &#x2212;0</p><h4><code>twin_of</code></h4><div class="tags"><span class="tag add">added</span><span class="tag mod" data-tip="DEC-273: no conflict state; FR22 drops a candidate whose first divergent block is a twin of the active block.">twin hold</span><span class="tag mod" data-tip="Code review P1: an invalid signature under the shared key is exact evidence.">forged sibling deleted</span></div></header><div class="expl"><p><span class="lab">What</span>New: reads <code>y</code> (the active block) and <code>x</code> (the candidate&#x2019;s first divergent block, its sibling) into one buffer, compares creators, and verifies <code>x</code> only on a creator match with bit 5 unset.</p><p><span class="lab">Why / where it runs</span>Called by <code>twin_held</code> in every FR22 comparison; Story 6.13 (intake detection) and Story 10.1 (the disputed flag) reuse it.</p><ul class="notes"><li>No hash compare: two table entries at one sequence never share a hash (FR11).</li><li>The key is <code>y</code>&#x2019;s creator&#x2019;s, seeded on the prefix both blocks share, so it is every branch&#x2019;s key; that is why an invalid result is exact evidence.</li></ul></div><div class="scrutiny risk"><span class="glyph">&#x26A0;</span><div><b>The shared-key argument carries the deletion.</b> <code>Forged</code> deletes <code>x</code>&#x2019;s subtree. It rests on <code>y</code> being committed at <code>a + 1</code> by the same creator, so the creator&#x2019;s key lies on the shared prefix. Check you agree before accepting P1.</div></div><div class="codewrap"><div class="cap">src/api/switch.rs:118 &#xB7; whole function, b3256c6 &#x2192; 8ae5b03</div><div class="code"><div class="cl el" data-tip="10 doc-comment lines (added), elided. First line: /// FR70 (Story 6.12 AC2, DEC-273): whether `x` is a twin of the active">    /// 10 doc-comment lines</div><div class="cl add">    #[inline(never)]</div><div class="cl add" data-tip="&amp;self on purpose: Story 10.1's read-only disputed flag and Story 6.13's intake detection reuse it; the caller marks bit 5.">    pub(super) fn twin_of(&amp;self, x: u32, y: u32) -&gt; Twin {</div><div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div><div class="cl add" data-tip="Read the active block y first, keep only its creator; the same buffer is then reused for x (one 2 KB buffer, DEC-136).">        let Some(creator) = self.view_retained(y, &amp;mut buf).map(|view| view.creator()) else {</div><div class="cl add">            return Twin::Unknown;</div><div class="cl add">        };</div><div class="cl add">        let Some(verified) = self</div><div class="cl add">            .blocks</div><div class="cl add">            .get(x)</div><div class="cl add">            .map(|entry| entry.is_signature_verified())</div><div class="cl add">        else {</div><div class="cl add">            return Twin::Unknown;</div><div class="cl add">        };</div><div class="cl add">        let Some(view) = self.view_retained(x, &amp;mut buf) else {</div><div class="cl add">            return Twin::Unknown;</div><div class="cl add">        };</div><div class="cl add" data-tip="The cheap discriminator: an honest fork has different creators at the divergence point and costs no verification.">        if view.creator() != creator {</div><div class="cl add">            return Twin::No;</div><div class="cl add">        }</div><div class="cl add" data-tip="Bit 5 already set: no second verification (DEC-157).">        if verified {</div><div class="cl add">            return Twin::Yes {</div><div class="cl add">                verified_now: false,</div><div class="cl add">            };</div><div class="cl add">        }</div><div class="cl add">        match self.verify_block_creator_signature(&amp;view) {</div><div class="cl add" data-tip="A twin; the caller marks bit 5.">            Some(true) =&gt; Twin::Yes { verified_now: true },</div><div class="cl add" data-tip="Invalid under the key every branch through the parent shares: exact evidence against x (code review P1).">            Some(false) =&gt; Twin::Forged,</div><div class="cl add" data-tip="Underivable key (pre-seed trust only): no evidence either way; the caller holds.">            None =&gt; Twin::Unknown,</div><div class="cl add">        }</div><div class="cl add">    }</div></div></div></article><article class="card"><header><p class="kicker">added &#xB7; +47 &#x2212;0</p><h4><code>twin_held</code></h4><div class="tags"><span class="tag add">added</span><span class="tag mod" data-tip="DEC-273: no conflict state; FR22 drops a candidate whose first divergent block is a twin of the active block.">twin hold</span></div></header><div class="expl"><p><span class="lab">What</span>New: common ancestor &#x2192; FR58 bound &#x2192; the first divergent pair (one level above the ancestor on both sides) &#x2192; <code>twin_of</code>; acts on its answer.</p><p><span class="lab">Why / where it runs</span>One candidate&#x2019;s FR70 hold. RAM checks first; reads only for a candidate that already outranks the active branch.</p></div><div class="codewrap"><div class="cap">src/api/switch.rs:159 &#xB7; whole function, b3256c6 &#x2192; 8ae5b03</div><div class="code"><div class="cl el" data-tip="10 doc-comment lines (added), elided. First line: /// FR70's hold (Story 6.12 AC3, D3, DEC-273): whether the switch toward">    /// 10 doc-comment lines</div><div class="cl add" data-tip="pub(super) only for the bound-first test, as switch_toward is.">    pub(super) fn twin_held(&amp;mut self, head: u32) -&gt; bool {</div><div class="cl add">        let Some(ancestor) = self.common_ancestor(head) else {</div><div class="cl add">            return false;</div><div class="cl add">        };</div><div class="cl add" data-tip="Bound first (D3): a candidate outside the FR58 switch bound costs no read; switch_toward refuses it.">        if !self.in_place_switch_allowed(ancestor) {</div><div class="cl add">            return false;</div><div class="cl add">        }</div><div class="cl add">        let Some(first) = self.blocks.get(ancestor).map(|entry| entry.sequence() + 1) else {</div><div class="cl add">            return false;</div><div class="cl add">        };</div><div class="cl add">        let (x, y) = match (</div><div class="cl add">            self.ancestor_at(head, first),</div><div class="cl add">            self.ancestor_at(self.active_chain_head_idx, first),</div><div class="cl add">        ) {</div><div class="cl add">            (Ok(Some(x)), Ok(Some(y))) =&gt; (x, y),</div><div class="cl add">            // A local index fault: no evidence, so hold.</div><div class="cl add" data-tip="A local index fault is no evidence: hold (code review P2).">            (Err(_), _) | (_, Err(_)) =&gt; return true,</div><div class="cl add">            // No active block above the ancestor: no twin to cross.</div><div class="cl add" data-tip="No active block above the common ancestor: an extension of the active head, no twin to cross.">            _ =&gt; return false,</div><div class="cl add">        };</div><div class="cl add">        match self.twin_of(x, y) {</div><div class="cl add">            Twin::No =&gt; false,</div><div class="cl add" data-tip="A read failure or underivable key: hold, delete nothing.">            Twin::Unknown =&gt; true,</div><div class="cl add">            Twin::Forged =&gt; {</div><div class="cl add">                // FR64 (Epic 11 `LogSink`): the deletion event, as for the</div><div class="cl add">                // pre-pass. Deferred &#x2014; see deferred-work.md.</div><div class="cl add" data-tip="Delete the forgery with its descendants, as the pre-pass would; the candidate drops out with no switch walk.">                self.delete_offender(x, None);</div><div class="cl add">                true</div><div class="cl add">            }</div><div class="cl add">            Twin::Yes { verified_now } =&gt; {</div><div class="cl add">                if verified_now {</div><div class="cl add" data-tip="The caller marks what twin_of verified, so later checks and the pre-pass skip it.">                    self.blocks.mark_signature_verified(x);</div><div class="cl add">                }</div><div class="cl add">                true</div><div class="cl add">            }</div><div class="cl add">        }</div><div class="cl add">    }</div></div></div></article><article class="card"><header><p class="kicker">added &#xB7; +19 &#x2212;0</p><h4><code>unheld_switch_target</code></h4><div class="tags"><span class="tag add">added</span><span class="tag mod" data-tip="DEC-273: no conflict state; FR22 drops a candidate whose first divergent block is a twin of the active block.">twin hold</span></div></header><div class="expl"><p><span class="lab">What</span>New: the head <code>switch_target</code> names unless it is held; a held head drops out and the ranking runs again.</p><p><span class="lab">Why / where it runs</span>Keeps <code>switch_target</code> RAM-only (6.2). Story 9.7 adds the DEC-193 retry after a <code>Deleted</code> switch to this loop.</p></div><div class="scrutiny info"><span class="glyph">i</span><div><b>Accepted residual (code review decision 1a).</b> When the only candidate is the side-branch driver&#x2019;s best and it is held, an honest head ranked below it is compared only at its own next extension (recorded under AR-002).</div></div><div class="codewrap"><div class="cap">src/api/switch.rs:207 &#xB7; whole function, b3256c6 &#x2192; 8ae5b03</div><div class="code"><div class="cl el" data-tip="4 doc-comment lines (added), elided. First line: /// FR22 with the FR70 hold (Story 6.12 AC3, D3, DEC-273): the head">    /// 4 doc-comment lines</div><div class="cl add" data-tip="Wraps the unchanged RAM ranking; at most two rounds, each removes a candidate.">    fn unheld_switch_target(&amp;mut self, candidates: &amp;mut [Option&lt;u32&gt;; 2]) -&gt; Option&lt;u32&gt; {</div><div class="cl add" data-tip="switch_target is unchanged: RAM-only FR21 ranking, value -&gt; size -&gt; hash.">        while let Some(head) = self.switch_target(*candidates) {</div><div class="cl add">            if !self.twin_held(head) {</div><div class="cl add">                return Some(head);</div><div class="cl add">            }</div><div class="cl add">            // FR64 (Epic 11 `LogSink`): the FR70 hold, with the candidate head</div><div class="cl add">            // and the twin's `(c, s, P)`. Deferred &#x2014; see deferred-work.md.</div><div class="cl add">            for candidate in candidates.iter_mut() {</div><div class="cl add" data-tip="A held head drops out; the next-ranked candidate that outranks the active branch is compared.">                if *candidate == Some(head) {</div><div class="cl add">                    *candidate = None;</div><div class="cl add">                }</div><div class="cl add">            }</div><div class="cl add">        }</div><div class="cl add">        None</div><div class="cl add">    }</div></div></div></article><article class="card"><header><p class="kicker">modified &#xB7; +1 &#x2212;1</p><h4><code>compare_and_switch</code></h4><div class="tags"><span class="tag mod">modified</span><span class="tag mod" data-tip="DEC-273: no conflict state; FR22 drops a candidate whose first divergent block is a twin of the active block.">twin hold</span></div></header><div class="expl"><p><span class="lab">What</span>The single call-site change: <code>switch_target</code> &#x2192; <code>unheld_switch_target</code>.</p><p><span class="lab">Why / where it runs</span>Every FR22 comparison: the end of a Ready admission, the restart&#x2019;s, and the one after a DEC-205 re-entry.</p></div><div class="codewrap"><div class="cap">src/api/switch.rs:227 &#xB7; whole function, b3256c6 &#x2192; 8ae5b03</div><div class="code"><div class="cl el" data-tip="6 doc-comment lines (unchanged), elided. First line: /// FR22's one comparison and the FR23 switch it may run. A switch whose">    /// 6 doc-comment lines</div><div class="cl ctx">    pub(super) fn compare_and_switch(&amp;mut self, candidates: [Option&lt;u32&gt;; 2], now: u64) {</div><div class="cl ctx">        let mut candidates = candidates;</div><div class="cl ctx">        for comparisons_left in [true, false] {</div><div class="cl del">            let Some(head) = self.switch_target(candidates) else {</div><div class="cl add" data-tip="The one call-site change: every FR22 comparison (admission, re-entry, restart) now passes the hold.">            let Some(head) = self.unheld_switch_target(&amp;mut candidates) else {</div><div class="cl ctx">                return;</div><div class="cl ctx">            };</div><div class="cl ctx">            // Story 6.7 AC8: an evidence check on the walk whose projection</div><div class="cl ctx">            // could not restore the engine asks for the same re-entry.</div><div class="cl ctx">            if !matches!(self.switch_toward(head), SwitchOutcome::RestoreFailed)</div><div class="cl ctx">                &amp;&amp; !self.reentry_due</div><div class="cl ctx">            {</div><div class="cl ctx">                return;</div><div class="cl ctx">            }</div><div class="cl ctx">            let Some(driver_best) = self.reenter_collecting(now) else {</div><div class="cl ctx">                return;</div><div class="cl ctx">            };</div><div class="cl ctx">            if !comparisons_left {</div><div class="cl ctx">                return;</div><div class="cl ctx">            }</div><div class="cl ctx">            candidates = [None, driver_best];</div><div class="cl ctx">        }</div><div class="cl ctx">    }</div></div></div></article></section>
+    <section class="filesec" id="f-gen"><div class="fh"><h3>src/api/genesis.rs</h3><span class="badge">+2 &#x2212;2</span>
+      <p>A comment.</p></div><article class="card"><header><p class="kicker">modified &#xB7; +2 &#x2212;2</p><h4><code>genesis_block_zero (comment)</code></h4><div class="tags"><span class="tag mod">modified</span><span class="tag mod" data-tip="DEC-272: the creator signature signs the header before the signature field followed by H(payload), 90 B.">signature preimage</span></div></header><div class="expl"><p><span class="lab">What</span>A comment named the old signing input.</p><p><span class="lab">Why / where it runs</span>No code change.</p></div><div class="codewrap"><div class="cap">src/api/genesis.rs:631 &#xB7; git diff -U3 hunks, b3256c6 &#x2192; 8ae5b03</div><div class="code"><div class="cl ctx">        consumed_votes_from_first_voted_node: 0,</div><div class="cl ctx">        previous_hash: [0u8; 32],</div><div class="cl ctx">        // Ignored by `BlockBuilder::build_signed`; the builder signs the</div><div class="cl del">        // full canonical block bytes with this field zero-filled, then</div><div class="cl del">        // stores the generated signature here.</div><div class="cl add">        // FR70 preimage (the header before this field, then `H(payload)`),</div><div class="cl add">        // then stores the generated signature here.</div><div class="cl ctx">        signature: [0u8; SIGNATURE_SIZE],</div><div class="cl ctx">    };</div><div class="cl ctx">&#xA0;</div></div></div></article></section>
+    <section class="filesec" id="f-docs"><div class="fh"><h3>Knowledge base</h3><p>Listed, not diffed.</p></div>
+      <div class="scroll"><table><thead><tr><th>File</th><th class="num">Lines</th></tr></thead><tbody><tr><td class="mono">moonblokz-algorithmic-risk-register.md</td><td class="num">+3 &#x2212;3</td></tr><tr><td class="mono">moonblokz-blockchain-algorithm-summary.md</td><td class="num">+2 &#x2212;2</td></tr><tr><td class="mono">moonblokz-blockchain-algorythm.md</td><td class="num">+1 &#x2212;1</td></tr><tr><td class="mono">moonblokz-blockchain-architecture.md</td><td class="num">+2 &#x2212;2</td></tr><tr><td class="mono">moonblokz-blockchain-operating-model.md</td><td class="num">+12 &#x2212;12</td></tr><tr><td class="mono">moonblokz-blockchain-prd-fr-index.md</td><td class="num">+3 &#x2212;3</td></tr><tr><td class="mono">moonblokz-blockchain-prd.md</td><td class="num">+4 &#x2212;3</td></tr><tr><td class="mono">moonblokz-decision-register.md</td><td class="num">+7 &#x2212;3</td></tr></tbody></table></div>
+      <p class="prose" style="margin-top:10px">Decision register: the preimage (DEC-272), the derived hold (DEC-273), the owners of
+        detection, the FR57 exemption and the disputed flag (DEC-274), prevention with the creator path (DEC-275). PRD: FR70&#x2019;s
+        preimage, hold and prevention wording, FR45&#x2019;s signature, FR40&#x2019;s &#x2018;never disputed at depth H&#x2019;; FR index;
+        operating model (the preimage invariant I-42 built, the twin conflict &#xA7;7.9, the switch bound &#xA7;7.3, block creation &#xA7;7.5,
+        the deletion row, the finality invariant I-48); architecture twin handling and stack row; risk register: creator equivocation
+        (AR-002) residuals and owners, evidence validation (AR-026) owner text.</p>
+      <div class="scroll"><table><thead><tr><th>Repo</th><th>Commit</th><th>Subject</th></tr></thead><tbody><tr><td>moonblokz-chain-types</td><td class="mono">b40f29e</td><td>feat(chain-types): sign the header before the signature plus H(payload)</td></tr><tr><td>moonblokz-chain-types</td><td class="mono">ee7becb</td><td>perf(chain-types): sign the preimage in place in build_signed</td></tr><tr><td>moonblokz-chain-types</td><td class="mono">ce64b56</td><td>fix(chain-types): Story 6.12 code review &#x2014; keep the preimage size private</td></tr><tr><td>moonblokz-blockchain</td><td class="mono">d63bbfc</td><td>feat(blockchain): verify the creator signature over the FR70 preimage</td></tr><tr><td>moonblokz-blockchain</td><td class="mono">fb38b08</td><td>feat(blockchain): hold the FR22 switch across a same-parent twin (FR70)</td></tr><tr><td>moonblokz-blockchain</td><td class="mono">f2da170</td><td>test(blockchain): FR70 twin check and hold</td></tr><tr><td>moonblokz-blockchain</td><td class="mono">2146371</td><td>test(blockchain): pin the hold's bound-first order and its bit-5 mark</td></tr><tr><td>moonblokz-blockchain</td><td class="mono">52070f4</td><td>refactor(blockchain): rename the comparison nodes `twin` to `replica`</td></tr><tr><td>moonblokz-blockchain</td><td class="mono">e78aefc</td><td>fix(blockchain): Story 6.12 code review &#x2014; forged twin, index fault, one buffer</td></tr><tr><td>moonblokz-blockchain</td><td class="mono">8ae5b03</td><td>test(blockchain): Story 6.12 code review &#x2014; honest forks, exact reasons</td></tr><tr><td>moonblokz-info</td><td class="mono">fd642cc</td><td>docs: ratify Story 6.12 twin preimage, hold and owners (DEC-272..275)</td></tr><tr><td>moonblokz-info</td><td class="mono">64505a3</td><td>docs: Story 6.12 built &#x2014; I-42, the twin hold and DEC-272 / DEC-273 done</td></tr><tr><td>moonblokz-info</td><td class="mono">a8d1123</td><td>docs: Story 6.12 code review &#x2014; preimage wording, FR57, residuals, owners</td></tr></tbody></table></div>
+    </section>
+  </section>
+
+  <section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">Static <code>#[test]</code> counts: blockchain 533 &#x2192; 546 and chain-types 93 &#x2192; 97, the same as
+      the cargo runs under all three schemes. Besides the rows below, 13 tests changed only by the rename of their comparison
+      node from <code>twin</code> to <code>replica</code> (the word now names the protocol object).</p>
+    <div class="scroll"><table><thead><tr><th>Test</th><th>File</th><th>Change</th><th>Asserts</th><th>Covers</th></tr></thead>
+      <tbody><tr><td class="mono">a_second_evidence_of_one_deviation_is_a_held_twin</td><td class="mono">tests/evidence.rs</td><td>added</td><td>The 6.7 scenario, now held; e' never judged.</td><td>AC3</td></tr><tr><td class="mono">a_switch_judges_the_evidence_of_the_new_branch</td><td class="mono">tests/evidence.rs</td><td>rewritten</td><td>honest fork: proposer 4's deviation against proposer 2's</td><td>intent kept</td></tr><tr><td class="mono">a_block_with_bytes_after_its_payload_is_refused</td><td class="mono">tests/proposer.rs</td><td>rewritten</td><td>signs the new preimage; asserts a valid signature and MalformedPayload</td><td>intent kept</td></tr><tr><td class="mono">fr22_side_extension_and_fork_that_outrank_switch</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>node #0's g3 then node #1's g4; forged fork moved to #3</td><td>intent kept</td></tr><tr><td class="mono">fr22_admissibility_follows_the_w6_window</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>node #7's fork (refused as UnseededActor, not I-09)</td><td>intent kept</td></tr><tr><td class="mono">fr22_non_triggers_compare_nothing</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>node #0's f3 beside node #1's a3; reaches the pre-pass local fault again (P4)</td><td>intent kept</td></tr><tr><td class="mono">fr22_comparison_reads_nothing</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>fork at #3 below the failing tip #4 (code review P4)</td><td>intent kept</td></tr><tr><td class="mono">fr23_switch_matches_a_fresh_node_on_the_new_chain</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>zero-tip chain (worked example 3); value 1 005 &#x2192; 0</td><td>intent kept</td></tr><tr><td class="mono">fr23_replay_resolves_utxo_against_the_new_chain</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>roles swapped; wins by value</td><td>intent kept</td></tr><tr><td class="mono">fr23_seed_sources_are_restored_by_the_backward_scan</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>n3 is node #1's</td><td>intent kept</td></tr><tr><td class="mono">fr23_replay_checks_key_uniqueness_on_the_new_branch</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>zero-tip chain; part 2 at #3</td><td>intent kept</td></tr><tr><td class="mono">fr23_evidence_restores_and_deletes_the_offender</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>zero-tip chain</td><td>intent kept</td></tr><tr><td class="mono">fr23_local_failures_keep_the_candidate</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>honest forks; was passing vacuously through the hold</td><td>intent kept</td></tr><tr><td class="mono">fr23_restore_failure_reenters_collecting</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>zero-tip; reads_left 2 &#x2192; 3 (the twin check)</td><td>intent kept</td></tr><tr><td class="mono">fr23_tail_advances_wait_for_the_commit</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>fork at b3; window (3,8) &#x2192; (4,9); last descendant asserted again</td><td>intent kept</td></tr><tr><td class="mono">fr23_replay_binds_against_the_horizon</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>W6 base registering node #1</td><td>intent kept</td></tr><tr><td class="mono">fr23_signature_prepass</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>honest forks; reads 0 &#x2192; 1 (the twin check)</td><td>intent kept</td></tr><tr><td class="mono">fr23_admission_order_does_not_change_the_outcome</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>honest_depth_two</td><td>intent kept</td></tr><tr><td class="mono">fr23_restore_failure_on_the_new_branch_reenters_collecting</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>failing zero-tip chain</td><td>intent kept</td></tr><tr><td class="mono">fr23_switch_survives_a_restart</td><td class="mono">tests/switch.rs</td><td>rewritten</td><td>zero-tip chain</td><td>intent kept</td></tr><tr><td class="mono">a_twin_of_the_active_block_is_held</td><td class="mono">tests/twin.rs</td><td>added</td><td>Twin held, also once extended and beside a deeper active block; the chain keeps extending.</td><td>AC3</td></tr><tr><td class="mono">an_honest_fork_switches</td><td class="mono">tests/twin.rs</td><td>added</td><td>Node #1's late a3 beats node #0's d3: switched.</td><td>AC3 (control)</td></tr><tr><td class="mono">a_held_twin_yields_to_the_next_ranked_candidate</td><td class="mono">tests/twin.rs</td><td>added</td><td>Figure 2: x held and marked, a3 compared and switched to.</td><td>AC3</td></tr><tr><td class="mono">same_creator_blocks_on_different_parents_are_not_held</td><td class="mono">tests/twin.rs</td><td>added</td><td>Node #0 at #4 on another parent: compared, attempted, deleted.</td><td>AC2</td></tr><tr><td class="mono">the_twin_check_verifies_once_and_only_a_same_creator_sibling</td><td class="mono">tests/twin.rs</td><td>added</td><td>Counter deltas 0 / 1 / 0; a forged sibling is Forged.</td><td>AC2</td></tr><tr><td class="mono">a_failed_read_holds_and_deletes_nothing</td><td class="mono">tests/twin.rs</td><td>added</td><td>Held; 4 reads in all, no pre-pass or undo.</td><td>AC2</td></tr><tr><td class="mono">the_twin_check_is_unknown_when_a_read_fails</td><td class="mono">tests/twin.rs</td><td>added</td><td>Either read failing gives Unknown.</td><td>AC2</td></tr><tr><td class="mono">a_candidate_outside_the_switch_bound_costs_no_read</td><td class="mono">tests/twin.rs</td><td>added</td><td>Bound first: 0 reads.</td><td>AC3 (D3)</td></tr><tr><td class="mono">an_index_fault_holds</td><td class="mono">tests/twin.rs</td><td>added</td><td>A missing table entry between head and y: held.</td><td>AC2</td></tr><tr><td class="mono">a_forged_sibling_is_deleted_by_the_twin_check</td><td class="mono">tests/twin.rs</td><td>added</td><td>Stored while collecting, deleted at the Ready entry, one verification more than a control run.</td><td>AC2</td></tr><tr><td class="mono">the_restart_comparison_holds_a_twin</td><td class="mono">tests/twin.rs</td><td>added</td><td>Restart resumes on a3 (ResumedReady) and holds the larger twin.</td><td>AC3</td></tr><tr><td class="mono">twin_handling_is_replay_deterministic</td><td class="mono">tests/twin.rs</td><td>added</td><td>A twin, an extension and an honest fork: equal on two fresh modules.</td><td>AC6 (FR63)</td></tr><tr><td class="mono">signing_preimage_is_the_header_before_the_signature_then_the_payload_hash</td><td class="mono">chain-types block.rs</td><td>added</td><td>The golden, byte by byte (worked example 1).</td><td>AC1</td></tr><tr><td class="mono">build_signed_signs_the_preimage</td><td class="mono">chain-types block.rs</td><td>added</td><td>Round trip; the old zero-filled form does not verify.</td><td>AC1</td></tr><tr><td class="mono">a_payload_or_header_byte_flip_breaks_the_signature</td><td class="mono">chain-types block.rs</td><td>added</td><td>A payload, creator and previous-hash byte each.</td><td>AC1</td></tr><tr><td class="mono">the_signature_field_changes_the_hash_not_the_preimage</td><td class="mono">chain-types block.rs</td><td>added</td><td>A signature flip changes the hash, not the preimage.</td><td>AC1</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <ol class="checklist">
+      <li><label><input type="checkbox"><span>The preimage: <code>build_signed</code>&#x2019;s in-place bytes equal
+        <code>BlockView::signing_preimage</code> (worked example 1); the PoP / transaction domain separation still holds (the length assertion).</span></label></li>
+      <li><label><input type="checkbox"><span><code>twin_of</code>&#x2019;s key argument: <code>y</code> at <code>a + 1</code> by the same creator means the
+        key lies on the shared prefix, so <code>Forged</code> is exact evidence and the deletion is safe.</span></label></li>
+      <li><label><input type="checkbox"><span><code>twin_held</code>: bound first, index fault holds, no active block above the ancestor is
+        not held; every FR22 caller goes through <code>unheld_switch_target</code>.</span></label></li>
+      <li><label><input type="checkbox"><span>The 17 migrated tests keep their intent (Tests table); in particular the two
+        <code>fr22_*</code> tests reach the pre-pass local fault again.</span></label></li>
+      <li><label><input type="checkbox"><span>Accept the residuals: driver-only comparisons (decision 1a), the FR5 single-head fallback and
+        R3 resurrection (AR-002), the two deferred items.</span></label></li>
+      <li><label><input type="checkbox"><span>Accept the footprint: static RAM equal; Schnorr roots &#x2212;0.3 / &#x2212;1.8&#xA0;KB; BLS peaks
+        +24 / +32&#xA0;B with the Core 1 gate holding.</span></label></li>
+      <li><label><input type="checkbox"><span>KB PR #87: DEC-272..275, FR70 / FR45 / FR40, the operating-model rows, AR-002 / AR-026,
+        and the epics notes handing work to 6.13, 8.3, 9.6 and 10.1.</span></label></li>
+      <li><label><input type="checkbox"><span>Merge chain-types #10, blockchain #42 and KB #87 together.</span></label></li>
+    </ol>
+  </section>
+
+  <footer>Generated by <code>story-6-12-review.gen.py</code> from git, the footprint JSON and values read out of the test sources;
+    local working file, not published.</footer>
+</main>
+</div>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>
+
+</body></html>

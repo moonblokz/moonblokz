@@ -1,0 +1,12 @@
+moonblokz-chain-types 04d4e08d64440c98436897d258a1db869cc1ac24 dirty=0
+moonblokz-crypto-lib 9f6a3d3dc2a03b5099c7610d8fd8de2e7a862362 dirty=0
+moonblokz-vm efa554775fd229afb0b96b1199e8b03421f8da8a dirty=0
+moonblokz-configuration f6dfb180aab3c5b2b9a470eb6f4da5df7e9ac090 dirty=0
+moonblokz-vote d37be3ba58db1aad24532bf0badd237f46907119 dirty=0
+moonblokz-mempool da9680e5ecdf68987c7f18d01419a5becc41b5a2 dirty=0
+moonblokz-storage a41b204075010b65e70be8dde8d7adb8b6a585ba dirty=0
+moonblokz-blockchain 0a5b1955af2362d38f583f503cb4b7cd953e795b dirty=0
+moonblokz-radio-lib 13bfa83e19bea7876f936926c5ffd5a86f468726 dirty=0
+moonblokz-node-runtime fb8e9e3dd6322d0f85e4a4d1ba838d131c301a16 dirty=0
+moonblokz-node-rp2040 947e62eaa919f89f786c44d8e1df6878cac0f2aa dirty=0
+moonblokz-radio-simulator 220e2dd1a44ddf055a8c12f2fd842bb61fdc00de dirty=0

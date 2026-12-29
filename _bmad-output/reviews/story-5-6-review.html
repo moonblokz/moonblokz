@@ -1,0 +1,1620 @@
+<meta charset="utf-8">
+<title>Story 5.6 review &#x2014; moonblokz-vm</title>
+<style>
+:root{
+ --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+ --faint:#8b95a5;--border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;
+ --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#12703c;
+ --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#a52f2f;
+ --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+ --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.05);
+ --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --faint:#6c7889;--border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#6cd18e;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f0a0a0;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+ }
+}
+:root[data-theme="dark"]{
+ --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+ --faint:#6c7889;--border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;
+ --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#6cd18e;
+ --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f0a0a0;
+ --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+ --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);
+     font-size:15px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{display:grid;grid-template-columns:262px minmax(0,1fr);gap:34px;
+      max-width:1420px;margin:0 auto;padding:26px 26px 90px}
+nav{position:sticky;top:26px;align-self:start;max-height:calc(100vh - 52px);overflow-y:auto;
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:16px 12px;box-shadow:var(--shadow);font-size:13px}
+nav .grp{font-size:10.5px;letter-spacing:.10em;text-transform:uppercase;color:var(--faint);
+         margin:14px 8px 5px;font-weight:700}
+nav .grp:first-child{margin-top:0}
+nav a{display:block;padding:5px 9px;border-radius:6px;color:var(--muted);
+      text-decoration:none;border-left:2px solid transparent}
+nav a:hover{background:var(--surface2);color:var(--ink)}
+nav a.active{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+main{min-width:0}
+section{margin-bottom:38px;scroll-margin-top:20px}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px;letter-spacing:-.015em}
+h2{font-size:18px;margin:0 0 14px;letter-spacing:-.01em;padding-bottom:9px;border-bottom:1px solid var(--border)}
+h3{font-size:14.5px;margin:0 0 4px}
+.eyebrow{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:7px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+       padding:18px 20px;box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 12px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+      padding:8px 13px;box-shadow:var(--shadow);min-width:96px}
+.chip .k{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.chip .v{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3}
+.chip .v.ok{color:var(--ok)}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;border:1px solid var(--border);margin:12px 0 8px}
+.bar i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted)}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);
+         padding:11px 15px;border-radius:0 8px 8px 0;font-size:13.5px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);
+      border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+thead th{position:sticky;top:0;background:var(--surface2);text-align:left;font-size:10.5px;
+         letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+         padding:9px 12px;border-bottom:1px solid var(--border);z-index:2}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+td code,li code,p code,.expl code{font-family:var(--mono);font-size:12px;
+      background:var(--surface2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+.tw{overflow-x:auto;border-radius:10px}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+      padding:2px 8px;border-radius:20px;border:1px solid;text-transform:uppercase}
+.p-add{color:var(--ok);border-color:var(--ok)}
+.p-mod{color:var(--warn);border-color:var(--warn)}
+.p-risk{color:var(--risk);border-color:var(--risk)}
+.p-fr{color:var(--accent);border-color:var(--accent)}
+.p-ok{color:var(--ok);border-color:var(--ok)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+      box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+.card .hd{padding:15px 20px 13px;border-bottom:1px solid var(--border)}
+.kick{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.card h3 code{font-size:13.5px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.expl{padding:15px 20px;font-size:13.5px}
+.expl dt{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);
+         font-weight:700;margin-top:11px}
+.expl dt:first-child{margin-top:0}
+.expl dd{margin:3px 0 0}
+.expl ul{margin:6px 0 0;padding-left:19px}
+.expl li{margin-bottom:3px}
+.scr{margin:14px 20px;padding:11px 15px;border-radius:8px;font-size:13px;border-left:3px solid}
+.scr b{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px}
+.s-warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.s-warn b{color:var(--warn)}
+.s-risk{border-color:var(--risk);background:color-mix(in srgb,var(--risk) 10%,transparent)}
+.s-risk b{color:var(--risk)}
+.code{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:11px;color:var(--muted);padding:7px 16px;
+     border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.cap .ln{color:var(--faint)}
+.cw{overflow-x:auto;padding:8px 0}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+    padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+#tip{position:fixed;z-index:99;max-width:420px;background:var(--ink);color:var(--bg);
+     font-size:12.5px;line-height:1.5;padding:8px 12px;border-radius:7px;pointer-events:none;
+     opacity:0;transition:opacity .1s;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+#tip.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+.dgrid{display:block}
+.diagram{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+         padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.diagram pre.mermaid{font-family:var(--mono);font-size:11.5px;color:var(--muted);
+                     overflow-x:auto;margin:0}
+.dcap{font-size:12.5px;color:var(--muted);margin-top:11px;text-align:center}
+.ck{list-style:none;padding:0;margin:0}
+.ck li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)}
+.ck li:last-child{border-bottom:none}
+.ck input{margin-top:3px;accent-color:var(--accent);flex-shrink:0}
+.ck label{font-size:13.5px;cursor:pointer}
+.ck label.done{text-decoration:line-through;color:var(--faint)}
+.foot{color:var(--muted);font-size:12.5px;border-top:1px solid var(--border);padding-top:16px}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}nav{position:static;max-height:none}}
+</style>
+<div id="tip"></div>
+<div class="wrap">
+<nav><div class="grp">Overview</div><a href="#top">Header and stats</a><a href="#coverage">What is shown</a><a href="#shape">Shape of the change</a><div class="grp">Orientation</div><a href="#api">API surface</a><a href="#ac">AC to code to test</a><a href="#findings">Review findings</a><div class="grp">Code</div><a href="#f-lib">src/lib.rs</a><a href="#f-asm">tools/vm-asm</a><a href="#f-dis">tools/vm-dis</a><a href="#f-man">Manifests</a><div class="grp">Verification</div><a href="#tests">Tests</a><a href="#check">Reviewer checklist</a></nav>
+<main>
+
+<section id="top">
+  <div class="eyebrow">Story review companion</div>
+  <h1>Story 5.6 &#x2014; <code>moonblokz-vm</code> bytecode engine and toolchain</h1>
+  <p class="sub">A new crate: a <code>no_std</code>, no-alloc stack machine that computes
+  chain-configurable parameters, with its assembler and disassembler.
+  <code>c1d70a5..d63188e</code> on <code>main</code>, four commits.
+  Design authority: <code>moonblokz-configuration-specification.md</code> &#xA7;7 and &#xA7;11.</p>
+
+  <div class="chips">
+    <div class="chip"><div class="k">Files changed</div><div class="v">11</div></div>
+    <div class="chip"><div class="k">Lines added</div><div class="v">+2596</div></div>
+    <div class="chip"><div class="k">Lines removed</div><div class="v">0</div></div>
+    <div class="chip"><div class="k">Tests</div><div class="v ok">0 &#x2192; 68</div></div>
+    <div class="chip"><div class="k">Clippy</div><div class="v ok">0</div></div>
+    <div class="chip"><div class="k">Unsafe</div><div class="v ok">forbidden</div></div>
+    <div class="chip"><div class="k">Dependencies</div><div class="v ok">0</div></div>
+    <div class="chip"><div class="k">Device flash</div><div class="v">2.9 KB</div></div>
+  </div>
+</section>
+
+<section id="coverage">
+  <h2>What this page shows, and what it does not</h2>
+  <div class="panel">
+    <p class="sub" style="margin:0 0 6px">Of the 2596 lines added across 11 files,
+    <b>2532</b> are in the eight source files below; the remaining 64 are <code>README.md</code>,
+    <code>.gitignore</code> and the root manifest, of which the manifest is shown anyway because
+    AC9 lives there. This is how the 2532 splits:</p>
+    <div class="bar">
+      <i style="width:34.99%;background:var(--accent)"></i>
+      <i style="width:14.3%;background:var(--muted)"></i>
+      <i style="width:42.61%;background:var(--ok)"></i>
+      <i style="width:8.1%;background:var(--faint)"></i>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--accent)"></span>Production logic <b>886</b></span>
+      <span><span class="sw" style="background:var(--muted)"></span>Doc-comments <b>362</b></span>
+      <span><span class="sw" style="background:var(--ok)"></span>Test code <b>1079</b></span>
+      <span><span class="sw" style="background:var(--faint)"></span>Comments, blanks, attributes <b>205</b></span>
+    </div>
+    <p class="sub" style="margin:14px 0 0"><b>1077 lines are rendered as diffs below</b>
+    &#x2014; every line of production logic except six (two crate attributes and four
+    <code>use</code> statements), plus the surrounding non-doc comments, attributes and blanks that
+    make the code readable. Doc-comments are elided behind a
+    <span style="font-family:var(--mono)">&#x22EF;</span> marker that states how many lines went;
+    test code is tabulated rather than shown. Nothing else is omitted.</p>
+    <div class="tw" style="margin-top:14px"><table>
+      <thead><tr><th>File</th><th style="width:110px">Production logic</th><th style="width:110px">Rendered</th><th>Not rendered</th></tr></thead>
+      <tbody><tr><td><code>src/lib.rs</code></td><td>403</td><td>482</td><td>crate attributes only</td></tr>
+<tr><td><code>tools/vm-asm/src/lib.rs</code></td><td>212</td><td>248</td><td>two <code>use</code> lines</td></tr>
+<tr><td><code>tools/vm-asm/src/main.rs</code></td><td>56</td><td>64</td><td>&#x2014;</td></tr>
+<tr><td><code>tools/vm-dis/src/lib.rs</code></td><td>140</td><td>174</td><td>two <code>use</code> lines</td></tr>
+<tr><td><code>tools/vm-dis/src/main.rs</code></td><td>43</td><td>49</td><td>&#x2014;</td></tr>
+<tr><td><code>tools/*/Cargo.toml</code></td><td>32</td><td>39</td><td>&#x2014;</td></tr>
+<tr><td><code>src/tests.rs</code></td><td>0</td><td>0</td><td>1079 test lines, tabulated below instead</td></tr></tbody></table></div>
+  </div>
+  <div class="callout"><b>Reading order that works.</b> The two diagrams give you the interpreter's
+  spine, the AC table gives traceability, and the findings panel tells you where the risk actually
+  concentrated. Only then the change cards. The one worth the most scrutiny is
+  <code>GETPARAM</code>.</div>
+</section>
+
+<section id="shape">
+  <h2>Shape of the change</h2>
+  <div class="diagram">
+    <pre class="mermaid">flowchart TD
+  A["fetch opcode at pc"] --&gt; B["cost-table lookup"]
+  B --&gt;|"cost is 0"| T1["Trapped: UndefinedOpcode"]
+  B --&gt;|"cost is nonzero"| C["charge fuel"]
+  C --&gt;|"budget short"| T2["OutOfFuel"]
+  C --&gt;|"charged"| D["dispatch on opcode"]
+  D --&gt;|"RET"| G["Completed(value)"]
+  D --&gt;|"guard fails"| T3["Trapped: one of six other reasons"]
+  D --&gt;|"advance pc, or jump"| A</pre>
+    <div class="dcap">The interpreter loop. An undefined byte traps before it can spend fuel, so the
+    two outcomes never race; every arm either returns or moves the program counter.</div>
+  </div>
+  <div class="diagram">
+    <pre class="mermaid">flowchart TD
+  A["GETPARAM key, argc"] --&gt; B["compare argc with stack depth"]
+  B --&gt;|"argc above depth"| T1["Trapped: StackUnderflow"]
+  B --&gt;|"argc within depth"| C["compare nesting depth with the bound"]
+  C --&gt;|"at the bound"| T2["Trapped: NestingDepthExceeded"]
+  C --&gt;|"below the bound"| D["host.call with the stack slice as it stands"]
+  D --&gt;|"host declines"| T3["Trapped: HostCallUnresolved"]
+  D --&gt;|"host resolves"| E["drop argc operands, push the value"]
+  E --&gt;|"argc is 0 and the stack was full"| T4["Trapped: StackOverflow"]
+  E --&gt;|"otherwise"| F["continue at pc plus 3"]</pre>
+    <div class="dcap">The host round-trip after the review. The key travels beside the arguments, so
+    the stack slice goes across untouched and only the argument-less form can overflow.</div>
+  </div>
+</section>
+
+<section id="api">
+  <h2>API surface</h2>
+  <div class="tw"><table>
+  <thead><tr><th>Item</th><th>Returns</th><th>Kind</th><th>This story</th><th>Consumer</th></tr></thead>
+  <tbody><tr><td><code>Vm::&lt;S,L,N&gt;::execute(program, args, fuel, host)</code></td><td><code>VmOutcome</code></td><td>assoc fn</td><td>Built</td><td>5.6</td></tr>
+<tr><td><code>VmHost::call(func_id, selector, args, fuel)</code></td><td><code>Option&lt;u64&gt;</code></td><td>trait method</td><td>Built; implemented by 5.7</td><td>5.7</td></tr>
+<tr><td><code>Fuel::new(limit)</code></td><td><code>Fuel</code></td><td>ctor</td><td>Built</td><td>5.6</td></tr>
+<tr><td><code>instruction(opcode)</code></td><td><code>Option&lt;InstructionInfo&gt;</code></td><td>fn</td><td>Built; consumed by the tools only</td><td>5.6</td></tr>
+<tr><td><code>INSTRUCTIONS</code>, <code>HOST_RESOLVE_PARAMETER</code>, <code>mod opcode</code></td><td>consts</td><td>data</td><td>Built</td><td>5.6</td></tr>
+<tr><td><code>assemble(source)</code> / <code>disassemble(bytes)</code></td><td><code>Result&lt;_, _&gt;</code></td><td>tool lib fn</td><td>Built; <code>config-encoder</code> links <code>vm-asm</code> as a library</td><td>5.7</td></tr></tbody></table></div>
+</section>
+
+<section id="ac">
+  <h2>Acceptance criteria, code, and tests</h2>
+  <p class="sub">The traceability spine. Every criterion resolves to code and to at least one test,
+  except AC9, whose gate is a command rather than a test.</p>
+  <div class="tw"><table>
+  <thead><tr><th style="width:44px">AC</th><th>Requires</th><th style="width:18%">Lives in</th><th>Covered by</th></tr></thead>
+  <tbody><tr><td>AC1</td><td>Program encoding: bare byte string, LE immediates, sequential decode, <code>RET</code> need not be last, <code>i16</code> displacements relative to the following instruction, mid-instruction destinations meaningful</td><td><code>machine</code>, <code>loop</code></td><td><code>control_and_return</code>, <code>ret_need_not_be_the_final_byte</code>, <code>constants_are_zero_extended_little_endian</code>, <code>a_jump_into_the_middle_of_an_instruction_decodes_deterministically</code></td></tr>
+<tr><td>AC2</td><td>Opcode space partitioned in aligned 16-byte groups; <code>0x00</code> permanently unallocated; every reserved opcode undefined</td><td><code>mod opcode</code>, <code>INSTRUCTIONS</code>, <code>COST</code></td><td><code>opcode_groups_match_the_specified_partition</code>, <code>every_unallocated_opcode_traps</code> (all 222 bytes), <code>zero_filled_buffer_traps_at_offset_zero</code></td></tr>
+<tr><td>AC3</td><td>All 34 instructions per the reference table, including the three totality rules; <code>GETPARAM key, argc</code> consumes exactly <code>argc</code></td><td>the dispatch arms</td><td><code>arithmetic</code>, <code>bitwise</code>, <code>comparison_pushes_one_or_zero</code>, <code>division_and_modulo_by_zero_yield_zero</code>, <code>shifts_of_sixty_four_or_more_yield_zero</code>, <code>addition_subtraction_and_multiplication_saturate</code>, <code>no_operand_combination_traps_an_arithmetic_instruction</code></td></tr>
+<tr><td>AC4</td><td>Typed outcome, no policy; all eight failure conditions implemented and reported</td><td><code>VmOutcome</code>, <code>TrapReason</code>, the four macros</td><td>one <code>trap_*</code> test per condition; every variant asserted</td></tr>
+<tr><td>AC5</td><td>Fuel charged per instruction from a cost table; one budget per invocation shared across nesting; the limit is caller-supplied</td><td><code>COST</code>, <code>Fuel::charge</code></td><td><code>fuel_is_charged_once_per_instruction</code>, <code>fuel_exhaustion_at_the_exact_boundary</code>, <code>fuel_exhausted_mid_program_by_a_loop</code>, <code>nested_evaluation_draws_from_the_callers_budget</code></td></tr>
+<tr><td>AC6</td><td>Single host entry point; <code>HOST_RESOLVE_PARAMETER</code>; fuel threaded through; <code>None</code> propagates; the crate learns nothing about a parameter</td><td><code>VmHost</code>, <code>GETPARAM</code></td><td><code>getparam_consumes_exactly_the_declared_arity</code>, <code>getparam_arguments_are_passed_deepest_first</code>, <code>a_declared_count_the_registry_disagrees_with_is_the_hosts_to_refuse</code>, <code>a_host_that_declines_one_key_still_serves_another</code></td></tr>
+<tr><td>AC7</td><td>No instruction reads remaining fuel; nothing node-local reachable; local slots zero-initialised</td><td>absence, enforced by the opcode space</td><td><code>every_unallocated_opcode_traps</code> is the strongest available form; <code>locals_are_zero_initialised</code></td></tr>
+<tr><td>AC8</td><td>Textual form and toolchain; canonical emission; the round trip</td><td><code>vm-asm</code>, <code>vm-dis</code></td><td>13 assembler tests, 12 disassembler tests, <code>every_opcode_round_trips</code>, <code>the_specification_examples_round_trip</code></td></tr>
+<tr><td>AC9</td><td><code>no_std</code>, no-alloc, nothing beyond <code>core</code>; tools as separate <code>std</code> packages; dep-graph gate empty; crate registered in root <code>AGENTS.md</code></td><td>the three manifests, <code>#![no_std]</code>, <code>#![forbid(unsafe_code)]</code></td><td>gate is a command, not a test: <code>cargo tree -p moonblokz-vm -e normal</code> returns the crate alone</td></tr></tbody></table></div>
+</section>
+
+<section id="findings">
+  <h2>Code-review findings</h2>
+  <p class="sub">One self-review round, 2026-08-16, against a fresh-context pass. Five of the six
+  were found by the fresh pass rather than by me &#x2014; worth knowing before you start your own.
+  All six reproduced before any fix.</p>
+  <div class="tw"><table>
+  <thead><tr><th style="width:34px">#</th><th style="width:74px">Severity</th><th style="width:130px">Class</th><th>Finding</th><th style="width:29%">Resolution</th></tr></thead>
+  <tbody><tr><td>1</td><td><span class="pill p-risk">risk</span></td><td>Correctness</td><td><code>GETPARAM</code> trapped <code>StackOverflow</code> on a full stack even when it consumed one operand and pushed one result &#x2014; a net stack effect of zero, which specification &#xA7;7.3 says cannot exceed the maximum depth. A permitted program fell to the fallback tier.</td><td><b>Fixed at the cause.</b> The host call takes the selector as its own parameter, so the operand-stack slice is passed as it stands: no copy, no borrowed slot. Specification &#xA7;7.4 amended. Regression test <code>getparam_with_arguments_fits_on_a_full_stack</code>.</td></tr>
+<tr><td>2</td><td><span class="pill p-mod">warn</span></td><td>Panic path</td><td><code>parse_hex</code> checked byte-length parity and then sliced by byte, so a multi-byte character panicked mid-character (<code>--hex "a&#xF1;b"</code>) instead of being reported.</td><td><b>Fixed.</b> Non-hex characters are rejected before any indexing; test asserts the character is named.</td></tr>
+<tr><td>3</td><td><span class="pill p-mod">warn</span></td><td>Documentation drift</td><td>The <code>README</code>'s <code>vm-dis</code> example still carried the pre-<code>argc</code> six-byte encoding. It decoded to <code>GETPARAM 1, 16</code> / <code>JMP 323</code> and exited zero &#x2014; silent nonsense rather than a failure.</td><td><b>Fixed.</b> Updated to the seven-byte form.</td></tr>
+<tr><td>4</td><td><span class="pill p-mod">warn</span></td><td>Contradicts the specification</td><td><code>vm-dis</code>'s rustdoc claimed the round trip stays exact for a destination outside the program. It does not: <code>vm-asm</code> refuses such a jump, because &#xA7;11 asks it for that diagnostic.</td><td><b>Fixed.</b> The doc now separates the mid-instruction case, which does round-trip, from the out-of-range case, which does not.</td></tr>
+<tr><td>5</td><td><span class="pill p-mod">warn</span></td><td>Misleading diagnostic</td><td><code>ADD 1 2</code> reported that <code>ADD</code> takes one operand. It takes none.</td><td><b>Fixed.</b> Zero-immediate instructions fall through to their own arm, which names the first spurious operand.</td></tr>
+<tr><td>6</td><td><span class="pill p-fr">info</span></td><td>Scope</td><td>&#xA7;11 named an out-of-range operand index among the assembler's diagnostics, but <code>LOAD 200</code> assembles cleanly.</td><td><b>Accepted as runtime-only</b> (project lead, 2026-08-16). The assembler has no bound to check: <code>ARG</code> is bounded by registry arity, <code>LOAD</code> / <code>STORE</code> by a deployment constant. &#xA7;11 corrected to say so.</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="f-lib">
+  <h2>src/lib.rs <span class="pill p-add">+782</span></h2>
+  <p class="sub">The engine: opcode space, instruction and cost tables, fuel, host seam, outcome
+  types, and the interpreter.</p>
+  <div class="card"><div class="hd"><div class="kick">Added &#x2014; permanent wire format</div><h3><code>mod opcode</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC2</span><span class="pill p-fr">FR56</span></div></div><div class="expl"><dl><dt>What</dt><dd>Every allocated opcode byte, grouped in the aligned 16-byte partition the specification fixes: control, constants, stack, locals and arguments, arithmetic, bitwise, comparison, host calls.</dd><dt>Why it matters</dt><dd>Bytecode is permanent &#x2014; once a chain exists, a program's bytes cannot be reinterpreted. The space is partitioned up front, with room current instructions do not need left explicitly reserved, so later additions extend the encoding rather than filling whatever bytes happened to be free.</dd><dt>Implementation notes</dt><dd><ul><li><code>0x00</code> is permanently unallocated: the most likely accidental program is a run of zero bytes, and this makes such a buffer trap on its first instruction.</li><li>Every reserved byte in an allocated group is undefined too, not merely unassigned.</li></ul></dd></dl></div><div class="code"><div class="cap">src/lib.rs<span class="ln">L77&#x2013;192</span></div><div class="cw">
+<div class="cl el">26 doc-comment lines elided</div>
+<div class="cl add">pub mod opcode {</div>
+<div class="cl add">    // Control and return.</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const RET: u8 = 0x01;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const JMP: u8 = 0x02;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const JMPZ: u8 = 0x03;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const JMPNZ: u8 = 0x04;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    // Constants.</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const PUSH_U8: u8 = 0x10;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const PUSH_U16: u8 = 0x11;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const PUSH_U32: u8 = 0x12;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const PUSH_U64: u8 = 0x13;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    // Stack.</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const POP: u8 = 0x20;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const DUP: u8 = 0x21;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const SWAP: u8 = 0x22;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    // Locals and arguments.</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const LOAD: u8 = 0x30;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const STORE: u8 = 0x31;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const ARG: u8 = 0x32;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    // Arithmetic.</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const ADD: u8 = 0x40;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const SUB: u8 = 0x41;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const MUL: u8 = 0x42;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const DIV: u8 = 0x43;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const MOD: u8 = 0x44;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const MIN: u8 = 0x45;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const MAX: u8 = 0x46;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    // Bitwise.</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const AND: u8 = 0x50;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const OR: u8 = 0x51;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const XOR: u8 = 0x52;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const NOT: u8 = 0x53;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const SHL: u8 = 0x54;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const SHR: u8 = 0x55;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    // Comparison.</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const EQ: u8 = 0x60;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const NE: u8 = 0x61;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const LT: u8 = 0x62;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const LTE: u8 = 0x63;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const GT: u8 = 0x64;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub const GTE: u8 = 0x65;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    // Host calls.</div>
+<div class="cl el">2 doc-comment lines elided</div>
+<div class="cl add">    pub const GETPARAM: u8 = 0x70;</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">#[derive(Clone, Copy, PartialEq, Eq)]</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; single source of truth</div><h3><code>Imm</code>, <code>InstructionInfo</code>, <code>INSTRUCTIONS</code>, <code>COST</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC2</span><span class="pill p-fr">AC5</span></div></div><div class="expl"><dl><dt>What</dt><dd>The immediate kinds, the per-instruction descriptor, the 34-entry instruction table, a lookup, and the 256-entry cost table derived from the table at compile time.</dd><dt>Why it matters</dt><dd>The ISA is described in exactly one place, so the interpreter, the assembler and the disassembler cannot drift apart on what a byte means. Fuel cost is consensus-critical: a repricing changes which programs exhaust their budget and therefore changes returned values, so the table exists from the start rather than being retrofitted.</dd><dt>Implementation notes</dt><dd><ul><li>A cost of <code>0</code> also <em>defines</em> &quot;unallocated&quot;, which is what the interpreter tests to reject an opcode.</li><li><code>INSTRUCTIONS</code> is a <code>const</code>, so the mnemonic strings are consumed at compile time and never reach the device &#x2014; verified: zero occurrences in the thumbv6m archive.</li></ul></dd></dl></div><div class="scr s-warn"><b>Scrutinise</b>Two meanings in one table: fuel cost and allocation. Consistent today because every allocated instruction costs exactly 1, but a future instruction that legitimately costs 0 fuel would silently become undefined. Confirm that is a bargain you want.</div><div class="code"><div class="cap">src/lib.rs<span class="ln">L190&#x2013;320</span></div><div class="cw">
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">#[derive(Clone, Copy, PartialEq, Eq)]</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl add">pub enum Imm {</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    None,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    U8,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    U8Pair,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    U16,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    U32,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    U64,</div>
+<div class="cl el">2 doc-comment lines elided</div>
+<div class="cl add">    Rel16,</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">impl Imm {</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add" data-tip="Drives both the interpreter&#x27;s immediate reads and the tools&#x27; decoding.">    pub const fn size(self) -&gt; usize {</div>
+<div class="cl add">        match self {</div>
+<div class="cl add">            Imm::None =&gt; 0,</div>
+<div class="cl add">            Imm::U8 =&gt; 1,</div>
+<div class="cl add">            Imm::U8Pair | Imm::U16 | Imm::Rel16 =&gt; 2,</div>
+<div class="cl add">            Imm::U32 =&gt; 4,</div>
+<div class="cl add">            Imm::U64 =&gt; 8,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">6 doc-comment lines elided</div>
+<div class="cl add">#[derive(Clone, Copy)]</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl add">pub struct InstructionInfo {</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub opcode: u8,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub mnemonic: &amp;&#x27;static str,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub imm: Imm,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub cost: u8,</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">const fn insn(opcode: u8, mnemonic: &amp;&#x27;static str, imm: Imm) -&gt; InstructionInfo {</div>
+<div class="cl add">    InstructionInfo { opcode, mnemonic, imm, cost: 1 }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">pub const INSTRUCTIONS: [InstructionInfo; 34] = {</div>
+<div class="cl add">    use crate::opcode as op;</div>
+<div class="cl add">    [</div>
+<div class="cl add">        insn(op::RET, &quot;RET&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::JMP, &quot;JMP&quot;, Imm::Rel16),</div>
+<div class="cl add">        insn(op::JMPZ, &quot;JMPZ&quot;, Imm::Rel16),</div>
+<div class="cl add">        insn(op::JMPNZ, &quot;JMPNZ&quot;, Imm::Rel16),</div>
+<div class="cl add">        insn(op::PUSH_U8, &quot;PUSH_U8&quot;, Imm::U8),</div>
+<div class="cl add">        insn(op::PUSH_U16, &quot;PUSH_U16&quot;, Imm::U16),</div>
+<div class="cl add">        insn(op::PUSH_U32, &quot;PUSH_U32&quot;, Imm::U32),</div>
+<div class="cl add">        insn(op::PUSH_U64, &quot;PUSH_U64&quot;, Imm::U64),</div>
+<div class="cl add">        insn(op::POP, &quot;POP&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::DUP, &quot;DUP&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::SWAP, &quot;SWAP&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::LOAD, &quot;LOAD&quot;, Imm::U8),</div>
+<div class="cl add">        insn(op::STORE, &quot;STORE&quot;, Imm::U8),</div>
+<div class="cl add">        insn(op::ARG, &quot;ARG&quot;, Imm::U8),</div>
+<div class="cl add">        insn(op::ADD, &quot;ADD&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::SUB, &quot;SUB&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::MUL, &quot;MUL&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::DIV, &quot;DIV&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::MOD, &quot;MOD&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::MIN, &quot;MIN&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::MAX, &quot;MAX&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::AND, &quot;AND&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::OR, &quot;OR&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::XOR, &quot;XOR&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::NOT, &quot;NOT&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::SHL, &quot;SHL&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::SHR, &quot;SHR&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::EQ, &quot;EQ&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::NE, &quot;NE&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::LT, &quot;LT&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::LTE, &quot;LTE&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::GT, &quot;GT&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::GTE, &quot;GTE&quot;, Imm::None),</div>
+<div class="cl add">        insn(op::GETPARAM, &quot;GETPARAM&quot;, Imm::U8Pair),</div>
+<div class="cl add">    ]</div>
+<div class="cl add">};</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">pub fn instruction(opcode: u8) -&gt; Option&lt;InstructionInfo&gt; {</div>
+<div class="cl add">    let mut i = 0;</div>
+<div class="cl add">    while i &lt; INSTRUCTIONS.len() {</div>
+<div class="cl add">        if INSTRUCTIONS[i].opcode == opcode {</div>
+<div class="cl add">            return Some(INSTRUCTIONS[i]);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        i += 1;</div>
+<div class="cl add">    }</div>
+<div class="cl add">    None</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">12 doc-comment lines elided</div>
+<div class="cl add" data-tip="Built by const evaluation from INSTRUCTIONS, so the two can never disagree.">const COST: [u8; 256] = {</div>
+<div class="cl add">    let mut table = [0u8; 256];</div>
+<div class="cl add">    let mut i = 0;</div>
+<div class="cl add">    while i &lt; INSTRUCTIONS.len() {</div>
+<div class="cl add">        table[INSTRUCTIONS[i].opcode as usize] = INSTRUCTIONS[i].cost;</div>
+<div class="cl add">        i += 1;</div>
+<div class="cl add">    }</div>
+<div class="cl add">    table</div>
+<div class="cl add">};</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; shared execution budget</div><h3><code>Fuel</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC5</span></div></div><div class="expl"><dl><dt>What</dt><dd>The per-invocation budget, carrying both remaining fuel and the current <code>GETPARAM</code> nesting depth.</dd><dt>Why it matters</dt><dd>One budget serves an entire invocation and is shared across nesting. Per-sub-evaluation budgets would let a program compose arbitrarily many sub-evaluations, each individually under the limit, and evade the bound entirely.</dd><dt>Implementation notes</dt><dd><ul><li>Depth lives here because the host signature threads exactly one value through a nested call, and depth is the other quantity that must be shared.</li><li>Only <code>new</code> is public: no accessor, because nothing in this story needs one.</li><li><code>charge</code> uses <code>checked_sub</code>, so exhaustion is a clean boolean rather than a wrap.</li></ul></dd></dl></div><div class="code"><div class="cap">src/lib.rs<span class="ln">L326&#x2013;364</span></div><div class="cw">
+<div class="cl el">16 doc-comment lines elided</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl add">pub struct Fuel {</div>
+<div class="cl add">    remaining: u32,</div>
+<div class="cl add">    depth: u16,</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">impl Fuel {</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub fn new(limit: u32) -&gt; Self {</div>
+<div class="cl add">        Self { remaining: limit, depth: 0 }</div>
+<div class="cl add">    }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    fn charge(&amp;mut self, cost: u8) -&gt; bool {</div>
+<div class="cl add" data-tip="Exhaustion is detected before the subtraction lands, so the counter never wraps past zero.">        match self.remaining.checked_sub(cost as u32) {</div>
+<div class="cl add">            Some(rest) =&gt; {</div>
+<div class="cl add">                self.remaining = rest;</div>
+<div class="cl add">                true</div>
+<div class="cl add">            }</div>
+<div class="cl add">            None =&gt; false,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Modified in review &#x2014; the crate's whole coupling to MoonBlokz</div><h3><code>VmHost</code> and <code>HOST_RESOLVE_PARAMETER</code></h3><div class="tags"><span class="pill p-mod">mod</span><span class="pill p-fr">AC6</span><span class="pill p-risk">finding 1</span></div></div><div class="expl"><dl><dt>What</dt><dd>A single callback. The parameter identifier arrives as <code>selector</code>, beside the arguments rather than inside them.</dd><dt>Why it matters</dt><dd>This shape is what lets the machine hand over a slice of its own operand stack untouched. Folding the identifier into <code>args</code> meant building <code>[key, a0, ...]</code> somewhere, and the only place to build it without a second array is the stack &#x2014; which borrows a free slot and produced finding 1.</dd><dt>Implementation notes</dt><dd><ul><li><code>func_id</code> stays general so later host capabilities are new identifiers rather than new trait methods.</li><li><code>args.len()</code> is what the <em>program</em> declared, not what the registry records. Only the host can tell the two apart, so validating the count is its job.</li></ul></dd></dl></div><div class="code"><div class="cap">src/lib.rs<span class="ln">L370&#x2013;408</span></div><div class="cw">
+<div class="cl el">2 doc-comment lines elided</div>
+<div class="cl add">pub const HOST_RESOLVE_PARAMETER: u16 = 0;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">28 doc-comment lines elided</div>
+<div class="cl add">pub trait VmHost {</div>
+<div class="cl el">4 doc-comment lines elided</div>
+<div class="cl add" data-tip="selector was args[0] until the review; moving it out removed a copy, a borrowed stack slot, and a deviation from the specification.">    fn call(&amp;self, func_id: u16, selector: u8, args: &amp;[u64], fuel: &amp;mut Fuel) -&gt; Option&lt;u64&gt;;</div>
+<div class="cl add">}</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; the VM reports, it does not decide</div><h3><code>TrapReason</code> and <code>VmOutcome</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC4</span></div></div><div class="expl"><dl><dt>What</dt><dd>Eight trap reasons and a three-armed outcome.</dd><dt>Why it matters</dt><dd>Mapping a non-<code>Completed</code> outcome onto a fallback is the caller's policy. The configuration module sends both onto the next resolution tier, but a different caller may need a different policy for the same outcomes, and a VM that folded the policy in could not serve one.</dd><dt>Implementation notes</dt><dd><ul><li><code>Debug</code> is a test-only derive throughout, per the crate's embedded-minimalism discipline.</li><li>Every variant is reachable and asserted by a test &#x2014; there is no decorative arm.</li></ul></dd></dl></div><div class="code"><div class="cap">src/lib.rs<span class="ln">L414&#x2013;454</span></div><div class="cw">
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">#[derive(Clone, Copy, PartialEq, Eq)]</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl add">pub enum TrapReason {</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    StackOverflow,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    StackUnderflow,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    NestingDepthExceeded,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    UndefinedOpcode,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    TruncatedInstruction,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    ControlFlowOutOfRange,</div>
+<div class="cl el">2 doc-comment lines elided</div>
+<div class="cl add">    OperandIndexOutOfRange,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    HostCallUnresolved,</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">8 doc-comment lines elided</div>
+<div class="cl add">#[derive(Clone, Copy, PartialEq, Eq)]</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl add">pub enum VmOutcome {</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    Completed(u64),</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    Trapped(TrapReason),</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    OutOfFuel,</div>
+<div class="cl add">}</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; machine state</div><h3><code>Vm&lt;STACK_DEPTH, LOCAL_SLOTS, MAX_NESTING&gt;</code> and the prologue</h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC1</span></div></div><div class="expl"><dl><dt>What</dt><dd>The type carrying the three bounds, and the four locals every execution starts from.</dd><dt>Why it matters</dt><dd>The bounds are the caller's, not the crate's: the operand stack and slot array are the only allocations, and their sizes follow from whoever hosts the VM. Both arrays are zero-initialised, so no instruction can read state never written &#x2014; an implementation-defined initial state would make a consensus-bearing value implementation-dependent.</dd><dt>Implementation notes</dt><dd><ul><li>Specification &#xA7;12 now ratifies 16 / 8 / 3, measured against this implementation.</li><li>Nothing is owned: <code>.data</code> and <code>.bss</code> are both zero bytes on thumbv6m.</li></ul></dd></dl></div><div class="code"><div class="cap">src/lib.rs<span class="ln">L460&#x2013;499</span></div><div class="cw">
+<div class="cl el">11 doc-comment lines elided</div>
+<div class="cl add">pub struct Vm&lt;const STACK_DEPTH: usize, const LOCAL_SLOTS: usize, const MAX_NESTING: usize&gt;;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">impl&lt;const STACK_DEPTH: usize, const LOCAL_SLOTS: usize, const MAX_NESTING: usize&gt;</div>
+<div class="cl add">    Vm&lt;STACK_DEPTH, LOCAL_SLOTS, MAX_NESTING&gt;</div>
+<div class="cl add">{</div>
+<div class="cl el">19 doc-comment lines elided</div>
+<div class="cl add" data-tip="Three const generics rather than crate constants, so the crate never bakes a deployment value.">    pub fn execute&lt;H: VmHost + ?Sized&gt;(program: &amp;[u8], args: &amp;[u64], fuel: &amp;mut Fuel, host: &amp;H) -&gt; VmOutcome {</div>
+<div class="cl add">        let mut stack = [0u64; STACK_DEPTH];</div>
+<div class="cl add" data-tip="Zero-initialised, which is what makes the initial state fully defined.">        let mut locals = [0u64; LOCAL_SLOTS];</div>
+<div class="cl add">        let mut sp: usize = 0;</div>
+<div class="cl add">        let mut pc: usize = 0;</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; the guards, in one place</div><h3><code>pop!</code>, <code>push!</code>, <code>binary!</code>, <code>imm!</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC4</span></div></div><div class="expl"><dl><dt>What</dt><dd>Four local macros that carry the stack-underflow, stack-overflow and immediate-truncation guards, so every arm inherits them rather than restating them.</dd><dt>Why it matters</dt><dd>These are the guards the whole failure model rests on. Writing them once means an arm cannot forget one, and the <code>return</code> inside each macro exits <code>execute</code> directly, so a failed guard cannot fall through into the body.</dd><dt>Implementation notes</dt><dd><ul><li><code>binary!</code> pops <code>b</code> then <code>a</code>, which is what makes the operand order match the specification's <code>[a b]</code> notation.</li><li><code>imm!</code> reads through <code>program.get(..)</code>, so a truncated immediate is a trap rather than a panic.</li></ul></dd></dl></div><div class="scr s-warn"><b>Scrutinise</b>Macros that <code>return</code> from the enclosing function are compact but hide control flow. Confirm each use site is somewhere an early return is correct &#x2014; in particular that no guard fires after the machine has already mutated state it should not leave half-updated.</div><div class="code"><div class="cap">src/lib.rs<span class="ln">L501&#x2013;538</span></div><div class="cw">
+<div class="cl add">        macro_rules! pop {</div>
+<div class="cl add">            () =&gt; {{</div>
+<div class="cl add">                if sp == 0 {</div>
+<div class="cl add">                    return VmOutcome::Trapped(TrapReason::StackUnderflow);</div>
+<div class="cl add">                }</div>
+<div class="cl add">                sp -= 1;</div>
+<div class="cl add">                stack[sp]</div>
+<div class="cl add">            }};</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        macro_rules! push {</div>
+<div class="cl add">            ($value:expr) =&gt; {{</div>
+<div class="cl add" data-tip="The only overflow check; GETPARAM relies on it rather than carrying its own.">                if sp == STACK_DEPTH {</div>
+<div class="cl add">                    return VmOutcome::Trapped(TrapReason::StackOverflow);</div>
+<div class="cl add">                }</div>
+<div class="cl add">                stack[sp] = $value;</div>
+<div class="cl add">                sp += 1;</div>
+<div class="cl add">            }};</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        macro_rules! binary {</div>
+<div class="cl add">            ($f:expr) =&gt; {{</div>
+<div class="cl add">                let b = pop!();</div>
+<div class="cl add">                let a = pop!();</div>
+<div class="cl add">                push!(($f)(a, b));</div>
+<div class="cl add">            }};</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        // Reads an immediate of `$len` bytes at `pc + 1`, trapping if it runs</div>
+<div class="cl add">        // past the end of the program.</div>
+<div class="cl add">        macro_rules! imm {</div>
+<div class="cl add">            ($len:expr) =&gt; {{</div>
+<div class="cl add" data-tip="Bounds-checked slice read, so a short program traps instead of panicking.">                match program.get(pc + 1..pc + 1 + $len) {</div>
+<div class="cl add">                    Some(bytes) =&gt; bytes,</div>
+<div class="cl add">                    None =&gt; return VmOutcome::Trapped(TrapReason::TruncatedInstruction),</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }};</div>
+<div class="cl add">        }</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; fetch, charge, dispatch</div><h3>The interpreter loop, <code>RET</code> and the three jumps</h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC1</span><span class="pill p-fr">AC5</span></div></div><div class="expl"><dl><dt>What</dt><dd>The preamble every instruction passes through, then the return and branch arms.</dd><dt>Why it matters</dt><dd>The order here is deliberate: an undefined byte traps before it can spend fuel, so the two outcomes never race. Backward jumps are why fuel exists and why no static verifier can work; they also make a destination landing mid-instruction reachable, which the specification deliberately permits.</dd><dt>Implementation notes</dt><dd><ul><li>Fetch past the end is <code>TruncatedInstruction</code>; a jump out of range is <code>ControlFlowOutOfRange</code>. Since the counter moves only by advance or by jump, the two partition every way of leaving the program.</li><li>The condition is popped only on the conditional arms, and only after the immediate has been read.</li></ul></dd></dl></div><div class="scr s-warn"><b>Scrutinise</b>A truncated displacement on <code>JMPZ</code> traps before the condition is consumed, leaving the stack untouched. Confirm that ordering is the one you want when both would fail.</div><div class="code"><div class="cap">src/lib.rs<span class="ln">L540&#x2013;589</span></div><div class="cw">
+<div class="cl add">        loop {</div>
+<div class="cl add">            let opcode = match program.get(pc) {</div>
+<div class="cl add">                Some(&amp;byte) =&gt; byte,</div>
+<div class="cl add">                None =&gt; return VmOutcome::Trapped(TrapReason::TruncatedInstruction),</div>
+<div class="cl add">            };</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">            // A cost of zero marks an unallocated opcode. Charging only defined</div>
+<div class="cl add">            // instructions keeps the order fixed: an undefined byte traps before</div>
+<div class="cl add">            // it can exhaust the budget.</div>
+<div class="cl add" data-tip="The cost table doubles as the definition of which bytes are instructions.">            let cost = COST[opcode as usize];</div>
+<div class="cl add">            if cost == 0 {</div>
+<div class="cl add">                return VmOutcome::Trapped(TrapReason::UndefinedOpcode);</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Charged once per executed instruction, before the body runs.">            if !fuel.charge(cost) {</div>
+<div class="cl add">                return VmOutcome::OutOfFuel;</div>
+<div class="cl add">            }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">            use crate::opcode as op;</div>
+<div class="cl add">            match opcode {</div>
+<div class="cl add">                op::RET =&gt; return VmOutcome::Completed(pop!()),</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                op::JMP | op::JMPZ | op::JMPNZ =&gt; {</div>
+<div class="cl add">                    let bytes = imm!(2);</div>
+<div class="cl add">                    let displacement = i16::from_le_bytes([bytes[0], bytes[1]]);</div>
+<div class="cl add">                    let next_pc = pc + 3;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                    let take = match opcode {</div>
+<div class="cl add">                        op::JMP =&gt; true,</div>
+<div class="cl add">                        op::JMPZ =&gt; pop!() == 0,</div>
+<div class="cl add">                        _ =&gt; pop!() != 0,</div>
+<div class="cl add">                    };</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                    if take {</div>
+<div class="cl add">                        // Displacements are relative to the address of the</div>
+<div class="cl add">                        // following instruction, so a displacement of zero falls</div>
+<div class="cl add">                        // through and a negative one loops backwards.</div>
+<div class="cl add">                        let target = next_pc as i64 + displacement as i64;</div>
+<div class="cl add" data-tip="A destination exactly at program.len() is outside the byte range and traps.">                        if target &lt; 0 || target as usize &gt;= program.len() {</div>
+<div class="cl add">                            return VmOutcome::Trapped(TrapReason::ControlFlowOutOfRange);</div>
+<div class="cl add">                        }</div>
+<div class="cl add">                        // A destination inside the program is always meaningful,</div>
+<div class="cl add">                        // including one landing mid-instruction: decoding simply</div>
+<div class="cl add">                        // resumes there. Every node decodes the same bytes the</div>
+<div class="cl add">                        // same way, so the result stays deterministic, which is</div>
+<div class="cl add">                        // the only property that matters.</div>
+<div class="cl add">                        pc = target as usize;</div>
+<div class="cl add">                    } else {</div>
+<div class="cl add">                        pc = next_pc;</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                }</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; constants, stack, locals, arguments</div><h3>Eleven data-movement arms</h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC3</span></div></div><div class="expl"><dl><dt>What</dt><dd><code>PUSH_U8</code> through <code>PUSH_U64</code>, <code>POP</code> / <code>DUP</code> / <code>SWAP</code>, and <code>LOAD</code> / <code>STORE</code> / <code>ARG</code>.</dd><dt>Why it matters</dt><dd>This is where the two out-of-range operand conditions live: a <code>LOAD</code> or <code>STORE</code> slot outside the local array, and an <code>ARG</code> index at or above the invocation's arity.</dd><dt>Implementation notes</dt><dd><ul><li>Immediates are little-endian throughout, matching the wire convention.</li><li><code>DUP</code> and <code>SWAP</code> check depth explicitly rather than going through <code>pop!</code>, because they need the operand to stay in place.</li></ul></dd></dl></div><div class="code"><div class="cap">src/lib.rs<span class="ln">L591&#x2013;654</span></div><div class="cw">
+<div class="cl add">                op::PUSH_U8 =&gt; {</div>
+<div class="cl add">                    let bytes = imm!(1);</div>
+<div class="cl add">                    push!(bytes[0] as u64);</div>
+<div class="cl add">                    pc += 2;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::PUSH_U16 =&gt; {</div>
+<div class="cl add">                    let bytes = imm!(2);</div>
+<div class="cl add">                    push!(u16::from_le_bytes([bytes[0], bytes[1]]) as u64);</div>
+<div class="cl add">                    pc += 3;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::PUSH_U32 =&gt; {</div>
+<div class="cl add">                    let bytes = imm!(4);</div>
+<div class="cl add">                    push!(u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as u64);</div>
+<div class="cl add">                    pc += 5;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::PUSH_U64 =&gt; {</div>
+<div class="cl add">                    let b = imm!(8);</div>
+<div class="cl add">                    push!(u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]));</div>
+<div class="cl add">                    pc += 9;</div>
+<div class="cl add">                }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                op::POP =&gt; {</div>
+<div class="cl add">                    pop!();</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::DUP =&gt; {</div>
+<div class="cl add">                    if sp == 0 {</div>
+<div class="cl add">                        return VmOutcome::Trapped(TrapReason::StackUnderflow);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    push!(stack[sp - 1]);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::SWAP =&gt; {</div>
+<div class="cl add">                    if sp &lt; 2 {</div>
+<div class="cl add">                        return VmOutcome::Trapped(TrapReason::StackUnderflow);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    stack.swap(sp - 1, sp - 2);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                op::LOAD =&gt; {</div>
+<div class="cl add">                    let slot = imm!(1)[0] as usize;</div>
+<div class="cl add" data-tip="The local-slot bound, checked per access rather than at load time.">                    if slot &gt;= LOCAL_SLOTS {</div>
+<div class="cl add">                        return VmOutcome::Trapped(TrapReason::OperandIndexOutOfRange);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    push!(locals[slot]);</div>
+<div class="cl add">                    pc += 2;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::STORE =&gt; {</div>
+<div class="cl add">                    let slot = imm!(1)[0] as usize;</div>
+<div class="cl add" data-tip="The local-slot bound, checked per access rather than at load time.">                    if slot &gt;= LOCAL_SLOTS {</div>
+<div class="cl add">                        return VmOutcome::Trapped(TrapReason::OperandIndexOutOfRange);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    locals[slot] = pop!();</div>
+<div class="cl add">                    pc += 2;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::ARG =&gt; {</div>
+<div class="cl add">                    let index = imm!(1)[0] as usize;</div>
+<div class="cl add" data-tip="ARG is bounded by the invocation&#x27;s arity, which is why the assembler cannot check it statically.">                    match args.get(index) {</div>
+<div class="cl add">                        Some(&amp;value) =&gt; push!(value),</div>
+<div class="cl add">                        None =&gt; return VmOutcome::Trapped(TrapReason::OperandIndexOutOfRange),</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    pc += 2;</div>
+<div class="cl add">                }</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; total by construction</div><h3>Nineteen arithmetic, bitwise and comparison arms</h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC3</span></div></div><div class="expl"><dl><dt>What</dt><dd>Seven arithmetic, six bitwise and six comparison operators, all through <code>binary!</code> except the unary <code>NOT</code>.</dd><dt>Why it matters</dt><dd>Three definitional choices make <em>every</em> arithmetic instruction total: division and modulo by zero yield <code>0</code>, shifts of 64 or more yield <code>0</code>, and subtraction saturates at <code>0</code>. With saturating addition and multiplication, no operand combination can trap &#x2014; what remains able to fail is structural, never arithmetic. A test exercises all 972 operator/boundary combinations.</dd><dt>Implementation notes</dt><dd><ul><li>Comparisons push <code>1</code> or <code>0</code> via <code>u64::from</code>.</li><li>The shift guard is <code>b &gt;= 64</code>, not a mask: masking would silently reinterpret the shift instead of yielding zero.</li></ul></dd></dl></div><div class="code"><div class="cap">src/lib.rs<span class="ln">L656&#x2013;734</span></div><div class="cw">
+<div class="cl add">                op::ADD =&gt; {</div>
+<div class="cl add">                    binary!(u64::saturating_add);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::SUB =&gt; {</div>
+<div class="cl add">                    binary!(u64::saturating_sub);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::MUL =&gt; {</div>
+<div class="cl add">                    binary!(u64::saturating_mul);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::DIV =&gt; {</div>
+<div class="cl add" data-tip="Division by zero yields zero rather than trapping, because the divisor may come from a runtime argument.">                    binary!(|a, b| if b == 0 { 0 } else { a / b });</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::MOD =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| if b == 0 { 0 } else { a % b });</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::MIN =&gt; {</div>
+<div class="cl add">                    binary!(core::cmp::min);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::MAX =&gt; {</div>
+<div class="cl add">                    binary!(core::cmp::max);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                op::AND =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| a &amp; b);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::OR =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| a | b);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::XOR =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| a ^ b);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::NOT =&gt; {</div>
+<div class="cl add">                    let a = pop!();</div>
+<div class="cl add">                    push!(!a);</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::SHL =&gt; {</div>
+<div class="cl add" data-tip="A shift of 64 or more yields zero; Rust would otherwise panic or wrap.">                    binary!(|a, b| if b &gt;= 64 { 0 } else { a &lt;&lt; b });</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::SHR =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| if b &gt;= 64 { 0 } else { a &gt;&gt; b });</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                op::EQ =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| u64::from(a == b));</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::NE =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| u64::from(a != b));</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::LT =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| u64::from(a &lt; b));</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::LTE =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| u64::from(a &lt;= b));</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::GT =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| u64::from(a &gt; b));</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                op::GTE =&gt; {</div>
+<div class="cl add">                    binary!(|a, b| u64::from(a &gt;= b));</div>
+<div class="cl add">                    pc += 1;</div>
+<div class="cl add">                }</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Modified twice &#x2014; the load-bearing change</div><h3><code>GETPARAM</code></h3><div class="tags"><span class="pill p-mod">mod</span><span class="pill p-fr">AC3</span><span class="pill p-fr">AC6</span><span class="pill p-risk">finding 1</span></div></div><div class="expl"><dl><dt>What</dt><dd>Resolves one parameter through the host, passing <code>argc</code> operands taken from the stack.</dd><dt>Why it matters / three forms</dt><dd><b>(1)</b> Originally the host was asked for the parameter's arity through an extra trait method, because the specification required the instruction to consume &quot;the declared arity&quot; and only the registry knows it. <b>(2)</b> Ratified change: the instruction became self-describing, carrying <code>argc</code> itself. <b>(3)</b> Review finding 1: the key was still written into the stack beneath the shifted arguments, which borrowed a free slot and trapped on a full stack. The selector moved out of <code>args</code> and the copy disappeared.</dd><dt>Implementation notes</dt><dd><ul><li>No <code>copy_within</code> remains: the slice is the stack as it stands.</li><li>Depth is incremented and decremented around the call, so it is restored on the declining path too.</li><li>Overflow is caught by the ordinary <code>push!</code>, correct only because consuming <code>argc</code> first makes room unless <code>argc</code> is zero.</li><li>The trailing <code>_</code> arm is unreachable &#x2014; the cost table already rejected every unallocated byte &#x2014; and exists for exhaustiveness.</li></ul></dd></dl></div><div class="scr s-risk"><b>Scrutinise</b>This is where the one real defect lived, and I did not see it: I had written a comment asserting the overflow guard was &quot;the stack bound the machine already owes&quot;, which was untrue. Check the remaining reasoning the same way &#x2014; in particular that <code>sp = base</code> before the push is what makes the net stack effect correct, and that nothing observes <code>stack</code> between the call and that assignment.</div><div class="code"><div class="cap">src/lib.rs<span class="ln">L736&#x2013;779</span></div><div class="cw">
+<div class="cl add">                op::GETPARAM =&gt; {</div>
+<div class="cl add">                    // The instruction is self-describing: it carries both the</div>
+<div class="cl add">                    // parameter it resolves and the number of operands it passes.</div>
+<div class="cl add">                    // Nothing here consults a registry, so the VM still learns</div>
+<div class="cl add">                    // only a count &#x2014; and the host, which owns the registry, is</div>
+<div class="cl add">                    // where a count that disagrees with it is caught.</div>
+<div class="cl add">                    let operands = imm!(2);</div>
+<div class="cl add">                    let key = operands[0];</div>
+<div class="cl add">                    let argc = operands[1] as usize;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                    if argc &gt; sp {</div>
+<div class="cl add">                        return VmOutcome::Trapped(TrapReason::StackUnderflow);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    if fuel.depth as usize &gt;= MAX_NESTING {</div>
+<div class="cl add">                        return VmOutcome::Trapped(TrapReason::NestingDepthExceeded);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                    // The arguments are already contiguous on the operand stack</div>
+<div class="cl add">                    // with argument 0 deepest, and the key travels beside them</div>
+<div class="cl add">                    // rather than within them, so the slice goes to the host as</div>
+<div class="cl add">                    // it stands &#x2014; no copy, and no slot borrowed to hold the key.</div>
+<div class="cl add">                    // That is what leaves the instruction&#x27;s stack effect exactly</div>
+<div class="cl add">                    // as specified: consuming `argc` and pushing one cannot</div>
+<div class="cl add">                    // overflow unless `argc` is zero, which the push below</div>
+<div class="cl add">                    // catches on its own.</div>
+<div class="cl add" data-tip="Safe because argc &gt; sp was rejected above; base is the first argument&#x27;s slot.">                    let base = sp - argc;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                    fuel.depth += 1;</div>
+<div class="cl add" data-tip="The slice is the live operand stack. Nothing mutates it during the call.">                    let resolved = host.call(HOST_RESOLVE_PARAMETER, key, &amp;stack[base..sp], fuel);</div>
+<div class="cl add" data-tip="Restored on both the resolving and the declining path.">                    fuel.depth -= 1;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add" data-tip="Consumes exactly argc, so the push below cannot overflow unless argc was zero.">                    sp = base;</div>
+<div class="cl add">                    match resolved {</div>
+<div class="cl add">                        Some(value) =&gt; push!(value),</div>
+<div class="cl add">                        None =&gt; return VmOutcome::Trapped(TrapReason::HostCallUnresolved),</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    pc += 3;</div>
+<div class="cl add">                }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                _ =&gt; return VmOutcome::Trapped(TrapReason::UndefinedOpcode),</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+</div></div></div>
+</section>
+
+<section id="f-asm">
+  <h2>tools/vm-asm <span class="pill p-add">+561</span></h2>
+  <p class="sub">A separate <code>std</code> package, library plus binary. The only place structural
+  mistakes are diagnosed, because the runtime deliberately carries no verifier.</p>
+  <div class="card"><div class="hd"><div class="kick">Added &#x2014; assembler scaffolding</div><h3><code>AsmError</code>, <code>Target</code>, <code>Parsed</code> and the lexical helpers</h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC8</span></div></div><div class="expl"><dl><dt>What</dt><dd>The diagnostic type, the two forms a jump destination can take before resolution, the per-instruction record, and the operand/label lexers including the narrowest-<code>PUSH</code> rule.</dd><dt>Why it matters</dt><dd><code>MAX_PROGRAM_LEN</code> is 255 because the configuration framing's <code>value_length</code> is one byte, not because the machine says so &#x2014; the assembler is where that limit is discovered with a message rather than by the framing refusing the value.</dd><dt>Implementation notes</dt><dd><ul><li><code>narrowest_push</code> is deterministic, so the <code>PUSH</code> alias never makes an encoding a matter of taste.</li><li>A token that parses as a number is a displacement; anything matching the label grammar is a label. The two cannot collide because a label cannot start with a digit.</li></ul></dd></dl></div><div class="code"><div class="cap">tools/vm-asm/src/lib.rs<span class="ln">L17&#x2013;124</span></div><div class="cw">
+<div class="cl el">2 doc-comment lines elided</div>
+<div class="cl add">pub const MAX_PROGRAM_LEN: usize = 255;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">#[derive(Debug, Clone, PartialEq, Eq)]</div>
+<div class="cl add">pub struct AsmError {</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub line: usize,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub message: String,</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">impl fmt::Display for AsmError {</div>
+<div class="cl add">    fn fmt(&amp;self, f: &amp;mut fmt::Formatter&lt;&#x27;_&gt;) -&gt; fmt::Result {</div>
+<div class="cl add">        if self.line == 0 {</div>
+<div class="cl add">            write!(f, &quot;{}&quot;, self.message)</div>
+<div class="cl add">        } else {</div>
+<div class="cl add">            write!(f, &quot;line {}: {}&quot;, self.line, self.message)</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">impl std::error::Error for AsmError {}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">fn err(line: usize, message: impl Into&lt;String&gt;) -&gt; AsmError {</div>
+<div class="cl add">    AsmError { line, message: message.into() }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">enum Target {</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    Label(String),</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    Displacement(i16),</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">struct Parsed {</div>
+<div class="cl add">    line: usize,</div>
+<div class="cl add">    offset: usize,</div>
+<div class="cl add">    opcode: u8,</div>
+<div class="cl add">    imm: Imm,</div>
+<div class="cl el">2 doc-comment lines elided</div>
+<div class="cl add">    value: u64,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    second: u64,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    target: Option&lt;Target&gt;,</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">impl Parsed {</div>
+<div class="cl add">    fn size(&amp;self) -&gt; usize {</div>
+<div class="cl add">        1 + self.imm.size()</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">fn lookup(mnemonic: &amp;str) -&gt; Option&lt;(u8, Imm)&gt; {</div>
+<div class="cl add">    INSTRUCTIONS</div>
+<div class="cl add">        .iter()</div>
+<div class="cl add">        .find(|i| i.mnemonic.eq_ignore_ascii_case(mnemonic))</div>
+<div class="cl add">        .map(|i| (i.opcode, i.imm))</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">fn parse_unsigned(token: &amp;str) -&gt; Option&lt;u64&gt; {</div>
+<div class="cl add">    match token.strip_prefix(&quot;0x&quot;).or_else(|| token.strip_prefix(&quot;0X&quot;)) {</div>
+<div class="cl add">        Some(hex) =&gt; u64::from_str_radix(hex, 16).ok(),</div>
+<div class="cl add">        None =&gt; token.parse::&lt;u64&gt;().ok(),</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">fn parse_signed(token: &amp;str) -&gt; Option&lt;i64&gt; {</div>
+<div class="cl add">    if let Some(rest) = token.strip_prefix(&#x27;-&#x27;) {</div>
+<div class="cl add">        parse_unsigned(rest).and_then(|v| i64::try_from(v).ok()).map(|v| -v)</div>
+<div class="cl add">    } else {</div>
+<div class="cl add">        parse_unsigned(token).and_then(|v| i64::try_from(v).ok())</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">fn is_label_name(token: &amp;str) -&gt; bool {</div>
+<div class="cl add">    let mut chars = token.chars();</div>
+<div class="cl add">    match chars.next() {</div>
+<div class="cl add">        Some(c) if c.is_ascii_alphabetic() || c == &#x27;_&#x27; =&gt; {}</div>
+<div class="cl add">        _ =&gt; return false,</div>
+<div class="cl add">    }</div>
+<div class="cl add">    chars.all(|c| c.is_ascii_alphanumeric() || c == &#x27;_&#x27;)</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">5 doc-comment lines elided</div>
+<div class="cl add" data-tip="Programs live in a 255-byte budget; PUSH_U64 out of habit spends nine bytes where two would do.">fn narrowest_push(value: u64) -&gt; (u8, Imm) {</div>
+<div class="cl add">    if value &lt;= u8::MAX as u64 {</div>
+<div class="cl add">        (opcode::PUSH_U8, Imm::U8)</div>
+<div class="cl add">    } else if value &lt;= u16::MAX as u64 {</div>
+<div class="cl add">        (opcode::PUSH_U16, Imm::U16)</div>
+<div class="cl add">    } else if value &lt;= u32::MAX as u64 {</div>
+<div class="cl add">        (opcode::PUSH_U32, Imm::U32)</div>
+<div class="cl add">    } else {</div>
+<div class="cl add">        (opcode::PUSH_U64, Imm::U64)</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; two-pass assembly, with finding 5 fixed inside</div><h3><code>assemble</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-mod">mod</span><span class="pill p-fr">AC8</span><span class="pill p-risk">finding 5</span></div></div><div class="expl"><dl><dt>What</dt><dd>Pass one parses lines, records labels against offsets and computes each instruction's size; pass two emits bytes and resolves labels to displacements.</dd><dt>Why it matters</dt><dd>This is the only place structural mistakes are diagnosed, because the runtime deliberately carries no verifier. The jump-range check here is also why a program with an out-of-range jump disassembles but does not reassemble &#x2014; the round trip is scoped to programs this tool accepts.</dd><dt>Implementation notes</dt><dd><ul><li>Sizes are known in pass one because the <code>PUSH</code> width follows from the literal and a jump is always three bytes.</li><li>Finding 5: instructions with no immediate fall through to their own arm, which names the first spurious operand instead of claiming the instruction takes one.</li><li>An out-of-range operand index is deliberately <em>not</em> checked &#x2014; see finding 6.</li></ul></dd></dl></div><div class="code"><div class="cap">tools/vm-asm/src/lib.rs<span class="ln">L126&#x2013;287</span></div><div class="cw">
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">pub fn assemble(source: &amp;str) -&gt; Result&lt;Vec&lt;u8&gt;, AsmError&gt; {</div>
+<div class="cl add">    let mut parsed: Vec&lt;Parsed&gt; = Vec::new();</div>
+<div class="cl add">    let mut labels: Vec&lt;(String, usize)&gt; = Vec::new();</div>
+<div class="cl add">    let mut offset: usize = 0;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    for (index, raw) in source.lines().enumerate() {</div>
+<div class="cl add">        let line = index + 1;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        // Everything from a `;` to the end of the line is a comment.</div>
+<div class="cl add">        let mut text = match raw.find(&#x27;;&#x27;) {</div>
+<div class="cl add">            Some(at) =&gt; &amp;raw[..at],</div>
+<div class="cl add">            None =&gt; raw,</div>
+<div class="cl add">        }</div>
+<div class="cl add">        .trim();</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        // A label is `name:`, either alone or preceding an instruction.</div>
+<div class="cl add">        if let Some(at) = text.find(&#x27;:&#x27;) {</div>
+<div class="cl add">            let name = text[..at].trim();</div>
+<div class="cl add">            if !is_label_name(name) {</div>
+<div class="cl add">                return Err(err(line, format!(&quot;`{name}` is not a valid label name&quot;)));</div>
+<div class="cl add">            }</div>
+<div class="cl add">            if labels.iter().any(|(existing, _)| existing == name) {</div>
+<div class="cl add">                return Err(err(line, format!(&quot;label `{name}` is defined more than once&quot;)));</div>
+<div class="cl add">            }</div>
+<div class="cl add">            labels.push((name.to_string(), offset));</div>
+<div class="cl add">            text = text[at + 1..].trim();</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        if text.is_empty() {</div>
+<div class="cl add">            continue;</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        // Operands are separated by a comma, whitespace, or both; normalising the</div>
+<div class="cl add">        // comma away keeps the lexer a single whitespace split.</div>
+<div class="cl add">        let normalised = text.replace(&#x27;,&#x27;, &quot; &quot;);</div>
+<div class="cl add">        let mut tokens = normalised.split_whitespace();</div>
+<div class="cl add">        let mnemonic = tokens.next().expect(&quot;non-empty text has a first token&quot;);</div>
+<div class="cl add">        let operand = tokens.next();</div>
+<div class="cl add">        let operand2 = tokens.next();</div>
+<div class="cl add">        if let Some(extra) = tokens.next() {</div>
+<div class="cl add">            return Err(err(line, format!(&quot;unexpected operand `{extra}`&quot;)));</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        // `PUSH` without a width is an alias for the narrowest encoding.</div>
+<div class="cl add">        let (op, imm) = if mnemonic.eq_ignore_ascii_case(&quot;PUSH&quot;) {</div>
+<div class="cl add">            let token = operand.ok_or_else(|| err(line, &quot;PUSH needs an operand&quot;))?;</div>
+<div class="cl add">            let value = parse_unsigned(token).ok_or_else(|| err(line, format!(&quot;`{token}` is not an unsigned integer&quot;)))?;</div>
+<div class="cl add">            narrowest_push(value)</div>
+<div class="cl add">        } else {</div>
+<div class="cl add">            lookup(mnemonic).ok_or_else(|| err(line, format!(&quot;unknown instruction `{mnemonic}`&quot;)))?</div>
+<div class="cl add">        };</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        let mut value = 0u64;</div>
+<div class="cl add">        let mut second = 0u64;</div>
+<div class="cl add">        let mut target = None;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        // Instructions with no immediate fall through to their own arm below,</div>
+<div class="cl add">        // which names the first spurious operand rather than the second.</div>
+<div class="cl add" data-tip="Finding 5: Imm::None is excluded so its own arm reports the first spurious operand, not the second.">        if !matches!(imm, Imm::None | Imm::U8Pair) &amp;&amp; let Some(extra) = operand2 {</div>
+<div class="cl add">            return Err(err(line, format!(&quot;{mnemonic} takes one operand, found `{extra}`&quot;)));</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        match imm {</div>
+<div class="cl add">            Imm::None =&gt; {</div>
+<div class="cl add">                if let Some(extra) = operand {</div>
+<div class="cl add">                    return Err(err(line, format!(&quot;{mnemonic} takes no operand, found `{extra}`&quot;)));</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">            Imm::U8Pair =&gt; {</div>
+<div class="cl add">                let key = operand.ok_or_else(|| err(line, format!(&quot;{mnemonic} needs a key and an argument count&quot;)))?;</div>
+<div class="cl add">                let count = operand2.ok_or_else(|| err(line, format!(&quot;{mnemonic} needs an argument count after the key&quot;)))?;</div>
+<div class="cl add">                value = parse_unsigned(key).ok_or_else(|| err(line, format!(&quot;`{key}` is not an unsigned integer&quot;)))?;</div>
+<div class="cl add">                second = parse_unsigned(count).ok_or_else(|| err(line, format!(&quot;`{count}` is not an unsigned integer&quot;)))?;</div>
+<div class="cl add">                if value &gt; u8::MAX as u64 {</div>
+<div class="cl add">                    return Err(err(line, format!(&quot;key {value} does not fit in 8 bits&quot;)));</div>
+<div class="cl add">                }</div>
+<div class="cl add">                if second &gt; u8::MAX as u64 {</div>
+<div class="cl add">                    return Err(err(line, format!(&quot;argument count {second} does not fit in 8 bits&quot;)));</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">            Imm::Rel16 =&gt; {</div>
+<div class="cl add">                let token = operand.ok_or_else(|| err(line, format!(&quot;{mnemonic} needs a label or displacement&quot;)))?;</div>
+<div class="cl add">                target = Some(if is_label_name(token) {</div>
+<div class="cl add">                    Target::Label(token.to_string())</div>
+<div class="cl add">                } else {</div>
+<div class="cl add">                    let displacement =</div>
+<div class="cl add">                        parse_signed(token).ok_or_else(|| err(line, format!(&quot;`{token}` is neither a label nor a displacement&quot;)))?;</div>
+<div class="cl add">                    Target::Displacement(</div>
+<div class="cl add">                        i16::try_from(displacement).map_err(|_| err(line, format!(&quot;displacement {displacement} does not fit in i16&quot;)))?,</div>
+<div class="cl add">                    )</div>
+<div class="cl add">                });</div>
+<div class="cl add">            }</div>
+<div class="cl add">            width =&gt; {</div>
+<div class="cl add">                let token = operand.ok_or_else(|| err(line, format!(&quot;{mnemonic} needs an operand&quot;)))?;</div>
+<div class="cl add">                value = parse_unsigned(token).ok_or_else(|| err(line, format!(&quot;`{token}` is not an unsigned integer&quot;)))?;</div>
+<div class="cl add">                let bits = width.size() * 8;</div>
+<div class="cl add">                if bits &lt; 64 &amp;&amp; value &gt;= (1u64 &lt;&lt; bits) {</div>
+<div class="cl add">                    return Err(err(line, format!(&quot;operand {value} does not fit in {bits} bits&quot;)));</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        parsed.push(Parsed { line, offset, opcode: op, imm, value, second, target });</div>
+<div class="cl add">        offset += parsed.last().expect(&quot;just pushed&quot;).size();</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        if offset &gt; MAX_PROGRAM_LEN {</div>
+<div class="cl add">            return Err(err(</div>
+<div class="cl add">                line,</div>
+<div class="cl add">                format!(&quot;program exceeds the {MAX_PROGRAM_LEN}-byte limit imposed by the configuration framing&quot;),</div>
+<div class="cl add">            ));</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    let total = offset;</div>
+<div class="cl add">    let mut bytes = Vec::with_capacity(total);</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    for insn in &amp;parsed {</div>
+<div class="cl add">        bytes.push(insn.opcode);</div>
+<div class="cl add">        match insn.imm {</div>
+<div class="cl add">            Imm::None =&gt; {}</div>
+<div class="cl add">            Imm::U8 =&gt; bytes.push(insn.value as u8),</div>
+<div class="cl add">            Imm::U8Pair =&gt; {</div>
+<div class="cl add">                bytes.push(insn.value as u8);</div>
+<div class="cl add">                bytes.push(insn.second as u8);</div>
+<div class="cl add">            }</div>
+<div class="cl add">            Imm::U16 =&gt; bytes.extend_from_slice(&amp;(insn.value as u16).to_le_bytes()),</div>
+<div class="cl add">            Imm::U32 =&gt; bytes.extend_from_slice(&amp;(insn.value as u32).to_le_bytes()),</div>
+<div class="cl add">            Imm::U64 =&gt; bytes.extend_from_slice(&amp;insn.value.to_le_bytes()),</div>
+<div class="cl add">            Imm::Rel16 =&gt; {</div>
+<div class="cl add">                // Displacements are relative to the address of the following</div>
+<div class="cl add">                // instruction, so the base is this instruction&#x27;s offset plus its</div>
+<div class="cl add">                // own three bytes.</div>
+<div class="cl add">                let next_pc = (insn.offset + 3) as i64;</div>
+<div class="cl add">                let displacement = match insn.target.as_ref().expect(&quot;a jump carries a target&quot;) {</div>
+<div class="cl add">                    Target::Displacement(d) =&gt; *d as i64,</div>
+<div class="cl add">                    Target::Label(name) =&gt; {</div>
+<div class="cl add">                        let target = labels</div>
+<div class="cl add">                            .iter()</div>
+<div class="cl add">                            .find(|(existing, _)| existing == name)</div>
+<div class="cl add">                            .map(|(_, at)| *at as i64)</div>
+<div class="cl add">                            .ok_or_else(|| err(insn.line, format!(&quot;undefined label `{name}`&quot;)))?;</div>
+<div class="cl add" data-tip="The label&#x27;s absolute offset becomes a displacement from the following instruction.">                        target - next_pc</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                };</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">                let destination = next_pc + displacement;</div>
+<div class="cl add">                if destination &lt; 0 || destination &gt;= total as i64 {</div>
+<div class="cl add">                    return Err(err(</div>
+<div class="cl add">                        insn.line,</div>
+<div class="cl add" data-tip="The jump-range diagnostic specification 11 asks the assembler for.">                        format!(&quot;jump destination {destination} falls outside the {total}-byte program&quot;),</div>
+<div class="cl add">                    ));</div>
+<div class="cl add">                }</div>
+<div class="cl add">                let displacement = i16::try_from(displacement)</div>
+<div class="cl add">                    .map_err(|_| err(insn.line, format!(&quot;displacement {displacement} does not fit in i16&quot;)))?;</div>
+<div class="cl add">                bytes.extend_from_slice(&amp;displacement.to_le_bytes());</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    Ok(bytes)</div>
+<div class="cl add">}</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; command-line plumbing</div><h3><code>vm-asm</code> binary</h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC8</span></div></div><div class="expl"><dl><dt>What</dt><dd>Argument handling, stdin or file input, raw-bytes or hexdump output.</dd><dt>Why it matters</dt><dd>Low-risk by nature, but included here because the page claims to show every production line and this is 56 of them. Nothing in it is consensus-bearing.</dd><dt>Implementation notes</dt><dd><ul><li>Default output is a hexdump, which is the form a program appears in when quoted in a review or a test fixture.</li></ul></dd></dl></div><div class="code"><div class="cap">tools/vm-asm/src/main.rs<span class="ln">L12&#x2013;75</span></div><div class="cw">
+<div class="cl add">use std::io::{Read, Write};</div>
+<div class="cl add">use std::process::ExitCode;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">use moonblokz_vm_asm::assemble;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">fn main() -&gt; ExitCode {</div>
+<div class="cl add">    match run() {</div>
+<div class="cl add">        Ok(()) =&gt; ExitCode::SUCCESS,</div>
+<div class="cl add">        Err(message) =&gt; {</div>
+<div class="cl add">            eprintln!(&quot;vm-asm: {message}&quot;);</div>
+<div class="cl add">            ExitCode::FAILURE</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">fn run() -&gt; Result&lt;(), String&gt; {</div>
+<div class="cl add">    let mut input: Option&lt;String&gt; = None;</div>
+<div class="cl add">    let mut output: Option&lt;String&gt; = None;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    let mut args = std::env::args().skip(1);</div>
+<div class="cl add">    while let Some(arg) = args.next() {</div>
+<div class="cl add">        match arg.as_str() {</div>
+<div class="cl add">            &quot;-o&quot; | &quot;--output&quot; =&gt; {</div>
+<div class="cl add">                output = Some(args.next().ok_or(&quot;-o needs a path&quot;)?);</div>
+<div class="cl add">            }</div>
+<div class="cl add">            &quot;-h&quot; | &quot;--help&quot; =&gt; {</div>
+<div class="cl add">                println!(&quot;usage: vm-asm [INPUT.asm] [-o OUTPUT.bin]&quot;);</div>
+<div class="cl add">                return Ok(());</div>
+<div class="cl add">            }</div>
+<div class="cl add">            other if other.starts_with(&#x27;-&#x27;) =&gt; return Err(format!(&quot;unknown option `{other}`&quot;)),</div>
+<div class="cl add">            path =&gt; {</div>
+<div class="cl add">                if input.replace(path.to_string()).is_some() {</div>
+<div class="cl add">                    return Err(&quot;only one input path is accepted&quot;.to_string());</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    let source = match &amp;input {</div>
+<div class="cl add">        Some(path) =&gt; std::fs::read_to_string(path).map_err(|e| format!(&quot;cannot read {path}: {e}&quot;))?,</div>
+<div class="cl add">        None =&gt; {</div>
+<div class="cl add">            let mut buffer = String::new();</div>
+<div class="cl add">            std::io::stdin().read_to_string(&amp;mut buffer).map_err(|e| format!(&quot;cannot read standard input: {e}&quot;))?;</div>
+<div class="cl add">            buffer</div>
+<div class="cl add">        }</div>
+<div class="cl add">    };</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    let bytes = assemble(&amp;source).map_err(|e| match &amp;input {</div>
+<div class="cl add">        Some(path) =&gt; format!(&quot;{path}:{e}&quot;),</div>
+<div class="cl add">        None =&gt; e.to_string(),</div>
+<div class="cl add">    })?;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    match output {</div>
+<div class="cl add">        Some(path) =&gt; std::fs::write(&amp;path, &amp;bytes).map_err(|e| format!(&quot;cannot write {path}: {e}&quot;))?,</div>
+<div class="cl add">        None =&gt; {</div>
+<div class="cl add">            let hex: Vec&lt;String&gt; = bytes.iter().map(|b| format!(&quot;{b:02X}&quot;)).collect();</div>
+<div class="cl add">            let mut stdout = std::io::stdout();</div>
+<div class="cl add">            writeln!(stdout, &quot;{}&quot;, hex.join(&quot; &quot;)).map_err(|e| e.to_string())?;</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    eprintln!(&quot;vm-asm: {} bytes&quot;, bytes.len());</div>
+<div class="cl add">    Ok(())</div>
+<div class="cl add">}</div>
+</div></div></div>
+</section>
+
+<section id="f-dis">
+  <h2>tools/vm-dis <span class="pill p-add">+434</span></h2>
+  <p class="sub">Renders bytecode as the canonical text. The round trip through both tools is the
+  conformance test for the instruction set.</p>
+  <div class="card"><div class="hd"><div class="kick">Added &#x2014; disassembler scaffolding</div><h3><code>DisError</code> and <code>Decoded</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC8</span></div></div><div class="expl"><dl><dt>What</dt><dd>The diagnostic type and the per-instruction decode record, including whether a jump's destination fell inside the program.</dd><dt>Why it matters</dt><dd><code>destination</code> is an <code>Option</code> precisely because a jump may point outside the byte range; that is a legal thing to disassemble and an illegal thing to reassemble.</dd></dl></div><div class="code"><div class="cap">tools/vm-dis/src/lib.rs<span class="ln">L16&#x2013;47</span></div><div class="cw">
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">#[derive(Debug, Clone, PartialEq, Eq)]</div>
+<div class="cl add">pub struct DisError {</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub offset: usize,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    pub message: String,</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">impl fmt::Display for DisError {</div>
+<div class="cl add">    fn fmt(&amp;self, f: &amp;mut fmt::Formatter&lt;&#x27;_&gt;) -&gt; fmt::Result {</div>
+<div class="cl add">        write!(f, &quot;offset {}: {}&quot;, self.offset, self.message)</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">impl std::error::Error for DisError {}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">struct Decoded {</div>
+<div class="cl add">    offset: usize,</div>
+<div class="cl add">    opcode: u8,</div>
+<div class="cl add">    imm: Imm,</div>
+<div class="cl el">2 doc-comment lines elided</div>
+<div class="cl add">    value: u64,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    second: u64,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    destination: Option&lt;usize&gt;,</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">    displacement: i16,</div>
+<div class="cl add">}</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; linear decode</div><h3><code>decode</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC8</span></div></div><div class="expl"><dl><dt>What</dt><dd>Walks the program from offset zero, reading each opcode and its immediate.</dd><dt>Why it matters</dt><dd>Linear decoding is what the canonical text describes; it is <em>not</em> what the machine does at runtime, where a jump may land mid-instruction and decoding simply resumes there. A program relying on that is still disassembled as the byte sequence it is, which is what keeps the round trip exact.</dd></dl></div><div class="code"><div class="cap">tools/vm-dis/src/lib.rs<span class="ln">L49&#x2013;113</span></div><div class="cw">
+<div class="cl el">6 doc-comment lines elided</div>
+<div class="cl add">fn decode(bytes: &amp;[u8]) -&gt; Result&lt;Vec&lt;Decoded&gt;, DisError&gt; {</div>
+<div class="cl add">    let mut decoded = Vec::new();</div>
+<div class="cl add">    let mut offset = 0usize;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    while offset &lt; bytes.len() {</div>
+<div class="cl add">        let byte = bytes[offset];</div>
+<div class="cl add">        let info = instruction(byte).ok_or(DisError {</div>
+<div class="cl add">            offset,</div>
+<div class="cl add">            message: format!(&quot;{byte:#04x} is not an allocated opcode&quot;),</div>
+<div class="cl add">        })?;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        let width = info.imm.size();</div>
+<div class="cl add">        let immediate = bytes.get(offset + 1..offset + 1 + width).ok_or(DisError {</div>
+<div class="cl add">            offset,</div>
+<div class="cl add">            message: format!(&quot;{} needs a {width}-byte immediate, but the program ends&quot;, info.mnemonic),</div>
+<div class="cl add">        })?;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        let mut value = 0u64;</div>
+<div class="cl add">        let mut second = 0u64;</div>
+<div class="cl add">        let mut displacement = 0i16;</div>
+<div class="cl add">        let mut destination = None;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        match info.imm {</div>
+<div class="cl add">            Imm::None =&gt; {}</div>
+<div class="cl add">            Imm::U8 =&gt; value = immediate[0] as u64,</div>
+<div class="cl add">            Imm::U8Pair =&gt; {</div>
+<div class="cl add">                value = immediate[0] as u64;</div>
+<div class="cl add">                second = immediate[1] as u64;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            Imm::U16 =&gt; value = u16::from_le_bytes([immediate[0], immediate[1]]) as u64,</div>
+<div class="cl add">            Imm::U32 =&gt; value = u32::from_le_bytes([immediate[0], immediate[1], immediate[2], immediate[3]]) as u64,</div>
+<div class="cl add">            Imm::U64 =&gt; {</div>
+<div class="cl add">                value = u64::from_le_bytes([</div>
+<div class="cl add">                    immediate[0],</div>
+<div class="cl add">                    immediate[1],</div>
+<div class="cl add">                    immediate[2],</div>
+<div class="cl add">                    immediate[3],</div>
+<div class="cl add">                    immediate[4],</div>
+<div class="cl add">                    immediate[5],</div>
+<div class="cl add">                    immediate[6],</div>
+<div class="cl add">                    immediate[7],</div>
+<div class="cl add">                ]);</div>
+<div class="cl add">            }</div>
+<div class="cl add">            Imm::Rel16 =&gt; {</div>
+<div class="cl add">                displacement = i16::from_le_bytes([immediate[0], immediate[1]]);</div>
+<div class="cl add">                let next_pc = (offset + 3) as i64;</div>
+<div class="cl add">                let target = next_pc + displacement as i64;</div>
+<div class="cl add" data-tip="Only an in-range destination becomes a label candidate; the rest are emitted as displacements.">                if target &gt;= 0 &amp;&amp; (target as usize) &lt; bytes.len() {</div>
+<div class="cl add">                    destination = Some(target as usize);</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        decoded.push(Decoded { offset, opcode: byte, imm: info.imm, value, second, destination, displacement });</div>
+<div class="cl add">        offset += 1 + width;</div>
+<div class="cl add">    }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    Ok(decoded)</div>
+<div class="cl add">}</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; canonical emission, with finding 4 fixed in the doc</div><h3><code>disassemble</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-mod">mod</span><span class="pill p-fr">AC8</span><span class="pill p-risk">finding 4</span></div></div><div class="expl"><dl><dt>What</dt><dd>Collects label-worthy destinations, numbers them by ascending offset, then emits the canonical text.</dd><dt>Why it matters</dt><dd>The numbering must come from the target offsets, not from the order the jumps appear, or two disassemblies of the same bytes could differ. A destination that does <em>not</em> begin a decoded instruction has no line to label and is emitted as a displacement &#x2014; which is what keeps the round trip exact for the mid-instruction case.</dd><dt>Implementation notes</dt><dd><ul><li>Finding 4: the doc-comment previously claimed the round trip held for a destination outside the program too. It does not, and specification &#xA7;7.2.4 now says so explicitly.</li></ul></dd></dl></div><div class="code"><div class="cap">tools/vm-dis/src/lib.rs<span class="ln">L115&#x2013;183</span></div><div class="cw">
+<div class="cl add">/// Renders bytecode as the canonical textual form.</div>
+<div class="cl add">///</div>
+<div class="cl add">/// The canonical rendering is uppercase mnemonics, one instruction per line, a</div>
+<div class="cl add">/// single space before an operand, decimal immediates, explicit `PUSH_*` widths,</div>
+<div class="cl add">/// no comments, labels named `L0`, `L1`, &#x2026; numbered by ascending target offset</div>
+<div class="cl add">/// and placed on their own lines, a comma and a space between the two operands</div>
+<div class="cl add">/// of a paired immediate, and LF line endings.</div>
+<div class="cl add">///</div>
+<div class="cl add">/// A jump whose destination does not begin a linearly decoded instruction is</div>
+<div class="cl add">/// rendered as an explicit signed displacement instead of a label: there is no</div>
+<div class="cl add">/// line to attach a label to. For a destination landing mid-instruction that is</div>
+<div class="cl add">/// what keeps `assemble(disassemble(bytes)) == bytes` exact. A destination</div>
+<div class="cl add">/// *outside* the program is rendered the same way but does not round-trip &#x2014;</div>
+<div class="cl add">/// `vm-asm` refuses it, because specification &#xA7;11 asks the assembler for exactly</div>
+<div class="cl add">/// that diagnostic, and &#xA7;7.2.4 scopes the round trip to programs it accepts.</div>
+<div class="cl add">pub fn disassemble(bytes: &amp;[u8]) -&gt; Result&lt;String, DisError&gt; {</div>
+<div class="cl add">    let decoded = decode(bytes)?;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    // A destination earns a label only if it starts a decoded instruction.</div>
+<div class="cl add">    let mut destinations: Vec&lt;usize&gt; = decoded</div>
+<div class="cl add">        .iter()</div>
+<div class="cl add">        .filter_map(|d| d.destination)</div>
+<div class="cl add" data-tip="A mid-instruction destination is filtered out here and falls back to a numeric displacement.">        .filter(|target| decoded.iter().any(|d| d.offset == *target))</div>
+<div class="cl add">        .collect();</div>
+<div class="cl add" data-tip="Ascending target offset is what makes the naming deterministic.">    destinations.sort_unstable();</div>
+<div class="cl add">    destinations.dedup();</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    let label_of = |offset: usize| destinations.iter().position(|d| *d == offset).map(|index| format!(&quot;L{index}&quot;));</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    let mut out = String::new();</div>
+<div class="cl add">    for insn in &amp;decoded {</div>
+<div class="cl add">        if let Some(name) = label_of(insn.offset) {</div>
+<div class="cl add">            out.push_str(&amp;name);</div>
+<div class="cl add">            out.push_str(&quot;:\n&quot;);</div>
+<div class="cl add">        }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        let mnemonic = INSTRUCTIONS</div>
+<div class="cl add">            .iter()</div>
+<div class="cl add">            .find(|i| i.opcode == insn.opcode)</div>
+<div class="cl add">            .expect(&quot;decode only yields allocated opcodes&quot;)</div>
+<div class="cl add">            .mnemonic;</div>
+<div class="cl add">        out.push_str(mnemonic);</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">        match insn.imm {</div>
+<div class="cl add">            Imm::None =&gt; {}</div>
+<div class="cl add">            Imm::U8Pair =&gt; {</div>
+<div class="cl add">                out.push(&#x27; &#x27;);</div>
+<div class="cl add">                out.push_str(&amp;insn.value.to_string());</div>
+<div class="cl add">                out.push_str(&quot;, &quot;);</div>
+<div class="cl add">                out.push_str(&amp;insn.second.to_string());</div>
+<div class="cl add">            }</div>
+<div class="cl add">            Imm::Rel16 =&gt; {</div>
+<div class="cl add">                let operand = insn</div>
+<div class="cl add">                    .destination</div>
+<div class="cl add">                    .and_then(label_of)</div>
+<div class="cl add">                    .unwrap_or_else(|| insn.displacement.to_string());</div>
+<div class="cl add">                out.push(&#x27; &#x27;);</div>
+<div class="cl add">                out.push_str(&amp;operand);</div>
+<div class="cl add">            }</div>
+<div class="cl add">            _ =&gt; {</div>
+<div class="cl add">                out.push(&#x27; &#x27;);</div>
+<div class="cl add">                out.push_str(&amp;insn.value.to_string());</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        out.push(&#x27;\n&#x27;);</div>
+<div class="cl add">    }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    Ok(out)</div>
+<div class="cl add">}</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; hex helpers, with finding 2 fixed</div><h3><code>hexdump</code>, <code>parse_hex</code>, <code>mnemonic</code></h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-mod">mod</span><span class="pill p-fr">AC8</span><span class="pill p-risk">finding 2</span></div></div><div class="expl"><dl><dt>What</dt><dd>Rendering a program as hex, parsing it back, and the opcode-to-mnemonic lookup.</dd><dt>Why it matters</dt><dd>Finding 2: the parity check was on the byte length while the slicing was by byte, so a multi-byte character landed the index inside a character and panicked. A CLI that aborts instead of reporting is a poor diagnostic in the tool that exists to diagnose.</dd><dt>Implementation notes</dt><dd><ul><li>Rejecting non-hex characters first is what makes the byte slicing below sound, not merely lucky.</li></ul></dd></dl></div><div class="code"><div class="cap">tools/vm-dis/src/lib.rs<span class="ln">L185&#x2013;210</span></div><div class="cw">
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">pub fn hexdump(bytes: &amp;[u8]) -&gt; String {</div>
+<div class="cl add">    bytes.iter().map(|b| format!(&quot;{b:02X}&quot;)).collect::&lt;Vec&lt;_&gt;&gt;().join(&quot; &quot;)</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">pub fn parse_hex(text: &amp;str) -&gt; Result&lt;Vec&lt;u8&gt;, String&gt; {</div>
+<div class="cl add">    let digits: String = text.split_whitespace().collect();</div>
+<div class="cl add">    // Reject anything that is not a hex digit before indexing: the slicing below</div>
+<div class="cl add">    // is by byte, and a multi-byte character would land inside one.</div>
+<div class="cl add" data-tip="Guarantees every remaining character is one ASCII byte, which is what makes the slicing below sound.">    if let Some(bad) = digits.chars().find(|c| !c.is_ascii_hexdigit()) {</div>
+<div class="cl add">        return Err(format!(&quot;`{bad}` is not a hexadecimal digit&quot;));</div>
+<div class="cl add">    }</div>
+<div class="cl add">    if !digits.len().is_multiple_of(2) {</div>
+<div class="cl add">        return Err(&quot;a hexadecimal program needs an even number of digits&quot;.to_string());</div>
+<div class="cl add">    }</div>
+<div class="cl add">    (0..digits.len())</div>
+<div class="cl add">        .step_by(2)</div>
+<div class="cl add">        .map(|i| u8::from_str_radix(&amp;digits[i..i + 2], 16).map_err(|_| format!(&quot;`{}` is not a hexadecimal byte&quot;, &amp;digits[i..i + 2])))</div>
+<div class="cl add">        .collect()</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl el">1 doc-comment line elided</div>
+<div class="cl add">pub fn mnemonic(opcode: u8) -&gt; Option&lt;&amp;&#x27;static str&gt; {</div>
+<div class="cl add">    instruction(opcode).map(|i| i.mnemonic)</div>
+<div class="cl add">}</div>
+</div></div></div><div class="card"><div class="hd"><div class="kick">Added &#x2014; command-line plumbing</div><h3><code>vm-dis</code> binary</h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC8</span></div></div><div class="expl"><dl><dt>What</dt><dd>Argument handling, file or stdin input, and a <code>--hex</code> mode.</dd><dt>Why it matters</dt><dd>Included for completeness, as with <code>vm-asm</code>'s binary. The <code>--hex</code> mode is how a chain's configuration usually arrives when it is known only as bytes.</dd></dl></div><div class="code"><div class="cap">tools/vm-dis/src/main.rs<span class="ln">L12&#x2013;60</span></div><div class="cw">
+<div class="cl add">use std::io::Read;</div>
+<div class="cl add">use std::process::ExitCode;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">use moonblokz_vm_dis::{disassemble, parse_hex};</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">fn main() -&gt; ExitCode {</div>
+<div class="cl add">    match run() {</div>
+<div class="cl add">        Ok(()) =&gt; ExitCode::SUCCESS,</div>
+<div class="cl add">        Err(message) =&gt; {</div>
+<div class="cl add">            eprintln!(&quot;vm-dis: {message}&quot;);</div>
+<div class="cl add">            ExitCode::FAILURE</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">fn run() -&gt; Result&lt;(), String&gt; {</div>
+<div class="cl add">    let mut input: Option&lt;String&gt; = None;</div>
+<div class="cl add">    let mut hex: Option&lt;String&gt; = None;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    let mut args = std::env::args().skip(1);</div>
+<div class="cl add">    while let Some(arg) = args.next() {</div>
+<div class="cl add">        match arg.as_str() {</div>
+<div class="cl add">            &quot;--hex&quot; =&gt; hex = Some(args.next().ok_or(&quot;--hex needs a program&quot;)?),</div>
+<div class="cl add">            &quot;-h&quot; | &quot;--help&quot; =&gt; {</div>
+<div class="cl add">                println!(&quot;usage: vm-dis [INPUT.bin]\n       vm-dis --hex \&quot;70 01 00 10 02 43 01\&quot;&quot;);</div>
+<div class="cl add">                return Ok(());</div>
+<div class="cl add">            }</div>
+<div class="cl add">            other if other.starts_with(&#x27;-&#x27;) =&gt; return Err(format!(&quot;unknown option `{other}`&quot;)),</div>
+<div class="cl add">            path =&gt; {</div>
+<div class="cl add">                if input.replace(path.to_string()).is_some() {</div>
+<div class="cl add">                    return Err(&quot;only one input path is accepted&quot;.to_string());</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    let bytes = match (hex, &amp;input) {</div>
+<div class="cl add">        (Some(text), _) =&gt; parse_hex(&amp;text)?,</div>
+<div class="cl add">        (None, Some(path)) =&gt; std::fs::read(path).map_err(|e| format!(&quot;cannot read {path}: {e}&quot;))?,</div>
+<div class="cl add">        (None, None) =&gt; {</div>
+<div class="cl add">            let mut buffer = Vec::new();</div>
+<div class="cl add">            std::io::stdin().read_to_end(&amp;mut buffer).map_err(|e| format!(&quot;cannot read standard input: {e}&quot;))?;</div>
+<div class="cl add">            buffer</div>
+<div class="cl add">        }</div>
+<div class="cl add">    };</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">    print!(&quot;{}&quot;, disassemble(&amp;bytes).map_err(|e| e.to_string())?);</div>
+<div class="cl add">    Ok(())</div>
+<div class="cl add">}</div>
+</div></div></div>
+</section>
+
+<section id="f-man">
+  <h2>Manifests <span class="pill p-add">+60</span></h2>
+  <p class="sub">Where AC9 is actually enforced.</p>
+  <div class="card"><div class="hd"><div class="kick">Added &#x2014; the dependency gate, in manifest form</div><h3><code>Cargo.toml</code> &#xD7; 3</h3><div class="tags"><span class="pill p-add">add</span><span class="pill p-fr">AC9</span></div></div><div class="expl"><dl><dt>What</dt><dd>The library manifest, which is also the workspace root, and the two tool manifests.</dd><dt>Why it matters</dt><dd>This is where AC9 is actually enforced. The tools are separate <em>packages</em>, not features: Cargo unifies features per package, so a <code>std</code> tool target sharing the library's package could pull <code>std</code> into the library's own build and quietly break the dependency gate.</dd><dt>Implementation notes</dt><dd><ul><li>The library has no dependencies at all, so <code>cargo tree -p moonblokz-vm -e normal</code> returns the crate alone.</li><li><code>vm-asm</code> carries a <code>lib</code> target as well as its binary, so Story 5.7's <code>config-encoder</code> can link it rather than shelling out.</li><li>The root manifest is outside the counted line total below, which is scoped to <code>src/</code> and <code>tools/</code>.</li></ul></dd></dl></div><div class="code"><div class="cap">Cargo.toml<span class="ln">L1&#x2013;21</span></div><div class="cw">
+<div class="cl add">[package]</div>
+<div class="cl add">name = &quot;moonblokz-vm&quot;</div>
+<div class="cl add">version = &quot;0.1.0&quot;</div>
+<div class="cl add">edition = &quot;2024&quot;</div>
+<div class="cl add">description = &quot;MoonBlokz no_std bytecode execution engine &#x2014; stack machine, fuel accounting and host seam for computed chain-configuration parameters (FR56).&quot;</div>
+<div class="cl add">license = &quot;MIT&quot;</div>
+<div class="cl add">repository = &quot;https://github.com/petersallai/moonblokz-vm&quot;</div>
+<div class="cl add">keywords = [&quot;embedded&quot;, &quot;no-std&quot;, &quot;blockchain&quot;, &quot;moonblokz&quot;, &quot;bytecode&quot;]</div>
+<div class="cl add">categories = [&quot;embedded&quot;, &quot;no-std&quot;]</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">[features]</div>
+<div class="cl add">default = []</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">[dependencies]</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add"># The host-side tools are separate packages rather than features of this one.</div>
+<div class="cl add"># Cargo unifies features per package, so a `std` tool target sharing this</div>
+<div class="cl add"># package could pull `std` into the library&#x27;s own build and quietly break the</div>
+<div class="cl add"># dependency gate.</div>
+<div class="cl add">[workspace]</div>
+<div class="cl add">members = [&quot;tools/vm-asm&quot;, &quot;tools/vm-dis&quot;]</div>
+</div></div>
+<div class="code"><div class="cap">tools/vm-asm/Cargo.toml<span class="ln">L1&#x2013;18</span></div><div class="cw">
+<div class="cl add">[package]</div>
+<div class="cl add">name = &quot;moonblokz-vm-asm&quot;</div>
+<div class="cl add">version = &quot;0.1.0&quot;</div>
+<div class="cl add">edition = &quot;2024&quot;</div>
+<div class="cl add">description = &quot;Assembler for MoonBlokz configuration bytecode &#x2014; the textual form of the instruction set to bytes.&quot;</div>
+<div class="cl add">license = &quot;MIT&quot;</div>
+<div class="cl add">repository = &quot;https://github.com/petersallai/moonblokz-vm&quot;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">[lib]</div>
+<div class="cl add">name = &quot;moonblokz_vm_asm&quot;</div>
+<div class="cl add">path = &quot;src/lib.rs&quot;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">[[bin]]</div>
+<div class="cl add">name = &quot;vm-asm&quot;</div>
+<div class="cl add">path = &quot;src/main.rs&quot;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">[dependencies]</div>
+<div class="cl add">moonblokz-vm = { path = &quot;../..&quot; }</div>
+</div></div>
+<div class="code"><div class="cap">tools/vm-dis/Cargo.toml<span class="ln">L1&#x2013;21</span></div><div class="cw">
+<div class="cl add">[package]</div>
+<div class="cl add">name = &quot;moonblokz-vm-dis&quot;</div>
+<div class="cl add">version = &quot;0.1.0&quot;</div>
+<div class="cl add">edition = &quot;2024&quot;</div>
+<div class="cl add">description = &quot;Disassembler for MoonBlokz configuration bytecode &#x2014; bytes to the canonical textual form.&quot;</div>
+<div class="cl add">license = &quot;MIT&quot;</div>
+<div class="cl add">repository = &quot;https://github.com/petersallai/moonblokz-vm&quot;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">[lib]</div>
+<div class="cl add">name = &quot;moonblokz_vm_dis&quot;</div>
+<div class="cl add">path = &quot;src/lib.rs&quot;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">[[bin]]</div>
+<div class="cl add">name = &quot;vm-dis&quot;</div>
+<div class="cl add">path = &quot;src/main.rs&quot;</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">[dependencies]</div>
+<div class="cl add">moonblokz-vm = { path = &quot;../..&quot; }</div>
+<div class="cl add">&nbsp;</div>
+<div class="cl add">[dev-dependencies]</div>
+<div class="cl add">moonblokz-vm-asm = { path = &quot;../vm-asm&quot; }</div>
+</div></div></div>
+</section>
+
+<section id="tests">
+  <h2>Tests</h2>
+  <p class="sub">68 in total: 42 engine, 13 assembler, 12 disassembler, 1 doctest. The table lists
+  the ones that carry weight rather than all 68; the 1079 lines of test code are not rendered as
+  diffs.</p>
+  <div class="tw"><table>
+  <thead><tr><th style="width:32%">Test</th><th>Asserts</th><th style="width:105px">AC</th></tr></thead>
+  <tbody><tr><td><code>every_unallocated_opcode_traps</code></td><td>All 222 unallocated bytes trap as <code>UndefinedOpcode</code> &#x2014; the strongest available form of the &#xA7;7.5 prohibitions</td><td>AC2, AC7</td></tr>
+<tr><td><code>no_operand_combination_traps_an_arithmetic_instruction</code></td><td>12 operators over 9 boundary operands each: 972 combinations, all complete</td><td>AC3</td></tr>
+<tr><td><code>getparam_with_arguments_fits_on_a_full_stack</code></td><td>Regression for finding 1: net-zero stack effect resolves on a full stack</td><td>AC3, AC6</td></tr>
+<tr><td><code>a_declared_count_the_registry_disagrees_with_is_the_hosts_to_refuse</code></td><td>Too many and too few declared arguments are both declined; the matching count resolves</td><td>AC6</td></tr>
+<tr><td><code>a_cycle_between_parameters_terminates</code></td><td>A self-referencing parameter is stopped by the nesting bound after exactly 4 host calls, with fuel left</td><td>AC4</td></tr>
+<tr><td><code>fuel_exhaustion_at_the_exact_boundary</code></td><td>4 units complete, 3 exhaust, 0 exhaust on the first instruction</td><td>AC5</td></tr>
+<tr><td><code>nested_evaluation_draws_from_the_callers_budget</code></td><td>Caller and callee spend one budget: 6 units complete, 5 exhaust</td><td>AC5</td></tr>
+<tr><td><code>specification_example_loop</code></td><td>The &#xA7;7.2.4 loop is 27 bytes, yields 2591 at n=1000, and costs exactly the 118 fuel units the specification states</td><td>AC1, AC3, AC5</td></tr>
+<tr><td><code>a_jump_into_the_middle_of_an_instruction_decodes_deterministically</code></td><td>A destination inside a <code>PUSH_U16</code> immediate decodes as <code>PUSH_U8</code>, repeatably</td><td>AC1</td></tr>
+<tr><td><code>every_opcode_round_trips</code> / <code>the_specification_examples_round_trip</code></td><td><code>assemble(disassemble(bytes)) == bytes</code> over a corpus covering every opcode</td><td>AC8</td></tr>
+<tr><td><code>diagnostics_name_the_offending_line</code></td><td>Unknown mnemonic, undefined label, oversized immediate, spurious and missing operands, duplicate label</td><td>AC8</td></tr>
+<tr><td><code>the_program_length_limit_is_enforced</code></td><td>255 bytes assemble, 256 are refused</td><td>AC8</td></tr></tbody></table></div>
+</section>
+
+<section id="check">
+  <h2>Reviewer checklist</h2>
+  <p class="sub">The specific things this story needs a human to confirm. Session-local
+  ticks &#x2014; nothing is stored.</p>
+  <div class="panel"><ul class="ck">
+  <li><input type="checkbox" id="c0"><label for="c0">Finding 1 is the one I could not see myself: I had written a comment asserting the overflow guard was &quot;the stack bound the machine already owes&quot;, which was false. Look for other places where a comment claims something the code does not establish.</label></li><li><input type="checkbox" id="c1"><label for="c1">The <code>GETPARAM</code> arm changed three times (arity query &#x2192; self-describing <code>argc</code> &#x2192; selector beside the arguments). Confirm the final form has no residue of the earlier two.</label></li><li><input type="checkbox" id="c2"><label for="c2">Confirm the trap taxonomy split is the one you want: running off the end sequentially is <code>TruncatedInstruction</code>, a jump out of range is <code>ControlFlowOutOfRange</code>.</label></li><li><input type="checkbox" id="c3"><label for="c3"><code>COST[opcode] == 0</code> is both the fuel cost and the definition of &quot;unallocated&quot;. Confirm that double duty is acceptable rather than merely clever.</label></li><li><input type="checkbox" id="c4"><label for="c4">The four macros <code>return</code> from <code>execute</code>. Confirm no guard fires after the machine has mutated state it should not leave half-updated.</label></li><li><input type="checkbox" id="c5"><label for="c5">The nesting depth lives inside <code>Fuel</code> because the host signature threads exactly one value. Confirm the name <code>Fuel</code> is not misleading for what it now carries.</label></li><li><input type="checkbox" id="c6"><label for="c6"><code>MAX_NESTING</code> is exercised at 4 in the suite while &#xA7;12 ratifies 3. Deliberate (keeps the bound a parameter), but confirm you want it that way.</label></li><li><input type="checkbox" id="c7"><label for="c7">The fuel-to-time estimate behind <code>vm_fuel_limit</code> = 20_000 is static, not measured on hardware. It is marked as such in &#xA7;12; confirm that is enough for now.</label></li><li><input type="checkbox" id="c8"><label for="c8">Tool packages: confirm <code>vm-asm</code> exposing a <code>lib</code> target is the shape Story 5.7's <code>config-encoder</code> should depend on.</label></li>
+  </ul></div>
+  <p class="foot">Generated from <code>c1d70a5..d63188e</code> in
+  <code>/Users/slp/moonblokz/moonblokz-vm</code>. Every code line above is verbatim from the
+  working tree, extracted by line range rather than transcribed. The rendered-line figure is
+  counted by the generator, not asserted. Story status: <b>review</b> &#x2014; not closed.</p>
+</section>
+
+</main></div>
+<script type="module">
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* scrollspy */
+const links=new Map($$('nav a').map(a=>[a.getAttribute('href').slice(1),a]));
+new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    $$('nav a').forEach(a=>a.classList.remove('active'));
+    const a=links.get(e.target.id); if(a)a.classList.add('active');
+  }});
+},{rootMargin:'-12% 0px -76% 0px',threshold:0}).observe&&
+$$('section[id]').forEach(s=>new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    $$('nav a').forEach(a=>a.classList.remove('active'));
+    const a=links.get(e.target.id); if(a)a.classList.add('active');
+  }});
+},{rootMargin:'-12% 0px -76% 0px',threshold:0}).observe(s));
+
+/* tooltip */
+const tip=$('#tip');
+document.addEventListener('mouseover',e=>{
+  const t=e.target.closest('[data-tip]'); if(!t)return;
+  tip.textContent=t.getAttribute('data-tip'); tip.classList.add('on');
+  const r=tip.getBoundingClientRect();
+  let x=e.clientX+16,y=e.clientY+18;
+  if(x+r.width>innerWidth-12)x=e.clientX-r.width-16;
+  if(y+r.height>innerHeight-12)y=e.clientY-r.height-14;
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+});
+document.addEventListener('mouseout',e=>{
+  if(e.target.closest('[data-tip]'))tip.classList.remove('on');
+});
+
+/* checklist */
+$$('.ck input').forEach(cb=>cb.addEventListener('change',()=>{
+  cb.nextElementSibling.classList.toggle('done',cb.checked);
+}));
+
+/* mermaid, bound to the page palette and re-rendered on theme change */
+import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
+ .then(({default:mermaid})=>{
+  const sources=$$('pre.mermaid').map(p=>[p,p.textContent]);
+  const draw=()=>{
+    const cs=getComputedStyle(document.documentElement);
+    const v=n=>cs.getPropertyValue(n).trim();
+    mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',
+      flowchart:{curve:'basis',useMaxWidth:true},
+      themeVariables:{
+        background:v('--surface'),mainBkg:v('--surface2'),primaryColor:v('--surface2'),
+        primaryTextColor:v('--ink'),primaryBorderColor:v('--border'),nodeBorder:v('--border'),
+        lineColor:v('--muted'),textColor:v('--ink'),edgeLabelBackground:v('--surface'),
+        fontSize:'13px',fontFamily:v('--ui')},
+      themeCSS:'.arrowheadPath{fill:'+v('--muted')+';stroke:none}'+
+               '.edgeLabel{color:'+v('--muted')+'}'});
+    sources.forEach(([pre,text],i)=>{
+      let host=pre.nextElementSibling;
+      if(!host||!host.classList.contains('mrender')){
+        host=document.createElement('div'); host.className='mrender';
+        pre.after(host);
+      }
+      mermaid.render('mmd'+i+'_'+Date.now(),text).then(({svg})=>{
+        host.innerHTML=svg; pre.style.display='none';
+      }).catch(()=>{ pre.style.display=''; host.innerHTML=''; });
+    });
+  };
+  draw();
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+  new MutationObserver(draw).observe(document.documentElement,
+    {attributes:true,attributeFilter:['data-theme']});
+ }).catch(()=>{});
+</script>

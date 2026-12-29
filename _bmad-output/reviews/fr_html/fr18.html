@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR18 – Block-tree szerkezet és kötelező metaadatok</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #166534 0%, #22c55e 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(22, 101, 52, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #166534;
+    border-bottom: 2px solid #bbf7d0;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #14532d;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #ecfdf5;
+    color: #14532d;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #d1fae5;
+  }
+  .quote {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #14532d;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .field-card {
+    background: linear-gradient(180deg, #ecfdf5 0%, white 100%);
+    border: 1.5px solid #86efac;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .field-card .icon {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .field-card .name {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #14532d;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+  .field-card .desc {
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.45;
+  }
+  .status-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+  }
+  .status-card.stored {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+  .status-card.connected {
+    background: #dbeafe;
+    border-color: #60a5fa;
+  }
+  .status-card.active {
+    background: #dcfce7;
+    border-color: #22c55e;
+  }
+  .status-card h4 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .status-card.stored h4 { color: #334155; }
+  .status-card.connected h4 { color: #1e3a8a; }
+  .status-card.active h4 { color: #14532d; }
+  .status-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .compare-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+  }
+  .compare-card.tree {
+    background: #ecfdf5;
+    border-color: #22c55e;
+  }
+  .compare-card.storage {
+    background: #eff6ff;
+    border-color: #3b82f6;
+  }
+  .compare-card h4 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .compare-card.tree h4 { color: #14532d; }
+  .compare-card.storage h4 { color: #1e3a8a; }
+  .compare-card ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .compare-card li { margin-bottom: 4px; }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #166534 0%, #22c55e 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(22, 101, 52, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  .banner-red {
+    background: linear-gradient(90deg, #991b1b 0%, #ef4444 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(153, 27, 27, 0.25);
+  }
+  .banner-red .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #ecfdf5;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #22c55e;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #16a34a;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #166534;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #166534;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt {
+    background: #1d4ed8;
+  }
+  .ref-tag.muted {
+    background: #475569;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 18</div>
+  <h1>Block-tree szerkezet és kötelező metaadatok</h1>
+  <p>A MoonBlokz blockchain modul minden megőrzött blokkról egy <strong>bounded block-tree-t</strong> tart fenn, amely ősök rekonstruálásához szükséges minimális metaadatokat tárolja blokkonként, és integrálódik az FR9 háromállapotú státusz-gépével.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR18 szöveg -->
+<section>
+  <h2>1. Az FR18 követelmény szövege</h2>
+  <div class="quote">
+    The blockchain module shall maintain a <strong>bounded block-tree</strong> of every retained block together with the relationships needed to reconstruct ancestry, including for each block at minimum: its <strong>sequence</strong>; its <strong>block hash</strong> (mandatory — canonical identity, duplicate-detection key per FR11, parent-reference target); a <strong>parent reference</strong> resolving to its immediate ancestor (implementation MAY satisfy this with the wire-level <code>previous_hash</code> bytes <em>or</em> equivalently with an internal data-structure pointer / parent-index — both acceptable as long as ancestry recovery remains deterministic and bounded); <strong>creator identifier</strong>; <strong>payload type</strong>; and <strong>current block status</strong> drawn from the three-status state machine defined in FR9 (Stored, Connected, or Active). In addition, the module shall retain the <strong>local wall-clock arrival timestamp</strong> at least for every chain head block (active-chain head and any retained side-branch heads) so that the FR9 Tier 3 block-creation pacing rule and FR46 timer-event scheduling can be evaluated. The Invalid classification of FR9 is <strong>not a stored status</strong>: a block entering Invalid is atomically removed from the block-tree per the corresponding deletion path. Storage of the blocks themselves follows FR16 / ADR-004 (revised).
+  </div>
+  <div class="banner">
+    <span class="icon">🌳</span> A block-tree az <strong>ancestry-index</strong>: nem a blokkok teljes payloadját tárolja, hanem azokat a metaadatokat, amelyekből a leszármazás és a státusz kiolvasható.
+  </div>
+</section>
+
+<!-- 2. Mi a block-tree? -->
+<section>
+  <h2>2. Mi a block-tree, és miért kell?</h2>
+  <p>A blockchain modulnak mindig képesnek kell lennie a következő kérdések megválaszolására:</p>
+  <ul>
+    <li><strong>Ki a szülője ennek a blokknak?</strong> (parent recovery, FR19)</li>
+    <li><strong>Vannak-e elágazások (fork-ok)?</strong> (FR9 derived state, FR2 main-chain selection)</li>
+    <li><strong>Melyik blokk milyen státuszban van?</strong> (Stored / Connected / Active, FR9)</li>
+    <li><strong>Mely blokkok számítanak megőrzendőnek?</strong> (snake_chain bounded retention, FR3)</li>
+  </ul>
+  <p>Ezeket a kérdéseket nem lenne hatékony minden esetben a teljes blokk-tartalom betöltésével megválaszolni. Az FR18 ezért egy <strong>külön, könnyű metaadat-struktúrát</strong> követel meg: a <em>block-tree-t</em>, amely ancestry-rekonstrukcióra elegendő mezőket tárol blokkonként.</p>
+  <div class="info-box">
+    <strong>Bounded:</strong> a block-tree mérete korlátozott, az FR3 snake-chain szabályozza a tartomány-ablakot. Régi (out-of-window) blokkok ki esnek a tree-ből, vagyis a struktúra <strong>nem</strong> nő végtelenül.
+  </div>
+</section>
+
+<!-- 3. Block-tree szerkezet példa -->
+<section>
+  <h2>3. Block-tree szerkezet — egy példa</h2>
+  <p>Egy tipikus block-tree fa (vagy DAG-szerű struktúra) genezisből indul, és a <code>previous_hash</code> mezőkön keresztül kapcsolódik össze. Egy fork esetén több gyermek osztozik ugyanazon a szülőn:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph TD
+    Genesis([Genesis<br/>seq=0]):::genesis
+    A[Block A<br/>seq=1<br/>Active]:::active
+    B[Block B<br/>seq=2<br/>Active]:::active
+    C[Block C<br/>seq=3<br/>Active]:::active
+    D[Block D<br/>seq=2<br/>Connected]:::connected
+    E[Block E<br/>seq=3<br/>Connected]:::connected
+    F[Block F<br/>seq=4<br/>Stored<br/>parent ismeretlen]:::stored
+
+    Genesis --> A
+    A --> B
+    B --> C
+    A --> D
+    D --> E
+    F -.parent missing.-x F
+
+    classDef genesis fill:#92400e,stroke:#fbbf24,color:#fef3c7
+    classDef active fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef connected fill:#1d4ed8,stroke:#93c5fd,color:#dbeafe
+    classDef stored fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    </div>
+  </div>
+  <p><strong>Olvasási kulcs:</strong> a fa élei a parent referencián (wire-level <code>previous_hash</code> vagy ekvivalens belső index) keresztül vezetnek a szülő felé. Az <code>A → D → E</code> ág egy fork: az <code>A</code>-ig és onnan a Genesisig vezető ősi lánc megvan, így <code>D</code> és <code>E</code> is <strong>Connected</strong> státuszú (mindkettő ősisége eléri az aktív láncot). A fő-lánc (Active) az <code>A → B → C</code>. A <code>Block F</code> ezzel szemben <strong>Stored</strong>, mert parent referenciája egy lokálisan nem retained blokkra mutat — az ősi láncolata jelenleg nem építhető fel a Genesisig, így nem promotálható Connected-re (FR9 / FR19 parent-recovery alatt áll, vagy soha nem érkezik meg a parent).</p>
+</section>
+
+<!-- 4. Minimális kötelező mezők -->
+<section>
+  <h2>4. Minimális kötelező mezők — blokkonként</h2>
+  <p>Az FR18 az alábbi mezőket nevezi meg <em>at minimum</em> jelleggel. Ezek elegendőek ahhoz, hogy a block-tree önállóan, a teljes blokk-tartalom betöltése nélkül, képes legyen az ancestry rekonstruálására, a duplikátum-detekcióra és a státusz-integrációra:</p>
+  <div class="grid-5">
+    <div class="field-card">
+      <div class="icon">🔢</div>
+      <div class="name">sequence</div>
+      <div class="desc">A blokk sorszáma a láncon (genezis = 0, monoton növekvő ág-mentén).</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">🔑</div>
+      <div class="name">block hash</div>
+      <div class="desc"><strong>Kötelező</strong> — a blokk kanonikus identitása, a duplikátum-detekciós index kulcsa (FR11), és minden leszármazott parent-referenciájának célpontja.</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">🔗</div>
+      <div class="name">parent reference</div>
+      <div class="desc">A közvetlen ős hivatkozása. Implementáció-függő: lehet a wire-level <code>previous_hash</code> bytes byte-pontosan tárolt formája, <em>vagy</em> ekvivalens belső pointer / parent-index a memória-szerkezetben — mindkettő elfogadható, ha az ancestry-recovery determinisztikus és bounded.</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">👤</div>
+      <div class="name">creator id</div>
+      <div class="desc">A blokkot létrehozó node azonosítója — FR6 creator-aláírás verifikációhoz és anti-spam policy-hez.</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">📦</div>
+      <div class="name">payload type</div>
+      <div class="desc">Pl. transaction, chain-config, balance replay, approval evidence — meghatározza az intake- és validációs útvonalat.</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">🚦</div>
+      <div class="name">block status</div>
+      <div class="desc">FR9 háromállapotú gép szerint: Stored / Connected / Active.</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">🟢</div>
+      <div class="name">is_on_active_chain<br/>(1-bit)</div>
+      <div class="desc">Single-bit flag: a blokk az aktuális aktív láncon van-e. Az FR9 Active státusszal ekvivalens, de gyors-elérésű 1-bit a "branch eléri az aktív láncot?" check-ek O(walk-back-until-true) optimalizációjához (FR19 chain_heads + FR23 chain-switch). FR23 backward/forward walk során flippelődik a régi/új aktív lánc blokkjain.</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">🕒</div>
+      <div class="name">arrival timestamp<br/>(legalább chain head-re)</div>
+      <div class="desc">Lokális wall-clock érkezési időbélyeg. <strong>Legalább</strong> az aktív-lánc head és a retained side-branch head-ek esetén kötelező — az FR9 Tier 3 block-creation pacing rule szükségli a parent → current arrival-time különbség kiszámításához (FR46 timer-event és FR4 Deferred <code>remaining_wait_time</code>). Implementáció dönthet úgy, hogy minden blokkra megőrzi.</div>
+    </div>
+    <div class="field-card">
+      <div class="icon">🔢</div>
+      <div class="name">head_ref_count<br/>(FR19)</div>
+      <div class="desc">Strukturális ref-count: hány <code>chain_heads</code> entry ősi lánca tartalmazza ezt a blokkot. <code>u8</code> méretű (max <code>chain_heads_max_capacity</code>). Az FR19 chain_heads-eviction walk decrementálja: ha 0 → blokk törölhető; ha > 0 → blokk megosztott egy másik head-del. Chain-switch (FR23) NEM érinti — strukturális, nem aktivitás-alapú.</div>
+    </div>
+  </div>
+  <div class="warning-box">
+    <strong>"At minimum":</strong> ezek a mezők kötelezőek, de az implementáció további segédmezőket is tárolhat (pl. validation tier cache, snake-chain partition jelölő, signature-verification state). A kötelező halmaz a leszármazás-, duplikátum-, státusz- és pacing-lekérdezhetőséget együttesen garantálja.
+  </div>
+  <div class="info-box">
+    <strong>Implementációs szabadság a parent referenciánál:</strong> a kötelező szabály a "parent reference" — nem a wire-level <code>previous_hash</code> byte-pontos tárolása. Memóriahatékony block-tree implementáció használhat parent-index-et / pointer-t, ami kisebb a hash-nél; a serialized formában érkező <code>previous_hash</code> mező a lookup kulcsaként szolgál intake-time, de a tárolt index utána már implementáció-választott formátumban él tovább.
+  </div>
+</section>
+
+<!-- 5. Státusz integráció (FR9) -->
+<section>
+  <h2>5. Státusz integráció — FR9 háromállapotú gép</h2>
+  <p>A block-tree-ben tárolt minden blokk pontosan <strong>egy</strong> státuszban van az FR9-ben definiált háromállapotú gép alapján. A státuszt a block-tree node-ja közvetlenül hordozza, így státusz-szerű lekérdezések (pl. "main-chain ki van-e kötve a tip-ig") a tree-ből közvetlenül megválaszolhatók:</p>
+  <div class="grid-3">
+    <div class="status-card stored">
+      <h4>📥 Stored</h4>
+      <p>Tárolva, de nincs kapcsolódó (érvényes) ős-lánc a genezisig. A blokk byte-ai megvannak, a metaadat a tree-ben él, de még nem része egy érvényes lineáris láncnak.</p>
+    </div>
+    <div class="status-card connected">
+      <h4>🔗 Connected</h4>
+      <p>Az ősök láncolata a genezisig kiépült, de még nem ment át a Tier 3 derived-state validáción a teljes ágra nézve.</p>
+    </div>
+    <div class="status-card active">
+      <h4>✅ Active</h4>
+      <p>Teljes ősi-lánc + Tier 3 derived-state validáció lefutott; a blokk része a fő-láncnak (vagy egy fork-oldalon teljes-ágon valid).</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Egyirányú-e a státusz?</strong> Nem szigorúan: új evidence (pl. egy Connected ág kiegészülése Tier 3-mal) Active-ra léptetheti; egy Active blokk főlánc-újraválasztásnál Connected-re visszaléphet. Ami nem tárolt státusz: <strong>Invalid</strong>.
+  </div>
+</section>
+
+<!-- 6. Invalid nem tárolt státusz -->
+<section>
+  <h2>6. Invalid <em>nem</em> tárolt státusz — atomikus eltávolítás</h2>
+  <div class="banner-red">
+    <span class="icon">🗑️</span> Invalid <strong>NEM</strong> egy negyedik státusz a block-tree-ben. Egy blokk, amely Invalid lesz, <strong>atomikusan kikerül</strong> a block-tree-ből.
+  </div>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart LR
+    InTree[Block a block-tree-ben<br/>Stored / Connected / Active]:::intree
+    Verdict{Új validation<br/>verdict}
+    InTree --> Verdict
+    Verdict -->|"marad érvényes"| Stay[Marad a block-tree-ben<br/>státusz frissül]:::ok
+    Verdict -->|"Invalid evidence"| Remove[ATOMIKUS<br/>eltávolítás]:::remove
+    Remove --> Gone[NEM tárolt státusz<br/>block-tree-ből kikerül]:::gone
+
+    classDef intree fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef ok fill:#1d4ed8,stroke:#93c5fd,color:#dbeafe
+    classDef remove fill:#991b1b,stroke:#fca5a5,color:#fee2e2
+    classDef gone fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    </div>
+  </div>
+  <h3>Mi tartozik az "atomikus eltávolításhoz"?</h3>
+  <ul>
+    <li>A block-tree node (metadata) eltávolítása.</li>
+    <li>A FR16 / ADR-004 alatti blokk-tárolás megfelelő deletion-path-jának végrehajtása (lásd 7. szekció).</li>
+    <li>Ezekre a részekre nem maradhat "Invalid"-ként megjelölt zombie-bejegyzés.</li>
+  </ul>
+  <div class="danger-box">
+    <strong>Miért fontos ez?</strong> A block-tree státusz-mezője csak {Stored, Connected, Active} értékeket vehet fel. Egy konzumens (pl. lekérdező logika, replay re-execution) <em>soha</em> nem találkozik Invalid-ként megjelölt entry-vel — ha valami ott van, akkor érvényes-jelölt; ami Invalid lett, az már <em>nincs ott</em>.
+  </div>
+</section>
+
+<!-- 7. Block-tree vs Block-storage -->
+<section>
+  <h2>7. Block-tree vs. Block-storage — két külön réteg</h2>
+  <p>Az FR18 explicit elhatárolja az <strong>ancestry-index</strong> (block-tree) és a <strong>byte-szintű blokk-tárolás</strong> (FR16 / ADR-004) felelősségeit:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph LR
+    subgraph TREE["Block-tree (FR18)"]
+        BT[Metadata-index<br/>sequence + previous_hash<br/>+ creator + payload_type<br/>+ FR9 status]:::tree
+    end
+    subgraph STORE["Block storage (FR16 / ADR-004)"]
+        BS[Teljes block payload<br/>byte-szintű tartalom]:::store
+    end
+    BT -->|"hivatkozik a tárolt blokkra"| BS
+
+    classDef tree fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef store fill:#1d4ed8,stroke:#93c5fd,color:#dbeafe
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="compare-card tree">
+      <h4>🌳 Block-tree (FR18)</h4>
+      <ul>
+        <li>Csak <em>metadata</em> tárolása.</li>
+        <li>Ancestry rekonstrukciója.</li>
+        <li>FR9 státusz-mező egyenes elérése.</li>
+        <li>Bounded — snake-chain (FR3) szabályozza.</li>
+        <li>In-memory + persistent index együtt.</li>
+      </ul>
+    </div>
+    <div class="compare-card storage">
+      <h4>💾 Block-storage (FR16 / ADR-004)</h4>
+      <ul>
+        <li>A blokk <em>byte-tartalmának</em> tárolása.</li>
+        <li>Lassabb, de teljes payload elérhető (pl. replay-hez).</li>
+        <li>Saját retenciós policy (FR16 / ADR-004 revised).</li>
+        <li>Deletion path szinkronban a block-tree eltávolítással.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="success-box">
+    <strong>Cross-layer invariáns:</strong> ha egy block-tree node létezik, akkor a hozzátartozó FR16 storage-bejegyzés is ott van. Egy Invalid-eltávolítás <em>mindkét</em> rétegen lefut, azonos atomikus tranzakció keretében.
+  </div>
+</section>
+
+<!-- 8. Bounded jelleg -->
+<section>
+  <h2>8. A "bounded" jelleg — miért nem nő végtelenül?</h2>
+  <p>Az FR18 a tree-t kifejezetten <strong>bounded</strong>-ként definiálja. Két határoló mechanizmus dolgozik együtt:</p>
+  <table>
+    <tr>
+      <th style="width: 28%;">Mechanizmus</th>
+      <th style="width: 22%;">Forrás</th>
+      <th>Hogyan korlátoz</th>
+    </tr>
+    <tr>
+      <td><strong>Snake-chain ablak</strong></td>
+      <td><span class="ref-tag">FR3</span></td>
+      <td>A genesis-tip felöli ablakon kívülre eső blokkok kiszorulnak a tree-ből (out-of-snake-chain-window). A snake-chain a "csúszó ablak" — nem a teljes történelem.</td>
+    </tr>
+    <tr>
+      <td><strong>Invalid-removal</strong></td>
+      <td><span class="ref-tag">FR9</span> <span class="ref-tag alt">FR18</span></td>
+      <td>Invalid-evidence-re átálló blokkok atomikusan kikerülnek a tree-ből (lásd 6. szekció). Soha nem tárolódnak Invalid-jelölt entry-k.</td>
+    </tr>
+  </table>
+  <div class="info-box">
+    <strong>Forks és bounded:</strong> a fork-oldali ágak benne lehetnek a tree-ben, de ők is a snake-chain ablakon belül. Az ablak előrelépésével a fork-fej is kieshet. Ez biztosítja, hogy a tree mérete kezelhető marad még nagy fork-aktivitás mellett is.
+  </div>
+</section>
+
+<!-- 9. Összefoglaló -->
+<section>
+  <h2>9. Összefoglaló — az FR18 kulcspontjai</h2>
+  <ul class="summary">
+    <li>A blockchain modul minden megőrzött blokkról egy <strong>bounded block-tree-t</strong> tart fenn — egy ancestry-rekonstrukcióra alkalmas metaadat-indexet.</li>
+    <li>Per-block kötelezően tárolt mezők <em>at minimum</em>: <code>sequence</code>, <code>previous_hash</code>, <code>creator id</code>, <code>payload type</code>, <code>block status</code>.</li>
+    <li>A státusz-mező az <span class="ref-tag">FR9</span> háromállapotú gép három értékének egyike: <strong>Stored / Connected / Active</strong>.</li>
+    <li><strong>Invalid NEM tárolt státusz:</strong> a tree-be került blokk Invalid-verdict esetén atomikusan eltávolításra kerül.</li>
+    <li>A blokkok <em>byte-szintű</em> tárolása az <span class="ref-tag">FR16</span> / ADR-004 (revised) felelőssége — két külön réteg, közös deletion path.</li>
+    <li>A "bounded" jelleget az <span class="ref-tag">FR3</span> snake-chain ablak és az Invalid-removal együtt biztosítják.</li>
+    <li>Hiányzó <code>previous_hash</code> esetén a parent-recovery az <span class="ref-tag">FR19</span> alapján indul el — a block-tree szolgáltatja a hivatkozási alapot.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#15803d',
+      primaryBorderColor: '#86efac',
+      primaryTextColor: '#dcfce7',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

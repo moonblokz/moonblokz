@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story 10.1 review</title><style>
+:root{--bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;--faint:#8a94a4;--border:#d9dfe9;
+--accent:#4a5fd6;--accent-soft:#e7eafb;--add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#1f9350;--del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#d64545;
+--warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;--warn-soft:#fbf1df;--risk-soft:#fbe7e7;--ok-soft:#e4f5ea;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;--faint:#6b7686;--border:#27303c;
+--accent:#8496ff;--accent-soft:#1e2740;--add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;--del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+--warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;--warn-soft:#2b2414;--risk-soft:#2a1618;--ok-soft:#12261a}}
+:root[data-theme="dark"]{--bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;--faint:#6b7686;--border:#27303c;
+--accent:#8496ff;--accent-soft:#1e2740;--add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;--del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+--warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;--warn-soft:#2b2414;--risk-soft:#2a1618;--ok-soft:#12261a}
+:root[data-theme="light"]{--bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;--faint:#8a94a4;--border:#d9dfe9;
+--accent:#4a5fd6;--accent-soft:#e7eafb;--add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#1f9350;--del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#d64545;
+--warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;--warn-soft:#fbf1df;--risk-soft:#fbe7e7;--ok-soft:#e4f5ea}
+*{box-sizing:border-box}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--ui);display:flex}
+nav{position:sticky;top:0;height:100vh;overflow-y:auto;width:240px;flex:none;padding:18px 12px;border-right:1px solid var(--border);background:var(--surface)}
+nav .nh{font-weight:700;font-size:13px;margin:0 0 8px 6px}nav .ng{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:14px 6px 4px}
+nav a{display:block;padding:3px 8px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:12.5px}
+nav a:hover{background:var(--surface2)}nav a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav button{margin:4px 6px 10px;font:12px var(--ui);padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--ink);cursor:pointer}
+main{flex:1;min-width:0;padding:26px 34px 80px;max-width:1240px}
+section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:0 0 20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+h1{font-size:23px;line-height:1.3;margin:4px 0 12px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:20px 0 8px}h4{font-size:14px;margin:4px 0 6px}
+h3 small{font-weight:400;font-size:12px;margin-left:8px}a{color:var(--accent)}
+.eyebrow,.kicker{text-transform:uppercase;letter-spacing:.09em;font-size:11px;color:var(--faint);font-weight:600}
+.note,.cap2,.role{color:var(--muted);font-size:12.5px}.cap2{margin:6px 0 14px}
+code{font-family:var(--mono);font-size:12.3px;background:var(--surface2);padding:0 4px;border-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.chip{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:2px 10px;font-size:12px}
+.okc{color:var(--ok)}.delc{color:var(--del-ink)}
+.lines .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--border)}.seg{display:block;height:100%}
+.s1{background:var(--accent)}.s2{background:var(--warn)}.s3{background:var(--faint)}.s4{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:6px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.callout{display:flex;gap:10px;border:1px solid var(--border);border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:9px 12px;margin:10px 0;font-size:13px}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}.callout.risk{border-left-color:var(--risk);background:var(--risk-soft)}
+.callout .sym{font-weight:700;color:var(--accent);min-width:12px}.callout.warn .sym{color:var(--warn)}.callout.risk .sym{color:var(--risk)}
+.tw{overflow-x:auto;margin:6px 0}table{border-collapse:collapse;width:100%;font-size:12.8px}
+th{position:sticky;top:0;background:var(--surface2);text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+th,td{border-bottom:1px solid var(--border);padding:6px 8px;vertical-align:top}table.num td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grow{color:var(--warn);font-weight:600}.shrink{color:var(--ok);font-weight:600}.same{color:var(--faint)}
+table.fp th.grp{text-align:center;border-left:1px solid var(--border)}table.fp td:nth-child(3n+2),table.fp th:nth-child(3n+2){border-left:1px solid var(--border)}table.fp th{position:static}
+.glance{display:flex;flex-direction:column;gap:10px}.lane{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface2)}
+.lh b{display:block;font-size:13px}.lh small{color:var(--faint);font-size:11px}.lb{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.lo{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.gb{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:5px 9px;font-size:12.3px;cursor:help;max-width:200px}
+.gb small{display:block;color:var(--faint);font-size:10.5px}.gb.new{border:1.5px solid var(--accent);background:var(--accent-soft)}
+.gb.dec{border:1.5px dashed var(--accent);background:var(--accent-soft);font-weight:600}.gb.old{color:var(--muted)}
+.ga{display:flex;flex-direction:column;align-items:center;color:var(--faint);font-size:15px;line-height:1}.ga i{font-size:10px;font-style:normal}
+.out{font-size:11.5px;border-radius:999px;padding:1px 9px;border:1px solid var(--border)}.out.ok{color:var(--ok);background:var(--ok-soft)}
+.out.bad{color:var(--risk);background:var(--risk-soft)}.out.loc{color:var(--warn);background:var(--warn-soft)}
+.gkey{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted);margin-top:8px;align-items:center}
+.k{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--border)}
+.k.new{border:1.5px solid var(--accent);background:var(--accent-soft)}.k.dec{border:1.5px dashed var(--accent);background:var(--accent-soft)}.k.old{background:var(--surface)}
+.ud{border:1px solid var(--border);border-left:4px solid var(--risk);border-radius:8px;padding:8px 12px;margin:8px 0;background:var(--surface2)}
+.ud.half{border-left-color:var(--warn)}.ud.dec{border-left-color:var(--ok)}.udh{display:flex;justify-content:space-between;gap:10px}
+.badge{font-size:11px;white-space:nowrap;color:var(--muted)}.ud dl{display:grid;grid-template-columns:110px 1fr;gap:2px 10px;margin:6px 0 0;font-size:12.5px}
+.ud dt{color:var(--faint)}.ud dd{margin:0}
+.steps{padding-left:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;position:relative;padding:4px 0 4px 112px;font-size:13px;border-bottom:1px dashed var(--border)}
+.steps li::before{content:counter(s) ".";position:absolute;left:0;color:var(--faint)}
+.mk{position:absolute;left:22px;top:6px;font-size:10px;text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:0 5px}
+li.new .mk{background:var(--accent-soft);color:var(--accent)}li.changed .mk{background:var(--warn-soft);color:var(--warn)}li.unchanged .mk{background:var(--surface2);color:var(--faint)}
+.swim{display:grid;grid-template-columns:150px repeat(4,1fr);gap:4px;margin:8px 0}.sh{font-size:11px;text-transform:uppercase;color:var(--faint);letter-spacing:.05em}
+.sa{font-weight:600;font-size:12.5px;align-self:center}.sc{border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px}
+.sc.new{border:1.5px solid var(--accent);background:var(--accent-soft)}.sc.mut{color:var(--faint);border-style:dashed}.sc.old{color:var(--muted)}
+.cells{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.blk{border:1px solid var(--border);border-radius:8px;padding:6px 10px;min-width:96px;background:var(--surface2)}
+.blk b{display:block;font-size:12.5px}.blk span{display:block;font-size:11.5px;color:var(--muted)}.blk em{font-style:normal;font-size:11px;color:var(--faint)}
+.blk.on{border:1.5px solid var(--accent);background:var(--accent-soft)}.blk.off{opacity:.65;border-style:dashed}.blk.ok{border:1.5px solid var(--ok);background:var(--ok-soft)}
+.blk[data-tip]{cursor:help}
+.pill{display:inline-block;font-size:11px;border-radius:999px;padding:0 8px;margin-right:4px;border:1px solid var(--border)}
+.pill.add{color:var(--add-ink);background:var(--add-bg);border-color:var(--add-edge)}.pill.mod{color:var(--warn);background:var(--warn-soft)}
+.pill.del{color:var(--del-ink);background:var(--del-bg);border-color:var(--del-edge)}.pill.tag{background:var(--surface2);color:var(--muted)}.pill.tag[data-tip]{cursor:help}
+.pill.okp{color:var(--ok);background:var(--ok-soft)}.pill.warnp{color:var(--warn);background:var(--warn-soft)}
+.file h3{margin-top:0}.card{border:1px solid var(--border);border-radius:10px;margin:14px 0;overflow:hidden;background:var(--surface)}
+.card>.kicker,.card>h4,.card>.tags,.card>.expl,.card>.callout{margin-left:14px;margin-right:14px}.card>.kicker{margin-top:10px}
+.expl p{margin:4px 0;font-size:13px}.notes{margin:4px 0 8px;padding-left:18px;font-size:12.5px;color:var(--muted)}
+.cap{font-family:var(--mono);font-size:11px;color:var(--faint);padding:5px 14px;border-top:1px solid var(--border);background:var(--surface2);margin-top:8px}
+.code{overflow-x:auto;background:var(--surface);padding:4px 0;border-top:1px solid var(--border)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+#tip{position:fixed;z-index:9;max-width:420px;background:var(--ink);color:var(--bg);font:12px/1.45 var(--ui);padding:6px 9px;border-radius:6px;pointer-events:none;display:none}
+details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin:8px 0}
+.check{list-style:none;padding:0}.check li{padding:4px 0}.check .done span{text-decoration:line-through;color:var(--faint)}
+.strip{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}.sq{width:52px;border:1px solid var(--border);border-radius:6px;padding:3px 4px;background:var(--surface2);cursor:help;text-align:center}
+.sq b{display:block;font-size:12px}.sq span{display:block;font-size:9.5px;color:var(--muted);min-height:12px}
+.sq.b2{border:2px solid var(--accent);background:var(--accent-soft)}.sq.b1{border:2px solid var(--ok);background:var(--ok-soft)}
+.sq.both{border:2px solid var(--accent);background:var(--ok-soft)}.sq.cfg{border:1.5px solid var(--warn);background:var(--warn-soft)}.sq.clean{border-style:dashed;opacity:.7}
+.k.b2{border:2px solid var(--accent);background:var(--accent-soft)}.k.b1{border:2px solid var(--ok);background:var(--ok-soft)}
+.k.bb{border:2px solid var(--accent);background:var(--ok-soft)}.k.cf{border:1.5px solid var(--warn);background:var(--warn-soft)}.k.cs{border-style:dashed}
+dl.gates{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;font-size:12.5px}dl.gates dt{color:var(--faint)}dl.gates dd{margin:0}
+
+.repo{font-size:11px;color:var(--faint);font-weight:400;margin-right:4px}
+.sq.mint{border:2px solid var(--warn);background:var(--warn-soft)}.sq.dev{border:2px solid var(--risk);background:var(--risk-soft)}
+.sq.run{border:2px solid var(--accent);background:var(--accent-soft)}.sq.ev{border:1.5px solid var(--faint);background:var(--surface)}
+.sq.cf{border:2px solid var(--ok);background:var(--ok-soft)}.sq.fact{border:2px solid var(--ink);background:var(--surface);font-weight:700}
+.sq.dl{border:1px dotted var(--faint);background:transparent}.sq.clean{border-style:dashed}
+.k.dev{border:2px solid var(--risk);background:var(--risk-soft)}.k.run{border:2px solid var(--accent);background:var(--accent-soft)}
+.k.ev{border:1.5px solid var(--faint)}.k.cf{border:2px solid var(--ok);background:var(--ok-soft)}.k.fact{border:2px solid var(--ink)}
+.swim{grid-template-columns:150px repeat(5,1fr)}
+.lockstep{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lk{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:130px}
+.lk-in{border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:8px;padding:4px 10px;text-align:center;width:100%}
+.lk-in small{display:block;font-size:10.5px;color:var(--muted)}.lk-in b{font-family:var(--mono)}
+.lk-ar{color:var(--faint);font-size:12px}.lk-out{border-radius:8px;padding:4px 10px;text-align:center;width:100%;font-family:var(--mono);font-size:12px}
+.lk-out.on{border:1.5px solid var(--accent);background:var(--accent-soft)}.lk-out.off{border:1px dashed var(--border);color:var(--faint);font-family:var(--ui)}
+.idr{border-bottom:1px dotted var(--faint);cursor:help}
+dl.ids{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12.5px;margin:8px 0}dl.ids dt{font-family:var(--mono);font-weight:600}dl.ids dd{margin:0;color:var(--muted)}
+.legend-ids{margin:10px 0}.legend-ids summary{cursor:pointer;font-weight:600}
+pre.log{font-family:var(--mono);font-size:11.5px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;overflow-x:auto;max-height:220px}
+.evb{margin:10px 0}.evr{display:grid;grid-template-columns:110px auto 1fr;gap:10px;align-items:center;margin:4px 0}.evc{display:flex;gap:4px}.evl{font-weight:600;font-size:13px}.evn{color:var(--muted);font-size:12.5px}
+.evc .sq{width:38px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-family:var(--mono);font-size:12px;border:1.5px solid var(--faint)}
+.evc .sq.pad{border:none;background:transparent}.evc .sq.act{background:var(--accent-soft);border-color:var(--accent)}.evc .sq.goes{background:var(--del-bg);border-color:var(--del-edge);text-decoration:line-through}
+.evc .sq.own{background:var(--ok-soft);border:2px solid var(--ok)}.evc .sq.newb{border:2px dashed var(--accent)}.evc .sq.stay{background:var(--surface2)}.evc .sq.cfg{background:var(--accent-soft);border:2px solid var(--accent)}
+.evr{grid-template-columns:120px 262px 1fr}.expl p b{color:var(--ink)}
+.swim{grid-template-columns:150px repeat(4,1fr)}.sq{width:64px}.sq.dis{border:2px solid var(--warn);background:var(--warn-soft)}.sq.fin{border:2px solid var(--ok);background:var(--ok-soft)}.sq.tw{border:2px dashed var(--risk);background:var(--risk-soft)}.sq.no{border-color:transparent;background:transparent}</style></head><body><nav><div class="nh">Story 10.1 review</div><button id="theme" type="button">toggle theme</button><a href="#top">Overview</a><a href="#fp">Node footprint</a><a href="#glance">At a glance</a><a href="#undecided">Algorithmic changes nobody decided</a><a href="#algos">Implemented algorithms</a><a href="#essence">The essence</a><a href="#api">API surface</a><a href="#acs">Criteria, code, tests</a><a href="#findings">Code review findings</a><a href="#f-query">api/query.rs</a><a href="#f-twin">api/twin.rs</a><a href="#f-sch">api/schedule.rs</a><a href="#f-dup">api/duplicate.rs</a><a href="#f-adm">api/admission.rs</a><a href="#f-out">api/outcomes.rs</a><a href="#f-cc">api/chain_config.rs</a><a href="#f-rest">not shown</a><a href="#tests">Tests</a><a href="#check">Checklist</a></nav><main><section id="top"><div class="eyebrow">Epic 10 &middot; query and serving</div><h1>Story 10.1 &mdash; what happened to my transaction?</h1><div class="chips"><span class="chip">blockchain <code>8c98b37..8dd2fd7</code> <b class="okc">+1287</b>/<b class="delc">&minus;200</b></span><span class="chip">tests <b>1145 &rarr; 1176</b> <code>#[test]</code></span><span class="chip">clippy new warnings <b>0</b></span><span class="chip">new <code>unsafe</code> <b>0</b></span><span class="chip">mutants <b>59 / 59</b> killed</span><span class="chip">PRs blockchain #76 &middot; KB #141 &middot; model #15</span></div><div class="lines"><div class="bar"><span style="width:16.24%" class="seg s1" data-tip="production logic: 209 lines"></span><span style="width:5.83%" class="seg s2" data-tip="doc-comments: 75 lines"></span><span style="width:76.38%" class="seg s3" data-tip="test code: 983 lines"></span><span style="width:1.55%" class="seg s4" data-tip="comments, blank, attributes: 20 lines"></span></div><div class="legend"><span><i class="s1"></i>production logic 209</span><span><i class="s2"></i>doc-comments 75</span><span><i class="s3"></i>test code 983</span><span><i class="s4"></i>comments / blank / attributes 20</span></div><p class="note">1287 added source lines. Only the production logic is shown as diffs; the tests are in a table.</p></div><div class="callout"><span class="sym">i</span><div><b>Reading order that works.</b> The diagram &rarr; the choices nobody decided &rarr; the essence &rarr; the procedures &rarr; <code>query.rs</code> &rarr; <code>twin.rs</code> &rarr; the rest.</div></div><p class="note"><b>W</b>: length of the active window. <b>H</b>: how deep a branch switch may go. <b>Twin</b>: a second block by the same creator on the same parent. <b>Ready</b>: the node follows a chain.</p></section><section id="fp"><h2>Node footprint</h2><div class="tw"><table class="num fp"><tr><th></th><th class="grp" colspan="3">schnorr</th><th class="grp" colspan="3">bls-min-sig</th><th class="grp" colspan="3">bls-min-pk</th></tr><tr><th>KiB</th><th>before</th><th>after</th><th>change</th><th>before</th><th>after</th><th>change</th><th>before</th><th>after</th><th>change</th></tr><tr><td>Binary size (flash, node)</td><td>182.81</td><td>183.16</td><td class="grow">+360 B</td><td>254.89</td><td>255.25</td><td class="grow">+364 B</td><td>250.32</td><td>250.66</td><td class="grow">+348 B</td></tr><tr><td>RAM without stack (node, static)</td><td>127.99</td><td>127.99</td><td class="same">+0 B</td><td>106.49</td><td>106.49</td><td class="same">+0 B</td><td>93.43</td><td>93.43</td><td class="same">+0 B</td></tr><tr><td>Stack: Core 1 reservation</td><td>8.00</td><td>8.00</td><td class="same">+0 B</td><td>8.00</td><td>8.00</td><td class="same">+0 B</td><td>8.00</td><td>8.00</td><td class="same">+0 B</td></tr><tr><td>Stack: deepest poll of the blockchain task</td><td>28.98</td><td>28.98</td><td class="same">+0 B</td><td>46.56</td><td>46.56</td><td class="same">+0 B</td><td>56.72</td><td>56.72</td><td class="same">+0 B</td></tr><tr><td>Stack: <code>receive_block</code></td><td>19.35</td><td>19.36</td><td class="grow">+16 B</td><td>38.36</td><td>38.38</td><td class="grow">+16 B</td><td>45.38</td><td>45.39</td><td class="grow">+8 B</td></tr><tr><td>Stack: <code>initialize_from_storage</code></td><td>22.63</td><td>22.63</td><td class="same">+0 B</td><td>41.71</td><td>41.71</td><td class="same">+0 B</td><td>48.36</td><td>48.36</td><td class="same">+0 B</td></tr><tr><td>Stack: <code>process_genesis</code></td><td>17.04</td><td>17.04</td><td class="same">+0 B</td><td>30.30</td><td>30.30</td><td class="same">+0 B</td><td>48.73</td><td>48.73</td><td class="same">+0 B</td></tr><tr><td>Stack: <code>on_tick</code></td><td>23.51</td><td>23.51</td><td class="same">+0 B</td><td>42.54</td><td>42.54</td><td class="same">+0 B</td><td>49.55</td><td>49.55</td><td class="same">+0 B</td></tr><tr><td>Stack: <code>receive_support</code></td><td>13.34</td><td>13.34</td><td class="same">+0 B</td><td>25.58</td><td>25.58</td><td class="same">+0 B</td><td>36.39</td><td>36.39</td><td class="same">+0 B</td></tr></table></div><p class="note">Measured by <code>tools/footprint/footprint.py</code> on the release firmware, main (8c98b37) against this branch in the same build path. The firmware does not call the query yet, so the query&rsquo;s own size and stack are not in these numbers; the end-of-call check, the intake check and the walk are.</p></section><section id="glance"><h2>At a glance</h2><div class="glance"><div class="lane"><div class="lh"><b>The query</b><small>read-only, any time in Ready</small></div><div class="lb"><div class="gb new" data-tip="query_transaction_state(&amp;TransactionView)">caller hands over the whole transaction<small>exact bytes</small></div><div class="ga">&rarr;</div><div class="gb new" data-tip="entries_iter; an entry whose duplicate scan is pending does not answer here">is it waiting in the mempool?<small>RAM only</small></div><div class="ga">&rarr;</div><div class="gb new" data-tip="ancestry_carries: shared with block validation and mempool intake">walk down the active chain<small>from the head to its lowest possible block</small></div><div class="ga">&rarr;</div><div class="gb new" data-tip="has_verified_twin">is there a twin at or below it?<small>less than H deep</small></div></div><div class="lo"><span class="out ">Unknown</span><span class="out ">InMempool</span><span class="out ok">Confirmed: depth, disputed, final</span><span class="out loc">NotReady</span><span class="out loc">Unreadable</span></div></div><div class="lane"><div class="lh"><b>A twin arrives</b><small><code>receive_block</code>, before the write</small></div><div class="lb"><div class="gb old" data-tip="key_is_branch_independent">key known on every branch?<small>existing rule</small></div><div class="ga">&rarr;</div><div class="gb new" data-tip="active_creator_above">same creator as the active block here?<small>one header read</small></div><div class="ga">&rarr;</div><div class="gb old" data-tip="verify_block_creator_signature">verify the signature<small></small></div></div><div class="lo"><span class="out bad">forged: refused, nothing written</span><span class="out ok">genuine: stored and marked</span><span class="out loc">cannot be judged: stored without a mark</span></div></div><div class="lane"><div class="lh"><b>Every state-changing call ends</b><small><code>settle_call</code>, new in the code review</small></div><div class="lb"><div class="gb new" data-tip="settle_twin with twin_candidate">an unmarked sibling of an active block?<small>RAM, less than H deep</small></div><div class="ga">&rarr;</div><div class="gb old" data-tip="twin_of">same creator, valid signature?<small>two block reads, one check</small></div><div class="ga">&rarr;</div><div class="gb old" data-tip="the rest of settle_call">release a corrupt slot, compute the deadlines<small></small></div></div><div class="lo"><span class="out ok">twin: marked, disputes from now on</span><span class="out bad">forged: deleted with its descendants</span><span class="out loc">unreadable: stays</span><span class="out ">another waits: next call at once</span></div></div></div><div class="gkey"><span><i class="k new"></i>built or changed by this story</span><span><i class="k old"></i>existing</span></div><p class="cap2">The query only reads. The mark it counts is set in the two lanes below it: at intake, or at the end of the call that made the twin visible.</p></section><section id="undecided"><h2>Algorithmic changes nobody decided</h2><p class="note">Red: chosen by the implementation, accepted after the review. Yellow: follows from a decision that does not name it. Green: ratified, listed because an existing algorithm changed.</p><div class="ud "><div class="udh"><b>Several unverified twins are settled in block-table order</b><span class="badge">accepted after the review</span></div><dl><dt>before &rarr; after</dt><dd>no such step &rarr; the lowest table slot first, one per call</dd><dt>who decided</dt><dd>nobody at first; accepted by the Project Lead on 2026-12-24 (<span class="idr" data-tip="DEC-608: an unverified twin is settled at the end of a call">DEC-608</span>)</dd><dt>alternatives</dt><dd>lowest sequence first, as the fact-block scan does; newest first</dd><dt>if wrong</dt><dd>forgeries in lower slots delay a genuine twin by one call each; the calls follow at once</dd><dt>pinned by</dt><dd><code>one_twin_is_settled_per_call</code> (the bound, not the order)</dd></dl></div><div class="ud "><div class="udh"><b>One call too many after an honest sibling</b><span class="badge">accepted after the review</span></div><dl><dt>before &rarr; after</dt><dd>no such step &rarr; &ldquo;another waits&rdquo; is decided from RAM, so an unverified sibling by <i>another</i> creator also counts</dd><dt>who decided</dt><dd>nobody at first; accepted by the Project Lead on 2026-12-24 (<span class="idr" data-tip="DEC-608: an unverified twin is settled at the end of a call">DEC-608</span>)</dd><dt>alternatives</dt><dd>read the creators first (two block reads per sibling)</dd><dt>if wrong</dt><dd>one empty call after a twin was settled; never a loop, because a call without progress asks for nothing</dd><dt>pinned by</dt><dd><code>an_unjudged_sibling_asks_for_no_call</code></dd></dl></div><div class="ud "><div class="udh"><b>A forgery deleted at the end of a call starts no new comparison of branches</b><span class="badge">accepted after the review</span></div><dl><dt>before &rarr; after</dt><dd>&mdash; &rarr; the block and its descendants go, no <span class="idr" data-tip="FR22: the comparison of branches that may switch the chain">FR22</span> comparison follows</dd><dt>who decided</dt><dd>nobody at first; accepted by the Project Lead on 2026-12-24 (<span class="idr" data-tip="DEC-608: an unverified twin is settled at the end of a call">DEC-608</span>)</dd><dt>alternatives</dt><dd>compare again</dd><dt>if wrong</dt><dd>none seen: the forged branch hangs on the active chain, so its removal leaves no other branch better than before. The producer of a fact block already works this way</dd><dt>pinned by</dt><dd>the arrival-order tests check the head and <code>consistent</code></dd></dl></div><div class="ud "><div class="udh"><b>Nothing is settled while the node must look for its chain again</b><span class="badge">accepted after the review</span></div><dl><dt>before &rarr; after</dt><dd>&mdash; &rarr; skipped when a re-entry is pending</dd><dt>who decided</dt><dd>nobody at first; accepted by the Project Lead on 2026-12-24 (<span class="idr" data-tip="DEC-608: an unverified twin is settled at the end of a call">DEC-608</span>)</dd><dt>alternatives</dt><dd>settle anyway</dd><dt>if wrong</dt><dd>the derived state is stale then; the twin is found after the re-entry</dd><dt>pinned by</dt><dd><code>an_unjudged_sibling_asks_for_no_call</code></dd></dl></div><div class="ud half"><div class="udh"><b>The twin check at intake can end in a slot release</b><span class="badge">follows from a decision</span></div><dl><dt>before &rarr; after</dt><dd>the active block was not read here &rarr; it is read; if its slot is corrupt, the call releases it and the node looks for its chain again</dd><dt>who decided</dt><dd><span class="idr" data-tip="DEC-584: a corrupt slot is released at the end of the call">DEC-584</span> fixes the release; nobody named this trigger</dd><dt>alternatives</dt><dd>read without noting the damage</dd><dt>if wrong</dt><dd>a sender can only trigger it where the slot is damaged already</dd><dt>pinned by</dt><dd><code>a_late_twin_of_a_corrupt_block_releases_the_slot</code></dd></dl></div><div class="ud half"><div class="udh"><b>On a chain shorter than <b>W</b> an old block is neither final nor disputed</b><span class="badge">follows from the criteria</span></div><dl><dt>before &rarr; after</dt><dd>&mdash; &rarr; the disputed range is &ldquo;less than H deep&rdquo;, final also needs W blocks</dd><dt>who decided</dt><dd>the acceptance criteria; the API comment said something else and was corrected in the review</dd><dt>alternatives</dt><dd>count twins down to block #1 while the chain is short</dd><dt>if wrong</dt><dd>no switch reaches that deep, so there is nothing to warn about</dd><dt>pinned by</dt><dd><code>a_twin_disputes_the_blocks_from_its_own_up</code></dd></dl></div><div class="ud dec"><div class="udh"><b>The end-of-call check itself</b><span class="badge">decided in the review</span></div><dl><dt>before &rarr; after</dt><dd>a twin sent ahead of its parent, or on a side branch, stayed unverified &rarr; it is verified at the end of the call</dd><dt>who decided</dt><dd>Project Lead: <span class="idr" data-tip="DEC-608: an unverified twin is settled at the end of a call">DEC-608</span></dd><dt>alternatives</dt><dd>accept the gap; two separate checks; check on the side branch</dd><dt>if wrong</dt><dd>a payee gets no warning, and a sender can arrange it</dd><dt>pinned by</dt><dd>five tests, 10 mutants</dd></dl></div><div class="ud dec"><div class="udh"><b>The mempool&rsquo;s second look also passes over an unreadable block</b><span class="badge">decided in the review</span></div><dl><dt>before &rarr; after</dt><dd>the entry kept waiting &rarr; it is removed when the transaction is found on the chain</dd><dt>who decided</dt><dd>Project Lead: <span class="idr" data-tip="DEC-609: the FR15 rescan removes a confirmed entry past an unreadable block">DEC-609</span></dd><dt>alternatives</dt><dd>keep the old behavior behind a switch in the shared walk</dd><dt>if wrong</dt><dd>a confirmed transaction would hold mempool space longer</dd><dt>pinned by</dt><dd><code>a_rescan_past_an_unreadable_block_removes_a_confirmed_entry</code></dd></dl></div><div class="ud dec"><div class="udh"><b>The shared walk goes on after an unreadable block</b><span class="badge">decided</span></div><dl><dt>before &rarr; after</dt><dd>the walk ended at the first failed read &rarr; it remembers the failure and goes on; a match decides</dd><dt>who decided</dt><dd>Project Lead: <span class="idr" data-tip="DEC-606: one shared walk down the chain that passes over an unreadable block">DEC-606</span></dd><dt>alternatives</dt><dd>a second walk for the query</dd><dt>if wrong</dt><dd>a match is proof whatever another slot holds; a failure alone is never proof</dd><dt>pinned by</dt><dd><code>a_duplicate_below_an_unreadable_block_is_found</code></dd></dl></div></section><section id="algos"><h2>Implemented algorithms</h2><h3>Query: <code>query_transaction_state</code></h3><ol class="steps"><li class="new"><span class="mk">new</span>Outside Ready, or without a configuration: <code>NotReady</code>.</li><li class="new"><span class="mk">new</span>The mempool holds the same bytes and its duplicate scan is not pending: <code>InMempool</code>. No block is read.</li><li class="new"><span class="mk">new</span>Walk from the head down to the higher of the transaction&rsquo;s lowest possible block and the window&rsquo;s tail. The highest block with the same bytes counts.</li><li class="new"><span class="mk">new</span>No match: an unreadable block on the way gives <code>Unreadable</code>; otherwise <code>InMempool</code> for a pending entry, else <code>Unknown</code>.</li><li class="new"><span class="mk">new</span>Match: depth is the number of blocks above it. Final: at least H deep on a chain at least W long.</li><li class="new"><span class="mk">new</span>Disputed: a verified twin of an active block between H &minus; 1 deep and the confirming block. A twin found decides; none found and one unread gives <code>Unreadable</code>.</li></ol><h3>End of a call: <code>settle_twin</code></h3><ol class="steps"><li class="new"><span class="mk">new</span>Skip when a re-entry is pending.</li><li class="new"><span class="mk">new</span>Go through the block table: off the active chain, on an active parent, less than H deep, signature not verified.</li><li class="new"><span class="mk">new</span>Read the sibling and its active block. Another creator, or unreadable: next one.</li><li class="new"><span class="mk">new</span>Verify the signature. Valid: mark. Invalid: delete it with its descendants.</li><li class="new"><span class="mk">new</span>Stop after this one signature. If RAM still shows an unverified sibling, the next call is due at once.</li></ol><h3>Shared walk: <code>ancestry_carries</code></h3><ol class="steps"><li class="unchanged"><span class="mk">unchanged</span>Go up the parent references; skip blocks that hold no transactions, without a read.</li><li class="changed"><span class="mk">changed</span>A block that cannot be read is remembered, and the walk goes on (it used to end here).</li><li class="changed"><span class="mk">changed</span>The first match returns its sequence (it used to return yes).</li><li class="changed"><span class="mk">changed</span>At the end without a match: failure if a block was unread, else none.</li><li class="unchanged"><span class="mk">unchanged</span>An inconsistent ancestry ends the walk at once with a failure.</li></ol><h3>Intake: is the signature checked before the write?</h3><ol class="steps"><li class="unchanged"><span class="mk">unchanged</span>The creator&rsquo;s key is the same on every branch: check.</li><li class="new"><span class="mk">new</span>Otherwise, the active block at this place has the same parent and creator: check.</li><li class="unchanged"><span class="mk">unchanged</span>A bad signature refuses the block; a good one sets the mark.</li></ol></section><section id="essence"><h2>The essence</h2><h3>What the answer says</h3><div class="strip"><div class="sq " data-tip="depth 9, disputed: no, final: no (the chain is shorter than W = 16)"><b>#2</b><span>d 9</span></div><div class="sq " data-tip="depth 8, disputed: no, final: no (the chain is shorter than W = 16)"><b>#3</b><span>d 8</span></div><div class="sq dis" data-tip="depth 7, disputed: yes, final: no (the chain is shorter than W = 16)"><b>#4</b><span>d 7 &#9888;</span></div><div class="sq dis" data-tip="depth 6, disputed: yes, final: no (the chain is shorter than W = 16)"><b>#5</b><span>d 6 &#9888;</span></div><div class="sq dis" data-tip="depth 5, disputed: yes, final: no (the chain is shorter than W = 16)"><b>#6</b><span>d 5 &#9888;</span></div><div class="sq dis" data-tip="depth 4, disputed: yes, final: no (the chain is shorter than W = 16)"><b>#7</b><span>d 4 &#9888;</span></div><div class="sq dis" data-tip="depth 3, disputed: yes, final: no (the chain is shorter than W = 16)"><b>#8</b><span>d 3 &#9888;</span></div><div class="sq dis" data-tip="depth 2, disputed: yes, final: no (the chain is shorter than W = 16)"><b>#9</b><span>d 2 &#9888;</span></div><div class="sq dis" data-tip="depth 1, disputed: yes, final: no (the chain is shorter than W = 16)"><b>#10</b><span>d 1 &#9888;</span></div><div class="sq dis" data-tip="depth 0, disputed: yes, final: no (the chain is shorter than W = 16)"><b>#11</b><span>d 0 &#9888;</span></div></div><div class="strip"><div class="sq no"></div><div class="sq no"></div><div class="sq tw" data-tip="a verified twin of #4 on the same parent #3"><b>#4</b><span>twin</span></div><div class="sq no"></div><div class="sq no"></div><div class="sq no"></div><div class="sq no"></div><div class="sq no"></div><div class="sq no"></div><div class="sq no"></div></div><p class="cap2">Fixture of <code>a_twin_disputes_the_blocks_from_its_own_up</code>: W = 16, H = 8, head #11, a verified twin beside #4. #4 is 7 deep, the deepest place that still counts, so #4 to #11 are disputed. One block later #4 is 8 deep and nothing is disputed.</p><div class="strip"><div class="sq fin" data-tip="depth 13"><b>#2</b><span>d 13 final</span></div><div class="sq fin" data-tip="depth 12"><b>#3</b><span>d 12 final</span></div><div class="sq fin" data-tip="depth 11"><b>#4</b><span>d 11 final</span></div><div class="sq fin" data-tip="depth 10"><b>#5</b><span>d 10 final</span></div><div class="sq fin" data-tip="depth 9"><b>#6</b><span>d 9 final</span></div><div class="sq fin" data-tip="depth 8"><b>#7</b><span>d 8 final</span></div><div class="sq " data-tip="depth 7"><b>#8</b><span>d 7</span></div><div class="sq " data-tip="depth 6"><b>#9</b><span>d 6</span></div><div class="sq " data-tip="depth 5"><b>#10</b><span>d 5</span></div><div class="sq " data-tip="depth 4"><b>#11</b><span>d 4</span></div><div class="sq " data-tip="depth 3"><b>#12</b><span>d 3</span></div><div class="sq " data-tip="depth 2"><b>#13</b><span>d 2</span></div><div class="sq " data-tip="depth 1"><b>#14</b><span>d 1</span></div><div class="sq " data-tip="depth 0"><b>#15</b><span>d 0</span></div></div><p class="cap2">The same chain at head #15, without a twin (<code>depth_and_finality_follow_the_head</code>): 16 blocks, so W is reached and everything 8 or more deep is final. At head #14 nothing is final.</p><h3>How a twin gets its mark, whatever the arrival order</h3><div class="swim"><div class="sh"></div><div class="sh">arrives</div><div class="sh">stored unverified because</div><div class="sh">becomes visible when</div><div class="sh">settled in</div><div class="sa">Parent held back</div><div class="sc old">both #5 twins, then #4</div><div class="sc old">the parent is not known</div><div class="sc old">#4 arrives, one #5 becomes active</div><div class="sc new">the tick that releases #5</div><div class="sa">Side branch</div><div class="sc old">b4, two #5 twins on it, then #6</div><div class="sc old">the parent is not on the active chain</div><div class="sc old">#6 makes the side branch heavier</div><div class="sc new">the call that switches</div><div class="sa">Looking for a chain</div><div class="sc old">twin, #3, #2, #1, #0</div><div class="sc old">no keys are known yet</div><div class="sc old">the last block makes the node Ready</div><div class="sc new">the same call</div><div class="sa">Restart</div><div class="sc old">held before the restart</div><div class="sc old">the mark lives in RAM only</div><div class="sc old">the chain is rebuilt from storage</div><div class="sc new">the restart call</div></div><p class="cap2">The four orders the tests play, each with a genuine and a forged twin. In all of them the genuine one ends marked and the forged one is gone.</p></section><section id="api"><h2>API surface</h2><div class="tw"><table class=""><tr><th>Item</th><th>Kind</th><th>Built here</th><th>Left</th></tr><tr><td><code>query_transaction_state(&amp;self, tx: &amp;TransactionView) -&gt; Result&lt;TransactionState, TxStateQueryError&gt;</code></td><td>read-only query</td><td>complete</td><td>&mdash;</td></tr><tr><td><code>TransactionState::Confirmed { depth, is_disputed, is_final }</code></td><td>changed type</td><td>three fields instead of none</td><td>&mdash;</td></tr><tr><td><code>TxStateQueryError::Unreadable</code></td><td>new error</td><td>a block that could change the answer cannot be read</td><td>&mdash;</td></tr><tr><td><code>query_balance</code>, <code>query_block_by_hash</code>, <code>query_block_by_sequence</code></td><td>moved</td><td>the Ready gate only</td><td>Stories 10.2 and 10.3</td></tr></table></div></section><section id="acs"><h2>Criteria, code, tests</h2><div class="tw"><table class=""><tr><th>Criterion</th><th>Where</th><th>Test</th></tr><tr><td>1 &middot; contract: read-only, no deadline, NotReady apart</td><td><code>api/query.rs</code></td><td><code>the_query_answers_only_in_ready</code></td></tr><tr><td>2 &middot; which state, by exact bytes, down to the floor</td><td><code>query_transaction_state</code>, <code>ancestry_carries</code></td><td><code>the_walk_reads_down_to_the_floor</code>, <code>an_old_reference_is_found_near_the_head</code>, <code>the_higher_of_two_copies_counts</code>, <code>a_transaction_below_the_tail_is_unknown</code></td></tr><tr><td>3 &middot; depth, final, disputed</td><td><code>has_verified_twin</code></td><td><code>depth_and_finality_follow_the_head</code>, <code>a_twin_disputes_the_blocks_from_its_own_up</code>, <code>an_unreadable_twin_leaves_the_answer_open</code></td></tr><tr><td>4 &middot; intake verifies a twin of an active block</td><td><code>tier1_admit_at</code>, <code>active_creator_above</code></td><td><code>a_late_forged_twin_is_refused_before_the_write</code>, <code>a_late_twin_is_verified</code></td></tr><tr><td>5 &middot; an unreadable configuration block is no defect</td><td><code>delete_mismatching_chain_config_blocks</code></td><td><code>an_unreadable_config_block_survives_the_lock</code></td></tr><tr><td>6 &middot; stored indices are checked after every call</td><td>test helper <code>consistent</code></td><td>13 index mutants; 3 of them only other tests kill</td></tr><tr><td>7 &middot; model, gates, determinism</td><td><code>moonblokz-model</code>, logs</td><td><code>the_answers_are_deterministic</code></td></tr><tr><td>Review &middot; end-of-call check (<span class="idr" data-tip="DEC-608: an unverified twin is settled at the end of a call">DEC-608</span>)</td><td><code>settle_twin</code></td><td><code>a_twin_pair_*</code>, <code>a_twin_from_before_ready_is_settled</code>, <code>one_twin_is_settled_per_call</code></td></tr></table></div></section><section id="findings"><h2>Code review findings</h2><p class="note">Three independent reviews; 4 further remarks were checked and dismissed.</p><div class="tw"><table class=""><tr><th>Finding</th><th>Severity</th><th>Resolution</th></tr><tr><td>A twin pair sent ahead of its parent or on a side branch was never verified</td><td><span class="pill warnp">medium</span></td><td>fixed: the end-of-call check (<span class="idr" data-tip="DEC-608: an unverified twin is settled at the end of a call">DEC-608</span>)</td></tr><tr><td>The shared walk changed the mempool&rsquo;s second look, and no decision said so</td><td><span class="pill warnp">medium</span></td><td>kept, stated and tested (<span class="idr" data-tip="DEC-609: the FR15 rescan removes a confirmed entry past an unreadable block">DEC-609</span>)</td></tr><tr><td>Two requirement texts still described intake before the twin check</td><td><span class="pill warnp">medium</span></td><td>corrected (FR10, FR16)</td></tr><tr><td>The API comment on the disputed flag was wrong on a short chain</td><td><span class="pill">low</span></td><td>corrected; one shared range function</td></tr><tr><td>The consistency check looped over the mempool&rsquo;s size</td><td><span class="pill">low</span></td><td>corrected to the block table</td></tr><tr><td>The forged and the genuine twin shared one test; &ldquo;nothing written&rdquo; was not shown</td><td><span class="pill">low</span></td><td>split; all storage slots are compared</td></tr><tr><td>A corrupt active block at intake was untested</td><td><span class="pill">low</span></td><td>test added</td></tr><tr><td>Two criteria were ticked without a test of their own</td><td><span class="pill">low</span></td><td>both tests added</td></tr><tr><td>Three, not two, index mutants escape the consistency check</td><td><span class="pill">low</span></td><td>the notes are corrected; other tests kill all three</td></tr><tr><td>Stale comments and references</td><td><span class="pill">low</span></td><td>corrected</td></tr><tr><td>The model runs were logged as one line</td><td><span class="pill">low</span></td><td>run again, one line with exit code per run</td></tr></table></div></section><section id="f-query" class="file"><h3><span class="repo">moonblokz-blockchain</span> <code>src/api/query.rs</code> <span class="pill add">+152</span><span class="pill del">&minus;0</span></h3><p class="role">The three read-only queries; the first one is complete.</p><article class="card" id="c-q"><div class="kicker">added</div><h4><code>query_transaction_state</code></h4><div class="tags"><span class="pill add">add</span></div><div class="expl"><p><b>What.</b> The <span class="idr" data-tip="FR40: the transaction-state query">FR40</span> answer for one transaction.</p><p><b>Why it matters.</b> The only new entry point of the story.</p><ul class="notes"><li>At most a window of block reads; an empty twin range reads nothing.</li></ul></div><div class="callout warn"><span class="sym">&#9650;</span><div>Final and disputed must exclude each other: a block H deep lies below the range that counts twins.</div></div><div class="cap">moonblokz-blockchain/src/api/query.rs</div><div class="code"><div class="cl el">doc comment (in the source)</div>
+<div class="cl add">    pub fn query_transaction_state(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        tx: &amp;TransactionView&lt;&#x27;_&gt;,</div>
+<div class="cl add">    ) -&gt; Result&lt;TransactionState, TxStateQueryError&gt; {</div>
+<div class="cl add">        let (Ok((tail, head)), Some(h), Some(w)) = (</div>
+<div class="cl add">            self.active_snake_chain_window(),</div>
+<div class="cl add">            self.verification_horizon(),</div>
+<div class="cl add">            self.active_chain_length(),</div>
+<div class="cl add">        ) else {</div>
+<div class="cl add">            return Err(TxStateQueryError::NotReady);</div>
+<div class="cl add">        };</div>
+<div class="cl add">        let is_tx = |other: &amp;TransactionView&lt;&#x27;_&gt;| other.as_bytes() == tx.as_bytes();</div>
+<div class="cl add">        let in_mempool = self.mempool.entries_iter().any(|entry| is_tx(&amp;entry));</div>
+<div class="cl add" data-tip="An entry that got in through a read fault may already be on the chain">        if in_mempool &amp;&amp; !self.is_scan_pending(tx) {</div>
+<div class="cl add">            return Ok(TransactionState::InMempool);</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="No block below can hold it; below the tail is not the active chain">        let floor = inclusion_floor(tx).max(tail);</div>
+<div class="cl add">        let confirming = self</div>
+<div class="cl add">            .ancestry_carries(self.active_chain_head_idx, floor, &amp;mut |included| {</div>
+<div class="cl add">                is_tx(included)</div>
+<div class="cl add">            })</div>
+<div class="cl add">            .map_err(|()| TxStateQueryError::Unreadable)?;</div>
+<div class="cl add">        let Some(confirming) = confirming else {</div>
+<div class="cl add">            return Ok(if in_mempool {</div>
+<div class="cl add">                TransactionState::InMempool</div>
+<div class="cl add">            } else {</div>
+<div class="cl add">                TransactionState::Unknown</div>
+<div class="cl add">            });</div>
+<div class="cl add">        };</div>
+<div class="cl add">        let depth = head.saturating_sub(confirming);</div>
+<div class="cl add">        let switchable_from = *Self::switchable(head, h).start();</div>
+<div class="cl add">        Ok(TransactionState::Confirmed {</div>
+<div class="cl add">            depth,</div>
+<div class="cl add" data-tip="A twin above the confirming block does not touch it">            is_disputed: self.has_verified_twin(switchable_from..=confirming)?,</div>
+<div class="cl add" data-tip="On a chain shorter than W nothing is final">            is_final: depth &gt;= h &amp;&amp; head.saturating_add(1) &gt;= w,</div>
+<div class="cl add">        })</div>
+<div class="cl add">    }</div></div></article><article class="card" id="c-hv"><div class="kicker">added</div><h4><code>is_scan_pending, has_verified_twin</code></h4><div class="tags"><span class="pill add">add</span></div><div class="expl"><p><b>What.</b> The mempool flag, and the search for a verified twin.</p><p><b>Why it matters.</b> A forgery must not be able to raise the flag, so only a verified signature counts.</p></div><div class="cap">moonblokz-blockchain/src/api/query.rs</div><div class="code"><div class="cl el">doc comment (in the source)</div>
+<div class="cl add">    fn is_scan_pending(&amp;self, tx: &amp;TransactionView&lt;&#x27;_&gt;) -&gt; bool {</div>
+<div class="cl add">        let mut from = 0;</div>
+<div class="cl add">        while let Some((slot, entry, pending)) = self.mempool.deferred_from(from) {</div>
+<div class="cl add">            if entry.as_bytes() == tx.as_bytes() {</div>
+<div class="cl add">                return pending;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            from = slot + 1;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        false</div>
+<div class="cl add">    }</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl add">    fn has_verified_twin(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        range: core::ops::RangeInclusive&lt;u32&gt;,</div>
+<div class="cl add">    ) -&gt; Result&lt;bool, TxStateQueryError&gt; {</div>
+<div class="cl add">        let mut unread = false;</div>
+<div class="cl add">        for y in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl add">            let Some(twin) = self</div>
+<div class="cl add">                .twin_candidate(y, &amp;range)</div>
+<div class="cl add" data-tip="Set at intake or by settle_twin, never here">                .filter(|entry| entry.is_signature_verified())</div>
+<div class="cl add">            else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            let active = self.ancestor_at(self.active_chain_head_idx, twin.sequence());</div>
+<div class="cl add">            let creator = |idx| self.header_at(idx).map(|(creator, _)| creator);</div>
+<div class="cl add">            match (creator(y), active.ok().flatten().and_then(creator)) {</div>
+<div class="cl add" data-tip="One twin found decides">                (Some(a), Some(b)) if a == b =&gt; return Ok(true),</div>
+<div class="cl add">                (Some(_), Some(_)) =&gt; {}</div>
+<div class="cl add" data-tip="The rest of the table may still decide">                _ =&gt; unread = true,</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        if unread {</div>
+<div class="cl add">            Err(TxStateQueryError::Unreadable)</div>
+<div class="cl add">        } else {</div>
+<div class="cl add">            Ok(false)</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></article></section><section id="f-twin" class="file"><h3><span class="repo">moonblokz-blockchain</span> <code>src/api/twin.rs</code> <span class="pill add">+72</span><span class="pill del">&minus;13</span></h3><p class="role">The range, the end-of-call check and the shared RAM filter.</p><article class="card" id="c-st"><div class="kicker">added</div><h4><code>switchable, settle_twin</code></h4><div class="tags"><span class="pill add">add</span></div><div class="expl"><p><b>What.</b> The range a switch can still replace, and the check that settles one unverified twin (<span class="idr" data-tip="DEC-608: an unverified twin is settled at the end of a call">DEC-608</span>).</p><p><b>Why it matters.</b> Closes every arrival order in one place.</p><ul class="notes"><li>No stored state.</li><li>Runs in every state-changing call.</li></ul></div><div class="callout risk"><span class="sym">&#9888;</span><div>It deletes blocks. Confirm that a bad signature is proof here: both blocks share the parent, so the creator&rsquo;s key is the one that verified the active block.</div></div><div class="cap">moonblokz-blockchain/src/api/twin.rs</div><div class="code"><div class="cl el">doc comment (in the source)</div>
+<div class="cl add">    pub(super) fn switchable(head: u32, h: u32) -&gt; core::ops::RangeInclusive&lt;u32&gt; {</div>
+<div class="cl add">        head.saturating_add(1).saturating_sub(h).max(1)..=head</div>
+<div class="cl add">    }</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add">    pub(super) fn settle_twin(&amp;mut self) -&gt; bool {</div>
+<div class="cl add">        let head = self.active_chain_head_idx;</div>
+<div class="cl add">        let (true, Some(h), Some(at_head)) = (</div>
+<div class="cl add" data-tip="The derived state is stale until the re-entry">            !self.reentry_due,</div>
+<div class="cl add">            self.verification_horizon(),</div>
+<div class="cl add">            self.blocks.get(head).map(|entry| entry.sequence()),</div>
+<div class="cl add">        ) else {</div>
+<div class="cl add">            return false;</div>
+<div class="cl add">        };</div>
+<div class="cl add">        let range = Self::switchable(at_head, h);</div>
+<div class="cl add">        let waits = |bc: &amp;Self, y| {</div>
+<div class="cl add">            bc.twin_candidate(y, &amp;range)</div>
+<div class="cl add">                .filter(|entry| !entry.is_signature_verified())</div>
+<div class="cl add">                .map(|entry| entry.sequence())</div>
+<div class="cl add">        };</div>
+<div class="cl add">        for y in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl add">            let Some(s) = waits(self, y) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            let Ok(Some(x)) = self.ancestor_at(head, s) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add" data-tip="Two block reads and at most one signature">            match self.twin_of(y, x) {</div>
+<div class="cl add">                Twin::Yes { .. } =&gt; {</div>
+<div class="cl add">                    self.blocks.mark_signature_verified(y);</div>
+<div class="cl add">                }</div>
+<div class="cl add">                // FR64 (Epic 11 `LogSink`): the deletion event. Deferred.</div>
+<div class="cl add" data-tip="Exact evidence: the key is the one that verified the active sibling">                Twin::Forged =&gt; self.delete_offender(y, None),</div>
+<div class="cl add">                Twin::No | Twin::Unknown =&gt; continue,</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="RAM only: may count another creator&#x27;s block, which costs one empty call">            return (y + 1..MAX_BLOCKS as u32).any(|y| waits(self, y).is_some());</div>
+<div class="cl add">        }</div>
+<div class="cl add">        false</div>
+<div class="cl add">    }</div></div></article><article class="card" id="c-tc"><div class="kicker">modified</div><h4><code>twin_candidate, due_twin_fact</code></h4><div class="tags"><span class="pill mod">mod</span></div><div class="expl"><p><b>What.</b> The RAM filter is split out of the fact-block scan and shared; the range comes from <code>switchable</code>.</p><p><b>Why it matters.</b> Three readers, one rule.</p></div><div class="cap">moonblokz-blockchain/src/api/twin.rs</div><div class="code"><div class="cl el">doc comment (in the source)</div>
+<div class="cl add">    pub(super) fn twin_candidate(</div>
+<div class="cl add">        &amp;self,</div>
+<div class="cl add">        y: u32,</div>
+<div class="cl add">        range: &amp;core::ops::RangeInclusive&lt;u32&gt;,</div>
+<div class="cl add">    ) -&gt; Option&lt;&amp;BlockEntry&lt;AVAILABLE_UTXO_BYTES&gt;&gt; {</div>
+<div class="cl add">        self.blocks.get(y).filter(|entry| {</div>
+<div class="cl add">            !entry.is_on_active_chain()</div>
+<div class="cl add">                &amp;&amp; range.contains(&amp;entry.sequence())</div>
+<div class="cl add">                &amp;&amp; (PAYLOAD_TYPE_TRANSACTION..=PAYLOAD_TYPE_TWIN_FACT)</div>
+<div class="cl add">                    .contains(&amp;entry.payload_type())</div>
+<div class="cl add">                &amp;&amp; self.blocks.get(entry.parent_ref()).is_some_and(|parent| {</div>
+<div class="cl add">                    parent.is_on_active_chain()</div>
+<div class="cl add">                        &amp;&amp; parent.sequence().checked_add(1) == Some(entry.sequence())</div>
+<div class="cl add">                })</div>
+<div class="cl add">        })</div>
+<div class="cl add">    }</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl ctx">    pub(super) fn due_twin_fact(&amp;self, head: u32, f: u32) -&gt; Option&lt;DueFact&gt; {</div>
+<div class="cl ctx">        #[cfg(test)]</div>
+<div class="cl ctx">        crate::approval::test_seams::count(&amp;crate::approval::test_seams::TWIN_SCANS);</div>
+<div class="cl ctx">        let (h, w) = (self.verification_horizon()?, self.active_chain_length()?);</div>
+<div class="cl del">        let low = f.saturating_sub(h).max(1);</div>
+<div class="cl add">        let range = Self::switchable(f.saturating_sub(1), h);</div>
+<div class="cl ctx">        let mut best: Option&lt;(DueFact, bool)&gt; = None;</div>
+<div class="cl ctx">        for y in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl del">            let Some(entry) = self.blocks.get(y) else {</div>
+<div class="cl add">            let Some(entry) = self.twin_candidate(y, &amp;range) else {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            let s = entry.sequence();</div>
+<div class="cl del">            if entry.is_on_active_chain()</div>
+<div class="cl del">                || s &lt; low</div>
+<div class="cl del">                || s &gt;= f</div>
+<div class="cl del">                || !(PAYLOAD_TYPE_TRANSACTION..=PAYLOAD_TYPE_TWIN_FACT)</div>
+<div class="cl del">                    .contains(&amp;entry.payload_type())</div>
+<div class="cl del">                || !self.blocks.get(entry.parent_ref()).is_some_and(|parent| {</div>
+<div class="cl del">                    parent.is_on_active_chain() &amp;&amp; parent.sequence().checked_add(1) == Some(s)</div>
+<div class="cl del">                })</div>
+<div class="cl del">            {</div>
+<div class="cl del">                continue;</div>
+<div class="cl del">            }</div>
+<div class="cl ctx">            let verified = entry.is_signature_verified();</div>
+<div class="cl ctx">            if let Some((held, held_verified)) = best</div>
+<div class="cl ctx">                &amp;&amp; (s &gt; held.s || (s == held.s &amp;&amp; (held_verified || !verified)))</div>
+<div class="cl ctx">            {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            let Ok(Some(x)) = self.ancestor_at(head, s) else {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            let (Some((c, _)), Some((creator_x, _))) = (self.header_at(y), self.header_at(x))</div>
+<div class="cl ctx">            else {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            if c != creator_x || self.fact_unique(head, w, c, s) != Ok(true) {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            best = Some((DueFact { y, x, c, s }, verified));</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        best.map(|(due, _)| due)</div>
+<div class="cl ctx">    }</div></div></article></section><section id="f-sch" class="file"><h3><span class="repo">moonblokz-blockchain</span> <code>src/api/schedule.rs</code> <span class="pill add">+5</span><span class="pill del">&minus;2</span></h3><p class="role">The common end of every state-changing call.</p><article class="card" id="c-se"><div class="kicker">modified</div><h4><code>settle_call</code></h4><div class="tags"><span class="pill mod">mod</span></div><div class="expl"><p><b>What.</b> Settles one twin first; asks for the next call at once while another waits.</p><p><b>Why it matters.</b> One place for the rule instead of one per arrival order.</p></div><div class="cap">moonblokz-blockchain/src/api/schedule.rs</div><div class="code"><div class="cl el">doc comment (in the source)</div>
+<div class="cl ctx">    pub(super) fn settle_call(</div>
+<div class="cl ctx">        &amp;mut self,</div>
+<div class="cl ctx">        mut before: CallStart,</div>
+<div class="cl ctx">        now: u64,</div>
+<div class="cl ctx">        mut creation: Creation,</div>
+<div class="cl ctx">        mut release_refused: bool,</div>
+<div class="cl ctx">        mut scan: Option&lt;TwinScan&gt;,</div>
+<div class="cl ctx">    ) -&gt; NextCall {</div>
+<div class="cl ctx">        let mut released = false;</div>
+<div class="cl add" data-tip="Before the slot release, so a slot it finds corrupt is released in the same call">        let twin_waits = self.settle_twin();</div>
+<div class="cl ctx">        loop {</div>
+<div class="cl ctx">            // The memo of a twin scan stays true: no release makes a fact due.</div>
+<div class="cl ctx">            if self.release_corrupt_slot() {</div>
+<div class="cl ctx">                released = true;</div>
+<div class="cl ctx">                creation = Creation::Open;</div>
+<div class="cl ctx">                release_refused = false;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            let next = self.settle(&amp;mut before, now, creation, release_refused, &amp;mut scan);</div>
+<div class="cl ctx">            let pick = released &amp;&amp; !self.is_ready() &amp;&amp; self.evaluate_stopping_condition().is_some();</div>
+<div class="cl ctx">            // The release, the settling and the evaluation read blocks too and</div>
+<div class="cl ctx">            // can note the next slot. Each round frees one.</div>
+<div class="cl ctx">            if self.corrupt_slot.get() == NONE_REF {</div>
+<div class="cl ctx">                self.mark_active_head();</div>
+<div class="cl ctx">                self.reentry_due |= pick;</div>
+<div class="cl del">                return if self.reentry_due {</div>
+<div class="cl add" data-tip="Never loops: only a call that made progress returns true">                return if self.reentry_due || twin_waits {</div>
+<div class="cl ctx">                    NextCall::At(now)</div>
+<div class="cl ctx">                } else {</div>
+<div class="cl ctx">                    next</div>
+<div class="cl ctx">                };</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></article></section><section id="f-dup" class="file"><h3><span class="repo">moonblokz-blockchain</span> <code>src/api/duplicate.rs</code> <span class="pill add">+20</span><span class="pill del">&minus;12</span></h3><p class="role">The walk shared by validation, mempool and query.</p><article class="card" id="c-an"><div class="kicker">modified</div><h4><code>ancestry_carries</code></h4><div class="tags"><span class="pill mod">mod</span></div><div class="expl"><p><b>What.</b> Returns where the match is, and passes over an unreadable block (<span class="idr" data-tip="DEC-606: one shared walk down the chain that passes over an unreadable block">DEC-606</span>).</p><p><b>Why it matters.</b> A match in validation deletes the judged block, so it must be proof.</p><ul class="notes"><li>Both older callers keep their yes/no answer through <code>is_some()</code>.</li></ul></div><div class="callout warn"><span class="sym">&#9650;</span><div>Every match comes from a block that was read and passed its integrity check.</div></div><div class="cap">moonblokz-blockchain/src/api/duplicate.rs</div><div class="code"><div class="cl el">doc comment (in the source)</div>
+<div class="cl ctx">    #[inline(never)]</div>
+<div class="cl ctx">    pub(super) fn ancestry_carries(</div>
+<div class="cl ctx">        &amp;self,</div>
+<div class="cl ctx">        parent: u32,</div>
+<div class="cl ctx">        floor: u32,</div>
+<div class="cl ctx">        matches: &amp;mut dyn FnMut(&amp;TransactionView&lt;&#x27;_&gt;) -&gt; bool,</div>
+<div class="cl del">    ) -&gt; Result&lt;bool, ()&gt; {</div>
+<div class="cl add">    ) -&gt; Result&lt;Option&lt;u32&gt;, ()&gt; {</div>
+<div class="cl ctx">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl ctx">        let mut idx = parent;</div>
+<div class="cl ctx">        let mut steps = 0usize;</div>
+<div class="cl add">        let mut unread = false;</div>
+<div class="cl ctx">        while idx != NONE_REF {</div>
+<div class="cl ctx">            let entry = self.blocks.get(idx).ok_or(())?;</div>
+<div class="cl ctx">            if entry.sequence() &lt; floor {</div>
+<div class="cl ctx">                break;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            steps += 1;</div>
+<div class="cl ctx">            if steps &gt; MAX_BLOCKS {</div>
+<div class="cl ctx">                return Err(());</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            if entry.payload_type() == PAYLOAD_TYPE_TRANSACTION {</div>
+<div class="cl ctx">                #[cfg(test)]</div>
+<div class="cl ctx">                crate::approval::test_seams::count(</div>
+<div class="cl ctx">                    &amp;crate::approval::test_seams::DUPLICATE_SCAN_READS,</div>
+<div class="cl ctx">                );</div>
+<div class="cl del">                let view = self.view_retained(idx, &amp;mut buf).ok_or(())?;</div>
+<div class="cl del">                if let Some(txs) = view.transactions()</div>
+<div class="cl del">                    &amp;&amp; txs.iter().any(|tx| matches(&amp;tx))</div>
+<div class="cl del">                {</div>
+<div class="cl del">                    return Ok(true);</div>
+<div class="cl add">                match self.view_retained(idx, &amp;mut buf) {</div>
+<div class="cl add">                    Some(view) =&gt; {</div>
+<div class="cl add">                        if let Some(txs) = view.transactions()</div>
+<div class="cl add">                            &amp;&amp; txs.iter().any(|tx| matches(&amp;tx))</div>
+<div class="cl add">                        {</div>
+<div class="cl add">                            return Ok(Some(entry.sequence()));</div>
+<div class="cl add">                        }</div>
+<div class="cl add">                    }</div>
+<div class="cl add" data-tip="Used to end the walk">                    None =&gt; unread = true,</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            idx = entry.parent_ref();</div>
+<div class="cl ctx">        }</div>
+<div class="cl del">        Ok(false)</div>
+<div class="cl add" data-tip="A failure alone is never proof">        if unread { Err(()) } else { Ok(None) }</div>
+<div class="cl ctx">    }</div></div></article></section><section id="f-adm" class="file"><h3><span class="repo">moonblokz-blockchain</span> <code>src/api/admission.rs</code> <span class="pill add">+17</span><span class="pill del">&minus;0</span></h3><p class="role">The twin check before the write.</p><article class="card" id="c-ad"><div class="kicker">modified</div><h4><code>tier1_admit_at (signature part)</code></h4><div class="tags"><span class="pill mod">mod</span></div><div class="expl"><p><b>What.</b> A block beside an active block of the same creator is verified whatever the creator&rsquo;s seed source.</p><p><b>Why it matters.</b> Refuses a forgery before it takes a slot or pushes out another branch.</p></div><div class="cap">moonblokz-blockchain/src/api/admission.rs</div><div class="code"><div class="cl el">unchanged lines</div>
+<div class="cl ctx">        // at or below the parent is this block&#x27;s own branch key. The bound is</div>
+<div class="cl ctx">        // then the parent&#x27;s sequence instead of the tail&#x27;s &#8212; never below it</div>
+<div class="cl ctx">        // (`p &#8722; 1 &#8805; S_head &#8722; H &#8805; S_tail` for anything intake admits), so it</div>
+<div class="cl ctx">        // only ever verifies more. FR12 needs it: a deviating sibling must be</div>
+<div class="cl ctx">        // signature-verified to be endorsed, and a bad signature is exact</div>
+<div class="cl ctx">        // evidence here, before the write.</div>
+<div class="cl add">        //</div>
+<div class="cl add">        // DEC-598: a twin of an active block is verified too, wherever its</div>
+<div class="cl add">        // creator&#x27;s seed source lies. The creator was seeded on the shared</div>
+<div class="cl add">        // prefix, or it could not have made the active block. The active block</div>
+<div class="cl add">        // is read for it: a corrupt slot is noted and released at the end of</div>
+<div class="cl add">        // the call (DEC-584). What intake cannot judge, DEC-608 settles later.</div>
+<div class="cl ctx">        let signature_verified = is_block_zero</div>
+<div class="cl ctx">            || (self.lifecycle_phase == LifecyclePhase::Ready</div>
+<div class="cl ctx">                &amp;&amp; self</div>
+<div class="cl ctx">                    .blocks</div>
+<div class="cl ctx">                    .get(self.snake_chain_tail_idx)</div>
+<div class="cl ctx">                    .is_some_and(|tail| {</div>
+<div class="cl el">unchanged lines</div>
+<div class="cl ctx">                            .and_then(|p| self.blocks.get(p))</div>
+<div class="cl ctx">                            .filter(|entry| entry.is_on_active_chain())</div>
+<div class="cl ctx">                            .map(|entry| entry.sequence());</div>
+<div class="cl ctx">                        let bound =</div>
+<div class="cl ctx">                            parent_on_chain.map_or(tail.sequence(), |seq| seq.max(tail.sequence()));</div>
+<div class="cl ctx">                        self.key_is_branch_independent(block.creator(), bound)</div>
+<div class="cl add">                            || parent_on_chain.is_some_and(|seq| {</div>
+<div class="cl add">                                self.active_creator_above(seq) == Some(block.creator())</div>
+<div class="cl add">                            })</div>
+<div class="cl ctx">                    })</div>
+<div class="cl ctx">                &amp;&amp; match self.verify_block_creator_signature(block) {</div>
+<div class="cl ctx">                    Some(false) =&gt; {</div>
+<div class="cl ctx">                        return Err(AdmitError::Rejected(Tier1Failure::CreatorSignatureInvalid));</div>
+<div class="cl ctx">                    }</div>
+<div class="cl ctx">                    Some(true) =&gt; true,</div>
+<div class="cl el">unchanged lines</div>
+<div class="cl ctx">            prev_hash,</div>
+<div class="cl ctx">            signature_verified,</div>
+<div class="cl ctx">            Source::Inbound { pace_now },</div>
+<div class="cl ctx">        )</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl add">    /// The creator of the active block one above sequence `seq`; `None` above</div>
+<div class="cl add">    /// the head or on a failed read.</div>
+<div class="cl add">    fn active_creator_above(&amp;self, seq: u32) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        let head = self.active_chain_head_idx;</div>
+<div class="cl add">        let above = self.ancestor_at(head, seq.checked_add(1)?).ok()??;</div>
+<div class="cl add">        self.header_at(above).map(|(creator, _)| creator)</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl ctx">    /// The Tier 1 gate under the enforceable limits (FR9: a tentative</div>
+<div class="cl ctx">    /// configuration must not reject).</div>
+<div class="cl ctx">    fn tier1_gate_enforceable(&amp;self, block: &amp;BlockView) -&gt; Result&lt;(), AdmitError&gt; {</div>
+<div class="cl ctx">        tier1_gate(</div>
+<div class="cl ctx">            block,</div>
+<div class="cl ctx">            &amp;self.node_zero_public_key,</div></div></article></section><section id="f-out" class="file"><h3><span class="repo">moonblokz-blockchain</span> <code>src/api/outcomes.rs</code> <span class="pill add">+18</span><span class="pill del">&minus;6</span></h3><p class="role">The answer types.</p><article class="card" id="c-ou"><div class="kicker">modified</div><h4><code>TransactionState, TxStateQueryError</code></h4><div class="tags"><span class="pill mod">mod</span></div><div class="expl"><p><b>What.</b> Three facts about a confirmation, and an error for a block that cannot be read.</p><p><b>Why it matters.</b> The node reports facts; how deep is safe is the caller&rsquo;s choice.</p></div><div class="cap">moonblokz-blockchain/src/api/outcomes.rs</div><div class="code"><div class="cl el">doc comment (in the source)</div>
+<div class="cl ctx">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl ctx">#[derive(PartialEq, Eq)]</div>
+<div class="cl ctx">pub enum TransactionState {</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl ctx">    Unknown,</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl ctx">    InMempool,</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl del">    Confirmed,</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl add">    Confirmed {</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl add">        depth: u32,</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl add">        is_disputed: bool,</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl add">        is_final: bool,</div>
+<div class="cl add">    },</div>
+<div class="cl ctx">}</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl ctx">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl ctx">#[derive(PartialEq, Eq)]</div>
+<div class="cl ctx">pub enum TxStateQueryError {</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl ctx">    NotReady,</div>
+<div class="cl el">doc comment (in the source)</div>
+<div class="cl add">    Unreadable,</div>
+<div class="cl ctx">}</div></div></article></section><section id="f-cc" class="file"><h3><span class="repo">moonblokz-blockchain</span> <code>src/api/chain_config.rs</code> <span class="pill add">+5</span><span class="pill del">&minus;19</span></h3><p class="role">A debug assertion that called a read fault a defect.</p><article class="card" id="c-cc"><div class="kicker">modified</div><h4><code>delete_mismatching_chain_config_blocks (assertion)</code></h4><div class="tags"><span class="pill mod">mod</span></div><div class="expl"><p><b>What.</b> Only a block that differs is a defect; one that cannot be read is not.</p><p><b>Why it matters.</b> Debug and release builds now behave alike.</p></div><div class="cap">moonblokz-blockchain/src/api/chain_config.rs</div><div class="code"><div class="cl el">unchanged lines</div>
+<div class="cl ctx">            // node just went Ready on. An assertion compiled out of release builds</div>
+<div class="cl ctx">            // is no protection at all for that; `continue` is.</div>
+<div class="cl ctx">            if entry.is_on_active_chain() {</div>
+<div class="cl ctx">                debug_assert!(</div>
+<div class="cl del">                    self.chain_config_block_matches_lock(idx),</div>
+<div class="cl del">                    &quot;AC3 proved every in-scope chain-config block matches the lock&quot;</div>
+<div class="cl add">                    !matches!(</div>
+<div class="cl add">                        self.chain_config_block_content_verdict(idx),</div>
+<div class="cl add">                        ConfigPreload::Differs</div>
+<div class="cl add">                    ),</div>
+<div class="cl add">                    &quot;AC3 proved no in-scope chain-config block differs from the lock&quot;</div>
+<div class="cl ctx">                );</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            // Unreadable is not mismatching: only a block whose content was read</div>
+<div class="cl el">unchanged lines</div>
+<div class="cl ctx">            None =&gt; ConfigPreload::Unreadable,</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl del">    /// `true` iff the block at `idx` carries chain-config content byte-identical</div>
+<div class="cl del">    /// to the durable-locked configuration.</div>
+<div class="cl del">    ///</div>
+<div class="cl del">    /// A block that cannot be read back, or whose envelope does not frame, does</div>
+<div class="cl del">    /// **not** match: it carries no content region to be identical to. Answering</div>
+<div class="cl del">    /// `false` there is the safe direction &#8212; it deletes a block this node cannot</div>
+<div class="cl del">    /// interpret, rather than retaining one it cannot check.</div>
+<div class="cl del">    ///</div>
+<div class="cl del">    /// Split out as a `&amp;self` predicate so the comparison&#x27;s borrow of</div>
+<div class="cl del">    /// `chain_config` and `storage` ends before the caller mutates the block-tree.</div>
+<div class="cl del">    fn chain_config_block_matches_lock(&amp;self, idx: u32) -&gt; bool {</div>
+<div class="cl del">        matches!(</div>
+<div class="cl del">            self.chain_config_block_content_verdict(idx),</div>
+<div class="cl del">            ConfigPreload::Matches</div>
+<div class="cl del">        )</div>
+<div class="cl del">    }</div>
+<div class="cl del"> </div>
+<div class="cl ctx">    /// The AC5 verdict for the block at `idx` against the durable-locked</div>
+<div class="cl ctx">    /// configuration: matching, differing, or unreadable.</div>
+<div class="cl ctx">    ///</div>
+<div class="cl ctx">    /// Tri-state for the same reason the preload is: only `Differs` is evidence</div></div></article></section><section class="file" id="f-rest"><h3>Not shown as diffs</h3><p class="note"><code>calls.rs</code>: the query stubs moved to <code>query.rs</code> unchanged. <code>transaction_intake.rs</code>: one <code>.map(|at| at.is_some())</code> after the walk. <code>mempool_drive.rs</code>, <code>acquisition.rs</code>, <code>switch.rs</code>, <code>lifecycle.rs</code>: comments. <code>queries.rs</code>: an empty module, removed.</p></section><section id="tests"><h2>Tests</h2><p class="note">31 new tests. All 1175 pass with every signature scheme (one more only writes benchmark inputs).</p><div class="tw"><table class=""><tr><th>File</th><th>Test</th><th>What it shows</th></tr><tr><td><code>branch.rs</code></td><td><code>a_slot_refilled_by_another_node_is_not_the_runs_tip</code></td><td>Story 10.1 (DEC-594) &#8212; the same slot refilled by another node&#x27;s block: the recorded tip does not name it, and every step leaves the indices consistent, the freed slot in between included.</td></tr><tr><td><code>chain_config.rs</code></td><td><code>an_unreadable_config_block_survives_the_lock</code></td><td>Story 10.1 AC5 &#8212; the active chain&#x27;s configuration block may turn unreadable at any read of the call that locks the configuration: whenever the node gets Ready, the whole chain is held. The last reads are the lock-time comparison&#x27;s.</td></tr><tr><td><code>chain_config.rs</code></td><td><code>a_differing_config_on_the_active_chain_is_a_defect</code></td><td>Story 10.1 AC5 &#8212; a configuration on the active chain that was read and differs from the lock is a defect of the node, and a debug build says so.</td></tr><tr><td><code>head_mark.rs</code></td><td><code>a_query_leaves_the_release_to_the_next_call</code></td><td>Story 10.1, FR40: a query passes over a corrupt slot, notes it, and leaves the release to the next state-changing call (DEC-588).</td></tr><tr><td><code>mempool_drive.rs</code></td><td><code>a_rescan_past_an_unreadable_block_removes_a_confirmed_entry</code></td><td>DEC-609 &#8212; the FR15 rescan finds its transaction below a block it cannot read, and removes the entry; one it does not find stays pending.</td></tr><tr><td><code>query.rs</code></td><td><code>the_query_answers_only_in_ready</code></td><td>AC1.2 &#8212; no state outside Ready, whatever the chain or the pool holds.</td></tr><tr><td><code>query.rs</code></td><td><code>depth_and_finality_follow_the_head</code></td><td>AC2.6, AC3.1 &#8212; the depth of every block, and final from depth H on a chain W long; one block short of W nothing is final.</td></tr><tr><td><code>query.rs</code></td><td><code>the_walk_reads_down_to_the_floor</code></td><td>AC2.2, AC2.3 &#8212; the walk ends at the transaction&#x27;s own floor, stops at the match, and reads nothing for a reference above the head. The bytes decide: the same payment at another fee is not on the chain.</td></tr><tr><td><code>query.rs</code></td><td><code>an_old_reference_is_found_near_the_head</code></td><td>AC2.3 &#8212; the walk goes down from the head and ends at the match, though the transaction&#x27;s reference lies far below; its re-signing at another fee has the same key and is not on the chain.</td></tr><tr><td><code>query.rs</code></td><td><code>a_mempool_entry_answers_unless_its_scan_is_pending</code></td><td>AC2.1, AC2.4 &#8212; a mempool entry answers from RAM, a Deferred one too; one whose duplicate scan is pending is looked up on the chain first.</td></tr><tr><td><code>query.rs</code></td><td><code>the_higher_of_two_copies_counts</code></td><td>AC2.6 &#8212; the same bytes in two blocks (a carry-forward can repeat them): the higher block counts.</td></tr><tr><td><code>query.rs</code></td><td><code>an_unreadable_block_matters_only_without_a_match</code></td><td>AC2.4 &#8212; a block that cannot be read hides nothing below it; only without a match it leaves the answer open, and a block outside the walk never does.</td></tr><tr><td><code>query.rs</code></td><td><code>a_transaction_below_the_tail_is_unknown</code></td><td>AC2.5 &#8212; the active chain is the window: a transaction in S_tail is confirmed, one in a block of the horizon below it is not, though the node holds that block with its active flag.</td></tr><tr><td><code>query.rs</code></td><td><code>a_side_branch_confirms_nothing</code></td><td>AC2.5 &#8212; a transaction only on a side branch is unknown.</td></tr><tr><td><code>query.rs</code></td><td><code>a_twin_disputes_the_blocks_from_its_own_up</code></td><td>AC3.2, AC3.4 &#8212; a twin disputes its sibling&#x27;s block and every block above it, not the ones below; the flag goes when the twin is H deep or leaves.</td></tr><tr><td><code>query.rs</code></td><td><code>only_a_verified_twin_disputes</code></td><td>AC3.5 &#8212; an honest fork and an unverified sibling do not dispute a block.</td></tr><tr><td><code>query.rs</code></td><td><code>a_block_on_another_parent_is_no_twin</code></td><td>AC3.2 &#8212; two blocks of one creator at one sequence are twins only on one parent: the second block of an honest side branch disputes nothing.</td></tr><tr><td><code>query.rs</code></td><td><code>an_unreadable_twin_leaves_the_answer_open</code></td><td>AC3.3, AC3.6 (DEC-607) &#8212; with no twin found, a candidate or its active sibling that cannot be read leaves the answer open; a twin found decides; what is not a candidate, or lies H deep, does not matter.</td></tr><tr><td><code>query.rs</code></td><td><code>a_duplicate_below_an_unreadable_block_is_found</code></td><td>FR14 and the FR6 duplicate check find a duplicate below a block that cannot be read; without one the fault stays a fault, never evidence.</td></tr><tr><td><code>query.rs</code></td><td><code>a_late_forged_twin_is_refused_before_the_write</code></td><td>AC4.1, AC4.5 &#8212; a forged twin that arrives after its creator was seeded again is refused at intake, before anything is written.</td></tr><tr><td><code>query.rs</code></td><td><code>a_late_twin_is_verified</code></td><td>AC4.1 &#8212; the genuine one is stored, marked, and disputes the block.</td></tr><tr><td><code>query.rs</code></td><td><code>a_late_fork_by_another_creator_is_not_judged</code></td><td>AC4.2 &#8212; beside another creator&#x27;s block the same node is not judged: its key there is not known to be this branch&#x27;s.</td></tr><tr><td><code>query.rs</code></td><td><code>a_late_twin_of_an_unreadable_block_is_not_judged</code></td><td>AC4.3 &#8212; with the active block unreadable nothing is judged.</td></tr><tr><td><code>query.rs</code></td><td><code>a_late_twin_of_a_corrupt_block_releases_the_slot</code></td><td>AC4.3 &#8212; with the active block&#x27;s slot corrupt nothing is judged either, and the call releases the slot it met (DEC-584): the node acquires again.</td></tr><tr><td><code>query.rs</code></td><td><code>a_covered_key_costs_no_read</code></td><td>AC4.4 &#8212; a key DEC-214&#x27;s bound covers costs no read of the active block.</td></tr><tr><td><code>query.rs</code></td><td><code>a_twin_pair_ahead_of_its_parent_is_settled</code></td><td>Both twins arrive before their parent; the tick that releases one settles the other.</td></tr><tr><td><code>query.rs</code></td><td><code>a_twin_pair_on_a_side_branch_is_settled_by_the_switch</code></td><td>Both twins arrive on a side branch, which a later block makes the active one.</td></tr><tr><td><code>query.rs</code></td><td><code>a_twin_from_before_ready_is_settled</code></td><td>A twin stored in Collecting, and one held across a restart.</td></tr><tr><td><code>query.rs</code></td><td><code>one_twin_is_settled_per_call</code></td><td>One signature a call; while another twin waits, the next call is due at once. Node #1 makes #9, so the local node #0 has no fact block due.</td></tr><tr><td><code>query.rs</code></td><td><code>an_unjudged_sibling_asks_for_no_call</code></td><td>What cannot be judged asks for no call: another creator&#x27;s block, a twin that cannot be read, one H deep; and nothing is judged before a pending re-entry. Behind them a twin is still found.</td></tr><tr><td><code>query.rs</code></td><td><code>the_answers_are_deterministic</code></td><td>AC7 &#8212; two nodes fed one stream answer alike, and asking changes neither the answers nor what the next block does.</td></tr></table></div></section><section id="check"><h2>Reviewer checklist</h2><ul class="check"><li><label><input type="checkbox"> <span>In <code>settle_twin</code> a bad signature is proof: the two blocks share the parent, so the key is the same.</span></label></li><li><label><input type="checkbox"> <span>One signature per call, and the next call at once, is acceptable load on BLS (13&ndash;14 s each).</span></label></li><li><label><input type="checkbox"> <span>An honest unverified sibling costs two block reads in every call while it lies less than H deep.</span></label></li><li><label><input type="checkbox"> <span>A twin the node cannot read stays unverified and unreported; that is the only case left.</span></label></li><li><label><input type="checkbox"> <span>The pull requests #76, #141 and #15 can be merged in any order.</span></label></li></ul></section></main><div id="tip"></div><script>
+(function(){
+var tip=document.getElementById('tip');
+document.addEventListener('mouseover',function(e){var t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return;}
+tip.textContent=t.getAttribute('data-tip');tip.style.display='block';});
+document.addEventListener('mousemove',function(e){if(tip.style.display!=='block')return;var w=tip.offsetWidth,h=tip.offsetHeight;
+var x=e.clientX+14,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-16;tip.style.left=x+'px';tip.style.top=y+'px';});
+document.addEventListener('mouseout',function(e){var r=e.relatedTarget;if(!r||!r.closest||!r.closest('[data-tip]'))tip.style.display='none';});
+var links={};document.querySelectorAll('nav a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&links[en.target.id]){
+Object.keys(links).forEach(function(k){links[k].classList.remove('active');});links[en.target.id].classList.add('active');}});},{rootMargin:'0px 0px -70% 0px'});
+document.querySelectorAll('section[id]').forEach(function(s){io.observe(s);});
+document.querySelectorAll('.check input').forEach(function(c){c.addEventListener('change',function(){c.parentNode.classList.toggle('done',c.checked);});});
+var root=document.documentElement;document.getElementById('theme').addEventListener('click',function(){
+var cur=root.getAttribute('data-theme');var dark=cur==='dark'||(!cur&&matchMedia('(prefers-color-scheme: dark)').matches);
+root.setAttribute('data-theme',dark?'light':'dark');});
+})();
+</script></body></html>

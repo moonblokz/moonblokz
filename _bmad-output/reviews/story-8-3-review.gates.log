@@ -1,0 +1,226 @@
+# Story 8.3 gates (every check prints its command after $) — 2026-12-05 20:40:12
+head moonblokz-blockchain a685a07 (story-8-3-ordinary-creation), working tree: 0 changed files
+head moonblokz-mempool a762cec (story-8-3-ordinary-creation), working tree: 0 changed files
+head moonblokz-configuration 78964c4 (story-8-3-ordinary-creation), working tree: 0 changed files
+head moonblokz-node-runtime e7c743e (story-8-3-ordinary-creation), working tree: 0 changed files
+head moonblokz-chain-types f67e659 (story-8-3-ordinary-creation), working tree: 0 changed files
+head moonblokz-info dbcca10 (story-8-3-ordinary-creation), working tree: 0 changed files
+== chain-types test schnorr
+$ cargo test --no-default-features --features schnorr,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+test result: ok. 110 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+exit 0
+== chain-types clippy schnorr
+$ cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+exit 0
+== mempool test schnorr
+$ cargo test --no-default-features --features schnorr,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.57s
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== mempool clippy schnorr
+$ cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
+exit 0
+== configuration test schnorr
+$ cargo test -p moonblokz-configuration --no-default-features --features schnorr,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+== configuration clippy schnorr
+$ cargo clippy -p moonblokz-configuration --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+exit 0
+== blockchain test schnorr
+$ cargo test --lib --no-default-features --features schnorr,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+test result: ok. 804 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.38s
+exit 0
+== blockchain clippy schnorr
+$ cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.50s
+exit 0
+== node-runtime test schnorr
+$ cargo test --no-default-features --features schnorr,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== node-runtime clippy schnorr
+$ cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s
+exit 0
+== node-runtime thumbv6m build schnorr
+$ cargo build --target thumbv6m-none-eabi --no-default-features --features schnorr,block-size-2015
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.18s
+exit 0
+== chain-types test bls-min-sig
+$ cargo test --no-default-features --features bls-min-sig,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+test result: ok. 110 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+exit 0
+== chain-types clippy bls-min-sig
+$ cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+exit 0
+== mempool test bls-min-sig
+$ cargo test --no-default-features --features bls-min-sig,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== mempool clippy bls-min-sig
+$ cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+exit 0
+== configuration test bls-min-sig
+$ cargo test -p moonblokz-configuration --no-default-features --features bls-min-sig,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit 0
+== configuration clippy bls-min-sig
+$ cargo clippy -p moonblokz-configuration --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+exit 0
+== blockchain test bls-min-sig
+$ cargo test --lib --no-default-features --features bls-min-sig,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.49s
+test result: ok. 804 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.90s
+exit 0
+== blockchain clippy bls-min-sig
+$ cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.47s
+exit 0
+== node-runtime test bls-min-sig
+$ cargo test --no-default-features --features bls-min-sig,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.14s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== node-runtime clippy bls-min-sig
+$ cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.64s
+exit 0
+== node-runtime thumbv6m build bls-min-sig
+$ cargo build --target thumbv6m-none-eabi --no-default-features --features bls-min-sig,block-size-2015
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.12s
+exit 0
+== chain-types test bls-min-pk
+$ cargo test --no-default-features --features bls-min-pk,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+test result: ok. 110 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+exit 0
+== chain-types clippy bls-min-pk
+$ cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+exit 0
+== mempool test bls-min-pk
+$ cargo test --no-default-features --features bls-min-pk,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== mempool clippy bls-min-pk
+$ cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
+exit 0
+== configuration test bls-min-pk
+$ cargo test -p moonblokz-configuration --no-default-features --features bls-min-pk,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit 0
+== configuration clippy bls-min-pk
+$ cargo clippy -p moonblokz-configuration --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+exit 0
+== blockchain test bls-min-pk
+$ cargo test --lib --no-default-features --features bls-min-pk,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.42s
+test result: ok. 804 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 12.16s
+exit 0
+== blockchain clippy bls-min-pk
+$ cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.77s
+exit 0
+== node-runtime test bls-min-pk
+$ cargo test --no-default-features --features bls-min-pk,block-size-2015
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.51s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== node-runtime clippy bls-min-pk
+$ cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.01s
+exit 0
+== node-runtime thumbv6m build bls-min-pk
+$ cargo build --target thumbv6m-none-eabi --no-default-features --features bls-min-pk,block-size-2015
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.41s
+exit 0
+== config-encoder test
+$ cargo test -p moonblokz-config-encoder
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== config-encoder clippy
+$ cargo clippy -p moonblokz-config-encoder --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+exit 0
+== blockchain fmt --check
+$ cargo fmt --check
+exit 0
+== mempool fmt --check
+$ cargo fmt --check
+exit 0
+== configuration fmt --check
+$ cargo fmt --check
+exit 0
+== node-runtime fmt --check
+$ cargo fmt --check
+exit 0
+== chain-types fmt --check
+$ cargo fmt --check
+exit 0
+== blockchain miri init_
+$ cargo +nightly miri test init_
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 799 filtered out; finished in 8.52s
+exit 0
+== mempool miri init_
+$ cargo +nightly miri test init_
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 55 filtered out; finished in 0.90s
+exit 0
+== blockchain rustdoc --document-private-items (schnorr)
+$ RUSTDOCFLAGS="" cargo doc --no-deps --document-private-items --no-default-features --features schnorr,block-size-2015 | grep -c ^warning
+warnings: 11
+# done 20:41:37
+== footprint (same path /Users/slp/moonblokz; before = main: blockchain 815a510, mempool a01e98e, configuration 3ac6ba0, node-runtime 7fc592a, chain-types d8d61c2; after = blockchain 61ccf23, mempool 2f771c9, configuration 78964c4, node-runtime e7c743e, chain-types f67e659; node-rp2040 1d0993c, vote 5870d5c both sides)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme schnorr --json   (before)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme bls-min-sig --json   (before)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme bls-min-pk --json   (before)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme schnorr --json   (after)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme bls-min-sig --json   (after)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme bls-min-pk --json   (after)
+schnorr: flash 157008 static 136424 pool 120200 peak 29672; node deltas {'flash': 8904, 'ram_static': -312, 'chain_pool': -312, 'peak': 8, 'poll_frame': 0}; blockchain flash +4356 ram -312 stack {'receive_block': -144, 'initialize_from_storage': 32, 'process_genesis': -8, 'on_tick': 18268, 'receive_support': 48}; on_tick 19308 (was 1040); max_nodes_fit 1412 (was 1406); stack_ok True; margin 21046 (was 20744); vm_mnemonics []
+bls-min-sig: flash 230440 static 114400 pool 98176 peak 46824; node deltas {'flash': 9168, 'ram_static': -312, 'chain_pool': -312, 'peak': 32, 'poll_frame': 8}; blockchain flash +4364 ram -312 stack {'receive_block': -200, 'initialize_from_storage': 16, 'process_genesis': -16, 'on_tick': 34696, 'receive_support': 48}; on_tick 35720 (was 1024); max_nodes_fit 448 (was 445); stack_ok True; margin 21630 (was 21358); vm_mnemonics []
+bls-min-pk: flash 226212 static 101024 pool 84800 peak 58024; node deltas {'flash': 8960, 'ram_static': -312, 'chain_pool': -312, 'peak': 8, 'poll_frame': 0}; blockchain flash +4092 ram -312 stack {'receive_block': -112, 'initialize_from_storage': 40, 'process_genesis': 0, 'on_tick': 47192, 'receive_support': 48}; on_tick 48208 (was 1016); max_nodes_fit 529 (was 524); stack_ok True; margin 21006 (was 20704); vm_mnemonics []
+history (AC15): the first after-measurement (blockchain be7d3de, node-runtime 8c1ee64) moved the node peak +10 468 / +7 032 / +10 952 B (margins 7 971 / 12 880 / 7 326 B) — reported to the Project Lead, option (a): one block slot (blockchain 61ccf23: probe on_tick 27 356 -> 19 308 B schnorr) and the tick moved out of found_chain's genesis frame (node-runtime e7c743e)
+# footprint done 19:21:53
+== footprint after the code review (same path; blockchain a685a07, mempool a762cec, others as above)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme schnorr --json   (review)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme bls-min-sig --json   (review)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme bls-min-pk --json   (review)
+schnorr: node flash / node peak / probe on_tick / margin / max_nodes_fit — main (148104, 29664, 1040, 20744, 1406); dev (157008, 29672, 19308, 21046, 1412); review (157032, 29672, 19308, 21046, 1412)
+bls-min-sig: node flash / node peak / probe on_tick / margin / max_nodes_fit — main (221272, 46792, 1024, 21358, 445); dev (230440, 46824, 35720, 21630, 448); review (230460, 46856, 38544, 21590, 447)
+bls-min-pk: node flash / node peak / probe on_tick / margin / max_nodes_fit — main (217252, 58016, 1016, 20704, 524); dev (226212, 58024, 48208, 21006, 529); review (226236, 58024, 48208, 21006, 529)
+# footprint (review) done 20:47:57

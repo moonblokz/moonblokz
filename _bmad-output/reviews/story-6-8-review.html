@@ -1,0 +1,1095 @@
+<meta charset="utf-8">
+<title>Story 6.8 &#x2014; review companion</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+/* Long unbroken identifiers in the last column were crushing the prose columns to
+   one word per line. Give the wide tables a floor and let the container scroll,
+   and allow the identifier lists themselves to wrap. */
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:last-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{white-space:nowrap;font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.pill.removed{color:var(--risk);border-color:var(--del-edge)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.high{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.mermaid svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#rulings">Decisions</a></li>
+<li><a href="#shape">Shape of the change</a></li>
+<li><a href="#api">API surface</a></li>
+<li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+<li><a href="#findings">Review findings</a></li>
+</ul>
+<p class="side-h">moonblokz-chain-types/src/transaction.rs</p><ul>
+<li><a href="#ct-layout">UTXO input layout constants</a></li>
+<li><a href="#ct-view"><code>UtxoInputView</code></a></li>
+<li><a href="#ct-add"><code>ComplexTransaction::add_utxo_input</code></a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/spent_bits.rs</p><ul>
+<li><a href="#sb-doc">module doc &#x2014; the divergence note retired</a></li>
+<li><a href="#sb-fn"><code>utxo_output_at</code> replaces <code>resolve_utxo_bit</code></a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/api.rs</p><ul>
+<li><a href="#a-err"><code>UtxoSpendError</code></a></li>
+<li><a href="#a-reason"><code>ValidationReason</code></a></li>
+<li><a href="#a-call">the pass call site</a></li>
+<li><a href="#a-sig"><code>validate_and_derive_block</code> signature</a></li>
+<li><a href="#a-cx">complex-transaction arm of the FR6 pass</a></li>
+<li><a href="#a-res"><code>resolve_and_spend_utxo</code></a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/staged_validation.rs</p><ul>
+<li><a href="#v-fail"><code>Tier1Failure</code></a></li>
+<li><a href="#v-cx"><code>tier1_complex_tx</code></a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#tests">Tests</a></li><li><a href="#open">Handed on</a></li><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+  <section id="overview">
+    <p class="kicker">Story 6.8 &#xB7; ADR-016 / FR6 / FR9 / FR14 / FR39: sequence-indexed UTXO input, wire format and resolution</p>
+    <h1>A UTXO input names its output by block sequence and declares its amount; resolving it costs one read</h1>
+    <p class="prose">Until now a UTXO input carried the 32-byte hash of the transaction that created the output, and the FR6
+      pass found it by re-reading and re-hashing every block of the candidate segment &#x2014; turning any read failure into
+      &#x201C;no such output&#x201D; and deleting a valid block. The wire format now carries <code>block_sequence</code> as ADR-016
+      and the PRD always said, and one shared resolver walks the in-memory ancestry, checks the spent bit and reads exactly one
+      block. On the way the story fixes a money-creation bug (a UTXO output was paid out again as fee), counts UTXO amounts as
+      inputs (D1), adds a Tier-1 causality check, and &#x2014; from its code review &#x2014; lets a window-anchored candidate trust
+      pre-window references within <code>W</code> (DEC-129).</p>
+    <div class="stats"><div class="stat"><span class="k">story</span><span class="v">6.8</span><span class="n">runs before 6.0 (DEC-062); three repos, merge together</span></div><div class="stat"><span class="k">files</span><span class="v">9</span><span class="n">chain-types 4 &#xB7; blockchain 4 &#xB7; mempool 1</span></div><div class="stat"><span class="k">lines</span><span class="v">+915 / -192</span><span class="n">662 of the additions are test code</span></div><div class="stat"><span class="k">tests</span><span class="v">246 &#x2192; 264</span><span class="n">blockchain; chain-types 82 &#x2192; 83 (+9 doc), mempool 33</span></div><div class="stat"><span class="k">clippy</span><span class="v">0 new</span><span class="n"><code>--all-targets</code>; mempool keeps its 5 pre-existing</span></div><div class="stat"><span class="k">new unsafe</span><span class="v">none</span><span class="n">Miri <code>init_</code> 6 and <code>lifecycle::</code> 2 clean</span></div><div class="stat"><span class="k">wire</span><span class="v">&#x2212;20 B</span><span class="n">per UTXO input: 98 &#x2192; 78 bytes (amount declared, DEC-131)</span></div><div class="stat"><span class="k">RAM delta</span><span class="v">0 bytes</span><span class="n">no new state; the pass stops passing its 2.4 KB <code>marked</code> buffer down</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:15.38%" title="production logic: 140"></span><span class="seg doc" style="width:7.47%" title="doc-comments: 68"></span><span class="seg test" style="width:72.75%" title="test code: 662"></span><span class="seg misc" style="width:4.40%" title="comments / blank / attrs: 40"></span></div><div class="legend"><span class="lg"><i class="add"></i>production logic <b>140</b></span><span class="lg"><i class="doc"></i>doc-comments <b>68</b></span><span class="lg"><i class="test"></i>test code <b>662</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>40</b></span></div><p class="note">Only the <b>logic</b> slice is rendered as diffs below. Doc-comments are elided behind an ellipsis marker where they run long, and test code is tabulated rather than shown.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the wire diagram, then the resolver diagram, then the
+      <code>resolve_and_spend_utxo</code> and complex-arm cards (both carry a risk box). The chain-types cards are mechanical;
+      the value-accounting diagram explains the fee fix before you read its diff.</div>
+    <p class="prose dim" style="margin-top:14px">Branch <code>story-6-8-utxo-sequence-input</code> in each repository, against
+      <code>main</code>: moonblokz-chain-types (<code>baacf91</code> &#x2192; <code>0a00e64</code>, <code>1f8e017</code>; PR #4),
+      moonblokz-blockchain (<code>2b4f68d</code> &#x2192; <code>431daea</code>, <code>0f73b76</code>; PR #23),
+      moonblokz-mempool (<code>cfbc35d</code> &#x2192; <code>35c52ac</code>, test only; PR #2). The knowledge-base changes
+      (moonblokz-info PR #26: PRD FR3, operating model, DEC-128/129, OG-011&#x2013;015) are not shown as diffs.</p>
+  </section>
+
+  <section class="b" id="rulings">
+    <h2>Decisions on the record</h2>
+    <p class="prose">DEC-062 started the story; D1 and D5 were ratified on 2026-10-12, D2&#x2013;D4 were settled by the PRD,
+      and DEC-129 came out of this story&#x2019;s code review.</p>
+    <section class="ruling"><header><span class="rid">DEC-131</span><h3>A UTXO input declares the referenced amount (2026-10-18)</h3></header><p><code>amount: u64</code> joins the input and must equal the output&#x2019;s. Tier 1 then decides <code>&#x3A3; inputs &#x2265; &#x3A3; outputs</code> and the <code>u64</code> bound for every complex transaction, the fee is always known (also for DEC-129&#x2019;s trusted pre-window input), and the signature commits to the amount. Chosen over an explicit fee field; closes OG-014 and OG-015.</p></section><section class="ruling"><header><span class="rid">DEC-062</span><h3>The code follows ADR-016, not the reverse (2026-10-10)</h3></header><p>A UTXO input references <code>(block_sequence, output_index)</code>; resolution is a bounded ancestor walk plus one storage read. The PRD already said so; the wire format (<code>tr_hash</code>) was the outlier.</p></section><section class="ruling"><header><span class="rid">DEC-130</span><h3>Why sequence, not hash: processing performance, fragility accepted (2026-10-18)</h3></header><p>A sequence reference resolves with a RAM walk and one read; a hash reference needs re-hashing or a hash index. The cost is accepted: after a chain switch that re-includes the creating transaction, a hash-referenced spend stays valid, a sequence-referenced one does not and must be re-created.</p></section><section class="ruling"><header><span class="rid">D1 / DEC-128</span><h3>UTXO value accounting moves from 7.1 into 6.8 (2026-10-12)</h3></header><p>The resolver reads the referenced block anyway, so it returns the amount: UTXO amounts count as inputs, <code>&#x3A3; inputs &#x2265; &#x3A3; outputs</code> holds for every complex transaction with an input, and the fee is the surplus over everything. Amends DEC-010; input <i>signatures</i> stay in 7.1.</p></section><section class="ruling"><header><span class="rid">D2</span><h3><code>output_index</code> counts UTXO outputs only (PRD FR34)</h3></header><p>Position in the block&#x2019;s UTXO-output stream: transaction by transaction, output by output, balance outputs skipped. That is exactly the spent-bit index, so no transaction hash is needed.</p></section><section class="ruling"><header><span class="rid">D3</span><h3>Causality: the referenced block is a strict ancestor</h3></header><p>Tier 1 rejects <code>block_sequence &#x2265; sequence</code> from bytes; the walk from the parent enforces it structurally. No PRD rule states it (OG-011); same-block chaining stays forbidden (7.1).</p></section><section class="ruling"><header><span class="rid">D4</span><h3>One resolver, shared with 6.0</h3></header><p>RAM-only up to the referenced block, then one read. In Ready the released-tail unlink makes <code>NONE_REF</code> the <code>S_tail</code> bound.</p></section><section class="ruling"><header><span class="rid">D5</span><h3>Mempool expiry for UTXO inputs is not changed here</h3></header><p><code>block_sequence</code> is byte-local now and could feed <code>expiry_sequence</code>; that is eligibility behaviour, owned by 7.3.</p></section><section class="ruling"><header><span class="rid">DEC-129</span><h3>Window-anchored pre-anchor trust within <code>W</code> (review, 2026-10-17)</h3></header><p>A window-anchored FR3 candidate trusts an input referencing a block below its anchor if it is at most <code>W</code> back: no bit, the declared amount trusted (DEC-131). More than <code>W</code> back is invalid on every candidate. <code>W</code> is the held, preloaded configuration, so the bound applies before the durable lock &#x2014; an exception to DEC-015. PRD FR3 amended.</p></section>
+  </section>
+
+  <section class="b" id="shape">
+    <h2>Shape of the change</h2>
+    <figure class="dia" id="d-wire"><figcaption class="dia-h">The UTXO input entry on the wire</figcaption><pre class="mermaid">flowchart LR
+  T["type u8 = 0"] --&gt; S["block_sequence u32 LE - 4 B"]
+  S --&gt; I["output_index u8 - 1 B"]
+  I --&gt; A["amount u64 LE - 8 B"]
+  A --&gt; G["signature - 64 B"]
+  G --&gt; E["78 B with the type byte - was 98 B with tr_hash 32 B"]</pre><figcaption class="dia-c">Offsets are named constants derived from the layout; <code>UTXO_INPUT_SIZE = 1 + body</code>. Every user of the size (<code>outputs()</code>, <code>InputIterator</code>, <code>transaction_size</code>, hence <code>content_length</code>) reads the constant.</figcaption></figure>
+<figure class="dia" id="d-resolve"><figcaption class="dia-h">resolve_and_spend_utxo, step by step</figcaption><pre class="mermaid">flowchart TD
+  C["block_sequence below consuming_seq?"] --&gt;|no| U["Invalid - UtxoUnresolvable"]
+  C --&gt;|yes| W["consuming_seq - block_sequence at most W?"]
+  W --&gt;|no| U
+  W --&gt;|yes| K["walk parent_ref from the parent - RAM only"]
+  K --&gt;|"sequence matches"| B["spent bit"]
+  K --&gt;|"NONE_REF first"| T["trust_below_anchor?"]
+  K --&gt;|"freed slot or MAX_BLOCKS steps"| M["local - MissingBlock"]
+  T --&gt;|yes| N["Ok None - no bit, declared amount trusted"]
+  T --&gt;|no| U
+  B --&gt;|"already 1"| A["Invalid - UtxoAlreadySpent"]
+  B --&gt;|"0"| R["one storage read, trimmed to BlockEntry.len - yields bounds, amount, address"]
+  R --&gt;|"read or parse fails"| L["local - StorageRead"]
+  R --&gt;|ok| O["utxo_output_at"]
+  O --&gt;|"index past the UTXO outputs"| U
+  O --&gt;|found| D["declared amount = output amount?"]
+  D --&gt;|no| X["Invalid - UtxoAmountMismatch"]
+  D --&gt;|yes| F["flip the bit, return Some address"]
+  O -.-&gt;|"Story 7.1 - not built yet"| SG["verify the input signature against the output address - the public key"]</pre><figcaption class="dia-c">The read is what makes three things known that RAM does not hold: whether the output exists (the UTXO-output count), its amount (checked against the declared one, DEC-131), and its address &#x2014; the public key the input&#x2019;s signature must verify against (PRD FR3; I-21). The signature check is Story 7.1 (dashed): today the address is returned and ignored. Trust is on only for a window-anchored FR3 candidate; a genesis-anchored one and Ready treat <code>NONE_REF</code> as unresolvable. Only the <code>Invalid</code> exits are evidence against the consuming block; <code>StorageRead</code> and <code>MissingBlock</code> are local. The read comes last, after every check that RAM can answer.</figcaption></figure>
+<figure class="dia" id="d-value"><figcaption class="dia-h">Value accounting for one complex transaction</figcaption><pre class="mermaid">flowchart TD
+  T1["Tier 1 from bytes: every input declares its amount - sums fit u64, inputs at least outputs"] --&gt; P["FR6 pass"]
+  P --&gt; BI["balance input: debit if seeded, add amount to in_sum"]
+  P --&gt; UI["UTXO input: resolve, declared amount must match, add it to in_sum"]
+  P --&gt; OS["out_sum over UTXO and balance outputs"]
+  BI --&gt; Q["inputs present?"]
+  UI --&gt; Q
+  OS --&gt; Q
+  Q --&gt;|yes| F["fee = in_sum - out_sum"]
+  F --&gt; TF["total_fees += fee - checked, ValueOverflow"]
+  Q --&gt;|"zero inputs - carry-forward"| Z["no fee"]</pre><figcaption class="dia-c">Before this story <code>out_sum</code> skipped UTXO outputs while the fee was <code>in &#x2212; out</code>, so a balance input paid into a UTXO output was also paid out as fee &#x2014; money creation &#x2014; and any transaction with a UTXO input skipped the sum rule. With declared amounts (DEC-131) the rule moved to Tier 1 and the pass only matches amounts and sums the fee.</figcaption></figure>
+  </section>
+
+  <section class="b" id="api">
+    <h2>API surface</h2>
+    <p class="prose">The only public change is in chain-types and it is breaking: the UTXO input accessor and builder.
+      Everything in the blockchain is <code>pub(crate)</code>.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Kind</th><th>What it is</th><th>Crate</th></tr></thead>
+      <tbody><tr><td><code>UtxoInputView::block_sequence</code></td><td class="mono">fn(&amp;self) -&gt; u32</td><td><span class="pill added">added pub</span></td><td>Replaces <code>tr_hash()</code>; reads <code>u32</code> LE at body offset 0.</td><td class="mono">chain-types</td></tr><tr><td><code>UtxoInputView::tr_hash</code></td><td class="mono">fn(&amp;self) -&gt; &amp;[u8]</td><td><span class="pill removed">removed pub</span></td><td>Gone, not kept alongside.</td><td class="mono">chain-types</td></tr><tr><td><code>UtxoInputView::amount</code></td><td class="mono">fn(&amp;self) -&gt; u64</td><td><span class="pill added">added pub</span></td><td>The declared amount (DEC-131), <code>u64</code> LE at body offset 5.</td><td class="mono">chain-types</td></tr><tr><td><code>ComplexTransaction::add_utxo_input</code></td><td class="mono">fn(&amp;mut self, u32, u8, u64, &amp;[u8; 64])</td><td><span class="pill modified">modified pub</span></td><td>Takes <code>block_sequence</code> and <code>amount</code> instead of <code>&amp;[u8; 32]</code>. Breaking.</td><td class="mono">chain-types</td></tr><tr><td><code>spent_bits::utxo_output_at</code></td><td class="mono">fn(&amp;BlockView, u8) -&gt; Option&lt;([u8; 32], u64)&gt;</td><td><span class="pill added">added crate</span></td><td>Replaces <code>resolve_utxo_bit</code>: the n-th UTXO output of the block.</td><td class="mono">blockchain</td></tr><tr><td><code>Blockchain::resolve_and_spend_utxo</code></td><td class="mono">fn(&amp;mut self, u32, u32, u32, u8, u64, bool) -&gt; Result&lt;Option&lt;[u8; 32]&gt;, UtxoSpendError&gt;</td><td><span class="pill modified">modified crate</span></td><td>Was private over <code>marked</code>; now the shared resolver Story 6.0 reuses.</td><td class="mono">blockchain</td></tr><tr><td><code>UtxoSpendError</code></td><td class="mono">enum { Invalid, StorageRead, MissingBlock }</td><td><span class="pill added">added crate</span></td><td>Separates evidence from local faults; mapped into <code>ProcessingError</code> at the call site.</td><td class="mono">blockchain</td></tr><tr><td><code>ValidationReason::UtxoAmountMismatch</code></td><td class="mono">enum variant</td><td><span class="pill added">added crate</span></td><td>Declared amount is not the output&#x2019;s (DEC-131).</td><td class="mono">blockchain</td></tr><tr><td><code>ValidationReason::ValueOverflow</code></td><td class="mono">enum variant</td><td><span class="pill added">added crate</span></td><td>Block fee total beyond <code>u64</code>.</td><td class="mono">blockchain</td></tr><tr><td><code>ValidationReason::InsufficientTransactionInputs</code></td><td class="mono">enum variant</td><td><span class="pill removed">removed crate</span></td><td>The sum rule is Tier 1&#x2019;s now (<code>InputsLessThanOutputs</code>).</td><td class="mono">blockchain</td></tr><tr><td><code>Tier1Failure::UtxoInputNotBeforeBlock</code></td><td class="mono">enum variant</td><td><span class="pill added">added crate</span></td><td>Causality from bytes (AC5).</td><td class="mono">blockchain</td></tr><tr><td><code>Tier1Failure::AmountOverflow</code></td><td class="mono">enum variant</td><td><span class="pill added">added crate</span></td><td>Output sum or declared input sum beyond <code>u64</code> (review, DEC-011).</td><td class="mono">blockchain</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="acs">
+    <h2>Acceptance criteria &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>AC</th><th>What it requires</th><th>Where it lives</th><th>What covers it</th></tr></thead>
+      <tbody><tr><th scope="row">AC1</th><td>Sequence-indexed entry (78 B with the DEC-131 amount), named offsets, new view accessors and builder; <code>tr_hash</code> removed; every size user follows.</td><td><code>transaction.rs</code> layout constants, <code>UtxoInputView</code>, <code>add_utxo_input</code></td><td><code>utxo_input_entry_is_78_bytes_with_le_sequence_and_amount</code>, 5 migrated tests, <code>block.rs</code> 248 &#x2192; 228</td></tr><tr><th scope="row">AC2</th><td><code>output_index</code> = position in the block&#x2019;s UTXO-output stream.</td><td><code>spent_bits::utxo_output_at</code></td><td><code>utxo_output_index_spans_the_whole_block</code></td></tr><tr><th scope="row">AC3</th><td>Resolver: causality, RAM walk, bit, one read, flip; a read failure is local.</td><td><code>resolve_and_spend_utxo</code>, <code>UtxoSpendError</code></td><td><code>utxo_spend_flips_the_bit_and_credits_the_amount</code>, <code>utxo_read_failure_is_reported_as_storage_read</code>, <code>utxo_out_of_bounds_index_is_unresolvable</code>, <code>utxo_output_on_a_side_branch_is_not_resolvable</code></td></tr><tr><th scope="row">AC4</th><td>FR6 pass calls the resolver with the parent; <code>marked</code> leaves the per-block step.</td><td>complex arm of <code>validate_and_derive_block</code>, its signature, the pass call site</td><td><code>utxo_double_spend_across_blocks_is_already_spent</code> (rollback asserted)</td></tr><tr><th scope="row">AC5</th><td>Tier 1 rejects <code>block_sequence &#x2265; sequence</code>; not stored.</td><td><code>tier1_complex_tx</code></td><td><code>tier1_rejects_utxo_input_not_before_block</code>, <code>utxo_input_not_before_block_is_rejected_at_intake</code></td></tr><tr><th scope="row">AC6</th><td>Fee fix and D1 value accounting, checked arithmetic.</td><td>complex arm: <code>in_sum</code>, <code>out_sum</code>, fee; Tier 1 sum rule (DEC-131)</td><td><code>utxo_output_is_not_paid_out_as_fee</code>, <code>utxo_amount_counts_as_input</code>, <code>utxo_value_overflow_is_invalid</code>, <code>tier1_counts_declared_utxo_input_amounts</code></td></tr><tr><th scope="row">DEC-131</th><td>Declared amount equals the referenced output&#x2019;s.</td><td>resolver after <code>utxo_output_at</code></td><td><code>utxo_declared_amount_mismatch_is_invalid</code></td></tr><tr><th scope="row">AC7</th><td>Mempool migrated, no behaviour change.</td><td>mempool <code>lib.rs</code> test</td><td><code>own_classification_follows_resolved_complex_policy</code></td></tr><tr><th scope="row">AC8</th><td>Ten required tests plus a negative check.</td><td>&#x2014;</td><td>all present; 7 mutations in dev, 3 more after review, each caught</td></tr><tr><th scope="row">AC9</th><td>Gates and knowledge base.</td><td>moonblokz-info #26</td><td>test, release, clippy, fmt, dep-tree, Miri; operating-model check 0 findings</td></tr><tr><th scope="row">DEC-129</th><td>Pre-anchor trust within <code>W</code>; beyond <code>W</code> invalid everywhere.</td><td>resolver distance check and <code>trust_below_anchor</code></td><td><code>utxo_reference_below_a_window_anchor_is_trusted_within_w</code>, <code>utxo_reference_beyond_w_is_unresolvable</code>, <code>utxo_distance_bound_is_exactly_w</code>, <code>utxo_reference_below_the_anchor_is_unresolvable_without_trust</code></td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">One BMAD <code>code-review</code> pass with three layers &#x2014; Blind Hunter (diff only), Edge
+      Case Hunter (diff plus repository), Acceptance Auditor (against the story). One decision (DEC-129), twelve patches,
+      four deferred, twelve dismissed. Only findings that changed code or direction are listed.</p>
+    <article class="finding high"><header><span class="fid">E1</span><h4>A window-anchored segment deleted valid blocks that spent pre-anchor outputs</h4><span class="state">decided (DEC-129)</span></header><p>AC3 and PRD FR3 made a reference below the anchor <code>UtxoUnresolvable</code>, but FR14 lets the first <code>W &#x2212; 1</code> blocks of a <code>W</code>-long window reference below it. On join or restart FR5 deleted them.</p><p class="res"><span class="lab">Resolution</span>Option 1 plus a distance bound: trusted within <code>W</code>, invalid beyond. The unknown fee this left (OG-015) would have broken 6.0&#x2019;s balance-block check; DEC-131 (declared amount) closed it.</p></article><article class="finding warn"><header><span class="fid">P1</span><h4>The block fee total still saturated</h4><span class="state">fixed</span></header><p><code>in_sum</code> / <code>out_sum</code> were checked, <code>total_fees</code> clamped silently.</p><p class="res"><span class="lab">Resolution</span><code>checked_add</code> &#x2192; <code>ValueOverflow</code>; tested with two 2<sup>63</sup> fees.</p></article><article class="finding warn"><header><span class="fid">P2</span><h4>Output-sum overflow is byte-decidable but was only checked in the pass</h4><span class="state">fixed</span></header><p>DEC-011: byte-decidable invariants are Tier 1&#x2019;s and not re-checked.</p><p class="res"><span class="lab">Resolution</span><code>Tier1Failure::AmountOverflow</code>; the pass sums outputs saturating, with the reason in a comment. FR9&#x2019;s Tier 1 list does not name it (OG-014).</p></article><article class="finding info"><header><span class="fid">P4</span><h4>A missing consuming entry became <code>Invalid</code></h4><span class="state">fixed</span></header><p><code>map_or(NONE_REF, ...)</code> fed the resolver <code>NONE_REF</code>.</p><p class="res"><span class="lab">Resolution</span><code>ok_or(ProcessingError::MissingBlock)</code>.</p></article><article class="finding info"><header><span class="fid">P5</span><h4>The read-failure test could pass without reaching the resolver</h4><span class="state">fixed</span></header><p>One read budget, one assertion; &#x201C;nothing deleted&#x201D; overstated it (FR5 still deletes the head).</p><p class="res"><span class="lab">Resolution</span>Counts read attempts (2), renamed, reworded; DEC-037 stays 6.0.</p></article><article class="finding info"><header><span class="fid">Dfr</span><h4>Four pre-existing gaps</h4><span class="state">deferred</span></header><p>No intake cap on UTXO outputs per block; zero-input value creation (9.5); Ready-path bit rollback and DEC-037 (6.0).</p><p class="res"><span class="lab">Resolution</span>In <code>deferred-work.md</code> and story 6.0&#x2019;s Change Log.</p></article>
+  </section>
+
+  <section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Each card shows the whole changed item as a diff against <code>main</code>. Lines carrying a
+      <span style="color:var(--accent)">&#x25CF;</span> have a hover note. Not carded: the chain-types docs and CHANGELOG, the
+      one-line test migrations in <code>block.rs</code>, <code>snake_chain.rs</code> and the mempool.</p>
+    <section class="filesec" id="f-ct-src-transaction-rs"><header class="fh"><h3>moonblokz-chain-types/src/transaction.rs</h3><span class="badge">+79 / -34</span><p>The wire format: layout, view, builder.</p></header><article class="card" id="ct-layout">
+  <header><p class="kicker">modified</p><h4>UTXO input layout constants</h4><div class="tags"><span class="tag mod">AC1</span><span class="tag fr">ADR-016</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Named offsets (sequence, index, amount, signature) and the signature size; the entry size is derived from them instead of the literal 98.</p>
+    <p><span class="lab">Why it matters</span>The builder and the view index the same offsets, so the layout has one source. The review moved the signature size into a local constant that also types the builder parameter.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-chain-types/src/transaction.rs:35</div><div class="code"><div class="cl add">// UTXO input body layout (ADR-016, DEC-131):</div>
+<div class="cl add">// block_sequence u32 LE &#x2016; output_index u8 &#x2016; amount u64 LE &#x2016; signature.</div>
+<div class="cl add">const UTXO_INPUT_BLOCK_SEQUENCE_OFFSET: usize = 0;</div>
+<div class="cl add">const UTXO_INPUT_OUTPUT_INDEX_OFFSET: usize = UTXO_INPUT_BLOCK_SEQUENCE_OFFSET + 4;</div>
+<div class="cl add" data-tip="DEC-131: the declared amount.">const UTXO_INPUT_AMOUNT_OFFSET: usize = UTXO_INPUT_OUTPUT_INDEX_OFFSET + 1;</div>
+<div class="cl add">const UTXO_INPUT_SIGNATURE_OFFSET: usize = UTXO_INPUT_AMOUNT_OFFSET + 8;</div>
+<div class="cl add" data-tip="Review: one source for the builder type and the body size.">const UTXO_INPUT_SIGNATURE_SIZE: usize = 64;</div>
+<div class="cl add">const UTXO_INPUT_BODY_SIZE: usize = UTXO_INPUT_SIGNATURE_OFFSET + UTXO_INPUT_SIGNATURE_SIZE;</div>
+<div class="cl add"> </div>
+<div class="cl ctx">// Input sizes (including type byte).</div>
+<div class="cl del" data-tip="1 type + 32 tr_hash + 1 + 64.">const UTXO_INPUT_SIZE: usize = 98;</div>
+<div class="cl add" data-tip="78: 1 type + 4 + 1 + 8 + 64.">const UTXO_INPUT_SIZE: usize = 1 + UTXO_INPUT_BODY_SIZE;</div></div></div>
+</article>
+<article class="card" id="ct-view">
+  <header><p class="kicker">modified</p><h4><code>UtxoInputView</code></h4><div class="tags"><span class="tag mod">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>tr_hash()</code> becomes <code>block_sequence()</code>, <code>amount()</code> is new; the accessors read the named offsets.</p>
+    <p><span class="lab">Why it matters</span>Every consumer in the blockchain and the mempool reads inputs through this view; a wrong offset here would shift <code>output_index</code> and the signature for every node.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-chain-types/src/transaction.rs:443</div><div class="code"><div class="cl del">/// Zero-copy view of a UTXO input body (97 bytes, excluding type byte).</div>
+<div class="cl add">/// Zero-copy view of a UTXO input body (77 bytes, excluding type byte).</div>
+<div class="cl add">///</div>
+<div class="cl add">/// The input references the spent output by the sequence of the block that</div>
+<div class="cl add">/// holds it and its position in that block&#x27;s UTXO-output stream (ADR-016),</div>
+<div class="cl add">/// and declares the output&#x27;s amount (DEC-131).</div>
+<div class="cl ctx">pub struct UtxoInputView&lt;&#x27;a&gt; {</div>
+<div class="cl ctx">    data: &amp;&#x27;a [u8],</div>
+<div class="cl ctx">}</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">impl&lt;&#x27;a&gt; UtxoInputView&lt;&#x27;a&gt; {</div>
+<div class="cl del" data-tip="Removed outright (AC1).">    pub fn tr_hash(&amp;self) -&gt; &amp;[u8] {</div>
+<div class="cl del">        &amp;self.data[0..32]</div>
+<div class="cl add" data-tip="Little-endian, like every multi-byte field (algorithm &amp;#xA7;10).">    pub fn block_sequence(&amp;self) -&gt; u32 {</div>
+<div class="cl add">        read_u32_le(self.data, UTXO_INPUT_BLOCK_SEQUENCE_OFFSET)</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">    pub fn output_index(&amp;self) -&gt; u8 {</div>
+<div class="cl del">        self.data[32]</div>
+<div class="cl add">        self.data[UTXO_INPUT_OUTPUT_INDEX_OFFSET]</div>
+<div class="cl add">    }</div>
+<div class="cl add">    pub fn amount(&amp;self) -&gt; u64 {</div>
+<div class="cl add">        read_u64_le(self.data, UTXO_INPUT_AMOUNT_OFFSET)</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">    pub fn signature(&amp;self) -&gt; &amp;[u8] {</div>
+<div class="cl del">        &amp;self.data[33..97]</div>
+<div class="cl add">        &amp;self.data[UTXO_INPUT_SIGNATURE_OFFSET..UTXO_INPUT_BODY_SIZE]</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="ct-add">
+  <header><p class="kicker">modified</p><h4><code>ComplexTransaction::add_utxo_input</code></h4><div class="tags"><span class="tag mod">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Writes the type byte, then the sequence, index and signature at the named offsets.</p>
+    <p><span class="lab">Why it matters</span>The breaking API change of the story: every caller in blockchain and mempool tests moved with it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-chain-types/src/transaction.rs:699</div><div class="code"><div class="cl ctx">    /// Adds a UTXO input. Must be called before any output is added.</div>
+<div class="cl ctx">    pub fn add_utxo_input(</div>
+<div class="cl ctx">        &amp;mut self,</div>
+<div class="cl del">        tr_hash: &amp;[u8; 32],</div>
+<div class="cl add">        block_sequence: u32,</div>
+<div class="cl ctx">        output_index: u8,</div>
+<div class="cl del">        signature: &amp;[u8; 64],</div>
+<div class="cl add">        amount: u64,</div>
+<div class="cl add">        signature: &amp;[u8; UTXO_INPUT_SIGNATURE_SIZE],</div>
+<div class="cl ctx">    ) -&gt; Result&lt;&amp;mut Self, BlockError&gt; {</div>
+<div class="cl ctx">        if self.outputs_started {</div>
+<div class="cl ctx">            return Err(BlockError::MalformedBlock(</div>
+<div class="cl ctx">                &quot;cannot add inputs after outputs&quot;,</div>
+<div class="cl ctx">            ));</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        let new_len = self.len + UTXO_INPUT_SIZE;</div>
+<div class="cl ctx">        if new_len &gt; MAX_PAYLOAD_SIZE {</div>
+<div class="cl ctx">            return Err(BlockError::PayloadTooLarge {</div>
+<div class="cl ctx">                max: MAX_PAYLOAD_SIZE,</div>
+<div class="cl ctx">                actual: new_len,</div>
+<div class="cl ctx">            });</div>
+<div class="cl ctx">        }</div>
+<div class="cl del">        let p = self.len;</div>
+<div class="cl del">        self.data[p] = INPUT_TYPE_UTXO;</div>
+<div class="cl del" data-tip="The literal offsets AC1 asked to replace.">        self.data[p + 1..p + 33].copy_from_slice(tr_hash);</div>
+<div class="cl del">        self.data[p + 33] = output_index;</div>
+<div class="cl del">        self.data[p + 34..p + 98].copy_from_slice(signature);</div>
+<div class="cl add">        let body = self.len + 1;</div>
+<div class="cl add">        self.data[self.len] = INPUT_TYPE_UTXO;</div>
+<div class="cl add">        self.data[body + UTXO_INPUT_BLOCK_SEQUENCE_OFFSET..body + UTXO_INPUT_OUTPUT_INDEX_OFFSET]</div>
+<div class="cl add" data-tip="u32 LE at body offset 0.">            .copy_from_slice(&amp;block_sequence.to_le_bytes());</div>
+<div class="cl add">        self.data[body + UTXO_INPUT_OUTPUT_INDEX_OFFSET] = output_index;</div>
+<div class="cl add">        self.data[body + UTXO_INPUT_AMOUNT_OFFSET..body + UTXO_INPUT_SIGNATURE_OFFSET]</div>
+<div class="cl add">            .copy_from_slice(&amp;amount.to_le_bytes());</div>
+<div class="cl add">        self.data[body + UTXO_INPUT_SIGNATURE_OFFSET..body + UTXO_INPUT_BODY_SIZE]</div>
+<div class="cl add">            .copy_from_slice(signature);</div>
+<div class="cl ctx">        self.len = new_len;</div>
+<div class="cl ctx">        self.data[5] += 1;</div>
+<div class="cl ctx">        Ok(self)</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-spent_bits-rs"><header class="fh"><h3>moonblokz-blockchain/src/spent_bits.rs</h3><span class="badge">+24 / -48</span><p>The block-level output accessor.</p></header><article class="card" id="sb-doc">
+  <header><p class="kicker">modified</p><h4>module doc &#x2014; the divergence note retired</h4><div class="tags"><span class="tag mod">AC2</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The doc described the <code>tr_hash</code> workaround; it now states the ADR-016 model.</p>
+    <p><span class="lab">Why it matters</span>It is the place a reader learns that <code>output_index</code> is a block-stream position and equals the spent-bit index.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/spent_bits.rs:1</div><div class="code"><div class="cl del">//! `spent_bits.rs` &#x2014; ADR-016, FR3, FR51, FR6.</div>
+<div class="cl add">//! `spent_bits.rs` &#x2014; ADR-016, FR3, FR6, FR34, FR51.</div>
+<div class="cl ctx">//!</div>
+<div class="cl ctx">//! Stateless helpers over the per-block `BlockEntry.spent_bits` bitfields</div>
+<div class="cl ctx">//! co-located in `BlockTable` (bit read/write live on `BlockEntry` /</div>
+<div class="cl del">//! `BlockTable`). Story 5.4 adds the FR6 UTXO-input **reference resolution**</div>
+<div class="cl del">//! the double-spend check needs: mapping a wire `(tr_hash, output_index)`</div>
+<div class="cl del">//! reference to a position in a candidate block&#x27;s UTXO-output stream (the</div>
+<div class="cl del">//! ADR-016 spent-bit index).</div>
+<div class="cl add">//! `BlockTable`).</div>
+<div class="cl ctx">//!</div>
+<div class="cl del">//! **Reference-model divergence (flagged, `deferred-work.md`).** The wire</div>
+<div class="cl del">//! references a consumed output by the *referenced transaction&#x27;s* hash</div>
+<div class="cl del">//! (`UtxoInputView::tr_hash`) plus `output_index`, whereas the PRD / ADR-016</div>
+<div class="cl del">//! spent-bit model addresses `(block_sequence, output_index)` into a per-block</div>
+<div class="cl del">//! bit vector. There is no tx-hash &#x2192; block index in the crate, so</div>
+<div class="cl del">//! [`resolve_utxo_bit`] hashes candidate transactions to locate the containing</div>
+<div class="cl del">//! block and computes the block-level bit position by flattening that block&#x27;s</div>
+<div class="cl del">//! UTXO outputs in order. `output_index` is interpreted as the index into the</div>
+<div class="cl del">//! *referenced transaction&#x27;s* UTXO outputs; the returned bit is that output&#x27;s</div>
+<div class="cl del">//! position in the whole block&#x27;s UTXO-output stream.</div>
+<div class="cl add">//! **The ADR-016 reference model.** A UTXO input names the output it spends</div>
+<div class="cl add">//! as `(block_sequence, output_index)`. `block_sequence` selects the</div>
+<div class="cl add">//! referenced block, a strict ancestor of the consuming block; `output_index`</div>
+<div class="cl add">//! is the output&#x27;s position in that block&#x27;s **UTXO-output stream**: UTXO</div>
+<div class="cl add">//! outputs only, transaction by transaction in block order, output by output</div>
+<div class="cl add">//! within each transaction (PRD FR34). That position is also the output&#x27;s</div>
+<div class="cl add">//! spent-bit index, so resolving an input needs no transaction hash: the</div>
+<div class="cl add">//! resolver walks the in-memory ancestry to the referenced block, checks the</div>
+<div class="cl add">//! bit, and reads that one block to fetch the output ([`utxo_output_at`]).</div>
+<div class="cl ctx">//!</div>
+<div class="cl del">//! The FR34 block-navigation / UTXO cache that would make this O(1) instead of</div>
+<div class="cl del">//! a per-input transaction re-hash is Story 7.1; carry-forward driver is Story</div>
+<div class="cl del">//! 9.5.</div>
+<div class="cl add">//! The FR34 UTXO cache that would make the amount lookup O(1) without the</div>
+<div class="cl add">//! read is Story 7.1; the carry-forward driver is Story 9.5.</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">use moonblokz_chain_types::BlockView;</div></div></div>
+</article>
+<article class="card" id="sb-fn">
+  <header><p class="kicker">modified</p><h4><code>utxo_output_at</code> replaces <code>resolve_utxo_bit</code></h4><div class="tags"><span class="tag mod">AC2</span><span class="tag fr">FR34</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Flattens the block&#x2019;s complex transactions&#x2019; UTXO outputs and takes the n-th; no hashing.</p>
+    <p><span class="lab">Why it matters</span>This is D2 in code. Balance outputs are skipped by <code>filter_map(as_utxo)</code>, so the position matches the spent-bit layout.</p>
+    <ul class="notes"><li>The address is copied into <code>[u8; 32]</code>: <code>UtxoOutputView::address()</code> borrows the view, so a reference cannot leave the closure.</li><li>A non-transaction block has no stream: <code>transactions()?</code> returns <code>None</code>.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/spent_bits.rs:22</div><div class="code"><div class="cl el">8 doc-comment lines</div>
+<div class="cl del">pub(crate) fn resolve_utxo_bit(</div>
+<div class="cl del">    view: &amp;BlockView,</div>
+<div class="cl del">    tr_hash: &amp;[u8],</div>
+<div class="cl del">    output_index: u8,</div>
+<div class="cl del">) -&gt; Option&lt;usize&gt; {</div>
+<div class="cl del">    let txs = view.transactions()?;</div>
+<div class="cl del">    // `base` = number of UTXO outputs contributed by complex transactions that</div>
+<div class="cl del">    // precede the current one in this block (their share of the block&#x27;s</div>
+<div class="cl del">    // flattened UTXO-output stream).</div>
+<div class="cl del">    let mut base = 0usize;</div>
+<div class="cl del">    for tx in txs.iter() {</div>
+<div class="cl del">        let Some(cx) = tx.as_complex() else {</div>
+<div class="cl del">            continue;</div>
+<div class="cl del">        };</div>
+<div class="cl del">        let utxo_output_count = cx.outputs().filter(|o| o.as_utxo().is_some()).count();</div>
+<div class="cl del" data-tip="The old per-input transaction re-hash.">        if &amp;tx.hash()[..] == tr_hash {</div>
+<div class="cl del">            let oi = output_index as usize;</div>
+<div class="cl del">            return (oi &lt; utxo_output_count).then_some(base + oi);</div>
+<div class="cl del">        }</div>
+<div class="cl del">        base += utxo_output_count;</div>
+<div class="cl del">    }</div>
+<div class="cl del">    None</div>
+<div class="cl add">/// Returns the `output_index`-th output of `view`&#x27;s UTXO-output stream as</div>
+<div class="cl add">/// `(address, amount)`, or `None` when the block has fewer UTXO outputs (or</div>
+<div class="cl add">/// is not a transaction block).</div>
+<div class="cl add">pub(crate) fn utxo_output_at(view: &amp;BlockView, output_index: u8) -&gt; Option&lt;([u8; 32], u64)&gt; {</div>
+<div class="cl add">    view.transactions()?</div>
+<div class="cl add">        .iter()</div>
+<div class="cl add">        .filter_map(|tx| tx.as_complex())</div>
+<div class="cl add">        .flat_map(|cx| cx.outputs())</div>
+<div class="cl add">        .filter_map(|output| output.as_utxo())</div>
+<div class="cl add" data-tip="The block-level position (AC2), not a per-transaction one.">        .nth(output_index as usize)</div>
+<div class="cl add">        .and_then(|utxo| Some((utxo.address().try_into().ok()?, utxo.amount())))</div>
+<div class="cl ctx">}</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-api-rs"><header class="fh"><h3>moonblokz-blockchain/src/api.rs</h3><span class="badge">+714 / -81</span><p>Error type, the FR6 complex arm, the resolver. Most additions are the 18 UTXO tests and the failing-read backend.</p></header><article class="card" id="a-err">
+  <header><p class="kicker">added</p><h4><code>UtxoSpendError</code></h4><div class="tags"><span class="tag add">AC3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Three outcomes: evidence (<code>Invalid</code>) and two local faults.</p>
+    <p><span class="lab">Why it matters</span>FR16: only exact evidence may delete a block. The caller adds the consuming block&#x2019;s index for <code>Invalid</code> and maps the rest to the matching <code>ProcessingError</code>.</p>
+    <ul class="notes"><li><code>MissingBlock</code> is beyond the spec&#x2019;s two-variant shape: a corrupt in-memory ancestry is local too (O-021 asks the same question for the pass).</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:481</div><div class="code"><div class="cl el">4 doc-comment lines</div>
+<div class="cl add">pub(crate) enum UtxoSpendError {</div>
+<div class="cl add">    /// The input names no spendable output (exact evidence).</div>
+<div class="cl add">    Invalid(ValidationReason),</div>
+<div class="cl add">    /// The referenced block could not be read back or no longer parses.</div>
+<div class="cl add">    StorageRead,</div>
+<div class="cl add">    /// The in-memory ancestry is inconsistent: a `parent_ref` into a freed</div>
+<div class="cl add">    /// slot, or a walk longer than `MAX_BLOCKS`.</div>
+<div class="cl add">    MissingBlock,</div>
+<div class="cl add">}</div></div></div>
+</article>
+<article class="card" id="a-reason">
+  <header><p class="kicker">modified</p><h4><code>ValidationReason</code></h4><div class="tags"><span class="tag mod">AC6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>ValueOverflow</code> added; the docs of <code>UtxoUnresolvable</code> and <code>InsufficientTransactionInputs</code> rewritten.</p>
+    <p><span class="lab">Why it matters</span>The reasons are diagnostic (the FR64 log); FR5 only reads <code>block_idx</code>.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:500</div><div class="code"><div class="cl ctx">pub(crate) enum ValidationReason {</div>
+<div class="cl ctx">    /// Block bytes exceed the durable-locked chain-config `block_size_limit`.</div>
+<div class="cl ctx">    BlockTooLarge,</div>
+<div class="cl ctx">    /// A `payload_type=1` block whose payload does not parse as transactions.</div>
+<div class="cl ctx">    MalformedPayload,</div>
+<div class="cl ctx">    /// `previous_hash` does not link to the immediately-preceding candidate block.</div>
+<div class="cl ctx">    PreviousHashMismatch,</div>
+<div class="cl ctx">    /// Block-creator signature invalid against the creator&#x27;s derived key.</div>
+<div class="cl ctx">    CreatorSignatureInvalid,</div>
+<div class="cl ctx">    /// A node-transfer / registration transaction signature is invalid.</div>
+<div class="cl ctx">    TransactionSignatureInvalid,</div>
+<div class="cl ctx">    /// A debit (transfer amount+fee, registration price+fee, balance input)</div>
+<div class="cl ctx">    /// exceeds the initializer&#x27;s derived balance (negative-balance outcome).</div>
+<div class="cl ctx">    InsufficientBalance,</div>
+<div class="cl ctx">    /// A registration `new_node_id` is not `pre-block max_known_node_id + 1`</div>
+<div class="cl ctx">    /// (out of the stride-1 sequence).</div>
+<div class="cl ctx">    RegistrationWatermark,</div>
+<div class="cl ctx">    /// A transaction&#x27;s `vote` names a node absent from the candidate roster at</div>
+<div class="cl ctx">    /// its inclusion point.</div>
+<div class="cl ctx">    VoteTargetUnknown,</div>
+<div class="cl el">4 doc-comment lines</div>
+<div class="cl ctx">    NodeIdOutOfRange,</div>
+<div class="cl el">5 doc-comment lines</div>
+<div class="cl ctx">    UtxoUnresolvable,</div>
+<div class="cl ctx">    /// A complex tx UTXO input references an output whose spent-bit is already 1.</div>
+<div class="cl ctx">    UtxoAlreadySpent,</div>
+<div class="cl ctx">    /// A `payload_type=3` block&#x27;s config content is not byte-identical to the</div>
+<div class="cl ctx">    /// configuration this node holds &#x2014; the durable-locked one when the FR8 lock</div>
+<div class="cl ctx">    /// is engaged, otherwise the tentatively-loaded one (Story 5.9).</div>
+<div class="cl ctx">    ChainConfigMismatch,</div>
+<div class="cl el">10 doc-comment lines</div>
+<div class="cl ctx">    MissingChainConfigBlock,</div>
+<div class="cl ctx">    /// A balance block after the earliest carries a `max_node_id` that diverges</div>
+<div class="cl ctx">    /// from the forward-tracked watermark at its sequence (FR3/FR6).</div>
+<div class="cl ctx">    BalanceMaxNodeIdMismatch,</div>
+<div class="cl el">6 doc-comment lines</div>
+<div class="cl ctx">    UnseededActor,</div>
+<div class="cl ctx">    /// A registration&#x27;s `new_public_key` is not globally unique within the</div>
+<div class="cl ctx">    /// candidate &#x2014; an earlier accepted registration (or balance-block seed) on the</div>
+<div class="cl ctx">    /// candidate already carries the same key (FR6 registration uniqueness).</div>
+<div class="cl ctx">    DuplicatePublicKey,</div>
+<div class="cl del">    /// A balance-only complex transaction&#x27;s total balance inputs are less than its</div>
+<div class="cl del">    /// total balance outputs (money creation). The UTXO-value side of this</div>
+<div class="cl del">    /// invariant is validated with the Story-7.1 UTXO cache (see Dev Notes).</div>
+<div class="cl del">    InsufficientTransactionInputs,</div>
+<div class="cl add">    /// A UTXO input&#x27;s declared amount differs from the referenced output&#x27;s</div>
+<div class="cl add">    /// amount (DEC-131).</div>
+<div class="cl add">    UtxoAmountMismatch,</div>
+<div class="cl add">    /// The block&#x27;s fee total overflows `u64`. Every transaction&#x27;s own sums are</div>
+<div class="cl add">    /// bounded at Tier 1.</div>
+<div class="cl add" data-tip="Input sum with UTXO amounts, or the block fee total.">    ValueOverflow,</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="a-call">
+  <header><p class="kicker">modified</p><h4>the pass call site</h4><div class="tags"><span class="tag mod">AC4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>&amp;marked</code> is no longer passed down.</p>
+    <p><span class="lab">Why it matters</span>The 2.4 KB buffer stays in <code>run_processing_pass</code> for the mark, the spent-bit reset and rollback, and the anchor; the per-block step no longer needs it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2870</div><div class="code"><div class="cl ctx">            if let Err(e) = self.validate_and_derive_block(</div>
+<div class="cl ctx">                view,</div>
+<div class="cl ctx">                idx,</div>
+<div class="cl ctx">                prev_hash,</div>
+<div class="cl ctx">                &amp;mut saw_balance_block,</div>
+<div class="cl del">                &amp;marked,</div>
+<div class="cl ctx">                genesis_anchored,</div>
+<div class="cl ctx">                roster_bounded,</div>
+<div class="cl ctx">            ) {</div></div></div>
+</article>
+<article class="card" id="a-sig">
+  <header><p class="kicker">modified</p><h4><code>validate_and_derive_block</code> signature</h4><div class="tags"><span class="tag mod">AC4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The <code>marked</code> parameter, its doc, and the now-dead <code>too_many_arguments</code> allow are gone.</p>
+    <p><span class="lab">Why it matters</span>Seven inputs including <code>self</code> is clippy&#x2019;s threshold, so the allow had no work left (review).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2892</div><div class="code"><div class="cl el">12 doc-comment lines</div>
+<div class="cl del">    // The per-block context (indices, the marked segment, and the two anchor-kind</div>
+<div class="cl del">    // flags) is passed as flat parameters rather than bundled into a struct: they</div>
+<div class="cl del">    // are all read-only scalars threaded straight through from `run_processing_pass`,</div>
+<div class="cl del">    // and a wrapper would add indirection without clarifying the single call site.</div>
+<div class="cl del">    #[allow(clippy::too_many_arguments)]</div>
+<div class="cl ctx">    fn validate_and_derive_block(</div>
+<div class="cl ctx">        &amp;mut self,</div>
+<div class="cl ctx">        view: BlockView&lt;&#x27;_&gt;,</div>
+<div class="cl ctx">        idx: u32,</div>
+<div class="cl ctx">        prev_hash: Option&lt;[u8; 32]&gt;,</div>
+<div class="cl ctx">        saw_balance_block: &amp;mut bool,</div>
+<div class="cl del">        marked: &amp;[u32; MAX_BLOCKS],</div>
+<div class="cl ctx">        genesis_anchored: bool,</div>
+<div class="cl ctx">        roster_bounded: bool,</div>
+<div class="cl ctx">    ) -&gt; Result&lt;(), ProcessingError&gt; {</div></div></div>
+</article>
+<article class="card" id="a-cx">
+  <header><p class="kicker">modified</p><h4>complex-transaction arm of the FR6 pass</h4><div class="tags"><span class="tag mod">AC4</span><span class="tag mod">AC6</span><span class="tag fr">FR6</span><span class="tag fr">FR36</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Calls the resolver with the consuming block&#x2019;s parent and the declared amount, adds the declared UTXO amounts to <code>in_sum</code>, counts UTXO outputs in <code>out_sum</code>, and checks the block&#x2019;s fee total.</p>
+    <p><span class="lab">Why it matters</span>This is where the fee bug lived and where D1 lands. It runs for every complex transaction of every candidate block, interleaved with the derivation.</p>
+    <ul class="notes"><li>A trusted pre-window input (<code>None</code>) still contributes its declared amount, so its fee is known (DEC-131).</li><li>Both sums saturate on purpose: Tier 1 has already bounded them to <code>u64</code> and checked <code>&#x3A3; in &#x2265; &#x3A3; out</code> (DEC-011), so the fee subtraction cannot go negative.</li><li>Zero-input carry-forward is still exempt and pays no fee (FR6).</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> the fee is <code>in_sum &#x2212; out_sum</code> over <i>declared</i> amounts; correctness rests on the resolver rejecting a declared amount that differs from the output (or, for a trusted pre-window input, on the window-anchored trust). Before, a UTXO input switched the sum rule off entirely.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3121</div><div class="code"><div class="cl ctx">                    } else if let Some(cx) = tx.as_complex() {</div>
+<div class="cl add">                        // FR6 value accounting over every input and output</div>
+<div class="cl add">                        // (Story 6.8, D1). Every input declares its amount</div>
+<div class="cl add">                        // (DEC-131) and Tier 1 has checked both sums against `u64`</div>
+<div class="cl add">                        // and `&#x3A3; inputs &#x2265; &#x3A3; outputs` from the bytes (DEC-011), so</div>
+<div class="cl add">                        // neither sum can overflow and the fee cannot go negative.</div>
+<div class="cl ctx">                        let mut in_sum: u64 = 0;</div>
+<div class="cl ctx">                        let mut out_sum: u64 = 0;</div>
+<div class="cl del" data-tip="Old: any UTXO input disabled the sum rule.">                        let mut has_utxo_input = false;</div>
+<div class="cl ctx">                        for input in cx.inputs() {</div>
+<div class="cl ctx">                            if let Some(bi) = input.as_balance() {</div>
+<div class="cl ctx">                                let binit = bi.initializer();</div>
+<div class="cl ctx">                                // [A] Genesis-anchored: a balance-input initializer</div>
+<div class="cl ctx">                                // must be seeded (it spends a derived balance).</div>
+<div class="cl ctx">                                if genesis_anchored</div>
+<div class="cl ctx">                                    &amp;&amp; !is_genesis_zero</div>
+<div class="cl ctx">                                    &amp;&amp; !self.node_info.is_seeded(binit)</div>
+<div class="cl ctx">                                {</div>
+<div class="cl ctx">                                    return Err(invalid(ValidationReason::UnseededActor));</div>
+<div class="cl ctx">                                }</div>
+<div class="cl ctx">                                // FR6 node-existence bound: the balance-input</div>
+<div class="cl ctx">                                // initializer (input side) must name an existing node,</div>
+<div class="cl ctx">                                // checkable even when unseeded.</div>
+<div class="cl ctx">                                if roster_bounded &amp;&amp; !is_genesis_zero {</div>
+<div class="cl ctx">                                    self.check_node_id_in_range(binit).map_err(&amp;invalid)?;</div>
+<div class="cl ctx">                                }</div>
+<div class="cl ctx">                                // No-self-vote and anchor-before-block are intrinsic,</div>
+<div class="cl ctx">                                // owned by the Tier-1 gate (checked at admission);</div>
+<div class="cl ctx">                                // only the state-dependent checks run here.</div>
+<div class="cl ctx">                                if !is_genesis_zero &amp;&amp; self.node_info.is_seeded(binit) {</div>
+<div class="cl ctx">                                    self.check_vote_target(vote).map_err(&amp;invalid)?;</div>
+<div class="cl ctx">                                    if self.node_info.balance_of(binit) &lt; bi.amount() {</div>
+<div class="cl ctx">                                        return Err(invalid(ValidationReason::InsufficientBalance));</div>
+<div class="cl ctx">                                    }</div>
+<div class="cl ctx">                                    self.node_info.debit(binit, bi.amount());</div>
+<div class="cl ctx">                                }</div>
+<div class="cl ctx">                                in_sum = in_sum.saturating_add(bi.amount());</div>
+<div class="cl ctx">                            } else if let Some(ui) = input.as_utxo() {</div>
+<div class="cl del">                                // [H] AC4: resolve the UTXO input against the</div>
+<div class="cl del">                                // candidate segment (only blocks *earlier* than this</div>
+<div class="cl del">                                // one &#x2014; a causal reference), require its spent-bit ==</div>
+<div class="cl del">                                // 0, then flip it. The UTXO input&#x27;s value (for the</div>
+<div class="cl del">                                // inputs&#x2265;outputs sum) and its signature are validated</div>
+<div class="cl del">                                // with the Story-7.1 UTXO cache (Decision: the UTXO</div>
+<div class="cl del">                                // value space is Story 7.1).</div>
+<div class="cl del">                                has_utxo_input = true;</div>
+<div class="cl del">                                let oi = ui.output_index();</div>
+<div class="cl del">                                let mut tr = [0u8; 32];</div>
+<div class="cl del">                                tr.copy_from_slice(&amp;ui.tr_hash()[..32]);</div>
+<div class="cl del">                                self.resolve_and_spend_utxo(marked, seq, &amp;tr, oi)</div>
+<div class="cl del">                                    .map_err(&amp;invalid)?;</div>
+<div class="cl add">                                // [H] ADR-016: resolve along this block&#x27;s own</div>
+<div class="cl add">                                // ancestry and spend. In the FR3 pass every ancestor</div>
+<div class="cl add">                                // of a segment block is in the segment, so the bits</div>
+<div class="cl add">                                // flipped here are exactly the ones the pass zeroes</div>
+<div class="cl add">                                // at entry and rolls back on abort. A window-anchored</div>
+<div class="cl add">                                // candidate trusts a reference below its anchor</div>
+<div class="cl add">                                // (DEC-129), declared amount included. The input&#x27;s</div>
+<div class="cl add">                                // signature, against the returned address, is Story</div>
+<div class="cl add">                                // 7.1 (I-21).</div>
+<div class="cl add">                                let parent = self</div>
+<div class="cl add">                                    .blocks</div>
+<div class="cl add" data-tip="The consuming block&amp;#x2019;s own entry; missing is MissingBlock (review).">                                    .get(idx)</div>
+<div class="cl add">                                    .ok_or(ProcessingError::MissingBlock)?</div>
+<div class="cl add">                                    .parent_ref();</div>
+<div class="cl add">                                let _address = self</div>
+<div class="cl add">                                    .resolve_and_spend_utxo(</div>
+<div class="cl add">                                        parent,</div>
+<div class="cl add">                                        seq,</div>
+<div class="cl add">                                        ui.block_sequence(),</div>
+<div class="cl add">                                        ui.output_index(),</div>
+<div class="cl add" data-tip="DEC-131: the declared amount, matched by the resolver.">                                        ui.amount(),</div>
+<div class="cl add" data-tip="trust_below_anchor: only a window-anchored FR3 candidate trusts pre-window history.">                                        !genesis_anchored,</div>
+<div class="cl add">                                    )</div>
+<div class="cl add">                                    .map_err(|e| match e {</div>
+<div class="cl add">                                        UtxoSpendError::Invalid(reason) =&gt; invalid(reason),</div>
+<div class="cl add">                                        UtxoSpendError::StorageRead =&gt; ProcessingError::StorageRead,</div>
+<div class="cl add">                                        UtxoSpendError::MissingBlock =&gt; {</div>
+<div class="cl add">                                            ProcessingError::MissingBlock</div>
+<div class="cl add">                                        }</div>
+<div class="cl add">                                    })?;</div>
+<div class="cl add" data-tip="Declared amount, also for a trusted pre-window input.">                                in_sum = in_sum.saturating_add(ui.amount());</div>
+<div class="cl ctx">                            }</div>
+<div class="cl ctx">                        }</div>
+<div class="cl ctx">                        for output in cx.outputs() {</div>
+<div class="cl del">                            if let Some(bo) = output.as_balance() {</div>
+<div class="cl add">                            if let Some(uo) = output.as_utxo() {</div>
+<div class="cl add" data-tip="UTXO outputs now count (the fee bug).">                                out_sum = out_sum.saturating_add(uo.amount());</div>
+<div class="cl add">                            } else if let Some(bo) = output.as_balance() {</div>
+<div class="cl ctx">                                // FR6 node-existence bound: the balance-output</div>
+<div class="cl ctx">                                // receiver (output side) must name an existing node,</div>
+<div class="cl ctx">                                // checkable even when unseeded.</div>
+<div class="cl ctx">                                if roster_bounded &amp;&amp; !is_genesis_zero {</div>
+<div class="cl ctx">                                    self.check_node_id_in_range(bo.receiver())</div>
+<div class="cl ctx">                                        .map_err(&amp;invalid)?;</div>
+<div class="cl ctx">                                }</div>
+<div class="cl ctx">                                if self.node_info.is_seeded(bo.receiver()) {</div>
+<div class="cl ctx">                                    self.node_info.credit(bo.receiver(), bo.amount());</div>
+<div class="cl ctx">                                }</div>
+<div class="cl ctx">                                out_sum = out_sum.saturating_add(bo.amount());</div>
+<div class="cl ctx">                            }</div>
+<div class="cl ctx">                        }</div>
+<div class="cl del">                        // [D] FR6 total-inputs &#x2265; total-outputs, enforced for a</div>
+<div class="cl del">                        // balance-only complex tx with &#x2265;1 input (a zero-input</div>
+<div class="cl del">                        // carry-forward is exempt per FR6). When the tx has a UTXO</div>
+<div class="cl del">                        // input, `in_sum` omits the UTXO-side value (Story 7.1), so</div>
+<div class="cl del">                        // the full inputs&#x2265;outputs check lands with that value cache.</div>
+<div class="cl del" data-tip="The exemption D1 removed.">                        if !has_utxo_input &amp;&amp; cx.input_count() &gt; 0 &amp;&amp; out_sum &gt; in_sum {</div>
+<div class="cl del">                            return Err(invalid(ValidationReason::InsufficientTransactionInputs));</div>
+<div class="cl add">                        // [D] The fee is the surplus over all inputs and outputs,</div>
+<div class="cl add">                        // UTXO ones included; a zero-input carry-forward pays none</div>
+<div class="cl add">                        // (FR6). Only the block&#x27;s fee total can overflow.</div>
+<div class="cl add">                        if cx.input_count() &gt; 0 {</div>
+<div class="cl add" data-tip="Tier 1 guarantees in_sum &gt;= out_sum.">                            let fee = in_sum.saturating_sub(out_sum);</div>
+<div class="cl add">                            total_fees = total_fees</div>
+<div class="cl add">                                .checked_add(fee)</div>
+<div class="cl add" data-tip="Checked: an overflow is Invalid, never a clamped credit.">                                .ok_or(invalid(ValidationReason::ValueOverflow))?;</div>
+<div class="cl ctx">                        }</div>
+<div class="cl del" data-tip="Old fee: UTXO outputs were not in out_sum.">                        total_fees = total_fees.saturating_add(in_sum.saturating_sub(out_sum));</div>
+<div class="cl ctx">                    } else {</div>
+<div class="cl ctx">                        return Err(invalid(ValidationReason::MalformedPayload));</div></div></div>
+</article>
+<article class="card" id="a-res">
+  <header><p class="kicker">modified</p><h4><code>resolve_and_spend_utxo</code></h4><div class="tags"><span class="tag mod">AC3</span><span class="tag fr">FR6</span><span class="tag fr">FR14</span><span class="tag fr">FR39</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Causality guard, the <code>W</code> distance bound, a <code>parent_ref</code> walk, the spent bit, one storage read, the declared-amount match, the flip. It replaces a scan of the whole marked segment that re-read and re-hashed every block.</p>
+    <p><span class="lab">Why it matters</span>The heart of ADR-016 and the function Story 6.0 reuses in Ready. Its error split decides whether a failure deletes a valid block.</p>
+    <ul class="notes"><li>Each parent is exactly one sequence lower (admission), so the walk ends within the distance; <code>MAX_BLOCKS</code> only guards a corrupt cycle.</li><li>The bit check precedes the read: a double spend costs no I/O.</li><li>It flips without its own rollback; the FR3 pass undoes the whole segment, a Ready caller must undo its block (deferred to 6.0).</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> the distance bound reads the <i>held</i> <code>W</code>, tentative or durable (DEC-129). In the FR3 pass the preload has made it the candidate&#x2019;s own; confirm no caller reaches this with a configuration that is not the candidate&#x2019;s.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3376</div><div class="code"><div class="cl el">7 doc-comment lines</div>
+<div class="cl del">    fn resolve_and_spend_utxo(</div>
+<div class="cl el">26 doc-comment lines</div>
+<div class="cl add">    pub(crate) fn resolve_and_spend_utxo(</div>
+<div class="cl ctx">        &amp;mut self,</div>
+<div class="cl del">        marked: &amp;[u32; MAX_BLOCKS],</div>
+<div class="cl add">        parent_idx: u32,</div>
+<div class="cl ctx">        consuming_seq: u32,</div>
+<div class="cl del">        tr_hash: &amp;[u8; 32],</div>
+<div class="cl add">        block_sequence: u32,</div>
+<div class="cl ctx">        output_index: u8,</div>
+<div class="cl del">    ) -&gt; Result&lt;(), ValidationReason&gt; {</div>
+<div class="cl del" data-tip="Old: every segment block re-read per input.">        for &amp;m_idx in marked.iter() {</div>
+<div class="cl del">            if m_idx == NONE_REF {</div>
+<div class="cl del">                continue;</div>
+<div class="cl del">            }</div>
+<div class="cl del">            // [H] Causality: a UTXO output can only be consumed by a block that</div>
+<div class="cl del">            // comes *after* the block that created it. Skip any candidate block at</div>
+<div class="cl del">            // or after the consuming block&#x27;s sequence &#x2014; resolving against a</div>
+<div class="cl del">            // same/later block would let a tx spend an output that does not exist</div>
+<div class="cl del">            // yet at its own point in the chain. Same-block UTXO chaining (spending</div>
+<div class="cl del">            // an output created by an earlier tx in the SAME block) is</div>
+<div class="cl del">            // conservatively forbidden here (`&gt;=`, not `&gt;`): the per-block spent-bit</div>
+<div class="cl del">            // model cannot order txs within a block, so tx-order-aware intra-block</div>
+<div class="cl del">            // resolution is deferred to the Story-7.1 UTXO cache.</div>
+<div class="cl del">            if self</div>
+<div class="cl del">                .blocks</div>
+<div class="cl del">                .get(m_idx)</div>
+<div class="cl del">                .is_none_or(|e| e.sequence() &gt;= consuming_seq)</div>
+<div class="cl del">            {</div>
+<div class="cl del">                continue;</div>
+<div class="cl del">            }</div>
+<div class="cl del" data-tip="Old: an I/O fault skipped the block and ended as UtxoUnresolvable.">            let Ok(candidate) = self.storage.read_block(m_idx) else {</div>
+<div class="cl del">                continue;</div>
+<div class="cl del">            };</div>
+<div class="cl del">            if let Some(bit) = resolve_utxo_bit(&amp;candidate.view(), tr_hash, output_index) {</div>
+<div class="cl del">                return match self.blocks.spent_bit(m_idx, bit) {</div>
+<div class="cl del">                    Some(false) =&gt; {</div>
+<div class="cl del">                        self.blocks.set_spent_bit(m_idx, bit, true);</div>
+<div class="cl del">                        Ok(())</div>
+<div class="cl del">                    }</div>
+<div class="cl del">                    Some(true) =&gt; Err(ValidationReason::UtxoAlreadySpent),</div>
+<div class="cl del">                    None =&gt; Err(ValidationReason::UtxoUnresolvable),</div>
+<div class="cl add">        declared_amount: u64,</div>
+<div class="cl add" data-tip="True only for a window-anchored FR3 candidate.">        trust_below_anchor: bool,</div>
+<div class="cl add">    ) -&gt; Result&lt;Option&lt;[u8; 32]&gt;, UtxoSpendError&gt; {</div>
+<div class="cl add">        let unresolvable = UtxoSpendError::Invalid(ValidationReason::UtxoUnresolvable);</div>
+<div class="cl add">        if block_sequence &gt;= consuming_seq {</div>
+<div class="cl add">            return Err(unresolvable);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // The held configuration&#x27;s `W`. In the FR3 pass the preload has already</div>
+<div class="cl add">        // made it the candidate&#x27;s own, tentative or durable (DEC-129).</div>
+<div class="cl add">        if self</div>
+<div class="cl add">            .active_chain_length()</div>
+<div class="cl add" data-tip="FR14 freshness: at most W back. Safe subtraction: causality checked first.">            .is_some_and(|w| consuming_seq - block_sequence &gt; w)</div>
+<div class="cl add">        {</div>
+<div class="cl add">            return Err(unresolvable);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // Each parent is exactly one sequence lower (`blocks.rs` admission), so</div>
+<div class="cl add">        // the walk ends within `consuming_seq - block_sequence` steps; the</div>
+<div class="cl add">        // `MAX_BLOCKS` bound only guards against a corrupt `parent_ref` cycle.</div>
+<div class="cl add">        let mut cur = parent_idx;</div>
+<div class="cl add">        let mut found = None;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            if cur == NONE_REF {</div>
+<div class="cl add" data-tip="NONE_REF reached: pre-window history (trusted) or the released tail (unresolvable).">                return if trust_below_anchor {</div>
+<div class="cl add">                    Ok(None)</div>
+<div class="cl add">                } else {</div>
+<div class="cl add">                    Err(unresolvable)</div>
+<div class="cl ctx">                };</div>
+<div class="cl ctx">            }</div>
+<div class="cl add" data-tip="A freed parent_ref target is local, not evidence.">            let entry = self.blocks.get(cur).ok_or(UtxoSpendError::MissingBlock)?;</div>
+<div class="cl add">            if entry.sequence() == block_sequence {</div>
+<div class="cl add">                found = Some((cur, entry.len() as usize));</div>
+<div class="cl add">                break;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            cur = entry.parent_ref();</div>
+<div class="cl ctx">        }</div>
+<div class="cl del">        Err(ValidationReason::UtxoUnresolvable)</div>
+<div class="cl add">        let (ref_idx, stored_len) = found.ok_or(UtxoSpendError::MissingBlock)?;</div>
+<div class="cl add"> </div>
+<div class="cl add">        let bit = output_index as usize;</div>
+<div class="cl add">        match self.blocks.spent_bit(ref_idx, bit) {</div>
+<div class="cl add">            Some(false) =&gt; {}</div>
+<div class="cl add">            Some(true) =&gt; {</div>
+<div class="cl add">                return Err(UtxoSpendError::Invalid(ValidationReason::UtxoAlreadySpent));</div>
+<div class="cl add">            }</div>
+<div class="cl add">            None =&gt; return Err(unresolvable),</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        let block = self</div>
+<div class="cl add">            .storage</div>
+<div class="cl add">            .read_block(ref_idx)</div>
+<div class="cl add" data-tip="The fix for the old `continue`: a read failure no longer looks like a missing output.">            .map_err(|_| UtxoSpendError::StorageRead)?;</div>
+<div class="cl add">        let full = block.serialized_bytes();</div>
+<div class="cl add">        let n = if stored_len &gt; 0 &amp;&amp; stored_len &lt;= full.len() {</div>
+<div class="cl add">            stored_len</div>
+<div class="cl add">        } else {</div>
+<div class="cl add">            full.len()</div>
+<div class="cl add">        };</div>
+<div class="cl add" data-tip="The fix for the old `continue`: a read failure no longer looks like a missing output.">        let view = BlockView::from_bytes(&amp;full[..n]).map_err(|_| UtxoSpendError::StorageRead)?;</div>
+<div class="cl add">        // The read succeeded, so an out-of-bounds index is exact evidence.</div>
+<div class="cl add" data-tip="Exact evidence: the read succeeded.">        let (address, amount) = utxo_output_at(&amp;view, output_index).ok_or(unresolvable)?;</div>
+<div class="cl add" data-tip="DEC-131: the declared amount must be the output&#x27;s.">        if amount != declared_amount {</div>
+<div class="cl add">            return Err(UtxoSpendError::Invalid(</div>
+<div class="cl add">                ValidationReason::UtxoAmountMismatch,</div>
+<div class="cl add">            ));</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        self.blocks.set_spent_bit(ref_idx, bit, true);</div>
+<div class="cl add">        Ok(Some(address))</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-staged_validation-rs"><header class="fh"><h3>moonblokz-blockchain/src/staged_validation.rs</h3><span class="badge">+87 / -21</span><p>Tier 1: causality and the <code>u64</code> bound.</p></header><article class="card" id="v-fail">
+  <header><p class="kicker">modified</p><h4><code>Tier1Failure</code></h4><div class="tags"><span class="tag mod">AC5</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Two variants: <code>AmountOverflow</code> (review) and <code>UtxoInputNotBeforeBlock</code>.</p>
+    <p><span class="lab">Why it matters</span>FR16: a Tier 1 failure means the block is never stored. Both are decidable from the bytes.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/staged_validation.rs:98</div><div class="code"><div class="cl ctx">pub(crate) enum Tier1Failure {</div>
+<div class="cl ctx">    /// Header `version` outside the supported set.</div>
+<div class="cl ctx">    UnsupportedVersion,</div>
+<div class="cl ctx">    /// `payload_type` matches no known schema (&#x2209; {1,2,3,4}).</div>
+<div class="cl ctx">    UnknownPayloadType,</div>
+<div class="cl el">5 doc-comment lines</div>
+<div class="cl ctx">    MalformedPayload,</div>
+<div class="cl ctx">    /// `block size &gt; MAX_BLOCK_SIZE` per the durable-locked chain-config (AC8).</div>
+<div class="cl ctx">    BlockTooLarge,</div>
+<div class="cl ctx">    /// `sequence == u32::MAX` &#x2014; FR53 (ii): the reserved ceiling sentinel is</div>
+<div class="cl ctx">    /// exact evidence of invalidity and is rejected at intake regardless of</div>
+<div class="cl ctx">    /// linkage.</div>
+<div class="cl ctx">    SequenceCeiling,</div>
+<div class="cl ctx">    /// FR6: a `payload_type=1` block contains both &#x2265;1 registration (`type=2`)</div>
+<div class="cl ctx">    /// and &#x2265;1 complex (`type=3`) transaction.</div>
+<div class="cl ctx">    RegistrationComplexMutualExclusion,</div>
+<div class="cl ctx">    /// `block.sequence &#x2264; anchor_sequence` for a node-transfer or a complex-tx</div>
+<div class="cl ctx">    /// balance input (FR9 Tier 1 intake monotonicity).</div>
+<div class="cl ctx">    AnchorSequenceNotBeforeBlock,</div>
+<div class="cl add">    /// A complex transaction&#x27;s output amounts, or its declared input amounts</div>
+<div class="cl add">    /// (balance and UTXO), sum beyond `u64::MAX`.</div>
+<div class="cl add">    AmountOverflow,</div>
+<div class="cl add">    /// `block.sequence &#x2264; block_sequence` for a complex-tx UTXO input: the</div>
+<div class="cl add">    /// referenced output&#x27;s block is not a strict ancestor (ADR-016 causality).</div>
+<div class="cl add">    UtxoInputNotBeforeBlock,</div>
+<div class="cl ctx">    /// FR6 no-self-vote: a transaction&#x27;s `initializer` equals its `vote`</div>
+<div class="cl ctx">    /// (outside the permanent node-#0 and block-#0 exceptions).</div>
+<div class="cl ctx">    SelfVote,</div>
+<div class="cl el">4 doc-comment lines</div>
+<div class="cl ctx">    InputsLessThanOutputs,</div>
+<div class="cl ctx">    /// A registration&#x27;s `new_key_signature` does not verify over its</div>
+<div class="cl ctx">    /// `new_public_key` (or the key/signature bytes are malformed).</div>
+<div class="cl ctx">    InvalidNewKeySignature,</div>
+<div class="cl ctx">    /// FR69 (i): a registration with `new_node_id == 0` carries</div>
+<div class="cl ctx">    /// `new_public_key &#x2260; node_zero_public_key`.</div>
+<div class="cl ctx">    NodeZeroRegistrationKeyMismatch,</div>
+<div class="cl ctx">    /// FR69 (ii): a balance block NodeInfo entry with `owner == 0` carries</div>
+<div class="cl ctx">    /// `public_key &#x2260; node_zero_public_key`.</div>
+<div class="cl ctx">    NodeZeroBalanceKeyMismatch,</div>
+<div class="cl el">6 doc-comment lines</div>
+<div class="cl ctx">    ChainConfigContentSignatureInvalid,</div>
+<div class="cl el">17 doc-comment lines</div>
+<div class="cl ctx">    ChainConfigContentRejected,</div>
+<div class="cl el">11 doc-comment lines</div>
+<div class="cl ctx">    DuplicateGenesis,</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="v-cx">
+  <header><p class="kicker">modified</p><h4><code>tier1_complex_tx</code></h4><div class="tags"><span class="tag mod">AC5</span><span class="tag fr">FR9</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Rejects a UTXO input whose <code>block_sequence</code> is not below the block&#x2019;s, sums beyond <code>u64</code>, and &#x2014; with declared UTXO amounts (DEC-131) &#x2014; any transaction whose inputs are below its outputs.</p>
+    <p><span class="lab">Why it matters</span>DEC-011: byte-decidable rules are Tier 1&#x2019;s; the pass then only guards causality and relies on the output bound.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/staged_validation.rs:341</div><div class="code"><div class="cl ctx">fn tier1_complex_tx(</div>
+<div class="cl ctx">    cx: &amp;ComplexTransactionView,</div>
+<div class="cl ctx">    vote: u32,</div>
+<div class="cl ctx">    is_genesis_block_zero: bool,</div>
+<div class="cl ctx">    block_sequence: u32,</div>
+<div class="cl ctx">) -&gt; Result&lt;(), Tier1Failure&gt; {</div>
+<div class="cl ctx">    let mut input_seen = 0u32;</div>
+<div class="cl del">    let mut has_utxo_input = false;</div>
+<div class="cl ctx">    let mut declared_input_sum: u128 = 0;</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    for input in cx.inputs() {</div>
+<div class="cl ctx">        input_seen += 1;</div>
+<div class="cl ctx">        if let Some(bal) = input.as_balance() {</div>
+<div class="cl ctx">            if !is_genesis_block_zero &amp;&amp; block_sequence &lt;= bal.anchor_sequence() {</div>
+<div class="cl ctx">                return Err(Tier1Failure::AnchorSequenceNotBeforeBlock);</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            check_no_self_vote(bal.initializer(), vote, is_genesis_block_zero)?;</div>
+<div class="cl ctx">            declared_input_sum = declared_input_sum.saturating_add(bal.amount() as u128);</div>
+<div class="cl del">        } else if input.as_utxo().is_some() {</div>
+<div class="cl del">            has_utxo_input = true;</div>
+<div class="cl add">        } else if let Some(utxo) = input.as_utxo() {</div>
+<div class="cl add">            // Causality is decidable from bytes, so Tier 1 owns it; the</div>
+<div class="cl add">            // processing-pass resolver only guards it.</div>
+<div class="cl add" data-tip="Here block_sequence is the consuming block&#x27;s own.">            if block_sequence &lt;= utxo.block_sequence() {</div>
+<div class="cl add">                return Err(Tier1Failure::UtxoInputNotBeforeBlock);</div>
+<div class="cl add">            }</div>
+<div class="cl add">            // The declared amount (DEC-131); the FR6 pass checks it against</div>
+<div class="cl add">            // the referenced output.</div>
+<div class="cl add" data-tip="DEC-131: UTXO inputs join the declared sum.">            declared_input_sum = declared_input_sum.saturating_add(utxo.amount() as u128);</div>
+<div class="cl ctx">        } else {</div>
+<div class="cl ctx">            return Err(Tier1Failure::MalformedPayload);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">    if input_seen != cx.input_count() as u32 {</div>
+<div class="cl ctx">        return Err(Tier1Failure::MalformedPayload);</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    // Output pass (always, for coherence; amounts used only for the sum rule).</div>
+<div class="cl ctx">    let mut output_seen = 0u32;</div>
+<div class="cl ctx">    let mut output_sum: u128 = 0;</div>
+<div class="cl ctx">    for output in cx.outputs() {</div>
+<div class="cl ctx">        output_seen += 1;</div>
+<div class="cl ctx">        if let Some(u) = output.as_utxo() {</div>
+<div class="cl ctx">            output_sum = output_sum.saturating_add(u.amount() as u128);</div>
+<div class="cl ctx">        } else if let Some(b) = output.as_balance() {</div>
+<div class="cl ctx">            output_sum = output_sum.saturating_add(b.amount() as u128);</div>
+<div class="cl ctx">        } else {</div>
+<div class="cl ctx">            return Err(Tier1Failure::MalformedPayload);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">    if output_seen != cx.output_count() as u32 {</div>
+<div class="cl ctx">        return Err(Tier1Failure::MalformedPayload);</div>
+<div class="cl ctx">    }</div>
+<div class="cl add">    // Both sums are decidable from the bytes, so their `u64` bound is Tier 1&#x27;s</div>
+<div class="cl add">    // (DEC-011); the FR6 pass relies on it.</div>
+<div class="cl add" data-tip="Before the zero-input early return, so carry-forwards are bounded too.">    if output_sum &gt; u128::from(u64::MAX) || declared_input_sum &gt; u128::from(u64::MAX) {</div>
+<div class="cl add">        return Err(Tier1Failure::AmountOverflow);</div>
+<div class="cl add">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    // Zero-input complex tx (UTXO carry-forward, FR51) is exempt from the</div>
+<div class="cl ctx">    // structural sum rule entirely.</div>
+<div class="cl ctx">    if input_seen == 0 {</div>
+<div class="cl ctx">        return Ok(());</div>
+<div class="cl ctx">    }</div>
+<div class="cl del">    // The `sum(inputs) &#x2265; sum(outputs)` rule is exact evidence only when every</div>
+<div class="cl del">    // input amount is locally resolvable at intake. A UTXO input&#x27;s amount lives</div>
+<div class="cl del">    // in its referenced output (not in the input bytes), so any UTXO input makes</div>
+<div class="cl del">    // the sum incomplete &#x2014; the check defers to Tier 2 (FR9) rather than becoming</div>
+<div class="cl del">    // false exact evidence here.</div>
+<div class="cl del" data-tip="Old: any UTXO input deferred the rule.">    if !has_utxo_input &amp;&amp; declared_input_sum &lt; output_sum {</div>
+<div class="cl add">    // Every input declares its amount (a UTXO input since DEC-131), so the</div>
+<div class="cl add">    // `sum(inputs) &#x2265; sum(outputs)` rule is decidable from the bytes and is Tier</div>
+<div class="cl add">    // 1&#x27;s alone (DEC-011); the FR6 pass checks only that each declared UTXO</div>
+<div class="cl add">    // amount is the referenced output&#x27;s.</div>
+<div class="cl add" data-tip="Now complete for every tx with inputs.">    if declared_input_sum &lt; output_sum {</div>
+<div class="cl ctx">        return Err(Tier1Failure::InputsLessThanOutputs);</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    Ok(())</div>
+<div class="cl ctx">}</div></div></div>
+</article></section>
+  </section>
+
+  <section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">Eighteen UTXO tests and two Tier-1 tests in the blockchain, one new and six migrated in
+      chain-types, one migrated in the mempool. Negative checks: per-transaction indexing, a read failure turned into
+      <code>UtxoUnresolvable</code>, UTXO outputs or amounts left out of the sums, no bit flip, a table-wide lookup instead of the
+      ancestry, the Tier-1 check off, no distance bound, never trusting, a saturating fee total &#x2014; each fails a test.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>File</th><th>AC</th><th>What it asserts</th></tr></thead>
+      <tbody><tr><td class="mono">utxo_input_entry_is_78_bytes_with_le_sequence_and_amount</td><td class="mono dim">chain-types transaction.rs</td><td class="mono">AC1 / DEC-131</td><td>Entry is 78 B; sequence and amount LE; index and signature in place.</td></tr><tr><td class="mono">5 migrated complex-transaction tests</td><td class="mono dim">chain-types transaction.rs</td><td class="mono">AC1</td><td>Raw view buffer 146 &#x2192; 126 B, offsets re-derived.</td></tr><tr><td class="mono">content_length_recovers_a_complex_transaction_with_mixed_item_types</td><td class="mono dim">chain-types block.rs</td><td class="mono">AC1</td><td>228 bytes of content, was 248.</td></tr><tr><td class="mono">tier1_rejects_utxo_input_not_before_block</td><td class="mono dim">staged_validation.rs</td><td class="mono">AC5</td><td>5, 6, u32::MAX at block 5.</td></tr><tr><td class="mono">tier1_rejects_amount_overflow</td><td class="mono dim">staged_validation.rs</td><td class="mono">review P2</td><td>Outputs, balance inputs and UTXO inputs beyond u64.</td></tr><tr><td class="mono">tier1_counts_declared_utxo_input_amounts</td><td class="mono dim">staged_validation.rs</td><td class="mono">DEC-131</td><td>Declared 49 vs output 50 rejected; 50 accepted.</td></tr><tr><td class="mono">utxo_spend_flips_the_bit_and_credits_the_amount</td><td class="mono dim">api.rs</td><td class="mono">AC8.1</td><td>Only the spent bit flips; receiver gets 40.</td></tr><tr><td class="mono">utxo_double_spend_across_blocks_is_already_spent</td><td class="mono dim">api.rs</td><td class="mono">AC8.2</td><td>Second block is the offender; bit rolled back.</td></tr><tr><td class="mono">utxo_double_spend_within_one_block_is_already_spent</td><td class="mono dim">api.rs</td><td class="mono">review</td><td>Same tx twice, and two txs of one block.</td></tr><tr><td class="mono">utxo_reference_below_a_window_anchor_is_trusted_within_w</td><td class="mono dim">api.rs</td><td class="mono">DEC-129 / 131</td><td>References 98 and 86 at 102 declaring 50 + 30: output credited, fee 10.</td></tr><tr><td class="mono">utxo_reference_beyond_w_is_unresolvable</td><td class="mono dim">api.rs</td><td class="mono">AC8.3 / DEC-129</td><td>85, 50, 0 at 102 (W = 16).</td></tr><tr><td class="mono">utxo_distance_bound_is_exactly_w</td><td class="mono dim">api.rs</td><td class="mono">DEC-129</td><td>W = 4: 97 at 101 trusted, 96 rejected.</td></tr><tr><td class="mono">utxo_reference_below_the_anchor_is_unresolvable_without_trust</td><td class="mono dim">api.rs</td><td class="mono">AC3</td><td>Ready-style call: Invalid; with trust: Ok(None).</td></tr><tr><td class="mono">utxo_out_of_bounds_index_is_unresolvable</td><td class="mono dim">api.rs</td><td class="mono">AC8.5</td><td>(101, 2), (101, 255), blocks without UTXO outputs.</td></tr><tr><td class="mono">utxo_output_on_a_side_branch_is_not_resolvable</td><td class="mono dim">api.rs</td><td class="mono">AC8.4</td><td>Same (sequence, index) on a side branch; its bit untouched.</td></tr><tr><td class="mono">utxo_read_failure_is_reported_as_storage_read</td><td class="mono dim">api.rs</td><td class="mono">AC8.6</td><td>Two read attempts on the referenced slot; StorageRead; pass deletes nothing.</td></tr><tr><td class="mono">utxo_input_not_before_block_is_rejected_at_intake</td><td class="mono dim">api.rs</td><td class="mono">AC8.7</td><td>Rejected by tier1_admit and not stored.</td></tr><tr><td class="mono">utxo_output_is_not_paid_out_as_fee</td><td class="mono dim">api.rs</td><td class="mono">AC8.8</td><td>Creator gets exactly mined 7, not 107.</td></tr><tr><td class="mono">utxo_amount_counts_as_input</td><td class="mono dim">api.rs</td><td class="mono">AC8.9</td><td>50 + 10 vs 55: fee 5; vs 61: rejected at Tier 1.</td></tr><tr><td class="mono">utxo_declared_amount_mismatch_is_invalid</td><td class="mono dim">api.rs</td><td class="mono">DEC-131</td><td>Declared 39 or 41 for a 40 output: UtxoAmountMismatch, bit unchanged.</td></tr><tr><td class="mono">utxo_output_index_spans_the_whole_block</td><td class="mono dim">api.rs</td><td class="mono">AC8.10</td><td>Second tx&#x2019;s only UTXO output is index 2.</td></tr><tr><td class="mono">utxo_value_overflow_is_invalid</td><td class="mono dim">api.rs</td><td class="mono">review P1/P3</td><td>Declared input sum over 2<sup>64</sup> rejected at Tier 1; fee total over 2<sup>64</sup> is ValueOverflow.</td></tr><tr><td class="mono">own_classification_follows_resolved_complex_policy (migrated)</td><td class="mono dim">mempool lib.rs</td><td class="mono">AC7</td><td>Same assertions; UTXO-only still never expires.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b prose" id="open">
+    <h2>Handed on</h2>
+    <ul><li><b>Story&#xA0;6.0</b> reuses the resolver in Ready with <code>trust_below_anchor = false</code>, must roll back the bits of a block it rejects, and implements DEC-037 (a local failure deletes nothing; today <code>StorageRead</code> still takes the FR5 head fallback).</li><li><b>Story&#xA0;7.1</b>: UTXO-input signatures (I-21, preimage unspecified &#x2014; OG-013), the O(1) cache, same-block chaining.</li><li><b>Story&#xA0;7.3</b>: mempool expiry from <code>block_sequence</code> (D5).</li><li><b>Story&#xA0;9.5</b>: zero-input carry-forward content checks; until then a zero-input transaction can create UTXO value.</li><li><b>FR9 Tier 1</b>: the per-block <code>max_block_utxo_output</code> intake cap (outputs past 256 are unspendable).</li><li><b>Merge together:</b> chain-types&#xA0;#4, blockchain&#xA0;#23, mempool&#xA0;#2; then moonblokz-info&#xA0;#26.</li></ul>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span><b>Confirmed by the Project Lead (2026-10-18):</b> a trusted pre-window input&#x2019;s declared amount is not matched against anything; the window-anchored trust (a signed, <code>W</code>-long attestation) covers the amount as well as existence.</span></label></li><li><label><input type="checkbox" id="ck1"><span>The <code>W</code> bound uses the held configuration before the durable lock (exception to DEC-015). Confirm the FR3 preload is the only way the pass runs with a configuration.</span></label></li><li><label><input type="checkbox" id="ck2"><span>A trusted pre-window output can be spent twice inside the window without detection (no bit exists). Confirm that is the intended reach of the pre-seed trust.</span></label></li><li><label><input type="checkbox" id="ck3"><span>Both sums saturate in the pass because Tier 1 bounds them and checks the sum rule; a block admitted before these checks (none deployed) would not be re-checked. Confirm no persisted chain predates them.</span></label></li><li><label><input type="checkbox" id="ck4"><span><code>UtxoSpendError::MissingBlock</code> maps to <code>ProcessingError::MissingBlock</code>, which today takes the FR5 head fallback. Confirm that with O-021 (6.0).</span></label></li><li><label><input type="checkbox" id="ck5"><span>The wire change has no version gate. Confirm no node or fixture holds old-format complex transactions.</span></label></li></ol>
+  </section>
+
+  <footer>Generated by <code>story-6-8-review.gen.py</code> from the working trees (<code>main</code>..<code>HEAD</code>
+    per repo). Re-run it after any change to the branches: the code comes from the source, the prose does not.</footer>
+</main>
+</div>
+<div id="tip"></div>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+function renderDiagrams(){
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      noteBkgColor:v("--accent-soft"), noteTextColor:v("--ink"), noteBorderColor:v("--accent"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+Date.now(), src);
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>

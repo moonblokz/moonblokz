@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR43 — Top-mempool-items exchange surface</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #fdf4ff;
+    color: #581c87;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #86198f 0%, #c026d3 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(134,25,143,0.08);
+    border: 1px solid #f5d0fe;
+  }
+  section h2 {
+    color: #86198f;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e879f9;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #a21caf;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #fdf4ff;
+    border-left: 4px solid #c026d3;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #581c87;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #fdf4ff;
+    border: 1px solid #e879f9;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #581c87;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #86198f, #c026d3);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .compare-card {
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .compare-card.imp {
+    background: #d1fae5;
+    border: 2px solid #10b981;
+  }
+  .compare-card.fall {
+    background: #fef3c7;
+    border: 2px solid #d97706;
+  }
+  .compare-card h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.05em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f5d0fe;
+  }
+  th {
+    background: #fdf4ff;
+    color: #86198f;
+    font-weight: 600;
+  }
+  tr:hover { background: #fae8ff; }
+  code {
+    background: #fdf4ff;
+    border: 1px solid #e879f9;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #a21caf;
+  }
+  .formula-box {
+    background: #581c87;
+    color: #f5d0fe;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #86198f 0%, #c026d3 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #f5d0fe;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.fuchsia { background: #f5d0fe; color: #86198f; }
+  .scenario {
+    background: #fdf4ff;
+    border: 2px solid #e879f9;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .scenario h4 {
+    margin: 0 0 10px 0;
+    color: #86198f;
+  }
+  .scenario .role {
+    font-weight: 600;
+    color: #a21caf;
+  }
+  .crc-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .crc-tag {
+    background: #fae8ff;
+    border: 1px solid #c026d3;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.85em;
+    color: #86198f;
+  }
+  .crc-tag.match {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+  }
+  .crc-tag.new {
+    background: #d1fae5;
+    border-color: #10b981;
+    color: #064e3b;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR43 — Top-mempool-items exchange surface</h1>
+  <div class="subtitle">Radio-peer mempool replenishment: snapshot CRC32-list IN → 1 random tx OUT; ready-only; nincs size-fit check; szándékosan non-deterministic random pick a hálózati propagation egyenletességéért</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR43?</h2>
+  <div class="quote-box">
+    A <strong>top-mempool-items exchange surface</strong> kizárólag <em>ready</em> state-ben elérhető. Collecting és processing állapotban not-ready indication-t ad, semmilyen tranzakciót nem ad vissza. Ready-ben a radio layer egy másik node-tól <strong>replenishment snapshot</strong>-ot ad át — ez a requester által currently held top mempool tx-ek <strong>CRC32 listája</strong>. A modul kiválaszt és visszaad <strong>legfeljebb 1 olyan tx-et</strong>, amelyet a requester még nem ismer. <em>Nincs size-fit check</em>: a returned tx-nek nem kell beférnie a snapshot tx-ekkel együtt <code>MAX_BLOCK_SIZE</code>-ba — a requester vagy hozzáadhatja a saját candidate set-jéhez, vagy lecserélhet egy alacsonyabb prioritású tx-et rá. A választás <strong>szándékosan non-deterministic random</strong> pick (NEM FR63 seeded) — különböző node-ok különböző tx-eket választanak ugyanarra a snapshotra, ami egyenletesen oszlatja el a tx-propagációt a hálózaton.
+  </div>
+  <div class="banner">📡 Radio peer-to-peer mempool exchange · ready ONLY · CRC32 snapshot IN → at most 1 random tx OUT · nincs size-fit · non-deterministic by design</div>
+</section>
+
+<section>
+  <h2>2. Workflow áttekintés</h2>
+  <div class="mermaid">
+flowchart TD
+    Req[Radio peer DELIVER<br/>replenishment snapshot<br/>= CRC32 list of requester's<br/>top mempool tx]:::req
+    Req --> S{Module state?}
+    S -->|collecting| NR1[NOT-READY]:::nr
+    S -->|processing| NR2[NOT-READY]:::nr
+    S -->|ready| Filter[EXCLUDE responder mempool tx<br/>whose CRC32 IN snapshot]:::filter
+    Filter --> Cand[Candidate set:<br/>responder mempool tx<br/>whose CRC32 NOT in snapshot]:::cand
+    Cand --> Sel[Selection:<br/>preferenciás improvement candidates<br/>vagy fallback any-not-known<br/>RANDOM pick mindkét esetben]:::sel
+    Sel --> Out[Return at most 1 tx<br/>non-deterministic random,<br/>NEM FR63 seeded]:::out
+
+    classDef req fill:#86198f,stroke:#581c87,color:#fff
+    classDef nr fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef filter fill:#f5d0fe,stroke:#c026d3,color:#86198f
+    classDef cand fill:#f5d0fe,stroke:#c026d3,color:#86198f
+    classDef sel fill:#fae8ff,stroke:#a21caf,color:#86198f
+    classDef out fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+</section>
+
+<section>
+  <h2>3. Snapshot semantics — CRC32 mint kanonikus identifier</h2>
+  <div class="info-box">
+    🔑 <strong>CRC32 = FR30 mempool index entry value.</strong> Ez a moonblokz-belső kanonikus mempool identifier. A snapshot CRC32-listát hordoz, nem teljes tx hash-eket — kis méretű, gyors összehasonlításra optimalizált.
+  </div>
+  <h3>Exclusion rule</h3>
+  <p>Bármilyen responder mempool tx, amelynek CRC32-je <em>match</em>-el egy snapshot entry-vel, <strong>already-known</strong>-nak számít a requester számára → kizárva a selection-ból.</p>
+  <h3>Collision over-exclusion (benign)</h3>
+  <div class="warning-box">
+    ⚠️ <strong>Elfogadott trade-off:</strong> CRC32 collisions <em>különböző tx byte sequence</em>-ekkel <strong>benign over-exclusion</strong> ezalatt a szabály alatt — az over-excluded tx <em>simán átugrásra kerül</em> ezen a round-on, és egy <em>későbbi replenishment exchange</em> során szállítódhat. Mivel CRC32 az FR30 kanonikus mempool identifier, és <strong>nincs full byte comparison</strong> ezen a surface-en.
+  </div>
+</section>
+
+<section>
+  <h2>4. Nincs size-fit check</h2>
+  <div class="info-box">
+    🚫 <strong>Korábbi <code>MAX_BLOCK_SIZE</code> size-fit ellenőrzés eltávolítva.</strong> Ennek a check-nek az oka az volt, hogy a returned tx <em>biztosan beférjen</em> a snapshot tx-ekkel együtt egy <code>MAX_BLOCK_SIZE</code>-ba — viszont valójában nem csak <em>kiegészítheti</em> a requester listáját az új tx, hanem <em>lecserélhet</em> egy alacsonyabb prioritású tx-et is rajta. Ezért a size-fit check helytelen feltevésen alapult, és nem szükséges. A tényleges méret-kezelés a requester oldalán történik a saját block-content selection rule-ja szerint.
+  </div>
+</section>
+
+<section style="display:none">
+  <h2>4-OLD. SIZE-FIT check — placeholder logika (KIVETT)</h2>
+  <p>Egy candidate tx akkor "fits", ha a méretei <em>együtt</em> a snapshot CRC32 placeholder-ek méreteivel ≤ <code>MAX_BLOCK_SIZE</code>:</p>
+  <div class="mermaid">
+flowchart TD
+    SC[Snapshot CRC32 entry]:::sc
+    SC --> Q{Responder<br/>has same CRC32?}
+    Q -->|igen| Loc[Placeholder size =<br/>responder's locally-known<br/>size for that CRC32]:::loc
+    Q -->|nem| Zero[Placeholder size =<br/>0 bytes]:::zero
+    Loc --> Sum[Sum all placeholders<br/>+ candidate tx size]:::sum
+    Zero --> Sum
+    Sum --> Check{≤ MAX_BLOCK_SIZE?}
+    Check -->|igen| Fit[Candidate fits]:::fit
+    Check -->|nem| Skip[Candidate skipped]:::skip
+
+    classDef sc fill:#86198f,stroke:#581c87,color:#fff
+    classDef loc fill:#f5d0fe,stroke:#c026d3,color:#86198f
+    classDef zero fill:#fae8ff,stroke:#a21caf,color:#86198f
+    classDef sum fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef fit fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef skip fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+  <div class="formula-box">
+fits(candidate, snapshot, MAX_BLOCK_SIZE) :=<br/>
+&nbsp;&nbsp;Σ placeholder_size(crc32) for crc32 in snapshot<br/>
+&nbsp;&nbsp;+ size(candidate)<br/>
+&nbsp;&nbsp;≤ MAX_BLOCK_SIZE<br/>
+<br/>
+where placeholder_size(c) :=<br/>
+&nbsp;&nbsp;responder.locally_known_size(c)  if responder also holds c<br/>
+&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise (size unknown locally)
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért 0 ha unknown?</strong> Ha a responder nem ismeri a CRC32-t, nem tudja, hány byte-ot foglalna a requester oldalán — pesszimista over-include helyett <em>0-t</em> használ, ami nem foglal helyet, és ezzel <em>tolerantabb</em> selection-t enged. A teljes biztonság a <code>MAX_BLOCK_SIZE</code> korlát által biztosított.
+  </div>
+</section>
+
+<section>
+  <h2>5. Selection — improvement candidate vs fallback (random pick)</h2>
+  <div class="mermaid">
+flowchart TD
+    Cand[Candidate set:<br/>CRC32 NOT in snapshot]:::cand
+    Cand --> Pri{Improvement candidate?<br/>fee-per-byte ><br/>lowest among responder's<br/>own snapshot-IN tx-ek}
+    Pri -->|igen, exists| Imp[Set: improvement candidates]:::imp
+    Pri -->|nem, nincs ilyen| Any[Set: any not-already-known candidate]:::any
+    Imp --> Rand[Uniform random pick<br/>NEM FR63 seeded]:::rand
+    Any --> Rand
+    Rand --> Out[Return ONE tx]:::out
+
+    classDef cand fill:#86198f,stroke:#581c87,color:#fff
+    classDef imp fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef any fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef rand fill:#fae8ff,stroke:#a21caf,color:#86198f
+    classDef out fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  </div>
+  <div class="grid-2">
+    <div class="compare-card imp">
+      <h4>① Fee-per-byte improvement candidate (preferált)</h4>
+      <p>Olyan candidate tx, amelynek <code>fee-per-byte</code> értéke <em>magasabb</em>, mint a <em>legalacsonyabb</em> fee-per-byte a responder saját mempool tx-ei között, amelyek CRC32-je VAN a snapshot-ban.</p>
+      <p><em>Miért?</em> Ezzel a peer-jei felé érdemi minőség-javítást szállít — a peer ki tudja cserélni egy alacsonyabb fee-per-byte tx-et erre.</p>
+      <p><em>Selection:</em> ha több ilyen candidate van, közülük <strong>uniform random pick</strong>.</p>
+    </div>
+    <div class="compare-card fall">
+      <h4>② Fallback — any not-already-known</h4>
+      <p>Ha <em>nincs</em> improvement candidate (semmi sem ütné meg a fee-per-byte küszöböt, vagy a snapshot-IN halmaz üres), akkor a responder <strong>bármely</strong> CRC32-NOT-in-snapshot candidate-et választhat.</p>
+      <p><em>Miért fallback?</em> Mert egyszerűen átadni egy új tx-et akkor is hasznos, ha nem fee-per-byte improvement — a peer ablaka így bővül.</p>
+      <p><em>Selection:</em> uniform random pick a not-already-known candidate-ek közül.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Non-deterministic random pick — propagation egyenletességéért</h2>
+  <div class="warning-box">
+    🎲 <strong>NEM FR63 seeded:</strong> a választás <strong>szándékosan non-deterministic</strong> a node-ok között. Különböző node-ok ugyanarra a snapshot-ra <em>különböző</em> tx-et választanak, ami egyenletesen oszlatja el a tx-propagációt a hálózaton — ez analóg az <span class="ref-tag">FR33</span> network-level preservation property-jével.
+  </div>
+  <div class="formula-box">
+selection_among_candidates(candidates):<br/>
+&nbsp;&nbsp;random_pick uniformly from candidates<br/>
+&nbsp;&nbsp;<span class="comment">// NEM FR63 seeded — production-ban</span><br/>
+&nbsp;&nbsp;<span class="comment">// a node-ok közti random eltérés</span><br/>
+&nbsp;&nbsp;<span class="comment">// szándékos és kívánatos</span>
+  </div>
+  <div class="info-box">
+    💡 <strong>Reproducibility:</strong> nincs reproducibility garancia ezen a felületen. Simulator/replay tesztelés használhat lokálisan seeded RNG-t test build-ekben, hogy reproducible test outcome-okat kapjon, de production runtime-ban a node-onkénti random eltérés a kívánt viselkedés.
+  </div>
+  <div class="info-box">
+    🌐 <strong>Hálózati propagation property:</strong> ha minden node ugyanazt választaná (deterministic), egy tx a hálózat egészében <em>ugyanazon</em> path-okon terjedne — ami nem optimális. Random pick-kel a node-ok különböző tx-eket emelnek ki, így a propagation gráf egyenletesebb lesz, és kevesebb redundáns transzfer történik.
+  </div>
+</section>
+
+<section>
+  <h2>7. Példa szcenárió</h2>
+  <div class="scenario">
+    <h4>Setup</h4>
+    <p><span class="role">Requester (peer A):</span> currently holds top mempool tx-ek CRC32-jei:</p>
+    <div class="crc-list">
+      <span class="crc-tag">0x12AB</span>
+      <span class="crc-tag">0x7C3E</span>
+      <span class="crc-tag">0xFFAA</span>
+    </div>
+    <p><span class="role">Responder (peer B):</span> mempool tx-ek + fee-per-byte értékek:</p>
+    <div class="crc-list">
+      <span class="crc-tag match">0x12AB (fpb=15)</span>
+      <span class="crc-tag match">0x7C3E (fpb=8)</span>
+      <span class="crc-tag new">0xAB99 (fpb=22)</span>
+      <span class="crc-tag new">0xCC10 (fpb=6)</span>
+    </div>
+  </div>
+  <div class="scenario">
+    <h4>Selection logika</h4>
+    <ol class="tight">
+      <li><strong>Filter:</strong> CRC32-NOT-in-snapshot tx-ek = <code>0xAB99</code> (fpb=22), <code>0xCC10</code> (fpb=6)</li>
+      <li><strong>Improvement threshold:</strong> lowest fee-per-byte responder's snapshot-IN tx-ei között = <code>min(15, 8) = 8</code></li>
+      <li><strong>Improvement candidates:</strong> <code>0xAB99 (fpb=22)</code> ✓ (>8) ; <code>0xCC10 (fpb=6)</code> ✗ (≤8)</li>
+      <li><strong>Result:</strong> <code>0xAB99</code> visszaadva (csak egy improvement candidate van; ha több lenne, közöttük random pick)</li>
+    </ol>
+  </div>
+  <div class="scenario">
+    <h4>Alternatív szcenárió: nincs improvement candidate</h4>
+    <p>Ha mindkét responder-private tx (<code>0xAB99</code>, <code>0xCC10</code>) fee-per-byte értéke ≤ 8 lenne, fallback szabály alkalmazódna: <strong>any not-already-known</strong> candidate közül uniform random pick. Két node ugyanarra a snapshot-ra <em>különböző</em> kimenetet adhat — ez szándékos.</p>
+  </div>
+</section>
+
+<section>
+  <h2>8. Outcome-mátrix</h2>
+  <table>
+    <thead>
+      <tr><th>State</th><th>Helyzet</th><th>Outcome</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>collecting</td>
+        <td>—</td>
+        <td><span class="pill amber">NOT-READY</span> — no transaction returned</td>
+      </tr>
+      <tr>
+        <td>processing</td>
+        <td>—</td>
+        <td><span class="pill amber">NOT-READY</span> — no transaction returned</td>
+      </tr>
+      <tr>
+        <td>ready</td>
+        <td>Improvement candidate létezik</td>
+        <td><span class="pill green">1 tx</span> — improvement candidates közül uniform random pick (NEM FR63 seeded)</td>
+      </tr>
+      <tr>
+        <td>ready</td>
+        <td>Nincs improvement, de van not-already-known candidate</td>
+        <td><span class="pill amber">1 tx</span> — fallback set-ből uniform random pick (NEM FR63 seeded)</td>
+      </tr>
+      <tr>
+        <td>ready</td>
+        <td>Minden responder mempool tx CRC32-je benne van a snapshot-ban (üres candidate set)</td>
+        <td><span class="pill red">no tx</span> — semmi újat nem tudunk küldeni</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>9. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR1</strong></td><td>Module state lifecycle (collecting / processing / ready) — gate forrása</td></tr>
+      <tr><td><strong>FR30</strong></td><td>Mempool runtime state — CRC32 az index entry value</td></tr>
+      <tr><td><strong>FR33</strong></td><td>Random eviction with own-tx prioritization — ownership preferencia rokon</td></tr>
+      <tr><td><strong>FR42</strong></td><td>Block retrieval query — szintén ready-only state-gated radio surface</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Fee-per-byte definíciója — improvement threshold számításához</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Seeded pseudo-random generator — itt <em>NEM</em> használjuk; production runtime-ban a node-ok közti random eltérés szándékos</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR43 = <strong>radio peer-to-peer mempool replenishment</strong> surface, kizárólag <strong>ready</strong> state-ben</li>
+      <li>Snapshot IN: requester top mempool tx-ek <strong>CRC32 listája</strong> (FR30 index entry value)</li>
+      <li><strong>Exclusion:</strong> responder tx-ek, melyek CRC32-je IN snapshot, kizárva (already-known)</li>
+      <li>CRC32 collision over-exclusion <strong>benign</strong> — over-excluded tx skipped this round, supplied later</li>
+      <li><strong>Nincs size-fit check</strong> — a returned tx-nek nem kell beférnie a snapshot tx-ekkel együtt; a requester vagy hozzáadja, vagy lecserél egy alacsonyabb prioritású tx-et rá</li>
+      <li><strong>Selection:</strong> ① fee-per-byte improvement (vs lowest snapshot-IN responder tx) — uniform random pick a halmazon; ② fallback: any not-already-known — uniform random pick</li>
+      <li><strong>Non-deterministic by design:</strong> NEM FR63 seeded PRNG; node-onkénti random eltérés a hálózati propagation egyenletességéért (analóg FR33 preservation property-vel)</li>
+      <li>Output: <strong>at most 1 tx</strong></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

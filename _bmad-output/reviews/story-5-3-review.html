@@ -1,0 +1,681 @@
+<title>Story 5.3 Review — FR3 Processing-Pass Reconstruction</title>
+<style>
+:root{
+  --bg:#eaeef4; --surface:#ffffff; --surface2:#f4f6fa; --ink:#1a2130; --muted:#5b6676;
+  --border:#d9dfe9; --accent:#4a5fd6; --accent-soft:#e7eafb; --faint:#9aa6b6;
+  --add-bg:#e4f5ea; --add-edge:#1f9350; --add-ink:#1f7a45;
+  --del-bg:#fdeaea; --del-edge:#d64545; --del-ink:#b93636;
+  --warn:#b7791f; --risk:#c23b3b; --ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1117; --surface:#151b24; --surface2:#1b222d; --ink:#e7ecf4; --muted:#98a4b6;
+  --border:#27303c; --accent:#8496ff; --accent-soft:#1e2740; --faint:#5c6675;
+  --add-bg:#12261a; --add-edge:#2ea043; --add-ink:#4ac47a;
+  --del-bg:#2a1618; --del-edge:#d05353; --del-ink:#f28d8d;
+  --warn:#e0b458; --risk:#f28d8d; --ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117; --surface:#151b24; --surface2:#1b222d; --ink:#e7ecf4; --muted:#98a4b6;
+  --border:#27303c; --accent:#8496ff; --accent-soft:#1e2740; --faint:#5c6675;
+  --add-bg:#12261a; --add-edge:#2ea043; --add-ink:#4ac47a;
+  --del-bg:#2a1618; --del-edge:#d05353; --del-ink:#f28d8d;
+  --warn:#e0b458; --risk:#f28d8d; --ok:#4ac47a;
+}
+:root[data-theme="light"]{
+  --bg:#eaeef4; --surface:#ffffff; --surface2:#f4f6fa; --ink:#1a2130; --muted:#5b6676;
+  --border:#d9dfe9; --accent:#4a5fd6; --accent-soft:#e7eafb; --faint:#9aa6b6;
+  --add-bg:#e4f5ea; --add-edge:#1f9350; --add-ink:#1f7a45;
+  --del-bg:#fdeaea; --del-edge:#d64545; --del-ink:#b93636;
+  --warn:#b7791f; --risk:#c23b3b; --ok:#1f9350;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1220px;margin:0 auto}
+nav.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:22px 14px;border-right:1px solid var(--border);font-size:13px}
+nav.side .brand{font-weight:700;letter-spacing:.02em;font-size:14px;margin-bottom:2px}
+nav.side .sub{color:var(--muted);font-size:11.5px;margin-bottom:16px}
+nav.side a{display:block;color:var(--muted);padding:5px 9px;border-radius:6px;border-left:2px solid transparent;margin:1px 0}
+nav.side a:hover{background:var(--surface2);color:var(--ink)}
+nav.side a.active{color:var(--ink);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+nav.side .grp{margin-top:14px;text-transform:uppercase;letter-spacing:.09em;font-size:10px;color:var(--faint);padding:0 9px}
+main{padding:30px 34px 120px;min-width:0}
+section{margin-bottom:40px;scroll-margin-top:16px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;text-wrap:balance}
+h2{font-size:19px;margin:0 0 4px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 2px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;color:var(--accent);font-weight:700;margin-bottom:8px}
+.lead{color:var(--muted);max-width:66ch}
+.sechead{color:var(--muted);font-size:13px;max-width:70ch;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12.5px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.chip b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.chip span{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+.chip.good b{color:var(--ok)} .chip.warn b{color:var(--warn)}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:12px 15px;font-size:13.5px;margin-top:8px}
+.split{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-top:8px}
+.split .bar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:10px 0 12px;border:1px solid var(--border)}
+.split .bar i{display:block}
+.split .seg-logic{background:var(--accent)} .split .seg-test{background:#6b7a99}
+.split .seg-doc{background:#8aa0c4} .split .seg-misc{background:var(--faint)}
+.split .lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.split .lg span{display:inline-flex;align-items:center;gap:6px}
+.split .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.diagrams{display:grid;grid-template-columns:1fr;gap:18px}
+.diagram{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.diagram .cap{font-size:12px;color:var(--muted);margin-bottom:6px}
+pre.mermaid{margin:0;overflow-x:auto;text-align:center}
+.tblwrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{position:sticky;top:0;background:var(--surface2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);z-index:1}
+tbody tr:last-child td{border-bottom:none}
+code,.mono{font-family:var(--mono);font-size:12.5px}
+td code{background:var(--surface2);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+.pill.add{background:var(--add-bg);color:var(--add-ink);border:1px solid var(--add-edge)}
+.pill.mod{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
+.pill.fr{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.pill.ok{background:var(--add-bg);color:var(--ok);border:1px solid var(--ok)}
+.pill.warn{background:#fbf1dd;color:var(--warn);border:1px solid var(--warn)}
+.pill.risk{background:var(--del-bg);color:var(--risk);border:1px solid var(--del-edge)}
+.pill.defer{background:var(--surface2);color:var(--muted);border:1px dashed var(--border)}
+:root[data-theme="dark"] .pill.warn{background:#332a15}
+@media (prefers-color-scheme:dark){.pill.warn{background:#332a15}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:11px;margin:14px 0;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card .hd{padding:13px 16px 12px;border-bottom:1px solid var(--border)}
+.card .kick{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:700}
+.card .ttl{font-family:var(--mono);font-size:14px;font-weight:600;margin:2px 0 8px;word-break:break-word}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.expl{padding:13px 16px;display:grid;gap:9px;font-size:13.5px}
+.expl .fld{display:grid;grid-template-columns:104px 1fr;gap:10px}
+.expl .fld .k{color:var(--accent);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding-top:2px}
+.expl .fld .v{color:var(--ink)} .expl .fld .v.muted{color:var(--muted)}
+.expl ul{margin:2px 0 0;padding-left:18px;color:var(--muted)} .expl li{margin:2px 0}
+.scrut{margin:0 16px 13px;border-radius:8px;padding:10px 13px;font-size:12.5px;display:flex;gap:9px;align-items:flex-start}
+.scrut .mk{font-weight:800;font-size:14px;line-height:1.2}
+.scrut.warn{background:#fbf1dd;border:1px solid var(--warn)} .scrut.warn .mk{color:var(--warn)}
+.scrut.risk{background:var(--del-bg);border:1px solid var(--del-edge)} .scrut.risk .mk{color:var(--risk)}
+.scrut.info{background:var(--accent-soft);border:1px solid var(--accent)} .scrut.info .mk{color:var(--accent)}
+:root[data-theme="dark"] .scrut.warn{background:#2a2412}
+@media (prefers-color-scheme:dark){.scrut.warn{background:#2a2412}}
+.codewrap{overflow-x:auto;border-top:1px solid var(--border);background:var(--surface2)}
+.codecap{font-family:var(--mono);font-size:11px;color:var(--muted);padding:7px 16px 4px}
+.code{padding:4px 0 12px}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.fileh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:8px;margin-bottom:4px}
+.fileh h3{font-family:var(--mono);font-size:15px}
+.fileh .badge{font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.fileh .badge .p{color:var(--add-ink)} .fileh .badge .m{color:var(--del-ink)}
+.fileh .role{color:var(--muted);font-size:12.5px}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.check li{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 13px;font-size:13.5px}
+.check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex:none}
+.check label.done span{text-decoration:line-through;color:var(--muted)}
+#tip{position:fixed;z-index:50;max-width:320px;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.5;padding:8px 11px;border-radius:7px;pointer-events:none;opacity:0;transition:opacity .09s;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+#tip.on{opacity:1}
+.foot{color:var(--faint);font-size:12px;border-top:1px solid var(--border);padding-top:16px;margin-top:30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:820px){.layout{grid-template-columns:1fr}nav.side{display:none}main{padding:22px 16px 90px}.expl .fld{grid-template-columns:1fr}}
+</style>
+
+<div class="layout">
+<nav class="side">
+  <div class="brand">Story 5.3 · FR3</div>
+  <div class="sub">Processing-pass reconstruction — review companion</div>
+  <a href="#top" class="nl">Overview</a>
+  <a href="#flow" class="nl">Orientation</a>
+  <a href="#api" class="nl">API surface</a>
+  <a href="#ac" class="nl">AC ↔ code ↔ test</a>
+  <a href="#findings" class="nl">Review findings</a>
+  <div class="grp">Changed files</div>
+  <a href="#f-cargo" class="nl">Cargo.toml</a>
+  <a href="#f-config" class="nl">chain_config.rs</a>
+  <a href="#f-nodeinfo" class="nl">node_info.rs</a>
+  <a href="#f-api" class="nl">api.rs</a>
+  <div class="grp">Verify</div>
+  <a href="#tests" class="nl">Tests</a>
+  <a href="#checklist" class="nl">Reviewer checklist</a>
+</nav>
+
+<main>
+<section id="top">
+  <div class="eyebrow">MoonBlokz Blockchain · Epic 5 · Story 5.3</div>
+  <h1>FR3 Processing-Pass Forward State Reconstruction</h1>
+  <p class="lead">On the Collecting→Processing transition Story 5.2 fires, the node backward-marks the FR2 candidate segment and walks it strictly forward to derive the complete active-chain projection — roster, public keys, balances, accumulated vote, creator order, seed sources, and the node-id watermark. <b>Derive-only</b>: FR6 validation, the Stored→Active promotion, and the Ready transition are Story 5.4.</p>
+
+  <div class="chips">
+    <div class="chip"><b>4</b><span>files changed</span></div>
+    <div class="chip"><b>+1019 / −24</b><span>raw diff lines</span></div>
+    <div class="chip good"><b>123 → 138</b><span>tests</span></div>
+    <div class="chip good"><b>+0</b><span>new clippy warnings</span></div>
+    <div class="chip warn"><b>1</b><span>new unsafe unit</span></div>
+    <div class="chip"><b>+3</b><span>pub(crate) / API additions</span></div>
+  </div>
+
+  <div class="callout"><b>Reading order that works:</b> the two diagrams first (the seam decision, then the pass), then the AC↔test table to see the traceability spine, then the findings panel — the one real defect the review caught was a missing <code>is_seeded</code> gate. Only then the per-file change cards. The <code>derive_from_block</code> card is the heart of the story.</div>
+
+  <div class="split">
+    <h3>What the +1019 actually is</h3>
+    <p class="sechead" style="margin:4px 0 0">The raw diff is test- and doc-heavy (as blockchain-crate diffs are). Only the <b>production-logic slice (278 lines)</b> is rendered as diffs below; tests are tabulated, doc-comments elided (marked <code>⋯</code>).</p>
+    <div class="bar" role="img" aria-label="line split: 27% logic, 51% tests, 9% docs, 12% misc">
+      <i class="seg-logic" style="width:27.3%"></i>
+      <i class="seg-test" style="width:51.4%"></i>
+      <i class="seg-doc" style="width:8.8%"></i>
+      <i class="seg-misc" style="width:12.5%"></i>
+    </div>
+    <div class="lg">
+      <span><i class="sw seg-logic"></i> production logic — 278</span>
+      <span><i class="sw seg-test"></i> test code — 524</span>
+      <span><i class="sw seg-doc"></i> doc-comments — 90</span>
+      <span><i class="sw seg-misc"></i> comments / blank / attrs — 127</span>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="eyebrow">Orientation</div>
+  <h2>The spine of the change</h2>
+  <p class="sechead">Two shapes carry the story: where the pass hooks into intake, and what the pass itself does per block.</p>
+  <div class="diagrams">
+    <div class="diagram">
+      <div class="cap">1 — The FR3 seam inside <code>receive_block</code> (derive-only; Err takes only the minimal phase-revert)</div>
+      <pre class="mermaid">
+flowchart TD
+  A["receive_block: a block is admitted"] --> B{"AcceptedSilently AND Collecting AND FR2 candidate?"}
+  B -- no --> Z["stay Collecting"]
+  B -- yes --> C["set_lifecycle_phase(Processing)"]
+  C --> D["run_processing_pass(candidate_tip_idx)"]
+  D -- Ok --> E["stay Processing<br/>Story 5.4 seam: validate → Stored→Active → Ready"]
+  D -- Err --> F["reset working set + revert to Collecting<br/>Story 5.5: durable deletion"]
+</pre>
+    </div>
+    <div class="diagram">
+      <div class="cap">2 — <code>run_processing_pass</code>: reset → backward-mark → forward derive, dispatched by payload type</div>
+      <pre class="mermaid">
+flowchart TD
+  A["reset node_info + vote_engine"] --> B["backward-mark tip → anchor via parent_ref<br/>bounded by MAX_BLOCKS"]
+  B --> C["forward loop: anchor → tip"]
+  C --> D{"payload_type"}
+  D -- "balance (2)" --> E["seed balance/key + watermark;<br/>seed vote; apply_block"]
+  D -- "transaction (1)" --> F["transfers / registrations / complex balance;<br/>FR36 creator credit (is_seeded-gated); apply_block"]
+  D -- "config / approval (3,4)" --> G["apply_block;<br/>creator credit (is_seeded-gated)"]
+  E --> C
+  F --> C
+  G --> C
+  C -- done --> H["Ok(()) — projection derived"]
+</pre>
+    </div>
+  </div>
+</section>
+
+<section id="api">
+  <div class="eyebrow">API surface</div>
+  <h2>New &amp; changed surface</h2>
+  <p class="sechead">Everything stays crate-internal (FR66) — no new public API. The vote engine is a new sibling-crate dependency.</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Item</th><th>Signature</th><th>Kind</th><th>Built vs deferred</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td><code>run_processing_pass</code></td><td><code>(&amp;mut self, u32) -&gt; Result&lt;(), ProcessingError&gt;</code></td><td><span class="pill add">add</span> pub(crate)</td><td>Derives the projection. Validation / Ready = 5.4; FR5 recovery = 5.5.</td><td>FR3</td></tr>
+      <tr><td><code>derive_from_block</code></td><td><code>(&amp;mut self, &amp;Block, u32, &amp;mut bool) -&gt; Result&lt;(), ProcessingError&gt;</code></td><td><span class="pill add">add</span> private</td><td>Per-block apply. UTXO spent-bit flip deferred to 5.4 (Decision #4).</td><td>FR3/36/37/50</td></tr>
+      <tr><td><code>reset_vote_engine</code></td><td><code>(&amp;mut self)</code></td><td><span class="pill add">add</span> private</td><td>Clean-baseline re-init (AC5).</td><td>FR3</td></tr>
+      <tr><td><code>ProcessingError</code></td><td><code>MarkOverflow · MissingBlock · StorageRead · Vote(_)</code></td><td><span class="pill add">add</span> pub(crate)</td><td>Err routes to the minimal FR5 phase-revert.</td><td>FR3/5</td></tr>
+      <tr><td><code>NodeInfoState&lt;MAX_NODES&gt;</code></td><td>SoA: <code>public_keys · balances · seed_source_idx · max_known_node_id</code></td><td><span class="pill add">add</span> pub(crate)</td><td>FR34 query surface + UTXO cache = 7.1; <code>seed_source_sequence</code> = 9.3.</td><td>FR6/34/50</td></tr>
+      <tr><td><code>vote_engine</code> field</td><td><code>VoteEngine&lt;MAX_NODES&gt;</code></td><td><span class="pill mod">mod</span> struct</td><td>First driver of the Epic-3 engine; reused by 5.7 / Epic 6.</td><td>FR37/38</td></tr>
+      <tr><td><code>vote_scale</code> / <code>vote_interest</code></td><td><code>-&gt; NonZeroU16</code> / <code>-&gt; u8</code></td><td><span class="pill add">add</span> trait</td><td>Feed <code>VoteEngine</code> construction; stub returns 1000 / 5.</td><td>FR37</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="ac">
+  <div class="eyebrow">Traceability</div>
+  <h2>Acceptance criteria ↔ code ↔ test</h2>
+  <p class="sechead">The review auditor's verdict: 7/8 MET, AC2 was PARTIAL (creator-order + complex-tx unexercised) and was closed by the review-pass tests.</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>AC</th><th>Requires</th><th>Where</th><th>Test</th><th></th></tr></thead>
+    <tbody>
+      <tr><td><b>AC1</b></td><td>Backward-mark ordered segment; forward from anchor</td><td><code>run_processing_pass</code></td><td><code>fr3_backward_mark_follows_selected_branch_only</code></td><td><span class="pill ok">met</span></td></tr>
+      <tr><td><b>AC2</b></td><td>Derive roster / keys / balances / vote / creator-order</td><td><code>derive_from_block</code></td><td><code>…balance_block_seed…</code> (+ creator-order asserts), <code>…node_transfer…</code></td><td><span class="pill ok">met</span></td></tr>
+      <tr><td><b>AC3</b></td><td>Seed rule + <code>max_known_node_id</code> init &amp; monotone</td><td><code>derive_from_block</code> balance/registration arms</td><td><code>…registration_and_watermark</code>, <code>…genesis_anchored_watermark_zero</code>, <code>…watermark_does_not_regress…</code></td><td><span class="pill ok">met</span></td></tr>
+      <tr><td><b>AC4</b></td><td>Pre-seed-zone auto-accept (no phantom state)</td><td><code>is_seeded</code> gates</td><td><code>fr3_preseed_zone_auto_accepts</code>, <code>…credit_skipped_for_unseeded_creator</code></td><td><span class="pill ok">met</span></td></tr>
+      <tr><td><b>AC5</b></td><td>Not resumable; clean working set on re-entry</td><td><code>reset</code> + <code>reset_vote_engine</code> at entry</td><td><code>fr3_not_resumable_clean_reentry</code>, <code>node_info…reset</code></td><td><span class="pill ok">met</span></td></tr>
+      <tr><td><b>AC6</b></td><td>Vote engine wired as accumulated-vote owner</td><td><code>Cargo.toml</code>, field, <code>init_in_place</code></td><td><code>chain_config…</code> + init-defaults test</td><td><span class="pill ok">met</span></td></tr>
+      <tr><td><b>AC7</b></td><td>Derive-only; node stays Processing</td><td><code>receive_block</code> seam</td><td><code>fr3_seam_stays_processing_not_ready</code></td><td><span class="pill ok">met</span></td></tr>
+      <tr><td><b>AC8</b></td><td>Replay determinism / <code>now</code>-independence</td><td><code>run_processing_pass</code> (no <code>now</code>)</td><td><code>fr3_projection_is_clock_independent_and_reproducible</code></td><td><span class="pill ok">met</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="eyebrow">Adversarial review</div>
+  <h2>Code-review findings</h2>
+  <p class="sechead">Three fresh-context layers — Blind Hunter, Edge Case Hunter, Acceptance Auditor — over the branch diff. One real defect, four hardening fixes, four recorded-as-deferred.</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Sev</th><th>Finding</th><th>Resolution</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill risk">defect</span></td><td><b>FR36 creator credit was not <code>is_seeded</code>-gated.</b> An unseeded (pre-seed-zone) creator got a phantom balance on an unknown baseline (AC4 breach); since <code>credit</code> never sets the seed source, the creator stayed unseeded, so a later transfer from it was then wrongly skipped. Masked by every fixture using <code>mined_amount: 0</code>.</td><td><span class="pill ok">fixed</span> gated all three credit sites; added non-zero-<code>mined_amount</code> tests.</td></tr>
+      <tr><td><span class="pill warn">low-med</span></td><td><b>Watermark set unconditionally</b> — a below-max or <code>&gt;= MAX_NODES</code> <code>new_node_id</code> could regress or desync <code>max_known_node_id</code>.</td><td><span class="pill ok">fixed</span> advance monotonically (<code>max</code>) and only for an in-range id; regression test added.</td></tr>
+      <tr><td><span class="pill warn">low</span></td><td><b>Partial projection lingered on a derivation <code>Err</code></b> (self-healing next pass; no Collecting reader today).</td><td><span class="pill ok">fixed</span> Err path now resets the working set before reverting phase.</td></tr>
+      <tr><td><span class="pill fr">coverage</span></td><td>FR38 creator-order + FR36(c) replay-reward seam not asserted / documented.</td><td><span class="pill ok">fixed</span> added <code>top_creator</code>/<code>creator_at_rank</code> asserts + seam comment.</td></tr>
+      <tr><td><span class="pill defer">recorded</span></td><td><b><code>[u32; MAX_BLOCKS]</code> backward-mark buffer (~2.4 KB) + per-iter <code>Block</code> (~2 KB).</b> Within the deliberately-sized 6 KB task stack (arch §8).</td><td>deferred-work note: buffer-free re-walk is a post-MVP option.</td></tr>
+      <tr><td><span class="pill defer">recorded</span></td><td><b>Genesis block-#0 initial-currency derivation is order-fragile</b> (correct for the canonical block; relies on debit-saturation + tx order).</td><td>explicit FR54(d) currency-creation → Story 5.4.</td></tr>
+      <tr><td><span class="pill defer">recorded</span></td><td>Complex-tx UTXO-side fee term + <code>saturating_sub</code> money-creation masking.</td><td>ratified Decision #4 (UTXO resolution → 5.4).</td></tr>
+      <tr><td><span class="pill defer">recorded</span></td><td>Watermark SET-vs-<code>+1</code>: 5.4's <code>== watermark + 1</code> check must read the pre-block value.</td><td>flagged for Story 5.4.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="f-cargo">
+  <div class="fileh"><h3>Cargo.toml</h3><span class="badge"><span class="p">+1</span></span><span class="role">the new sibling-crate dependency</span></div>
+  <div class="card">
+    <div class="hd"><div class="kick">modified · dependency</div><div class="ttl">moonblokz-vote</div>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR37 / FR38</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v">Adds the Epic-3 <code>moonblokz-vote</code> crate as a path dependency — the first time the blockchain crate consumes it.</div></div>
+      <div class="fld"><div class="k">Why</div><div class="v muted">FR3 derives accumulated vote + creator order by driving <code>VoteEngine::apply_block</code>. Chain-types-only, <code>no_std</code>/no-alloc — verified to pull in no <code>embassy</code>/<code>alloc</code>.</div></div>
+      <div class="fld"><div class="k">Note</div><div class="v muted">Crypto backend is <b>not pinned per-dependency</b>: every crate is pulled <code>default-features = false</code> and the Schnorr backend flows through a <code>[features]</code> forward — selected once at the top (<code>default = ["schnorr-crypto-bigint"]</code>) and passed to vote → chain-types → crypto → storage. The whole stack (incl. storage, once its <code>schnorr</code> feature became per-backend forwarders) is <b>backend-generic</b>: <code>--no-default-features --features schnorr-malachite</code> compiles and resolves to malachite end-to-end. <code>backend-memory</code> is an orthogonal <em>storage</em> backend, kept direct. Pairs with the <code>chore-crypto-feature-forwarding</code> branches on <code>moonblokz-vote</code> + <code>moonblokz-storage</code>.</div></div>
+    </div>
+    <div class="codewrap"><div class="codecap">Cargo.toml · [dependencies] + [features]</div><div class="code">
+      <div class="cl add" data-tip="default-features=false so vote's default backend does not force a choice; the backend is forwarded via the [features] table below.">moonblokz-vote = { path = "../moonblokz-vote", default-features = false }</div>
+      <div class="cl ctx"> rand_xoshiro = { version = "0.7", default-features = false }</div>
+      <div class="cl ctx"> </div>
+      <div class="cl add">[features]</div>
+      <div class="cl add" data-tip="One backend for the whole stack, chosen here at the top of the graph. Overridable via --no-default-features + an alternate backend.">default = ["schnorr-crypto-bigint"]</div>
+      <div class="cl add" data-tip="Forward the selected backend to every crate that carries one — including storage, now that it is backend-generic.">schnorr-crypto-bigint = [</div>
+      <div class="cl add">    "moonblokz-vote/schnorr-crypto-bigint", "moonblokz-chain-types/schnorr-crypto-bigint",</div>
+      <div class="cl add">    "moonblokz-crypto/schnorr-crypto-bigint", "moonblokz-storage/schnorr-crypto-bigint",</div>
+      <div class="cl add">]</div>
+      <div class="cl add" data-tip="Alternate backends are selectable end-to-end now that every crate forwards them.">schnorr-malachite = [ … ]   schnorr-num-bigint-dig = [ … ]</div>
+    </div></div>
+  </div>
+</section>
+
+<section id="f-config">
+  <div class="fileh"><h3>chain_config.rs</h3><span class="badge"><span class="p">+21</span></span><span class="role">two config accessors feed the vote engine</span></div>
+  <div class="card">
+    <div class="hd"><div class="kick">added · trait methods + stub</div><div class="ttl">ChainConfigTrait::vote_scale / vote_interest</div>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR37 / FR56</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v">Two accessors the <code>VoteEngine</code> constructor needs, plus the <code>FixedChainConfig</code> AR14 stub values (1000 / 5).</div></div>
+      <div class="fld"><div class="k">Why</div><div class="v muted"><code>init_in_place</code> reads these before moving the config into the struct, so the engine is constructed with the chain-configured parameters rather than hard-coded ones.</div></div>
+    </div>
+    <div class="codewrap"><div class="codecap">src/chain_config.rs · trait + FixedChainConfig impl</div><div class="code">
+      <div class="cl add" data-tip="Per-credit vote value; also caps the per-block anti-capture interest (FR37).">fn vote_scale(&amp;self) -&gt; core::num::NonZeroU16;</div>
+      <div class="cl add">fn vote_interest(&amp;self) -&gt; u8;</div>
+      <div class="cl el">⋯ FixedChainConfig impl ⋯</div>
+      <div class="cl add">fn vote_scale(&amp;self) -&gt; core::num::NonZeroU16 {</div>
+      <div class="cl add" data-tip="1000 gives headroom for the checked-u32 interest arithmetic without nearing the ceiling on realistic MVP chains.">    core::num::NonZeroU16::new(1000).expect("1000 is non-zero")</div>
+      <div class="cl add">}</div>
+      <div class="cl add">fn vote_interest(&amp;self) -&gt; u8 { 5 }</div>
+    </div></div>
+  </div>
+</section>
+
+<section id="f-nodeinfo">
+  <div class="fileh"><h3>node_info.rs</h3><span class="badge"><span class="p">+238</span> <span class="m">−1</span></span><span class="role">the per-node SoA projection, replacing the marker struct</span></div>
+
+  <div class="card">
+    <div class="hd"><div class="kick">added · unsafe constructor</div><div class="ttl">NodeInfoState&lt;MAX_NODES&gt;::init_in_place</div>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR6 / FR34 / FR50</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v">The real struct-of-arrays projection (<code>public_keys</code>, <code>balances</code>, <code>seed_source_idx</code>, <code>max_known_node_id</code>) replaces the zero-sized <code>NodeInfoState;</code> marker. Constructed in place via <code>write_bytes</code>.</div></div>
+      <div class="fld"><div class="k">Why</div><div class="v muted">At <code>MAX_NODES=1000</code> this is ~44 KB (Schnorr) / ~108 KB (BLS). Building it in place — never as a stack value — is the Epic-4-retro §8 RAM watch-item the story was told to honor.</div></div>
+      <div class="fld"><div class="k">Notes</div><div class="v"><ul>
+        <li>Empty-slot sentinel = all-zero public key; <code>seed_source_idx</code> sentinel = <code>NONE_REF</code> (u32::MAX).</li>
+        <li>Accumulated vote is <b>not</b> here — it lives in <code>VoteEngine</code>, indexed by the same <code>node_id</code>.</li>
+      </ul></div></div>
+    </div>
+    <div class="scrut warn"><span class="mk">▲</span><div><b>Verify the <code>write_bytes</code> counts.</b> The <code>public_keys</code> pointer is cast to <code>*mut u8</code> so its count is <b>bytes</b> (<code>MAX_NODES * PUBLIC_KEY_SIZE</code>); <code>balances</code> (<code>*mut u64</code>) and <code>seed_source_idx</code> (<code>*mut u32</code>) use <b>element</b> counts (<code>MAX_NODES</code>) because <code>write_bytes</code> multiplies by <code>size_of::&lt;T&gt;()</code>. A <code>0xFF</code> fill on the u32 array yields <code>u32::MAX == NONE_REF</code>. Two review layers independently confirmed all three counts. Covered by Miri (crypto-free target).</div></div>
+    <div class="codewrap"><div class="codecap">src/node_info.rs · unsafe fn init_in_place(dst: *mut Self)</div><div class="code">
+      <div class="cl el">⋯ /// Safety: dst valid for writes, not yet initialized; each field written once ⋯</div>
+      <div class="cl add">pub(crate) unsafe fn init_in_place(dst: *mut Self) {</div>
+      <div class="cl add">    unsafe {</div>
+      <div class="cl add" data-tip="Cast to *mut u8 → count is BYTES: MAX_NODES × PUBLIC_KEY_SIZE. All-zero = empty-slot sentinel.">        let public_keys_ptr = core::ptr::addr_of_mut!((*dst).public_keys) as *mut u8;</div>
+      <div class="cl add">        public_keys_ptr.write_bytes(0u8, MAX_NODES * PUBLIC_KEY_SIZE);</div>
+      <div class="cl add" data-tip="*mut u64 → count is ELEMENTS (write_bytes scales by size_of). 0x00 → balance 0.">        let balances_ptr = core::ptr::addr_of_mut!((*dst).balances) as *mut u64;</div>
+      <div class="cl add">        balances_ptr.write_bytes(0u8, MAX_NODES);</div>
+      <div class="cl add" data-tip="0xFF byte-fill of a u32 array yields u32::MAX == NONE_REF in every element = 'not seeded'.">        let seed_ptr = core::ptr::addr_of_mut!((*dst).seed_source_idx) as *mut u32;</div>
+      <div class="cl add">        seed_ptr.write_bytes(0xFFu8, MAX_NODES);</div>
+      <div class="cl add">        core::ptr::addr_of_mut!((*dst).max_known_node_id).write(0);</div>
+      <div class="cl add">    }</div>
+      <div class="cl add">}</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="kick">added · mutators &amp; accessors</div><div class="ttl">reset · seed_node · is_seeded · credit · debit · slot</div>
+      <div class="tags"><span class="pill add">add</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v">The minimal read/write surface the pass needs. <code>reset</code> zeroes in place (AC5); every mutator is <code>slot</code>-bounds-checked; <code>credit</code>/<code>debit</code> saturate.</div></div>
+      <div class="fld"><div class="k">Why</div><div class="v muted"><code>is_seeded</code> (<code>seed_source_idx != NONE_REF</code>) is the pre-seed-zone discriminator that gates every per-node balance effect. Saturating arithmetic keeps the derivation panic-free — FR6 negative/overflow rejection is 5.4.</div></div>
+    </div>
+    <div class="codewrap"><div class="codecap">src/node_info.rs · selected methods (whole bodies; only doc-comments elided)</div><div class="code">
+      <div class="cl el">⋯ /// Resets to the empty baseline in place (no stack temporary) — AC5 ⋯</div>
+      <div class="cl add" data-tip="AC5 clean baseline: safe in-place loops, no MAX_NODES-scaled stack temporary.">pub(crate) fn reset(&amp;mut self) {</div>
+      <div class="cl add">    for key in self.public_keys.iter_mut() {</div>
+      <div class="cl add">        *key = [0u8; PUBLIC_KEY_SIZE];</div>
+      <div class="cl add">    }</div>
+      <div class="cl add">    for balance in self.balances.iter_mut() {</div>
+      <div class="cl add">        *balance = 0;</div>
+      <div class="cl add">    }</div>
+      <div class="cl add" data-tip="Sentinel restore: NONE_REF marks a node as unseeded again.">    for seed in self.seed_source_idx.iter_mut() {</div>
+      <div class="cl add">        *seed = NONE_REF;</div>
+      <div class="cl add">    }</div>
+      <div class="cl add">    self.max_known_node_id = 0;</div>
+      <div class="cl add">}</div>
+      <div class="cl el">⋯ /// Pre-seed-zone discriminator (AC4) ⋯</div>
+      <div class="cl add" data-tip="A node is seeded once its seed_source_idx leaves the NONE_REF sentinel.">pub(crate) fn is_seeded(&amp;self, node_id: u32) -&gt; bool {</div>
+      <div class="cl add">    self.slot(node_id)</div>
+      <div class="cl add">        .is_some_and(|slot| self.seed_source_idx[slot] != NONE_REF)</div>
+      <div class="cl add">}</div>
+      <div class="cl el">⋯ /// Saturating credit/debit — FR6 overflow/negative rejection is Story 5.4 ⋯</div>
+      <div class="cl add">pub(crate) fn credit(&amp;mut self, node_id: u32, amount: u64) {</div>
+      <div class="cl add" data-tip="Saturating: the derivation must not panic; FR6 validation is Story 5.4.">    if let Some(slot) = self.slot(node_id) {</div>
+      <div class="cl add">        self.balances[slot] = self.balances[slot].saturating_add(amount);</div>
+      <div class="cl add">    }</div>
+      <div class="cl add">}</div>
+      <div class="cl add">pub(crate) fn debit(&amp;mut self, node_id: u32, amount: u64) {</div>
+      <div class="cl add">    if let Some(slot) = self.slot(node_id) {</div>
+      <div class="cl add">        self.balances[slot] = self.balances[slot].saturating_sub(amount);</div>
+      <div class="cl add">    }</div>
+      <div class="cl add">}</div>
+      <div class="cl el">⋯ /// Bounds-check node_id against MAX_NODES → array slot ⋯</div>
+      <div class="cl add" data-tip="Every read/write goes through slot(): node_id ≥ MAX_NODES is a silent no-op, not UB.">fn slot(&amp;self, node_id: u32) -&gt; Option&lt;usize&gt; {</div>
+      <div class="cl add">    let slot = node_id as usize;</div>
+      <div class="cl add">    (slot &lt; MAX_NODES).then_some(slot)</div>
+      <div class="cl add">}</div>
+    </div></div>
+  </div>
+</section>
+
+<section id="f-api">
+  <div class="fileh"><h3>api.rs</h3><span class="badge"><span class="p">+783</span> <span class="m">−23</span></span><span class="role">the fields, the constructor wiring, the pass, and the intake seam</span></div>
+
+  <div class="card">
+    <div class="hd"><div class="kick">modified · struct fields</div><div class="ttl">Blockchain { node_info, vote_engine }</div>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR34 / FR37</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v">The zero-sized <code>_node_info: [(); MAX_NODES]</code> placeholder becomes the real SoA; a new <code>vote_engine</code> field joins it.</div></div>
+    </div>
+    <div class="codewrap"><div class="codecap">src/api.rs · struct Blockchain</div><div class="code">
+      <div class="cl del">    // `()` is zero-sized until the owning story replaces it (Story 7.1).</div>
+      <div class="cl del">    _node_info: [(); MAX_NODES],</div>
+      <div class="cl add" data-tip="Introduced by 5.3 as the FR3 reconstruction substrate; 7.1 adds the FR34 query surface on top.">    node_info: NodeInfoState&lt;MAX_NODES&gt;,</div>
+      <div class="cl add" data-tip="First driver of the Epic-3 engine; reused by the FR23 walk (Epic 6) and the FR59 restart (5.7).">    vote_engine: VoteEngine&lt;MAX_NODES&gt;,</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="kick">modified · unsafe constructor</div><div class="ttl">Blockchain::init_in_place</div>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR37</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v">Reads the vote params from the config <em>before</em> it is moved in, then constructs both new fields in place.</div></div>
+    </div>
+    <div class="scrut info"><span class="mk">i</span><div><b>Read-before-write ordering.</b> <code>vote_scale()</code>/<code>vote_interest()</code> are read while <code>chain_config</code> is still an owned parameter — before the <code>.write(chain_config)</code> move — so the safety invariant "no field read before its write" holds.</div></div>
+    <div class="codewrap"><div class="codecap">src/api.rs · init_in_place</div><div class="code">
+      <div class="cl add" data-tip="Read from the owned param before the move-in below — keeps the unsafe block's no-read-before-write invariant.">    let vote_scale = chain_config.vote_scale();</div>
+      <div class="cl add">    let vote_interest = chain_config.vote_interest();</div>
+      <div class="cl ctx">    unsafe { … existing field writes … }</div>
+      <div class="cl del">        core::ptr::addr_of_mut!((*dst)._node_info).write([(); MAX_NODES]);</div>
+      <div class="cl add" data-tip="In place — never a MAX_NODES-scaled stack temporary (Epic-4-retro §8).">        NodeInfoState::init_in_place(core::ptr::addr_of_mut!((*dst).node_info));</div>
+      <div class="cl add">        VoteEngine::init_in_place(core::ptr::addr_of_mut!((*dst).vote_engine), vote_scale, vote_interest);</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="kick">added · reusable primitive</div><div class="ttl">Blockchain::run_processing_pass</div>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR3</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v">Resets the working set, backward-marks the candidate segment tip→anchor via <code>parent_ref</code>, then walks it forward calling <code>derive_from_block</code>.</div></div>
+      <div class="fld"><div class="k">Why</div><div class="v muted"><code>pub(crate)</code> and self-contained on purpose — the FR59 restart (5.7) and the FR23 deep-zone reconstruction (Epic 6) call the same primitive. Takes no <code>now</code> → deterministic (AC8).</div></div>
+      <div class="fld"><div class="k">Notes</div><div class="v"><ul>
+        <li>Termination: the anchor is genesis (<code>parent_ref == NONE_REF</code>) or a retained-window tail (also <code>NONE_REF</code>). A cycle hits <code>MarkOverflow</code>.</li>
+        <li>Forward order is the reverse of the tip→anchor mark.</li>
+      </ul></div></div>
+    </div>
+    <div class="scrut warn"><span class="mk">▲</span><div><b>Stack: <code>[u32; MAX_BLOCKS]</code> (~2.4 KB) + a per-iteration owned <code>Block</code> (~2 KB).</b> Bounded, and within the deliberately-sized 6 KB blockchain task stack (arch §8, which budgeted the reconstruct loop). Flagged by two review layers; recorded in deferred-work as a post-MVP buffer-free-re-walk option. Confirm the BLS stack margin is comfortable when <code>MAX_BLOCKS</code> is raised.</div></div>
+    <div class="codewrap"><div class="codecap">src/api.rs · pub(crate) fn run_processing_pass(&amp;mut self, candidate_tip_idx: u32)</div><div class="code">
+      <div class="cl add" data-tip="AC5: no partial projection persists — every pass starts from the empty/seeded baseline.">    self.node_info.reset(); self.reset_vote_engine();</div>
+      <div class="cl add" data-tip="~2.4 KB bounded scratch — the finding recorded in deferred-work.">    let mut marked = [NONE_REF; MAX_BLOCKS];</div>
+      <div class="cl add">    let mut count = 0usize; let mut cur = candidate_tip_idx;</div>
+      <div class="cl add">    loop {</div>
+      <div class="cl add" data-tip="Bound check precedes the write → no OOB; a parent_ref cycle terminates as MarkOverflow.">        if count &gt;= MAX_BLOCKS { return Err(ProcessingError::MarkOverflow); }</div>
+      <div class="cl add">        marked[count] = cur; count += 1;</div>
+      <div class="cl add">        let entry = self.blocks.get(cur).ok_or(ProcessingError::MissingBlock)?;</div>
+      <div class="cl add" data-tip="Anchor reached: genesis (no parent) or a retained-window tail (parent unresolved locally).">        if entry.parent_ref() == NONE_REF { break; } cur = entry.parent_ref();</div>
+      <div class="cl add">    }</div>
+      <div class="cl add">    let mut saw_balance_block = false;</div>
+      <div class="cl add" data-tip="Forward = reverse of the tip→anchor mark: anchor first, tip last.">    for i in (0..count).rev() {</div>
+      <div class="cl add">        let block = self.storage.read_block(marked[i]).map_err(|_| ProcessingError::StorageRead)?;</div>
+      <div class="cl add">        self.derive_from_block(&amp;block, marked[i], &amp;mut saw_balance_block)?;</div>
+      <div class="cl add">    }</div>
+      <div class="cl add">    Ok(())</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="kick">added · per-block apply (the heart)</div><div class="ttl">Blockchain::derive_from_block</div>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR3 / 36 / 37 / 50 / 54</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v">Dispatches by <code>payload_type</code> and mutates the projection: balance blocks seed nodes + init the watermark; transaction blocks apply transfers / registrations / complex balance sides + the FR36 creator credit; then every block drives <code>VoteEngine::apply_block</code> for FR37/38.</div></div>
+      <div class="fld"><div class="k">Why</div><div class="v muted">This is where the seed rule, the watermark, and the pre-seed-zone auto-accept live. The two review fixes below both landed here.</div></div>
+    </div>
+    <div class="scrut risk"><span class="mk">⚠</span><div><b>The <code>is_seeded(creator)</code> gate on the FR36 credit is the fix for the one real defect.</b> Without it, an unseeded (pre-seed-zone) creator received a phantom balance on an unknown baseline — and stayed <code>is_seeded == false</code>, so a later transfer <em>from</em> that creator was then silently skipped. Confirm every balance-mutating site (both transfer sides, complex balance sides, and all three creator-credit sites) is <code>is_seeded</code>-gated. Also confirm the watermark advance is monotone (<code>max</code>) and in-range.</div></div>
+    <div class="codewrap"><div class="codecap">src/api.rs · fn derive_from_block — whole method (only doc-comments elided, marked ⋯)</div><div class="code">
+      <div class="cl add">fn derive_from_block(&amp;mut self, block: &amp;Block, idx: u32, saw_balance_block: &amp;mut bool) -&gt; Result&lt;(), ProcessingError&gt; {</div>
+      <div class="cl add">    let view = block.view();</div>
+      <div class="cl add">    let seq = view.sequence();</div>
+      <div class="cl el">⋯ // genesis #0 (new_node_id==0, no watermark bump) / #1 config — FR36-exempt ⋯</div>
+      <div class="cl add">    let is_genesis_zero = seq == 0;</div>
+      <div class="cl add">    let is_genesis = is_genesis_zero || seq == 1;</div>
+      <div class="cl el">⋯ // FR36 (b) fee total — 0 for non-transaction payloads; used by the shared tail ⋯</div>
+      <div class="cl add" data-tip="Hoisted above the match so the shared creator-credit tail is written once, not per arm.">    let mut total_fees: u64 = 0;</div>
+      <div class="cl add">    match view.payload_type() {</div>
+      <div class="cl add">        PAYLOAD_TYPE_BALANCE =&gt; {</div>
+      <div class="cl add">            if let Some(payload) = view.balances() {</div>
+      <div class="cl el">⋯ // FR3/FR54(h): the earliest balance block initializes the watermark ⋯</div>
+      <div class="cl add" data-tip="One-shot latch: only the earliest balance block seeds the watermark; later ones must not advance it (FR3 — they are validated against the registration-derived value in 5.4).">                if !*saw_balance_block {</div>
+      <div class="cl add">                    let advanced = self.node_info.max_known_node_id().max(payload.max_node_id());</div>
+      <div class="cl add">                    self.node_info.set_max_known_node_id(advanced);</div>
+      <div class="cl add">                    *saw_balance_block = true;</div>
+      <div class="cl add">                }</div>
+      <div class="cl el">⋯ // FR50: seed balance + public key from each NodeInfo entry ⋯</div>
+      <div class="cl add" data-tip="Records this block as the node's seed source (latest wins — FR50).">                for info in payload.iter() {</div>
+      <div class="cl add">                    self.node_info.seed_node(info.owner(), info.public_key(), info.balance(), idx);</div>
+      <div class="cl add">                }</div>
+      <div class="cl add" data-tip="Seeds accumulated vote from the pre-this-block vote_count snapshot (FR50).">                self.vote_engine.seed_from_balance_block(block.view());</div>
+      <div class="cl add">            }</div>
+      <div class="cl add">        }</div>
+      <div class="cl add">        PAYLOAD_TYPE_TRANSACTION =&gt; {</div>
+      <div class="cl add">            if let Some(txs) = view.transactions() {</div>
+      <div class="cl add">                for tx in txs.iter() {</div>
+      <div class="cl add">                    if let Some(nt) = tx.as_node_transfer() {</div>
+      <div class="cl add">                        let fee = nt.fee() as u64;</div>
+      <div class="cl add" data-tip="Pre-seed zone (AC4): debit only a seeded initializer; unseeded → auto-accepted (skipped).">                        if self.node_info.is_seeded(nt.initializer()) {</div>
+      <div class="cl add">                            self.node_info.debit(nt.initializer(), nt.amount().saturating_add(fee));</div>
+      <div class="cl add">                        }</div>
+      <div class="cl add">                        if self.node_info.is_seeded(nt.receiver()) {</div>
+      <div class="cl add">                            self.node_info.credit(nt.receiver(), nt.amount());</div>
+      <div class="cl add">                        }</div>
+      <div class="cl add">                        total_fees = total_fees.saturating_add(fee);</div>
+      <div class="cl add">                    } else if let Some(reg) = tx.as_registration() {</div>
+      <div class="cl add">                        let node_id = reg.new_node_id();</div>
+      <div class="cl el">⋯ // FR54(h): monotone + in-range watermark advance (5.4 checks the +1 stride) ⋯</div>
+      <div class="cl add" data-tip="Fix: a below-max or ≥MAX_NODES new_node_id can no longer regress or desync the watermark.">                        if !is_genesis_zero &amp;&amp; (node_id as usize) &lt; MAX_NODES {</div>
+      <div class="cl add">                            let advanced = self.node_info.max_known_node_id().max(node_id);</div>
+      <div class="cl add">                            self.node_info.set_max_known_node_id(advanced);</div>
+      <div class="cl add">                        }</div>
+      <div class="cl add">                        self.node_info.register_node(node_id, reg.new_public_key(), idx);</div>
+      <div class="cl add" data-tip="registration_price is absorbed by the network (FR6); the fee is credited to the creator (FR36).">                        if !is_genesis &amp;&amp; self.node_info.is_seeded(reg.initializer()) {</div>
+      <div class="cl add">                            self.node_info.debit(reg.initializer(), reg.registration_price().saturating_add(reg.fee()));</div>
+      <div class="cl add">                            total_fees = total_fees.saturating_add(reg.fee());</div>
+      <div class="cl add">                        }</div>
+      <div class="cl add">                    } else if let Some(cx) = tx.as_complex() {</div>
+      <div class="cl el">⋯ // balance inputs/outputs only; UTXO value space is Story 5.4/7.1 ⋯</div>
+      <div class="cl add">                        let mut in_sum: u64 = 0;</div>
+      <div class="cl add">                        let mut out_sum: u64 = 0;</div>
+      <div class="cl add">                        for input in cx.inputs() {</div>
+      <div class="cl add">                            if let Some(bi) = input.as_balance() {</div>
+      <div class="cl add">                                if self.node_info.is_seeded(bi.initializer()) {</div>
+      <div class="cl add">                                    self.node_info.debit(bi.initializer(), bi.amount());</div>
+      <div class="cl add">                                }</div>
+      <div class="cl add">                                in_sum = in_sum.saturating_add(bi.amount());</div>
+      <div class="cl add">                            }</div>
+      <div class="cl add">                        }</div>
+      <div class="cl add">                        for output in cx.outputs() {</div>
+      <div class="cl add">                            if let Some(bo) = output.as_balance() {</div>
+      <div class="cl add">                                if self.node_info.is_seeded(bo.receiver()) {</div>
+      <div class="cl add">                                    self.node_info.credit(bo.receiver(), bo.amount());</div>
+      <div class="cl add">                                }</div>
+      <div class="cl add">                                out_sum = out_sum.saturating_add(bo.amount());</div>
+      <div class="cl add">                            }</div>
+      <div class="cl add">                        }</div>
+      <div class="cl add" data-tip="Balance-side fee surplus; the UTXO-side fee term is validated in Story 5.4 (Decision #4).">                        total_fees = total_fees.saturating_add(in_sum.saturating_sub(out_sum));</div>
+      <div class="cl add">                    }</div>
+      <div class="cl add">                }</div>
+      <div class="cl add">            }</div>
+      <div class="cl add">        }</div>
+      <div class="cl add">        _ =&gt; {</div>
+      <div class="cl el">⋯ // config (3) / approval (4): no balance/roster mutation, no fees — shared tail runs ⋯</div>
+      <div class="cl add">        }</div>
+      <div class="cl add">    }</div>
+      <div class="cl el">⋯ // shared FR37 + FR36 tail (every payload type), written once ⋯</div>
+      <div class="cl add" data-tip="apply_block runs exactly once per block regardless of payload type (FR37: interest + creator reset).">    self.vote_engine.apply_block(block.view()).map_err(ProcessingError::Vote)?;</div>
+      <div class="cl add" data-tip="FR36 (a) mined + (b) fees (total_fees = 0 for non-transaction). is_seeded gate → pre-seed creator auto-accepted (AC4); genesis exempt; FR36(c) replay reward deferred.">    if !is_genesis &amp;&amp; self.node_info.is_seeded(view.creator()) {</div>
+      <div class="cl add">        self.node_info.credit(view.creator(), (view.mined_amount() as u64).saturating_add(total_fees));</div>
+      <div class="cl add">    }</div>
+      <div class="cl add">    Ok(())</div>
+      <div class="cl add">}</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="kick">modified · intake seam</div><div class="ttl">receive_block — the FR3 hook</div>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR2 → FR3</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v">Story 5.2 left a bare comment here; 5.3 fills it. On a qualifying admission it transitions to Processing and runs the pass, threading the candidate tip from the <code>let</code>-chain (no persistent field).</div></div>
+      <div class="fld"><div class="k">Why</div><div class="v muted">On <code>Ok</code> the node stays Processing (5.4 validates onward). On <code>Err</code> it takes only the FR5 phase-revert half now — durable deletion is 5.5 (Decision #2, option b).</div></div>
+    </div>
+    <div class="scrut info"><span class="mk">i</span><div><b>Err path resets before reverting.</b> The pass mutates the projection block-by-block and is not atomic across blocks, so on <code>Err</code> the seam clears <code>node_info</code>/<code>vote_engine</code> before flipping to Collecting — defense-in-depth on top of the next pass's entry reset. Confirm nothing reads the projection while Collecting (queries are <code>NotReady</code> today).</div></div>
+    <div class="codewrap"><div class="codecap">src/api.rs · receive_block</div><div class="code">
+      <div class="cl del">            &amp;&amp; self.evaluate_stopping_condition().is_some()</div>
+      <div class="cl add" data-tip="let-chain: bind the candidate tip and thread it straight into the pass — no persistent processing_candidate field.">            &amp;&amp; let Some(candidate_tip_idx) = self.evaluate_stopping_condition()</div>
+      <div class="cl ctx">        {</div>
+      <div class="cl ctx">            self.set_lifecycle_phase(LifecyclePhase::Processing);</div>
+      <div class="cl del">            // Story 5.3 (FR3): run the reconstruction pass here …</div>
+      <div class="cl add">            if self.run_processing_pass(candidate_tip_idx).is_err() {</div>
+      <div class="cl add" data-tip="Decision #2 option b: discard the partial working set, take only the phase-revert; durable deletion is Story 5.5.">                self.node_info.reset(); self.reset_vote_engine();</div>
+      <div class="cl add">                self.set_lifecycle_phase(LifecyclePhase::Collecting);</div>
+      <div class="cl add">            }</div>
+      <div class="cl add">            // Story 5.4 (FR6/FR4): validate → Stored→Active → Ready.</div>
+      <div class="cl ctx">        }</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="kick">added · error type</div><div class="ttl">ProcessingError</div>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR3 / FR5</span></div></div>
+    <div class="expl">
+      <div class="fld"><div class="k">What</div><div class="v"><code>MarkOverflow · MissingBlock · StorageRead · Vote(VoteEngineError)</code>. Test-only derives (embedded minimalism); the <code>Vote</code> payload is diagnostic (read in tests, and by the Story-5.5 recovery later).</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="tests">
+  <div class="eyebrow">Verify</div>
+  <h2>Tests added (123 → 138)</h2>
+  <p class="sechead">9 FR3 integration tests in <code>api.rs</code> + 3 crypto-free <code>NodeInfoState</code> unit tests (the Miri target) + 3 review-pass tests.</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Test</th><th>Asserts</th><th>AC</th></tr></thead>
+    <tbody>
+      <tr><td><code>fr3_backward_mark_follows_selected_branch_only</code></td><td>Only the selected fork branch's effects apply; the sibling's do not</td><td>AC1</td></tr>
+      <tr><td><code>fr3_derives_balance_block_seed_and_watermark</code></td><td>Balance/key/vote seeded; watermark = <code>max_node_id</code>; <code>top_creator</code>/<code>creator_at_rank</code> ordering</td><td>AC2, AC3</td></tr>
+      <tr><td><code>fr3_derives_registration_and_watermark</code></td><td>New node seeded (balance 0); watermark advances; initializer debited price+fee</td><td>AC3</td></tr>
+      <tr><td><code>fr3_derives_node_transfer_between_seeded_nodes</code></td><td>Debit initializer amount+fee; credit receiver amount</td><td>AC2</td></tr>
+      <tr><td><code>fr3_preseed_zone_auto_accepts</code></td><td>Unseeded nodes' effects skipped; no panic; vote still lands</td><td>AC4</td></tr>
+      <tr><td><code>fr3_creator_credit_skipped_for_unseeded_creator</code></td><td><b>The defect regression:</b> non-zero <code>mined_amount</code>, unseeded creator → balance 0, not seeded</td><td>AC4</td></tr>
+      <tr><td><code>fr3_creator_credit_applied_to_seeded_creator</code></td><td>Seeded creator credited its <code>mined_amount</code></td><td>AC2</td></tr>
+      <tr><td><code>fr3_watermark_does_not_regress_below_seen_max</code></td><td>A below-max registration does not lower the watermark</td><td>AC3</td></tr>
+      <tr><td><code>fr3_genesis_anchored_watermark_zero</code></td><td>Genesis-anchored, no balance block → watermark 0 (FR54(h))</td><td>AC3</td></tr>
+      <tr><td><code>fr3_not_resumable_clean_reentry</code></td><td>Re-running on the same candidate yields an identical projection</td><td>AC5</td></tr>
+      <tr><td><code>fr3_projection_is_clock_independent_and_reproducible</code></td><td>Two <code>now</code> bases → byte-identical projection</td><td>AC8</td></tr>
+      <tr><td><code>fr3_seam_stays_processing_not_ready</code></td><td>After the seam runs, node is Processing, not Ready</td><td>AC7</td></tr>
+      <tr><td><code>node_info::init_in_place_sets_empty_baseline</code></td><td>Sentinels correct; unseeded; zero balances (Miri target)</td><td>AC5/6</td></tr>
+      <tr><td><code>node_info::seed_credit_debit_watermark_and_reset</code></td><td>Seed/credit/debit/watermark then <code>reset</code> → clean baseline (Miri)</td><td>AC5</td></tr>
+      <tr><td><code>node_info::out_of_range_node_id_is_ignored</code></td><td><code>node_id ≥ MAX_NODES</code> is a bounds-checked no-op (Miri)</td><td>AC6</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="checklist">
+  <div class="eyebrow">For the human reviewer</div>
+  <h2>Reviewer checklist</h2>
+  <p class="sechead">The specific things this story needs a person to confirm before merge. Tick as you go (session-local).</p>
+  <ul class="check">
+    <li><label><input type="checkbox"><span>Every balance-mutating site in <code>derive_from_block</code> is <code>is_seeded</code>-gated — both transfer sides, complex balance sides, and all three FR36 creator-credit sites (the fixed defect).</span></label></li>
+    <li><label><input type="checkbox"><span>The <code>NodeInfoState::init_in_place</code> <code>write_bytes</code> counts are byte-vs-element correct (u8 cast → bytes, u32/u64 → elements) and the <code>0xFF</code> fill really yields <code>NONE_REF</code>. Miri is green on the crypto-free target.</span></label></li>
+    <li><label><input type="checkbox"><span>The watermark advance is monotone and in-range on every path (registration + balance-block init); a below-max or <code>≥ MAX_NODES</code> id cannot regress or desync it.</span></label></li>
+    <li><label><input type="checkbox"><span>The <code>[u32; MAX_BLOCKS]</code> mark buffer + per-iter <code>Block</code> fit the 6 KB blockchain task stack with comfortable BLS margin (arch §8). Accept, or take the deferred buffer-free re-walk.</span></label></li>
+    <li><label><input type="checkbox"><span>The seed-then-<code>apply_block</code> order for balance blocks matches FR50 snapshot semantics (seed the pre-block state, then apply this block's own interest/credit/reset on top — no double count).</span></label></li>
+    <li><label><input type="checkbox"><span>On a derivation <code>Err</code>, the minimal <code>Processing→Collecting</code> revert (Decision #2 option b) is the intended behavior until Story 5.5 adds durable deletion; nothing reads the projection while Collecting.</span></label></li>
+    <li><label><input type="checkbox"><span>Genesis block-#0 initial-currency derivation: acceptable that it is correct for the canonical block (debit-saturation + tx order) and that explicit FR54(d) currency-creation is deferred to Story 5.4.</span></label></li>
+    <li><label><input type="checkbox"><span>Scope is right: no FR6 validation, no <code>Stored→Active</code>, no Ready transition, no spent-bit flip — all correctly deferred (5.4 / Decision #4).</span></label></li>
+  </ul>
+  <div class="foot">Story 5.3 · branch <code>story-5-3-fr3-reconstruction</code> · <code>main..HEAD</code> (39fd669 feat + 4be3bd7 review hardening) · draft PR #8 · 138 tests · generated from the real diff per the <em>story-review-html-companion</em> skill.</div>
+</section>
+</main>
+</div>
+
+<div id="tip" role="tooltip"></div>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav.side a.nl'));
+  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ var id=e.target.id;
+      links.forEach(function(l){l.classList.remove('active');});
+      if(map[id])map[id].classList.add('active'); } });
+  },{rootMargin:'-10% 0px -80% 0px',threshold:0});
+  document.querySelectorAll('main section').forEach(function(s){obs.observe(s);});
+
+  var tip=document.getElementById('tip');
+  document.addEventListener('mouseover',function(e){
+    var t=e.target.closest('[data-tip]'); if(!t)return;
+    tip.textContent=t.getAttribute('data-tip'); tip.classList.add('on');
+    place(e);
+  });
+  document.addEventListener('mousemove',function(e){ if(tip.classList.contains('on'))place(e); });
+  document.addEventListener('mouseout',function(e){ if(e.target.closest('[data-tip]'))tip.classList.remove('on'); });
+  function place(e){
+    var pad=14,w=tip.offsetWidth,h=tip.offsetHeight;
+    var x=e.clientX+pad, y=e.clientY+pad;
+    if(x+w>innerWidth-8)x=e.clientX-w-pad;
+    if(y+h>innerHeight-8)y=e.clientY-h-pad;
+    tip.style.left=Math.max(8,x)+'px'; tip.style.top=Math.max(8,y)+'px';
+  }
+
+  document.querySelectorAll('.check input').forEach(function(cb){
+    cb.addEventListener('change',function(){ this.closest('label').classList.toggle('done',this.checked); });
+  });
+})();
+</script>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR65 – Public Rust API: no_std, bounded memory, no-panic, sync, feature-flag introspection</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#ffedd5', primaryTextColor:'#7c2d12', primaryBorderColor:'#fb923c', lineColor:'#7c2d12', secondaryColor:'#fed7aa', tertiaryColor:'#fff7ed'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #7c2d12 0%, #fb923c 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(124,45,18,0.32);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.0em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #7c2d12;
+    border-bottom: 3px solid #fb923c;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #c2410c; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #7c2d12, #fb923c);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR65)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #fed7aa;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #fff7ed; color: #7c2d12; font-weight: 700; }
+  tr:nth-child(even) td { background: #fffaf3; }
+  code {
+    background: #fff7ed;
+    color: #7c2d12;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #fb923c;
+    background: #fff7ed;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #7c2d12; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #fed7aa;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.entry { background: #ffedd5; color: #9a3412; }
+  .badge.ok { background: #d1fae5; color: #065f46; }
+  .badge.no { background: #fee2e2; color: #991b1b; }
+  .badge.invariant { background: #dbeafe; color: #1e40af; }
+  .badge.rust { background: #ffe4d4; color: #c2410c; }
+  .entry-card {
+    background: #fff7ed;
+    border-left: 4px solid #fb923c;
+    padding: 12px 16px;
+    margin: 8px 0;
+    border-radius: 6px;
+  }
+  .entry-card .ename {
+    font-weight: 700;
+    color: #7c2d12;
+    font-size: 1em;
+  }
+  .entry-card .edesc {
+    font-size: 0.92em;
+    color: #374151;
+    margin-top: 4px;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #fff7ed 0%, white 100%);
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #7c2d12; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #fed7aa, transparent); margin: 22px 0; }
+  pre.snippet {
+    background: #1f2937;
+    color: #e5e7eb;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.88em;
+    line-height: 1.5;
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+  pre.snippet .kw { color: #fb923c; }
+  pre.snippet .typ { color: #60a5fa; }
+  pre.snippet .str { color: #84cc16; }
+  pre.snippet .com { color: #6b7280; font-style: italic; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR65 – Public Rust API: <code>no_std</code>, bounded memory, no-panic, sync, feature-flag introspection</h1>
+  <div class="subtitle">A crate publikus Rust API-ja <code>no_std</code>-kompatibilis. <strong>Heap és allocator NEM megengedett</strong>, minden memóriahasználat <strong>compile-time bounded</strong>. <strong>Distinct typed entry point</strong>-okkal expone-álja az inbound event-eket, outbound outcome-okat, state query-ket és introspection accessor-okat. Minden külső API függvény <strong>szinkron</strong> (nincs <code>async fn</code>). Minden semantikailag jelentős distinkció <strong>Rust enum / struct</strong>-on át. Hibák: <code>Result</code> + closed error enum. <strong>Sosem panicol</strong> — minden hiba a typed <code>Result</code> path-on jön ki. Az <strong>introspection accessor</strong> felület <strong>feature flag</strong>-gel kikapcsolható (zero runtime és code-size cost).</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A crate publikus Rust API-jának <code>no_std</code>-kompatibilisnek kell lennie. A crate NEM támaszkodhat heap allocator-ra, NEM linkelheti az <code>alloc</code> crate-et, és NEM végezhet dinamikus heap allokációt; minden memóriahasználat compile-time bounded kell legyen — minden internal buffer, queue, table, cache, és intermediate working-set compile-time-fixed kapacitással kell rendelkezzen. Az inbound event-eket, outbound outcome-okat, state query-ket, és introspection accessor-okat distinct typed entry pointokként kell expone-álnia (NEM egyetlen generic process függvényként), és minden semantikailag jelentős distinkciót Rust enum-okon és struct-okon kell reprezentálnia, NEM pedig stringly-typed vagy integer-coded értékeken keresztül. Minden külső API függvény — beleértve block intake, transaction submission, mempool exchange, support-message intake, local transaction creation, state queries, introspection accessors, time-driver tick, és genesis initiation — szinkron kell legyen (plain, non-<code>async</code> függvény, amely a végső outcome-ot a hívó thread-jén adja vissza); semmilyen külső felület NEM használhat <code>async fn</code>-t, future-öket, deferred-completion handle-eket, vagy más asynchron return formákat. Az error condition-ök <code>Result</code>-returning signature-öket használnak closed error enumeration-ökkel. A crate SOSEM panicolhat a production code path-on: minden invariáns sértés, minden váratlan input, és minden internal inconsistency a typed <code>Result</code> error path-on át kerül surface-re, NEM pedig panic, <code>unwrap</code>, <code>expect</code>, vagy más panicoló macro útján; csak <code>#[cfg(debug_assertions)]</code> alatti debug-only assertions léteznek, és azoknak is unreachable-nek kell lenniük, ha a typed API contract betartott. Az introspection accessor felület feature flag mögött implementált kell legyen, hogy a constrained embedded production build-ek le tudják fordítani belőle, zero runtime és code-size költséggel; a maradék publikus felület (inbound events, outbound outcomes, state queries az FR40-series szerint, time-driver tick, genesis initiation) minden build-ben elérhető marad.
+  </div>
+</div>
+
+<h2>1. Központi szabály: típus-vezérelt API</h2>
+<div class="section">
+  <div class="callout">
+    <strong>Egyetlen mondatban:</strong> A crate publikus Rust API-ja <em>típus-vezérelt</em> – minden szemantikailag jelentős distinkció a típus-rendszerben él, nem string-ben vagy integer-ben.
+  </div>
+
+  <p>Ez azt jelenti, hogy a hívó kód <strong>fordítási időben</strong> találkozik a distinkciókkal — nem futtatási hibákkal. A Rust enum-ok és struct-ok exhaustive pattern-matching-et és típus-helyességet biztosítanak.</p>
+</div>
+
+<h2>2. <code>no_std</code> + no-heap + bounded memory</h2>
+<div class="section">
+  <p>A crate publikus felülete <code>no_std</code>-kompatibilis, és minden memóriahasználat compile-time bounded:</p>
+
+  <ul>
+    <li><span class="badge rust">no_std</span> NEM támaszkodik a <code>std::</code> könyvtárra.</li>
+    <li><span class="badge no">no heap</span> NEM linkelheti az <code>alloc</code> crate-et.</li>
+    <li><span class="badge no">no allocator</span> NEM támaszkodhat heap allocator-ra.</li>
+    <li><span class="badge no">no dynamic alloc</span> NEM végezhet dinamikus heap allokációt sehol.</li>
+    <li><span class="badge ok">bounded</span> Minden internal buffer, queue, table, cache, intermediate working-set <strong>compile-time-fixed kapacitással</strong> rendelkezik.</li>
+    <li><span class="badge rust">target</span> Embedded target-eken (pl. RP2040-LoRa) közvetlenül használható; nincs dinamikus memóriafragmentáció vagy out-of-memory failure mode.</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> A MoonBlokz chain modul az RP2040-LoRa target-en fut, ahol a memória erőforrás szigorúan korlátozott (~264KB SRAM), és a dinamikus allokáció és fragmentáció elkerülhetetlen kockázatot jelent. A bounded memory invariáns biztosítja, hogy a modul memóriaprofilja a compile-time-on már teljesen ismert és determinisztikus — futási időben semmilyen váratlan allokáció vagy OOM nem történhet.
+  </div>
+
+  <div class="callout warn">
+    <strong>Következmény a belső adatszerkezetekre:</strong> Minden <code>HashMap</code>, <code>Vec</code>, <code>String</code>, <code>Box</code>, <code>Rc</code>, <code>Arc</code> stb. használata TILOS a publikus API-n és a belső implementációban egyaránt. Helyettük fixed-capacity alternatívák (pl. <code>heapless::Vec&lt;T, N&gt;</code>, <code>heapless::FnvIndexMap</code>, statikus arrayek, ring-buffer-ek) használandók.
+  </div>
+</div>
+
+<h2>3. Distinct typed entry points — NEM egyetlen <code>process</code></h2>
+<div class="section">
+  <p>Az API <strong>négy disztinkt kategóriában</strong> exponál entry point-okat:</p>
+
+  <div class="mermaid">
+graph TB
+    API[moonblokz-blockchain<br/>public Rust API<br/>no_std-compatible]
+    API --> IN[Inbound events<br/>distinct typed entry point]
+    API --> OUT[Outbound outcomes<br/>typed]
+    API --> Q[State queries<br/>typed accessors]
+    API --> INTRO[Introspection accessors<br/>typed]
+    NOT[NEM egyetlen generic process function]
+    NOT -.-> API
+  </div>
+
+  <h3>3.1 Entry-point kategóriák</h3>
+  <div class="entry-card">
+    <div class="ename"><span class="badge entry">inbound events</span> Inbound events</div>
+    <div class="edesc">Block-intake, tx-submission, top-mempool-items exchange, support-message intake, local tx-creation (FR55), genesis-initiation (FR54), time-driver tick (FR46). Mindegyik <strong>külön, dedikált függvény</strong>, saját input típussal.</div>
+  </div>
+
+  <div class="entry-card">
+    <div class="ename"><span class="badge entry">outbound outcomes</span> Outbound outcomes</div>
+    <div class="edesc">Block-intake klasszifikáció (Accepted-new / Already-known / Invalid-evidence / OOSCW), tx-intake outcome, FR55 Created/Held/Rejected, stb. – mind <strong>tipikusan enum-okkal</strong> reprezentálva.</div>
+  </div>
+
+  <div class="entry-card">
+    <div class="ename"><span class="badge entry">state queries</span> State queries</div>
+    <div class="edesc">Block retrieval (FR42), tx-state query (FR40), balance/UTXO queries (FR41), creator-role state (FR44) – mind <strong>külön accessor-függvények</strong>.</div>
+  </div>
+
+  <div class="entry-card">
+    <div class="ename"><span class="badge entry">introspection</span> Introspection accessors <span class="badge no">feature-flag gated</span></div>
+    <div class="edesc">Modul belső állapot lekérdezések teszt/debug céllal – pl. lifecycle state, active chain head, mempool counter-ek. <strong>Csak feature flag mögött implementált</strong> — a constrained embedded production build-ek kifordíthatják, <strong>zero runtime és code-size cost</strong>-tal.</div>
+  </div>
+
+  <div class="callout warn">
+    <strong>Introspection ≠ state queries:</strong> A state queries (FR40-series) minden build-ben elérhetők (caller-facing chain-state lekérdezések). Az introspection accessors viszont teszt/debug-célú belső állapot-lekérdezések, amelyek production build-ben kikapcsolhatók a code-size megtakarításáért.
+  </div>
+
+  <div class="callout danger">
+    <strong>Tilos: egyetlen generic <code>process(event: GenericEvent)</code> függvény!</strong> Ez stringly-typed vagy dyn-dispatch-alapú dispatch lenne, ami megöli a fordító-szintű ellenőrzést.
+  </div>
+</div>
+
+<h2>4. Minden külső API függvény szinkron</h2>
+<div class="section">
+  <p>A modul publikus felületén <strong>minden külső API függvény szinkron működésű</strong>. NINCS <code>async fn</code>, future, deferred-completion handle, vagy más asynchron return forma a publikus felületen.</p>
+
+  <div class="mermaid">
+graph LR
+    CALLER[Hivo kod] -->|sync call| API[moonblokz-blockchain<br/>external API function]
+    API -->|final outcome on caller thread| CALLER
+    NOTE[NEM async fn<br/>NEM future<br/>NEM deferred completion<br/>NEM polling]
+    NOTE -.-> API
+    classDef caller fill:#dbeafe,color:#1e40af
+    classDef api fill:#ffedd5,color:#9a3412
+    classDef note fill:#fee2e2,color:#991b1b
+    class CALLER caller
+    class API api
+    class NOTE note
+  </div>
+
+  <h3>4.1 Mit jelent ez konkrétan?</h3>
+  <ul>
+    <li><span class="badge ok">sync</span> Block intake, transaction submission, mempool exchange, support-message intake — mind szinkron.</li>
+    <li><span class="badge ok">sync</span> Local transaction creation (FR55) — szinkron, a hívó thread-en visszaadja a Created/Held/Rejected outcome-ot.</li>
+    <li><span class="badge ok">sync</span> State queries (FR40-series) — szinkron lookup, azonnali eredmény.</li>
+    <li><span class="badge ok">sync</span> Introspection accessors (feature-flag mögött, ha engedélyezve) — szinkron olvasás.</li>
+    <li><span class="badge ok">sync</span> Time-driver tick (FR46) — szinkron callback, a hívó thread-en lefuttat minden ahhoz tartozó scheduling action-t.</li>
+    <li><span class="badge ok">sync</span> Genesis initiation (FR54) — szinkron, a hívó thread-en azonnali ready-state entry.</li>
+  </ul>
+
+  <div class="callout danger">
+    <strong>Tilos:</strong>
+    <ul>
+      <li><code>async fn submit_block(...)</code> — NEM megengedett.</li>
+      <li><code>fn query(...) -&gt; impl Future&lt;Output = ...&gt;</code> — NEM megengedett.</li>
+      <li>Bármilyen „submit and poll later" pattern — NEM megengedett.</li>
+      <li><code>Pin&lt;Box&lt;dyn Future&gt;&gt;</code>-stílusú return — NEM megengedett (ráadásul heap-allokál is, ami az 2. szakasz alapján tilos).</li>
+    </ul>
+  </div>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> A blockchain modul szinkron, egyszálú execution modellt használ (FR59 intake-suspension is ezt feltételezi). Az async kihívások (executor választás, runtime függőség, future-state-machine kódméret-overhead) ütköznének az embedded target erőforrás-korlátaival. A szinkron API ezenfelül egyszerű, predikálható, és könnyen tesztelhető.
+  </div>
+</div>
+
+<h2>5. Rust enum / struct — NEM stringly-typed / integer-coded</h2>
+<div class="section">
+  <p>Minden szemantikailag jelentős distinkció <strong>Rust típus-rendszerben</strong>:</p>
+
+  <div class="mermaid">
+graph TB
+    TYPES[Semantically meaningful distinctions]
+    TYPES --> OK[OK - megengedett]
+    TYPES --> BAD[NEM - tilos]
+    OK --> E[Rust enum-ok]
+    OK --> S[Rust struct-ok]
+    BAD --> ST[Stringly-typed values]
+    BAD --> INT[Integer-coded values]
+    classDef yes fill:#dcfce7,color:#14532d,stroke:#16a34a
+    classDef no fill:#fef2f2,color:#991b1b,stroke:#dc2626
+    class E,S yes
+    class ST,INT no
+  </div>
+
+  <h3>5.1 Példák</h3>
+  <table>
+    <thead><tr><th>Helytelen (stringly / integer)</th><th>Helyes (enum / struct)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>fn submit(tx: Tx) -&gt; String</code><br/>("accepted" / "rejected" / ...)</td>
+        <td><code>fn submit(tx: Tx) -&gt; SubmitOutcome</code><br/>enum {Created, Held(HeldReason), Rejected(RejectionReason)}</td>
+      </tr>
+      <tr>
+        <td><code>fn lifecycle_state() -&gt; u8</code><br/>(0=collecting, 1=processing, 2=ready)</td>
+        <td><code>fn lifecycle_state() -&gt; LifecycleState</code><br/>enum {Collecting, Processing, Ready}</td>
+      </tr>
+      <tr>
+        <td><code>error_code: i32</code></td>
+        <td><code>enum Error { NotReady, ValidationFailed(Kind), ... }</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <strong>Miért fontos?</strong> Stringly-typed / integer-coded mezők futási idejű hibákhoz vezetnek (typo a string-ben, off-by-one az integer enumban). A Rust típus-rendszer fordítási időben kiszűri ezeket.
+  </div>
+</div>
+
+<h2>6. Hibakezelés: <code>Result</code> + closed error enum</h2>
+<div class="section">
+  <p>Az error condition-öket <code>Result</code>-returning signature-ök kezelik:</p>
+
+  <pre class="snippet"><span class="com">// PÉLDA — szimbolikus, nem a valódi crate-API</span>
+<span class="kw">pub fn</span> submit_block(&<span class="kw">mut</span> <span class="kw">self</span>, block: <span class="typ">Block</span>) -&gt; <span class="typ">Result</span>&lt;<span class="typ">BlockOutcome</span>, <span class="typ">BlockSubmitError</span>&gt;;
+
+<span class="kw">pub enum</span> <span class="typ">BlockSubmitError</span> {
+    NotReady,
+    InvalidEvidence(<span class="typ">InvalidKind</span>),
+    OutOfSnakeChainWindow,
+    <span class="com">// closed set - NINCS more or _NonExhaustive variant</span>
+}</pre>
+
+  <h3>6.1 Kulcs-szabályok</h3>
+  <ul>
+    <li><span class="badge ok">return-type</span> Minden olyan függvény, ami hibát adhat → <code>Result&lt;T, E&gt;</code>.</li>
+    <li><span class="badge ok">closed enum</span> Az error enum <strong>closed</strong> – minden lehetséges hibafajta variant-ként.</li>
+    <li><span class="badge ok">exhaustive matching</span> A hívó <em>exhaustive</em> pattern-matching-gel kezelheti az error-okat.</li>
+  </ul>
+</div>
+
+<h2>7. SOSEM panicol — minden hiba Result path-on át</h2>
+<div class="section">
+  <div class="callout danger">
+    <strong>Abszolút szabály:</strong> A crate <strong>SOSEM panicol</strong> a production code path-on. Minden invariáns sértés, minden váratlan input, és minden internal inconsistency a typed <code>Result</code> error path-on át jelenik meg.
+  </div>
+
+  <p>Ez egy szigorú „no-panic" architektúra — nincs <code>panic!()</code>, <code>unwrap()</code>, <code>expect()</code>, vagy más panicoló macro a production code-on.</p>
+
+  <div class="mermaid">
+graph LR
+    A[Hiba/inconsistency<br/>detektalas] --> B{Production path?}
+    B -->|igen| C[Typed Result error path<br/>closed error enum]
+    B -->|debug-build assertion| D[cfg debug_assertions<br/>unreachable<br/>typed contract betartasa eseten]
+    classDef result fill:#dcfce7,color:#14532d,stroke:#16a34a
+    classDef debug fill:#fef3c7,color:#92400e,stroke:#f59e0b
+    class C result
+    class D debug
+  </div>
+
+  <h3>7.1 Tiltott konstrukciók</h3>
+  <div class="callout danger">
+    <ul>
+      <li><span class="badge no">tilos</span> <code>panic!(...)</code> a production code path-on.</li>
+      <li><span class="badge no">tilos</span> <code>.unwrap()</code> bárhol, ahol elérhető.</li>
+      <li><span class="badge no">tilos</span> <code>.expect(...)</code> bárhol, ahol elérhető.</li>
+      <li><span class="badge no">tilos</span> <code>todo!()</code>, <code>unreachable!()</code>, <code>unimplemented!()</code> production code-on.</li>
+      <li><span class="badge no">tilos</span> Array-indexing (<code>arr[i]</code>) <strong>előzetes bounds-check NÉLKÜL</strong> (lásd 7.2: performancia kivétel) — bounds-check nélkül <code>.get(i)</code> + handle <code>None</code>-t.</li>
+      <li><span class="badge no">tilos</span> Integer overflow / division-by-zero ami panicolhat — checked / saturating arithmetic.</li>
+    </ul>
+  </div>
+
+  <h3>7.2 Megengedett kivétel: array-indexing bounds-check után (performancia)</h3>
+  <div class="callout ok">
+    <strong>Performancia-kivétel:</strong> Direkt array indexing (<code>arr[i]</code>) <strong>megengedett</strong> a production code-on, ha a környező kód <em>garantálja</em>, hogy az index in-bounds — azaz explicit bounds-check vagy lokális invariáns előzi meg az indexing-et, és így az operáció <em>provably non-panicking</em>. Ez a kivétel a teljesítményt szolgálja (elkerüli a <code>.get()</code> + <code>match</code> költségét egy garantáltan biztonságos hozzáférésnél).
+  </div>
+
+  <h4>7.2.1 Példák</h4>
+  <pre class="snippet"><span class="com">// MEGENGEDETT - explicit bounds check elozi meg az indexing-et</span>
+<span class="kw">if</span> i &lt; arr.len() {
+    <span class="kw">let</span> value = arr[i]; <span class="com">// safe - provably non-panicking</span>
+    process(value);
+}
+
+<span class="com">// MEGENGEDETT - lokalis invariant garantalja a bounds-ot</span>
+<span class="kw">for</span> i <span class="kw">in</span> 0..arr.len() {
+    <span class="kw">let</span> value = arr[i]; <span class="com">// safe - i is always &lt; arr.len()</span>
+    process(value);
+}
+
+<span class="com">// TILOS - external input alapjan, bounds-check nelkul</span>
+<span class="kw">fn</span> handle(arr: &amp;[u8], i: <span class="typ">usize</span>) {
+    <span class="kw">let</span> value = arr[i]; <span class="com">// CAN PANIC - tilos</span>
+}
+
+<span class="com">// HELYES - .get() + None kezeles</span>
+<span class="kw">fn</span> handle(arr: &amp;[u8], i: <span class="typ">usize</span>) -&gt; <span class="typ">Result</span>&lt;u8, <span class="typ">IndexError</span>&gt; {
+    arr.get(i).copied().ok_or(<span class="typ">IndexError</span>::OutOfBounds)
+}</pre>
+
+  <div class="callout warn">
+    <strong>Szabály röviden:</strong> Az <code>arr[i]</code> megengedett, ha a bounds-safety <em>lokálisan bizonyítható</em>. Ha nem (pl. external input alapján), akkor <code>.get(i)</code> + <code>None</code> kezelés kötelező.
+  </div>
+
+  <h3>7.3 Megengedett: <code>#[cfg(debug_assertions)]</code></h3>
+  <p>Debug-only assertions <strong>csak</strong> <code>#[cfg(debug_assertions)]</code> alatt léteznek:</p>
+
+  <pre class="snippet"><span class="kw">#[cfg(debug_assertions)]</span>
+<span class="kw">debug_assert!</span>(some_internal_invariant, <span class="str">"this should never happen if typed API contract is observed"</span>);</pre>
+
+  <ul>
+    <li><span class="badge ok">debug only</span> Csak <code>#[cfg(debug_assertions)]</code> alatt fordítódik be.</li>
+    <li><span class="badge ok">unreachable</span> A typed API contract betartása mellett <strong>unreachable</strong> kell legyen.</li>
+    <li><span class="badge ok">release build</span> Release build-ben teljesen kikerül a binárisból.</li>
+  </ul>
+
+  <h3>7.4 Példák — minden hiba Result-on át</h3>
+  <table>
+    <thead><tr><th>Eset</th><th>Kezelés</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Hívó érvénytelen blokkot küld</td>
+        <td><span class="badge ok">Result&lt;_, BlockSubmitError&gt;</span></td>
+      </tr>
+      <tr>
+        <td>Hívó genesis előtt próbál tx-et submitelni</td>
+        <td><span class="badge ok">Result&lt;_, NotReady&gt;</span></td>
+      </tr>
+      <tr>
+        <td>Belső struktúra (pl. heapless::Vec) inkonzisztens</td>
+        <td><span class="badge ok">Result&lt;_, InternalError&gt;</span> + opcionálisan debug-assert</td>
+      </tr>
+      <tr>
+        <td>Storage backend hibás bytes-okat ad vissza</td>
+        <td><span class="badge ok">Result&lt;_, StorageBackendError&gt;</span> (storage-trait error path)</td>
+      </tr>
+      <tr>
+        <td>Capacity túllépés (full bounded buffer)</td>
+        <td><span class="badge ok">Result&lt;_, CapacityExceeded&gt;</span></td>
+      </tr>
+      <tr>
+        <td>Integer overflow</td>
+        <td><span class="badge ok">Checked arithmetic</span> + <span class="badge ok">Result&lt;_, OverflowError&gt;</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> Egy embedded blockchain modul panic-je gyakorlatilag a teljes node ledőlése. A panic-mentes architektúra biztosítja, hogy a modul mindig kontrolláltan kezel minden hibát — még a saját belső inkonzisztenciáit is. Ezzel a node tud a hibából recover-elni vagy legalábbis kontrolláltan jelezni a hívónak, ahelyett, hogy a teljes futás megszakadna.
+  </div>
+</div>
+
+<h2>8. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR40 / FR41 / FR42 / FR44</strong></td><td>State query / accessor entry point-ok – mindegyik dedikált, típusos.</td></tr>
+      <tr><td><strong>FR55</strong></td><td>Local tx-creation entry point Created/Held/Rejected enum-mal.</td></tr>
+      <tr><td><strong>FR54</strong></td><td>Genesis-initiation entry point.</td></tr>
+      <tr><td><strong>FR46</strong></td><td>Time-driver tick entry point.</td></tr>
+      <tr><td><strong>FR61</strong></td><td>Module boundary – csak teljes blokkok keresztezhetik, <code>moonblokz-chain-types::Block</code> canonical típussal.</td></tr>
+      <tr><td><strong>FR62</strong></td><td>Crate share – ugyanaz az API runtime és simulator alatt.</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Replay-friendly event sequence – a 7 esemény-típus tükrözi a distinct entry point-okat.</td></tr>
+      <tr><td><strong>FR64</strong></td><td>Structured log emission – sink trait szintén típusos.</td></tr>
+      <tr><td><strong>FR66</strong></td><td>Adjacent component-ek <strong>kizárólag</strong> ezen az API-n keresztül férnek a blockchain-facing state-hez.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>9. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🦀 no_std + bounded</h4>
+      <p><code>no_std</code> + NINCS heap/allocator + NINCS dinamikus allokáció + minden memóriahasználat compile-time bounded.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚪 Distinct entry points</h4>
+      <p>Inbound events / outbound outcomes / state queries / introspection accessors – mind <strong>külön, típusos</strong> függvények.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔌 Introspection feature-flag</h4>
+      <p>Az introspection accessor felület feature flag mögött implementált; constrained embedded production build-ek kifordíthatják (zero runtime + code-size cost).</p>
+    </div>
+    <div class="summary-card">
+      <h4>⏯️ Mind sync</h4>
+      <p>Minden külső API függvény szinkron — NINCS <code>async fn</code>, future, deferred-completion handle, polling.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 NINCS generic process</h4>
+      <p>Tilos egyetlen generic <code>process(event: GenericEvent)</code> függvény – minden esemény-típushoz dedikált entry point tartozik.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧬 Enum / struct types</h4>
+      <p>Minden semantikailag jelentős distinkció Rust enum / struct – NEM stringly-typed, NEM integer-coded.</p>
+    </div>
+    <div class="summary-card">
+      <h4>✅ Result + closed enum</h4>
+      <p>Hibakezelés <code>Result&lt;T, E&gt;</code> visszatérési típussal; az error enum <em>closed</em> (minden hibafajta variant-ként).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 SOSEM panicol</h4>
+      <p>NINCS <code>panic!</code>, <code>unwrap</code>, <code>expect</code> a production path-on. Minden hiba <code>Result</code>-on át jön. Debug-only assertions csak <code>#[cfg(debug_assertions)]</code> alatt léteznek és unreachable-nek kell lenniük.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔧 Compile-time checking</h4>
+      <p>Exhaustive pattern matching és típus-helyesség fordítási időben – futási idejű string/integer mismatch-elimináció.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🤝 Boundary contract</h4>
+      <p>Ez az API a moonblokz-blockchain crate egyetlen pub interfésze; FR61 byte-szinten, FR66 architekturálisan rögzíti a határt.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR65 a típus-vezérelt, robust, embedded-ready API-szigorúság FR-je:</strong> A Rust nyelv erős típus-rendszerét teljesen kihasználva minden semantikailag jelentős distinkció enum-okon és struct-okon át kerül a publikus felületre — semmi sem marad stringly-typed vagy integer-coded „magic szám"-ban. A négy entry-point kategória (inbound events / outbound outcomes / state queries / introspection accessors) eltüntet minden „mindenes" generic dispatch-felületet, és minden ilyen entry point <strong>szinkron</strong> (nincs async / future). Az introspection accessor felület <strong>feature flag mögött</strong> él — production embedded build-ekben teljes mértékben kifordítható. A <strong>SOSEM panicol</strong> invariáns biztosítja, hogy minden hibahelyzet a typed <code>Result</code> path-on át jelenik meg — debug-only assertions csak <code>#[cfg(debug_assertions)]</code> alatt léteznek és unreachable-nek kell lenniük. A <code>no_std</code> + <strong>NINCS heap/allocator + bounded memory</strong> tripla biztosítja, hogy a modul memóriaprofilja compile-time teljesen ismert és az RP2040-LoRa target erőforrás-korlátain belül determinisztikus.</p>
+</div>
+
+</body>
+</html>

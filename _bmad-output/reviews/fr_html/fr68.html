@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR68 – Aláírás a crypto modulon át (blockchain modul NEM birtokolja a kulcsot)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --primary-dark: #064e3b;
+    --primary-mid: #047857;
+    --primary-light: #34d399;
+    --accent: #6ee7b7;
+    --bg: #ecfdf5;
+    --card-bg: #ffffff;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #a7f3d0;
+    --success: #059669;
+    --warning: #d97706;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-mid) 50%, var(--primary-light) 100%);
+    color: white;
+    padding: 48px 32px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(6, 78, 59, 0.3);
+  }
+  header .fr-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 6px 18px;
+    border-radius: 24px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+  }
+  header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  header .subtitle {
+    font-size: 18px;
+    opacity: 0.95;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 32px;
+  }
+  .quote-box {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-mid));
+    color: white;
+    padding: 32px;
+    border-radius: 16px;
+    margin-bottom: 48px;
+    font-size: 15px;
+    font-style: italic;
+    box-shadow: 0 8px 30px rgba(6, 78, 59, 0.2);
+    position: relative;
+  }
+  .quote-box::before {
+    content: '"';
+    font-size: 100px;
+    position: absolute;
+    top: -20px;
+    left: 12px;
+    opacity: 0.2;
+    font-family: Georgia, serif;
+  }
+  .quote-box .quote-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.9;
+    margin-bottom: 12px;
+    font-style: normal;
+    font-weight: 700;
+  }
+  section {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 14px rgba(6, 78, 59, 0.08);
+    border-left: 5px solid var(--primary-light);
+  }
+  section h2 {
+    color: var(--primary-dark);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section h2 .icon {
+    background: linear-gradient(135deg, var(--primary-mid), var(--primary-light));
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 2px 8px rgba(4, 120, 87, 0.3);
+  }
+  section h3 {
+    color: var(--primary-mid);
+    font-size: 19px;
+    font-weight: 600;
+    margin-top: 24px;
+    margin-bottom: 12px;
+  }
+  section p {
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+  section ul, section ol {
+    margin-left: 24px;
+    margin-bottom: 14px;
+  }
+  section li {
+    margin-bottom: 8px;
+  }
+  code {
+    background: #d1fae5;
+    color: var(--primary-dark);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    font-weight: 600;
+  }
+  .central-thesis {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-left-color: var(--primary-dark);
+    border: 2px solid var(--border);
+  }
+  .central-thesis .thesis-stmt {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    padding: 18px;
+    background: white;
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-light);
+    margin: 16px 0;
+  }
+  .mermaid-container {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-success { background: #d1fae5; color: #065f46; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger  { background: #fee2e2; color: #991b1b; }
+  .badge-info    { background: #dbeafe; color: #1e40af; }
+  .badge-emerald { background: #d1fae5; color: var(--primary-dark); }
+  .signing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .signing-card {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.2s;
+  }
+  .signing-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(4, 120, 87, 0.15);
+  }
+  .signing-card .fr-num {
+    display: inline-block;
+    background: var(--primary-dark);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .signing-card h4 {
+    color: var(--primary-dark);
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .signing-card p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .info-table th {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-mid));
+    color: white;
+    padding: 14px 18px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .info-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .info-table tr:last-child td { border-bottom: none; }
+  .info-table tr:hover { background: #ecfdf5; }
+  .alert {
+    padding: 18px 22px;
+    border-radius: 10px;
+    margin: 18px 0;
+    border-left: 5px solid;
+  }
+  .alert-info {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+  }
+  .alert-warning {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #78350f;
+  }
+  .alert-success {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #064e3b;
+  }
+  .alert-danger {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+  }
+  .alert-emerald {
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    border-color: var(--primary-mid);
+    color: var(--primary-dark);
+  }
+  .not-list {
+    list-style: none;
+    margin-left: 0 !important;
+  }
+  .not-list li {
+    background: white;
+    border-left: 4px solid var(--danger);
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .not-list li::before {
+    content: "✗ NEM: ";
+    font-weight: 800;
+    color: var(--danger);
+  }
+  .yes-box {
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    border: 2px solid var(--success);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 16px 0;
+  }
+  .yes-box::before {
+    content: "✓ IGEN: ";
+    font-weight: 800;
+    color: var(--success);
+  }
+  .invariant-card {
+    background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+    border: 3px solid var(--primary-mid);
+    border-radius: 14px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .invariant-card h4 {
+    color: var(--primary-dark);
+    font-size: 18px;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .invariant-eq {
+    background: white;
+    padding: 16px;
+    border-radius: 10px;
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    font-size: 15px;
+    color: var(--primary-dark);
+    border-left: 4px solid var(--primary-mid);
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  .consequence-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 20px 0;
+  }
+  @media (max-width: 720px) {
+    .consequence-flow { grid-template-columns: 1fr; }
+  }
+  .consequence-col {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+  .consequence-col.bad {
+    border-color: var(--danger);
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+  }
+  .consequence-col.ok {
+    border-color: var(--success);
+    background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+  }
+  .consequence-col h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .consequence-col.bad h4 { color: #7f1d1d; }
+  .consequence-col.ok h4 { color: #065f46; }
+  .sibling-comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 18px 0;
+  }
+  @media (max-width: 720px) {
+    .sibling-comparison { grid-template-columns: 1fr; }
+  }
+  .sibling-card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    border-top: 5px solid;
+  }
+  .sibling-card.left {
+    border-top-color: #4338ca;
+    background: linear-gradient(180deg, #eef2ff 0%, white 30%);
+  }
+  .sibling-card.right {
+    border-top-color: var(--primary-mid);
+    background: linear-gradient(180deg, #ecfdf5 0%, white 30%);
+  }
+  .sibling-card h4 {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .sibling-card.left h4 { color: #1e1b4b; }
+  .sibling-card.right h4 { color: var(--primary-dark); }
+  .related-fr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .related-fr {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .related-fr .fr-num {
+    font-weight: 800;
+    color: var(--primary-dark);
+    font-size: 18px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .related-fr .fr-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .summary-card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    border-top: 5px solid var(--primary-light);
+    box-shadow: 0 4px 12px rgba(6, 78, 59, 0.06);
+    transition: all 0.25s;
+  }
+  .summary-card:hover {
+    border-top-color: var(--primary-dark);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(6, 78, 59, 0.18);
+  }
+  .summary-card .num {
+    font-size: 30px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .summary-card .label {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  footer {
+    text-align: center;
+    padding: 40px 32px;
+    color: var(--text-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+  }
+  footer .heart { color: var(--primary-mid); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="fr-badge">FUNCTIONAL REQUIREMENT 68</div>
+  <h1>Aláírás a <code style="background:rgba(255,255,255,0.15);color:white;">crypto modulon</code> át</h1>
+  <p class="subtitle">A blockchain modul <strong>NEM birtokolja</strong> a lokális aláíró kulcsot. Minden aláírási műveletre a crypto modult hívja, amely a kulcs egyetlen tulajdonosa a MoonBlokz architektúrában.</p>
+</header>
+
+<main>
+
+<div class="quote-box">
+  <div class="quote-label">📜 PRD idézet — FR68</div>
+  „The blockchain module shall not hold or receive the node's local signing key in any form. All cryptographic signing on behalf of the local node is performed by the <code style="background:rgba(255,255,255,0.2);color:white;">moonblokz-crypto</code> crate, which is the sole owner of the local signing key inside the running node. For every artifact the blockchain module needs to sign — block-creator signatures over the header-plus-payload bytes per FR45 and FR54 (genesis bootstrap), support-message signatures per FR12, the chain-config content-signature per FR54 when the local node is node #0 and is creating block #1 via <code style="background:rgba(255,255,255,0.2);color:white;">initiateGenesis(...)</code>, and the registration <code style="background:rgba(255,255,255,0.2);color:white;">new_key_signature</code> per FR55 when the local interface submits a node-#0-self-issued registration during genesis — the blockchain module shall call the crypto module's <code style="background:rgba(255,255,255,0.2);color:white;">sign(...)</code> (single-signer artifact) or <code style="background:rgba(255,255,255,0.2);color:white;">multi_sign(...)</code> (aggregation-ready single-signer artifact, used where FR27 approval-evidence aggregation downstream applies) method per the <code style="background:rgba(255,255,255,0.2);color:white;">moonblokz-crypto::CryptoTrait</code>, passing the canonical bytes to be signed and using the returned <code style="background:rgba(255,255,255,0.2);color:white;">Signature</code> or <code style="background:rgba(255,255,255,0.2);color:white;">MultiSignature</code> artifact in the produced blockchain artifact. The blockchain module shall not access or inspect the private key bytes at any point. To verify that the configured crypto instance is paired with the correct local node identity, the blockchain module shall query the crypto module's <code style="background:rgba(255,255,255,0.2);color:white;">public_key()</code> accessor and compare the returned public key with the public key currently bound to <code style="background:rgba(255,255,255,0.2);color:white;">local_node_id</code> per FR34's per-node public-key projection on the active chain (or, during the genesis bootstrap when no active chain exists yet, with <code style="background:rgba(255,255,255,0.2);color:white;">node_zero_public_key</code> per FR69 if <code style="background:rgba(255,255,255,0.2);color:white;">local_node_id == 0</code>). When this consistency check fails, the blockchain module shall reject every FR45 / FR12 / FR54 / FR55 attempt at signature production with a deterministic error outcome rather than producing a signature against a mismatching identity. Replay determinism per FR63 is preserved because the crypto module's signing interface is deterministic against its instance state for a given input bytes. Misconfiguration consequence: a mismatched key prevents any locally-produced signed artifact from being accepted by the network and is reported through FR64 structured logs; recovery requires external operator action to install the correct key on the crypto-module side."
+</div>
+
+<section class="central-thesis">
+  <h2><span class="icon">🔐</span>Központi tézis</h2>
+  <p>A blockchain modul <strong>NEM birtokolja</strong> a lokális aláíró kulcsot semmilyen formában. Minden aláírási műveletet a <strong><code>moonblokz-crypto</code> crate</strong> végez, amely a kulcs egyetlen tulajdonosa a node-on belül.</p>
+  <div class="thesis-stmt">
+    A blockchain modul a <code>moonblokz-crypto::CryptoTrait</code> <code>sign(message)</code> (egyszerű single-signer) vagy <code>multi_sign(message)</code> (aggregation-ready, FR27 evidence-hez) metódusát hívja a canonical bytes-szal, és a visszakapott <code>Signature</code> vagy <code>MultiSignature</code> artefaktumot használja. A blockchain modul a privát kulcs byte-jaihoz sosem fér hozzá.
+  </div>
+  <p>Az identity-konzisztencia ellenőrzéshez a blockchain modul a crypto modul <code>public_key()</code> accessor-ját hívja, és összehasonlítja a visszakapott public key-t az FR34 projekció által <code>local_node_id</code>-hez kötött public key-jel (vagy genesis bootstrap-on a <code>node_zero_public_key</code>-jel, FR69).</p>
+
+  <div class="mermaid-container">
+    <pre class="mermaid">
+graph TB
+    BC[Blockchain modul] -->|sign / multi_sign canonical bytes| CRYPTO[moonblokz-crypto<br/>Crypto instance<br/>kulcs egyetlen tulajdonosa]
+    CRYPTO -->|Signature / MultiSignature| BC
+    BC -->|public_key| CRYPTO
+    CRYPTO -->|PublicKey ref| BC
+    BC --> S1[FR45 + FR54:<br/>block-creator signatures]
+    BC --> S2[FR12:<br/>support-message signatures]
+    BC --> S3[FR54:<br/>chain-config content-signature]
+    BC --> S4[FR55:<br/>registration new_key_signature]
+    style BC fill:#064e3b,color:#fff
+    style CRYPTO fill:#047857,color:#fff
+    style S1 fill:#a7f3d0
+    style S2 fill:#a7f3d0
+    style S3 fill:#a7f3d0
+    style S4 fill:#a7f3d0
+    </pre>
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🔧</span>1. Architektúra: két modul, tiszta felelősség-elválasztás</h2>
+  <p>Az aláírási képesség két modul között oszlik meg:</p>
+
+  <table class="info-table">
+    <thead>
+      <tr><th>Modul</th><th>Felelősség</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong><code>moonblokz-crypto</code> crate</strong></td>
+        <td>A lokális signing key <strong>egyetlen tulajdonosa</strong> a node-on belül (egy <code>Crypto</code> instance birtokolja). Felelős: a kulcs storage-e, a public key kiszámítása, az aláírások előállítása. Releváns metódusai: <code>sign(message)</code>, <code>multi_sign(message)</code>, <code>public_key()</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Blockchain modul</strong></td>
+        <td>NEM birtokolja a kulcsot; a privát kulcs byte-jaihoz sosem fér hozzá. Hívja a crypto modult a canonical bytes-szal, és a visszakapott <code>Signature</code> / <code>MultiSignature</code> artefaktumot használja a saját blockchain artefaktumaiban. Felelős a canonical bytes előállításáért és az identity-konzisztencia ellenőrzéséért.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>1.1 A használt <code>moonblokz-crypto::CryptoTrait</code> metódusok</h3>
+  <table class="info-table">
+    <thead>
+      <tr><th>Metódus</th><th>Bemenet</th><th>Kimenet</th><th>Használat</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>sign(message)</code></td>
+        <td><code>&amp;[u8]</code> canonical bytes</td>
+        <td><code>Signature</code></td>
+        <td>Egyszerű single-signer artefaktum: block-creator signatures (FR45/FR54), chain-config content-signature (FR54), registration <code>new_key_signature</code> (FR55)</td>
+      </tr>
+      <tr>
+        <td><code>multi_sign(message)</code></td>
+        <td><code>&amp;[u8]</code> canonical bytes</td>
+        <td><code>MultiSignature</code></td>
+        <td>Aggregation-ready single-signer artefaktum: support-message signatures (FR12) — később az FR27 evidence-aggregálja</td>
+      </tr>
+      <tr>
+        <td><code>public_key()</code></td>
+        <td>(nincs)</td>
+        <td><code>&amp;PublicKey</code></td>
+        <td>Identity-konzisztencia ellenőrzés — a <code>local_node_id</code>-hez kötött FR34 projekcióval való összehasonlításhoz</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="alert alert-emerald">
+    <strong>Miért nem birtokolja a blockchain modul a kulcsot?</strong> A kulcs anyaga egyetlen ponton kerül kezelésre — a crypto modul <code>Crypto</code> instance-án belül. Ez tiszta security boundary: a blockchain modul memóriaterét nem érinti a privát kulcs, a kulcs-kezelési hibák egyetlen modulban koncentráltak, és a crypto modul backend-választása (Schnorr / BLS, feature flag-eken át) sem érinti a blockchain modult.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">✍️</span>2. Négy aláírási felület — a crypto modul <code>sign</code> / <code>multi_sign</code> hívásán át</h2>
+  <p>A blockchain modulnak négy konkrét aláírási felülete van; mindegyikhez a crypto modul megfelelő metódusát hívja:</p>
+
+  <div class="signing-grid">
+    <div class="signing-card">
+      <span class="fr-num">FR45 + FR54</span>
+      <h4>Block-creator signatures</h4>
+      <p><code>crypto.sign(header_plus_payload_bytes)</code> → <code>Signature</code>. Normál blokk-készítés (FR45) és genesis bootstrap (FR54) egyaránt.</p>
+    </div>
+    <div class="signing-card">
+      <span class="fr-num">FR12</span>
+      <h4>Support-message signatures</h4>
+      <p><code>crypto.multi_sign(support_message_bytes)</code> → <code>MultiSignature</code>. Az FR27 evidence-aggregálás később összevonja ezeket egy <code>AggregatedSignature</code>-rá.</p>
+    </div>
+    <div class="signing-card">
+      <span class="fr-num">FR54</span>
+      <h4>Chain-config content-signature</h4>
+      <p><code>crypto.sign(chain_config_content_bytes)</code> → <code>Signature</code>. Csak genesis bootstrap-on (<code>initiateGenesis(...)</code>), a lokális node = node #0 esetén.</p>
+    </div>
+    <div class="signing-card">
+      <span class="fr-num">FR55</span>
+      <h4>Registration <code>new_key_signature</code></h4>
+      <p><code>crypto.sign(registration_bytes)</code> → <code>Signature</code>. Node-#0 self-issued registration esetén (genesis-szakaszban) a registration tx <code>new_key_signature</code> mezőjéhez.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Miért <code>multi_sign</code> az FR12-höz?</strong> A support-message-eket az FR27 evidence-aggregálási flow később egyetlen <code>AggregatedSignature</code> artefaktumba vonja össze, ezért az aggregation-ready <code>MultiSignature</code> formátum kell. A többi három felületen single-signer <code>Signature</code> artefaktum elegendő.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🔗</span>3. Identity-konzisztencia: blockchain modul lekérdezi a public key-t a crypto modultól</h2>
+  <p>A blockchain modul <strong>nem birtokolja a kulcsot, de fel kell ismernie</strong> ha a crypto modulban tárolt kulcs nem illeszkedik a saját <code>local_node_id</code>-jéhez. Erre szolgál a <code>public_key()</code> accessor:</p>
+
+  <div class="invariant-card">
+    <h4>📜 Az invariáns formálisan</h4>
+    <p>A blockchain modul a crypto modul <code>public_key()</code> accessor-ával lekérdezi a lokális signing key public key-jét, és összehasonlítja az FR34 projekció által <code>local_node_id</code>-hez kötött public key-jel:</p>
+    <div class="invariant-eq">
+      crypto.public_key() == FR34_pubkey_projection(local_node_id, active_chain)
+    </div>
+    <p style="margin-top:14px;"><strong>Genesis bootstrap special case</strong> — ha nincs még aktív chain és <code>local_node_id == 0</code>:</p>
+    <div class="invariant-eq">
+      crypto.public_key() == node_zero_public_key  (FR69)
+    </div>
+  </div>
+
+  <h3>3.1 Mi történik, ha az invariáns sérül?</h3>
+  <p>Ha az invariáns <strong>NEM teljesül</strong> (operator hiba: rossz kulcs van betöltve a crypto modulba a node id-hez képest), a blockchain modul minden FR45 / FR12 / FR54 / FR55 aláírási kísérletet visszautasít — el sem hívja a <code>crypto.sign(...)</code> / <code>crypto.multi_sign(...)</code>-t. A visszautasítás <strong>deterministic Result error</strong> (FR65 typed error path).</p>
+
+  <div class="mermaid-container">
+    <pre class="mermaid">
+flowchart TB
+    START[Identity-konzisztencia ellenorzes] --> CRYPTO[crypto.public_key]
+    CRYPTO --> CHECK{Aktiv chain<br/>letezik?}
+    CHECK -->|IGEN| FR34[FR34 per-node public key<br/>projection local_node_id alapjan]
+    CHECK -->|NEM<br/>genesis bootstrap| FR69{local_node_id == 0?}
+    FR69 -->|IGEN| ANCHOR[node_zero_public_key<br/>FR69 trust anchor]
+    FR69 -->|NEM| FAIL_BOOT[Invariant fail:<br/>nincs ahova illeszteni]
+    FR34 --> MATCH{crypto.public_key<br/>== bound pubkey?}
+    ANCHOR --> MATCH
+    MATCH -->|IGEN| OK[OK:<br/>sign / multi_sign hivasok engedelyezettek]
+    MATCH -->|NEM| REJECT[REJECT minden:<br/>FR45 + FR12 + FR54 + FR55<br/>deterministic Result Err]
+    FAIL_BOOT --> REJECT
+    style START fill:#064e3b,color:#fff
+    style OK fill:#10b981,color:#fff
+    style REJECT fill:#dc2626,color:#fff
+    style FAIL_BOOT fill:#fee2e2
+    </pre>
+  </div>
+
+  <div class="alert alert-emerald">
+    <strong>Felelősség-elválasztás:</strong> A blockchain modul tudja a node identity-t (FR34 projection). A crypto modul tudja a kulcsot (és belül kiszámolt public key-t). A konzisztencia-ellenőrzés a kettő találkozásán történik: a blockchain modul lekérdezi a public key-t, és ő ellenőrzi az illeszkedést.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🔁</span>4. Replay determinism (FR63)</h2>
+  <div class="alert alert-success">
+    <strong>FR63 ↔ FR68 kötés:</strong> a crypto modul signing interface-e determinisztikus az instance kulcsállapota és az input bytes függvényében. Replay során ugyanaz a bemenet ugyanazt az aláírást generálja, feltéve hogy a crypto modul is ugyanazzal a kulccsal van betöltve. (A Schnorr backend deterministic nonce-t használ — runtime RNG függetlenül.)
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">⚠️</span>5. Misconfiguration következménye</h2>
+  <p>Ha az operátor a crypto modulba rossz kulcsot tölt be a <code>local_node_id</code>-hez képest, a <code>crypto.public_key()</code> kimenet NEM egyezik a <code>local_node_id</code>-hez kötött public key-jel. A blockchain modul azonnal <strong>elutasít minden aláírási kísérletet</strong> — el sem hívja a <code>crypto.sign(...)</code> vagy <code>crypto.multi_sign(...)</code>-t:</p>
+
+  <div class="consequence-flow">
+    <div class="consequence-col bad">
+      <h4>✗ ROSSZ: Aláírási kísérletek mind elutasítva</h4>
+      <ul>
+        <li>FR45 block-creation: nincs aláírt blokk</li>
+        <li>FR12 support-message: nincs aláírt support</li>
+        <li>FR54 chain-config content-signature: nem készül</li>
+        <li>FR55 registration new_key_signature: nem készül</li>
+        <li>Determinisztikus error outcome minden próbálkozásra</li>
+      </ul>
+    </div>
+    <div class="consequence-col ok">
+      <h4>✓ JÓ: Chain-following helyes marad</h4>
+      <ul>
+        <li>A node továbbra is konzisztensen olvassa a chain-t</li>
+        <li>FR34 authoritative state projections konzisztensek</li>
+        <li>A node passzív szinten részt vesz a hálózatban</li>
+        <li>Csak a saját aláírt artefaktumok nem készülnek</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert alert-warning">
+    <strong>FR64 structured logs:</strong> a misconfiguration esemény nem „silent" — az FR64 strukturált telemetry log-okon át <strong>jelentve van</strong>. Egy operátor diagnosztikai eszközből látja, hogy a node aláíró felülete blokkolva van identity-mismatch miatt. A recovery a crypto modul felé történő külső operátor beavatkozást igényel (helyes kulcs újrabetöltése a crypto modulba) — a blockchain modult NEM kell érinteni.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🔗</span>6. Kapcsolódó FR-ek</h2>
+  <p>Az FR68 közvetlenül hivatkozik vagy közvetve kötődik a következő FR-ekhez:</p>
+  <div class="related-fr-grid">
+    <div class="related-fr">
+      <span class="fr-num">FR9</span>
+      <span class="fr-desc">Tier 1/3 signature verification — hálózati szinten ez ellenőrzi a node által írt aláírásokat</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR12</span>
+      <span class="fr-desc">Support-message signing — <code>crypto.multi_sign()</code> hívással</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR27</span>
+      <span class="fr-desc">Approval-evidence aggregation — a support <code>MultiSignature</code>-öket aggregálja</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR34</span>
+      <span class="fr-desc">Per-node public key projection — az identity-invariáns ellenőrzésnek forrása aktív chainen</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num"><code>moonblokz-crypto</code></span>
+      <span class="fr-desc">A lokális signing key egyetlen tulajdonosa — <code>sign()</code> + <code>multi_sign()</code> + <code>public_key()</code> interface</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR45</span>
+      <span class="fr-desc">Block-creator signing — a fő aláírási felület</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR54</span>
+      <span class="fr-desc">Genesis bootstrap — chain-config + block #1 aláírások</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR55</span>
+      <span class="fr-desc">Registration <code>new_key_signature</code> — node-#0 self-issued genesis regisztrációhoz</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR63</span>
+      <span class="fr-desc">Replay determinism — a crypto modul kulcs-állapotának stabilitása biztosítja a reprodukálhatóságot</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR64</span>
+      <span class="fr-desc">Structured logs — misconfiguration esemény itt diagnosztizálható</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR65</span>
+      <span class="fr-desc">Public API — identity-mismatch deterministic Result error-ként jön ki (no panic)</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR67</span>
+      <span class="fr-desc"><code>local_node_id</code> init paraméter — az identity-konzisztencia ellenőrzés egyik oldala</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR69</span>
+      <span class="fr-desc"><code>node_zero_public_key</code> — genesis bootstrap-on a trust anchor</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR69</span>
+      <span class="fr-desc"><code>node_zero_public_key</code> — genesis bootstrap-on az invariáns ellenőrzés trust anchor-ja</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">📊</span>7. Összefoglaló — FR68 lényegi pontjai</h2>
+  <div class="summary-cards">
+    <div class="summary-card">
+      <span class="num">🔐</span>
+      <span class="label">Kulcs a crypto modulban</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">A lokális signing key egyetlen tulajdonosa a crypto modul. Blockchain modul NEM birtokolja.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🧩</span>
+      <span class="label">Három metódus</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);"><code>sign()</code> + <code>multi_sign()</code> + <code>public_key()</code> a <code>moonblokz-crypto::CryptoTrait</code>-ből.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">4️⃣</span>
+      <span class="label">Négy aláírási felület</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">FR45+FR54 block (<code>sign</code>), FR12 support (<code>multi_sign</code>), FR54 chain-config (<code>sign</code>), FR55 registration (<code>sign</code>).</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🚫</span>
+      <span class="label">Nincs key in blockchain modul</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">A privát kulcs byte-jai sosem lépnek be a blockchain modul memóriaterébe.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🔗</span>
+      <span class="label">Identity-konzisztencia</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);"><code>crypto.public_key()</code> == FR34 projection (vagy FR69 anchor genesis-en).</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🛑</span>
+      <span class="label">Mismatch → reject</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Identity-mismatch esetén minden FR45/FR12/FR54/FR55 signature production deterministic Result error.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🔁</span>
+      <span class="label">FR63 replay-deterministic</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Ugyanaz a kulcs + ugyanazok a bytes → azonos signature (Schnorr deterministic nonce).</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">📝</span>
+      <span class="label">FR64 telemetry log</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Misconfiguration nem silent — structured log-on diagnosztizálható.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>📋 <strong>MoonBlokz PRD — Functional Requirement 68</strong></p>
+  <p style="margin-top:8px;">Aláírás a crypto modulhoz delegálva — a kulcs sosem lép be a blockchain modulba</p>
+  <p style="margin-top:8px;">Készítve <span class="heart">♥</span> figyelmével a részletekre</p>
+</footer>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { curve: 'basis' } });
+</script>
+</body>
+</html>

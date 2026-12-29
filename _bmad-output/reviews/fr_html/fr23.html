@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR23 – Chain-switch reconciliation (ADR-011 atomic workflow)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #9f1239 0%, #f43f5e 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(159, 18, 57, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #9f1239;
+    border-bottom: 2px solid #fecdd3;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #be123c;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #fff1f2;
+    color: #9f1239;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #fecdd3;
+  }
+  .quote {
+    background: #fff1f2;
+    border-left: 4px solid #f43f5e;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #9f1239;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .state-card {
+    background: linear-gradient(180deg, #fff1f2 0%, white 100%);
+    border: 2px solid #fda4af;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .state-card .icon { font-size: 24px; margin-bottom: 6px; }
+  .state-card h4 {
+    margin: 0 0 6px;
+    font-size: 13.5px;
+    color: #9f1239;
+    font-weight: 700;
+  }
+  .state-card p {
+    margin: 0;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.45;
+  }
+  .zone-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+  }
+  .zone-card.cheap {
+    background: #f0fdf4;
+    border-color: #22c55e;
+  }
+  .zone-card.deep {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+  .zone-card h4 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .zone-card.cheap h4 { color: #14532d; }
+  .zone-card.deep h4 { color: #991b1b; }
+  .zone-card .formula {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+  .zone-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .mempool-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+  }
+  .mempool-card.add {
+    background: #f0fdf4;
+    border-color: #22c55e;
+  }
+  .mempool-card.remove {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+  .mempool-card h4 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .mempool-card.add h4 { color: #14532d; }
+  .mempool-card.remove h4 { color: #991b1b; }
+  .mempool-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .heads-rule {
+    background: linear-gradient(90deg, #fff1f2 0%, #fef2f2 100%);
+    border-left: 4px solid #f43f5e;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 10px 0;
+  }
+  .heads-rule .key {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: #9f1239;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 10px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .heads-rule .desc {
+    font-size: 13.5px;
+    color: #334155;
+    line-height: 1.55;
+  }
+  .heads-rule .desc strong { color: #9f1239; }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #9f1239 0%, #f43f5e 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(159, 18, 57, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  .atomic-banner {
+    background: #1e293b;
+    color: #fda4af;
+    border: 2px solid #f43f5e;
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin: 14px 0;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #fff1f2;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #f43f5e;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #e11d48;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #9f1239;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #9f1239;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.indigo { background: #312e81; }
+  .ref-tag.teal { background: #0f766e; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 23</div>
+  <h1>Chain-switch reconciliation — ADR-011 atomic workflow</h1>
+  <p>Amikor az aktív branch megváltozik és a közös őstől visszafelé snake_chain-méretű (W blokk) retainelt láncdarab elérhető, a blockchain modul step-wise backward+forward walk-ot futtat: minden derived-state projekció (balance, UTXO, vote, creator-order, public-key mapping, max-node-id watermark, ÉS a mempool) per-blokk reverzibilis, így ugyanaz a walk minden projekción lépésenként operál. Deep zone esetén FR58 full-reconstruction path lép működésbe.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR23 szöveg -->
+<section>
+  <h2>1. Az FR23 követelmény szövege (kivonat)</h2>
+  <div class="quote">
+    <strong>Reverzibilitási alapelv</strong>: minden derived-state projekció (balance, UTXO, vote, creator-order, public-key mapping, max-node-id watermark, ÉS a mempool) <strong>per-block reverzibilis</strong> — egy blokk hatása egyetlen blokk tartalmából determinisztikusan visszafordítható és újra alkalmazható. Az FR23 ezért <strong>blokk-szintű lépéses bejárás</strong>: backward walk a previous active head-ről a közös ősig (minden blokk hatását undo-zzuk minden projekción, beleértve a mempool-t — a confirmed tx-ek visszakerülnek), majd forward walk a közös őstől az új active head-ig (minden blokk hatását applikáljuk minden projekción, mempool-eltávolítással). A mempool a többi projekcióval együtt, ugyanazon walk lépéseiben mutál. <strong>Cheap zone</strong>: a node retain a snake_chain-ablak méretű láncdarabot <em>a közös őstől visszafelé</em> (a `D` mélységtől `D − W`-ig). Ezzel a forward walk minden új blokknál ellenőrizni tudja a Tier 2/3 snake_chain replay invariánsokat — a snake_chain ablak a retainelt pre-ancestor szegmensből plusz a már applikált új blokkokból összeáll. Az új ág blokkjai a walk inputja, lépésenként konszumálva. <strong>Deep zone</strong>: ha a közös őstől visszafelé nincs snake_chain méretű retainelt láncdarab, csak a ready-state-szerű full-reconstruction lehetséges (FR58 path).
+  </div>
+  <div class="banner">
+    <span class="icon">🔄</span> Az FR23 az "active branch megváltozása" lépés: <strong>blokk-szintű, lépéses backward+forward walk</strong> minden derived-state projekción (mempool is köztük) — <strong>atomikusan</strong>, közös ős → új tip irányba.
+  </div>
+</section>
+
+<!-- 2. Trigger -->
+<section>
+  <h2>2. Trigger feltételek</h2>
+  <p>Az FR23 csak akkor indul el, ha mindkét feltétel teljesül:</p>
+  <table>
+    <tr>
+      <th style="width: 28%;">Feltétel</th>
+      <th>Részlet</th>
+    </tr>
+    <tr>
+      <td><strong>Active branch változás</strong></td>
+      <td>Az <span class="ref-tag teal">FR22</span> trigger-gate átengedte az új információt, az <span class="ref-tag indigo">FR21</span> ranking-számolás más candidate-et jelölt ki authoritative-ként. Az átkapcsolás tényleges.</td>
+    </tr>
+    <tr>
+      <td><strong>Common ancestor a verification horizonon belül</strong></td>
+      <td>A previous és new active branchek közös ősének sequence-távolsága a tip-től belül van az <span class="ref-tag">FR58</span> által definiált <em>cheap zone</em> tartományon. Csak ebben az esetben futtatja az ADR-011 in-place workflow-t.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 3. Cheap zone vs Deep zone -->
+<section>
+  <h2>3. Cheap zone vs. Deep zone — pontos feltétel</h2>
+  <p>A két zóna közti határ feltétele: <strong>a node rendelkezik-e a közös őstől visszafelé snake_chain méretű (W blokk) retainelt láncdarabbal</strong> (azaz a `D` mélységtől `D − W` mélységig minden blokk lokálisan elérhető). Ez azért szükséges, mert a forward step-wise walk minden új blokknál ellenőrzi a snake_chain preservation replay invariánsokat (FR9 Tier 2 strukturális + Tier 3 state-side); ehhez minden lépésnél W blokk historikus kontextus kell — ez kezdetben teljes egészében a retainelt pre-ancestor szegmensből áll, később a már applikált új blokkok bekerülnek az ablakba. Az új ág blokkjai a walk inputja, lépésenként konszumálva.</p>
+  <div class="grid-2">
+    <div class="zone-card cheap">
+      <h4>✅ Cheap zone — step-wise in-place rollback/replay</h4>
+      <div class="formula">node retain a `D − W ... D` blokk tartományt<br/>(snake_chain ablak <strong>a közös őstől visszafelé</strong>)</div>
+      <p>Az ADR-011 step-wise atomic workflow lefuttatható: blokk-szintű backward walk a közös ősig (undo per-blokk hatás minden projekción + mempool), majd forward walk az új tip-ig (apply per-blokk hatás + mempool eltávolítás). Minden új blokknál a snake_chain ablak a retainelt pre-ancestor szegmens + a már applikált új blokkok kombinációja, így a Tier 2/3 replay invariáns ellenőrzés komplet.</p>
+    </div>
+    <div class="zone-card deep">
+      <h4>🚧 Deep zone — FR58 full-reconstruction</h4>
+      <div class="formula">a node-nak NINCS snake_chain méretű retainelt láncdarabja<br/>a közös őstől visszafelé</div>
+      <p>A step-wise replay nem tudja érvényesíteni a snake_chain preservation invariánsokat: az első új blokkhoz nincs elég W historikus blokk, a `D − W` reference hiányzik. Az egyetlen lehetőség: a teljes új ág validálása ugyanúgy, mint a ready-state-be váltáskor (FR3-szerű full processing pass az új láncon, FR9 Tier 1+2+3 invariáns set). FR58 ezt a path-t definiálja, fallback-to-original-chain szemantikával.</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>A snake_chain ablak felépítése a walk során:</strong> a step-wise forward walk minden új blokkra alkalmazza a per-projekció hatást és validálja a Tier 2/3 replay szabályokat (chain-config replay presence per FR49, balance replay coverage per FR50, carry-forward correctness per FR51, carry-forward acceptance-time validation per FR51, replay-precedence per FR27). Az <em>első</em> új blokk validálásához a teljes W blokkos historikus kontextus a retainelt pre-ancestor szegmensből kerül ki (`D − W ... D`); a <em>második</em> új blokkhoz az ablak egy blokkkal följebb csúszik, így W − 1 retainelt + 1 új blokk áll össze; és így tovább. A `W`-edik új blokk után az ablak már teljesen az új ágon van. A walk így a backward-retainelt szegmensből építi fel az ablakot, lépésenként továbbcsúsztatva.
+  </div>
+</section>
+
+<!-- 4. Atomic workflow -->
+<section>
+  <h2>4. Atomic workflow — step-wise backward + forward walk</h2>
+  <p>Cheap zone esetén az ADR-011 az alábbi <strong>blokk-szintű, lépéses bejárást</strong> futtatja <strong>egyetlen atomikus egységként</strong>. Minden derived-state projekció — a mempool-t is beleértve — <strong>per-blokk reverzibilis</strong>, így ugyanaz a walk minden projekción lépésenként operál. Külső megfigyelő nem lát részleges állapotot (FR24 invariáns).</p>
+  <div class="atomic-banner">⚛️ ATOMIC UNIT — backward walk → forward walk → chain_heads mutation, vagy egyik sem</div>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart TD
+    Trigger([Active branch változás<br/>FR22 → FR21 ranking])
+    Trigger --> Q1{Cheap zone?<br/>snake_chain-méretű láncdarab<br/>a közös őstől VISSZAFELÉ retainelt}
+    Q1 -->|nem - deep zone| Deep[FR58 full-reconstruction<br/>+ fallback-to-original<br/>semantics]:::deep
+    Q1 -->|igen - cheap zone| CA[Common ancestor azonosítása]:::ca
+    CA --> BW[BACKWARD WALK<br/>previous active head → közös ős]:::bw
+    BW --> BWS["minden lépésnél (per-blokk):<br/>• undo balance hatás<br/>• undo UTXO hatás<br/>• undo vote hatás<br/>• undo creator-order hatás<br/>• undo public-key mapping<br/>• undo max-node-id watermark<br/>• mempool: confirmed tx-ek<br/>visszahelyezése (capacity szerint)<br/>• is_on_active_chain ← false"]:::bws
+    BWS --> FW[FORWARD WALK<br/>közös ős → új active head]:::fw
+    FW --> FWS["minden lépésnél (per-blokk):<br/>• apply balance hatás<br/>• apply UTXO hatás<br/>• apply vote hatás<br/>• apply creator-order hatás<br/>• apply public-key mapping<br/>• apply max-node-id watermark<br/>• mempool: confirmed tx-ek eltávolítása<br/>• is_on_active_chain ← true<br/>• Tier 2/3 replay invariáns ellenőrzés"]:::fws
+    FWS --> CH[FR19 chain_heads mutation<br/>active_chain_head_id update<br/>+ orphan Connected→Stored]:::ch
+
+    classDef deep fill:#7f1d1d,stroke:#fca5a5,color:#fee2e2
+    classDef ca fill:#92400e,stroke:#fbbf24,color:#fef3c7
+    classDef bw fill:#1e3a8a,stroke:#93c5fd,color:#dbeafe
+    classDef bws fill:#1e40af,stroke:#bfdbfe,color:#eff6ff
+    classDef fw fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef fws fill:#166534,stroke:#bbf7d0,color:#f0fdf4
+    classDef ch fill:#9f1239,stroke:#fda4af,color:#ffe4e6
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>A walk szemantikája:</strong> a reverzibilitási alapelv szerint <em>egyetlen blokk hatása</em> minden derived-state projekción (balance, UTXO, vote, creator-order, public-key mapping, max-node-id watermark, mempool, seed_source_sequence) determinisztikusan visszafordítható és újra alkalmazható. Minden lépésnél — egy blokk leválasztásánál vagy hozzáadásánál — mindegyik projekció szinkronban, ugyanazon tranzakcióban frissül.
+  </div>
+</section>
+
+<!-- 5. Per-block reversible projections -->
+<section>
+  <h2>5. Per-block reverzibilis projekciók — 8 kategória</h2>
+  <p>A step-wise walk minden lépésénél (egy blokk undo / apply) az alábbi <strong>8 derived-state projekció</strong> szinkronban frissül. Mindegyik <strong>per-block reverzibilis</strong>: a legtöbb a blokk tartalmából determinisztikusan kiszámolható; a <code>seed_source_sequence</code> rollback bounded backward scan-nel. A mempool ugyanúgy egy projekció, mint a többi — ugyanazon walk része.</p>
+  <div class="grid-3">
+    <div class="state-card">
+      <div class="icon">💰</div>
+      <h4>Balance</h4>
+      <p>Account-egyenlegek per-blokk delta. Undo: kreditek/debitek visszafordítása. Apply: új blokk tx-ek hatása.</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">🪙</div>
+      <h4>UTXO</h4>
+      <p>UTXO set per-blokk delta. Undo: spent vissza, created kivéve. Apply: created hozzá, spent kivesz.</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">🗳️</div>
+      <h4>Vote</h4>
+      <p>Per-node vote score projection. Undo: új vote-ok kivonva. Apply: új vote-ok hozzáadva.</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">👥</div>
+      <h4>Creator-order</h4>
+      <p>Creator rotációs sorrend (FR38). Undo: vote-score állapot a régi pozícióra. Apply: új vote-score állapot.</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">🔑</div>
+      <h4>Public-key mapping</h4>
+      <p>node-ID → public-key feloldás. Undo: új mapping eltávolítása. Apply: új mapping hozzáadása.</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">📈</div>
+      <h4>Max-node-id watermark</h4>
+      <p>Allokált node-ID maximum. Undo: korábbi watermark visszaáll. Apply: új max ráhúzva.</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">📥</div>
+      <h4>Mempool</h4>
+      <p>Konfirmált / nem-konfirmált tx-halmaz. Undo: blokk-tx-ek visszahelyezése (capacity szerint). Apply: blokk-tx-ek eltávolítása.</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">📍</div>
+      <h4>seed_source_sequence (FR50)</h4>
+      <p>Per-node <code>u32</code>: jelenlegi seed source blokk sequence-e. Apply: balance entry / registration által érintett node-okra <code>block.sequence</code>. Undo: bounded backward scan (max W lépés a coverage invariáns alapján).</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Egyetlen lépés szemantikája:</strong> a backward walk <em>egy</em> blokk leválasztásakor mind a 8 projekciót szinkronban undo-zza; a forward walk <em>egy</em> blokk hozzáadásakor mind a 8-at applikálja. A mempool confirmed tx-einek visszahelyezése és eltávolítása ugyanúgy per-block delta, mint a balance vagy UTXO változás. A <code>seed_source_sequence</code> rollback nem a blokk tartalmából, hanem bounded backward scan-nel oldódik meg (max W lépés).
+  </div>
+  <div class="warning-box">
+    <strong>Mempool-capacity korlát:</strong> a backward walk lépéseiben a visszahelyezés nem korlátlan. Ha a mempool tele van, néhány visszahelyezés elveszhet (capacity policy szerint) — a tx-ek újra elküldhetők a hálózatra. A másik 6 projekció veszteségmentesen reverzibilis.
+  </div>
+</section>
+
+<!-- 6. Block status markers -->
+<section>
+  <h2>6. Block-status markerek + <code>is_on_active_chain</code> flag</h2>
+  <p>Az átkapcsolás tükrözendő a block-tree-ben (<span class="ref-tag">FR18</span>) is: minden érintett blokk <code>is_on_active_chain</code> 1-bit flag-je flippel, de <strong>egyik blokk sem törlődik</strong> a storage-ból. A flag <strong>per-blokk a step-wise walk része</strong>: a backward walk minden levett blokknál <code>true → false</code>-ra állítja, a forward walk minden hozzáadott blokknál <code>false → true</code>-ra.</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph TD
+    CA([Common Ancestor<br/>is_on_active_chain=true]):::ancestor
+    A1[Previous A seq=N+1<br/>is_on_active_chain<br/>true → FALSE]:::demoted
+    A2[Previous A seq=N+2<br/>is_on_active_chain<br/>true → FALSE]:::demoted
+    A3[Previous TIP seq=N+3<br/>is_on_active_chain<br/>true → FALSE]:::demoted
+    B1[New A seq=N+1<br/>is_on_active_chain<br/>false → TRUE]:::active
+    B2[New A seq=N+2<br/>is_on_active_chain<br/>false → TRUE]:::active
+    B3[New TIP seq=N+3<br/>is_on_active_chain<br/>false → TRUE]:::active
+
+    CA --> A1
+    A1 --> A2
+    A2 --> A3
+    CA --> B1
+    B1 --> B2
+    B2 --> B3
+
+    classDef ancestor fill:#92400e,stroke:#fbbf24,color:#fef3c7
+    classDef active fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef demoted fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    </div>
+  </div>
+  <table>
+    <tr>
+      <th style="width: 30%;">Mit</th>
+      <th>Hogyan</th>
+    </tr>
+    <tr>
+      <td><strong>Backward walk levett blokkjai</strong> (régi active)</td>
+      <td><code>is_on_active_chain</code> flag <code>true → false</code> a backward walk minden lépésénél, abban a tranzakcióban, amikor a per-blokk derived-state undo történik. Demoted side-branch state-be kerülnek.</td>
+    </tr>
+    <tr>
+      <td><strong>Forward walk hozzáadott blokkjai</strong> (új active)</td>
+      <td><code>is_on_active_chain</code> flag <code>false → true</code> a forward walk minden lépésénél, abban a tranzakcióban, amikor a per-blokk derived-state apply történik. Az FR21 branch-value alapján most ők az authoritative chain.</td>
+    </tr>
+    <tr>
+      <td><strong>Common ancestor és előtte</strong></td>
+      <td>Változatlan. <code>is_on_active_chain=true</code> marad — közös ős a két ág között.</td>
+    </tr>
+    <tr>
+      <td><strong>Storage</strong></td>
+      <td>Egyik blokk sem törlődik. Connected/Stored állapotban tovább élnek a block-tree-ben az FR3 ablakon belül.</td>
+    </tr>
+  </table>
+  <div class="success-box">
+    <strong>Miért nem törlés?</strong> Az <span class="ref-tag">FR20</span> multi-branch retention követelmény: a side branch-ek megmaradnak (silent discard tilos). A reconciliation csak <code>is_on_active_chain</code> flippel és újrapozícionál, de nem semmisíti meg.
+  </div>
+  <div class="info-box">
+    <strong>Miért 1-bit flag?</strong> Az <code>is_on_active_chain</code> flag <em>nagyban leegyszerűsíti</em> a "ez a branch csatlakozik-e az aktív lánchoz?" kérdést: nem kell a branch-tipről visszafelé bejárni a teljes ágat, hogy megnézzük, hol találkozik az active láncai egy blokkjával. A chain_heads connection-point recompute O(walk-back-until-flag-true) lesz: a head-től hátrafelé annyi blokkot kell megnézni, amíg az első <code>is_on_active_chain=true</code>-jelölt blokkot meg nem találjuk (vagy a Stored határt el nem érjük). Cheap zone-ban ez tipikusan néhány lépés.
+  </div>
+</section>
+
+<!-- 7. chain_heads mutation -->
+<section>
+  <h2>7. FR19 <code>chain_heads</code> mutation rule</h2>
+  <p>A step-wise walk lezárásaként az FR19 chain_heads tábla az alábbi mutáción megy keresztül — ez ugyanazon atomikus tranzakció része:</p>
+
+  <div class="heads-rule">
+    <span class="key">active_chain_head_id</span>
+    <div class="desc"><strong>Beállítás</strong>: az új active head ID-jára.</div>
+  </div>
+
+  <div class="heads-rule">
+    <span class="key">connection-point recompute (is_on_active_chain-alapú)</span>
+    <div class="desc"><strong>Recompute</strong> minden Connected/Active head-en. Az <span class="ref-tag">FR18</span> <code>is_on_active_chain</code> flag miatt ez <strong>O(walk-back-until-flag-true)</strong>: a head-től hátrafelé annyi blokkot kell megnézni, amíg az első <code>is_on_active_chain=true</code> (azaz aktív láncon levő) blokkot meg nem találjuk. Az új connection-point ez a blokk; ha a Stored határig nem találunk ilyet, a head <code>connected = false</code>.</div>
+  </div>
+
+  <div class="heads-rule">
+    <span class="key">orphaned Connected → Stored</span>
+    <div class="desc">Bármely Connected head, amelynek a fenti walk-back nem talál aktív láncon levő ősblokkot (<code>connected = false</code>), demoted-ra kerül: <code>Stored</code> állapot, <code>last_request_timestamp = 0</code>, <code>branch_value</code> mező törölve.</div>
+  </div>
+
+  <div class="heads-rule">
+    <span class="key">head_ref_count</span>
+    <div class="desc"><strong>NEM</strong> érintett — strukturális mező, nem függ a chain-switch-től.</div>
+  </div>
+
+  <div class="heads-rule">
+    <span class="key">branch_value (still-Connected/Active heads)</span>
+    <div class="desc"><strong>NEM</strong> érintett — az <span class="ref-tag indigo">FR21</span> projection-free, S_tail-relatív incremental modell miatt mind a tail-relatív érték, mind a per-block delta-k változatlanok maradnak (a chain-switch nem mutálja a tail-pointot).</div>
+  </div>
+
+  <div class="heads-rule">
+    <span class="key">is_on_active_chain (per-blokk)</span>
+    <div class="desc">A flag flip a backward+forward walk lépéseiben történik (lásd Section 6); a chain_heads recompute a már kész <code>is_on_active_chain</code> bit-eket olvassa. Ez biztosítja, hogy a connection-point recompute pontosan az új láncot tükrözze.</div>
+  </div>
+</section>
+
+<!-- 8. Deep-zone fallback -->
+<section>
+  <h2>8. Deep-zone fallback — FR58 path</h2>
+  <p>Ha a node-nak <strong>nincs snake_chain-méretű (W blokk) retainelt láncdarabja a közös őstől visszafelé</strong> (azaz a `D − W ... D` tartomány nincs lokálisan elérhető), a step-wise walk az első új blokknál nem tudja érvényesíteni a snake_chain preservation replay invariánsokat (Tier 2/3) — hiányzik a `D − W` reference. Az ADR-011 in-place workflow <strong>nem fut le</strong>. Helyette:</p>
+  <ul>
+    <li><strong>FR58 full-reconstruction path</strong> aktiválódik — a derived state ready-state-szerű full processing pass-on újraépül az új láncon (FR3-szerű, FR9 Tier 1+2+3 invariáns set), nem step-wise walk-on.</li>
+    <li>FR58 saját <strong>trigger discipline</strong>-ja érvényesül — nem minden deep-zone chain-switch indítja el azonnal a procedurát.</li>
+    <li><strong>Fallback-to-original-chain semantics</strong>: ha a full-reconstruction sikertelen vagy lehetetlen, a node visszatér az eredeti active láncra — a switch nem érvényesül.</li>
+  </ul>
+  <div class="danger-box">
+    <strong>Miért nem step-wise walk?</strong> A step-wise walk minden lépésénél a Tier 2/3 replay invariánsokat is ellenőrzi (chain-config replay presence per FR49, balance replay coverage per FR50, carry-forward correctness per FR51, carry-forward acceptance-time validation per FR51, replay-precedence per FR27). Ezekhez minden új blokkra W blokk historikus kontextus kell. A walk az ablakot a retainelt pre-ancestor szegmensből (régi aktív láncon, `D − W ... D`) építi fel kezdetben, később már applikált új blokkokkal kombinálva. Ha a backward retainelt szegmens hiányzik (deep zone), az első új blokkra már nincs `W` blokk kontextus — a step-wise validáció nem fut. Csak a ready-state-szerű full reconstruction adhat konzisztens állapotot.
+  </div>
+</section>
+
+<!-- 9. Összefoglaló -->
+<section>
+  <h2>9. Összefoglaló — az FR23 kulcspontjai</h2>
+  <ul class="summary">
+    <li><strong>Reverzibilitási alapelv</strong>: minden derived-state projekció (balance, UTXO, vote, creator-order, public-key mapping, max-node-id watermark, mempool) per-block reverzibilis — egy blokk hatása determinisztikusan undo-zható és apply-olható.</li>
+    <li>Trigger: aktív branch változás (FR22→FR21) + cheap zone — a node retain snake_chain-méretű (W blokk) láncdarabot <strong>a közös őstől visszafelé</strong> (`D − W ... D`). Az új ág blokkjai a walk lépésenkénti inputjai.</li>
+    <li>A teljes folyamat <strong>egyetlen atomikus egység</strong>: külső megfigyelő nem lát részleges állapotot (FR24 invariáns).</li>
+    <li><strong>Step-wise backward + forward walk</strong>: previous-active head → közös ős (undo per-blokk hatás minden 7 projekción), majd közös ős → új active head (apply per-blokk hatás + Tier 2/3 invariáns ellenőrzés).</li>
+    <li>7 derived-state projekció: <em>balance, UTXO, vote, creator-order, public-key mapping, max-node-id watermark, mempool</em>; mindegyik per-blokk reverzibilis és ugyanazon walk része.</li>
+    <li>Mempool: visszahelyezés a backward walk lépéseiben (capacity szerint), eltávolítás a forward walk lépéseiben.</li>
+    <li><span class="ref-tag">FR18</span> <code>is_on_active_chain</code> flag flip per-blokk a walk lépéseiben (true→false a backward, false→true a forward walk-on); minden blokk megőrződik a storage-ban (FR20 retention).</li>
+    <li>chain_heads mutation: <code>active_chain_head_id</code> set, connection-point recompute O(walk-back-until-flag-true), orphan Connected→Stored; <code>head_ref_count</code> és <code>branch_value</code> változatlan (FR21 projection-free incremental modell).</li>
+    <li>Deep zone (a közös őstől visszafelé nincs snake_chain-méretű retainelt láncdarab) → FR58 ready-state-szerű full-reconstruction + fallback-to-original-chain semantics.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#9f1239',
+      primaryBorderColor: '#fda4af',
+      primaryTextColor: '#ffe4e6',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR69 – node_zero_public_key trust anchor</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --primary-dark: #500724;
+    --primary-mid: #be185d;
+    --primary-light: #f9a8d4;
+    --accent: #fbcfe8;
+    --bg: #fdf2f8;
+    --card-bg: #ffffff;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #fbcfe8;
+    --success: #059669;
+    --warning: #d97706;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-mid) 50%, var(--primary-light) 100%);
+    color: white;
+    padding: 48px 32px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(80, 7, 36, 0.3);
+  }
+  header .fr-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 6px 18px;
+    border-radius: 24px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+  }
+  header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  header .subtitle {
+    font-size: 18px;
+    opacity: 0.95;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 32px;
+  }
+  .quote-box {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-mid));
+    color: white;
+    padding: 32px;
+    border-radius: 16px;
+    margin-bottom: 48px;
+    font-size: 14px;
+    font-style: italic;
+    box-shadow: 0 8px 30px rgba(80, 7, 36, 0.2);
+    position: relative;
+  }
+  .quote-box::before {
+    content: '"';
+    font-size: 100px;
+    position: absolute;
+    top: -20px;
+    left: 12px;
+    opacity: 0.2;
+    font-family: Georgia, serif;
+  }
+  .quote-box .quote-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.9;
+    margin-bottom: 12px;
+    font-style: normal;
+    font-weight: 700;
+  }
+  section {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 14px rgba(80, 7, 36, 0.08);
+    border-left: 5px solid var(--primary-light);
+  }
+  section h2 {
+    color: var(--primary-dark);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section h2 .icon {
+    background: linear-gradient(135deg, var(--primary-mid), var(--primary-light));
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 2px 8px rgba(190, 24, 93, 0.3);
+  }
+  section h3 {
+    color: var(--primary-mid);
+    font-size: 19px;
+    font-weight: 600;
+    margin-top: 24px;
+    margin-bottom: 12px;
+  }
+  section p {
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+  section ul, section ol {
+    margin-left: 24px;
+    margin-bottom: 14px;
+  }
+  section li {
+    margin-bottom: 8px;
+  }
+  code {
+    background: #fce7f3;
+    color: var(--primary-dark);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    font-weight: 600;
+  }
+  .central-thesis {
+    background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+    border-left-color: var(--primary-dark);
+    border: 2px solid var(--border);
+  }
+  .central-thesis .thesis-stmt {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    padding: 18px;
+    background: white;
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-light);
+    margin: 16px 0;
+  }
+  .mermaid-container {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-success { background: #d1fae5; color: #065f46; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger  { background: #fee2e2; color: #991b1b; }
+  .badge-info    { background: #dbeafe; color: #1e40af; }
+  .badge-rose    { background: #fce7f3; color: var(--primary-dark); }
+  .enforcement-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 20px 0;
+  }
+  @media (max-width: 720px) {
+    .enforcement-grid { grid-template-columns: 1fr; }
+  }
+  .enforcement-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    border-top: 5px solid var(--primary-mid);
+    box-shadow: 0 4px 12px rgba(80, 7, 36, 0.06);
+    transition: all 0.2s;
+  }
+  .enforcement-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(80, 7, 36, 0.18);
+  }
+  .enforcement-card .site-letter {
+    display: inline-block;
+    background: var(--primary-dark);
+    color: white;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    text-align: center;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+  .enforcement-card h4 {
+    color: var(--primary-dark);
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .enforcement-card .check {
+    background: #fef2f2;
+    border-left: 3px solid var(--danger);
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #7f1d1d;
+  }
+  .enforcement-card .check strong { color: var(--danger); }
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .info-table th {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-mid));
+    color: white;
+    padding: 14px 18px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .info-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .info-table tr:last-child td { border-bottom: none; }
+  .info-table tr:hover { background: #fdf2f8; }
+  .alert {
+    padding: 18px 22px;
+    border-radius: 10px;
+    margin: 18px 0;
+    border-left: 5px solid;
+  }
+  .alert-info {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+  }
+  .alert-warning {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #78350f;
+  }
+  .alert-success {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #064e3b;
+  }
+  .alert-danger {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+  }
+  .alert-rose {
+    background: linear-gradient(135deg, #fdf2f8, #fce7f3);
+    border-color: var(--primary-mid);
+    color: var(--primary-dark);
+  }
+  .anchor-rule {
+    background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+    border: 3px solid var(--primary-mid);
+    border-radius: 14px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .anchor-rule h4 {
+    color: var(--primary-dark);
+    font-size: 18px;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .anchor-rule .rule-quote {
+    background: white;
+    padding: 16px;
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-mid);
+    margin: 12px 0;
+    font-style: italic;
+    color: var(--primary-dark);
+  }
+  .not-list {
+    list-style: none;
+    margin-left: 0 !important;
+  }
+  .not-list li {
+    background: white;
+    border-left: 4px solid var(--danger);
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .not-list li::before {
+    content: "✗ NEM: ";
+    font-weight: 800;
+    color: var(--danger);
+  }
+  .tier-promotion {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: center;
+    margin: 20px 0;
+  }
+  @media (max-width: 720px) {
+    .tier-promotion { grid-template-columns: 1fr; }
+  }
+  .tier-col {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 2px solid var(--border);
+  }
+  .tier-col.before {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-color: var(--warning);
+  }
+  .tier-col.after {
+    background: linear-gradient(135deg, #fdf2f8, #fce7f3);
+    border-color: var(--primary-mid);
+  }
+  .tier-col h4 {
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+  .tier-col.before h4 { color: #78350f; }
+  .tier-col.after h4 { color: var(--primary-dark); }
+  .tier-arrow {
+    font-size: 36px;
+    color: var(--primary-mid);
+    text-align: center;
+    font-weight: 800;
+  }
+  .yes-box {
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    border: 2px solid var(--success);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 16px 0;
+  }
+  .yes-box::before {
+    content: "✓ IGEN: ";
+    font-weight: 800;
+    color: var(--success);
+  }
+  .consequence-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 20px 0;
+  }
+  @media (max-width: 720px) {
+    .consequence-flow { grid-template-columns: 1fr; }
+  }
+  .consequence-col {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+  .consequence-col.bad {
+    border-color: var(--danger);
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+  }
+  .consequence-col.ok {
+    border-color: var(--success);
+    background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+  }
+  .consequence-col h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .consequence-col.bad h4 { color: #7f1d1d; }
+  .consequence-col.ok h4 { color: #065f46; }
+  .related-fr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .related-fr {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .related-fr .fr-num {
+    font-weight: 800;
+    color: var(--primary-dark);
+    font-size: 18px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .related-fr .fr-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .summary-card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    border-top: 5px solid var(--primary-light);
+    box-shadow: 0 4px 12px rgba(80, 7, 36, 0.06);
+    transition: all 0.25s;
+  }
+  .summary-card:hover {
+    border-top-color: var(--primary-dark);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(80, 7, 36, 0.18);
+  }
+  .summary-card .num {
+    font-size: 30px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .summary-card .label {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  footer {
+    text-align: center;
+    padding: 40px 32px;
+    color: var(--text-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+  }
+  footer .heart { color: var(--primary-mid); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="fr-badge">FUNCTIONAL REQUIREMENT 69</div>
+  <h1>Trust anchor: <code style="background:rgba(255,255,255,0.15);color:white;">node_zero_public_key</code></h1>
+  <p class="subtitle">A blockchain modul kód-szintű, konstrukciós idejű trust anchor paramétere a node #0 identitásához — a teljes modul-instance életciklusa alatt immutable, kanonikus, és minden enforcement helyszínen elsőbbséget élvező hivatkozási pont.</p>
+</header>
+
+<main>
+
+<div class="quote-box">
+  <div class="quote-label">📜 PRD idézet — FR69</div>
+  „The blockchain module shall accept a code-level initialization parameter <code style="background:rgba(255,255,255,0.2);color:white;">node_zero_public_key</code> supplied at module construction time. This parameter is the canonical, immutable trust anchor for node #0's identity for the lifetime of the module instance, with the same code-level / immutable / not-exposed characteristics as the FR67 init parameter. Authoritative-anchor rule: any received or locally-created blockchain artifact whose content asserts a node #0 public key different from <code style="background:rgba(255,255,255,0.2);color:white;">node_zero_public_key</code> constitutes exact evidence of invalidity per FR16 and shall be rejected at the earliest evaluable point. The specific intake-time check sites that enforce this rule — registration transactions with <code style="background:rgba(255,255,255,0.2);color:white;">new_node_id == 0</code> (FR54), balance-block NodeInfo entries with <code style="background:rgba(255,255,255,0.2);color:white;">owner == 0</code> (FR50), and chain-config block content-signatures (FR7) — are specified at FR9 Tier 1 trust-anchor checks (i) (ii) (iii). Because <code style="background:rgba(255,255,255,0.2);color:white;">node_zero_public_key</code> is available from module construction onward — earlier than the FR8 chain-config tentative load and earlier than any active-chain projection — these checks are evaluable at Tier 1 intake-time without requiring connected-ancestry derivation. Misconfiguration. If the module is initialized with a <code style="background:rgba(255,255,255,0.2);color:white;">node_zero_public_key</code> that disagrees with the chain's actual node #0, every block on that chain will fail these checks and the local node will never converge. Recovery requires external operator action to re-initialize with the correct parameter."
+</div>
+
+<section class="central-thesis">
+  <h2><span class="icon">⚓</span>Központi tézis</h2>
+  <p>Az FR69 a második kód-szintű inicializációs paramétert vezeti be (FR67 → <code>local_node_id</code>, FR69 → <code>node_zero_public_key</code>; az FR68 nem init paraméter, hanem architekturális szabály a crypto modulhoz delegált aláírásról). Ez a paraméter a <strong>node #0 identitásának</strong> kanonikus, immutable <strong>trust anchor</strong>-ja a teljes modul-instance életciklusa alatt.</p>
+  <div class="thesis-stmt">
+    Az „authoritative-anchor rule" az FR69 lényege: bármilyen blockchain artefaktum, amelynek tartalma a node #0 public key-ét <strong>az anchortól eltérőnek</strong> állítja, az FR16 szerinti <em>exact evidence of invalidity</em>-t képez, és a <strong>legkorábbi értékelhető ponton</strong> elutasítandó.
+  </div>
+  <p>Az FR69 három enforcement helyszínen működik (genesis block #0 regisztráció, balance block NodeInfo[owner==0], chain-config content-signature), és <strong>fontos tier promotion</strong>-t hajt végre: az FR7 / FR54 / FR50 ellenőrzések a Tier 1 intake-time-ra emelkednek — <strong>nincs szükség connected-ancestry derivation-re</strong>, mert az anchor azonnal elérhető.</p>
+
+  <div class="mermaid-container">
+    <pre class="mermaid">
+graph TB
+    CTOR[Module konstrukcio] --> PARAM[node_zero_public_key<br/>code-level parameter]
+    PARAM --> ANCHOR[Canonical immutable trust anchor<br/>node 0 identity<br/>module instance lifetime]
+    ANCHOR --> A[a Genesis block 0<br/>registration new_public_key]
+    ANCHOR --> B[b Balance block NodeInfo<br/>FR50 owner==0 entry]
+    ANCHOR --> C[c Chain-config block<br/>FR7 content-signature]
+    style PARAM fill:#500724,color:#fff
+    style ANCHOR fill:#be185d,color:#fff
+    style A fill:#fce7f3
+    style B fill:#fce7f3
+    style C fill:#fce7f3
+    </pre>
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🔧</span>1. A paraméter karakterisztikája</h2>
+  <p>Az FR69 paraméter precíz definíciója:</p>
+
+  <table class="info-table">
+    <thead>
+      <tr><th>Tulajdonság</th><th>Érték</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Név</strong></td>
+        <td><code>node_zero_public_key</code></td>
+      </tr>
+      <tr>
+        <td><strong>Típus</strong></td>
+        <td>Public key érték — a kriptográfiai backend public-key reprezentációjának megfelelően</td>
+      </tr>
+      <tr>
+        <td><strong>Szint</strong></td>
+        <td><span class="badge badge-rose">Code-level</span> — Rust API konstrukciós paraméter</td>
+      </tr>
+      <tr>
+        <td><strong>Ideje</strong></td>
+        <td>Module construction time (egyetlen alkalom)</td>
+      </tr>
+      <tr>
+        <td><strong>Élettartam</strong></td>
+        <td>A modul-instance teljes élettartama — <strong>immutable trust anchor</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Szerep</strong></td>
+        <td>Kanonikus identitás-anchor node #0 számára</td>
+      </tr>
+      <tr>
+        <td><strong>Elérhetőség</strong></td>
+        <td>Construction-time óta <strong>azonnal</strong> elérhető — még az FR8 chain-config tentative load előtt, és bármilyen active-chain projection előtt</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="alert alert-rose">
+    <strong>Miért „trust anchor"?</strong> Egy blockchain hálózat „trust"-jának valahol gyökereznie kell. A kriptográfiai trust chain kezdőpontja node #0 — a hálózat alapítója. Ha node #0 public key-ét nem ismernénk előre, akkor minden ellenőrzést a chainből kellene rekurzívan kibogozni. Az FR69 ezt megoldja: a modul <em>már a konstrukciós idejében</em> tudja, ki node #0.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🚫</span>2. Három tilalom</h2>
+  <p>Az FR69 ugyanazt a három tilalmat rögzíti, mint az FR67 és FR68 hasonló paraméterei:</p>
+
+  <ul class="not-list">
+    <li><strong>chain-config-derived</strong> — A <code>node_zero_public_key</code> NEM származtatott a chain-configból. A chain-config bizalom-szintje másodlagos a trust anchor-hoz képest — a logika fordított.</li>
+    <li><strong>configuration_module exposed</strong> — A <code>node_zero_public_key</code> NEM érhető el a <code>configuration_module</code>-on át. A trust anchor kód-szintű, nem chain-config-derived érték.</li>
+    <li><strong>Runtime event-tel módosítható</strong> — Semmilyen futás közben érkező esemény nem cseréli ki az anchor-t. Egy node nem „változtathatja meg ki node #0".</li>
+  </ul>
+
+  <div class="yes-box">
+    A <code>node_zero_public_key</code> <strong>immutable</strong> a modul-instance teljes élettartama alatt — egy „rögzítettség", aminek a hiánya az egész FR jelentését érvénytelenítené.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">⚖️</span>3. Az authoritative-anchor rule</h2>
+
+  <div class="anchor-rule">
+    <h4>📜 A szabály formálisan</h4>
+    <div class="rule-quote">
+      „Bármely fogadott vagy lokálisan készített blockchain artefaktum, amelynek tartalma a node #0 public key-ét <strong>a <code>node_zero_public_key</code>-tól eltérőnek állítja</strong>, az FR16 szerinti <em>exact evidence of invalidity</em>-t képezi, és <strong>a legkorábbi értékelhető ponton</strong> elutasítandó."
+    </div>
+    <p style="margin-top:14px;">A szabály alkalmazási köre <strong>uniform</strong>: nem számít, hogy a node helyileg készíti vagy a hálózatról fogadja az artefaktumot — ha node #0-ra vonatkozó állítás van benne, az anchorral összevetődik.</p>
+  </div>
+
+  <h3>3.1 A három kulcsfogalom</h3>
+  <div class="enforcement-grid">
+    <div class="enforcement-card">
+      <h4>🔍 „Asserts a node #0 public key"</h4>
+      <p>Egy artefaktum akkor érintett, ha a tartalmában <em>kifejezetten</em> tartalmaz egy állítást node #0 public key-éről (pl. egy regisztrációs tx-ben, egy NodeInfo entry-ben, vagy egy content-signature ellenőrzés implicit referenciájaként).</p>
+    </div>
+    <div class="enforcement-card">
+      <h4>📌 „Exact evidence per FR16"</h4>
+      <p>Az FR16 a „exact evidence of invalidity" fogalmat definiálja. Egy <em>exact</em> evidence azt jelenti: bizonyíthatóan invalid, nincs „heuristic" vagy „might be" — <strong>bizonyított</strong> ellentmondás.</p>
+    </div>
+    <div class="enforcement-card">
+      <h4>⏱️ „Earliest evaluable point"</h4>
+      <p>A check-et akkor kell végrehajtani, amikor először lehetséges. Mivel az anchor construction-time óta elérhető, ez gyakran az FR9 Tier 1 intake (bytes-szintű check) szintje.</p>
+    </div>
+    <div class="enforcement-card">
+      <h4>🚫 „Rejected & not stored"</h4>
+      <p>A mismatch-elő blokk <strong>nem kerül tárolásra</strong> — még átmeneti tracking-re sem. FR10 Invalid-evidence classification azonnali.</p>
+    </div>
+  </div>
+
+  <div class="mermaid-container">
+    <pre class="mermaid">
+flowchart TB
+    BLOCK[Bejovo blockchain artifact] --> ASSERT{Tartalmaz<br/>node #0 public key<br/>asszertaciot?}
+    ASSERT -->|NEM| OK[Folytatas normalisan]
+    ASSERT -->|IGEN| COMPARE{Egyezik a<br/>node_zero_public_key<br/>anchorral?}
+    COMPARE -->|IGEN| OK
+    COMPARE -->|NEM| EVIDENCE[FR16 exact evidence<br/>of invalidity]
+    EVIDENCE --> TIER1[FR9 Tier 1<br/>intake-time rejection]
+    TIER1 --> INVALID[FR10 Invalid-evidence<br/>classification]
+    INVALID --> NOSTORE[Block NEM tarolva]
+    NOSTORE --> LOG[FR17 log:<br/>node-zero-key-mismatch-discarded]
+    style EVIDENCE fill:#dc2626,color:#fff
+    style TIER1 fill:#dc2626,color:#fff
+    style NOSTORE fill:#fee2e2
+    style OK fill:#d1fae5
+    </pre>
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🎯</span>4. Enforcement helyszínek — FR9 és FR7</h2>
+  <p>A node #0 anchor három intake-time check-ben érvényesül; ezeket nem itt, hanem a vonatkozó FR-ek részletezik:</p>
+
+  <ul>
+    <li><strong>FR9 Tier 1 trust-anchor checks (i, ii, iii)</strong> — registration tx-ek <code>new_node_id == 0</code>-val, balance-block NodeInfo entry-k <code>owner == 0</code>-val, és chain-config blokkok content-signature-jei az anchor ellen.</li>
+    <li><strong>FR7</strong> — chain-config block content-signature verification, amely most az anchor ellen történik (a connected-ancestry derivation felülírva).</li>
+  </ul>
+
+  <div class="alert alert-info">
+    <strong>Miért Tier 1?</strong> A <code>node_zero_public_key</code> construction time óta elérhető — korábban mint az FR8 chain-config tentative load és bármilyen active-chain projection. Ezért minden anchor-alapú check kiértékelhető a block byte-okból azonnal, anélkül hogy connected ancestry-t kellene végigjárni.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">⚠️</span>5. Misconfiguration — soha-nem-konvergáló node</h2>
+
+  <p>Az operátor új node-ot indít, hogy egy meglévő chainhez csatlakozzon. <strong>Helytelen</strong> <code>node_zero_public_key</code> értéket konfigurál (pl. véletlenül egy másik hálózat anchorát adta meg). Mi történik?</p>
+
+  <div class="consequence-flow">
+    <div class="consequence-col bad">
+      <h4>✗ KRITIKUS: Soha-nem-konvergálás</h4>
+      <ul>
+        <li>A node csatlakozik a hálózathoz.</li>
+        <li>Blokkok érkeznek — beleértve a chain-config block-ot és balance blockokat.</li>
+        <li>Az FR69 enforcement helyszínek (b) és (c) <strong>minden blokk-ot elutasítanak</strong>, mert a node #0 public key NEM egyezik az anchorral.</li>
+        <li>A node soha nem építi fel a chain replikáját — <strong>SOHA nem konvergál</strong>.</li>
+        <li>Logokban tömegével: <code>node-zero-key-mismatch-discarded</code>.</li>
+      </ul>
+    </div>
+    <div class="consequence-col ok">
+      <h4>✓ Recovery: külső operator action</h4>
+      <ul>
+        <li>Az operátor az FR64 strukturált logokból azonnal látja, hogy <code>node-zero-key-mismatch-discarded</code> dominál.</li>
+        <li>A node-ot újra kell inicializálni a <strong>helyes</strong> <code>node_zero_public_key</code> értékkel.</li>
+        <li>Ezzel modul-újrakonstrukció történik (új instance), és a node ezúttal képes konvergálni.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mermaid-container">
+    <pre class="mermaid">
+flowchart TB
+    OP[Operator hiba:<br/>rossz node_zero_public_key<br/>set up-kor] --> JOIN[Node csatlakozik<br/>letezo chainhez]
+    JOIN --> RECV[Blokkok erkeznek]
+    RECV --> CHECK[FR69 anchor check]
+    CHECK --> FAIL[MINDEN blokk:<br/>FR16 invalid evidence]
+    FAIL --> NOCONV[Local node:<br/>SOHA nem konvergal]
+    NOCONV --> LOG[FR64 + FR17 logs:<br/>node-zero-key-mismatch-discarded]
+    NOCONV --> RECOV[Recovery:<br/>kulso operator action]
+    RECOV --> REINIT[Module ujrainicializalas<br/>helyes anchorral]
+    REINIT --> DONE[Helyes anchor + reset<br/>= node konvergal]
+    style OP fill:#dc2626,color:#fff
+    style FAIL fill:#dc2626,color:#fff
+    style NOCONV fill:#dc2626,color:#fff
+    style LOG fill:#fef3c7
+    style RECOV fill:#fef3c7
+    style REINIT fill:#d1fae5
+    style DONE fill:#d1fae5
+    </pre>
+  </div>
+
+</section>
+
+<section>
+  <h2><span class="icon">🔗</span>6. Kapcsolódó FR-ek</h2>
+  <p>Az FR69 közvetlenül vagy közvetve sok FR-rel áll kapcsolatban:</p>
+  <div class="related-fr-grid">
+    <div class="related-fr">
+      <span class="fr-num">FR7</span>
+      <span class="fr-desc">Chain-config content-signature — a connected-ancestry derivation FELÜLÍRVA</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR8</span>
+      <span class="fr-desc">Chain-config tentative load — az anchor KORÁBBAN elérhető mint ez</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR9</span>
+      <span class="fr-desc">Tier 1 intake-time check — itt érvényesül az anchor-alapú reject</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR10</span>
+      <span class="fr-desc">Invalid-evidence classification — mismatch ide kerül</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR16</span>
+      <span class="fr-desc">Exact evidence of invalidity — az anchor-mismatch ennek minősül</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR17</span>
+      <span class="fr-desc">Log records — kibővítve <code>node-zero-key-mismatch-discarded</code> variánssal</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR50</span>
+      <span class="fr-desc">Balance block NodeInfo — anchor enforcement helyszín (b)</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR54</span>
+      <span class="fr-desc">Genesis bootstrap — anchor enforcement helyszín (a)</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR63</span>
+      <span class="fr-desc">Replay determinism — az anchor stabilitása biztosítja</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR64</span>
+      <span class="fr-desc">Structured logs — misconfiguration itt diagnosztizálható</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR67</span>
+      <span class="fr-desc"><code>local_node_id</code> — testvér init paraméter (identity)</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR68</span>
+      <span class="fr-desc">Aláírás a crypto modulhoz delegálva — genesis bootstrap-on az identity-konzisztencia ellenőrzés ezt az anchor-t használja</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">📊</span>7. Összefoglaló — FR69 lényegi pontjai</h2>
+  <div class="summary-cards">
+    <div class="summary-card">
+      <span class="num">⚓</span>
+      <span class="label"><code>node_zero_public_key</code></span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Code-level, construction-time, immutable trust anchor.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🛡️</span>
+      <span class="label">Canonical anchor</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Node #0 identity egyetlen authoritative forrása a teljes modul-instance életciklusa alatt.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">3️⃣</span>
+      <span class="label">Három enforcement helyszín</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">FR9 Tier 1 (i) registration tx, (ii) NodeInfo[owner==0], (iii) chain-config content-signature.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🚫</span>
+      <span class="label">Három tilalom</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">NEM chain-config-derived, NEM configuration_module, NEM runtime-modifiable.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">⬆️</span>
+      <span class="label">Construction-time available</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Az anchor a modul-konstrukciótól elérhető → FR9 Tier 1 intake-time check (FR8 chain-config tentative load előtt).</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">⚠️</span>
+      <span class="label">Never-converges misconfig</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Rossz anchor → minden blokk reject → SOHA nem konvergál (MVP: csak operator recovery).</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>📋 <strong>MoonBlokz PRD — Functional Requirement 69</strong></p>
+  <p style="margin-top:8px;">Trust anchor: <code>node_zero_public_key</code> — node #0 identity kanonikus, immutable forrása</p>
+  <p style="margin-top:8px;">Készítve <span class="heart">♥</span> figyelmével a részletekre</p>
+</footer>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { curve: 'basis' } });
+</script>
+</body>
+</html>

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoonBlokz Architecture — Step 5: Crate-split &amp; ownership</title>
+<style>
+  :root {
+    --fg: #1a1a1a;
+    --fg-soft: #4a4a4a;
+    --bg: #ffffff;
+    --bg-soft: #f5f5f7;
+    --accent: #0066cc;
+    --accent-soft: #e8f0fa;
+    --warn: #b76e00;
+    --warn-soft: #fff3cd;
+    --ok: #1a5e1a;
+    --ok-soft: #d1f0d1;
+    --border: #d9d9d9;
+    --code-bg: #f5f5f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 0 1.5rem 4rem 1.5rem;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  h1 { font-size: 2rem; margin-top: 0; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+  h2 { font-size: 1.5rem; margin-top: 3rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; color: var(--accent); }
+  h3 { font-size: 1.2rem; margin-top: 2rem; color: var(--fg); }
+  h4 { font-size: 1rem; margin-top: 1.2rem; color: var(--fg-soft); }
+  p { margin: 0.6rem 0; }
+  pre, code { font-family: "SF Mono", "Menlo", "Consolas", monospace; font-size: 0.88rem; }
+  pre {
+    background: var(--code-bg);
+    padding: 1rem 1.2rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    line-height: 1.5;
+  }
+  code { background: var(--code-bg); padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.9em; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95rem; }
+  th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+  th { background: var(--bg-soft); font-weight: 600; }
+  tr:nth-child(even) { background: #fafafa; }
+  blockquote { border-left: 4px solid var(--accent); padding: 0.5rem 1rem; margin: 1rem 0; background: var(--accent-soft); border-radius: 0 4px 4px 0; }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin: 0.3rem 0; }
+  .mermaid {
+    text-align: center;
+    margin: 1.5rem 0;
+    background: var(--bg-soft);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .badge-ok { background: var(--ok-soft); color: var(--ok); }
+  .badge-todo { background: var(--warn-soft); color: var(--warn); }
+  .badge-prd { background: #e8d6f5; color: #5d2a8a; }
+  .header-meta { color: var(--fg-soft); font-size: 0.9rem; margin: 0.3rem 0 1.5rem 0; }
+  .tldr { background: var(--accent-soft); padding: 1rem 1.5rem; border-radius: 8px; border-left: 4px solid var(--accent); }
+  .tldr p { margin: 0.3rem 0; }
+  .note-block { background: var(--warn-soft); padding: 0.8rem 1.2rem; border-radius: 6px; border-left: 4px solid var(--warn); margin: 1rem 0; font-size: 0.95rem; }
+  .nav { background: var(--bg-soft); padding: 1rem 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
+  .nav ul { margin: 0; padding-left: 1.2rem; }
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+</style>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    themeVariables: {
+      primaryColor: '#e8f0fa',
+      primaryTextColor: '#1a1a1a',
+      primaryBorderColor: '#0066cc',
+      lineColor: '#4a4a4a',
+      fontSize: '14px',
+    },
+    flowchart: { curve: 'basis', padding: 20 },
+    sequence: { useMaxWidth: true, mirrorActors: false }
+  });
+</script>
+</head>
+<body>
+
+<h1>MoonBlokz Architecture — Step 5</h1>
+<p class="header-meta">
+  Crate-split &amp; ownership pattern · <code>moonblokz-blockchain</code> + <code>moonblokz-mempool</code> + <code>moonblokz-vote</code><br>
+  Készült: 2026-06-15 · Architektúra workflow (BMAD bmad-create-architecture, Step 5)
+</p>
+
+<div class="tldr">
+  <p><strong>TL;DR.</strong> A <code>moonblokz-blockchain</code> (sync core) három különálló no_std / no-alloc crate-be tagolódik:
+    <code>moonblokz-blockchain</code> (Chain Knowledge Core),
+    <code>moonblokz-mempool</code> (compact pending tx storage),
+    <code>moonblokz-vote</code> (per-node vote score + creator-order).</p>
+  <p>A blockchain crate <strong>példányosítja és step-elteti</strong> a két alkrate-et — más kód nem importálja őket közvetlenül.
+  A PRNG seedek hierarchikusan derived-ek: blockchain root seed → mempool sub-seed. Production node-okon distinct seedek → cross-node divergence; tesztekben fix seed → reproducible.</p>
+</div>
+
+<div class="nav">
+  <strong>Navigáció:</strong>
+  <ul>
+    <li><a href="#overview">1. Crate-szintű architektúra</a></li>
+    <li><a href="#prng">2. PRNG seed-hierarchia</a></li>
+    <li><a href="#mempool">3. moonblokz-mempool teljes API</a></li>
+    <li><a href="#vote">4. moonblokz-vote teljes API</a></li>
+    <li><a href="#flows">5. Kritikus interaction flow-k</a></li>
+    <li><a href="#not-in">6. Mit NEM tartalmaznak az alkrate-ek</a></li>
+    <li><a href="#cargo">7. Cargo.toml vázlatok</a></li>
+    <li><a href="#decisions">8. Lezárt döntések</a></li>
+    <li><a href="#refactor-tasks">9. Implementation refactor tasks</a></li>
+  </ul>
+</div>
+
+<h2 id="overview">1. Crate-szintű architektúra</h2>
+
+<p>A blockchain core crate (<code>moonblokz-blockchain</code>) függ a két alkrate-től és birtokol egy-egy struct-példányt mindkettőből. Külső kód (radio, bridge, simulator) <strong>nem</strong> importálja sem a <code>moonblokz-mempool</code>-t sem a <code>moonblokz-vote</code>-ot. Az alkrate-ek viszont függetlenek egymástól.</p>
+
+<div class="mermaid">
+graph TB
+    subgraph Blockchain["moonblokz-blockchain (sync core)"]
+        ChainCore["Chain Knowledge Core<br/>block-tree, lifecycle,<br/>FR9 staged validation,<br/>chain_heads, FR23 reconciliation"]
+        BlockchainOwnsMP["mempool: Mempool&lt;...&gt;"]
+        BlockchainOwnsVT["vote: VoteEngine&lt;MAX_NODES&gt;"]
+        Roster["Node roster (chain-lib state):<br/>public_keys, balances,<br/>max_known_node_id"]
+        ChainCore -.owns + drives.-> BlockchainOwnsMP
+        ChainCore -.owns + drives.-> BlockchainOwnsVT
+        ChainCore -.owns.-> Roster
+    end
+
+    subgraph Mempool["moonblokz-mempool"]
+        MempoolAPI["pub struct Mempool&lt;COMPACT_BYTES, MAX_ENTRIES&gt;<br/>compact tx storage + index"]
+    end
+
+    subgraph Vote["moonblokz-vote"]
+        VoteAPI["pub struct VoteEngine&lt;MAX_NODES&gt;<br/>[u32; MAX_NODES] vote_score"]
+    end
+
+    ChainTypes["moonblokz-chain-types<br/>(Block, BlockView, BlockBuilder,<br/>Transaction, TransactionView, ...)"]
+
+    Blockchain -.depends on.-> Mempool
+    Blockchain -.depends on.-> Vote
+    Blockchain -.depends on.-> ChainTypes
+    Mempool -.depends on.-> ChainTypes
+    Vote -.depends on.-> ChainTypes
+</div>
+
+<p><strong>Ownership pattern (α):</strong> a <code>Blockchain</code> struct birtokol egy-egy <code>Mempool</code> és <code>VoteEngine</code> instance-t; csak ő hív rájuk. Az alkrate-ek belső állapotát kívülről nem lehet manipulálni.</p>
+
+<p><strong>Tulajdonságok mindkét alkrate-en:</strong> <code>no_std</code>, no <code>alloc</code>, fully synchronous, deterministic, no IO, no log emission directly (a chain-lib logol köré, ha kell).</p>
+
+<h2 id="prng">2. PRNG seed-hierarchia</h2>
+
+<p>A blockchain konstruktor egy <code>prng_seed: u64</code> root paramétert kap. Az alkrate-ek <strong>derived sub-seed</strong>-eket kapnak, hogy a randomization gyökere konzisztens legyen.</p>
+
+<div class="mermaid">
+graph LR
+    Root["root prng_seed: u64<br/>(blockchain new() param)"]
+    MempoolSeed["mempool sub-seed<br/>= derive(root, 'mempool')"]
+    VoteSeed["vote sub-seed<br/>(opcionális, jelenleg nincs randomization)"]
+
+    Root -->|SipHash / keyed hash| MempoolSeed
+    Root -->|keyed derive| VoteSeed
+
+    MempoolSeed -->|seedeli| FR33["FR33 randomized eviction<br/>(own-tx prioritization)"]
+    MempoolSeed -->|seedeli| FR43["FR43 top-mempool-items selection<br/>(random pick)"]
+</div>
+
+<p><strong>Production:</strong> node-onként distinct <code>prng_seed</code> → distinct sub-seedek → cross-node mempool divergence (FR43 hálózati intent: szélesebb tx surface).</p>
+<p><strong>Tests:</strong> fix <code>prng_seed</code> → reproducible eviction + serving (FR63 replay determinism).</p>
+
+<div class="note-block">
+  <strong>PRD divergence:</strong> az FR43 jelenlegi szövege "not driven by the FR63 seeded pseudo-random generator" explicit. Az architektúra döntés: <em>derived-from-FR63 sub-seed</em> — funkcionálisan ugyanaz az eredmény (cross-node divergence + test reproducibility), de seed-hierarchiával. <span class="badge badge-prd">FR43 PRD update needed</span>
+</div>
+
+<h2 id="mempool">3. <code>moonblokz-mempool</code> teljes API</h2>
+
+<p>A mempool egy bounded, compact-storage tárolja a függő (pending) tranzakciókat. Két fő belső adatszerkezet: egy folyamatos byte buffer és egy fix méretű index tábla.</p>
+
+<h3>3.1 Top-level struct + const generikák</h3>
+
+<pre><code>#![no_std]
+
+use moonblokz_chain_types::TransactionView;
+
+pub struct Mempool&lt;
+    const COMPACT_BYTES: usize = 20160,    // ~10 × MAX_BLOCK_SIZE
+    const MAX_ENTRIES: usize = 128,
+&gt; {
+    /* private:
+       - contiguous transaction byte buffer [u8; COMPACT_BYTES]
+       - index: [Option&lt;IndexEntry&gt;; MAX_ENTRIES]
+         where IndexEntry = (start: u16, length: u16, crc32: u32, flags: u8)
+       - flags bitfield: { is_own, is_deferred }
+       - prng: WyRand instance (sub-seed from blockchain root)
+       - byte_usage: usize
+       - entry_count: usize
+    */
+}</code></pre>
+
+<h3>3.2 Lifecycle</h3>
+
+<pre><code>impl&lt;const COMPACT_BYTES: usize, const MAX_ENTRIES: usize&gt;
+    Mempool&lt;COMPACT_BYTES, MAX_ENTRIES&gt;
+{
+    /// Const constructor. PRNG seed a blockchain root seed-ből származtatott.
+    pub const fn new(prng_seed: u64) -&gt; Self;
+}</code></pre>
+
+<h3>3.3 Admission</h3>
+
+<pre><code>/// FR14 Accepted-to-mempool admisszió. A bridge a saját buffer-éből borrow-olja a
+/// TransactionView&lt;'_&gt;-t; admisszió esetén a mempool lemásolja a bytes-okat a compact
+/// buffer-be.
+/// FR33: capacity pressure esetén randomized eviction own-tx preferenciával.
+pub fn try_add(
+    &amp;mut self,
+    tx: TransactionView&lt;'_&gt;,
+    is_own: bool,
+    is_deferred: bool,
+) -&gt; AddResult;
+
+pub enum AddResult {
+    Admitted,
+    AdmittedAfterEviction { evicted: EvictionInfo },
+    RejectedNoSlot,         // FR33 Case: új tx maga lett az eviction target
+}
+
+pub struct EvictionInfo {
+    pub evicted_unique_key: TransactionDuplicateKey,
+    pub was_own: bool,
+}</code></pre>
+
+<h3>3.4 Lookup (key → view)</h3>
+
+<pre><code>/// Külső keresés: a TransactionView a mempool compact buffer-jébe borrowol,
+/// élettartama &amp;self borrow-jához kötve. Csak exist-check-ként is használható (.is_some()).
+pub fn lookup_by_unique_key(&amp;self, key: TransactionDuplicateKey) -&gt; Option&lt;TransactionView&lt;'_&gt;&gt;;
+pub fn lookup_by_crc32(&amp;self, crc32: u32) -&gt; Option&lt;TransactionView&lt;'_&gt;&gt;;</code></pre>
+
+<h3>3.5 Removal &amp; deferred state mgmt (mind unique_key-alapú)</h3>
+
+<pre><code>/// FR10 / FR23 / FR45 confirmed-tx removal.
+/// Visszatérés: true, ha eltávolítva; false, ha nem volt benne.
+pub fn remove_by_unique_key(&amp;mut self, key: TransactionDuplicateKey) -&gt; bool;
+
+/// FR15: deferred → evaluable promóció.
+pub fn promote_from_deferred(&amp;mut self, key: TransactionDuplicateKey) -&gt; bool;
+
+/// (Ritkán használt: már admittált evaluable entry-t deferreddé tenni.
+/// FR14/FR15 flow normál esetben try_add(is_deferred=true)-on át megy.)
+pub fn mark_deferred(&amp;mut self, key: TransactionDuplicateKey) -&gt; bool;
+
+/// FR46 mempool-aging: minden anchor_sequence &lt; tail_sequence entry kihull.
+/// Visszatérés: eltávolított entry-k száma.
+pub fn evict_expired_below_tail(&amp;mut self, tail_sequence: u32) -&gt; u32;</code></pre>
+
+<h3>3.6 Iteráció (yields TransactionView&lt;'_&gt;, nincs belső handle expose-olva)</h3>
+
+<pre><code>/// FR45 priority order: fee-per-byte desc → own &gt; other → crc32 asc → bytes lex.
+/// Deferred entry-k kihagyva.
+pub fn iter_for_block_creation(&amp;self) -&gt; BlockCreationIter&lt;'_&gt;;
+
+/// FR43 candidate enumeration. Skipping deferred entry-k és peer-already-held crc32-k.
+pub fn iter_for_top_items_exchange&lt;'a&gt;(
+    &amp;'a self,
+    peer_held_crc32s: &amp;'a [u32],
+) -&gt; TopItemsExchangeIter&lt;'a&gt;;
+
+/// FR15 re-evaluation iteration: jelenleg deferred entry-k.
+pub fn iter_deferred(&amp;self) -&gt; DeferredIter&lt;'_&gt;;</code></pre>
+
+<h3>3.7 Random selection (FR43)</h3>
+
+<pre><code>/// FR43 random tx kiválasztás peer replenishment-hez. Belső derived PRNG-t használ;
+/// production: cross-node distinct, tests: deterministic (root seed-től).
+/// Visszatérés TransactionView&lt;'_&gt; — a bridge a kapott view-ból azonnal RadioMessage-t
+/// konstruál (a view a hívás scope-jában él).
+pub fn pick_for_top_items_exchange(
+    &amp;mut self,
+    peer_held_crc32s: &amp;[u32],
+) -&gt; Option&lt;TransactionView&lt;'_&gt;&gt;;</code></pre>
+
+<h3>3.8 Introspection (mind feature-gated)</h3>
+
+<p>A capacity-/állapot-accessorok nem szükségesek a normál működéshez: a <code>try_add</code> önmaga jelzi a <code>RejectedNoSlot</code>-ot kapacitás-túllépés esetén, és semmilyen chain-lib flow nem kérdezi le közvetlenül a mempool állapotát. Ezért mind <code>#[cfg(feature = "introspection")]</code> mögé kerülnek — constrained embedded build (introspection nélkül) zero runtime &amp; code-size cost.</p>
+
+<pre><code>#[cfg(feature = "introspection")]
+pub fn entry_count(&amp;self) -&gt; usize;
+
+#[cfg(feature = "introspection")]
+pub fn byte_usage(&amp;self) -&gt; usize;
+
+#[cfg(feature = "introspection")]
+pub fn deferred_count(&amp;self) -&gt; usize;
+
+#[cfg(feature = "introspection")]
+pub fn is_full_for(&amp;self, candidate_size: usize) -&gt; bool;
+
+#[cfg(feature = "introspection")]
+pub fn state_snapshot(&amp;self) -&gt; MempoolStateView;</code></pre>
+
+<h3>3.9 Két-fázisú használati minta (FR45 / FR15)</h3>
+
+<p>A mempool iterátorai <code>&amp;self</code>-et borrow-olnak; a removal/mark mutáció <code>&amp;mut self</code>-et igényel. Az idiomatikus pattern: iterálj és gyűjts unique_key-eket, majd az iterator scope-ja után mutálj.</p>
+
+<pre><code>// FR45 block creation
+let mut included_keys: heapless::Vec&lt;TransactionDuplicateKey, MAX_TX_PER_BLOCK&gt; = Vec::new();
+for tx_view in self.mempool.iter_for_block_creation() {
+    if block_builder.fits(&amp;tx_view) {
+        block_builder.include(&amp;tx_view);
+        included_keys.push(tx_view.unique_key()).ok();
+    }
+}
+// iter borrow lejárt → &amp;mut self elérhető
+for key in &amp;included_keys {
+    self.mempool.remove_by_unique_key(*key);
+}
+
+// FR15 deferred re-evaluation
+let mut to_promote: heapless::Vec&lt;TransactionDuplicateKey, MAX_ENTRIES&gt; = Vec::new();
+for tx_view in self.mempool.iter_deferred() {
+    if is_now_evaluable(&amp;tx_view, &amp;self.active_chain) {
+        to_promote.push(tx_view.unique_key()).ok();
+    }
+}
+for key in &amp;to_promote {
+    self.mempool.promote_from_deferred(*key);
+}</code></pre>
+
+<p><strong>Megjegyzés:</strong> a mempool belül használhat <code>MempoolIndex</code>-jellegű handle-t (mark-and-batch-compact pattern) az implementáció optimalizálására, de ez Step 6 implementation detail — a publikus API surface-en nem jelenik meg.</p>
+
+<h2 id="vote">4. <code>moonblokz-vote</code> teljes API</h2>
+
+<p>A vote engine kezeli a per-node accumulated vote score-t és a creator-order projection-t. Önállóan nem futtatható; a chain-lib step-elteti minden block accept / undo eseménynél.</p>
+
+<h3>4.1 Top-level struct</h3>
+
+<pre><code>#![no_std]
+
+use moonblokz_chain_types::BlockView;
+
+pub struct VoteEngine&lt;const MAX_NODES: usize = 1000&gt; {
+    /* private:
+       - vote_score: [u32; MAX_NODES]
+       - cached top creator (lazy, invalidated on apply/undo)
+    */
+}</code></pre>
+
+<h3>4.2 Teljes method-lista (8 publikus method)</h3>
+
+<pre><code>impl&lt;const MAX_NODES: usize&gt; VoteEngine&lt;MAX_NODES&gt; {
+    pub const fn new() -&gt; Self;
+
+    /// FR3 / FR50: chain rekonstrukció során balance blokkból vote_score-ok seedelése.
+    /// BlockView by value — már önmagában borrow (~16 byte), nincs felesleges plusz `&amp;`.
+    pub fn seed_from_balance_block(&amp;mut self, block: BlockView&lt;'_&gt;) -&gt; Result&lt;(), VoteError&gt;;
+
+    /// FR23 forward step. Belső műveletek:
+    ///   1. Tranzakciók vote: X mezője szerint X-nek += vote_scale kredit
+    ///   2. Minden node anti-capture interest growth:
+    ///      score += floor(score × vote_interest / vote_scale)
+    ///   3. Creator score reset 0-ra (FR37 step 3)
+    pub fn apply_block(
+        &amp;mut self,
+        block: BlockView&lt;'_&gt;,
+        vote_scale: u32,
+        vote_interest: u32,
+    ) -&gt; Result&lt;(), VoteError&gt;;
+
+    /// FR23 backward step. A block header consumed_votes / first_voted_node /
+    /// consumed_votes_from_first_voted_node mezőit használja a pre-state reconstrukcióhoz.
+    pub fn undo_block(
+        &amp;mut self,
+        block: BlockView&lt;'_&gt;,
+        vote_scale: u32,
+        vote_interest: u32,
+    ) -&gt; Result&lt;(), VoteError&gt;;
+
+    pub fn vote_score(&amp;self, node_id: u32) -&gt; Option&lt;u32&gt;;
+    pub fn current_top_creator(&amp;self) -&gt; Option&lt;u32&gt;;       // FR44
+    pub fn rank_at(&amp;self, rank_index: u32) -&gt; Option&lt;u32&gt;;  // FR47 grace expansion
+
+    #[cfg(feature = "introspection")]
+    pub fn state_snapshot(&amp;self) -&gt; VoteStateView;
+}
+
+pub enum VoteError {
+    InvalidBlockShape,
+    InsufficientCapacityForBalanceSeed,
+}</code></pre>
+
+<h3>4.3 Miért minimalista a vote engine</h3>
+
+<p>Korábbi vázlatokban itt voltak: <code>register_node()</code>, <code>max_known_node_id()</code>, <code>node_count()</code>, <code>public_key(node_id)</code>. Mind kikerült:</p>
+
+<table>
+  <tr><th>Korábbi element</th><th>Hol van most</th><th>Indok</th></tr>
+  <tr>
+    <td><code>register_node(id)</code></td>
+    <td>Eltávolítva</td>
+    <td>A vote_score array eleve 0-val inicializálódik új slot-okra; az interest growth és a vote credits természetesen kezelik a regisztrációt</td>
+  </tr>
+  <tr>
+    <td><code>max_known_node_id()</code></td>
+    <td>chain-lib főstate</td>
+    <td>Több helyen kell (FR6 reg-validáció, FR6 balance-block check, FR14 vote-target check); centralizálva</td>
+  </tr>
+  <tr>
+    <td><code>public_key(id)</code></td>
+    <td>chain-lib főstate <code>public_keys</code> tömb</td>
+    <td>Cryptográfiai verification a chain-lib + crypto crate dolga, nem a vote engine-é</td>
+  </tr>
+</table>
+
+<h2 id="flows">5. Kritikus interaction flow-k</h2>
+
+<h3>5.1 FR14 tranzakció admisszió</h3>
+
+<div class="mermaid">
+sequenceDiagram
+    actor Bridge as Bridge layer
+    participant ChainLib as moonblokz-blockchain
+    participant Vote as VoteEngine
+    participant Mempool as Mempool
+
+    Bridge->>ChainLib: receive_transaction(tx_view)
+    Note over ChainLib: FR14 classification:<br/>struct, signature, anchor,<br/>vote-target, uniqueness
+
+    ChainLib->>Vote: vote_score(tx_view.vote_target())
+    Vote-->>ChainLib: Some(score) → target valid<br/>None → unknown → Deferred
+
+    ChainLib->>Mempool: lookup_by_unique_key(key)
+    Mempool-->>ChainLib: Some(view) → DuplicateInMempool<br/>None → continue
+
+    alt Classification = Accepted-to-mempool
+        ChainLib->>Mempool: try_add(tx_view, is_own=false, is_deferred=false)
+        Mempool-->>ChainLib: Admitted | AdmittedAfterEviction | RejectedNoSlot
+        ChainLib-->>Bridge: CallResult { Accepted, NextCall::Idle }
+    else Classification = Deferred
+        ChainLib->>Mempool: try_add(tx_view, is_own=false, is_deferred=true)
+        ChainLib-->>Bridge: CallResult { Deferred, NextCall::Idle }
+    end
+</div>
+
+<h3>5.2 FR45 saját blokk kreálás (on_tick driven)</h3>
+
+<div class="mermaid">
+sequenceDiagram
+    actor Bridge as Bridge layer
+    participant ChainLib as moonblokz-blockchain
+    participant Vote as VoteEngine
+    participant Mempool as Mempool
+    participant Storage as Storage
+
+    Bridge->>ChainLib: on_tick(now)
+    ChainLib->>Vote: current_top_creator()
+    Vote-->>ChainLib: Some(local_node_id) → vagyunk a következő creator
+
+    Note over ChainLib: FR45 trigger conditions OK<br/>(fill threshold vagy timer + at least one tx)
+
+    ChainLib->>Mempool: iter_for_block_creation()
+    loop minden iterált TransactionView (priority order)
+        Mempool-->>ChainLib: TransactionView<'_>
+        Note over ChainLib: block_builder.fits(&view)?<br/>include + remember unique_key
+    end
+
+    Note over ChainLib: build header:<br/>consumed_votes = vote.vote_score(self)<br/>first_voted_node = self<br/>signature via crypto.sign(...)
+
+    ChainLib->>Vote: apply_block(block.as_view(), vote_scale, vote_interest)
+    Vote-->>ChainLib: Ok(())
+
+    loop minden included unique_key
+        ChainLib->>Mempool: remove_by_unique_key(key)
+    end
+
+    ChainLib->>Storage: save_block(storage_index, block.as_view())
+    Note over ChainLib: copy block bytes into emit_block_buffer<br/>BlockView<'_> borrow-ol abból az outcome-ban
+    ChainLib-->>Bridge: CallResult { CreatedBlock(view), NextCall::At(next_deadline) }
+</div>
+
+<h3>5.3 FR23 chain-switch reconciliation</h3>
+
+<div class="mermaid">
+sequenceDiagram
+    participant ChainLib as moonblokz-blockchain
+    participant Vote as VoteEngine
+    participant Mempool as Mempool
+
+    Note over ChainLib: FR22 trigger:<br/>non-active head branch_value &gt; active
+
+    Note over ChainLib: find_common_ancestor(prev_head, new_head)
+
+    rect rgb(255, 240, 235)
+        Note over ChainLib,Mempool: BACKWARD WALK: prev_head → common ancestor
+        loop minden block backward
+            Note over ChainLib: let block: Block = storage.read_block(idx)?
+            ChainLib->>Vote: undo_block(block.as_view(), vote_scale, vote_interest)
+            loop minden ordinary tx_view a blokkban
+                ChainLib->>Mempool: try_add(tx_view, is_own=false, is_deferred=false)<br/>(re-introduction)
+            end
+        end
+    end
+
+    rect rgb(235, 248, 240)
+        Note over ChainLib,Mempool: FORWARD WALK: common ancestor → new_head
+        loop minden block forward
+            Note over ChainLib: let block: Block = storage.read_block(idx)?
+            ChainLib->>Vote: apply_block(block.as_view(), vote_scale, vote_interest)
+            loop minden ordinary tx_view a blokkban
+                ChainLib->>Mempool: remove_by_unique_key(tx_view.unique_key())
+            end
+        end
+    end
+
+    Note over ChainLib: FR24: a switch atomicus — kívülről nem látható részleges állapot
+</div>
+
+<h3>5.4 FR43 top-mempool-items kiszolgálás</h3>
+
+<div class="mermaid">
+sequenceDiagram
+    actor Bridge as Bridge layer
+    participant ChainLib as moonblokz-blockchain
+    participant Mempool as Mempool
+
+    Bridge->>ChainLib: serve_top_mempool_item(peer_held_crc32s)
+
+    alt lifecycle != Ready
+        ChainLib-->>Bridge: Err(ServeError::NotReady)
+    else lifecycle == Ready
+        ChainLib->>Mempool: pick_for_top_items_exchange(peer_held_crc32s)
+        Note over Mempool: belső PRNG (sub-seed)<br/>preferencia: improvement (higher fee-per-byte)<br/>fallback: random not-already-known
+        Mempool-->>ChainLib: Option&lt;TransactionView&lt;'_&gt;&gt;
+        ChainLib-->>Bridge: Ok(Some(tx_view)) | Ok(None)
+    end
+</div>
+
+<h2 id="not-in">6. Mit NEM tartalmaznak az alkrate-ek</h2>
+
+<p>Explicit lista a határok élesítése érdekében.</p>
+
+<table>
+  <tr><th>Felelősség</th><th>Hol VAN</th><th>Hol NINCS</th></tr>
+  <tr><td>Lifecycle phase (Collecting/Processing/Ready)</td><td>chain-lib</td><td>mempool, vote</td></tr>
+  <tr><td>Chain-switch reconciliation logika</td><td>chain-lib (step-elteti az alkrate-eket)</td><td>mempool, vote</td></tr>
+  <tr><td>Approval subgroup selection (ADR-015)</td><td>chain-lib (snake_chain_tail_hash-re épül)</td><td>mempool, vote</td></tr>
+  <tr><td>Signature verification</td><td>chain-lib + crypto crate</td><td>mempool, vote</td></tr>
+  <tr><td>Public key tárolás</td><td>chain-lib főstate (<code>public_keys</code> array)</td><td>vote</td></tr>
+  <tr><td>Storage / radio / crypto reference</td><td>chain-lib generikák</td><td>mempool, vote (pure data + algorithm)</td></tr>
+  <tr><td>Log emission</td><td>Mindhárom crate használhatja a <code>log</code> crate macros-okat (<code>info!</code>, <code>debug!</code>, <code>warn!</code>, <code>error!</code>). A runtime logger backend egyetlen ponton állítódik be a node firmware-jében (<code>log::set_logger</code>), és minden crate-ből érkező logot egységesen kezeli.</td><td>—</td></tr>
+  <tr><td><code>max_known_node_id</code> watermark</td><td>chain-lib főstate</td><td>vote</td></tr>
+  <tr><td>FR15 reclassification trigger</td><td>chain-lib (event-driven)</td><td>mempool (csak <code>mark_deferred</code>/<code>promote</code> mutátorokat ad)</td></tr>
+</table>
+
+<h2 id="cargo">7. Cargo.toml vázlatok</h2>
+
+<h4>moonblokz-mempool/Cargo.toml</h4>
+<pre><code>[package]
+name = "moonblokz-mempool"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+moonblokz-chain-types = { path = "../moonblokz-chain-types" }
+log = "0.4"
+
+[features]
+default = []
+introspection = []</code></pre>
+
+<h4>moonblokz-vote/Cargo.toml</h4>
+<pre><code>[package]
+name = "moonblokz-vote"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+moonblokz-chain-types = { path = "../moonblokz-chain-types" }
+log = "0.4"
+
+[features]
+default = []
+introspection = []</code></pre>
+
+<h4>moonblokz-blockchain/Cargo.toml</h4>
+<p><em>(átnevezve a meglévő üres <code>moonblokz-chain-lib</code>-ből)</em></p>
+<pre><code>[package]
+name = "moonblokz-blockchain"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+moonblokz-chain-types = { path = "../moonblokz-chain-types" }
+moonblokz-mempool    = { path = "../moonblokz-mempool" }
+moonblokz-vote       = { path = "../moonblokz-vote" }
+moonblokz-crypto     = { path = "../moonblokz-crypto-lib" }
+moonblokz-storage    = { path = "../moonblokz-storage" }
+log = "0.4"
+
+[features]
+default = []
+introspection = [
+    "moonblokz-mempool/introspection",
+    "moonblokz-vote/introspection",
+]</code></pre>
+
+<h2 id="decisions">8. Step 5 során meghozott döntések</h2>
+
+<table>
+  <tr><th>Téma</th><th>Döntés</th></tr>
+  <tr><td>Crate-nevek</td><td><code>moonblokz-blockchain</code>, <code>moonblokz-mempool</code>, <code>moonblokz-vote</code></td></tr>
+  <tr><td>Bridge layer crate-név</td><td><code>moonblokz-node-runtime</code></td></tr>
+  <tr><td>Ownership coupling</td><td>(α) — chain-lib birtokol, csak ő hív</td></tr>
+  <tr><td>Const generikák</td><td>Default-tal ellátott const N: usize; feature-flag fallback ha túl sok</td></tr>
+  <tr><td>SNAKE_CHAIN_LENGTH × VERIFICATION_HORIZON</td><td>~500 + 20 (RP2040-en ~600 storage − 520 = ~80 branch headroom)</td></tr>
+  <tr><td>Mempool méret</td><td>~10 × MAX_BLOCK_SIZE ≈ 20 KB compact storage, paraméterezhető</td></tr>
+  <tr><td>Mempool belső index entry shape (privát)</td><td>(start: u16, length: u16, crc32: u32, flags: u8) — <code>arrival_time</code> törölve</td></tr>
+  <tr><td><code>try_add</code> paraméterek</td><td>(<code>TransactionView&lt;'_&gt;</code>, is_own, is_deferred) — crc32 a tx-ből számolódik, arrival_time törölve</td></tr>
+  <tr><td><code>MempoolIndex</code> elhelyezése</td><td><strong>Belső impl detail</strong>; a publikus API-n NEM jelenik meg. Removal/mark mind <code>unique_key</code>-alapú.</td></tr>
+  <tr><td>PRNG sub-seed derivation</td><td>Mempool sub-seed = derive(root, 'mempool')</td></tr>
+  <tr><td>Chain-types három-típusos modell (<strong>Block</strong>)</td><td>Három koexisztáló típus: <code>Block</code> (owned, <code>[u8; MAX_BLOCK_SIZE]+len</code>), <code>BlockView&lt;'a&gt;</code> (borrow, <code>&amp;'a [u8]</code> + cached offsets), <code>BlockBuilder</code> (konstrukció, <code>.finalize() -&gt; Block</code>). Konverzió: <code>Block::as_view() -&gt; BlockView&lt;'_&gt;</code> és <code>BlockView::to_owned() -&gt; Block</code>.</td></tr>
+  <tr><td>Chain-types három-típusos modell (<strong>Transaction</strong>)</td><td>Hasonlóan: <code>Transaction</code> (owned, új), <code>TransactionView&lt;'a&gt;</code> (borrow, már létezik), <code>TransactionBuilder</code> vagy per-kind owned típusok (NodeTransfer/Registration/ComplexTransaction).</td></tr>
+  <tr><td>Mely típus mikor</td><td>Storage <code>read_block -&gt; Block</code> (owned, nincs caller-buffer); Builder finalize → owned; Core 0 ↔ Core 1 channel → owned; chain-lib API param-ok → borrow view; Mempool iter/lookup → borrow view; Outcomes carrying emitted data → borrow view (chain-lib internal scratch buffer-ből).</td></tr>
+  <tr><td>Vote engine paraméter forma</td><td><code>BlockView&lt;'_&gt;</code> (by value, már borrow ~16 byte) + külön <code>vote_scale: u32</code>, <code>vote_interest: u32</code></td></tr>
+  <tr><td>Public key tárolás</td><td>chain-lib főstate, NEM vote crate</td></tr>
+  <tr><td><code>max_known_node_id</code> tárolás</td><td>chain-lib főstate, NEM vote crate</td></tr>
+  <tr><td>Iterator vs callback</td><td>Lifetime-anchored iterator (Rust idiomatikus); yields <code>TransactionView&lt;'_&gt;</code> (no index)</td></tr>
+</table>
+
+<h2 id="refactor-tasks">9. Implementation refactor tasks</h2>
+
+<table>
+  <tr><th>Crate</th><th>Task</th><th>Status</th></tr>
+  <tr><td><code>moonblokz-chain-types</code></td><td>(1) <strong>ADD</strong> <code>BlockView&lt;'a&gt;</code> borrow type (<code>&amp;'a [u8]</code> + cached offsets); <code>Block</code> (owned) MARAD.<br>(2) <strong>ADD</strong> <code>Transaction</code> owned umbrella type; <code>TransactionView&lt;'a&gt;</code> borrow MARAD.<br>(3) Konverziós accessorok: <code>Block::as_view()</code>, <code>BlockView::to_owned()</code>, <code>Transaction::as_view()</code>, <code>TransactionView::to_owned()</code>.<br>(4) <code>BlockBuilder</code> marad: <code>.finalize() -&gt; Block</code>.</td><td><span class="badge badge-todo">TODO</span></td></tr>
+  <tr><td><code>moonblokz-chain-lib</code></td><td>Crate rename → <code>moonblokz-blockchain</code></td><td><span class="badge badge-todo">TODO</span></td></tr>
+  <tr><td><code>moonblokz-storage</code></td><td><code>read_block(_) -&gt; Block</code> MARAD (owned, nincs caller-buffer). <code>save_block(_, BlockView&lt;'_&gt;)</code> — view paraméter by value (zero-copy write).</td><td><span class="badge badge-todo">TODO</span></td></tr>
+  <tr><td><code>moonblokz-mempool</code></td><td>Új crate létrehozandó. Belül: own compact buffer; kifelé csak <code>TransactionView&lt;'_&gt;</code>.</td><td><span class="badge badge-todo">TODO</span></td></tr>
+  <tr><td><code>moonblokz-vote</code></td><td>Új crate létrehozandó. Paraméterek <code>BlockView&lt;'_&gt;</code> by value.</td><td><span class="badge badge-todo">TODO</span></td></tr>
+  <tr><td><code>moonblokz-node-runtime</code></td><td>Új crate létrehozandó — bridge layer (embassy::select loop, Timer::at scheduling). Channel-eken keresztül <code>Transaction</code> / <code>Block</code> owned értékek mennek; chain-lib hívásnál <code>.as_view()</code> konverzió.</td><td><span class="badge badge-todo">TODO</span></td></tr>
+  <tr><td><code>moonblokz-blockchain</code> (chain-lib)</td><td>Outcome enum-ok lifetime annotation-t kapnak (<code>TickOutcome&lt;'a&gt;</code>, <code>ReceiveBlockOutcome&lt;'a&gt;</code>), borrow-olnak chain-lib internal scratch buffer-ből (<code>emit_block_buffer: [u8; MAX_BLOCK_SIZE]</code> és <code>emit_tx_buffer: [u8; MAX_TRANSACTION_SIZE]</code>).</td><td><span class="badge badge-todo">TODO</span></td></tr>
+  <tr><td><code>moonblokz-radio-lib</code></td><td>API change: <code>RadioCommunicationManager</code>-en getter-ek a <code>incoming_message_queue</code>, <code>outgoing_message_queue</code>, <code>process_result_queue</code> channel-jeihez (bridge layer embassy::select integrációhoz)</td><td><span class="badge badge-todo">TODO</span></td></tr>
+</table>
+
+<h2>Mi következik — Step 6</h2>
+
+<p>A Step 6 a belső module struktúrát és a méretezett const-generic data structure katalógust adja a <strong>264 KB RAM budget</strong>-re az RP2040-LoRa target-en. A Step 5 ownership pattern-jét adja, Step 6 a konkrét memória layout-ot.</p>
+
+<p><strong>Várható tartalom:</strong></p>
+<ul>
+  <li>chain-lib belső modulfa (block_tree, chain_heads, snake_chain_view, lifecycle, projections)</li>
+  <li>Sized struct méretek (block-tree node, chain_heads entry, balance/vote/pubkey array-ek)</li>
+  <li>Worst-case RAM kalkuláció: chain-lib + mempool + vote vs. 264 KB SRAM</li>
+  <li>Stack frame analízis a sync hívási útvonalakon</li>
+</ul>
+
+</body>
+</html>

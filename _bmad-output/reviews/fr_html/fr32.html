@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR32 – Mempool reconciliation chain-switch alatt</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(30, 58, 138, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #1e3a8a;
+    border-bottom: 2px solid #bfdbfe;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #1e40af;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #eff6ff;
+    color: #1e3a8a;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #bfdbfe;
+  }
+  .quote {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #1e3a8a;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .op-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+    position: relative;
+  }
+  .op-card.remove {
+    background: #fff1f2;
+    border-color: #f43f5e;
+  }
+  .op-card.add {
+    background: #f0fdf4;
+    border-color: #22c55e;
+  }
+  .op-card.expire {
+    background: #fef3c7;
+    border-color: #eab308;
+  }
+  .op-card .stamp {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .op-card.remove .stamp { background: #9f1239; color: white; }
+  .op-card.add .stamp { background: #15803d; color: white; }
+  .op-card.expire .stamp { background: #854d0e; color: white; }
+  .op-card .icon {
+    font-size: 24px;
+    margin: 6px 0 4px;
+  }
+  .op-card h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .op-card.remove h4 { color: #9f1239; }
+  .op-card.add h4 { color: #14532d; }
+  .op-card.expire h4 { color: #854d0e; }
+  .op-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .step-card {
+    background: linear-gradient(180deg, #eff6ff 0%, white 100%);
+    border: 2px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+  }
+  .step-card .num-badge {
+    position: absolute;
+    top: -12px;
+    left: 14px;
+    background: #1e3a8a;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 2px 5px rgba(30, 58, 138, 0.3);
+  }
+  .step-card h4 {
+    margin: 6px 0 8px;
+    font-size: 15px;
+    color: #1e40af;
+    font-weight: 700;
+  }
+  .step-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #eff6ff;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #2563eb;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #1d4ed8;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #1e3a8a;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #1e3a8a;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.red { background: #9f1239; }
+  .ref-tag.teal { background: #134e4a; }
+  .ref-tag.pink { background: #be185d; }
+  .invariant-box {
+    background: #1e293b;
+    color: #bfdbfe;
+    border: 2px solid #2563eb;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 32</div>
+  <h1>Mempool reconciliation — chain-switch alatti tisztítás</h1>
+  <p>Amikor az authoritative chain interpretation megváltozik (<span class="ref-tag red">FR23</span>), a blockchain modul három strukturált <strong>mempool-mutation hívást</strong> kezdeményez a <code>mempool_module</code> felé: <strong>confirmation removal</strong>, <strong>reorg reintroduction</strong>, <strong>window-expiry removal</strong>. A contiguous-storage invariáns mindvégig fennmarad.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR32 szöveg -->
+<section>
+  <h2>1. Az FR32 követelmény szövege (kivonat)</h2>
+  <div class="quote">
+    Authoritative chain change esetén a blockchain modul a mempool reconciliation-t a <code>mempool_module</code>-ra irányuló mutation-hívásokon át végzi, az <strong>FR23 step-wise backward+forward walk</strong> részeként. Csak <strong>három művelet</strong> kell: <strong>(1) Add</strong> — a backward walk minden visszahúzott blokkjánál a tx-ek visszakerülnek a mempoolba (FR31 add); <strong>(2) Remove</strong> — a forward walk minden hozzáadott blokkjánál a tx-ek kikerülnek a mempoolból; <strong>(3) Window-expiry removal</strong> — a chain-switch befejezésekor az új active-chain head acceptance ablakából kieső tx-ek eltávolítása. A contiguous-storage invariáns mindvégig megőrződik (FR30 storage contract).
+  </div>
+  <div class="banner">
+    <span class="icon">🔄</span> Az FR32 a mempool <strong>step-wise reconciliation</strong>-je: backward-walk add, forward-walk remove, és záró window-expiry removal. Minden mutation a <code>mempool_module</code>-on keresztül.
+  </div>
+</section>
+
+<!-- 2. A 3 reconciliation művelet -->
+<section>
+  <h2>2. A három reconciliation művelet</h2>
+  <p>Az FR23 step-wise backward+forward walk alatt a blockchain modul az alábbi <strong>három mutation-hívást</strong> indítja a <code>mempool_module</code> felé:</p>
+  <div class="grid-3">
+    <div class="op-card add">
+      <span class="stamp">BACKWARD-ADD</span>
+      <div class="icon">♻️</div>
+      <h4>1. Add — backward-walk reintroduction</h4>
+      <p>A backward walk minden, az aktív láncból kivett blokkjánál a blokk-tartalomban szereplő tx-ek <strong>visszakerülnek</strong> a mempoolba — FR31 <code>add</code> operáció a <code>mempool_module</code>-on (kapacitás + <span class="ref-tag teal">FR33</span> eviction kezeli).</p>
+    </div>
+    <div class="op-card remove">
+      <span class="stamp">FORWARD-REMOVE</span>
+      <div class="icon">➖</div>
+      <h4>2. Remove — forward-walk confirmation removal</h4>
+      <p>A forward walk minden, az aktív láncra kerülő blokkjánál a blokk-tartalomban szereplő tx-ek <strong>kikerülnek</strong> a mempoolból (most konfirmáltak az új láncon). A <code>mempool_module</code> kompaktálja a buffer-t (FR30 storage contract).</p>
+    </div>
+    <div class="op-card expire">
+      <span class="stamp">COMPLETION-EXPIRY</span>
+      <div class="icon">⏰</div>
+      <h4>3. Window-expiry removal — chain-switch végén</h4>
+      <p>A backward+forward walk befejezése után minden olyan mempool tx, amelynek <code>anchor_sequence</code>-e az új active-chain head acceptance ablakán <strong>kívülre esik</strong>, eltávolításra kerül.</p>
+    </div>
+  </div>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart TD
+    Switch([FR23 step-wise<br/>backward+forward walk]):::switch
+    Switch --> Op1[1. BACKWARD-WALK ADD<br/>kivett blokk tx-ei<br/>visszakerülnek mempoolba]:::add
+    Op1 --> Op2[2. FORWARD-WALK REMOVE<br/>hozzáadott blokk tx-ei<br/>kikerülnek mempoolból]:::remove
+    Op2 --> Op3[3. WINDOW-EXPIRY REMOVAL<br/>chain-switch végén<br/>anchor_sequence kívül kiesők]:::expire
+    Op3 --> Buffer[mempool_module<br/>contiguous storage<br/>invariáns FR30]:::buffer
+
+    classDef switch fill:#1e3a8a,stroke:#93c5fd,color:#dbeafe
+    classDef add fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef remove fill:#9f1239,stroke:#fda4af,color:#ffe4e6
+    classDef expire fill:#854d0e,stroke:#fcd34d,color:#fef3c7
+    classDef buffer fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    </div>
+  </div>
+</section>
+
+<!-- 3. Backward-walk add -->
+<section>
+  <h2>3. Backward-walk add — kivett blokk tx-ei visszakerülnek</h2>
+  <p>Az FR23 backward walk during a chain-switch a régi active chain blokkjait <strong>egyenként vonja le</strong> a previous active head-től a közös ősig. Minden ilyen kivett blokknál a blokk-tartalomban szereplő tranzakciók visszakerülnek a mempoolba — eddig az aktív láncon konfirmáltak voltak, de most már nem; mempool-jelöltek lettek:</p>
+  <div class="grid-2">
+    <div class="step-card">
+      <div class="num-badge">1</div>
+      <h4>♻️ Per-block reintroduction</h4>
+      <p>A walk minden lépésénél (egy blokk levevése) a blokk tx-eit a blockchain modul a <code>mempool_module</code>-on keresztül <strong>visszahelyezi</strong> — <span class="ref-tag pink">FR31</span> <code>add</code> operáció.</p>
+    </div>
+    <div class="step-card">
+      <div class="num-badge">2</div>
+      <h4>📦 Capacity + eviction kezelés</h4>
+      <p>A reintroduction subject to mempool capacity és <span class="ref-tag teal">FR33</span> eviction rules-nak — telített mempool-ba a <code>mempool_module</code> alkalmazza az evictiont, vagy a tx-et magát evictáltja (akkor elveszik, de újra megjelenhet transport retransmittal).</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Miért nincs FR14 re-eval?</strong> Az FR23 step-wise walk per-blokk reverzibilis: minden blokk hatása a 7 derived-state projekción (balance, UTXO, vote, creator-order, public-key mapping, max-node-id watermark, mempool) deterministikusan undo-zható. A walk a derived state-eket szinkronban hozza vissza a közös őshöz, így a mempool reintroduction is egy egyszerű per-blokk delta — nem szükséges teljes FR14 re-eval, mert a chain state ekvivalens a tx eredeti elfogadásának pillanatával (csak a head pozíciója változott).
+  </div>
+</section>
+
+<!-- 4. Forward-walk remove -->
+<section>
+  <h2>4. Forward-walk remove — hozzáadott blokk tx-ei kikerülnek</h2>
+  <p>A backward walk után a forward walk az új active chain blokkjait <strong>egyenként hozzáadja</strong> a közös őstől az új active head-ig. Minden hozzáadott blokk tartalmában szereplő tranzakciók most már konfirmáltak az új láncon — kikerülnek a mempoolból:</p>
+  <div class="grid-2">
+    <div class="step-card">
+      <div class="num-badge">1</div>
+      <h4>📜 Per-block confirmation</h4>
+      <p>A walk minden lépésénél (egy új blokk hozzáadása) a blokk tx-eit a blockchain modul a <code>mempool_module</code>-on keresztül <strong>eltávolítja</strong>.</p>
+    </div>
+    <div class="step-card">
+      <div class="num-badge">2</div>
+      <h4>🗑️ Buffer-compact (FR30)</h4>
+      <p>A <code>mempool_module</code> a kompakt byte buffert <strong>összetömöríti</strong>, a gap-eket bezárva — FR30 storage contract szerint a contiguous-storage invariáns megőrződik.</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Egyszerű removal:</strong> a forward-walk eltávolítás determinisztikus per-blokk delta — minden új blokk pontosan tudja, mely tx-eit kell eltávolítani a mempoolból. Nincs összevetési igény az új active chain teljes blokk-tartalmával egyszerre — a step-wise walk maga építi fel a state-et lépésenként.
+  </div>
+</section>
+
+<!-- 5. Window-expiry removal -->
+<section>
+  <h2>5. Window-expiry removal — chain-switch befejezésekor</h2>
+  <p>Miután a backward+forward walk befejeződött (az új active head el lett érve), egy záró cleanup-lépés futtatja a window-expiry removalt. Egy tx <code>anchor_sequence</code> mezője meghatározza, melyik chain-magasságra "horgonyzott". Az új active chain head-jéhez viszonyítva ez a horgony az <strong>acceptance window</strong>-on kívülre eshet:</p>
+  <div class="invariant-box">
+    if (anchor_sequence &lt; new_head_seq − acceptance_window)<br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;then expired → REMOVE
+  </div>
+  <div class="info-box">
+    <strong>Mi az acceptance window?</strong> Egy konfigurált csúsztatható ablak, amelyben a tx anchor-ja érvényesnek számít. Ha a tx-et túl régen "horgonyozták", a network nézetében <em>élettelen</em> — biztos kikerülhet.
+  </div>
+  <div class="success-box">
+    <strong>Miért fontos?</strong> A chain-switch során a head sequence (tip) megváltozhat — ha jelentősen visszaugrik vagy előreugrik, korábban érvényes anchor-ok kívülre eshetnek. A window-expiry biztosítja a mempool higiéniáját.
+  </div>
+</section>
+
+<!-- 6. Contiguous-storage invariant -->
+<section>
+  <h2>6. Contiguous-storage invariant — folyamatosan fennmarad</h2>
+  <p>Az FR32 explicit garantálja, hogy mind a 3 művelet közben az <span class="ref-tag teal">FR30</span> compacted reprezentáció contiguous-storage invariáns-a megőrződik:</p>
+  <div class="invariant-box">
+    ∀ pillanat ∀ slot:<br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;buffer[slot.start .. slot.start + slot.length] = tx_bytes<br/>
+    ∧ no gaps in active region<br/>
+    ∧ index slots ↔ buffer regions konzisztens
+  </div>
+  <h3>Mit jelent ez gyakorlatban?</h3>
+  <div class="grid-2">
+    <div class="step-card">
+      <div class="num-badge">A</div>
+      <h4>Removal után compact</h4>
+      <p>Egy slot törlése után a <code>mempool_module</code> a buffer egy szakaszát "kihagyja" — vagy összetolja, vagy logikailag rezerválja. Az index frissül.</p>
+    </div>
+    <div class="step-card">
+      <div class="num-badge">B</div>
+      <h4>Add után konzisztencia</h4>
+      <p>Új slot beillesztése a buffer szabad területére, az index frissül. A "használt" régió folyamatos lehet (vagy implementációs-szabály szerinti).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Kapcsolódó FR-ek -->
+<section>
+  <h2>7. Kapcsolódó FR-ek</h2>
+  <table>
+    <tr>
+      <th style="width: 14%;">FR</th>
+      <th>Kapcsolat</th>
+    </tr>
+    <tr>
+      <td><span class="ref-tag red">FR23</span></td>
+      <td>Chain-switch reconciliation: az FR32 mempool-műveletek <strong>része</strong> az FR23 strukturált reconciliation step-jének. Ugyanaz az atomic unit.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag teal">FR30</span></td>
+      <td>Mempool storage contract: a contiguous-storage invariáns megőrződik mindhárom műveleten át.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag pink">FR31</span></td>
+      <td>Add operation: a reorg-reintroduction esetén ezt hívja a blockchain module a re-evaluated Accepted-to-mempool tx-ekre.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR33</span></td>
+      <td>Mempool eviction: a reorg-reintroduction kapacitás-túlcsorduláskor ezt használja.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR14</span></td>
+      <td>Tx classification: a reorg-reintroduction tx-eket FR14 re-eval-en futtatja át, mielőtt add-olná.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 8. Összefoglaló -->
+<section>
+  <h2>8. Összefoglaló — az FR32 kulcspontjai</h2>
+  <ul class="summary">
+    <li>Az FR32 az <strong>FR23 step-wise backward+forward walk</strong> mempool-vonatkozású része: <strong>3 mutation-művelet</strong> a <code>mempool_module</code> felé.</li>
+    <li><strong>(1) Backward-walk add</strong>: a régi active chain-ből kivett blokkok tx-ei visszakerülnek a mempoolba (FR31 add, kapacitás + FR33 eviction kezeli).</li>
+    <li><strong>(2) Forward-walk remove</strong>: az új active chain-re hozzáadott blokkok tx-ei kikerülnek a mempoolból + buffer-compact (FR30).</li>
+    <li><strong>(3) Window-expiry removal</strong> a chain-switch befejezésekor: <code>anchor_sequence</code> az új head acceptance ablakán kívül → eltávolítás.</li>
+    <li>A <span class="ref-tag teal">FR30</span> <strong>contiguous-storage invariáns</strong> mindvégig megőrződik.</li>
+    <li>Mindhárom művelet ugyanazon FR23 atomic reconciliation step-en belül zajlik — a külső caller nem lát részleges állapotot (FR24 invariáns).</li>
+    <li>A backward-walk reintroduction <em>nem garantálja</em> a sikerességet — kapacitás-szűkösség esetén egyes tx-ek elveszhetnek, de transport retransmit-tel újra elérhetik a mempoolt.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#1e3a8a',
+      primaryBorderColor: '#93c5fd',
+      primaryTextColor: '#dbeafe',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

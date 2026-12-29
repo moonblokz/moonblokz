@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR56 – Chain-configurable paraméterek és configuration_module</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#ccfbf1', primaryTextColor:'#134e4a', primaryBorderColor:'#14b8a6', lineColor:'#134e4a', secondaryColor:'#99f6e4', tertiaryColor:'#f0fdfa'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #134e4a 0%, #14b8a6 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(19,78,74,0.28);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.05em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #134e4a;
+    border-bottom: 3px solid #14b8a6;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #0f766e; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #134e4a, #14b8a6);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR56)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #99f6e4;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f0fdfa; color: #134e4a; font-weight: 700; }
+  tr:nth-child(even) td { background: #ecfeff; }
+  code {
+    background: #f0fdfa;
+    color: #134e4a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #14b8a6;
+    background: #f0fdfa;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #134e4a; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #99f6e4;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.mode-ct { background: #dbeafe; color: #1e40af; }
+  .badge.mode-cc { background: #d1fae5; color: #065f46; }
+  .badge.mode-cd { background: #fef3c7; color: #92400e; }
+  .badge.notconfig { background: #fee2e2; color: #991b1b; }
+  .badge.invariant { background: #ddd6fe; color: #5b21b6; }
+  .badge.dep { background: #fce7f3; color: #9d174d; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #f0fdfa 0%, white 100%);
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #134e4a; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #99f6e4, transparent); margin: 22px 0; }
+  .param-card {
+    background: #f0fdfa;
+    border-left: 4px solid #14b8a6;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 0;
+  }
+  .param-card .pname {
+    font-family: "SF Mono", Menlo, monospace;
+    font-weight: 700;
+    color: #134e4a;
+    margin-bottom: 4px;
+  }
+  .param-card .pdesc {
+    font-size: 0.92em;
+    color: #374151;
+  }
+  .not-config-box {
+    background: #fef2f2;
+    border: 2px solid #dc2626;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .not-config-box h4 {
+    margin: 0 0 8px 0;
+    color: #991b1b;
+    font-size: 1.05em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR56 – Chain-configurable paraméterek és <code>configuration_module</code></h1>
+  <div class="subtitle">A blockchain modul NEM birtokolja a chain-configurable paraméterek parse-olását, interpretálását vagy runtime számítását. Minden ilyen érték külső <code>configuration_module</code>-tól származik per-paraméter accessor függvényeken keresztül. Két paraméter explicit kivétel: initial total network currency és node #0 public key.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A blockchain modulnak nem szabad birtokolnia a chain-configurable paraméterek parse-olását, interpretálását vagy runtime számítását. Minden ilyen paramétert egy külső <code>configuration_module</code>-tól kell beszereznie. A <code>configuration_module</code> belsőleg kezeli a chain-konfigurációs blokkok feldolgozását, és paraméterenként eldönti, hogy egy fix compile-time bake-in konstanst, a legutóbbi aktív chain-config blokkból származó konstanst, vagy az aktuális chain-állapotból on demand számított értéket ad-e vissza. A <code>configuration_module</code> dedikált accessor függvényt expone paraméterenként; minden accessor input argumentumként fogad minden olyan kontextuális mezőt, amely a számított értékhez szükséges lehet (például current active-chain length, current active node count, current active-chain head sequence, per-node balance vagy vote snapshots, és minden további paraméter-specifikus bemenet). A blockchain modul ezeket az accessor-okat akkor hívja, amikor egy paraméter értékére szükség van, és a visszaadott értékeket nem cache-elheti a kérést indító invocation hatókörén túl, kivéve ahol ezt a paraméter dokumentált stabilitási garanciái explicit megengedik. Initial total network currency nem chain-configurable paraméter: ezt block #0 fixálja a genesisben az FR54 <code>initiateGenesis(...)</code> parancs <code>initial_total_network_currency</code> argumentumából, nem szerepelhet chain-config tartalomban, és nem expone-álható a <code>configuration_module</code> által. Node #0 public key szintén nem chain-configurable paraméter: ezt code-level inicializáló paraméterként adják a blockchain modulnak az FR68 szerint <code>node_zero_public_key</code> néven, nem szerepelhet configuration-module-által-expone-ált accessor-ként, és nem származtatható chain-config tartalomból; az FR68 trust-anchor szabály felülírja bármely chain-derived node-#0 public-key resolution path-ot. Minimum, a <code>configuration_module</code>-nak biztosítania kell accessor-okat: <code>MAX_BLOCK_SIZE</code>; transactional block-fill threshold percentage of <code>MAX_BLOCK_SIZE</code>; active-chain length (<code>snake_chain</code> window size); grace-period window duration; inter-block creation interval; missing-parent re-query interval (a globális scheduler-tick interval, amely az FR46 missing-parent re-query viselkedését vezérli); <code>parent_recovery_per_head_retry_interval</code> (az ugyanazon Stored head-re kibocsátott két egymást követő parent-recovery kérés közötti minimum wall-clock periódus, FR19 / FR46); <code>parent_recovery_min_emit_interval</code> (modul-scope globális minimum wall-clock periódus bármely két egymást követő parent-recovery kérés között, függetlenül attól, hogy melyik Stored head-re irányulnak, FR46 — gate-eli a missing-parent re-query viselkedés értékelését, hogy az aktív cooldown ablakba eső tick-ek ne végezzenek enumeration-t, selection-t vagy emission-t); mempool replenishment interval; custodian fee (fix chain-config-derived érték, nincs dinamikus bemenet); registration price; per-byte transaction fee policy (min/max); <code>vote_scale</code> (egy fogadott vote credit numerikus értéke és az anti-capture szabály nevezője); <code>vote_interest</code> (az anti-capture growth számlálója, amelyet <code>vote_scale</code>-vel együtt használnak); approval majority threshold; deviation-replay insertion delay (az FR29 inter-replay pacing paraméter, amely behatárolja, milyen hamar bocsáthat ki a proposer egymást követő <code>snake_chain</code> essential-state replay blokkokat a deviation-bearing branch-on a deviation block felett — alkalmazandó az első replay block előtt és a következő replay blokkok között is — hogy elkerüljük a radio layer elárasztását, amikor több replay-kötelezettség kerül esedékesre rövid időn belül); verification horizon size <code>H</code> (FR58; implementation-defined, NEM chain-config-derived; per node méretezve elérhető durable storage-tól és a konfigurált <code>W</code>-től, default <code>⌊W / 10⌋</code> és a kényszer <code>0 ≤ H ≤ W</code>); <code>replay_block_reward</code> (a chain-configurable creator credit, amely akkor alkalmazódik, amikor egy blokk legalább egy essential-state replay-kötelezettséget tartalmaz FR49 / FR50 / FR51 szerint — azaz chain-config replay block, snake_chain replay-ként emittált balance block, vagy zero-input UTXO carry-forward complex tranzakciót hordozó transaction block; ez a rendes <code>mined_amount</code>-hoz kapcsolódik, és arra szolgál, hogy kompenzálja az alkotót a replay tartalom hordozásának karbantartási munkájáért; resolution chain-config-derived és követi az FR56 általános resolution szabályait); mempool capacity (alávetve a strukturális invariánsnak <code>mempool capacity ≥ MAX_BLOCK_SIZE</code>, hogy bármely egyetlen accepted-to-mempool tranzakció mindig elférjen — ez az invariáns garantálja az FR33 Case 2 Stage 2 termination-jét befogadással elutasítás helyett); <code>max_block_UTXO_output</code> (a chain-config-derived felső korlát egy blokk kumulatív UTXO-output-számára, amelyet az FR34 block-navigation-and-UTXO cache validálás alapjaként használnak; alávetve a strukturális invariánsnak <code>max_block_UTXO_output ≤ UTXO_UNSPENT_BITS</code>, ahol <code>UTXO_UNSPENT_BITS</code> a cache per-block <code>utxo_unspent_bitfield</code> byte array-jének compile-time bit-száma — egy chain-config, amelynek <code>max_block_UTXO_output</code>-ja meghaladja ezt a compile-time bit-számot, elutasítva az FR8 chain-config block acceptance szerint, mert a lokális node nem reprezentálhatná ennyi output unspent státuszát; chain-config értékek, amelyek kisebbek a compile-time bit-számnál, megengedettek); block-tree capacity; storage capacity. Az <code>anchor_sequence</code> acceptance-window a mempool intake-hez (FR14) nem külön configurable paraméter: alsó korlátja az aktív chain tail sequence <code>S_tail</code> (a legidősebb blokk az aktív chain-en; amikor a chain rövidebb mint <code>W</code>, <code>S_tail</code> a chain start sequence <code>0</code>-nál, nem pedig az <code>active_chain_head_sequence − W</code> negatív extrapolációja), ahogy a duplicate-check helyességhez szükséges — bármilyen szigorúbb korlát szükségtelenül elutasítana érvényes tranzakciókat, és bármilyen lazább korlát megtörné a replay protection-t, mert a confirming blokkjuk az aktív ablakból kihullott duplikátumok észlelhetetlenné válnának. Amíg a chain-konfiguráció nincs betöltve — sem tentatively az FR8 szerint collecting állapotban, sem durably az FR54 szerint genesisben —, a <code>configuration_module</code>-nak dokumentált not-yet-available kimenetet kell visszaadnia minden chain-config-derived értékre támaszkodó accessor-ra. Azon accessor-ok, amelyek visszaadott értékei baked-in compile-time konstansok, ezen időszak alatt is elérhetők maradnak. A blockchain modulnak a not-yet-available-t úgy kell kezelnie, mint jelzést, hogy a megfelelő staged validation lépés (FR9) még nem hajtható végre, és nem szabad az érintett blokkot előrébb mozdítania, mint a legutolsó stage, amelyik nem kívánja az elérhetetlen paramétert. A <code>configuration_module</code> <code>custodian fee</code> accessor-ja chain-config tartalomból egymagában származó fix értéket ad vissza, dinamikus bemenetek nélkül a blockchain modul derived projection layer-jéből; a blockchain modul akkor hívhatja az accessor-t, amikor egy custodian-fee értékre szükség van (FR51 carry-forward), és nem köteles cache-elni az eredményt.
+  </div>
+</div>
+
+<h2>1. Központi tézis: külön modul, dedikált accessor-ok</h2>
+<div class="section">
+  <p>Az FR56 alapelve egyszerű és szigorú:</p>
+
+  <div class="callout">
+    <strong>Egyetlen mondatban:</strong> A blockchain modul <strong>nem birtokolja</strong> a chain-configurable paramétereket – minden ilyen érték külön <code>configuration_module</code>-tól származik, accessor függvényhívásokon keresztül, a felhasználás pillanatában.
+  </div>
+
+  <h3>1.1 Architektúra</h3>
+  <div class="mermaid">
+graph LR
+    BC[Blockchain modul] -->|accessor hivas<br/>opcionális input args| CM[configuration_module<br/>mini-VM]
+    CM -->|VM evaluáció<br/>literál v. bytecode<br/>chain-config override v. code-baked default| BC
+    CCB[Chain-config blokkok<br/>kulcs-érték párok gyűjteménye<br/>FR8 tentative / FR54 durable] --> CM
+    DEFAULT[Code-baked defaults<br/>literál v. bytecode] --> CM
+    GENESIS[FR54 initial_total_network_currency] -.->|NEM ad accessor-t<br/>de hatast fejt ki| BC
+    FR68[FR68 node_zero_public_key] -.->|NEM ad accessor-t<br/>code-level init param| BC
+  </div>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> A modul-szeparáció lehetővé teszi, hogy a chain-config feldolgozás (parsing, content-signature verifikáció, tentative vs durable lock-állapot kezelés) egy külön, jól körülhatárolt komponensben éljen, miközben a blockchain modul tisztán a chain-konszenzus szabályait implementálja.
+  </div>
+</div>
+
+<h2>2. A <code>configuration_module</code> resolution-modell: function-call + mini-VM</h2>
+<div class="section">
+  <div class="callout ok">
+    🎯 <strong>Egyetlen uniform model:</strong> Minden paraméterhez tartozik <strong>egy dedikált accessor függvény</strong>, amely visszaadja a paraméter értékét. A függvény <strong>opcionálisan paramétereket fogadhat</strong> — ekkor a visszaadott érték a paraméterek függvénye. Belül a <code>configuration_module</code> egy <strong>mini virtual machine</strong>-t üzemeltet, amely vagy literális konstans-t, vagy bytecode programot evaluál — mindkettő uniform módon ugyanolyan function-call interfészen át elérhető a blockchain modul számára. (A mini-VM design <strong>forward-compatible</strong> egy post-MVP smart-contract képességgel.)
+  </div>
+
+  <h3>2.1 Default values és config-block tartalom</h3>
+  <ul>
+    <li><span class="badge invariant">key-value collection</span> A chain-configuration blokk egy <strong>kulcs-érték párok gyűjteménye</strong>. NEM kötelező minden paramétert megadni.</li>
+    <li><span class="badge invariant">code-baked default</span> Ha egy paraméter <strong>nincs</strong> megadva a chain-config blokkban, a <code>configuration_module</code> egy <strong>kódba égetett default</strong>-ot használ. A default lehet literális konstans VAGY VM bytecode (ugyanolyan input-argumentum szemantikával, mint a chain-config-tal felülírt változat).</li>
+    <li><span class="badge invariant">caller-transparency</span> Az accessor függvény <strong>elrejti</strong> a chain-config-override vs default-baked különbséget — minden esetben egységesen visszaadja a paraméter aktuális értékét.</li>
+  </ul>
+
+  <h3>2.2 Per-paraméter resolution flow</h3>
+  <div class="mermaid">
+graph TD
+    P[Accessor hívás<br/>opcionálisan input args-szal] --> Q{Chain-config<br/>betöltve?}
+    Q -->|nem még| E[not-yet-available<br/>MINDEN accessor]:::na
+    Q -->|igen| L{Paraméter szerepel<br/>a chain-config blokkban?}
+    L -->|igen| V1[VM evaluáció<br/>chain-config által megadott<br/>literál v. bytecode + input args]
+    L -->|nem| V2[VM evaluáció<br/>code-baked default<br/>literál v. bytecode + input args]
+    V1 --> R[Visszaadott érték]
+    V2 --> R
+
+    classDef na fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+
+  <div class="callout warn">
+    ⚠️ <strong>Not-yet-available state:</strong> amíg nincs valid chain-configuration betöltve, <strong>MINDEN</strong> accessor a <code>not-yet-available</code> outcome-ot adja vissza — NINCS olyan paraméter, amit a chain-config előtt elérhető lenne. A blockchain modul ezt arra a jelre kezeli, hogy az adott staged validation step (FR9) még nem futtatható.
+  </div>
+</div>
+
+<h2>3. Accessor function contract</h2>
+<div class="section">
+  <p>Minden paraméternek <strong>dedikált accessor függvénye</strong> van:</p>
+
+  <ul>
+    <li><span class="badge dep">input</span> Az accessor <strong>opcionálisan</strong> input argumentumokat fogadhat, ha a paraméter értéke azoktól függ. Tipikus input példák paraméterenként:
+      <ul>
+        <li><code>registration price</code> → input: current registered-node count</li>
+        <li>Egyéb paraméterspecifikus inputek (active-chain length, active node count, head sequence, per-node balance / vote snapshots, stb.) — ahogy a paraméter dokumentált input-szerződése előírja</li>
+        <li>Sok paraméter (pl. <code>MAX_BLOCK_SIZE</code>, <code>vote_scale</code>, custodian fee) <strong>NEM</strong> kér inputot — ezekre a hívás üres argumentum-listával történik</li>
+      </ul>
+    </li>
+    <li><span class="badge dep">return</span> Az evaluált paraméter-érték (literál v. bytecode futási eredmény), vagy <code>not-yet-available</code> jelzés ha a chain-config még nincs betöltve (lásd 8. szakasz).</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Hívási konvenció:</strong> A blockchain modul az accessor-t a <strong>használat pillanatában</strong> hívja – nem előzetes betöltésen alapuló cache, hanem <em>just-in-time</em> lookup. Ez biztosítja, hogy a paraméter mindig az aktuális kontextusból kerül kiszámításra.
+  </div>
+</div>
+
+<h2>4. Caching szabály</h2>
+<div class="section">
+  <ul>
+    <li><span class="badge invariant">alapszabály</span> A blockchain modul <strong>nem cache-elheti</strong> a visszaadott értékeket a kérést indító invocation hatókörén túl.</li>
+    <li><span class="badge invariant">kivétel</span> Cache-elhet, ahol a paraméter <strong>dokumentált stabilitási garanciái</strong> ezt explicit megengedik.</li>
+  </ul>
+
+  <div class="callout warn">
+    <strong>Miért szigorú a no-cache szabály?</strong> A computed-on-demand paraméterek értéke a chain-állapot függvénye – ha cache-elnénk, akkor egy később bekövetkező state-változás (új blokk érkezése, balance-update) elavult értéket adna. A „használat pillanatában” hívás biztosítja a friss kontextust.
+  </div>
+</div>
+
+<h2>5. NEM chain-configurable paraméterek</h2>
+<div class="section">
+  <p>Az FR56 explicit kivonja két paraméter a chain-config rendszerből:</p>
+
+  <div class="not-config-box">
+    <h4>❌ Initial total network currency</h4>
+    <ul>
+      <li>Forrás: block #0 a genesisben, az FR54 <code>initiateGenesis(initial_total_network_currency)</code> argumentumából.</li>
+      <li><strong>NEM</strong> szerepelhet chain-config tartalomban.</li>
+      <li><strong>NEM</strong> expone-álható a <code>configuration_module</code> által.</li>
+      <li>Egyszer, a genesisben rögzített, soha nem változó érték.</li>
+    </ul>
+  </div>
+
+  <div class="not-config-box">
+    <h4>❌ Node #0 public key</h4>
+    <ul>
+      <li>Forrás: code-level inicializáló paraméter (<code>node_zero_public_key</code>) az FR68 szerint.</li>
+      <li><strong>NEM</strong> szerepelhet configuration-module-által-expone-ált accessor-ként.</li>
+      <li><strong>NEM</strong> származtatható chain-config tartalomból.</li>
+      <li>Az FR68 trust-anchor szabály <strong>felülírja</strong> bármely chain-derived node-#0 public-key resolution path-ot.</li>
+    </ul>
+  </div>
+
+  <div class="callout danger">
+    <strong>Miért különálló?</strong> Mindkét paraméter <em>trust anchor</em> jellegű: ha a chain-config tartalmazná őket, akkor egy rosszindulatú chain-config blokk módosíthatná a chain pénzmennyiségét vagy a node #0 kulcsát. A code-level / genesis-level rögzítés biztosítja a manipulhatatlanságot.
+  </div>
+
+  <h3>5.1 Compile-time / node-level paraméterek (NEM az FR56 hatóköre)</h3>
+  <div class="callout warn">
+    🔧 <strong>Az alábbi paraméterek a lokális node memóriájától és tárolási kapacitásától függenek, NEM chain-szintű döntéstől:</strong> az FR56 NEM expone-álja őket, hanem a saját FR-jükben dokumentáltak.
+  </div>
+  <table>
+    <thead><tr><th>Paraméter</th><th>Forrás</th><th>Megjegyzés / invariáns</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>mempool capacity</strong></td>
+        <td>compile-time (node memória)</td>
+        <td>Implementation-time constraint: <code>mempool capacity ≥ MAX_BLOCK_SIZE</code> (FR33 termination)</td>
+      </tr>
+      <tr>
+        <td><strong>storage capacity</strong></td>
+        <td>compile-time (node durable storage)</td>
+        <td>A durable block-storage slot count</td>
+      </tr>
+      <tr>
+        <td><strong>block-tree capacity</strong></td>
+        <td>compile-time (node memória)</td>
+        <td><strong>Egyenlő a storage capacity-vel</strong> — ugyanaz a paraméter</td>
+      </tr>
+      <tr>
+        <td><strong>verification horizon <code>H</code></strong></td>
+        <td>compile-time / node-level (FR58)</td>
+        <td>Implementation-defined a node durable storage és <code>W</code> alapján; default <code>⌊W / 10⌋</code>; constraint <code>0 ≤ H ≤ W</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout info">
+    💡 <strong>Miért compile-time?</strong> Ezek a paraméterek a node hardware-éhez / fizikai erőforrásaihoz vannak kötve (memória, durable storage). Egy chain-szintű döntés nem tudná őket egységesen érvényesíteni, mert minden node más kapacitással rendelkezik. A node maga dönti el a saját konfigurációját build/deploy time-ban.
+  </div>
+</div>
+
+<h2>6. Az accessor-lista (minimum)</h2>
+<div class="section">
+  <p>A <code>configuration_module</code> minimum az alábbi paramétereknek köteles accessor-t biztosítani:</p>
+
+  <h3>6.1 Blokk- és chain-méret paraméterek</h3>
+  <div class="param-card">
+    <div class="pname">MAX_BLOCK_SIZE</div>
+    <div class="pdesc">Egy blokk maximális mérete (byte-ban vagy hasonló egységben).</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">transactional block-fill threshold percentage of MAX_BLOCK_SIZE</div>
+    <div class="pdesc">Százalékos küszöb, amely meghatározza, mikor tekintendő egy blokk megfelelően kitöltöttnek tranzakcióval.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">active-chain length (W)</div>
+    <div class="pdesc">A <code>snake_chain</code> window mérete – a megőrzött aktív chain hossza.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">max_block_UTXO_output</div>
+    <div class="pdesc">Egy blokk kumulatív UTXO-output-számának felső korlátja (FR34 cache). <span class="badge dep">input: ∅</span> <span class="badge invariant">invariáns</span> <code>max_block_UTXO_output ≤ UTXO_UNSPENT_BITS</code> (compile-time bit-szám). Túl nagy érték → FR8 chain-config rejection.</div>
+  </div>
+
+  <h3>6.2 Időzítés és ütemezés paraméterek</h3>
+  <div class="param-card">
+    <div class="pname">grace-period window duration</div>
+    <div class="pdesc">Grace-period ablak időtartama (vote-rendszer része).</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">inter-block creation interval</div>
+    <div class="pdesc">Blokk-létrehozás között elvárt időköz.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">missing-parent re-query interval</div>
+    <div class="pdesc">Globális scheduler-tick interval, amely az FR46 missing-parent re-query viselkedését vezérli.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">parent_recovery_per_head_retry_interval</div>
+    <div class="pdesc">FR19/FR46. Ugyanazon Stored head-re kibocsátott két egymást követő parent-recovery kérés közötti minimum wall-clock periódus.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">parent_recovery_min_emit_interval</div>
+    <div class="pdesc">FR46. Modul-scope globális minimum wall-clock periódus bármely két egymást követő parent-recovery kérés között, függetlenül attól, melyik Stored head-re irányulnak. Cooldown ablakban a tick-ek semmilyen enumeration/selection/emission-t nem végeznek.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">mempool replenishment interval</div>
+    <div class="pdesc">Mempool re-population időközei.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">deviation-replay insertion delay</div>
+    <div class="pdesc">FR29 inter-replay pacing. Mennyi idő múlva bocsáthat ki a proposer egymást követő <code>snake_chain</code> essential-state replay blokkokat a deviation-bearing branch-on. Az első replay block előtt is alkalmazandó. Cél: radio layer elárasztásának megakadályozása.</div>
+  </div>
+
+  <h3>6.3 Gazdasági / tokenomics paraméterek</h3>
+  <div class="param-card">
+    <div class="pname">custodian fee</div>
+    <div class="pdesc">Az FR51 carry-forward használja. <span class="badge dep">input: ∅</span> — ugyanolyan bemenet-nélküli chain-config-derived paraméter, mint a többi.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">registration price</div>
+    <div class="pdesc">Node-regisztráció díja. <span class="badge dep">input: current registered-node count</span> — a registration price nőhet a network size-szal; az értéket a chain-config-ban megadott VM bytecode vagy konstans default a node-count input alapján számolja.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">per-byte transaction fee policy (min/max)</div>
+    <div class="pdesc">Byte-alapú tranzakció-díj politika.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">replay_block_reward</div>
+    <div class="pdesc">Chain-configurable creator credit, amely akkor alkalmazódik, amikor egy blokk legalább egy essential-state replay-kötelezettséget tartalmaz (FR49 chain-config replay, FR50 balance replay, FR51 UTXO carry-forward). A rendes <code>mined_amount</code>-hoz kapcsolódik; az alkotót kompenzálja a replay tartalom hordozásának karbantartási munkájáért.</div>
+  </div>
+
+  <h3>6.4 Vote rendszer paraméterek</h3>
+  <div class="param-card">
+    <div class="pname">vote_scale</div>
+    <div class="pdesc">Egy fogadott vote credit numerikus értéke; egyben az anti-capture szabály nevezője.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">vote_interest</div>
+    <div class="pdesc">Az anti-capture growth számlálója, amelyet <code>vote_scale</code>-vel együtt használnak.</div>
+  </div>
+  <div class="param-card">
+    <div class="pname">approval majority threshold</div>
+    <div class="pdesc">Az approval majority küszöb értéke.</div>
+  </div>
+
+</div>
+
+<h2>7. Az <code>anchor_sequence</code> acceptance-window NEM külön paraméter</h2>
+<div class="section">
+  <p>Az FR14 mempool intake-hez használt <code>anchor_sequence</code> acceptance-window <strong>nem külön configurable paraméter</strong>:</p>
+
+  <ul>
+    <li><span class="badge invariant">lower bound</span> = aktív chain tail sequence <code>S_tail</code> (a legidősebb blokk az aktív chain-en).</li>
+    <li><span class="badge invariant">chain &lt; W esetén</span> = <code>S_tail</code> a chain start sequence <code>0</code>-nál, NEM negatív extrapoláció (<code>active_chain_head_sequence − W</code>).</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Miért így?</strong>
+    <ul>
+      <li><strong>Szigorúbb korlát</strong> → szükségtelenül utasítana el érvényes tranzakciókat.</li>
+      <li><strong>Lazább korlát</strong> → megtörné a replay protection-t, mert a confirming blokkjuk az aktív ablakból kihullott duplikátumok észlelhetetlenné válnának.</li>
+    </ul>
+    Ezért az <code>S_tail</code>-alapú szabály a duplicate-check helyességhez <em>strukturálisan szükséges</em>, és nem konfigurálható.
+  </div>
+</div>
+
+<h2>8. <code>not-yet-available</code> kimenet (chain-config betöltés előtt)</h2>
+<div class="section">
+  <p>Amíg a chain-konfiguráció nincs betöltve:</p>
+  <ul>
+    <li><span class="badge dep">collecting</span> FR8 szerint tentatively</li>
+    <li><span class="badge dep">genesis</span> FR54 szerint durably</li>
+  </ul>
+
+  <p>A <code>configuration_module</code> <strong>dokumentált <code>not-yet-available</code> kimenetet</strong> ad vissza <strong>MINDEN</strong> accessor-ra. Ez különbözik a korábbi modelltől, ahol a compile-time konstansok elérhetők lettek volna a chain-config betöltés előtt — az új modellben minden paraméter értéke <em>vagy chain-config override, vagy code-baked default</em>, és mindkét forma csak akkor evaluálható, ha a chain-config állapota be van töltve.</p>
+
+  <h3>8.1 Staged validation gating (FR9)</h3>
+  <div class="mermaid">
+graph TD
+    A[FR9 staged validation<br/>blokkra indulo] --> B[Stage k: parameter X kell]
+    B --> C{X accessor<br/>not-yet-available?}
+    C -->|igen| D[Stage nem indithato<br/>blokk megall<br/>a legutolso stage-en<br/>ami nem kivan X-et]
+    C -->|nem| E[Stage k lefut]
+    E --> F[Stage k+1: parameter Y kell]
+    F --> G{Y accessor<br/>not-yet-available?}
+    G -->|igen| D
+    G -->|nem| H[Stage k+1 lefut, ...]
+  </div>
+
+  <div class="callout warn">
+    <strong>Gating szabály:</strong> A blockchain modulnak a <code>not-yet-available</code>-t úgy kell kezelnie, mint jelzést, hogy <strong>a megfelelő staged validation lépés még nem hajtható végre</strong>. Az érintett blokk <strong>nem mozdítható előre</strong> a legutolsó stage-nél, amely nem kívánja az elérhetetlen paramétert. Amikor a paraméter elérhetővé válik (chain-config tentatively/durably betöltődik), a stage-elés folytatódhat.
+  </div>
+</div>
+
+
+<h2>9. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR8</strong></td><td>Chain-config block acceptance – chain-config-derived paraméterek itt válnak elérhetővé tentatively; <code>max_block_UTXO_output ≤ UTXO_UNSPENT_BITS</code> rejection itt történik.</td></tr>
+      <tr><td><strong>FR9</strong></td><td>Staged validation – <code>not-yet-available</code> visszaadás gate-eli a stage-előrehaladást.</td></tr>
+      <tr><td><strong>FR14</strong></td><td>Mempool intake – <code>anchor_sequence ≥ S_tail</code> ellenőrzés strukturálisan szükséges, nem konfigurálható.</td></tr>
+      <tr><td><strong>FR19 / FR46</strong></td><td>Missing-parent re-query – két retry-interval paraméter (per-head és global) itt is felhasználva.</td></tr>
+      <tr><td><strong>FR29</strong></td><td>Deviation-replay insertion delay – ütemezésre.</td></tr>
+      <tr><td><strong>FR33</strong></td><td>Case 2 Stage 2 termination – mempool capacity ≥ MAX_BLOCK_SIZE invariáns garantálja.</td></tr>
+      <tr><td><strong>FR34</strong></td><td>Block-navigation-and-UTXO cache – <code>max_block_UTXO_output</code> használata.</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Content-assembly – mined_amount + replay_block_reward.</td></tr>
+      <tr><td><strong>FR49 / FR50 / FR51</strong></td><td>Replay-kötelezettségek – replay_block_reward érintetlen accessorként.</td></tr>
+      <tr><td><strong>FR51</strong></td><td>UTXO carry-forward – <code>custodian fee</code> accessor használata.</td></tr>
+      <tr><td><strong>FR54</strong></td><td>Genesis – <code>initial_total_network_currency</code> NEM chain-config (de a chain pénzmennyiségét fixálja).</td></tr>
+      <tr><td><strong>FR58</strong></td><td>Verification horizon <code>H</code> — <strong>compile-time / node-level</strong> (NEM chain-config, FR56 nem expone-álja).</td></tr>
+      <tr><td><strong>FR68</strong></td><td>Trust anchor – <code>node_zero_public_key</code> NEM accessor, hanem code-level init param.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>10. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🚪 Külön modul</h4>
+      <p>A blockchain modul NEM birtokolja a chain-configurable paramétereket – minden a külső <code>configuration_module</code>-tól származik.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Három resolution-mód</h4>
+      <p>Compile-time bake-in / chain-config-derived / computed on demand. Paraméterenként választott.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📞 Just-in-time hívás</h4>
+      <p>Accessor hívás a használat pillanatában, ctx args átadásával. NINCS cache az invocation hatókörén túl (kivéve dokumentált stability garanciával).</p>
+    </div>
+    <div class="summary-card">
+      <h4>❌ Két NEM-config kivétel</h4>
+      <p>Initial total network currency (FR54 genesis-fix) + node #0 public key (FR68 code-level). Egyik sem accessor-on át.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🤖 Mini-VM + key-value config</h4>
+      <p>Egyetlen uniform model: function-call accessor-ok, mini-VM evaluálja a literál v. bytecode-ot. Chain-config kulcs-érték párok, hiányzó kulcsokra code-baked default. Forward-compatible post-MVP smart contract-tal.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📋 Accessor lista (csak chain-config)</h4>
+      <p>~15 paraméter: méret, időzítés, gazdasági, vote-rendszer. Compile-time / node-level paraméterek (mempool/storage/block-tree capacity, verification horizon H) NEM az FR56 hatóköre.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔗 anchor_sequence ≠ paraméter</h4>
+      <p>FR14 mempool intake S_tail-alapú; strukturálisan szükséges duplikát-helyességhez; NEM konfigurálható.</p>
+    </div>
+    <div class="summary-card">
+      <h4>⏳ not-yet-available</h4>
+      <p>Chain-config betöltése előtt (FR8 tentative / FR54 genesis) <strong>MINDEN</strong> accessor not-yet-available-t ad — nincs különbség compile-time és chain-config-derived között, mert minden VM-evaluáció chain-config állapotot igényel.</p>
+    </div>
+    <div class="summary-card">
+      <h4>💰 registration price</h4>
+      <p>Input: <em>current registered-node count</em> — a registration price nőhet a network size-szal a VM bytecode v. konstans default alapján.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR56 az „infrastrukturális elválasztás” FR-je:</strong> A chain-config feldolgozás külön modulban él, a blockchain modul csak fogyasztja az értékeket egy uniform function-call interfészen át. A modul belül egy <strong>mini-VM</strong>-et használ, ami literál konstansokat VAGY bytecode programokat evaluál — a default-okat is így kezeli (kódba égetve), és ezáltal <strong>forward-compatible</strong> egy post-MVP smart-contract képességgel. A compile-time / node-level paraméterek (mempool/storage/block-tree capacity, verification horizon H) <strong>NEM</strong> az FR56 hatóköre — azok a node hardware-éhez kötöttek. A két NEM-config kivétel (initial total currency + node #0 key) trust-anchor-jellegű. A <code>not-yet-available</code> kimenet és a staged validation gating biztosítja, hogy a chain-config-függő szabályok csak a chain-config betöltése után érvényesülnek.</p>
+</div>
+
+</body>
+</html>

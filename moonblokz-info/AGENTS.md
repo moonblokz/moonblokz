@@ -86,7 +86,7 @@ The knowledge base uses one word per concept and few symbols (DEC-399):
 - A new shared symbol, or a new meaning for an existing one, needs a legend entry in the PRD and a row in the glossary's Notation table in the same change; a symbol never takes a second meaning.
 - The canonical word for a concept is the one in the glossary's [Preferred terms](./moonblokz-glossary.md#preferred-terms); a retired word, letter or code appears only in the glossary (its Preferred terms and former-name notes) and in the Decision Register row that retired it.
 - Decisions are cited by their `DEC-` number. Story-internal labels (a story's numbered decisions, review decisions, epic reconciliation items, acceptance criteria) appear only in the Decision Register's Recorded in column, as pointers into the story files.
-- `terminology-check.py` at the workspace root reports the retired forms its rules cover; it reports nothing after a knowledge-base change, and a newly retired form gets a rule in the same change.
+- `_bmad-output/scripts/terminology-check.py` reports the retired forms its rules cover; it reports nothing after a knowledge-base change, and a newly retired form gets a rule in the same change.
 
 ## Related Documents Sections
 

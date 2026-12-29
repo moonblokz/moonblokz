@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FR9 – Block lifecycle state machine &amp; 3-tier checks</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg-page: #f8fafc;
+    --bg-soft: #1e293b;
+    --primary: #0c4a6e;
+    --primary-dark: #0c4a6e;
+    --accent: #0ea5e9;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #6366f1;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+    --code-bg: #f1f5f9;
+
+    --status-stored: #3b82f6;
+    --status-connected: #0891b2;
+    --status-active: #10b981;
+    --status-invalid: #ef4444;
+
+    --tier1: #6366f1;
+    --tier2: #0891b2;
+    --tier3: #059669;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0ea5e9 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 30px rgba(12, 74, 110, 0.2);
+  }
+
+  header .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  header h1 { font-size: 36px; margin-bottom: 8px; font-weight: 700; }
+  header p { font-size: 17px; opacity: 0.95; max-width: 800px; }
+
+  .tldr {
+    background: white;
+    border-left: 4px solid var(--primary);
+    padding: 24px 28px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .tldr h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .tldr p { font-size: 16px; color: var(--text-soft); }
+
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  section h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  section h2 .step {
+    background: var(--primary);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  section h3 {
+    font-size: 18px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    color: var(--text);
+    padding-left: 14px;
+    border-left: 4px solid var(--primary);
+  }
+
+  section .lead {
+    color: var(--text-soft);
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+
+  .mermaid-wrapper {
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .mermaid { text-align: center; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  code {
+    background: var(--code-bg);
+    color: var(--primary-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Monaco, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  .quote {
+    background: var(--code-bg);
+    border-left: 3px solid var(--text-muted);
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: var(--text-soft);
+    font-size: 14px;
+    border-radius: 4px;
+  }
+
+  .key-points {
+    background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
+    border: 1px solid #67e8f9;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .key-points h3 {
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+    font-size: 17px;
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .key-points ul { list-style: none; }
+
+  .key-points li {
+    padding: 8px 0;
+    padding-left: 28px;
+    position: relative;
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+
+  .key-points li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .info-box, .danger-box, .warning-box, .success-box {
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 16px;
+    border-left-width: 4px;
+    border-left-style: solid;
+  }
+  .info-box { background: linear-gradient(to right, #eef2ff, #e0e7ff); border: 1px solid #c7d2fe; border-left-color: var(--info); }
+  .info-box h4 { color: #4338ca; font-size: 16px; margin-bottom: 10px; }
+  .danger-box { background: linear-gradient(to right, #fef2f2, #fee2e2); border: 1px solid #fecaca; border-left-color: var(--danger); }
+  .danger-box h4 { color: #b91c1c; font-size: 16px; margin-bottom: 10px; }
+  .warning-box { background: linear-gradient(to right, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-left-color: var(--warning); }
+  .warning-box h4 { color: #b45309; font-size: 16px; margin-bottom: 10px; }
+  .success-box { background: linear-gradient(to right, #ecfdf5, #d1fae5); border: 1px solid #6ee7b7; border-left-color: var(--success); }
+  .success-box h4 { color: #047857; font-size: 16px; margin-bottom: 10px; }
+  .info-box p, .danger-box p, .warning-box p, .success-box p { color: var(--text-soft); font-size: 14px; margin-bottom: 6px; }
+
+  .status-card {
+    border-radius: 10px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+
+  .status-card.stored { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-color: var(--status-stored); }
+  .status-card.connected { background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%); border-color: var(--status-connected); }
+  .status-card.active { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: var(--status-active); }
+  .status-card.invalid { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-color: var(--status-invalid); }
+
+  .status-card .status-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    color: white;
+  }
+  .status-card.stored .status-tag { background: var(--status-stored); }
+  .status-card.connected .status-tag { background: var(--status-connected); }
+  .status-card.active .status-tag { background: var(--status-active); }
+  .status-card.invalid .status-tag { background: var(--status-invalid); }
+
+  .status-card h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: var(--text);
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .status-card p { color: var(--text-soft); font-size: 14px; margin-bottom: 8px; }
+
+  .status-card ul {
+    list-style: none;
+    margin-top: 8px;
+  }
+
+  .status-card ul li {
+    padding: 4px 0;
+    padding-left: 18px;
+    position: relative;
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+
+  .status-card ul li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .tier-card {
+    border-radius: 10px;
+    padding: 22px;
+    border: 2px solid var(--border);
+    border-top-width: 5px;
+  }
+
+  .tier-card.t1 { background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%); border-top-color: var(--tier1); }
+  .tier-card.t2 { background: linear-gradient(180deg, #ecfeff 0%, #ffffff 100%); border-top-color: var(--tier2); }
+  .tier-card.t3 { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); border-top-color: var(--tier3); }
+
+  .tier-card .tier-num {
+    display: inline-block;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 32px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .tier-card.t1 .tier-num { background: var(--tier1); }
+  .tier-card.t2 .tier-num { background: var(--tier2); }
+  .tier-card.t3 .tier-num { background: var(--tier3); }
+
+  .tier-card h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+    color: var(--text);
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .tier-card .when {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+
+  .tier-card p { color: var(--text-soft); font-size: 13px; }
+
+  .check-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .check-table th {
+    background: var(--bg-soft);
+    color: white;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .check-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-soft);
+    vertical-align: top;
+  }
+
+  .check-table tr:last-child td { border-bottom: none; }
+
+  .check-table .num {
+    font-weight: 700;
+    color: var(--primary);
+    width: 40px;
+  }
+
+  .check-table .scope {
+    background: var(--code-bg);
+    color: var(--primary-dark);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: "SF Mono", Menlo, monospace;
+    white-space: nowrap;
+    margin-right: 4px;
+    display: inline-block;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+  }
+  .pill.danger { background: var(--danger); color: white; }
+  .pill.success { background: var(--success); color: white; }
+  .pill.warning { background: var(--warning); color: white; }
+  .pill.info { background: var(--info); color: white; }
+  .pill.tier1 { background: var(--tier1); color: white; }
+  .pill.tier2 { background: var(--tier2); color: white; }
+  .pill.tier3 { background: var(--tier3); color: white; }
+
+  .lifecycle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .lifecycle-grid { grid-template-columns: 1fr; }
+  }
+
+  .lifecycle-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .lifecycle-card.collecting { border-color: #fbbf24; background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); }
+  .lifecycle-card.processing { border-color: #6366f1; background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%); }
+  .lifecycle-card.ready { border-color: #10b981; background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%); }
+
+  .lifecycle-card h3 {
+    font-size: 17px;
+    margin-bottom: 10px;
+    color: var(--text);
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .lifecycle-card.collecting h3 { color: #b45309; }
+  .lifecycle-card.processing h3 { color: #4338ca; }
+  .lifecycle-card.ready h3 { color: #047857; }
+
+  .lifecycle-card p { font-size: 13px; color: var(--text-soft); }
+
+  .cache-banner {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0ea5e9 100%);
+    color: white;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .cache-banner .icon {
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .cache-banner h4 { font-size: 18px; margin-bottom: 4px; }
+  .cache-banner p { font-size: 14px; opacity: 0.95; }
+  .cache-banner code {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .formula-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    color: var(--primary-dark);
+    margin: 12px 0;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 40px;
+    padding: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="badge">Functional Requirement</span>
+  <h1>FR9 – Block lifecycle state machine &amp; 3-tier checks</h1>
+  <p>A retained block-tree minden blokkjának státusz-életciklusa (Stored / Connected / Active) és a státusz-átmeneteket vezérlő háromszintű ellenőrzési kategorizáció (Tier 1 intake, Tier 2 ancestry, Tier 3 derived-state). Ehhez kapcsolódik a terminal Invalid kategorizáció.</p>
+</header>
+
+<div class="tldr">
+  <h2>Egy mondatban</h2>
+  <p>Az FR9 egy <strong>3-státusz</strong> életciklus state machine-t (Stored → Connected → Active) párosít egy <strong>3-tier</strong> check-rendszerrel, amely meghatározza a státusz-átmeneteket és a durable-storage retentet. A státuszok teljes érvényűek <em>ready</em> állapotban; <em>collecting</em>-ben minden blokk Stored marad; <em>processing</em>-ben az FR3 forward traversal atomi módon végzi az összes Tier-t (Stored → Active egyetlen lépésben). Az Invalid <strong>terminal kategorizáció</strong>: a blokk azonnal eltávolításra kerül durable storage-ből.</p>
+</div>
+
+<section>
+  <h2><span class="step">1</span>A 3-státusz állapotgép</h2>
+  <p class="lead">Minden retained block-tree blokknak egy és csak egy státusza van: Stored, Connected, vagy Active. Az Invalid <em>nem státusz</em>, hanem terminal kategorizáció — egyetlen blokk sem hordoz Invalid státuszt a tárolóban.</p>
+
+  <div class="grid-4">
+    <div class="status-card stored">
+      <span class="status-tag">Stored</span>
+      <h3>Bejövő, parsolt</h3>
+      <p>Bytes parsolódnak a block struktúrára, <code>payload_type</code> ismert sémára illik, minden alkalmazandó Tier 1 gating-en átment.</p>
+    </div>
+    <div class="status-card connected">
+      <span class="status-tag">Connected</span>
+      <h3>Ősiségileg kapcsolódó</h3>
+      <p><code>previous_hash</code> egy olyan blokkra mutat, amelynek ősisége eléri a current active chain-t, és minden Tier 2 gating-en átment.</p>
+    </div>
+    <div class="status-card active">
+      <span class="status-tag">Active</span>
+      <h3>Aktív lánc tagja</h3>
+      <p>A kiválasztott aktív lánc része, Tier 3 ellen ellenőrizve a candidate-projected derived state alapján.</p>
+    </div>
+    <div class="status-card invalid">
+      <span class="status-tag">Invalid</span>
+      <h3>Terminal kategorizáció</h3>
+      <p>NEM státusz — a blokk azonnal eltávolításra kerül durable storage-ből + tranzitív leszármazottak (FR5).</p>
+    </div>
+  </div>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart LR
+    Stored[Stored<br/>bytes parsed<br/>Tier 1 passed]:::stored
+    Connected[Connected<br/>ancestry resolves<br/>Tier 2 passed]:::connected
+    Active[Active<br/>part of active chain<br/>Tier 3 passed]:::active
+    Invalid[Invalid<br/>TERMINAL<br/>NEM stored status]:::invalid
+
+    Stored -->|Tier 2 ok| Connected
+    Connected -->|FR23 / FR35<br/>Tier 3 ok| Active
+    Stored -->|FR3 atomic<br/>Tier 1+2+3| Active
+    Active -->|FR23 demote| Connected
+    Stored -.Tier 1 fail.-> Invalid
+    Connected -.Tier 2 fail.-> Invalid
+    Active -.Tier 3 fail / FR57.-> Invalid
+
+    classDef stored fill:#dbeafe,stroke:#3b82f6,stroke-width:2px
+    classDef connected fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef active fill:#dcfce7,stroke:#10b981,stroke-width:3px
+    classDef invalid fill:#fee2e2,stroke:#ef4444,stroke-width:2px,stroke-dasharray:5
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">2</span>Lifecycle-állapot szerinti működés</h2>
+  <p class="lead">Az FR9 state machine lifecycle-állapot függő. Collecting-ben minden blokk Stored, processing-ben az FR3 atomi pass végez mindent, ready-ben a teljes state machine működik.</p>
+
+  <div class="lifecycle-grid">
+    <div class="lifecycle-card collecting">
+      <h3>Collecting</h3>
+      <p>Minden retained blokk <strong>Stored</strong> marad — Connected és Active sosem rendelődik hozzá, mert nincs aktív lánc.</p>
+      <p style="margin-top: 8px;"><span class="pill" style="background: var(--status-stored); color: white;">csak Stored</span></p>
+    </div>
+    <div class="lifecycle-card processing">
+      <h3>Processing</h3>
+      <p>Az FR3 forward traversal <strong>atomikusan</strong> végzi a Tier 1 + Tier 2 + Tier 3 ellenőrzést a candidate ellen. Sikerre a candidate blokkjai egy lépésben Stored → Active.</p>
+      <p style="margin-top: 8px;"><span class="pill" style="background: var(--status-stored); color: white;">Stored</span> → <span class="pill" style="background: var(--status-active); color: white;">Active</span></p>
+    </div>
+    <div class="lifecycle-card ready">
+      <h3>Ready</h3>
+      <p>A teljes state machine aktív. Az új blokkok Stored-ből Connected-ig majd Active-ig haladnak az FR23 / FR35 átmeneteken keresztül. Tier 3 frissen ellenőrzött minden chain-switch eseménynél.</p>
+      <p style="margin-top: 8px;">
+        <span class="pill" style="background: var(--status-stored); color: white;">Stored</span>
+        <span class="pill" style="background: var(--status-connected); color: white;">Connected</span>
+        <span class="pill" style="background: var(--status-active); color: white;">Active</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Megszűntetett: <code>Verified (full)</code> mid-process label</h4>
+    <p>A korábbi specifikáció megkülönböztette a <code>Verified (full)</code> mid-process labelt — ez már <strong>nincs</strong> a státuszok között. Ez a transient FR3-belső állapot, amely sikerre Active-ba, bukásra Stored-be vagy törlésbe oldódik fel.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">3</span>A 3-tier ellenőrzési kategorizáció</h2>
+  <p class="lead">Minden státusz-átmenet egy specifikus tier ellenőrzéseinek sikerét igényli. A tierek kumulatívak: Tier 1 csak block bytes-ból + chain-config-ból, Tier 2 ancestry-vel, Tier 3 derived-state replay-vel.</p>
+
+  <div class="grid-3">
+    <div class="tier-card t1">
+      <span class="tier-num">1</span>
+      <h3>Tier 1 — Intake</h3>
+      <p class="when">Block bytes alone + (when available) durable-locked chain-config</p>
+      <p>Durable-storage admission gating. Header version, payload schema, FR68 anchor checks, mutex, structural input/output, registration <code>new_key_signature</code>.</p>
+      <p style="margin-top: 10px;"><span class="pill tier1">Stored elnyerése</span></p>
+    </div>
+    <div class="tier-card t2">
+      <span class="tier-num">2</span>
+      <h3>Tier 2 — Connected</h3>
+      <p class="when">Ancestry- and lookup-based, FR34 lookup-only, NO derived-state replay</p>
+      <p>Ősiség resolution, durable-locked chain-config compliance, mined_amount, UTXO struktúra-kompletálás, registration uniqueness, snake_chain struktúra.</p>
+      <p style="margin-top: 10px;"><span class="pill tier2">Connected promotion</span></p>
+    </div>
+    <div class="tier-card t3">
+      <span class="tier-num">3</span>
+      <h3>Tier 3 — Active</h3>
+      <p class="when">Derived-state replay (FR3 forward traversal vagy FR23 chain-switch reconciliation)</p>
+      <p>Authoritative, candidate-projection alapú: vote state, balance correctness, signature-validation per Algorithm 13, UTXO spent-bit, carry-forward state-side validity.</p>
+      <p style="margin-top: 10px;"><span class="pill tier3">Active promotion</span></p>
+    </div>
+  </div>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart TD
+    Recv([Blokk érkezik intake-en]) --> T1{Tier 1<br/>gating ok?}
+    T1 -->|nem| Inv1[Invalid<br/>durable rejection]:::invalid
+    T1 -->|igen| Stored([Stored])
+    Stored --> Anc{Ancestry<br/>resolves?}
+    Anc -->|nem| Wait[Stored marad,<br/>parent-recovery FR19]:::wait
+    Anc -->|igen| T2{Tier 2<br/>gating ok?}
+    T2 -->|nem| Inv2[Invalid<br/>durable deletion]:::invalid
+    T2 -->|igen| Connected([Connected])
+    Connected --> Switch{FR23 /<br/>FR35 trigger?}
+    Switch -->|igen| T3{Tier 3<br/>gating ok?}
+    T3 -->|nem| Inv3[Invalid<br/>FR5 / FR57]:::invalid
+    T3 -->|igen| Active([Active]):::ok
+
+    classDef invalid fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef wait fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef ok fill:#dcfce7,stroke:#10b981,stroke-width:3px
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">4</span>Tier 1 — Intake gating</h2>
+  <p class="lead">Block bytes-ból (és — amikor elérhető — durable-locked chain-config-ból) értékelhető ellenőrzések. Ez az admission gating: durable storage-ba csak Tier 1-en átment blokk kerülhet.</p>
+
+  <table class="check-table">
+    <thead>
+      <tr>
+        <th class="num">#</th>
+        <th>Ellenőrzés</th>
+        <th style="width: 120px;">Hatókör</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Header <code>version</code> támogatott range-ben</td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">2</td><td>Deklarált <code>payload_type</code> ismert payload schema-nak felel meg</td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">3</td><td>Block size ≤ <code>MAX_BLOCK_SIZE</code></td><td><span class="scope">ready + locked</span></td></tr>
+      <tr><td class="num">4</td><td>Chain-config block content byte-identical a durable-locked-del (FR17 silent-discard)</td><td><span class="scope">ready + locked</span></td></tr>
+      <tr><td class="num">5</td><td>Block sequence az aktív <code>snake_chain</code> ablakon belül (FR60)</td><td><span class="scope">ready</span></td></tr>
+      <tr><td class="num">6</td><td>Node-transfer tx: <code>block.sequence > tx.anchor_sequence</code></td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">7</td><td>Complex tx: <code>block.sequence > balance_input.anchor_sequence</code> minden balance input-ra</td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">8</td><td>No-self-vote rule (FR6) — kivéve block #0 (FR54 (i))</td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">9</td><td>Complex tx (≥1 input): <code>sum(input amounts) ≥ sum(output amounts)</code> (Tier 2-re halasztható, ha UTXO input nem resolvable)</td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">10</td><td><strong>Registration / complex-tx mutex</strong> (FR6 mutex) — minden lifecycle-állapotban</td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">11</td><td>Registration: <code>new_key_signature</code> validity (cache-assisted)</td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">12</td><td>FR68 anchor (i): <code>new_node_id == 0</code> registration → <code>new_public_key == node_zero_public_key</code></td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">13</td><td>FR68 anchor (ii): balance block NodeInfo <code>owner == 0</code> → <code>public_key == node_zero_public_key</code></td><td><span class="scope">always</span></td></tr>
+      <tr><td class="num">14</td><td>FR68 anchor (iii): chain-config block FR7 content-signature verifies vs <code>node_zero_public_key</code></td><td><span class="scope">always</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Block-creator signature: az exact-evidence kivétel</h3>
+  <div class="grid-2">
+    <div class="status-card stored" style="border-color: var(--danger);">
+      <span class="status-tag" style="background: var(--danger);">Exact evidence</span>
+      <h3>Direct active extension</h3>
+      <p style="font-size: 14px;">Ha a fogadott blokk <strong>közvetlenül</strong> az aktív lánc head-jét bővíti (<code>previous_hash == active_chain_head_hash</code>) és a creator pubkey is ismert az aktív láncról:</p>
+      <p style="font-size: 14px; margin-top: 6px;"><strong>Verification failure = Invalid</strong> Tier 1-en.</p>
+    </div>
+    <div class="status-card stored" style="border-color: var(--accent);">
+      <span class="status-tag" style="background: var(--accent);">Opportunistic</span>
+      <h3>Egyéb esetek (ready)</h3>
+      <p style="font-size: 14px;">A creator-signature és minden contained transaction's initializer-signature verifikáció <em>side effect</em>: cache miss → krypto verifikáció + cache-elés.</p>
+      <p style="font-size: 14px; margin-top: 6px;"><strong>Side-effect verification failure ≠ Invalid</strong> — autoritatív döntés Tier 3-ban.</p>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h4>FR68 trust-anchor checks specialitása</h4>
+    <p>Mind a 3 anchor check (i, ii, iii) <strong>már intake-kor</strong> evaluálható, mert a <code>node_zero_public_key</code> a modul építéskor átadásra kerül. Ezek nem függnek ancestry-től vagy láncállapottól — minden lifecycle-állapotban azonnali döntés.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">5</span>Tier 2 — Connected promotion</h2>
+  <p class="lead">Ősiség- és lookup-alapú gating: az aktív lánc per-node projekcióit (FR34) használja <em>csak lookup-ként</em>, derived-state forward replay nélkül.</p>
+
+  <table class="check-table">
+    <thead>
+      <tr>
+        <th class="num">#</th>
+        <th>Ellenőrzés</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1</td><td><code>previous_hash</code> egy olyan retained block-tree-beli blokkra mutat, amelynek ősisége eléri az aktív láncot</td></tr>
+      <tr><td class="num">2</td><td>Block megfelel a durable-locked chain-config szabályoknak a saját sequence-én (fee, registration, custodian-fee, approval-majority threshold, egyéb config-driven limits)</td></tr>
+      <tr><td class="num">3</td><td><code>mined_amount</code> konzisztens a sequence-en hatályos chain-config reward szabállyal</td></tr>
+      <tr><td class="num">4</td><td>Complex tx UTXO-input strukturális kompletálás (block_sequence retained, output_index bounds-ban, output amount readable — befejezi a Tier 1-deferred <code>total inputs ≥ total outputs</code> check-et)</td></tr>
+      <tr><td class="num">5</td><td>Registration <code>new_public_key</code> globális egyediség az aktív lánc node-rosztere ellen (FR34 lookup)</td></tr>
+      <tr><td class="num">6</td><td><strong>snake_chain preservation invariánsok</strong> strukturális oldalon: chain-config replay block presence (FR49), balance replay block coverage (FR50), replay-precedence ordering (FR29), carry-forward acceptance-time validation (FR51 — 1:1 tail-drop mapping) — <em>csak ha a historikus reference retainelt</em> (lásd lent)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warning-box">
+    <h4>⚠️ A strukturális snake_chain check NEM mindig evaluálható Tier 2-ben</h4>
+    <p>Az FR49/FR50/FR51/FR56/FR27 strukturális ellenőrzések a kieső láncvég (<code>D − W</code> historikus reference) blokkot konzultálják. Ez akkor evaluálható Tier 2 lookup-only módon, ha a referencia <strong>lokálisan retainelt</strong>:</p>
+    <ul style="font-size: 14px; color: var(--text-soft); padding-left: 20px; margin-top: 8px;">
+      <li><strong>Active-chain extension</strong>: a kiesett tail blokk a verification horizon-on belül van — Tier 2 evaluable.</li>
+      <li><strong>FR23 chain-switch <em>cheap zone</em></strong> (<code>D ≥ S_tail + (W − H)</code>): a <code>D − W</code> referencia retainelt — Tier 2 evaluable.</li>
+      <li><strong>FR23 chain-switch <em>deep zone</em></strong> (<code>D ∈ [S_tail, S_tail + (W − H) − 1]</code>): a <code>D − W</code> referencia már nincs lokálisan — <strong>Tier 2 lookup nem futtatható</strong>; a strukturális ellenőrzés Tier 3-ra <em>halasztva</em>, az FR58 deep-zone full-reconstruction path-on (forward replay, candidate saját projekciója ellen) történik.</li>
+    </ul>
+    <p style="margin-top: 8px; font-size: 14px;">A deep-zone-halasztott strukturális check <strong>nem blokkolja</strong> a Connected promóciót: ha a Tier 2 többi ellenőrzése (ancestry resolution, durable-locked chain-config compliance, <code>mined_amount</code>, UTXO struktúra-kompletálás, registration uniqueness) átment, a blokk <strong>Connected</strong> lesz. A halasztott strukturális snake_chain check Tier 3-ban érvényesül, amikor az FR58 deep-zone full-reconstruction ténylegesen elindul a candidate ellen (az FR58 két-részes trigger discipline szerint).</p>
+  </div>
+
+  <div class="info-box">
+    <h4>Stored marad — csak ha az ancestry kontextus hiányzik</h4>
+    <p>Ha egy Tier 2 check még <strong>nem evaluálható</strong> hiányzó ancestry kontextus miatt (pl. egy ős még parent-recovery alatt FR19 szerint), a blokk Stored marad. Ez <em>nem</em> Invalid — csak még nem promotálható Connected-re.</p>
+    <p style="margin-top: 8px; font-size: 14px;">Eltérő eset a <strong>deep-zone strukturális snake_chain check</strong>: itt az ancestry maga rendben van, csak a strukturális validáció halasztva. Ezért a blokk <strong>Connected</strong> lesz (lásd fent), nem Stored.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">6</span>Tier 3 — Active promotion</h2>
+  <p class="lead">Derived-state-replay-alapú és <strong>autoritatív</strong>: csak FR3 processing-pass forward traversal vagy FR23 chain-switch reconciliation forward replay során evaluálható, a candidate saját derived projection-jén keresztül.</p>
+
+  <h3>Block-level Tier 3 checks</h3>
+  <table class="check-table">
+    <thead>
+      <tr><th class="num">#</th><th>Ellenőrzés</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1</td><td><code>consumed_votes</code>, <code>first_voted_node</code>, <code>consumed_votes_from_first_voted_node</code> konzisztencia a candidate-projected vote state-tel (FR37 anti-capture, vote-field accumulation, creator-reset)</td></tr>
+      <tr><td class="num">2</td><td>Block-creator post-acceptance balance correctness (mining reward + transaction-fee credit per FR36, candidate-projected)</td></tr>
+      <tr><td class="num">3</td><td>Balance block (<code>payload_type=2</code>): NodeInfo content correctness (FR50) — minden <code>(balance, vote_count, public_key)</code> byte-konzisztens a candidate-projected per-node state-tel <code>block.sequence − 1</code>-en</td></tr>
+      <tr><td class="num">4</td><td>Balance block <code>max_node_id</code> mező megegyezik a candidate forward-traversal <code>max_known_node_id</code> watermark-jával</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Transaction-level Tier 3 checks (Algorithm 13)</h3>
+  <table class="check-table">
+    <thead>
+      <tr><th class="num">#</th><th>Ellenőrzés</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Node-transfer initializer signature validity (cache-assisted)</td></tr>
+      <tr><td class="num">2</td><td>Node-transfer initializer balance sufficiency: <code>amount + fee</code></td></tr>
+      <tr><td class="num">3</td><td>No-duplicate-confirmed transaction across candidate ancestry</td></tr>
+      <tr><td class="num">4</td><td>Registration initializer signature validity (cache-assisted)</td></tr>
+      <tr><td class="num">5</td><td>Registration <code>new_node_id == max_known_node_id + 1</code> a candidate watermark ellen — tx-by-tx, blokkon belül stride 1 monoton sorozat</td></tr>
+      <tr><td class="num">6</td><td>Registration initializer balance sufficiency: <code>registration_price + fee</code></td></tr>
+      <tr><td class="num">7</td><td>Complex-tx balance-input initializer signature validity (cache-assisted, per balance input)</td></tr>
+      <tr><td class="num">8</td><td>Complex-tx balance-input validity a candidate balance state ellen</td></tr>
+      <tr><td class="num">9</td><td>Complex-tx UTXO-input spent-bit <code>0</code> a candidate spent-bit-vector projekció ellen (ADR-016)</td></tr>
+      <tr><td class="num">10</td><td>Complex-tx no-negative-balance result</td></tr>
+      <tr><td class="num">11</td><td>Carry-forward transaction state-side validity (FR51): unspent output-ok helyes azonosítása, custodian-fee deduction, below-fee discard</td></tr>
+      <tr><td class="num">12</td><td><strong>Strukturális snake_chain preservation invariánsok</strong> (FR49/FR50/FR27/FR51) — <em>amikor</em> a Tier 3 path az FR58 deep-zone full-reconstruction-ön (vagy az FR3 collecting → processing forward traversal-on) keresztül fut: a Tier 2-ben halasztott replay-presence (FR49), balance-replay coverage (FR50), replay-precedence ordering (FR29), carry-forward acceptance-time validation (FR51) check-eket itt validálja a candidate saját forward-replayed projekciója ellen, helyettesítve a Tier 2 lookup-only ellenőrzést, ami nem futtatható, ha a <code>D − W</code> historikus reference már nincs retainelve</td></tr>
+      <tr><td class="num">13</td><td><strong>Approval-evidence-block invariánsok</strong> (single coherent check-cluster): supporter subgroup ADR-015 deterministic seed, support count ≥ <code>required_support</code>, aggregated-signature crypto verify, evidence size ≤ <code>MAX_AGGREGATED_SIGNATURES</code>, <code>supporter_vote_sum</code> invariáns FR21/FR28</td></tr>
+      <tr><td class="num">14</td><td><strong>Non-replay block-creation pacing rule</strong> (ready-state intake only) — <code>payload_type=1</code> ordinary tx blokkokra (zero-input UTXO carry-forward kizárva). Soft-fail Deferred kimenettel, ha mindkettő: (a) a payload size &lt; chain-config min block-fill threshold, és (b) <code>current.arrival_time − parent.arrival_time</code> &lt; chain-config inter-block creation wait time. <strong>A mempool tartalma nem feltétel</strong> — a pacing akkor is érvényes, ha a mempool üres (a wait alatt új tx-ek érkezhetnek, és a uniform wait minden creator-ra egységesen alkalmazandó). NEM FR5 deletion — a blokk Stored / Connected státuszban marad, response: <code>remaining_wait_time</code>; caller (radio layer) FR46 timer event-et szervez, ami után újra evaluálódik.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warning-box">
+    <h4>⚠️ Tier 3 soft-fail (Deferred) ≠ Tier 3 fail (Invalid)</h4>
+    <p>A pacing rule (#14) <strong>egyetlen</strong> Tier 3 ellenőrzés, amelynek bukása NEM trigger-eli az FR5 deletion-and-reversion-t — pacing kényszerítés, nem provable invalidity. Minden más Tier 3 check (1–13) bukása FR5-höz vezet.</p>
+    <p style="margin-top: 8px;">A blokk Stored / Connected státuszban marad (Tier 1 / Tier 2 admitált), és a hátralévő várakozási idő után automatikusan újra evaluálódik. Ha közben a chain-állapot megváltozik (versenyző blokk érkezik, FR23 chain-switch történik), a re-evaluáció más kimenetet adhat (Already-known, Invalid-evidence, stb.).</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">7</span>Tier 3 chain-switch hatóköre</h2>
+  <p class="lead">A Tier 3 chain-switch reconciliation csak akkor alkalmazható, ha a divergencia pont elég közel van az aktív tip-hez. A "deep zone"-t az FR58 full-reconstruction kezeli.</p>
+
+  <div class="formula-box">
+    Tier 3 in-place reconciliation: D ≥ S_tail + (W − H)<br/>
+    Deep zone (FR58): D ∈ [S_tail, S_tail + (W − H) − 1]<br/>
+    <br/>
+    W = snake_chain length<br/>
+    H = verification horizon size (FR58)<br/>
+    S_tail = current active-chain tail sequence<br/>
+    S_head = current active-chain head sequence
+  </div>
+
+  <div class="info-box">
+    <h4>Miért ez a határ?</h4>
+    <p>A candidate snake_chain-preservation validáció a <code>D − W</code> historikus reference blokkot igényli. Ez a blokk csak akkor lokálisan retained, ha <code>D ≥ S_tail + (W − H)</code>. A deep zone-ban a referencia már nincs lokálisan, így in-place Tier 3 nem futtatható — az FR58 full-reconstruction kerül alkalmazásra.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">8</span>Chain-config-derived deferral + implicit ceiling</h2>
+  <p class="lead">A chain-config-derived ellenőrzések (MAX_BLOCK_SIZE, custodian-fee, vote_scale/vote_interest, approval-majority threshold) <em>csak</em> a durable lock után produkálnak Invalid kategorizációt. Tentative-only failure NEM törli a blokkot.</p>
+
+  <div class="grid-2">
+    <div class="warning-box" style="margin-top: 0;">
+      <h4>Tentative phase (FR8 Phase 1)</h4>
+      <p>Chain-config-derived check tentative-only failure-je:</p>
+      <p>• <strong>Nem</strong> transitionál Invalid-be</p>
+      <p>• <strong>Nem</strong> törli durable storage-ből</p>
+      <p>• <strong>Re-evaluálódik</strong> ha a tentative cserélődik (FR8 mismatch path) vagy ha a durable lock megtörténik</p>
+    </div>
+    <div class="success-box" style="margin-top: 0;">
+      <h4>Durable-locked phase (FR8 Phase 2)</h4>
+      <p>Chain-config-derived check failure-je:</p>
+      <p>• Invalid kategorizáció</p>
+      <p>• Durable storage deletion</p>
+      <p>• Transitive descendant deletion (FR5)</p>
+    </div>
+  </div>
+
+  <h3>Implicit transport- és storage-bounded block-size ceiling</h3>
+  <p style="color: var(--text-soft); font-size: 14px;">Még mielőtt a chain-config-derived <code>MAX_BLOCK_SIZE</code> evaluálható lenne (collecting + FR8 tentative-only fázis), minden blokk már átment:</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart LR
+    Net([Hálózat]) --> Radio[Radio layer<br/>fragment-reassembly<br/>FR61 buffer]:::r
+    Radio --> Storage[Durable storage<br/>bounded admission<br/>ADR-004]:::s
+    Storage --> BC[Blockchain module<br/>FR9 Tier 1]:::bc
+
+    classDef r fill:#dbeafe,stroke:#3b82f6,stroke-width:2px
+    classDef s fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef bc fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Mit jelent ez gyakorlatban?</h4>
+    <p>A blockchain modul soha nem lát olyan blokkot, amelynek serialized mérete meghaladja a fenti két körülvevő subsystem-bélyeg legkisebbjét. Mindegyik saját bounded buffer-rel és compile-time / configuration-time kapacitás-korláttal rendelkezik, és visszautasítja az azt meghaladó byte stream-et.</p>
+    <p style="margin-top: 8px;"><strong>Strukturális ok:</strong> a modul <em>nem</em> kell, hogy saját pre-chain-config block-size hard ceiling-et érvényesítsen Tier 1-en. A chain-config-derived <code>MAX_BLOCK_SIZE</code> check újraindul, mihelyt a chain-config durable-lock-olt.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">9</span>Status transitions teljes mátrix</h2>
+  <p class="lead">A teljes átmeneti mátrix az életciklus-állapotok között:</p>
+
+  <table class="check-table">
+    <thead>
+      <tr>
+        <th>Átmenet</th>
+        <th>Trigger</th>
+        <th style="width: 120px;">Hivatkozás</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Stored → Connected</td><td>Ancestry resolves az aktív lánchoz, minden Tier 2 check ok</td><td><span class="pill tier2">Tier 2</span></td></tr>
+      <tr><td>Connected → Active</td><td>FR23 chain-switch reconciliation siker vagy FR35 forward-extension az aktív head-en</td><td><span class="pill tier3">Tier 3</span></td></tr>
+      <tr><td>Stored → Active (atomi)</td><td>FR3 processing-pass siker a candidate-en (Tier 1+2+3)</td><td><span class="pill info">FR3</span></td></tr>
+      <tr><td>Active → Connected</td><td>FR23 chain-switch demote — block valid, Tier 3 stale-but-not-falsified, re-promotion fresh Tier 3-at igényel</td><td><span class="pill warning">FR23</span></td></tr>
+      <tr><td>Stored → [Invalid + delete]</td><td>Tier 1 gating fail, FR8 durable-lock chain-config mismatch</td><td><span class="pill danger">terminal</span></td></tr>
+      <tr><td>Connected → [Invalid + delete]</td><td>Tier 2 gating fail</td><td><span class="pill danger">terminal</span></td></tr>
+      <tr><td>Active → [Invalid + delete]</td><td>FR3/FR23 Tier 3 gating fail FR5-tel, vagy FR57 capacity-pressure eviction (ritka)</td><td><span class="pill danger">terminal</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="danger-box">
+    <h4>Storage deletion korlátai</h4>
+    <p>A storage deletion <strong>kizárólag</strong> az alábbi forrásokra korlátozott — semmilyen más deletion path nem engedélyezett:</p>
+    <p>• Tier 1 / Tier 2 / Tier 3 gating</p>
+    <p>• FR5 atomi recovery (processing-fázis FR6 bukás)</p>
+    <p>• FR8 durable-lock mismatch</p>
+    <p>• FR57 capacity-pressure eviction</p>
+  </div>
+
+  <div class="warning-box">
+    <h4>Caller contract</h4>
+    <p>A pre-Active státuszok (Stored vagy Connected) <strong>NEM</strong> ready-state confirmation. A lokális query surface (FR40-series) ezeket a blokkokat <em>not-yet-confirmed</em>-ként jelenti. Csak az Active státusz jelent végleges, defensible állapotot a kérdezőknek.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">10</span>Signature-verification cache</h2>
+  <p class="lead">A throughout-FR9 hivatkozott cache fixed-capacity in-memory store, amely az aláírás-verifikációk eredményét gyorsítja. Tisztán optimalizációs eszköz — replay determinisztikai garanciák megőrződnek.</p>
+
+  <div class="cache-banner">
+    <span class="icon">🔐</span>
+    <div>
+      <h4>Signature verification cache</h4>
+      <p>Key: <code>(canonical-signed-bytes-hash, public-key)</code> · Value: Boolean + insertion-time timestamp (FR46 monotonic time)</p>
+    </div>
+  </div>
+
+  <table class="check-table">
+    <thead>
+      <tr><th>Tulajdonság</th><th>Részlet</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Capacity</strong></td><td>Build-time compile-constant</td></tr>
+      <tr><td><strong>Eviction</strong></td><td>Capacity overflow → oldest-first (legrégebbi insertion timestamp evict)</td></tr>
+      <tr><td><strong>Persistence</strong></td><td>NEM durable — modul restart (FR59) után üres</td></tr>
+      <tr><td><strong>Repopulation</strong></td><td>On demand a természetes FR9 Tier 1 / Tier 3 verification flow-ban</td></tr>
+      <tr><td><strong>Cache miss</strong></td><td>Crypto verification + result caching (mind a true, mind a false eredmény elmentve)</td></tr>
+      <tr><td><strong>Cache hit (Tier 1)</strong></td><td>Boolean eredmény + opportunistic — autoritatív döntés Tier 3-ban</td></tr>
+      <tr><td><strong>Cache hit (Tier 3)</strong></td><td>Autoritatív Boolean eredmény (cache-assisted)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="success-box">
+    <h4>FR63 replay determinisztika megőrzése</h4>
+    <p>A cache-t minden krypto verifikáció <em>előtt</em> konzultáljuk, és cache miss esetén ugyanazt a Boolean eredményt adja, mint a underlying crypto verifikáció. A per-build-time capacity különbségek node-ok között <em>csak</em> a lokális hit/miss arányt változtatják — a klasszifikációs kimenet azonos marad.</p>
+    <p style="margin-top: 8px;"><strong>Üres cache</strong> nem változtatja a klasszifikációs kimenetet, csak a költséget.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">11</span>Összefoglaló — FR9 állapotgép és tier rendszer</h2>
+  <p class="lead">Az FR9 teljes architektúrája egy ábrában:</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph TB
+    FR9[FR9: Block lifecycle<br/>state machine + 3-tier checks]:::root
+
+    FR9 --> S[3 Status]:::cat
+    FR9 --> T[3 Tiers]:::cat
+    FR9 --> L[3 Lifecycle states]:::cat
+    FR9 --> C[Cache + Deletion]:::cat
+
+    S --> Stored[Stored]:::stored
+    S --> Connected[Connected]:::connected
+    S --> Active[Active]:::active
+    S --> Invalid[Invalid<br/>terminal]:::invalid
+
+    T --> T1[Tier 1<br/>intake]:::t1
+    T --> T2[Tier 2<br/>ancestry]:::t2
+    T --> T3[Tier 3<br/>derived-state]:::t3
+
+    L --> Coll[Collecting<br/>only Stored]:::warn
+    L --> Proc[Processing<br/>FR3 atomic Stored to Active]:::info
+    L --> Ready[Ready<br/>full state machine]:::ok
+
+    C --> Cache[Sig cache<br/>oldest-first eviction<br/>not durable]:::cache
+    C --> Del[Deletion bounded:<br/>Tier 1/2/3, FR5, FR8, FR17, FR19, FR57]:::danger
+
+    classDef root fill:#e0e7ff,stroke:#0c4a6e,stroke-width:3px
+    classDef cat fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef stored fill:#dbeafe,stroke:#3b82f6,stroke-width:2px
+    classDef connected fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef active fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef invalid fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef t1 fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+    classDef t2 fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef t3 fill:#dcfce7,stroke:#059669,stroke-width:2px
+    classDef warn fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef info fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+    classDef ok fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef cache fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef danger fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="key-points">
+    <h3>FR9 lényege egy oldalban</h3>
+    <ul>
+      <li><strong>3 státusz</strong>: Stored → Connected → Active. Az Invalid <strong>terminal kategorizáció</strong>, nem státusz.</li>
+      <li><strong>3 tier check</strong>: Tier 1 (intake bytes), Tier 2 (ancestry lookup), Tier 3 (derived-state replay).</li>
+      <li><strong>Lifecycle-szenzitív működés</strong>: collecting (csak Stored), processing (FR3 atomi Stored→Active), ready (teljes state machine).</li>
+      <li><strong>Tier 1 mutex</strong>: registration/complex-tx mutex MINDEN lifecycle-állapotban érvényes.</li>
+      <li><strong>FR68 trust-anchor checks</strong> (3 db): mindig evaluálható intake-kor, modul-konstrukció óta.</li>
+      <li><strong>Tier 1 creator-signature kivétel</strong>: csak direct-active-extension esetén exact evidence; egyébként opportunistic.</li>
+      <li><strong>Tier 3 chain-switch hatóköre</strong>: csak ha <code>D ≥ S_tail + (W − H)</code>; deep zone → FR58 full-reconstruction.</li>
+      <li><strong>Strukturális snake_chain check zone-szenzitív</strong>: Tier 2-ben evaluable cheap zone-ban (vagy active-chain extensionkor), ahol a <code>D − W</code> reference retainelt; deep zone-ban Tier 3-ra halasztva, az FR58 deep-zone full-reconstruction (forward replay) végzi. Deep-zone halasztás esetén a blokk <strong>Connected lesz</strong> (ha a többi Tier 2 check átment) — ez nem missing-ancestry típusú deferral.</li>
+      <li><strong>Chain-config-derived deferral</strong>: tentative-only failure NEM Invalid; csak durable lock után érvényesül.</li>
+      <li><strong>Implicit block-size ceiling</strong>: radio (FR61) + storage (ADR-004) bounded — modul nem szükséges saját pre-config ceiling-et tartson.</li>
+      <li><strong>Storage deletion korlátozva</strong>: csak Tier 1/2/3, FR5, FR8, FR17, FR19, FR57.</li>
+      <li><strong>Sig cache</strong>: opportunistic-Tier 1, autoritatív-Tier 3, oldest-first eviction, FR59 restart-clean, FR63 determinisztika megőrzött.</li>
+      <li><strong>Caller contract</strong>: pre-Active státusz (Stored/Connected) NEM ready confirmation — FR40-series not-yet-confirmed-ként jelenti.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Forrás: <code>_bmad-output/planning-artifacts/prd.md</code> · Functional Requirement FR9 · MoonBlokz Blockchain Module
+</footer>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#cffafe',
+      primaryTextColor: '#1e293b',
+      primaryBorderColor: '#0c4a6e',
+      lineColor: '#64748b',
+      secondaryColor: '#fef3c7',
+      tertiaryColor: '#f1f5f9',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    },
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { useMaxWidth: true, mirrorActors: false },
+    state: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

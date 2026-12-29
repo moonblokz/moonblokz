@@ -1,0 +1,42 @@
+     fn resolve_with(&self, spec: &ParameterSpec, args: &[u64], fuel: &mut Fuel) -> u64 {
+-        // Tier 1 — the chain-config override.
++        // Tier 1 — the chain-config override, on the caller's budget.
+         if let Some(entry) = self.entry(spec.id)
+             && let Some(value) = self.evaluate(&entry, spec, args, fuel)
+         {
+             return value;
+         }
+-        // Tiers 2 and 3 — the code-baked default, which is also the fallback
+-        // literal: no default in the registry is a program, so the two tiers
+-        // coincide and there is one constant per parameter rather than two
+-        // identical ones.
+-        spec.default
++        // Tier 2 — the code-baked default. A program default gets its own fresh
++        // budget, which is the whole reason the tiers are separate.
++        match spec.default {
++            DefaultValue::Literal(value) => return value,
++            DefaultValue::Program(program) => {
++                let mut tier_fuel = Fuel::new(self.fuel_limit());
++                if let VmOutcome::Completed(value) =
++                    ConfigVm::execute(program, args, &mut tier_fuel, self)
++                {
++                    return value;
++                }
++            }
++        }
++        // Tier 3 — the code-baked fallback literal. A constant, which is what
++        // makes the accessor surface total.
++        spec.fallback
+     }
+ 
+     /// The entry for `id` in the loaded content, if the content overrides it.
+     fn entry(&self, id: u8) -> Option<ConfigValueView<'a>> {
+-        // The payload was accepted before it was retained, so this reconstruction
+-        // succeeds; a `None` here would mean no override, which is the same
+-        // conclusion the absence of an entry reaches.
+-        ChainConfigBlockPayloadView::from_payload(self.payload)?
+-            .iter()
+-            .find(|entry| entry.parameter_id() == id)
++        self.view.iter().find(|entry| entry.parameter_id() == id)
+     }
+ 

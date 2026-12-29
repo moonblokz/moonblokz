@@ -1,0 +1,903 @@
+<meta charset="utf-8">
+<title>Stories 5.11 + 5.13 &#x2014; review companion</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+/* Long unbroken identifiers in the last column were crushing the prose columns to
+   one word per line. Give the wide tables a floor and let the container scroll,
+   and allow the identifier lists themselves to wrap. */
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:last-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.pill.removed{color:var(--risk);border-color:var(--del-edge)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.high{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.mermaid svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#rulings">Rulings</a></li>
+<li><a href="#shape">Shape of the change</a></li>
+<li><a href="#api">API surface</a></li>
+<li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+<li><a href="#findings">Review findings</a></li>
+</ul>
+<p class="side-h">moonblokz-configuration/src/lib.rs</p><ul>
+<li><a href="#u-climits"><code>CALLER_LIMITED_IDS</code> const block &#x2014; three compile-time guarantees</a></li>
+<li><a href="#u-accept"><code>accept_content</code> &#x2014; an absent parameter is measured too</a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/api.rs</p><ul>
+<li><a href="#u-struct"><code>Blockchain&lt;&#x2026;&gt;</code> &#x2014; one generic renamed, one removed</a></li>
+<li><a href="#u-tailidx">snake-chain field comment &#x2014; what the capacity no longer means</a></li>
+<li><a href="#u-buildlimits"><code>BUILD_LIMITS</code> &#x2014; the capacity&#x2019;s one reader</a></li>
+<li><a href="#u-acl"><code>active_chain_length</code> &#x2014; the one reader of <code>W</code></a></li>
+<li><a href="#u-fr2"><code>evaluate_stopping_condition</code> &#x2014; configured <code>W</code>, config-bearing only</a></li>
+<li><a href="#u-scan"><code>scan_candidate_chain_config</code> &#x2014; agree with the pass on a broken walk</a></li>
+<li><a href="#u-drive">acquisition loop &#x2014; two comments that stopped being true</a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/intake.rs</p><ul>
+<li><a href="#u-classify"><code>classify_block</code> &#x2014; FR60 against the configured <code>W</code></a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#tests">Tests</a></li><li><a href="#open">Handed on</a></li><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+  <section id="overview">
+    <p class="kicker">Stories 5.11 + 5.13 &#xB7; FR56 / FR8 / FR2: the chain-configured window, and candidates that name their configuration</p>
+    <h1>The window belongs to the chain, not the build</h1>
+    <p class="prose">Every node on a chain must retain the same active-chain window, or they cannot agree on what
+      has dropped out of it &#x2014; so the window length <code>W</code> is chain configuration. A node still has to
+      allocate at build time, so the const generic stays, renamed and demoted to a <i>capacity</i> that acceptance
+      holds <code>W</code> within. Story&#xA0;5.11 made that split and threaded <code>W</code> through every reader
+      that exists today. Its code review found that a stray configuration&#x2019;s <code>W</code> could make FR2
+      pick segments that carry no configuration, and that FR5 then deleted valid blocks for it; Story&#xA0;5.13,
+      written the same day, removes that path at the root.</p>
+    <div class="stats"><div class="stat"><span class="k">stories</span><span class="v">5.11 + 5.13</span><span class="n">5.13 was born in 5.11&#x2019;s review and is stacked on it</span></div><div class="stat"><span class="k">files</span><span class="v">7</span><span class="n">two crates &#x2014; configuration, then blockchain</span></div><div class="stat"><span class="k">lines</span><span class="v">+612 / -209</span><span class="n">408 of the additions are test code</span></div><div class="stat"><span class="k">tests</span><span class="v">278 &#x2192; 284</span><span class="n">blockchain 219&#x2192;223, configuration 59&#x2192;60 (+20 encoder)</span></div><div class="stat"><span class="k">clippy</span><span class="v">0 new</span><span class="n">both crates, <code>--all-targets</code></span></div><div class="stat"><span class="k">new unsafe</span><span class="v">none</span><span class="n">Miri: <code>init_</code>&#xA0;6, <code>lifecycle::</code>&#xA0;2</span></div><div class="stat"><span class="k">RAM delta</span><span class="v">0 bytes</span><span class="n">no field added; one const generic removed</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:8.82%" title="production logic: 54"></span><span class="seg doc" style="width:14.05%" title="doc-comments: 86"></span><span class="seg test" style="width:66.67%" title="test code: 408"></span><span class="seg misc" style="width:10.46%" title="comments / blank / attrs: 64"></span></div><div class="legend"><span class="lg"><i class="add"></i>production logic <b>54</b></span><span class="lg"><i class="doc"></i>doc-comments <b>86</b></span><span class="lg"><i class="test"></i>test code <b>408</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>64</b></span></div><p class="note">Only the <b>logic</b> slice is rendered as diffs below. Doc-comments are elided behind an ellipsis marker where they run long, and test code is tabulated rather than shown.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the first diagram, then rulings R1&#x2013;R5 &#x2014; R4 is
+      a review finding the Project Lead overturned, and R5 is the story it spawned. Then the
+      <code>evaluate_stopping_condition</code> card: both stories land in that one method. The configuration crate
+      comes first in the file sections because the blockchain&#x2019;s fixtures depend on its new rule.</div>
+    <p class="prose dim" style="margin-top:14px">Base <code>main</code> in every repo. Configuration: branch
+      <code>story-5-11-absent-build-limit-defaults</code> (<code>9638d66</code>, <code>2c3d4d4</code>). Blockchain:
+      branch <code>story-5-13-config-bearing-candidates</code>, which contains all of 5.11 &#x2014;
+      <code>b973fce</code>, <code>9d1b9a7</code>, <code>38ccd9e</code> (5.11) and <code>f0a156d</code>,
+      <code>d60e714</code> (5.13). Knowledge-base and PRD changes are not shown as diffs.</p>
+  </section>
+
+  <section class="b" id="rulings">
+    <h2>Rulings on the record</h2>
+    <p class="prose">Three decisions were ratified before 5.11 was implemented; two came out of its review. Each one
+      changed code, so each is cited from the cards below.</p>
+    <section class="ruling"><header><span class="rid">R1</span><h3>An absent capacity parameter is measured by its default (5.11, decision 1)</h3></header><p>Acceptance compared only <i>declared</i> literals against <code>BuildLimits</code>. A content that leaves <code>active_chain_length</code> out resolves <code>W</code> to 500, so a build with a smaller capacity &#x2014; the BLS-small 300 profile &#x2014; accepted a chain whose window it cannot hold. FR8 does not care whether the 500 was written or defaulted. Consequence accepted knowingly: every blockchain test fixture on the 16- and 4-capacity harnesses now declares <code>W</code>.</p></section><section class="ruling"><header><span class="rid">R2</span><h3>FR2 reads the held configuration&#x2019;s <code>W</code>, never the capacity (5.11, decision 2)</h3></header><p>Falling back to <code>SNAKE_CHAIN_LENGTH_MAX</code> would make the moment a node stops collecting depend on how it was built &#x2014; the disagreement that making <code>W</code> chain configuration exists to remove. With no configuration held, the active-length condition is not evaluated.</p></section><section class="ruling"><header><span class="rid">R3</span><h3><code>VERIFICATION_HORIZON</code> is removed, not re-derived (5.11, decision 3)</h3></header><p>It had no reader, and a build-time <code>H</code> cannot honour FR58&#x2019;s <code>H &#x2264; W</code> for a <code>W</code> known only at runtime. A runtime helper with no caller would break the minimalism rule, so Story&#xA0;9.7 derives <code>H = &#x230A;W/10&#x230B;</code> at its point of use.</p></section><section class="ruling"><header><span class="rid">R4</span><h3>A larger stray <code>W</code> only delays FR2 &#x2014; and the table must hold it (5.11 review)</h3></header><p>The review first called a stray tentative with a larger <code>W</code> a permanent stall, because ready peers retain only about <code>W + H</code> blocks. The Project Lead corrected it: a collecting node drops nothing and a live chain keeps producing, so the segment reaches the stray&#x2019;s <code>W</code> within that many block intervals and the adopt retry then switches. The one precondition &#x2014; the block table can hold <code>W</code> blocks &#x2014; became the compile-time assert <code>SNAKE_CHAIN_LENGTH_MAX &#x2264; MAX_BLOCKS</code>.</p></section><section class="ruling"><header><span class="rid">R5</span><h3>A segment naming no configuration is not a candidate (Story 5.13)</h3></header><p>The smaller-stray case was real and pre-existing in kind: FR2 selected a segment, the FR8 final check refused it for carrying no chain-config block, and FR5 deleted its head &#x2014; a valid block &#x2014; once per re-qualification. The Project Lead ordered it fixed at once rather than deferred. PRD FR2 is amended in both mirrors; FR3/FR8 now note that their missing-config rollback is a guard, not a path.</p></section>
+  </section>
+
+  <section class="b" id="shape">
+    <h2>Shape of the change</h2>
+    <figure class="dia" id="d-w"><figcaption class="dia-h">Where W comes from, and who reads it</figcaption><pre class="mermaid">flowchart TD
+  CAP["SNAKE_CHAIN_LENGTH_MAX - const generic, the build capacity"] --&gt; BL["BUILD_LIMITS"]
+  BL --&gt;|"asserts: 1 to u16 max, and at most MAX_BLOCKS"| CM["ChainConfiguration::new"]
+  CC["chain-config content"] --&gt; ACC["accept_content"]
+  CM --&gt; ACC
+  ACC --&gt;|"declared W, or default 500 if absent, must fit capacity"| HELD["held configuration - tentative or durable"]
+  ACC --&gt;|"W over capacity"| REJ["block refused - exact evidence, FR8"]
+  HELD --&gt; ACL["active_chain_length - read at point of use"]
+  ACL --&gt; FR2["FR2 stopping condition - segment length at least W"]
+  ACL --&gt; FR60["FR60 out-of-window check - Ready only"]
+  ACL -.-&gt;|"Story 9.1"| TAIL["S_tail derivation and tail advance"]
+  ACL -.-&gt;|"Story 9.7"| H["verification horizon H = W / 10"]</pre><figcaption class="dia-c">The capacity reaches exactly one place &#x2014; <code>BUILD_LIMITS</code> &#x2014; and from there only the configuration module&#x2019;s acceptance pass. Every site that means &#x201C;the window&#x201D; reads the chain&#x2019;s <code>W</code> through one accessor. The two dashed consumers do not exist yet; their stories are told to read the same accessor.</figcaption></figure>
+<figure class="dia" id="d-fr2"><figcaption class="dia-h">FR2 after both stories: which segment becomes a candidate</figcaption><pre class="mermaid">flowchart TD
+  S["occupied chain head"] --&gt; A["genesis-anchored?"]
+  A --&gt;|yes| L["length test passed"]
+  A --&gt;|no| W["configuration held?"]
+  W --&gt;|"no - W unknown"| N["not a candidate"]
+  W --&gt;|yes| G["segment length at least W?"]
+  G --&gt;|no| N
+  G --&gt;|yes| L
+  L --&gt; B["beats the best candidate so far?"]
+  B --&gt;|no| N
+  B --&gt;|yes| C["scan: walk reaches the anchor AND a chain-config block on it?"]
+  C --&gt;|"no - Story 5.13: wait, delete nothing"| N
+  C --&gt;|yes| BEST["new best candidate"]
+  BEST --&gt; P["FR3 / FR6 / FR8 pass"]</pre><figcaption class="dia-c">5.11 changed the length test (configured <code>W</code>, no fallback). 5.13 added the last gate: a segment that names no configuration, or whose walk does not end at its anchor, waits instead of being processed &#x2014; so the FR8 missing-config verdict, and the FR5 head deletion it caused, are no longer reachable from here.</figcaption></figure>
+  </section>
+
+  <section class="b" id="api">
+    <h2>API surface</h2>
+    <p class="prose">One public type loses a const generic; one public function in the configuration crate gains a
+      rule. Everything else is <code>pub(crate)</code>. No field, module, crate or dependency was added, so the RAM
+      budget is unchanged.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Kind</th><th>What changed</th><th>Story</th></tr></thead>
+      <tbody><tr><td><code>Blockchain&lt;&#x2026;&gt;</code></td><td class="mono">struct</td><td><span class="pill modified">modified pub</span></td><td>Loses the <code>VERIFICATION_HORIZON</code> const generic (9 &#x2192; 8 parameters); <code>SNAKE_CHAIN_LENGTH</code> renamed <code>SNAKE_CHAIN_LENGTH_MAX</code>. No downstream crate instantiates it.</td><td class="mono">5.11</td></tr><tr><td><code>Blockchain::BUILD_LIMITS</code></td><td class="mono">BuildLimits</td><td><span class="pill modified">modified pub</span></td><td>Passes the renamed capacity; gains two compile-time asserts (at least 1; at most <code>MAX_BLOCKS</code>).</td><td class="mono">5.11</td></tr><tr><td><code>active_chain_length</code></td><td class="mono">-&gt; Option&lt;u32&gt;</td><td><span class="pill added">added crate</span></td><td>The one reader of the chain&#x2019;s <code>W</code>. No fallback to the capacity.</td><td class="mono">5.11</td></tr><tr><td><code>evaluate_stopping_condition</code></td><td class="mono">-&gt; Option&lt;u32&gt;</td><td><span class="pill modified">modified crate</span></td><td>Configured <code>W</code> (5.11); config-bearing candidates only (5.13).</td><td class="mono">5.11 / 5.13</td></tr><tr><td><code>classify_block</code></td><td class="mono">fn</td><td><span class="pill modified">modified crate</span></td><td>FR60 measures against the configured <code>W</code>; the zero-width const assert moved to acceptance.</td><td class="mono">5.11</td></tr><tr><td><code>scan_candidate_chain_config</code></td><td class="mono">-&gt; (u32, bool)</td><td><span class="pill modified">modified crate</span></td><td>Reports no config block for a walk that does not reach the segment anchor.</td><td class="mono">5.13</td></tr><tr><td><code>moonblokz_configuration::accept_content</code></td><td class="mono">-&gt; Result&lt;usize, _&gt;</td><td><span class="pill modified">modified pub</span></td><td>Measures an absent caller-limited parameter through its code-baked default.</td><td class="mono">5.11</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="acs">
+    <h2>Acceptance criteria &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>AC</th><th>What it requires</th><th>Where it lives</th><th>What covers it</th></tr></thead>
+      <tbody><tr><th scope="row">5.11 AC1</th><td>Rename; the generic means capacity only; RAM unchanged.</td><td><code>api.rs</code> struct / impl / docs, <code>intake.rs</code></td><td>Compile + whole suite; no field added.</td></tr><tr><th scope="row">5.11 AC2</th><td><code>BUILD_LIMITS</code> passes the renamed capacity, nothing else changes.</td><td><code>BUILD_LIMITS</code></td><td>Every harness builds its configuration from its own <code>BUILD_LIMITS</code>.</td></tr><tr><th scope="row">5.11 AC3</th><td><code>W &#x2264; capacity</code> at acceptance &#x2014; declared <i>and</i> absent.</td><td><code>accept_content</code>, the <code>CALLER_LIMITED_IDS</code> const block</td><td><code>an_absent_capacity_parameter_is_measured_by_its_default</code>, <code>fr8_window_is_bounded_by_this_builds_capacity</code></td></tr><tr><th scope="row">5.11 AC4</th><td>Every &#x201C;the window&#x201D; site reads the configured <code>W</code>.</td><td><code>active_chain_length</code>, <code>classify_block</code>, <code>evaluate_stopping_condition</code></td><td><code>classify_window_width_is_the_configured_w</code></td></tr><tr><th scope="row">5.11 AC5</th><td>FR2 uses the held <code>W</code>; with none, no active-length candidate.</td><td><code>evaluate_stopping_condition</code></td><td><code>fr2_active_length_is_the_configured_w_not_the_capacity</code>, <code>fr2_without_a_configuration_no_segment_qualifies</code></td></tr><tr><th scope="row">5.11 AC6</th><td><code>VERIFICATION_HORIZON</code> removed; <code>H</code> recorded for 9.7.</td><td>struct generics, <code>reconciliation.rs</code> doc</td><td>Compile only &#x2014; there is nothing to run.</td></tr><tr><th scope="row">5.11 AC7</th><td>Boundary tests; tail advance at configured length.</td><td>&#x2014;</td><td>Four tests above. <b>Tail advance not testable</b>: the driver is Story 9.1; no test was faked.</td></tr><tr><th scope="row">5.13 AC1</th><td>A config-less segment is not a candidate; nothing deleted.</td><td><code>evaluate_stopping_condition</code> gate</td><td><code>fr2_segment_naming_no_configuration_is_not_a_candidate</code></td></tr><tr><th scope="row">5.13 AC2</th><td>Once its config block arrives, the segment proceeds unchanged.</td><td>same</td><td>same test, second half: Ready, 5 blocks, head at 104</td></tr><tr><th scope="row">5.13 AC3</th><td>No storage read; only for a segment that would otherwise win.</td><td><code>scan_candidate_chain_config</code> (cached flag bits)</td><td>Inspection; cost bound stated in the comment.</td></tr><tr><th scope="row">5.13 AC4</th><td><code>MissingChainConfigBlock</code> unreachable from FR2; guard for direct callers.</td><td>variant doc, retry predicate</td><td><code>fr8_candidate_without_config_block_is_refused</code> (direct call)</td></tr><tr><th scope="row">5.13 AC5</th><td>PRD FR2 amended in both mirrors.</td><td><code>prd.md</code> &#xD7; 2, Algorithm 2A</td><td>Byte-identical FR2 lines, checked by the Acceptance Auditor.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">Two BMAD <code>code-review</code> passes, one per story, each with three layers &#x2014; Blind
+      Hunter (diff only), Edge Case Hunter (diff plus repository), Acceptance Auditor (against the story). 5.11: one
+      decision, eleven patches, ten dismissed. 5.13: six patches, one deferral, nine dismissed &#x2014; including the
+      Blind Hunter&#x2019;s two &#x201C;high&#x201D; claims (a genesis bootstrap deadlock and an
+      &#x201C;in scope&#x201D; mismatch), both disproved against the code. Only the findings that changed code or
+      direction are listed here.</p>
+    <article class="finding medium"><header><span class="fid">A1</span><h4>The measured fallback was not tied to the resolved default</h4><span class="state">fixed</span></header><p>Acceptance measures <code>spec.fallback</code> for an absent parameter; resolution returns <code>spec.default</code>. They coincide today only because <code>spec_of</code> writes both. A hand-written registry row with different values would re-open the capacity bypass.</p><p class="res"><span class="lab">Resolution</span>The const block now requires <code>default == Literal(fallback)</code> for every caller-limited id.</p></article><article class="finding low"><header><span class="fid">A2</span><h4>The <code>u8</code> presence mask had no bound on the list it indexes</h4><span class="state">fixed</span></header><p>A ninth caller-limited parameter would overflow <code>1 &lt;&lt; index</code>: a panic in debug, an aliased bit in release &#x2014; a declared parameter treated as absent, or the reverse.</p><p class="res"><span class="lab">Resolution</span><code>assert!(CALLER_LIMITED_IDS.len() &lt;= u8::BITS)</code> in the same const block.</p></article><article class="finding medium"><header><span class="fid">A3</span><h4>Removing the zero-width assert let a zero-capacity build compile</h4><span class="state">fixed</span></header><p>With the assert gone from <code>classify_block</code>, <code>SNAKE_CHAIN_LENGTH_MAX = 0</code> compiled into a node that refuses every chain at runtime.</p><p class="res"><span class="lab">Resolution</span>Restored as a build-time floor in <code>BUILD_LIMITS</code>.</p></article><article class="finding high"><header><span class="fid">A4</span><h4>A stray tentative&#x2019;s <code>W</code> sets the FR2 threshold</h4><span class="state">ruled</span></header><p>Larger stray: first judged a permanent stall. Smaller stray: early candidates fail the FR8 check and FR5 deletes valid heads, repeatedly.</p><p class="res"><span class="lab">Resolution</span>Larger: <b>ruled a bounded delay</b> (R4) plus the <code>&#x2264; MAX_BLOCKS</code> assert. Smaller: <b>fixed by Story&#xA0;5.13</b> (R5).</p></article><article class="finding low"><header><span class="fid">A5</span><h4>Docs claimed work that was not done, and a gate that was not run</h4><span class="state">fixed</span></header><p><code>NotYetDerived</code> did not mention the configured <code>W</code> although Task&#xA0;4.3 was ticked; AC8 named <code>miri test lifecycle::</code> and only <code>init_</code> had run; ADR-INDEX still cited <code>VERIFICATION_HORIZON = 20</code>.</p><p class="res"><span class="lab">Resolution</span>All three corrected; Miri <code>lifecycle::</code> 2/2.</p></article><article class="finding low"><header><span class="fid">B1</span><h4>On a corrupt tree the scan approved what the pass refuses</h4><span class="state">fixed</span></header><p>A <code>parent_ref</code> into a freed slot, or a cycle, ended the scan quietly with a config block already seen; the pass then failed with <code>MissingBlock</code> / <code>MarkOverflow</code> and FR5 took a head on every re-qualification &#x2014; the very pattern 5.13 removes.</p><p class="res"><span class="lab">Resolution</span>The scan reports no config block unless its walk reached the anchor.</p></article><article class="finding medium"><header><span class="fid">B2</span><h4>The FR2 cost comment was false while segments wait</h4><span class="state">fixed</span></header><p>&#x201C;Walked only for a segment that would otherwise win&#x201D; &#x2014; but no config-less head ever becomes the best, so each one is walked on every evaluation.</p><p class="res"><span class="lab">Resolution</span>Comment now states the real bound: at most <code>MAX_BRANCH_COUNT &#xD7; MAX_BLOCKS</code> in-RAM entry reads per admission, no storage. Measured suite time unchanged (70.7&#x2013;80.1&#xA0;s vs 73.5&#xA0;s).</p></article><article class="finding low"><header><span class="fid">B3</span><h4>A lower config-bearing candidate now wins at once over a higher config-less one</h4><span class="state">deferred</span></header><p>A joiner holding {#0, #1} goes Ready on that short chain while a higher window segment awaits its replay config block. Correct under the amended FR2.</p><p class="res"><span class="lab">Resolution</span>Deferred to Epic&#xA0;6: the FR21&#x2013;FR23 chain-switch must cover it.</p></article>
+  </section>
+
+  <section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Each card shows the whole changed item as a diff against <code>main</code>. Lines carrying a
+      <span style="color:var(--accent)">&#x25CF;</span> have a hover note. Doc-only edits in
+      <code>blocks.rs</code>, <code>snake_chain.rs</code>, <code>reconciliation.rs</code> and a handful of comments
+      in <code>api.rs</code> (the <code>SnakeChainWindowError</code> and <code>MissingChainConfigBlock</code> docs,
+      the pass preamble) are not carded.</p>
+    <section class="filesec" id="f-cfg-src-lib-rs"><header class="fh"><h3>moonblokz-configuration/src/lib.rs</h3><span class="badge">+30 / -0</span><p>Acceptance measures an absent capacity parameter through its default, and proves at build time that the default is what resolution returns.</p></header><article class="card" id="u-climits">
+  <header><p class="kicker">modified</p><h4><code>CALLER_LIMITED_IDS</code> const block &#x2014; three compile-time guarantees</h4><div class="tags"><span class="tag mod">5.11 AC3</span><span class="tag fr">FR8</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The const block that already pinned each caller-limited parameter to literal-only gains a bound on the list&#x2019;s length and a rule that its default is a literal equal to its fallback.</p>
+    <p><span class="lab">Why it matters</span>The acceptance pass below keys an absent parameter&#x2019;s check on two facts this block now proves at build time: that the presence mask is wide enough, and that the value it measures is the value the chain will resolve.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/src/lib.rs:548</div><div class="code"><div class="cl ctx">const CALLER_LIMITED_IDS: [u8; 2] = [</div>
+<div class="cl ctx">    parameter::MAX_BLOCK_UTXO_OUTPUT,</div>
+<div class="cl ctx">    parameter::ACTIVE_CHAIN_LENGTH,</div>
+<div class="cl ctx">];</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">const _: () = {</div>
+<div class="cl add">    // `accept_content` records which of these a content declares in one bit</div>
+<div class="cl add">    // each of a `u8`.</div>
+<div class="cl add" data-tip="Review A2: the presence mask in accept_content is one u8.">    assert!(CALLER_LIMITED_IDS.len() &lt;= u8::BITS as usize);</div>
+<div class="cl add"> </div>
+<div class="cl ctx">    let mut index = 0;</div>
+<div class="cl ctx">    while index &lt; CALLER_LIMITED_IDS.len() {</div>
+<div class="cl ctx">        let id = CALLER_LIMITED_IDS[index];</div>
+<div class="cl ctx">        // Literal-only, for the reason `PER_BUILD_LIMITED_IDS` gives.</div>
+<div class="cl ctx">        assert!(!REGISTRY[id as usize - 1].bytecode_allowed);</div>
+<div class="cl ctx">        // And listed there too, so the category this crate documents stays whole</div>
+<div class="cl ctx">        // when a caller-limited parameter is added.</div>
+<div class="cl ctx">        assert!(is_per_build_limited(id));</div>
+<div class="cl add">        // A literal default equal to the fallback, so the fallback acceptance</div>
+<div class="cl add">        // measures for an absent entry is exactly the value resolution returns.</div>
+<div class="cl add">        match &amp;REGISTRY[id as usize - 1].default {</div>
+<div class="cl add" data-tip="Review A1: what acceptance measures (fallback) is what resolution returns (default).">            DefaultValue::Literal(value) =&gt; assert!(*value == REGISTRY[id as usize - 1].fallback),</div>
+<div class="cl add">            DefaultValue::Program(_) =&gt; {</div>
+<div class="cl add">                panic!(&quot;a caller-limited parameter needs a literal default&quot;)</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">        index += 1;</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">};</div></div></div>
+</article>
+<article class="card" id="u-accept">
+  <header><p class="kicker">modified</p><h4><code>accept_content</code> &#x2014; an absent parameter is measured too</h4><div class="tags"><span class="tag mod">5.11 AC3</span><span class="tag fr">FR8 / FR56</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Pass&#xA0;2 records which caller-limited parameters the content declares; afterwards each one it did <i>not</i> declare is run through <code>check_build_limit</code> with its code-baked default.</p>
+    <p><span class="lab">Why it matters</span>This is ruling R1 in code. It runs at tentative load, at durable load and on restart, so a build smaller than a default now refuses a chain that leaves that parameter out &#x2014; including, on restart, a durable configuration written by older firmware (documented upgrade break).</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the &#x201C;not declared as a literal is absent&#x201D; equivalence. It holds because both ids are literal-only (asserted in the const block above); a bytecode entry for them is refused in Pass&#xA0;1 before this loop runs.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-configuration/src/lib.rs:1459</div><div class="code"><div class="cl ctx">    let mut tx_fee_min = None;</div>
+<div class="cl ctx">    let mut tx_fee_max = None;</div>
+<div class="cl add">    // Bit `i` is set when the content declares `CALLER_LIMITED_IDS[i]`.</div>
+<div class="cl add" data-tip="One bit per CALLER_LIMITED_IDS entry.">    let mut caller_limited_declared = 0u8;</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    for entry in view.iter() {</div>
+<div class="cl ctx">        if entry.is_bytecode() {</div>
+<div class="cl ctx">            continue;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        let spec = spec(entry.parameter_id());</div>
+<div class="cl ctx">        let declared = read_le(entry.value());</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        check_bound(spec.id, declared)?;</div>
+<div class="cl ctx">        // The two checks measured against a capacity of the local build. They are</div>
+<div class="cl ctx">        // applied here and nowhere else: `bounded`, the resolution-time guard,</div>
+<div class="cl ctx">        // cannot reach them, which is the &#xA7;6 safety rule made structural rather</div>
+<div class="cl ctx">        // than asserted.</div>
+<div class="cl ctx">        check_build_limit(spec.id, declared, limits)?;</div>
+<div class="cl add">        if let Some(index) = CALLER_LIMITED_IDS.iter().position(|&amp;id| id == spec.id) {</div>
+<div class="cl add" data-tip="Set only for a declared literal.">            caller_limited_declared |= 1 &lt;&lt; index;</div>
+<div class="cl add">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        match spec.id {</div>
+<div class="cl ctx">            parameter::TX_FEE_PER_BYTE_MIN =&gt; tx_fee_min = Some(declared),</div>
+<div class="cl ctx">            parameter::TX_FEE_PER_BYTE_MAX =&gt; tx_fee_max = Some(declared),</div>
+<div class="cl ctx">            _ =&gt; {}</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl add">    // A capacity bound holds for the value the chain will *resolve*, not only for</div>
+<div class="cl add">    // the one it writes down. A content that omits a caller-limited parameter</div>
+<div class="cl add">    // resolves it to its code-baked default, so that default is measured against</div>
+<div class="cl add">    // this build exactly as a declared literal would be: a build whose capacity is</div>
+<div class="cl add">    // below the default cannot represent the chain any more than if the founder</div>
+<div class="cl add">    // had written the default out. The parameters are literal-only, so &quot;not</div>
+<div class="cl add">    // declared as a literal&quot; is &quot;absent&quot;.</div>
+<div class="cl add">    for (index, &amp;id) in CALLER_LIMITED_IDS.iter().enumerate() {</div>
+<div class="cl add">        if caller_limited_declared &amp; (1 &lt;&lt; index) == 0 {</div>
+<div class="cl add" data-tip="The new check: the default against this build&#x27;s capacity.">            check_build_limit(id, spec(id).fallback, limits)?;</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl ctx">    // Pass 3 &#x2014; the one invariant that spans two parameters, and therefore cannot</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-api-rs"><header class="fh"><h3>moonblokz-blockchain/src/api.rs</h3><span class="badge">+394 / -196</span><p>The capacity split, the <code>W</code> accessor, FR2 for both stories, and the scan it now gates on. Over half of the diff is test fixtures declaring <code>W</code>.</p></header><article class="card" id="u-struct">
+  <header><p class="kicker">modified</p><h4><code>Blockchain&lt;&#x2026;&gt;</code> &#x2014; one generic renamed, one removed</h4><div class="tags"><span class="tag mod">5.11 AC1</span><span class="tag mod">5.11 AC6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>SNAKE_CHAIN_LENGTH</code> becomes <code>SNAKE_CHAIN_LENGTH_MAX</code>; <code>VERIFICATION_HORIZON</code> is gone.</p>
+    <p><span class="lab">Why it matters</span>The same edit repeats at the <code>impl</code> header, <code>classify_block</code> and every test alias and turbofish (positional arguments &#x2014; each was re-checked). It is a public type, so this is an API break; no crate in the workspace instantiates it yet.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:569</div><div class="code"><div class="cl ctx">pub struct Blockchain&lt;</div>
+<div class="cl ctx">    Crypto: CryptoTrait,</div>
+<div class="cl ctx">    Storage: StorageTrait,</div>
+<div class="cl ctx">    Config: ChainConfigTrait,</div>
+<div class="cl ctx">    const MAX_NODES: usize,</div>
+<div class="cl del">    const SNAKE_CHAIN_LENGTH: u32,</div>
+<div class="cl del" data-tip="Removed: no reader, and FR58 derives H from the configured W.">    const VERIFICATION_HORIZON: usize,</div>
+<div class="cl add" data-tip="Now the capacity. Its only reader is BUILD_LIMITS.">    const SNAKE_CHAIN_LENGTH_MAX: u32,</div>
+<div class="cl ctx">    const MAX_BLOCKS: usize,</div>
+<div class="cl ctx">    const MAX_BRANCH_COUNT: usize,</div>
+<div class="cl ctx">    const MAX_BLOCK_UTXO_OUTPUT: usize,</div>
+<div class="cl ctx">&gt; {</div></div></div>
+</article>
+<article class="card" id="u-tailidx">
+  <header><p class="kicker">modified</p><h4>snake-chain field comment &#x2014; what the capacity no longer means</h4><div class="tags"><span class="tag mod">5.11 AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The old rationale &#x2014; a <code>u32</code> because it is compared against sequences at the FR60 site &#x2014; stopped being true; the comment now says nothing is sized by the capacity yet.</p>
+    <p><span class="lab">Why it matters</span>AC1&#x2019;s &#x201C;use only the first <code>W</code> entries&#x201D; has no structure to apply to: snake-chain state is two indices. The comment records that instead of inventing a structure.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:658</div><div class="code"><div class="cl ctx">    // Real snake-chain state is two block-table indices, not a W-sized</div>
+<div class="cl del">    // window. `SNAKE_CHAIN_LENGTH` remains an algorithmic bound for</div>
+<div class="cl del">    // maintaining the tail index relative to the active head. It is a `u32`</div>
+<div class="cl del">    // (not the array-sizing `usize` the other const generics use) because it</div>
+<div class="cl del">    // is a window *width* compared directly against `u32` block sequences &#x2014;</div>
+<div class="cl del">    // never an array length &#x2014; so it needs no cast at the FR60 comparison site.</div>
+<div class="cl add">    // window, so nothing is sized by `SNAKE_CHAIN_LENGTH_MAX` yet and no</div>
+<div class="cl add">    // structure has to restrict itself to its first `W` entries. The tail is</div>
+<div class="cl add">    // maintained relative to the active head over the chain-configured `W`</div>
+<div class="cl add">    // (Story 9.1), never over the capacity. The capacity stays a `u32` const</div>
+<div class="cl add">    // generic; `BUILD_LIMITS` asserts it fits the module&#x27;s `u16`.</div>
+<div class="cl ctx">    _snake_chain_tail_idx: u32,</div>
+<div class="cl ctx">    //</div>
+<div class="cl del">    // Deliberately no standalone placeholders for:</div>
+<div class="cl del">    // - `VERIFICATION_HORIZON`: cheap/deep-zone algorithm boundary only.</div>
+<div class="cl add">    // Deliberately no standalone placeholder for:</div>
+<div class="cl ctx">    // - `MAX_BLOCK_UTXO_OUTPUT`: NOT wired into `BlockEntry.spent_bits` sizing</div>
+<div class="cl ctx">    //   (Story 4.1 fixes that field at a 32-byte constant &#x2014; see</div>
+<div class="cl ctx">    //   `blocks::SPENT_BITS_BYTES` &#x2014; because deriving an array length from a</div>
+<div class="cl ctx">    //   generic const parameter via division requires the unstable</div>
+<div class="cl ctx">    //   `generic_const_exprs` feature). Story 5.8 settled the ownership instead</div>
+<div class="cl ctx">    //   of the sizing: the *chain&#x27;s* value is a configuration parameter read</div>
+<div class="cl ctx">    //   through the handle, and the *build&#x27;s* capacity is stated once to the</div>
+<div class="cl ctx">    //   configuration module in `BUILD_LIMITS` (`SPENT_BITS_BYTES * 8`), which</div>
+<div class="cl ctx">    //   is where the two are now reconciled. Epic 7 gives `spent_bits` its</div>
+<div class="cl ctx">    //   semantics.</div></div></div>
+</article>
+<article class="card" id="u-buildlimits">
+  <header><p class="kicker">modified</p><h4><code>BUILD_LIMITS</code> &#x2014; the capacity&#x2019;s one reader</h4><div class="tags"><span class="tag mod">5.11 AC2</span><span class="tag fr">FR8</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Passes the renamed capacity and gains two compile-time asserts: at least one block, and no more than the block table holds.</p>
+    <p><span class="lab">Why it matters</span>The first replaces the zero-width assert removed from intake (review A3). The second is ruling R4: FR2 needs a <code>W</code>-long segment in the table to leave Collecting, and acceptance admits any <code>W</code> up to this number &#x2014; so a capacity above <code>MAX_BLOCKS</code> would accept chains the node can never acquire.</p>
+    <p class="scrutiny info"><span class="glyph">i</span><span><b>Verify:</b> the assert fires only where <code>BUILD_LIMITS</code> is evaluated. Every construction site passes it to <code>ChainConfiguration::new</code>, so a bad build fails to compile &#x2014; confirm the firmware bridge does the same.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:700</div><div class="code"><div class="cl ctx">    /// This build&#x27;s capacities, stated for the configuration module&#x27;s &#xA7;6</div>
+<div class="cl ctx">    /// acceptance checks &#x2014; the two bounds that crate cannot derive because the</div>
+<div class="cl ctx">    /// capacities live here (specification &#xA7;6, `BuildLimits`).</div>
+<div class="cl ctx">    ///</div>
+<div class="cl ctx">    /// Hand this to `ChainConfiguration::new` rather than restating the numbers</div>
+<div class="cl ctx">    /// at the construction site: the module keeps no copy of them, so the two &#xA7;6</div>
+<div class="cl ctx">    /// checks read exactly what this constant says, and drift between the</div>
+<div class="cl ctx">    /// blockchain&#x27;s arrays and the module&#x27;s bounds stays unrepresentable.</div>
+<div class="cl ctx">    ///</div>
+<div class="cl ctx">    /// - `utxo_unspent_bits` &#x2014; `SPENT_BITS_BYTES * 8`, the per-block spent-bit</div>
+<div class="cl ctx">    ///   width of `BlockEntry` (Story 4.1 fixes the field at 32 bytes).</div>
+<div class="cl del">    /// - `snake_chain_length_max` &#x2014; `SNAKE_CHAIN_LENGTH`. Before Story 5.11 the</div>
+<div class="cl del">    ///   window length *is* the capacity; 5.11 changes the value passed here,</div>
+<div class="cl del">    ///   not this seam.</div>
+<div class="cl add">    /// - `snake_chain_length_max` &#x2014; `SNAKE_CHAIN_LENGTH_MAX`, the active-chain</div>
+<div class="cl add">    ///   capacity. The chain&#x27;s own window `W` must fit inside it, whether the</div>
+<div class="cl add">    ///   content declares `W` or leaves it at its default.</div>
+<div class="cl ctx">    pub const BUILD_LIMITS: BuildLimits = BuildLimits {</div>
+<div class="cl ctx">        utxo_unspent_bits: (SPENT_BITS_BYTES * 8) as u16,</div>
+<div class="cl ctx">        snake_chain_length_max: {</div>
+<div class="cl ctx">            assert!(</div>
+<div class="cl del">                SNAKE_CHAIN_LENGTH &lt;= u16::MAX as u32,</div>
+<div class="cl del">                &quot;SNAKE_CHAIN_LENGTH must fit the configuration module&#x27;s u16 capacity&quot;</div>
+<div class="cl add">                SNAKE_CHAIN_LENGTH_MAX &lt;= u16::MAX as u32,</div>
+<div class="cl add">                &quot;SNAKE_CHAIN_LENGTH_MAX must fit the configuration module&#x27;s u16 capacity&quot;</div>
+<div class="cl ctx">            );</div>
+<div class="cl del">            SNAKE_CHAIN_LENGTH as u16</div>
+<div class="cl add">            // Every chain declares `W &gt;= 1` (configuration &#xA7;6 check 7), so a</div>
+<div class="cl add">            // zero capacity would compile into a node that refuses every chain.</div>
+<div class="cl add">            assert!(</div>
+<div class="cl add" data-tip="Review A3: restored here from intake.">                SNAKE_CHAIN_LENGTH_MAX &gt;= 1,</div>
+<div class="cl add">                &quot;SNAKE_CHAIN_LENGTH_MAX must hold a window of at least one block&quot;</div>
+<div class="cl add">            );</div>
+<div class="cl add">            // Acceptance admits any `W` up to this capacity, and FR2 needs a</div>
+<div class="cl add">            // `W`-long segment in the block table to leave Collecting. A</div>
+<div class="cl add">            // capacity above the table would accept chains this node can never</div>
+<div class="cl add">            // acquire.</div>
+<div class="cl add">            assert!(</div>
+<div class="cl add" data-tip="Ruling R4: the precondition that makes a larger stray W a bounded delay.">                SNAKE_CHAIN_LENGTH_MAX as usize &lt;= MAX_BLOCKS,</div>
+<div class="cl add">                &quot;SNAKE_CHAIN_LENGTH_MAX must fit the block table (MAX_BLOCKS)&quot;</div>
+<div class="cl add">            );</div>
+<div class="cl add">            SNAKE_CHAIN_LENGTH_MAX as u16</div>
+<div class="cl ctx">        },</div>
+<div class="cl ctx">    };</div></div></div>
+</article>
+<article class="card" id="u-acl">
+  <header><p class="kicker">added</p><h4><code>active_chain_length</code> &#x2014; the one reader of <code>W</code></h4><div class="tags"><span class="tag add">5.11 AC4</span><span class="tag fr">FR56</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Returns the window the held configuration declares &#x2014; tentative or durable &#x2014; or <code>None</code>.</p>
+    <p><span class="lab">Why it matters</span>Both readers go through it: FR60 in intake and FR2 here. Read at the point of use, never cached (FR56). <code>None</code> rather than a fallback is ruling R2.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4077</div><div class="code"><div class="cl add">    /// The active-chain window length `W` the held configuration &#x2014; tentative or</div>
+<div class="cl add">    /// durable &#x2014; declares, or `None` while the node holds none.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Read where it is needed and never cached (FR56). There is no fallback to</div>
+<div class="cl add">    /// `SNAKE_CHAIN_LENGTH_MAX`: that is this build&#x27;s capacity, and a threshold</div>
+<div class="cl add">    /// taken from it would differ between builds on the same chain &#x2014; exactly the</div>
+<div class="cl add">    /// disagreement making `W` chain configuration removes.</div>
+<div class="cl add" data-tip="No fallback to the capacity.">    pub(crate) fn active_chain_length(&amp;self) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        self.chain_config</div>
+<div class="cl add">            .active_configuration()</div>
+<div class="cl add">            .map(|config| u32::from(config.active_chain_length()))</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-fr2">
+  <header><p class="kicker">modified</p><h4><code>evaluate_stopping_condition</code> &#x2014; configured <code>W</code>, config-bearing only</h4><div class="tags"><span class="tag mod">5.11 AC5</span><span class="tag mod">5.13 AC1&amp;#x2013;3</span><span class="tag fr">FR2</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The length test reads the held <code>W</code> once per evaluation (5.11); a winning segment must also carry a chain-config block on a walk that reaches its anchor (5.13).</p>
+    <p><span class="lab">Why it matters</span>This is where both stories meet. The method is the FR2 heart of the acquisition loop that runs on every admission while collecting, and the restart spine reuses it unchanged.</p>
+    <ul class="notes"><li>The scan runs after the <code>better</code> comparison, and <code>best</code> only ever holds config-bearing heads, so a config-less winner can never hide a worse config-bearing candidate (Edge Case Hunter, verified).</li><li>While segments wait for their configuration, each is walked on every evaluation &#x2014; at most <code>MAX_BRANCH_COUNT &#xD7; MAX_BLOCKS</code> in-RAM reads per admission (review B2).</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the selection effect (review B3): a lower config-bearing segment now wins at once over a higher one still waiting for its replay config block. Correct under the amended FR2, and deferred to Epic&#xA0;6&#x2019;s chain-switch &#x2014; confirm you agree.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1262</div><div class="code"><div class="cl ctx">    pub(crate) fn evaluate_stopping_condition(&amp;self) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl ctx">        // (head_idx, tip_sequence, tip_hash) of the best qualifying candidate.</div>
+<div class="cl ctx">        let mut best: Option&lt;(u32, u32, [u8; 32])&gt; = None;</div>
+<div class="cl add">        // The chain&#x27;s window, once for the whole evaluation. With no</div>
+<div class="cl add">        // configuration held the active-length condition is not evaluated.</div>
+<div class="cl add" data-tip="5.11: the chain&#x27;s W, once per evaluation.">        let window = self.active_chain_length();</div>
+<div class="cl ctx">        for (head_idx, earliest_idx) in self.chain_heads.occupied_heads() {</div>
+<div class="cl ctx">            let (Some(tip), Some(earliest)) =</div>
+<div class="cl ctx">                (self.blocks.get(head_idx), self.blocks.get(earliest_idx))</div>
+<div class="cl ctx">            else {</div>
+<div class="cl ctx">                // A head always resolves in the tree; skip defensively, never panic.</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            let tip_seq = tip.sequence();</div>
+<div class="cl ctx">            let earliest_seq = earliest.sequence();</div>
+<div class="cl ctx">            // Invariant: the head&#x27;s earliest block (tail-point, or connection-point</div>
+<div class="cl ctx">            // &#x2014; in collecting the only on-active-chain block is the bootstrap</div>
+<div class="cl ctx">            // genesis, seq 0) is never above the tip. Surfaces tree/cache</div>
+<div class="cl ctx">            // corruption in debug; the saturating math fails safe in release.</div>
+<div class="cl ctx">            debug_assert!(earliest_seq &lt;= tip_seq, &quot;chain-head earliest above tip&quot;);</div>
+<div class="cl ctx">            let genesis_anchored = earliest_seq == 0;</div>
+<div class="cl ctx">            // Continuity &#x21D2; consecutive sequences (a resolved parent link keys on</div>
+<div class="cl ctx">            // `child_sequence - 1`, so a continuous segment has no gaps), making the</div>
+<div class="cl ctx">            // length exact. `saturating_add(1)` keeps the reserved `u32::MAX`</div>
+<div class="cl ctx">            // sequence sentinel (rejected at intake per FR53) from ever overflowing.</div>
+<div class="cl ctx">            let segment_len = tip_seq.saturating_sub(earliest_seq).saturating_add(1);</div>
+<div class="cl del" data-tip="Before: the build capacity was the threshold.">            if !(genesis_anchored || segment_len &gt;= SNAKE_CHAIN_LENGTH) {</div>
+<div class="cl add" data-tip="5.11: no configuration held means no active-length candidate.">            let active_length = window.is_some_and(|w| segment_len &gt;= w);</div>
+<div class="cl add">            if !(genesis_anchored || active_length) {</div>
+<div class="cl ctx">                continue;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            let tip_hash = *tip.hash();</div>
+<div class="cl ctx">            let better = match best {</div>
+<div class="cl ctx">                None =&gt; true,</div>
+<div class="cl ctx">                Some((_, best_seq, best_hash)) =&gt; {</div>
+<div class="cl ctx">                    tip_seq &gt; best_seq || (tip_seq == best_seq &amp;&amp; tip_hash &lt; best_hash)</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">            };</div>
+<div class="cl del">            if better {</div>
+<div class="cl add">            // A segment that names no configuration is not yet a candidate</div>
+<div class="cl add">            // (Story 5.13): the FR8 final check would refuse it, and the FR5</div>
+<div class="cl add">            // recovery would then delete its head &#x2014; a valid block, since no</div>
+<div class="cl add">            // single block is at fault. A later admission re-evaluates.</div>
+<div class="cl add">            //</div>
+<div class="cl add">            // Cost: the walk reads only the in-RAM block table (cached</div>
+<div class="cl add">            // `payload_type` bits and `parent_ref`), never storage. It runs for</div>
+<div class="cl add">            // every segment that passes the length test and beats the best</div>
+<div class="cl add">            // config-bearing one so far &#x2014; so while segments wait for their</div>
+<div class="cl add">            // configuration, each of them is walked on every evaluation: at</div>
+<div class="cl add">            // most `MAX_BRANCH_COUNT &#xD7; MAX_BLOCKS` entry reads per admission.</div>
+<div class="cl add" data-tip="5.13: a segment naming no configuration waits; nothing is deleted.">            if better &amp;&amp; self.scan_candidate_chain_config(head_idx, NONE_REF).0 != NONE_REF {</div>
+<div class="cl ctx">                best = Some((head_idx, tip_seq, tip_hash));</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        best.map(|(head_idx, _, _)| head_idx)</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="u-scan">
+  <header><p class="kicker">modified</p><h4><code>scan_candidate_chain_config</code> &#x2014; agree with the pass on a broken walk</h4><div class="tags"><span class="tag mod">5.13 AC3</span><span class="tag fr">FR2 / FR8</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A walk that ends on a missing slot or exhausts its bound now reports no config block.</p>
+    <p><span class="lab">Why it matters</span>Before 5.13 this ran only after a pass had already proved the ancestry sound. As FR2&#x2019;s gate it sees raw trees, where it must give the answer the pass would: otherwise FR2 keeps selecting a segment whose every pass fails, and FR5 takes a head each time (review B1).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3657</div><div class="code"><div class="cl ctx">    fn scan_candidate_chain_config(&amp;self, tip: u32, probe: u32) -&gt; (u32, bool) {</div>
+<div class="cl ctx">        let mut first_config_idx = NONE_REF;</div>
+<div class="cl ctx">        let mut probe_on_segment = false;</div>
+<div class="cl add" data-tip="Only a walk that ends on parent_ref == NONE_REF is complete.">        let mut reached_anchor = false;</div>
+<div class="cl ctx">        let mut cur = tip;</div>
+<div class="cl ctx">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl ctx">            let Some(entry) = self.blocks.get(cur) else {</div>
+<div class="cl ctx">                break;</div>
+<div class="cl ctx">            };</div>
+<div class="cl ctx">            if cur == probe {</div>
+<div class="cl ctx">                probe_on_segment = true;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            if entry.payload_type() == PAYLOAD_TYPE_CHAIN_CONFIG {</div>
+<div class="cl ctx">                first_config_idx = cur;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            let parent = entry.parent_ref();</div>
+<div class="cl ctx">            if parent == NONE_REF {</div>
+<div class="cl add">                reached_anchor = true;</div>
+<div class="cl ctx">                break;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            cur = parent;</div>
+<div class="cl ctx">        }</div>
+<div class="cl add" data-tip="Matches the pass&#x27;s MissingBlock / MarkOverflow refusal.">        if !reached_anchor {</div>
+<div class="cl add">            first_config_idx = NONE_REF;</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">        (first_config_idx, probe_on_segment)</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="u-drive">
+  <header><p class="kicker">modified</p><h4>acquisition loop &#x2014; two comments that stopped being true</h4><div class="tags"><span class="tag mod">5.13 AC4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Comment-only. A larger adopted <code>W</code> can leave no candidate; the retry note on genesis-anchored segments now carries the config condition; the <code>MissingChainConfigBlock</code> exclusion is marked defensive.</p>
+    <p><span class="lab">Why it matters</span>Shown because these comments are the reasoning the retry counters rest on, and two of their claims changed underneath them across the two stories.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2211</div><div class="code"><div class="cl del">                            // The re-evaluation returns the same tip. The only</div>
+<div class="cl del">                            // tree change an adopt makes is deleting an</div>
+<div class="cl add">                            // The re-evaluation returns the same tip unless the</div>
+<div class="cl add">                            // adopted content declares a larger `W` than the one</div>
+<div class="cl add">                            // held before, in which case the segment may no</div>
+<div class="cl add">                            // longer qualify and it yields no candidate (Story</div>
+<div class="cl add">                            // 5.11) &#x2014; the reverted phase covers that. Otherwise</div>
+<div class="cl add">                            // the only tree change an adopt makes is deleting an</div>
+<div class="cl ctx">                            // off-candidate subtree, which can only remove a</div>
+<div class="cl ctx">                            // *competitor* &#x2014; the candidate&#x27;s own dominance</div>
+<div class="cl ctx">                            // cannot be reduced by it.</div>
+<div class="cl ctx">                            self.set_lifecycle_phase(LifecyclePhase::Collecting);</div>
+<div class="cl ctx">                            continue;</div>
+<div class="cl ctx">                        }</div>
+<div class="cl ctx">                        // Adoption impossible (unreadable block, signature</div>
+<div class="cl ctx">                        // re-verification failed, or content refused): that is</div>
+<div class="cl ctx">                        // exact evidence against the block, so fall through to</div>
+<div class="cl ctx">                        // the FR5 recovery, which deletes it.</div>
+<div class="cl ctx">                    }</div>
+<div class="cl ctx">                    // FR6 failed (or FR3 could not derive) &#x2192; the FR5 atomic</div>
+<div class="cl ctx">                    // recovery (Story 5.5): discard the working set, delete the</div>
+<div class="cl ctx">                    // offending block (or the candidate head) with its</div>
+<div class="cl ctx">                    // descendants, follow up on `chain_heads`, and revert</div>
+<div class="cl ctx">                    // Processing&#x2192;Collecting.</div>
+<div class="cl ctx">                    //</div>
+<div class="cl ctx">                    // **Re-evaluate immediately, but only after `Invalid`**</div>
+<div class="cl ctx">                    // (ratified 2026-07-30, superseding the original</div>
+<div class="cl ctx">                    // revert-only Decision #1). The shortened branch validates</div>
+<div class="cl ctx">                    // **iff** the deletion removed the *first* failing block:</div>
+<div class="cl ctx">                    // the anchor does not move and the forward derivation is</div>
+<div class="cl ctx">                    // deterministic, so the retry recomputes exactly the prefix</div>
+<div class="cl ctx">                    // of the run that just failed. `Invalid` carries that block</div>
+<div class="cl ctx">                    // by construction &#x2014; `block_idx` is the earliest offender, so</div>
+<div class="cl ctx">                    // the surviving prefix was already proved valid by the very</div>
+<div class="cl ctx">                    // pass that failed, and a retry over it succeeds. FR2 admits</div>
+<div class="cl ctx">                    // it as a candidate: a genesis-anchored segment qualifies at</div>
+<div class="cl ctx">                    // any length, and a window-anchored one that was well above</div>
+<div class="cl del">                    // `SNAKE_CHAIN_LENGTH` (a large piece having just connected)</div>
+<div class="cl del">                    // still clears the threshold after losing its tip.</div>
+<div class="cl add">                    // the configured `W` (a large piece having just connected)</div>
+<div class="cl add">                    // still clears the threshold after losing its tip &#x2014; in both</div>
+<div class="cl add">                    // cases only while the surviving prefix still carries a</div>
+<div class="cl add">                    // chain-config block (Story 5.13). If the deletion took the</div>
+<div class="cl add">                    // segment&#x27;s only one, FR2 yields no candidate and the node</div>
+<div class="cl add">                    // waits in Collecting rather than retrying.</div>
+<div class="cl ctx">                    //</div>
+<div class="cl ctx">                    // The other variants get **no** retry, because for them the</div>
+<div class="cl ctx">                    // one-block head deletion is a guess, not evidence:</div>
+<div class="cl ctx">                    // `MarkOverflow` means a `parent_ref` cycle (a legal ancestry</div>
+<div class="cl ctx">                    // cannot exceed `MAX_BLOCKS`, the table&#x27;s own capacity) and</div>
+<div class="cl ctx">                    // `MissingBlock` a `parent_ref` into a freed slot &#x2014; both</div>
+<div class="cl ctx">                    // always *deeper* than the tip, so dropping the tip cannot</div>
+<div class="cl ctx">                    // remove them and the retry is structurally certain to fail</div>
+<div class="cl ctx">                    // while eating a second good block off the branch.</div>
+<div class="cl ctx">                    // `StorageRead` and `Vote(_)` *could* succeed (the fault may</div>
+<div class="cl ctx">                    // sit at the tip, and a transient read may simply re-read</div>
+<div class="cl ctx">                    // clean), but the Project Lead ruled retry-on-`Invalid`-only:</div>
+<div class="cl ctx">                    // spend the second pass only where success is derivable.</div>
+<div class="cl ctx">                    // `MissingChainConfigBlock` (AC3) is excluded: it is not</div>
+<div class="cl ctx">                    // evidence against the deleted head, so the shortened</div>
+<div class="cl ctx">                    // branch still carries no chain-config block and the retry</div>
+<div class="cl ctx">                    // is structurally certain to fail &#x2014; while eating a second</div>
+<div class="cl ctx">                    // good block off the branch. The Story-5.5 argument for</div>
+<div class="cl ctx">                    // retrying on `Invalid` (&quot;the deletion removed the first</div>
+<div class="cl ctx">                    // failing block, so the surviving prefix was already proved</div>
+<div class="cl ctx">                    // valid&quot;) does not apply to a violation that no single</div>
+<div class="cl del">                    // block commits.</div>
+<div class="cl add">                    // block commits. Since Story 5.13 FR2 never selects a</div>
+<div class="cl add">                    // segment naming no configuration, so this exclusion is a</div>
+<div class="cl add">                    // defensive guard, not a path the loop takes.</div>
+<div class="cl ctx">                    let retryable = matches!(</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-intake-rs"><header class="fh"><h3>moonblokz-blockchain/src/intake.rs</h3><span class="badge">+85 / -42</span><p>FR60 against the configured window.</p></header><article class="card" id="u-classify">
+  <header><p class="kicker">modified</p><h4><code>classify_block</code> &#x2014; FR60 against the configured <code>W</code></h4><div class="tags"><span class="tag mod">5.11 AC4</span><span class="tag fr">FR60</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The window width is read from the configuration at the check; the generic list loses the horizon; the zero-width const assert is gone (now acceptance check&#xA0;7 plus the <code>BUILD_LIMITS</code> floor).</p>
+    <p><span class="lab">Why it matters</span>FR60 is live only in Ready, which implies a durable lock, so <code>W</code> is always present there. If it ever is not, the check stands down like the collecting case &#x2014; and a <code>debug_assert!</code> makes the broken invariant visible in tests (review).</p>
+    <p class="scrutiny info"><span class="glyph">i</span><span><b>Verify:</b> the stand-down is fail-<i>open</i>. It is unreachable while Ready implies a lock; confirm that invariant is one you want to rely on rather than hard-reject.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/intake.rs:107</div><div class="code"><div class="cl ctx">pub(crate) fn classify_block&lt;</div>
+<div class="cl ctx">    C,</div>
+<div class="cl ctx">    S,</div>
+<div class="cl ctx">    Cfg,</div>
+<div class="cl ctx">    const MAX_NODES: usize,</div>
+<div class="cl del">    const SNAKE_CHAIN_LENGTH: u32,</div>
+<div class="cl del">    const VERIFICATION_HORIZON: usize,</div>
+<div class="cl add">    const SNAKE_CHAIN_LENGTH_MAX: u32,</div>
+<div class="cl ctx">    const MAX_BLOCKS: usize,</div>
+<div class="cl ctx">    const MAX_BRANCH_COUNT: usize,</div>
+<div class="cl ctx">    const MAX_BLOCK_UTXO_OUTPUT: usize,</div>
+<div class="cl ctx">&gt;(</div>
+<div class="cl ctx">    bc: &amp;mut Blockchain&lt;</div>
+<div class="cl ctx">        C,</div>
+<div class="cl ctx">        S,</div>
+<div class="cl ctx">        Cfg,</div>
+<div class="cl ctx">        MAX_NODES,</div>
+<div class="cl del">        SNAKE_CHAIN_LENGTH,</div>
+<div class="cl del">        VERIFICATION_HORIZON,</div>
+<div class="cl add">        SNAKE_CHAIN_LENGTH_MAX,</div>
+<div class="cl ctx">        MAX_BLOCKS,</div>
+<div class="cl ctx">        MAX_BRANCH_COUNT,</div>
+<div class="cl ctx">        MAX_BLOCK_UTXO_OUTPUT,</div>
+<div class="cl ctx">    &gt;,</div>
+<div class="cl ctx">    block: &amp;BlockView&lt;&#x27;_&gt;,</div>
+<div class="cl ctx">    window: Option&lt;(u32, u32)&gt;,</div>
+<div class="cl ctx">    now: u64,</div>
+<div class="cl ctx">) -&gt; ReceiveBlockOutcome</div>
+<div class="cl ctx">where</div>
+<div class="cl ctx">    C: CryptoTrait,</div>
+<div class="cl ctx">    S: StorageTrait,</div>
+<div class="cl ctx">    Cfg: ChainConfigTrait,</div>
+<div class="cl ctx">{</div>
+<div class="cl del">    // FR60 window width: a zero-width window (`SNAKE_CHAIN_LENGTH == 0`) would</div>
+<div class="cl del">    // set the upper bound to `s_head` and misclassify the head sequence itself</div>
+<div class="cl del">    // as `TooFarAhead`. No real config uses 0 (architecture &#xA7;5 default is 500),</div>
+<div class="cl del">    // so reject it at compile time &#x2014; evaluated once per monomorphization.</div>
+<div class="cl del">    const {</div>
+<div class="cl del">        assert!(</div>
+<div class="cl del">            SNAKE_CHAIN_LENGTH &gt;= 1,</div>
+<div class="cl del">            &quot;SNAKE_CHAIN_LENGTH (FR60 window width) must be &gt;= 1&quot;</div>
+<div class="cl del">        )</div>
+<div class="cl del">    };</div>
+<div class="cl del"> </div>
+<div class="cl ctx">    // 1. FR11 duplicate detection &#x2014; authoritative, ahead of the window/config</div>
+<div class="cl ctx">    //    gates so an already-known block is `DuplicateKnown` even if the active</div>
+<div class="cl ctx">    //    window has since advanced past its sequence (nothing prunes the tree by</div>
+<div class="cl ctx">    //    window in Epic 4).</div>
+<div class="cl ctx">    let hash = block.hash();</div>
+<div class="cl ctx">    if bc.block_tree_contains(block.sequence(), &amp;hash) {</div>
+<div class="cl ctx">        return ReceiveBlockOutcome::DuplicateKnown;</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    // 2. FR60 out-of-snake-chain-window discard &#x2014; ready state only. `None`</div>
+<div class="cl ctx">    //    (collecting) suppresses both the check and the `long-disconnect-detected`</div>
+<div class="cl ctx">    //    log (AC7).</div>
+<div class="cl del">    if let Some((s_tail, s_head)) = window {</div>
+<div class="cl del">        match snake_chain_window_verdict(block.sequence(), s_tail, s_head, SNAKE_CHAIN_LENGTH) {</div>
+<div class="cl add">    //</div>
+<div class="cl add">    //    The width is the chain-configured `W`, read now (FR56). A window exists</div>
+<div class="cl add">    //    only in Ready, which implies a durable lock, so `W` is always there; were</div>
+<div class="cl add">    //    it not, the check stands down as for `None` rather than measuring against</div>
+<div class="cl add">    //    the capacity. A zero-width window would misclassify the head itself as</div>
+<div class="cl add">    //    `TooFarAhead`; acceptance refuses `W = 0` (configuration &#xA7;6 check 7).</div>
+<div class="cl add">    debug_assert!(</div>
+<div class="cl add" data-tip="Ready implies a held configuration; surfaces a breach in tests.">        window.is_none() || bc.active_chain_length().is_some(),</div>
+<div class="cl add">        &quot;a window exists only in Ready, and Ready holds a configuration&quot;</div>
+<div class="cl add">    );</div>
+<div class="cl add">    if let Some((s_tail, s_head)) = window</div>
+<div class="cl add" data-tip="The chain&#x27;s W, read now (FR56).">        &amp;&amp; let Some(w) = bc.active_chain_length()</div>
+<div class="cl add">    {</div>
+<div class="cl add" data-tip="Measured against W, not the capacity.">        match snake_chain_window_verdict(block.sequence(), s_tail, s_head, w) {</div>
+<div class="cl ctx">            WindowVerdict::TooFarAhead =&gt; {</div>
+<div class="cl ctx">                // FR64 (Epic 11 `LogSink`): emit `long-disconnect-detected`</div>
+<div class="cl ctx">                // carrying S_new = block.sequence(), the incoming block hash,</div>
+<div class="cl ctx">                // and the local (S_tail, S_head). Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl ctx">                return ReceiveBlockOutcome::Rejected(RejectReason::OutOfWindow);</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            WindowVerdict::BelowTail =&gt; {</div>
+<div class="cl ctx">                return ReceiveBlockOutcome::Rejected(RejectReason::OutOfWindow);</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            WindowVerdict::InWindow =&gt; {}</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    // 3. FR17 chain-config content-mismatch silent-discard. Only fires once the</div>
+<div class="cl ctx">    //    configuration is durably locked; a matching replay falls through to</div>
+<div class="cl ctx">    //    Tier 1 and is stored. The module answers with the locked content</div>
+<div class="cl ctx">    //    exactly when the lock is held, so the lock state and the comparand are</div>
+<div class="cl ctx">    //    one read, not two &#x2014; before genesis, and on a joining node that holds</div>
+<div class="cl ctx">    //    nothing, there is no lock and the gate stands down (unchanged</div>
+<div class="cl ctx">    //    behaviour).</div>
+<div class="cl ctx">    if block.payload_type() == PAYLOAD_TYPE_CHAIN_CONFIG</div>
+<div class="cl ctx">        &amp;&amp; let Some(locked_content) = bc.durable_chain_config_content()</div>
+<div class="cl ctx">        &amp;&amp; !chain_config_content_matches(block, locked_content)</div>
+<div class="cl ctx">    {</div>
+<div class="cl ctx">        // FR64 (Epic 11 `LogSink`): emit `chain-config-mismatch-discarded`</div>
+<div class="cl ctx">        // carrying the discarded block hash, block.sequence(), and</div>
+<div class="cl ctx">        // block.creator(). Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl ctx">        return ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence);</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">    // 4. Story 4.2 Tier 1 admission. `hash` (computed once in step 1) is</div>
+<div class="cl ctx">    //    threaded in; admission trusts this dispatcher&#x27;s FR11 dedup and does</div>
+<div class="cl ctx">    //    not re-check it, then does the storage-first insert at `Stored` and</div>
+<div class="cl ctx">    //    runs the Story 4.4 FR19 chain_heads mutation events (`now` stamps the</div>
+<div class="cl ctx">    //    head arrival timestamp / bootstrap scheduling).</div>
+<div class="cl ctx">    match bc.tier1_admit(block, &amp;hash, now) {</div>
+<div class="cl ctx">        Ok(_) =&gt; ReceiveBlockOutcome::AcceptedSilently,</div>
+<div class="cl ctx">        Err(AdmitError::Rejected(_)) =&gt; {</div>
+<div class="cl ctx">            ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence)</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        // Operational (capacity/persistence) refusal &#x2014; NOT an FR10 validity</div>
+<div class="cl ctx">        // classification. `TableFull` becomes unreachable once Story 4.4</div>
+<div class="cl ctx">        // `chain_heads` eviction lands.</div>
+<div class="cl ctx">        Err(AdmitError::TableFull) | Err(AdmitError::StorageSaveFailed) =&gt; {</div>
+<div class="cl ctx">            ReceiveBlockOutcome::Rejected(RejectReason::Unstorable)</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">}</div></div></div>
+</article></section>
+  </section>
+
+  <section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">Six new tests across the two stories, one replaced, and fixture changes on every configured
+      harness. Each new blockchain test was written to fail under the code it replaced: the capacity threshold, the
+      capacity-wide FR60 window, the unchecked absent default, and the head-deleting missing-config path.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>File</th><th>AC</th><th>What it asserts</th></tr></thead>
+      <tbody><tr><td class="mono">an_absent_capacity_parameter_is_measured_by_its_default</td><td class="mono dim">configuration/tests.rs</td><td class="mono">5.11 AC3</td><td>Empty content: accepted at the reference limits and at exactly 255 / 500; refused at 499 (window) and 254 (cache); a content declaring values that fit is accepted on that small build.</td></tr><tr><td class="mono">fr8_window_is_bounded_by_this_builds_capacity</td><td class="mono dim">blockchain/api.rs</td><td class="mono">5.11 AC3/AC7</td><td>Through the blockchain&#x2019;s own <code>BUILD_LIMITS</code>: <code>W + 1</code> and an absent <code>W</code> are refused and not stored; <code>W</code> at capacity loads.</td></tr><tr><td class="mono">classify_window_width_is_the_configured_w</td><td class="mono dim">blockchain/intake.rs</td><td class="mono">5.11 AC4/AC7</td><td>Capacity 16, <code>W = 8</code>: seq 12 in window, seq 13 out.</td></tr><tr><td class="mono">fr2_active_length_is_the_configured_w_not_the_capacity</td><td class="mono dim">blockchain/api.rs</td><td class="mono">5.11 AC5/AC7</td><td>Capacity 16, <code>W = 4</code>: three blocks do not qualify, four reach Ready.</td></tr><tr><td class="mono">fr2_without_a_configuration_no_segment_qualifies</td><td class="mono dim">blockchain/api.rs</td><td class="mono">5.11 AC5, 5.13 AC1</td><td>Unconfigured: a capacity-long window segment and a bare genesis are both non-candidates; block #1 brings the configuration and only the genesis segment carrying it qualifies.</td></tr><tr><td class="mono">fr2_segment_naming_no_configuration_is_not_a_candidate</td><td class="mono dim">blockchain/api.rs</td><td class="mono">5.13 AC1/AC2</td><td>Replaces <code>fr8_missing_config_block_is_not_retried</code>, whose head deletion no longer happens. A <code>W</code>-long config-less segment waits with 4 blocks kept; its config block then completes it: Ready, 5 blocks, head at 104.</td></tr><tr><td class="mono">fixtures: &lt;code&gt;TEST_W&lt;/code&gt;, &lt;code&gt;W4&lt;/code&gt;, &lt;code&gt;window_config_builder&lt;/code&gt;</td><td class="mono dim">blockchain/api.rs, intake.rs</td><td class="mono">R1</td><td>Every fixture content declares the harness capacity as <code>W</code>. One expected value changed: <code>fr8_lock_is_arrival_order_independent</code>&#x2019;s fingerprint <code>[0,0]</code> &#x2192; <code>[1,0]</code>, because the base content now has one entry. No assertion was weakened.</td></tr><tr><td class="mono">four FR2 selection tests</td><td class="mono dim">blockchain/api.rs</td><td class="mono">5.13</td><td>Fixture-only: each segment gains a chain-config block (at #1, or as the tail). Assertions unchanged.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b prose" id="open">
+    <h2>Handed on</h2>
+    <ul><li><b>Story&#xA0;9.1</b> derives <code>S_tail</code> and advances the tail over the configured <code>W</code> &#x2014; via <code>active_chain_length</code>, never the capacity. The <code>NotYetDerived</code> arm says so.</li><li><b>Story&#xA0;9.7</b> introduces the verification horizon at its point of use: <code>H = &#x230A;W/10&#x230B;</code> by default, node-level, <code>0 &#x2264; H &#x2264; W</code>. There is deliberately no helper today.</li><li><b>Epic&#xA0;6</b> owns review B3: a node may go Ready on a short config-bearing segment while a higher one waits; the FR21&#x2013;FR23 chain-switch must move it.</li><li><b>Upgrade break, documented, no migration:</b> a durable configuration without <code>W</code>, stored on a build with capacity below 500, is refused at restart. No production chain exists.</li><li><b>Merge order:</b> configuration&#xA0;#3, blockchain&#xA0;#18, info&#xA0;#9 (5.11); then blockchain&#xA0;#19, info&#xA0;#10 (5.13, stacked).</li></ul>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span>Ruling R1 changes which chains a small build accepts. Confirm that refusing a chain whose <code>W</code> was only <i>defaulted</i> is the behaviour you want for every caller-limited parameter, not just the window.</span></label></li><li><label><input type="checkbox" id="ck1"><span>The <code>&#x2264; MAX_BLOCKS</code> assert is the whole argument that a larger stray <code>W</code> is a bounded delay. Confirm the firmware build evaluates <code>BUILD_LIMITS</code>, so the assert actually fires.</span></label></li><li><label><input type="checkbox" id="ck2"><span>FR60 stands down silently if Ready ever holds no <code>W</code>. Confirm a <code>debug_assert!</code> is enough and a hard reject is not wanted.</span></label></li><li><label><input type="checkbox" id="ck3"><span>5.13 makes a bare genesis a non-candidate until block #1 arrives. Confirm no join path delivers #0 without #1.</span></label></li><li><label><input type="checkbox" id="ck4"><span>Review B3: a lower config-bearing segment now wins over a higher one still waiting. Confirm deferring it to Epic&#xA0;6 is right.</span></label></li><li><label><input type="checkbox" id="ck5"><span><code>MissingChainConfigBlock</code> and its retry exclusion are now defensive code that the loop cannot reach. Confirm keeping them is preferable to removing them under the minimalism rule.</span></label></li><li><label><input type="checkbox" id="ck6"><span>The FR2 scan cost while waiting is bounded but per admission. Confirm a per-head cache in <code>chain_heads</code> is not wanted on the M0+.</span></label></li></ol>
+  </section>
+
+  <footer>Generated by <code>story-5-11-5-13-review.gen.py</code> from the working trees
+    (<code>main</code>..<code>HEAD</code> per repo). Re-run it after any change to the branches: the code comes from
+    the source, the prose does not.</footer>
+</main>
+</div>
+<div id="tip"></div>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+function renderDiagrams(){
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+Date.now(), src);
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>

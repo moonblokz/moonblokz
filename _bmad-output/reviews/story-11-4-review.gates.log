@@ -1,0 +1,246 @@
+# Story 11.4 gates (every check prints its command after $ and its rc) — 2026-12-27 20:43:04
+head moonblokz-blockchain 90f8eba (story-11-4-replay-harness), working tree: 0 changed files
+head moonblokz-mempool a0454dc (story-11-4-replay-harness), working tree: 0 changed files
+head moonblokz-vote d37be3b (main), working tree: 0 changed files
+head moonblokz-storage a41b204 (main), working tree: 0 changed files
+head moonblokz-configuration f6dfb18 (main), working tree: 0 changed files
+head moonblokz-chain-types 04d4e08 (main), working tree: 0 changed files
+head moonblokz-crypto-lib 9f6a3d3 (main), working tree: 0 changed files
+head moonblokz-vm efa5547 (main), working tree: 0 changed files
+
+== blockchain clippy schnorr
+$ (cd moonblokz-blockchain) cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+rc=0
+
+== mempool clippy schnorr
+$ (cd moonblokz-mempool) cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.56s
+rc=0
+
+== mempool clippy test-oracle schnorr
+$ (cd moonblokz-mempool) cargo clippy --no-default-features --features schnorr,block-size-2015,test-oracle -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+rc=0
+
+== mempool test schnorr
+$ (cd moonblokz-mempool) cargo test --no-default-features --features schnorr,block-size-2015
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
+rc=0
+
+== blockchain thumbv6m schnorr
+$ (cd moonblokz-blockchain) cargo build --release --target thumbv6m-none-eabi --no-default-features --features schnorr,block-size-2015
+    Finished `release` profile [optimized] target(s) in 23.41s
+rc=0
+
+== blockchain test schnorr
+$ (cd moonblokz-blockchain) cargo test --lib --no-default-features --features schnorr,block-size-2015
+test result: ok. 1349 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.16s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.66s
+rc=0
+
+== blockchain clippy schnorr logging
+$ (cd moonblokz-blockchain) cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015,logging -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.12s
+rc=0
+
+== mempool clippy schnorr logging
+$ (cd moonblokz-mempool) cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015,logging -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+rc=0
+
+== mempool clippy test-oracle schnorr logging
+$ (cd moonblokz-mempool) cargo clippy --no-default-features --features schnorr,block-size-2015,logging,test-oracle -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+rc=0
+
+== mempool test schnorr logging
+$ (cd moonblokz-mempool) cargo test --no-default-features --features schnorr,block-size-2015,logging
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.74s
+rc=0
+
+== blockchain thumbv6m schnorr logging
+$ (cd moonblokz-blockchain) cargo build --release --target thumbv6m-none-eabi --no-default-features --features schnorr,block-size-2015,logging
+    Finished `release` profile [optimized] target(s) in 34.07s
+rc=0
+
+== blockchain test schnorr logging
+$ (cd moonblokz-blockchain) cargo test --lib --no-default-features --features schnorr,block-size-2015,logging
+test result: ok. 1349 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.41s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.26s
+rc=0
+
+== blockchain clippy bls-min-sig
+$ (cd moonblokz-blockchain) cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.07s
+rc=0
+
+== mempool clippy bls-min-sig
+$ (cd moonblokz-mempool) cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+rc=0
+
+== mempool clippy test-oracle bls-min-sig
+$ (cd moonblokz-mempool) cargo clippy --no-default-features --features bls-min-sig,block-size-2015,test-oracle -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+rc=0
+
+== mempool test bls-min-sig
+$ (cd moonblokz-mempool) cargo test --no-default-features --features bls-min-sig,block-size-2015
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
+rc=0
+
+== blockchain thumbv6m bls-min-sig
+$ (cd moonblokz-blockchain) cargo build --release --target thumbv6m-none-eabi --no-default-features --features bls-min-sig,block-size-2015
+    Finished `release` profile [optimized] target(s) in 27.44s
+rc=0
+
+== blockchain test bls-min-sig
+$ (cd moonblokz-blockchain) cargo test --lib --no-default-features --features bls-min-sig,block-size-2015
+test result: ok. 1349 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 110.50s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.53s
+rc=0
+
+== blockchain clippy bls-min-sig logging
+$ (cd moonblokz-blockchain) cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015,logging -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.50s
+rc=0
+
+== mempool clippy bls-min-sig logging
+$ (cd moonblokz-mempool) cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015,logging -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.26s
+rc=0
+
+== mempool clippy test-oracle bls-min-sig logging
+$ (cd moonblokz-mempool) cargo clippy --no-default-features --features bls-min-sig,block-size-2015,logging,test-oracle -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
+rc=0
+
+== mempool test bls-min-sig logging
+$ (cd moonblokz-mempool) cargo test --no-default-features --features bls-min-sig,block-size-2015,logging
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.27s
+rc=0
+
+== blockchain thumbv6m bls-min-sig logging
+$ (cd moonblokz-blockchain) cargo build --release --target thumbv6m-none-eabi --no-default-features --features bls-min-sig,block-size-2015,logging
+    Finished `release` profile [optimized] target(s) in 42.41s
+rc=0
+
+== blockchain test bls-min-sig logging
+$ (cd moonblokz-blockchain) cargo test --lib --no-default-features --features bls-min-sig,block-size-2015,logging
+test result: ok. 1349 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 120.79s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.75s
+rc=0
+
+== blockchain clippy bls-min-pk
+$ (cd moonblokz-blockchain) cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 31.12s
+rc=0
+
+== mempool clippy bls-min-pk
+$ (cd moonblokz-mempool) cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+rc=0
+
+== mempool clippy test-oracle bls-min-pk
+$ (cd moonblokz-mempool) cargo clippy --no-default-features --features bls-min-pk,block-size-2015,test-oracle -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+rc=0
+
+== mempool test bls-min-pk
+$ (cd moonblokz-mempool) cargo test --no-default-features --features bls-min-pk,block-size-2015
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s
+rc=0
+
+== blockchain thumbv6m bls-min-pk
+$ (cd moonblokz-blockchain) cargo build --release --target thumbv6m-none-eabi --no-default-features --features bls-min-pk,block-size-2015
+    Finished `release` profile [optimized] target(s) in 40.84s
+rc=0
+
+== blockchain test bls-min-pk
+$ (cd moonblokz-blockchain) cargo test --lib --no-default-features --features bls-min-pk,block-size-2015
+test result: ok. 1349 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 127.33s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.29s
+rc=0
+
+== blockchain clippy bls-min-pk logging
+$ (cd moonblokz-blockchain) cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015,logging -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.59s
+rc=0
+
+== mempool clippy bls-min-pk logging
+$ (cd moonblokz-mempool) cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015,logging -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.03s
+rc=0
+
+== mempool clippy test-oracle bls-min-pk logging
+$ (cd moonblokz-mempool) cargo clippy --no-default-features --features bls-min-pk,block-size-2015,logging,test-oracle -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.98s
+rc=0
+
+== mempool test bls-min-pk logging
+$ (cd moonblokz-mempool) cargo test --no-default-features --features bls-min-pk,block-size-2015,logging
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.66s
+rc=0
+
+== blockchain thumbv6m bls-min-pk logging
+$ (cd moonblokz-blockchain) cargo build --release --target thumbv6m-none-eabi --no-default-features --features bls-min-pk,block-size-2015,logging
+    Finished `release` profile [optimized] target(s) in 51.53s
+rc=0
+
+== blockchain test bls-min-pk logging
+$ (cd moonblokz-blockchain) cargo test --lib --no-default-features --features bls-min-pk,block-size-2015,logging
+test result: ok. 1349 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 99.18s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.84s
+rc=0
+
+== blockchain fmt
+$ (cd moonblokz-blockchain) cargo fmt --check
+rc=0
+
+== blockchain miri init
+$ (cd moonblokz-blockchain) cargo +nightly miri test init_
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1344 filtered out; finished in 19.25s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.62s
+rc=0
+
+== mempool fmt
+$ (cd moonblokz-mempool) cargo fmt --check
+rc=0
+
+== mempool miri init
+$ (cd moonblokz-mempool) cargo +nightly miri test init_
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 1.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.60s
+rc=0
+
+== normal build has no test-oracle (no line may follow)
+$ (cd moonblokz-blockchain) cargo tree -e normal,features -f '{p} {f}' | grep test-oracle; test $? -eq 1
+rc=0
+
+== no production line changed (comments and cfg only)
+$ (cd moonblokz-blockchain) git diff -U0 main -- src ':!src/api/tests' | grep '^[+-]' | grep -v '^+++\|^---'
+-    /// outcome (the DEC-378 precedent). One read; nothing changes.
++    /// outcome (the DEC-378 precedent). One read. Like the queries it notes a
++    /// corrupt slot, which the next state-changing call releases (DEC-588), so
++    /// it is an event of a replay (FR63).
++#[cfg_attr(test, derive(PartialEq))]
++#[cfg_attr(test, derive(PartialEq))]
++#[cfg_attr(test, derive(PartialEq))]
++#[cfg_attr(test, derive(PartialEq))]
++#[cfg_attr(test, derive(PartialEq))]
+rc=0
+
+# 42 checks, 0 failed []

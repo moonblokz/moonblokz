@@ -1,0 +1,57 @@
+moonblokz-mempool 155b8d5 + working tree
+moonblokz-blockchain fce0a3a + working tree
+moonblokz-info ed11dbc + working tree
+== mempool schnorr
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+clippy done
+== mempool bls-min-sig
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+clippy done
+== mempool bls-min-pk
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+clippy done
+== mempool introspection
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+== mempool miri
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.95s
+== blockchain schnorr
+test result: ok. 730 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+clippy done
+== blockchain bls-min-sig
+test result: ok. 730 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.79s
+clippy done
+== blockchain bls-min-pk
+test result: ok. 730 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.11s
+clippy done
+== blockchain miri
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 724 filtered out; finished in 7.95s
+== blockchain tree
+tree done
+== node-runtime schnorr
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 1.30s
+== node-rp2040 clippy schnorr
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.21s
+== footprint schnorr
+footprint exit 0
+== node-runtime bls-min-sig
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 1.04s
+== node-rp2040 clippy bls-min-sig
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.14s
+== footprint bls-min-sig
+footprint exit 0
+== node-runtime bls-min-pk
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 1.04s
+== node-rp2040 clippy bls-min-pk
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.16s
+== footprint bls-min-pk
+footprint exit 0
+moonblokz-mempool fmt ok
+moonblokz-blockchain fmt ok
+moonblokz-node-runtime fmt ok
+moonblokz-node-rp2040 fmt ok

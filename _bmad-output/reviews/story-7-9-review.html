@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story 7.9 review</title>
+<style>
+:root{--bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;--faint:#8a94a4;--border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;
+--add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#1f9350;--del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#d64545;--warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;--faint:#6b7687;--border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;
+--add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;--del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;--warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a}}
+:root[data-theme="dark"]{--bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;--faint:#6b7687;--border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;
+--add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;--del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;--warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--ui)}
+nav{position:fixed;top:0;left:0;bottom:0;width:220px;padding:18px 14px;overflow:auto;background:var(--surface);border-right:1px solid var(--border)}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:13px}nav a.active{background:var(--accent-soft);color:var(--accent)}
+main{margin-left:220px;padding:24px 32px;max-width:1200px}@media (max-width:800px){nav{display:none}main{margin-left:0;padding:16px}}
+section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:0 0 18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:4px 0}
+.chips span{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--surface2);position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}td.grow{color:var(--warn)}td.shrink{color:var(--ok)}
+.bar{display:flex;height:10px;border-radius:4px;overflow:hidden;margin:6px 0}
+.card{border:1px solid var(--border);border-radius:8px;margin:14px 0;overflow:hidden}.card>*:not(.code){margin-left:14px;margin-right:14px}
+.kick{text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:var(--muted);margin-top:10px}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;margin-right:4px;background:var(--accent-soft);color:var(--accent)}
+dl{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;font-size:13px}dt{color:var(--muted)}dd{margin:0}
+.cap{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px}
+.code{overflow-x:auto;background:var(--surface2);border-top:1px solid var(--border);padding:6px 0}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl[data-tip]{cursor:help}.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.callout{border-left:4px solid var(--warn);background:var(--surface2);padding:8px 12px;margin:10px 14px;font-size:13px}
+.pill{font-size:11px;border-radius:99px;padding:1px 8px;color:#fff}.pill.risk{background:var(--risk)}.pill.ok{background:var(--ok)}
+.ud{border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:8px 0}.ud.nob{border-left:4px solid var(--risk)}.ud.dec{border-left:4px solid var(--ok)}
+.strip{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.cell{min-width:46px;text-align:center;padding:4px 6px;border-radius:5px;font-family:var(--mono);font-size:12px;border:1px solid var(--border)}
+.win{background:var(--surface2)}.top{background:var(--accent-soft)}.new{background:var(--add-bg);border-color:var(--add-edge)}
+:root[data-theme="dark"] .od{background:#33291a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .od{background:#33291a}}
+.mermaid-out svg{max-width:100%;height:auto}pre.mermaid{display:none}pre.mermaid.failed{display:block;white-space:pre-wrap}
+#tip{position:fixed;z-index:9;max-width:420px;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:6px;pointer-events:none;display:none}
+label.done{text-decoration:line-through;color:var(--muted)}
+</style></head><body>
+<nav><b>Story 7.9</b><a href="#fp">Footprint</a><a href="#glance">At a glance</a><a href="#undecided">Nobody decided</a><a href="#algo">Algorithms</a><a href="#examples">Worked examples</a><a href="#ac">AC &harr; code &harr; test</a><a href="#code">moonblokz-blockchain</a><a href="#review">Code review</a><a href="#tests">Tests and mutants</a><a href="#check">Checklist</a></nav>
+<main>
+<section><h1>Story 7.9 &mdash; the vote-independent evidence check in a window-anchored FR3 pass</h1>
+<div class="chips"><span>blockchain e1c581d..d5b0f1c</span><span>8 files, +946 / &minus;127 (raw)</span><span>tests 730 &rarr; 740 per scheme</span><span>clippy: 0 new warnings</span><span>new unsafe: 0</span><span>public API: unchanged</span><span>new state: none</span><span>mutants 25/27 killed, 2 equivalent</span><span>code review: 1 decision, 16 patches</span></div>
+<div class="bar"><span style="flex:136;background:var(--accent)" data-tip="production logic (re-indent included): 136"></span><span style="flex:39;background:var(--warn)" data-tip="doc-comments: 39"></span><span style="flex:742;background:var(--ok)" data-tip="test code: 742"></span><span style="flex:29;background:var(--faint)" data-tip="comments / blank / attributes: 29"></span></div><div style="font-size:12px;color:var(--muted)">Added lines: production logic 136 &middot; doc-comments 39 &middot; test code 742 &middot; comments/blank/attributes 29. The production count includes the re-indent of step 3 under <code>if votes_known</code>; the cards show <code>git diff -w</code>, so that whitespace-only move is hidden and every shown line is verbatim.</div>
+<p><b>Reading order that works:</b> the diagram, then the &ldquo;nobody decided&rdquo; panel, then worked example 1 (a real restart segment). The shape was ratified by the Project Lead on 2026-12-01: the window condition gates the check and the vote condition only the vote projection (DEC-396); where the projection is trusted, the late entries the pass can judge are still checked (DEC-397). The epic's end-of-pass re-check (DEC-389) was superseded, and a reset seeding a vote (D4) rejected. The code review added DEC-398: the late list's structure and the carried twin round's bounds, checked without votes.</p></section>
+
+<section id="fp"><h2>Node footprint</h2><p style="font-size:12px;color:var(--muted)">Measured by <code>footprint.py --scheme S --json</code> on the node's own build (the blockchain task pool), <code>main</code> vs the branch, same checkout path; frames read from the thumbv6m prologues of the node ELF. Bytes.</p>
+<div style="overflow-x:auto"><table><tr><th>scheme</th><th>row</th><th>before</th><th>after</th><th>change</th></tr><tr><td>schnorr</td><td>binary size (node flash)</td><td class="n">146,488</td><td class="n">146,832</td><td class="n grow">+344</td></tr><tr><td>schnorr</td><td>RAM without stack</td><td class="n">128,376</td><td class="n">128,376</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>Core 1 stack reservation</td><td class="n">8,192</td><td class="n">8,192</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>node stack peak (blockchain task)</td><td class="n">29,656</td><td class="n">29,656</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: receive_block</td><td class="n">19,484</td><td class="n">19,484</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: initialize_from_storage</td><td class="n">22,884</td><td class="n">22,884</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: process_genesis</td><td class="n">17,452</td><td class="n">17,452</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: on_tick</td><td class="n">1,040</td><td class="n">1,040</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: receive_support</td><td class="n">10,636</td><td class="n">10,636</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>264 KB budget margin</td><td class="n">20,922</td><td class="n">20,922</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>max_nodes that fit</td><td class="n">1,410</td><td class="n">1,410</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>binary size (node flash)</td><td class="n">219,852</td><td class="n">220,208</td><td class="n grow">+356</td></tr><tr><td>bls-min-sig</td><td>RAM without stack</td><td class="n">106,352</td><td class="n">106,352</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>Core 1 stack reservation</td><td class="n">8,192</td><td class="n">8,192</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>node stack peak (blockchain task)</td><td class="n">46,768</td><td class="n">46,800</td><td class="n grow">+32</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: receive_block</td><td class="n">39,136</td><td class="n">39,184</td><td class="n grow">+48</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: initialize_from_storage</td><td class="n">42,560</td><td class="n">42,608</td><td class="n grow">+48</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: process_genesis</td><td class="n">31,040</td><td class="n">31,040</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: on_tick</td><td class="n">1,024</td><td class="n">1,024</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: receive_support</td><td class="n">23,208</td><td class="n">23,208</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>264 KB budget margin</td><td class="n">21,556</td><td class="n">21,516</td><td class="n grow">-40</td></tr><tr><td>bls-min-sig</td><td>max_nodes that fit</td><td class="n">447</td><td class="n">447</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>binary size (node flash)</td><td class="n">215,700</td><td class="n">216,048</td><td class="n grow">+348</td></tr><tr><td>bls-min-pk</td><td>RAM without stack</td><td class="n">92,976</td><td class="n">92,976</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>Core 1 stack reservation</td><td class="n">8,192</td><td class="n">8,192</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>node stack peak (blockchain task)</td><td class="n">58,016</td><td class="n">58,016</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: receive_block</td><td class="n">46,120</td><td class="n">46,160</td><td class="n grow">+40</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: initialize_from_storage</td><td class="n">49,272</td><td class="n">49,312</td><td class="n grow">+40</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: process_genesis</td><td class="n">49,896</td><td class="n">49,896</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: on_tick</td><td class="n">1,016</td><td class="n">1,016</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: receive_support</td><td class="n">34,424</td><td class="n">34,424</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>264 KB budget margin</td><td class="n">20,872</td><td class="n">20,872</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>max_nodes that fit</td><td class="n">527</td><td class="n">527</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>frame of judge_evidence (prologue)</td><td class="n">944</td><td class="n">968</td><td class="n grow">+24</td></tr><tr><td>schnorr</td><td>frame of judge_twin_fact (prologue)</td><td class="n">216</td><td class="n">208</td><td class="n shrink">-8</td></tr><tr><td>schnorr</td><td>frame of evidence_members (prologue)</td><td class="n">1,152</td><td class="n">1,152</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>frame of verify_evidence_aggregate (prologue)</td><td class="n">20</td><td class="n">20</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>frame of judge_evidence (prologue)</td><td class="n">1,000</td><td class="n">1,032</td><td class="n grow">+32</td></tr><tr><td>bls-min-sig</td><td>frame of judge_twin_fact (prologue)</td><td class="n">280</td><td class="n">272</td><td class="n shrink">-8</td></tr><tr><td>bls-min-sig</td><td>frame of evidence_members (prologue)</td><td class="n">464</td><td class="n">464</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>frame of verify_evidence_aggregate (prologue)</td><td class="n">20</td><td class="n">20</td><td class="n ">+0</td></tr></table></div></section>
+
+<section id="glance"><h2>At a glance</h2>
+<pre class="mermaid">flowchart TD
+  P["FR3 pass, per-block step: an evidence block e at p, engine at e - 1"] --&gt; Z
+  Z["window-anchored pass?"] --&gt;|no: Ready, walk, genesis-anchored| X["exact check, unchanged"]
+  Z --&gt;|yes| W["p - W at or above a, roster known?"]
+  W --&gt;|no| T["trusted, nothing read (DEC-262, unchanged)"]
+  W --&gt;|yes| V["votes_known: every vote seeded at p - 1?"]
+  V --&gt;|yes| X
+  V --&gt;|no| S["steps 1-2: d, A' over the window, m, r_eff, signers, keys"]
+  S --&gt; L["late entries: id above watermark refused; a known node's value must match"]
+  L --&gt; A["step 4: currency at p - 1, aggregate verification"]
+  A --&gt;|ok| C["commit, bits 5 and 6"]
+  A --&gt;|bad| I["Invalid: FR5 deletes e and descendants"]
+  S --&gt;|read fault| F["local: the pass fails, no verdict"]
+  classDef new fill:var(--accent-soft),stroke:var(--accent);
+  class V,S,L,A,F new;</pre><div class="mermaid-out"></div>
+<p style="font-size:12px;color:var(--muted)">The evidence check in a window-anchored FR3 pass after Story 7.9 (accented = new or changed). A twin fact block's rule 6 follows the same split: the window gate, then the subgroup under the computed rank (votes known) or the carried one (votes unknown).</p></section>
+
+<section id="undecided"><h2>Algorithmic changes nobody decided</h2><p style="font-size:13px">Undecided first (red edge), then the ones a decision fixed (green edge).</p><div class="ud nob"><div class="udh"><span class="pill risk">nobody (consequence of the split)</span> <b>A read fault in the vote-trusted zone now fails the pass locally.</b></div><dl><dt>Before &rarr; after</dt><dd>Before: with a vote unknown at p &minus; 1 the check returned before resolving the deviation, so it read nothing and could not fail. After: it resolves the deviation and builds the active set over the window at p &minus; 1 (&le; W reads) and recounts the currency; a failed read is the pass's local failure (no verdict, the pass re-runs later).</dd><dt>Alternatives</dt><dd>Fall back to trust on a read fault (silently accept what an honest read would judge).</dd><dt>If wrong</dt><dd>A restart on flaky storage fails its pass where it used to go Ready on trust; never a false verdict on a block.</dd><dt>Pinned by</dt><dd>a_read_fault_in_the_vote_trusted_zone_is_local</dd></dl></div><div class="ud nob"><div class="udh"><span class="pill risk">nobody (implementation, mirrors the exact path)</span> <b>An unreadable late entry, or an engine refusal while growing a listed vote, is a local fault in the per-node late check.</b></div><dl><dt>Before &rarr; after</dt><dd>The exact path's at-tip closure returns false for both, which the rewind turns into a local fault; the new loop maps them to the same StorageRead.</dd><dt>Alternatives</dt><dd>Treat an unreadable entry as evidence (EvidenceLateList).</dd><dt>If wrong</dt><dd>None reachable: Tier 1 frames the list, and growth of a stored u32 vote does not overflow at sane parameters.</dd><dt>Pinned by</dt><dd>none (unreachable)</dd></dl></div><div class="ud nob"><div class="udh"><span class="pill risk">nobody (implementation)</span> <b>Votes unknown: a round-opening fact block whose round index is missing is refused as a wrong subgroup.</b></div><dl><dt>Before &rarr; after</dt><dd>New branch: proof.round() is None only for m = 0, which rule 5 already refused for a round-opening block.</dd><dt>Alternatives</dt><dd>A local fault, or an assert.</dd><dt>If wrong</dt><dd>None reachable.</dd><dt>Pinned by</dt><dd>none (unreachable)</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">story 7.9 (create-story, AC1; DEC-396 names it since the code review)</span> <b>A signer without a seeded key leaves the aggregate (and the vote projection) unchecked.</b></div><dl><dt>Before &rarr; after</dt><dd>Unchanged from DEC-262 in kind, but since DEC-398 the late list's checks run before it.</dd><dt>Alternatives</dt><dd>Treat it as a local fault, or as evidence.</dd><dt>If wrong</dt><dd>Only on a segment that breaks FR50 (Story 9.3 binds replay content); there the aggregate stays unchecked.</dd><dt>Pinned by</dt><dd>none new (the fallback is pre-existing)</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">DEC-396 (D1 (a))</span> <b>The window condition and the roster gate the check; the vote condition only the vote projection.</b></div><dl><dt>Before &rarr; after</dt><dd>Before: one early return on any of the three. After: subgroup, keys, currency and aggregate run wherever p &minus; W &ge; a and the roster is known.</dd><dt>Alternatives</dt><dd>The epic's end-of-pass rewind from the top (judges the late list against itself); the same limited to the aggregate; DEC-262 unchanged; a reset seeding a vote (D4, no guaranteed gain).</dd><dt>If wrong</dt><dd>Too lax: a forged aggregate in the top H of every restart stays accepted. Too strict: an honest block refused, a chain split.</dd><dt>Pinned by</dt><dd>a_vote_trusted_evidence_checks_its_subgroup_and_aggregate, the_pointer_fallback_alone_still_judges_the_aggregate, a_restart_judges_the_aggregate_of_its_vote_trusted_evidence, a_restart_refuses_a_junk_aggregate_in_its_vote_trusted_zone; mutants M1&ndash;M5</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">DEC-397 (D2 (a))</span> <b>Where the vote projection is trusted, each late entry the pass can judge still is.</b></div><dl><dt>Before &rarr; after</dt><dd>New: an id above the watermark is refused; a known node's value must equal its grown vote at the tip.</dd><dt>Alternatives</dt><dd>Trust the whole list.</dd><dt>If wrong</dt><dd>A junk value corrupts every later undo of the evidence on this node (the engine restores listed nodes from it).</dd><dt>Pinned by</dt><dd>a_vote_trusted_evidence_checks_the_late_values_it_knows, a_late_value_is_judged_at_the_tip_not_at_p_minus_one; mutants M6&ndash;M10, M16</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">DEC-396 (D1 (a), twin fact)</span> <b>Rule 6 with a vote unknown: the subgroup is recomputed for the carried round; only the rank itself is trusted.</b></div><dl><dt>Before &rarr; after</dt><dd>Before: the whole rule was skipped. After: the subgroup for the carried j, which DEC-398 binds.</dd><dt>Alternatives</dt><dd>Skip rule 6 as before.</dd><dt>If wrong</dt><dd>A forged round subgroup accepted on a restart.</dd><dt>Pinned by</dt><dd>a_vote_trusted_round_checks_its_subgroup_under_the_carried_round; mutants M11&ndash;M15, M23</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">DEC-398 (code review RD1 (a))</span> <b>The late list's structure is judged without votes: within its room, never the proposer, no id twice, u first and non-empty in a deviation run &mdash; before the key fallback.</b></div><dl><dt>Before &rarr; after</dt><dd>Before (dev-story): only the watermark bound and known values; an unseeded signer key skipped even those. After: the structure the order does not decide, checked before the key fallback.</dd><dt>Alternatives</dt><dd>Only the twin bounds; none (residual recorded).</dd><dt>If wrong</dt><dd>Duplicates or a self-listing corrupt the evidence's undo like a junk value.</dd><dt>Pinned by</dt><dd>a_vote_trusted_evidence_checks_its_late_list_shape, a_vote_trusted_late_list_past_its_room_is_refused; mutants M17&ndash;M22 (the room bound M20 / M22 equivalent in a six-node world)</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">DEC-398 (code review RD1 (a), twin fact)</span> <b>The carried round is bound to the opener's form and the watermark.</b></div><dl><dt>Before &rarr; after</dt><dd>Before (dev-story): any j up to 2^32 &mdash; an opener could grind round seeds. After: a normal-form opener carries 0, a retry 1..=watermark; a mismatch is TwinFactSubgroup, the verdict the exact branch gives the same block.</dd><dt>Alternatives</dt><dd>Only one of the two bounds; none.</dd><dt>If wrong</dt><dd>An opener grinds a subgroup it controls.</dd><dt>Pinned by</dt><dd>a_vote_trusted_round_checks_its_subgroup_under_the_carried_round; mutants M25, M26</dd></dl></div><div class="ud nob"><div class="udh"><span class="pill risk">nobody (implementation, code review)</span> <b>A form mismatch of the carried round is TwinFactSubgroup, not TwinFactKind.</b></div><dl><dt>Before &rarr; after</dt><dd>The exact branch refuses a normal-form opener with a carried j &ne; 0 as a wrong round (its computed j is 0), so the vote-trusted branch gives the same verdict.</dd><dt>Alternatives</dt><dd>TwinFactKind (the reason the exact branch gives a non-top normal-form opener).</dd><dt>If wrong</dt><dd>Only a diagnostic difference between zones; both refuse.</dd><dt>Pinned by</dt><dd>a_vote_trusted_round_checks_its_subgroup_under_the_carried_round (Ready and vote-trusted give the same reason)</dd></dl></div></section>
+
+<section id="algo"><h2>Implemented algorithms</h2>
+<h3><code>judge_evidence</code> in a window-anchored pass</h3><ol>
+<li><b>[unchanged]</b> Parse; read W, required support, vote scale, block size limit; <code>last_node</code> = the watermark.</li>
+<li><b>[changed]</b> Gate: <code>p &minus; W &lt; a</code> or the roster unknown &rarr; trusted, before anything is read. <i>(was: also any vote unknown at p &minus; 1)</i></li>
+<li><b>[new]</b> <code>votes_known</code> = every node vote-seeded at <code>p &minus; 1</code> (DEC-177 / DEC-388 predicate; RAM only).</li>
+<li><b>[unchanged, now also when a vote is unknown]</b> Resolve <code>d</code> (RAM) and read its header (1 read); members: <code>A'</code> over <code>[p &minus; W, p &minus; 1]</code> (&le; W reads), the currency at p &minus; 1 (recount at the tip &ge; a + W, then the walk), the ranking; <code>m</code>, <code>n = r_eff</code>, bitmap &rarr; signers. A read fault &rarr; local.</li>
+<li><b>[new]</b> Votes unknown &rarr; the late list without the order: longer than its room, or empty in a deviation run &rarr; <code>EvidenceLateList</code>; per entry: above the watermark, the proposer, a repeated id, or (first entry of a deviation run) not <code>u</code> &rarr; <code>EvidenceLateList</code>; a node vote-seeded at the tip &rarr; its grown vote must equal the listed one. No read.</li>
+<li><b>[unchanged, now after the late checks]</b> A signer without a seeded key &rarr; the rest trusted.</li>
+<li><b>[unchanged]</b> Votes known &rarr; step 3 as before (the rewind: <code>u</code> heads the order, the sum, the late list).</li>
+<li><b>[unchanged, now also when a vote is unknown]</b> The aggregate over the signers' keys in rank order.</li></ol>
+<h3><code>judge_twin_fact</code>, rule 6</h3><ol>
+<li><b>[changed]</b> Gate: <code>s &minus; W &lt; a</code> or the roster unknown &rarr; rule 6 skipped. <i>(was: also any vote unknown at q &minus; 1)</i></li>
+<li><b>[changed]</b> Votes known &rarr; <code>j</code> = the opener's rank, the normal-form opener must have j = 0, the carried j must equal it. Votes unknown &rarr; <b>[new]</b> <code>j</code> = the carried round index, which must be 0 for a normal-form opener and 1..=watermark for a retry, else <code>TwinFactSubgroup</code>.</li>
+<li><b>[unchanged]</b> <code>fact_subgroup_holds(j)</code>: A at P over the window from the segment, without c, ranked under the twin seed; must equal the carried members.</li></ol>
+<p style="font-size:13px">Specification side by side: PRD FR3's evidence sentence and ADR-015's window-anchored paragraph (moonblokz-info #103) state exactly these zones.</p></section>
+
+<section id="examples"><h2>Worked examples</h2>
+<h3>1. The restart segment of <code>a_restart_judges_the_aggregate_of_its_vote_trusted_evidence</code></h3>
+<p style="font-size:13px">W = 8, H = 4. The restart holds #5..#16, a minimal window-anchored segment (a = 5, a + H = 9, a + W = 13, top = 16). Node 0's entries are #8 (below a + H, so it does not seed its vote) and #16; nodes 1..5 are seeded by r10. So at p &minus; 1 = 12 node 0's vote is unknown and e's vote projection is trusted &mdash; but its active set (creators of #5..#12: nodes 0, 2, 3, 4, 5), subgroup (m = 4 of A' = {0, 2, 3, 4}, three signers), keys, currency and aggregate are checked at e's own step: one aggregate verification in the pass, bits 5 and 6 set. With the aggregate corrupted (the sibling test) the pass refuses e and FR5 deletes e, b15 and r16.</p>
+<div class="strip"><span class="cell win" data-tip="#5 node 3">#5<br>a5</span><span class="cell win" data-tip="#6 node 2">#6<br>a6</span><span class="cell win" data-tip="#7 node 5">#7<br>a7</span><span class="cell win" data-tip="#8 node 0 replay: node 0's entry (below a + H)">#8<br>r8</span><span class="cell win" data-tip="#9 node 3: chain-config replay; a + H = 9: votes seed from here">#9<br>r9</span><span class="cell win" data-tip="#10 node 0 replay: nodes 1..5's entries (seed their votes)">#10<br>r10</span><span class="cell win" data-tip="#11 node 3 (clean slot)">#11<br>a11</span><span class="cell win" data-tip="#12 node 4; p - 1">#12<br>b12</span><span class="cell top" data-tip="#13 node 5's deviation, a balance block listing node 2; p = a + W">#13<br>d</span><span class="cell new" data-tip="#14 node 5's evidence: judged at its own step">#14<br>e</span><span class="cell top" data-tip="#15 node 3 (clean slot)">#15<br>b15</span><span class="cell top" data-tip="#16 node 0 replay of #8: node 0's vote seeded only here (top)">#16<br>r16</span></div>
+<h3>2. Why the vote part is not checked later (illustrative numbers)</h3>
+<p style="font-size:13px">Suppose e lists node X with a junk value 500 where the real one is 200. A rewind of the vote engine from the top through e restores X from e's own list (an FR37 reset is undone from the block's snapshot): X becomes the pre-image of 500, then steps back consistently to p &minus; 1. The at-tip comparison then compares 500 with 500, and the sum and the ranking at p &minus; 1 use the value the list supplied. Nothing contradicts it, which is why DEC-396 rejected the end-of-pass re-check. <i>(The numbers are invented; the mechanism is the vote crate's <code>undo_block</code>.)</i></p>
+<h3>3. The unit fixture of <code>a_vote_trusted_evidence_checks_its_subgroup_and_aggregate</code></h3>
+<p style="font-size:13px">w8 chain: d at p = 8 by node 5, W = 8, a = 0 so p &minus; W = a; A' = {0, 2, 3, 4}, m = 4, r_eff = 3. The projection marks nodes from 2 on as registered in the segment and node 1 seeded through #2, but node 0's source #0 lies below vote_seed_from = 1: votes unknown. A junk sum passes (one aggregate verification); a flipped aggregate byte, m = 5, or a bitmap marking rank 4 are refused.</p></section>
+
+<section id="review"><h2>Code-review findings</h2><p style="font-size:13px">Three layers (diff only; diff + read access; diff + story + KB). 1 decision, 16 patches, 1 deferred, 3 dismissed &mdash; full list in the story file's Review Findings.</p>
+<table><tr><th>finding</th><th>resolution</th></tr>
+<tr><td><b>RD1</b> &mdash; the late list's structure and the carried twin round were unchecked where the votes are unknown (duplicates, a self-listing, u not first, an unbounded round index an opener could grind)</td><td><span class="pill ok">DEC-398 (a)</span> all checked without votes, before the key fallback</td></tr>
+<tr><td>P1&ndash;P2 stale or overstated code docs (rule 6, the key fallback), long doc lines</td><td><span class="pill ok">fixed</span></td></tr>
+<tr><td>P3&ndash;P6 KB: DEC-386's stale 2H bound, the roster gate and key fallback missing in I-15 / I-43 / digest / ADR-015 / DEC-396, &sect;7.1's built span, epics.md's disproved premise</td><td><span class="pill ok">fixed</span> info PR #103</td></tr>
+<tr><td>P7&ndash;P14 tests: tip vs p &minus; 1, the watermark boundary, synthetic projections named, restart outcome, Tier-1 bitmap label, read-fault precondition, junk aggregate in the trusted cases, another round's subgroup</td><td><span class="pill ok">fixed</span> 3 new tests, 5 reworked</td></tr>
+<tr><td>P15&ndash;P16 missing mutants; notes on W8, the compared projections, the flash and frame growth</td><td><span class="pill ok">fixed</span></td></tr>
+<tr><td>An FR50-incomplete segment can make the vote-trusted subgroup check misjudge (a balance never seeded)</td><td><span class="pill risk">deferred</span> to 9.3 (FR50 content binding; DEC-393)</td></tr></table></section>
+
+<section id="ac"><h2>AC &harr; code &harr; test</h2><table><tr><th>AC</th><th>Requires</th><th>Where</th><th>Covered by</th></tr><tr><td>AC1</td><td>Evidence: window / roster gate the check, the vote condition only step 3</td><td>judge_evidence (the early return, votes_known)</td><td>a_vote_trusted_evidence_checks_its_subgroup_and_aggregate; M1&ndash;M5</td></tr><tr><td>AC2</td><td>Twin rule 6: subgroup under the carried j when the votes are unknown</td><td>judge_twin_fact rule 6</td><td>a_vote_trusted_round_checks_its_subgroup_under_the_carried_round; M11&ndash;M15</td></tr><tr><td>AC3</td><td>Per-node late check (watermark, known values) and, since the review, the list's structure (DEC-398)</td><td>judge_evidence, the !votes_known block before the key fallback</td><td>a_vote_trusted_evidence_checks_the_late_values_it_knows, _its_late_list_shape, a_late_value_is_judged_at_the_tip_not_at_p_minus_one; M6&ndash;M10, M16&ndash;M22</td></tr><tr><td>AC4</td><td>Bit 6 and the pass unchanged</td><td>no change to commit_block / run_processing_pass</td><td>a_restart_judges_the_aggregate_of_its_vote_trusted_evidence (bits 5, 6)</td></tr><tr><td>AC5</td><td>Docs</td><td>judge_evidence, vote_seeded_below, circulating_currency_at, recount_currency</td><td>&mdash;</td></tr><tr><td>AC6</td><td>Tests</td><td>api/tests/evidence.rs, api/tests/fact.rs</td><td>11 tests (10 new, 1 updated); 740 per scheme</td></tr><tr><td>AC7</td><td>Measurements</td><td>story-7-9-review.footprint.json</td><td>see the footprint panel (after the code review)</td></tr><tr><td>AC8</td><td>Gates</td><td>story-7-9-review.gates.log</td><td>see the log</td></tr><tr><td>AC9</td><td>KB</td><td>moonblokz-info #103</td><td>DEC-396, DEC-397; DEC-389 superseded; PRD FR3, ADR-015, digest FR3, op model I-15 / I-43 / I-50 / &sect;7.1</td></tr><tr><td>AC10</td><td>A reset fixes a vote (D4)</td><td>not built: D4 (d) ratified</td><td>&mdash;</td></tr></table></section>
+
+<section id="code"><h2>moonblokz-blockchain <span class="tag">production files</span></h2><div class="card"><div class="kick">modified</div><h3><code>judge_evidence</code></h3><div class="tags"><span class="tag" data-tip="DEC-396">window / vote split</span><span class="tag" data-tip="DEC-397">per-node late check</span></div>
+<dl><dt>What</dt><dd>The early return keeps only the window condition (<code>p &minus; W &ge; a</code>) and the roster. The vote condition becomes <code>votes_known</code>: step 3 (the vote projection) runs under it as before; otherwise each late entry the pass can judge is checked without a rewind. Steps 1, 2 and 4 &mdash; active set, subgroup, signers, keys, aggregate &mdash; now run in the vote-trusted zone too.</dd><dt>Why / where it runs</dt><dd>The Tier-3 evidence check at the per-block step of a window-anchored FR3 pass (restart, join). In Ready, on the switch walk and in a genesis-anchored pass <code>trusted_zone</code> is false, so nothing changes there.</dd></dl><div class="callout">&#9650; Verify that the window-trusted zone still returns before <code>d</code> is resolved (no read below the anchor), and that outside a window-anchored pass <code>votes_known</code> is always true. Mutants M1, M2, M4 pin both.</div><div class="cap">moonblokz-blockchain/src/api/evidence.rs -221,15 +221,29</div><div class="code"><div class="cl ctx">    /// 4. the aggregated signature over the support content, keys in rank</div>
+<div class="cl ctx">    ///    order.</div>
+<div class="cl ctx">    ///</div>
+<div class="cl del">    /// In a window-anchored FR3 pass the check is exact only when the window at</div>
+<div class="cl del">    /// `p &#x2212; 1` lies in the segment (`p &#x2212; W &#x2265; a`, judged first, before `d` is</div>
+<div class="cl del">    /// resolved) and the roster, every node&#x27;s vote and every signer&#x27;s key are</div>
+<div class="cl del">    /// seeded at `p &#x2212; 1` (D5, DEC-177&#x27;s predicate; a vote whose latest seed</div>
+<div class="cl del">    /// source lies at or above `p` was not seeded at `p &#x2212; 1` as far as the pass</div>
+<div class="cl del">    /// can tell); otherwise the content is trusted. A local fault (a failed</div>
+<div class="cl del">    /// read, a refused rewind or engine step, the guard that `u` heads the</div>
+<div class="cl del">    /// order at `p &#x2212; 1`, which `d`&#x27;s accepted header implies) is never</div>
+<div class="cl del">    /// evidence; outside the pass a failed restore also marks the re-entry due</div>
+<div class="cl add">    /// In a window-anchored FR3 pass (DEC-262, split by Story 7.9, DEC-396)</div>
+<div class="cl add">    /// the content is trusted unless the window at `p &#x2212; 1` lies in the segment</div>
+<div class="cl add">    /// (`p &#x2212; W &#x2265; a`, judged first, before `d` is resolved) and the roster is</div>
+<div class="cl add">    /// known. Then steps 1, 2 and 4 &#x2014; `A&#x27;`, the subgroup, the signers&#x27; keys</div>
+<div class="cl add">    /// and the aggregate &#x2014; read no vote and are exact; only step 3 waits until</div>
+<div class="cl add">    /// every node&#x27;s vote is seeded at `p &#x2212; 1` (DEC-177&#x27;s predicate; a vote</div>
+<div class="cl add">    /// whose latest seed source lies at or above `p` was not seeded at `p &#x2212; 1`</div>
+<div class="cl add">    /// as far as the pass can tell, unless DEC-388&#x27;s window bound holds).</div>
+<div class="cl add">    /// Before that, step 3 is trusted apart from the late list&#x27;s shape</div>
+<div class="cl add">    /// (DEC-398: within its room, never the proposer, no id twice, a deviation</div>
+<div class="cl add">    /// run&#x27;s list opening with `u`) and each late entry the pass can judge</div>
+<div class="cl add">    /// (DEC-397): an id above the watermark names no node, and the value of a</div>
+<div class="cl add">    /// node whose vote the pass knows at the tip, where the engine stands, must</div>
+<div class="cl add">    /// match, as `check_header` judges a known node&#x27;s snapshot. These need no</div>
+<div class="cl add">    /// key, so they run before the key fallback: a signer without a seeded key</div>
+<div class="cl add">    /// (only on a segment that breaks FR50) leaves the aggregate, and the vote</div>
+<div class="cl add">    /// projection, unchecked. The votes cannot be checked later instead: a</div>
+<div class="cl add">    /// rewind through this block would restore its listed nodes from its own</div>
+<div class="cl add">    /// list (the engine undoes an FR37 reset from the block&#x27;s snapshot).</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// A local fault (a failed read, a refused rewind or engine step, the</div>
+<div class="cl add">    /// guard that `u` heads the order at `p &#x2212; 1`, which `d`&#x27;s accepted header</div>
+<div class="cl add">    /// implies) is never evidence; outside the pass a failed restore also marks the re-entry due</div>
+<div class="cl ctx">    /// at the root (`reentry_due`; the pass&#x27;s own local failure resets it).</div>
+<div class="cl ctx">    #[inline(never)]</div>
+<div class="cl ctx">    pub(super) fn judge_evidence(</div></div><div class="cap">moonblokz-blockchain/src/api/evidence.rs -264,11 +278,13</div><div class="code"><div class="cl ctx">            &amp;&amp; (p</div>
+<div class="cl ctx">                .checked_sub(w)</div>
+<div class="cl ctx">                .is_none_or(|bottom| bottom &lt; projection.anchor)</div>
+<div class="cl del">                || !projection.roster_bounded</div>
+<div class="cl del">                || !(0..=last_node).all(|n| self.vote_seeded_below(n, p, w, projection)))</div>
+<div class="cl add" data-tip="DEC-396: the early return keeps only the window condition and the roster; the vote condition no longer returns here.">                || !projection.roster_bounded)</div>
+<div class="cl ctx">        {</div>
+<div class="cl ctx">            return Ok(());</div>
+<div class="cl ctx">        }</div>
+<div class="cl add">        // DEC-396: the vote condition gates step 3 only.</div>
+<div class="cl add" data-tip="DEC-396: whether every node&#x27;s vote is seeded at p - 1 (DEC-177 / DEC-388 predicate). It gates step 3 only.">        let votes_known =</div>
+<div class="cl add" data-tip="Outside a window-anchored pass (Ready, the walk, a genesis-anchored pass) the votes are always known.">            !trusted_zone || (0..=last_node).all(|n| self.vote_seeded_below(n, p, w, projection));</div>
+<div class="cl ctx">        let tip = self</div>
+<div class="cl ctx">            .blocks</div>
+<div class="cl ctx">            .get(idx)</div></div><div class="cap">moonblokz-blockchain/src/api/evidence.rs -343,6 +359,45</div><div class="code"><div class="cl ctx">                count += 1;</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl add" data-tip="Hoisted: the room and late_room are read once for both branches.">        let room = (limit as usize)</div>
+<div class="cl add">            .saturating_sub(HEADER_SIZE)</div>
+<div class="cl add">            .min(MAX_PAYLOAD_SIZE);</div>
+<div class="cl add">        let late_room = late_room(room, m, n).unwrap_or(0);</div>
+<div class="cl add">        let late_count = usize::from(evidence.late_count());</div>
+<div class="cl add">        // While a vote is unknown at `p &#x2212; 1`, the late list as far as it can be</div>
+<div class="cl add">        // judged without the order, before the key fallback (none of it needs a</div>
+<div class="cl add">        // key): its shape (DEC-398) &#x2014; no longer than its room, never the</div>
+<div class="cl add">        // proposer, no id twice, and a deviation run&#x27;s list opens with `u` (the</div>
+<div class="cl add">        // originally-top node, DEC-344; configuration check 20 leaves it room) &#x2014;</div>
+<div class="cl add">        // and each entry the pass can judge (DEC-397): an id above the</div>
+<div class="cl add">        // watermark names no node, and the value of a node whose vote the pass</div>
+<div class="cl add">        // knows at the tip, where the engine stands, must match.</div>
+<div class="cl add" data-tip="DEC-397 / DEC-398: the late list as far as it is judged without the order - before the key fallback, since none of it needs a key.">        if !votes_known {</div>
+<div class="cl add" data-tip="DEC-398: within the room the configured block size leaves; a deviation run&#x27;s list is never empty.">            if late_count &gt; late_room || (!twin &amp;&amp; late_count == 0) {</div>
+<div class="cl add">                return Err(invalid(ValidationReason::EvidenceLateList));</div>
+<div class="cl add">            }</div>
+<div class="cl add">            for i in 0..late_count {</div>
+<div class="cl add">                let Some((id, vote)) = evidence.late_entry(i) else {</div>
+<div class="cl add" data-tip="An entry the framing cannot read: local, as the exact path&#x27;s at-tip closure treats it (Tier 1 already framed the list).">                    return Err(ProcessingError::StorageRead);</div>
+<div class="cl add">                };</div>
+<div class="cl add" data-tip="DEC-397: an id above the watermark names no node - evidence, whatever the votes.">                if id &gt; last_node</div>
+<div class="cl add" data-tip="DEC-398: the proposer never ranks above itself, so it is never late.">                    || id == creator_d</div>
+<div class="cl add" data-tip="DEC-398: a deviation run&#x27;s list opens with u, the originally-top node (DEC-344).">                    || (i == 0 &amp;&amp; !twin &amp;&amp; id != u)</div>
+<div class="cl add" data-tip="DEC-398: no id twice (two restore values, a double hold).">                    || (0..i).any(|k| evidence.late_entry(k).is_some_and(|(seen, _)| seen == id))</div>
+<div class="cl add">                {</div>
+<div class="cl add">                    return Err(invalid(ValidationReason::EvidenceLateList));</div>
+<div class="cl add">                }</div>
+<div class="cl add" data-tip="DEC-397: only a node whose vote the pass knows at the tip (DEC-177&#x27;s predicate at the current point) is judged.">                if self.vote_seeded(id, projection) {</div>
+<div class="cl add">                    let grown = self</div>
+<div class="cl add">                        .vote_engine</div>
+<div class="cl add">                        .grown(self.vote_engine.accumulated_vote_of(id))</div>
+<div class="cl add" data-tip="An engine refusal is local, as in the exact path.">                        .map_err(|_| ProcessingError::StorageRead)?;</div>
+<div class="cl add" data-tip="The listed value is the vote after the evidence&#x27;s interest step, exactly what the exact path&#x27;s at-tip closure compares.">                    if grown != vote {</div>
+<div class="cl add">                        return Err(invalid(ValidationReason::EvidenceLateList));</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">        if trusted_zone</div>
+<div class="cl ctx">            &amp;&amp; signers[..count]</div>
+<div class="cl ctx">                .iter()</div></div><div class="cap">moonblokz-blockchain/src/api/evidence.rs -351,13 +406,9</div><div class="code"><div class="cl ctx">            return Ok(());</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl del">        // 3. The vote projection.</div>
+<div class="cl del" data-tip="Hoisted: the room and late_room are read once for both branches.">        let room = (limit as usize)</div>
+<div class="cl del">            .saturating_sub(HEADER_SIZE)</div>
+<div class="cl del">            .min(MAX_PAYLOAD_SIZE);</div>
+<div class="cl del">        let late_room = late_room(room, m, n).unwrap_or(0);</div>
+<div class="cl add">        // 3. The vote projection, once every vote is known at `p &#x2212; 1`.</div>
+<div class="cl add" data-tip="Step 3 (the rewind, u heads the order, the sum, the late list) runs as before when every vote is known.">        if votes_known {</div>
+<div class="cl ctx">            let claimed = evidence.supporter_vote_sum();</div>
+<div class="cl del">        let late_count = usize::from(evidence.late_count());</div>
+<div class="cl ctx">            let mut verdict = None;</div>
+<div class="cl ctx">            let projected = self.vote_projection(d_idx, tip, creator_d, true, |bc, at_tip| {</div>
+<div class="cl ctx">                let engine = &amp;bc.vote_engine;</div></div><div class="cap">moonblokz-blockchain/src/api/evidence.rs -424,7 +475,9</div><div class="code"><div class="cl ctx">                    })</div>
+<div class="cl ctx">                    &amp;&amp; previous.is_none_or(|last| {</div>
+<div class="cl ctx">                        (0..=last_node)</div>
+<div class="cl del">                        .filter(|&amp;n| is_late(engine, n, creator_d) &amp;&amp; engine.ranks_above(n, last))</div>
+<div class="cl add">                            .filter(|&amp;n| {</div>
+<div class="cl add">                                is_late(engine, n, creator_d) &amp;&amp; engine.ranks_above(n, last)</div>
+<div class="cl add">                            })</div>
+<div class="cl ctx">                            .count()</div>
+<div class="cl ctx">                            == late_count - 1</div>
+<div class="cl ctx">                    });</div></div><div class="cap">moonblokz-blockchain/src/api/evidence.rs -444,6 +497,7</div><div class="code"><div class="cl ctx">            if let Some(reason) = verdict {</div>
+<div class="cl ctx">                return Err(invalid(reason));</div>
+<div class="cl ctx">            }</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl ctx">        // 4. The aggregate, in its own frame (D6).</div>
+<div class="cl ctx">        match self.verify_evidence_aggregate(</div></div></div><div class="card"><div class="kick">modified</div><h3><code>judge_twin_fact, rule 6</code></h3><div class="tags"><span class="tag" data-tip="DEC-396">window / vote split</span></div>
+<dl><dt>What</dt><dd>The window and roster condition gates the subgroup check; the vote condition only the opener's rank. With a vote unknown at <code>q &minus; 1</code>, the subgroup is recomputed for the carried round index.</dd><dt>Why / where it runs</dt><dd>The Tier-3 check of a round-opening twin fact block, in the same per-block step.</dd></dl><div class="cap">moonblokz-blockchain/src/api/fact.rs -221,9 +221,12</div><div class="code"><div class="cl ctx">    ///</div>
+<div class="cl ctx">    /// In a window-anchored FR3 pass with earliest block `a` a rule is checked</div>
+<div class="cl ctx">    /// only where its inputs lie in the segment (rule 1 at `s &#x2265; a`, 3 with `c`</div>
+<div class="cl del">    /// seeded, 6 at `P &#x2212; W + 1 &#x2265; a` with the roster and every vote known, 7</div>
+<div class="cl del">    /// with `c`&#x27;s vote seeded); elsewhere it is trusted, as DEC-262 trusts an</div>
+<div class="cl del">    /// evidence block. Rule 4a and 5 are arithmetic, always exact; rule 4b</div>
+<div class="cl add">    /// seeded, 6 at `P &#x2212; W + 1 &#x2265; a` with the roster known, 7 with `c`&#x27;s vote</div>
+<div class="cl add">    /// seeded); elsewhere it is trusted, as DEC-262 trusts an evidence block.</div>
+<div class="cl add">    /// Rule 6&#x27;s rank `j` needs every vote at `q &#x2212; 1`; until then the subgroup</div>
+<div class="cl add">    /// is judged for the carried `j`, which the opener&#x27;s form still binds (a</div>
+<div class="cl add">    /// normal-form opener carries 0, a retry at least 1) and the watermark</div>
+<div class="cl add">    /// bounds (DEC-396, DEC-398). Rule 4a and 5 are arithmetic, always exact; rule 4b</div>
+<div class="cl ctx">    /// walks the held part of the window, so its part below `a` is trusted. A</div>
+<div class="cl ctx">    /// local fault is never evidence.</div>
+<div class="cl ctx">    ///</div></div><div class="cap">moonblokz-blockchain/src/api/fact.rs -297,13 +300,17</div><div class="code"><div class="cl ctx">        // 6. The round&#x27;s subgroup.</div>
+<div class="cl ctx">        if opens_round {</div>
+<div class="cl ctx">            let last_node = self.node_info.max_known_node_id().min(MAX_NODES as u32 - 1);</div>
+<div class="cl del">            let checkable = !trusted_zone</div>
+<div class="cl add">            // DEC-396: the window condition gates the subgroup, the vote</div>
+<div class="cl add">            // condition only the opener&#x27;s rank.</div>
+<div class="cl add" data-tip="DEC-396: rule 6 runs wherever the window at P lies in the segment and the roster is known.">            let window = !trusted_zone</div>
+<div class="cl ctx">                || (s</div>
+<div class="cl ctx">                    .checked_sub(w)</div>
+<div class="cl ctx">                    .is_some_and(|bottom| bottom &gt;= projection.anchor)</div>
+<div class="cl del">                    &amp;&amp; projection.roster_bounded</div>
+<div class="cl del">                    &amp;&amp; (0..=last_node).all(|n| self.vote_seeded_below(n, q, w, projection)));</div>
+<div class="cl del">            if checkable {</div>
+<div class="cl add">                    &amp;&amp; projection.roster_bounded);</div>
+<div class="cl add">            if window {</div>
+<div class="cl add" data-tip="DEC-396: whether every node&#x27;s vote is seeded at p - 1 (DEC-177 / DEC-388 predicate). It gates step 3 only.">                let votes_known = !trusted_zone</div>
+<div class="cl add">                    || (0..=last_node).all(|n| self.vote_seeded_below(n, q, w, projection));</div>
+<div class="cl add" data-tip="Step 3 (the rewind, u heads the order, the sum, the late list) runs as before when every vote is known.">                let j = if votes_known {</div>
+<div class="cl ctx">                    let j = (0..=last_node)</div>
+<div class="cl ctx">                        .filter(|&amp;n| self.vote_engine.ranks_above(n, view.creator()))</div>
+<div class="cl ctx">                        .count() as u32;</div></div><div class="cap">moonblokz-blockchain/src/api/fact.rs -316,6 +323,25</div><div class="code"><div class="cl ctx">                    if proof.round() != Some(j) {</div>
+<div class="cl ctx">                        return Err(invalid(ValidationReason::TwinFactSubgroup));</div>
+<div class="cl ctx">                    }</div>
+<div class="cl add">                    j</div>
+<div class="cl add" data-tip="Otherwise only the late entries the pass can judge (DEC-397).">                } else {</div>
+<div class="cl add">                    // The rank needs every vote: the subgroup is checked for</div>
+<div class="cl add">                    // the carried round (rule 5 made `m &#x2265; 1`, so it is carried),</div>
+<div class="cl add">                    // which the opener&#x27;s form and the watermark still bind</div>
+<div class="cl add">                    // (DEC-398): no grinding over 2^32 round seeds.</div>
+<div class="cl add">                    let j = proof</div>
+<div class="cl add" data-tip="Votes unknown: the carried round index (rule 5 made m &gt;= 1, so it is carried); the subgroup is recomputed for it.">                        .round()</div>
+<div class="cl add" data-tip="Unreachable after rule 5; a missing index would be the block&#x27;s fault.">                        .ok_or(invalid(ValidationReason::TwinFactSubgroup))?;</div>
+<div class="cl add">                    // The exact branch refuses either mismatch as a wrong</div>
+<div class="cl add">                    // round, so the same block gets the same verdict here.</div>
+<div class="cl add" data-tip="DEC-398: a normal-form opener carries round 0, a retry at least 1; a mismatch is a wrong round, as the exact branch refuses it.">                    if (view.creator() == view.first_voted_node()) != (j == 0) {</div>
+<div class="cl add">                        return Err(invalid(ValidationReason::TwinFactSubgroup));</div>
+<div class="cl add">                    }</div>
+<div class="cl add" data-tip="DEC-398: a rank never exceeds the watermark - no grinding over 2^32 round seeds.">                    if j &gt; last_node {</div>
+<div class="cl add">                        return Err(invalid(ValidationReason::TwinFactSubgroup));</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    j</div>
+<div class="cl add">                };</div>
+<div class="cl ctx">                match self.fact_subgroup_holds(tip, &amp;proof, j, w, required_support, projection) {</div>
+<div class="cl ctx">                    Ok(true) =&gt; {}</div>
+<div class="cl ctx">                    Ok(false) =&gt; return Err(invalid(ValidationReason::TwinFactSubgroup)),</div></div></div><div class="card"><div class="kick">modified</div><h3><code>docs: vote_seeded_below, circulating_currency_at, recount_currency</code></h3><div class="tags"><span class="tag" data-tip="DEC-396">docs</span></div>
+<dl><dt>What</dt><dd>The predicate now gates only the vote-dependent parts; the currency walk is asked by the vote-trusted checks too, at their own tip &ge; a + W.</dd><dt>Why / where it runs</dt><dd>Documentation only.</dd></dl><div class="cap">moonblokz-blockchain/src/api/acquisition.rs -1113,7 +1113,9</div><div class="code"><div class="cl ctx">    /// segment never seeded shows that its FR50 premise failed (a segment</div>
+<div class="cl ctx">    /// whose replays omit it, content-bound by Story 9.3): it stays</div>
+<div class="cl ctx">    /// not-known, so the check is trusted rather than judged on an unknown</div>
+<div class="cl del">    /// vote (code review P12).</div>
+<div class="cl add">    /// vote (code review P12). It gates only the vote-dependent parts of an</div>
+<div class="cl add">    /// evidence or twin-fact check (Story 7.9, DEC-396): the subgroup and the</div>
+<div class="cl add">    /// aggregate are judged wherever their window lies in the segment.</div>
+<div class="cl ctx">    pub(super) fn vote_seeded_below(</div>
+<div class="cl ctx">        &amp;self,</div>
+<div class="cl ctx">        node: u32,</div></div><div class="cap">moonblokz-blockchain/src/api/proposer.rs -740,8 +740,9</div><div class="code"><div class="cl ctx">    /// above `idx`, walked now: nothing is carried (DEC-386). The total at</div>
+<div class="cl ctx">    /// `top` is the maintained one where `maintained` (a complete projection),</div>
+<div class="cl ctx">    /// else a recount &#x2014; an exact seed check of a window-anchored pass, the</div>
+<div class="cl del">    /// only incomplete caller (DEC-385); a trusted-zone check returns before</div>
+<div class="cl del">    /// it asks (DEC-262), so no position is ever signalled unservable. `None`</div>
+<div class="cl add">    /// only incomplete caller (DEC-385); a window-trusted check returns before</div>
+<div class="cl add">    /// it asks (DEC-262), and a vote-trusted one asks at its own tip `&#x2265; a + W`</div>
+<div class="cl add">    /// (DEC-396), so no position is ever signalled unservable. `None`</div>
+<div class="cl ctx">    /// on a failed read or a broken ancestry: local, never evidence.</div>
+<div class="cl ctx">    pub(super) fn circulating_currency_at(</div>
+<div class="cl ctx">        &amp;self,</div></div><div class="cap">moonblokz-blockchain/src/api/window.rs -163,9 +163,10</div><div class="code"><div class="cl ctx">    /// at `top` &#x2014; for an exact seed check inside a window-anchored FR3 pass,</div>
+<div class="cl ctx">    /// which does not maintain the total. Exact there: the check runs only at</div>
+<div class="cl ctx">    /// `top &#x2265; a + W`, where FR50 has seeded every balance and the whole window</div>
+<div class="cl del">    /// lies in the segment (DEC-262, DEC-388). Reads only the blocks with a</div>
+<div class="cl del">    /// set bit, each in its own frame; `None` on a failed read or a broken</div>
+<div class="cl del">    /// ancestry (local).</div>
+<div class="cl add">    /// lies in the segment (DEC-262, DEC-388) &#x2014; every seed check whose window</div>
+<div class="cl add">    /// lies in the segment, the vote-trusted ones included (DEC-396). Reads</div>
+<div class="cl add">    /// only the blocks with a set bit, each in its own frame; `None` on a</div>
+<div class="cl add">    /// failed read or a broken ancestry (local).</div>
+<div class="cl ctx">    pub(super) fn recount_currency(&amp;self, top: u32) -&gt; Option&lt;u128&gt; {</div>
+<div class="cl ctx">        let w = self.active_chain_length()?;</div>
+<div class="cl ctx">        let mut total = self.node_info.balance_total();</div></div></div></section>
+
+<section id="tests"><h2>Tests and mutants</h2><table><tr><th>test</th><th>asserts</th><th>AC</th></tr><tr><td><code>a_vote_trusted_evidence_checks_its_subgroup_and_aggregate</code></td><td>w8 chain, node #0's vote unknown: the real evidence verifies its aggregate once; a junk aggregate, a wrong m and an off-subgroup bitmap are refused; a junk sum passes with its aggregate verified.</td><td>AC1</td></tr><tr><td><code>a_vote_trusted_evidence_checks_the_late_values_it_knows</code></td><td>A junk value of a known listed node is refused, of an unknown one trusted; an id above the watermark refused in both.</td><td>AC3</td></tr><tr><td><code>a_read_fault_in_the_vote_trusted_zone_is_local</code></td><td>A failed window read while the active set is built: no verdict, no aggregate verification.</td><td>AC6.7</td></tr><tr><td><code>the_pointer_fallback_alone_still_judges_the_aggregate</code></td><td>Long W8 chain, only node 2 unknown (its seed pointer at p): junk sum trusted with the aggregate verified, junk aggregate refused; node 2 known &rarr; exact.</td><td>AC6.4 (the 7.6 deferred item)</td></tr><tr><td><code>a_restart_judges_the_aggregate_of_its_vote_trusted_evidence</code></td><td>Restart over #5..#16 (a minimal window-anchored segment): Ready, one aggregate verification in the pass, bits 5 and 6 on e, projections equal to the founder's.</td><td>AC6.6</td></tr><tr><td><code>a_restart_refuses_a_junk_aggregate_in_its_vote_trusted_zone</code></td><td>The same restart with e's aggregate corrupted (b15, r16 rebuilt on it): e and its descendants deleted, not Ready, d kept.</td><td>AC6.6</td></tr><tr><td><code>a_vote_trusted_round_checks_its_subgroup_under_the_carried_round</code></td><td>Twin fact at q = 13 for y12: right members pass; a non-member and another round's subgroup under round 0 refused; a normal-form opener with j &ne; 0, a retry with j = 0 and a retry above the watermark refused; a retry with a wrong but possible round passes (Ready refuses it); s &minus; W &lt; a or no roster: rule 6 skipped.</td><td>AC2, AC6.5, DEC-398</td></tr><tr><td><code>a_window_anchored_pass_checks_its_exact_zone (updated)</code></td><td>Without the window or the roster a junk aggregate passes with no verification; with only a vote unknown a junk sum passes with one.</td><td>AC6.3</td></tr><tr><td><code>a_vote_trusted_evidence_checks_its_late_list_shape</code></td><td>Proposer listed, an id twice, a stand-in in u's place, an empty list, an id one above the watermark: refused with any or no vote known.</td><td>DEC-398, review P8</td></tr><tr><td><code>a_vote_trusted_late_list_past_its_room_is_refused</code></td><td>A limit one entry below capacity: a list past its room is refused (in a six-node world also by another rule).</td><td>DEC-398 (d)</td></tr><tr><td><code>a_late_value_is_judged_at_the_tip_not_at_p_minus_one</code></td><td>Long W8 chain, the restart's real projection: node 2 unknown at p &minus; 1, known at the tip; its junk late value is refused.</td><td>DEC-397, review P7</td></tr></table>
+<p style="font-size:13px">Mutation pass after the code review (story-7-9-review.mutation.log, full suite per mutant): 27 mutants &mdash; the gates, <code>votes_known</code> both ways on both sites, the pre-7.9 early return and rule-6 skip, every DEC-397 / DEC-398 rule dropped or widened, the late values judged at p &minus; 1 instead of the tip, the twin form check and watermark bound. 25 killed; M20 / M22 (the room bound) are equivalent in a six-node world, where any list past its room also repeats an id. Two fixes along the way: the u-first test now puts a stand-in in u's place (removing u emptied the list), and the first &ldquo;votes_known false&rdquo; fact mutant was no mutant (operator precedence).</p></section>
+
+<section id="check"><h2>Reviewer checklist</h2>
+<div><label><input type="checkbox"> The window-trusted zone still reads nothing (d is not resolved below the anchor).</label></div><div><label><input type="checkbox"> Outside a window-anchored pass (Ready, the walk, a genesis-anchored pass) the check is byte-for-byte the old one.</label></div><div><label><input type="checkbox"> A read fault in the vote-trusted zone failing the pass locally (instead of trusting) is acceptable for restarts.</label></div><div><label><input type="checkbox"> The per-node late check uses the same comparison as the exact path's at-tip closure (grown vote at the tip).</label></div><div><label><input type="checkbox"> The twin-fact carried round is the only change in rule 6; the subgroup computation is untouched.</label></div><div><label><input type="checkbox"> KB PR #103 states DEC-396 / DEC-397 and the superseded DEC-389 accurately.</label></div>
+</section>
+</main><div id="tip"></div>
+<script>
+const tip=document.getElementById('tip');
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(!t)return;tip.textContent=t.dataset.tip;tip.style.display='block';});
+document.addEventListener('mousemove',e=>{if(tip.style.display!=='block')return;let x=e.clientX+14,y=e.clientY+14;const r=tip.getBoundingClientRect();if(x+r.width>innerWidth)x=e.clientX-r.width-10;if(y+r.height>innerHeight)y=e.clientY-r.height-10;tip.style.left=x+'px';tip.style.top=y+'px';});
+document.addEventListener('mouseout',e=>{if(e.target.closest('[data-tip]'))tip.style.display='none';});
+document.querySelectorAll('input[type=checkbox]').forEach(c=>c.addEventListener('change',()=>c.parentElement.classList.toggle('done',c.checked)));
+const links=[...document.querySelectorAll('nav a')];const obs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+en.target.id));}}),{rootMargin:'0px 0px -70% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const root=document.documentElement;
+async function draw(){const cs=getComputedStyle(root);const v=n=>cs.getPropertyValue(n).trim();
+ mermaid.initialize({startOnLoad:false,theme:'base',themeVariables:{mainBkg:v('--surface2'),primaryColor:v('--surface2'),primaryTextColor:v('--ink'),lineColor:v('--muted'),primaryBorderColor:v('--border'),nodeBorder:v('--border'),edgeLabelBackground:v('--surface'),background:v('--surface'),fontFamily:'system-ui'},themeCSS:'.arrowheadPath{fill:'+v('--muted')+'}'});
+ for(const [i,pre] of [...document.querySelectorAll('pre.mermaid')].entries()){const out=pre.nextElementSibling;
+  let src=pre.textContent.replace(/var\(--accent-soft\)/g,v('--accent-soft')).replace(/var\(--accent\)/g,v('--accent'));
+  try{const r=await mermaid.render('m'+i+'_'+Date.now(),src);out.innerHTML=r.svg;pre.classList.remove('failed');}catch(err){pre.classList.add('failed');out.innerHTML='';}}}
+draw();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);new MutationObserver(draw).observe(root,{attributes:true,attributeFilter:['data-theme']});
+</script></body></html>

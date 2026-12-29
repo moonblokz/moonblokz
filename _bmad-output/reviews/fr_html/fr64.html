@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR64 – Structured log emission: az egyetlen observability felület</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#ecfccb', primaryTextColor:'#14532d', primaryBorderColor:'#84cc16', lineColor:'#14532d', secondaryColor:'#d9f99d', tertiaryColor:'#f7fee7'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #14532d 0%, #84cc16 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(20,83,45,0.32);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.0em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #14532d;
+    border-bottom: 3px solid #84cc16;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #4d7c0f; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #14532d, #84cc16);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR64)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #d9f99d;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f7fee7; color: #14532d; font-weight: 700; }
+  tr:nth-child(even) td { background: #fafff0; }
+  code {
+    background: #f7fee7;
+    color: #14532d;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #84cc16;
+    background: #f7fee7;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #14532d; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #d9f99d;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.event { background: #ecfccb; color: #3f6212; }
+  .badge.field { background: #dbeafe; color: #1e40af; }
+  .badge.trigger { background: #fef3c7; color: #92400e; }
+  .badge.sink { background: #ddd6fe; color: #5b21b6; }
+  .badge.gate { background: #fee2e2; color: #991b1b; }
+  .event-card {
+    background: #f7fee7;
+    border-left: 4px solid #84cc16;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 4px;
+  }
+  .event-card strong { color: #14532d; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #f7fee7 0%, white 100%);
+    border: 1px solid #d9f99d;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #14532d; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #d9f99d, transparent); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR64 – Structured log emission: az egyetlen observability felület</h1>
+  <div class="subtitle">A blockchain modul minden internally significant esemény-jénél <strong>strukturált log record</strong>-ot bocsát ki. A célállomás <strong>trait-based sink</strong>-en át konfigurálható (logger / analyzer / test capture). Az emission path <strong>compile-time gateable</strong> feature-flag-gel — embedded production build-eknél nulla overhead. Ez az <strong>egyetlen observability felület</strong> — nincs külön introspection API.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A blockchain modulnak strukturált log recordot kell kibocsátania minden internally significant eseményhez, beleértve minimum: block intake és block-státusz előrehaladás az FR9 szerint (Stored / Connected / Active, valamint a terminal Invalid klasszifikáció deletion eseménnyel), Out-of-Snake-Chain-Window silent-discard események FR60 szerint (a bejövő block hash és sequence, valamint a lokális <code>(S_tail, S_head)</code> a detektálás pillanatában) és a <code>long-disconnect-detected</code> diagnosztikai esemény FR60 szerint ugyanezekkel a mezőkkel, node-zero trust-anchor sértés események FR69 szerint (block-creator signature failure direct active-chain extension-on FR9 Tier 1 szerint, chain-config content-signature failure FR7 szerint, registration <code>new_node_id == 0</code>-val és mismatched <code>new_public_key</code>-vel FR9 Tier 1 szerint, balance-block <code>owner == 0</code> entry mismatched <code>public_key</code>-vel FR9 Tier 1 szerint — mindegyik azonosítja az offending blokkot és a specifikus sértést), transaction intake klasszifikáció és response outcome-ok FR10/FR16 szerint, local transaction-creation Created / Held / Rejected outcome-ok FR55 szerint és a post-acceptance <code>scoring_module</code> commit decision (commit / no-commit) FR55 szerint minden Created local transaction-ra, mempool admission / removal / deferred-to-evaluable promotion, parent-recovery request emission FR19 szerint és re-query firings FR46 szerint, active-branch változások FR22 szerint common-ancestor azonosítással, chain-lifecycle-state átmenetek FR1 / FR3 / FR4 / FR58 szerint (minden átmenet collecting, processing, és ready állapotok között), mindegyik hordozva minimum: previous state, new state, trigger event class (FR2 stopping-condition match, FR3 forward-traversal success, FR3 forward-traversal failure FR5 invocation-vel, FR58 deep-zone candidate-success, FR58 deep-zone candidate-failure original-chain-fallback-success-szel, FR58 deep-zone fallback-failure to collecting, restart-resume FR59 szerint, vagy FR54 genesis-initiation), az active-chain head sequence és head hash átmenet pillanatában (post-transition; ha az átmenet collecting-be megy, a mező a „no active chain” sentinel); restart-driven rebuild-flow step-boundary események FR59 szerint (step 1 block-tree rebuild start/complete a rebuilt block count-tal, step 2 FR2 stopping-condition evaluation outcome, step 3 FR3-pass start/end, step 4 collecting-idle entry ha az FR2 még nem teljesül) és intake-suspension start/end markerek FR59 szerint a rebuild-window keretezésére; genesis-initiation események FR54 szerint (a caller által átadott <code>initial_total_network_currency</code>-vel és az azonnali ready-state entry átmenettel); chain-config tentative load események FR8 szerint (chain-config block hash és content-signature verification outcome), chain-config durable-lock commit események FR8 szerint (a processing→ready átmenetnél, amelyik a set-once chain-configuration commit-ot végrehajtja), és chain-config durable-lock mismatch cleanup események FR8 szerint, mindegyik cleaned-up block identity-jével; chain-switch reconciliation step boundaries FR23/FR39 szerint mempool-add/remove count-okkal, spent-bit-vector recomputation count-okkal, és carry-forward output count-okkal; deep-zone full-reconstruction step boundaries FR58 szerint (deep-zone trigger evaluation outcome, candidate-pass start, candidate-pass success vagy failure, fallback-pass start, fallback-pass success vagy fallback-to-collecting), mindegyik hordozva minimum: a candidate side-branch tip identity, a divergence point <code>D</code>, az active-chain branch value, és a candidate branch value; capacity-pressure eviction események FR57 szerint (az evicted branch tip identity, sequence, branch value, removed-block count, és a triggering bejövő block identity-jével); stale side-branch reclamation események FR58 szerint (amikor a divergence point <code>D</code> kiesik az active-chain tail-jén, a reclaimed branch tip identity-jével és előző divergence point <code>D</code>-jével); creator-order refreshes FR38 szerint, creator-role átmenetek FR44 szerint, grace-period expiry firings FR46 / FR47 szerint, fallback block creation FR45 szerint, bonus-pack emission események FR50 szerint (mindegyik a trigger okkal — tail-imminent vagy spacing-driven smoothing — és a bonus-pack-included transaction count-tal), UTXO carry-forward transaction acceptance események FR51 szerint (a custodian-fee deduction amount-tal és a below-fee discard outcome-okkal, ha alkalmazható), approval-evidence construction FR27 szerint, <code>chain-config-mismatch-discarded</code> események FR17 szerint discarded-block identity-vel, <code>snake_chain</code> tail-advance és replay emission, failed full-chain validation rollbacks FR5 szerint, és module-initialization események FR59 / FR63 szerint (a megadott PRNG seed value-val vagy annak fingerprint-jével, a megadott <code>node_id</code>-vel, és a persisted <code>chain_config</code> block locked-flag állapotával a module construction time-ban). Minden record deterministikus identifying paramétereket kell hordozzon, amelyek elégségesek az esemény rekonstruálásához más module state vizsgálata nélkül (pl. block hash + sequence, transaction hash, branch tip identity, outgoing/incoming tip és common ancestor chain switch-ekhez, pre-reset vote score penalty-khoz). Az emission path compile-time gateable kell legyen feature flag-gel, hogy a constrained embedded production build-ek le tudják tiltani zero runtime és code-size költséggel; a modul semantic behavior-ja NEM függhet attól, hogy a logging engedélyezve van-e. A record destination caller-configurable kell legyen trait-based sink-en keresztül, hogy a runtime deployment-ok recordokat logger-be route-olhassák, a simulator build-ek az analyzer-be, és unit tesztek átirányíthassák in-memory capture buffer-be és asszertálják a captured sequence-t. Ezek a log record-ok a modul internal behavior detail-szintű inspection-jének egyetlen observability felülete; semmilyen különálló introspection API, event stream, vagy chain-switch ring buffer NEM szükséges ezen túl.
+  </div>
+</div>
+
+<h2>1. Központi tézis: egyetlen, strukturált observability felület</h2>
+<div class="section">
+  <div class="callout">
+    <strong>Egyetlen mondatban:</strong> Minden internally significant esemény strukturált log record-on át jelenik meg — ez az <em>egyetlen</em> observability felület. Nincs külön introspection API, event stream, vagy ring buffer.
+  </div>
+
+  <p>Ez egy <em>tisztaszobás</em> megfigyelhetőségi paradigma: a modul kívülről egyetlen szabványos csatornán adja át a teljes belső eseménytörténetét. Mindenki — logger, analyzer, test asserter — ugyanazt a record-folyamot kapja.</p>
+</div>
+
+<h2>2. Logolt események — kötelező minimum</h2>
+<div class="section">
+  <p>Az FR64 explicit minimumlistát ad arról, mit kell loglni:</p>
+
+  <h3>2.1 Block / transaction intake</h3>
+  <div class="event-card"><span class="badge event">block</span> <strong>Block intake és block-státusz előrehaladás</strong> (FR9): Stored / Connected / Active, plusz a terminal Invalid klasszifikáció deletion eseménnyel.</div>
+  <div class="event-card"><span class="badge event">block</span> <strong>Out-of-Snake-Chain-Window silent-discard</strong> (FR60): bejövő block hash + sequence + lokális <code>(S_tail, S_head)</code> a detektálás pillanatában.</div>
+  <div class="event-card"><span class="badge event">block</span> <strong><code>long-disconnect-detected</code> diagnosztikai event</strong> (FR60): ugyanazokkal a mezőkkel, mint az OOSCW.</div>
+  <div class="event-card"><span class="badge event">block</span> <strong>Node-zero trust-anchor sértés</strong> (FR69): block-creator signature (FR9 Tier 1), chain-config content-signature (FR7), registration <code>new_node_id == 0</code> mismatched <code>new_public_key</code> (FR9 Tier 1), balance-block <code>owner == 0</code> entry mismatched <code>public_key</code> (FR9 Tier 1). Mindegyik a sértés típusát és az offending blokkot azonosítja.</div>
+  <div class="event-card"><span class="badge event">tx</span> <strong>Transaction intake klasszifikáció és response outcomes</strong> (FR10/FR16).</div>
+  <div class="event-card"><span class="badge event">tx</span> <strong>Local transaction-creation outcomes</strong> (FR55): Created / Held / Rejected.</div>
+  <div class="event-card"><span class="badge event">tx</span> <strong>Post-acceptance <code>scoring_module</code> commit decision</strong> (FR55): commit / no-commit minden Created local transaction-ra.</div>
+  <div class="event-card"><span class="badge event">mempool</span> <strong>Mempool admission, removal, deferred-to-evaluable promotion</strong>.</div>
+  <div class="event-card"><span class="badge event">recovery</span> <strong>Parent-recovery request emission</strong> (FR19) és <strong>re-query firings</strong> (FR46).</div>
+
+  <h3>2.2 Chain-state és reconciliation</h3>
+  <div class="event-card"><span class="badge event">branch</span> <strong>Active-branch változások</strong> (FR22) <strong>common-ancestor azonosítással</strong>.</div>
+  <div class="event-card"><span class="badge event">lifecycle</span> <strong>Chain-lifecycle-state átmenetek</strong> (FR1 / FR3 / FR4 / FR58) – részletek a 3. szakaszban.</div>
+  <div class="event-card"><span class="badge event">lifecycle</span> <strong>Genesis-initiation események</strong> (FR54): <code>initial_total_network_currency</code> + azonnali ready-state entry.</div>
+  <div class="event-card"><span class="badge event">lifecycle</span> <strong>Restart-driven rebuild-flow step-boundary események</strong> (FR59): step 1 block-tree rebuild start/complete (rebuilt block count), step 2 FR2 evaluation outcome, step 3 FR3-pass start/end, step 4 collecting-idle entry.</div>
+  <div class="event-card"><span class="badge event">lifecycle</span> <strong>Intake-suspension start/end markerek</strong> (FR59): a rebuild-window keretezésére.</div>
+  <div class="event-card"><span class="badge event">lifecycle</span> <strong>Module-initialization események</strong> (FR59 / FR63): supplied PRNG seed (vagy fingerprint), supplied <code>node_id</code>, locked-flag állapota a persisted <code>chain_config</code> blokknak.</div>
+  <div class="event-card"><span class="badge event">config</span> <strong>Chain-config tentative load</strong> (FR8): chain-config block hash + content-signature verification outcome.</div>
+  <div class="event-card"><span class="badge event">config</span> <strong>Chain-config durable-lock commit</strong> (FR8): processing→ready átmenetnél, set-once chain-configuration commit.</div>
+  <div class="event-card"><span class="badge event">config</span> <strong>Chain-config durable-lock mismatch cleanup</strong> (FR8): mindegyik cleaned-up block identity-jével.</div>
+  <div class="event-card"><span class="badge event">switch</span> <strong>Chain-switch reconciliation step boundaries</strong> (FR23/FR39): mempool-add/remove count, spent-bit-vector recomputation count, carry-forward output count.</div>
+  <div class="event-card"><span class="badge event">switch</span> <strong>Deep-zone full-reconstruction step boundaries</strong> (FR58): trigger evaluation outcome, candidate-pass start/success/failure, fallback-pass start/success/fallback-to-collecting. Mezők: candidate side-branch tip identity, divergence point <code>D</code>, active-chain branch value, candidate branch value.</div>
+  <div class="event-card"><span class="badge event">storage</span> <strong>Capacity-pressure eviction</strong> (FR57): evicted branch tip identity + sequence + branch value + removed-block count + triggering bejövő block identity.</div>
+  <div class="event-card"><span class="badge event">storage</span> <strong>Stale side-branch reclamation</strong> (FR58): amikor <code>D &lt; S_tail</code>, reclaimed branch tip identity + előző <code>D</code>.</div>
+
+  <h3>2.3 Creator és block-creation</h3>
+  <div class="event-card"><span class="badge event">creator</span> <strong>Creator-order refreshes</strong> (FR38).</div>
+  <div class="event-card"><span class="badge event">creator</span> <strong>Creator-role átmenetek</strong> (FR44).</div>
+  <div class="event-card"><span class="badge event">timing</span> <strong>Grace-period expiry firings</strong> (FR46 / FR47).</div>
+  <div class="event-card"><span class="badge event">block</span> <strong>Fallback block creation</strong> (FR45).</div>
+  <div class="event-card"><span class="badge event">block</span> <strong>Bonus-pack emission</strong> (FR50): trigger ok (tail-imminent vagy spacing-driven smoothing) + bonus-pack-included transaction count.</div>
+  <div class="event-card"><span class="badge event">tx</span> <strong>UTXO carry-forward transaction acceptance</strong> (FR51): custodian-fee deduction amount + below-fee discard outcome-ok ha alkalmazható.</div>
+  <div class="event-card"><span class="badge event">approval</span> <strong>Approval-evidence construction</strong> (FR27).</div>
+
+  <h3>2.4 Storage / discard / rollback</h3>
+  <div class="event-card"><span class="badge event">discard</span> <strong><code>chain-config-mismatch-discarded</code> események</strong> (FR17) discarded-block identity-vel.</div>
+  <div class="event-card"><span class="badge event">snake_chain</span> <strong><code>snake_chain</code> tail-advance és replay emission</strong>.</div>
+  <div class="event-card"><span class="badge event">rollback</span> <strong>Failed full-chain validation rollbacks</strong> (FR5).</div>
+</div>
+
+<h2>3. Chain-lifecycle átmenetek — log mezők</h2>
+<div class="section">
+  <p>Minden chain-lifecycle-state átmenet record-ja minimum 4 kötelező mezőt hordoz:</p>
+
+  <div class="mermaid">
+graph TB
+    LIFECYCLE[Chain-lifecycle state transition]
+    LIFECYCLE --> REC[Log record - kotelezo mezok]
+    REC --> F1[Previous state]
+    REC --> F2[New state]
+    REC --> F3[Trigger event class]
+    REC --> F4[Active-chain head sequence + head hash<br/>post-transition; collecting esetén: no active chain sentinel]
+    F3 --> T1[FR2 stopping-condition match]
+    F3 --> T2[FR3 forward-traversal success]
+    F3 --> T3[FR3 forward-traversal failure with FR5 invocation]
+    F3 --> T4[FR58 deep-zone candidate-success]
+    F3 --> T5[FR58 deep-zone candidate-failure with original-chain-fallback-success]
+    F3 --> T6[FR58 deep-zone fallback-failure to collecting]
+    F3 --> T7[Restart-resume per FR59]
+    F3 --> T8[FR54 genesis-initiation]
+  </div>
+
+  <h3>3.1 Mezők részletesen</h3>
+  <table>
+    <thead><tr><th>Mező</th><th>Tartalom</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge field">previous state</span></td><td>Collecting / processing / ready – az átmenet előtti állapot.</td></tr>
+      <tr><td><span class="badge field">new state</span></td><td>Collecting / processing / ready – az átmenet utáni állapot.</td></tr>
+      <tr><td><span class="badge field">trigger event class</span></td><td>8 osztály egyike: FR2 stopping-match / FR3 traversal success / FR3 failure+FR5 / FR58 deep-zone success / FR58 fallback-success / FR58 fallback-failure→collecting / FR59 restart-resume / FR54 genesis-initiation.</td></tr>
+      <tr><td><span class="badge field">active-chain head sequence + head hash</span></td><td>Post-transition állapot. Ha az új state collecting → sentinel: <code>"no active chain"</code>.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>4. Deterministic identifying parameters — self-contained reconstruction</h2>
+<div class="section">
+  <p>Minden record-nak elégséges <strong>deterministic identifying paramétert</strong> kell hordoznia ahhoz, hogy az esemény <em>más modul state vizsgálata nélkül</em> rekonstruálható legyen:</p>
+
+  <table>
+    <thead><tr><th>Event-típus</th><th>Tipikus identifying paraméterek</th></tr></thead>
+    <tbody>
+      <tr><td>Block intake / státusz</td><td>Block hash + sequence</td></tr>
+      <tr><td>Tx intake / creation</td><td>Transaction hash</td></tr>
+      <tr><td>Active-branch change</td><td>Branch tip identity + common ancestor</td></tr>
+      <tr><td>Chain-switch</td><td>Outgoing tip + incoming tip + common ancestor</td></tr>
+      <tr><td>Penalty (vote-score reset)</td><td>Pre-reset vote score</td></tr>
+      <tr><td>chain-config-mismatch-discarded</td><td>Discarded-block identity</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Önálló rekonstruálhatóság:</strong> Egy elemző (analyzer / log-collector) képes legyen visszafejteni az eseménytörténetet pusztán a log-folyam alapján — nem kell hozzá a modul belső állapotát kiolvasni.
+  </div>
+</div>
+
+<h2>5. Compile-time gating: zero overhead embedded production-ban</h2>
+<div class="section">
+  <p>Az emission path <strong>compile-time gateable</strong> feature flag-gel:</p>
+
+  <div class="mermaid">
+graph LR
+    FF{Feature flag<br/>logging enabled?} -->|YES| ON[Emission path compiled in<br/>runtime emission active]
+    FF -->|NO| OFF[Emission path compiled out<br/>zero runtime cost<br/>zero code-size cost]
+    SEM[Semantic behavior of module]
+    SEM -.->|NEM fugg attol hogy<br/>a logging engedelyezve van-e| ON
+    SEM -.->|NEM fugg attol hogy<br/>a logging engedelyezve van-e| OFF
+    classDef on fill:#dcfce7,color:#14532d
+    classDef off fill:#fef2f2,color:#991b1b
+    class ON on
+    class OFF off
+  </div>
+
+  <ul>
+    <li><span class="badge gate">YES</span> Logging engedélyezve → emission path runtime-on aktív.</li>
+    <li><span class="badge gate">NO</span> Logging tiltva → emission path <strong>compile-time eltávolítva</strong> → <strong>zero runtime és code-size cost</strong>.</li>
+  </ul>
+
+  <div class="callout danger">
+    <strong>Kritikus invariáns:</strong> A modul <strong>semantic behavior-ja NEM függ</strong> attól, hogy a logging engedélyezve van-e. Logolva, vagy logolatlanul ugyanazt csinálja a modul — a logok csak megfigyelési csatornát adnak, nem viselkedés-módosítók.
+  </div>
+</div>
+
+<h2>6. Trait-based sink: caller-configurable destination</h2>
+<div class="section">
+  <p>A record destination <strong>trait-based sink</strong>-en keresztül konfigurálható a hívó által:</p>
+
+  <div class="mermaid">
+graph TB
+    BC[Blockchain modul<br/>significant events]
+    BC --> EMIT[Strukturalt log record emission]
+    EMIT --> SINK{Trait-based sink}
+    SINK -->|production runtime| L[Logger]
+    SINK -->|simulator build| A[Analyzer]
+    SINK -->|unit test| C[In-memory capture buffer<br/>assert captured sequence]
+  </div>
+
+  <h3>6.1 Sink-célok</h3>
+  <table>
+    <thead><tr><th>Deployment</th><th>Sink-implementáció</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="badge sink">production runtime</span></td>
+        <td>Hagyományos logger (file / serial / system log)</td>
+      </tr>
+      <tr>
+        <td><span class="badge sink">simulator build</span></td>
+        <td>Analyzer (visual diff, replay verification, anomaly detection)</td>
+      </tr>
+      <tr>
+        <td><span class="badge sink">unit test</span></td>
+        <td>In-memory capture buffer + assert against captured sequence</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Tesztelhetőség kulcsa:</strong> A unit-teszt-sink in-memory capture buffer-be irányítva pontosan ellenőrizhetővé teszi, milyen sorrendben mely esemény milyen paraméterekkel jelent meg — <em>function-level</em> assertion a chain modul belső viselkedésére.
+  </div>
+</div>
+
+<h2>7. Sole observability surface</h2>
+<div class="section">
+  <div class="callout danger">
+    <strong>Explicit kizárás:</strong> Ezek a log record-ok az <strong>egyetlen</strong> observability felülete a modul internal behavior-jának. Semmilyen különálló:
+    <ul>
+      <li>Introspection API</li>
+      <li>Event stream</li>
+      <li>Chain-switch ring buffer</li>
+    </ul>
+    <strong>NEM szükséges</strong> ezen túl.
+  </div>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> Az „egyetlen observability felület” elv biztosítja, hogy minden megfigyelési igény (logging, audit, replay-verification, debugging, monitoring) <em>ugyanazon</em> strukturált csatornán keresztül szolgálható ki. Több külön csatorna párhuzamos karbantartása kerülendő, mert duplikálná a tudás-forrásokat és inkonzisztenciát hozhatna be.
+  </div>
+</div>
+
+<h2>8. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR1 / FR3 / FR4 / FR58</strong></td><td>Chain-lifecycle-state átmenetek – minden átmenet kötelezően logolt 4 mezővel.</td></tr>
+      <tr><td><strong>FR2</strong></td><td>Stopping-condition match – egyik trigger event class.</td></tr>
+      <tr><td><strong>FR5</strong></td><td>FR5 invocation FR3 forward-traversal failure-nél + failed full-chain validation rollbacks.</td></tr>
+      <tr><td><strong>FR7 / FR8</strong></td><td>Chain-config tentative load (FR7 content-signature verifikálva), durable-lock commit, durable-lock mismatch cleanup.</td></tr>
+      <tr><td><strong>FR9</strong></td><td>Block intake state machine (Stored / Connected / Active / Invalid).</td></tr>
+      <tr><td><strong>FR10 / FR16</strong></td><td>Tx intake klasszifikáció és response outcomes.</td></tr>
+      <tr><td><strong>FR17</strong></td><td><code>chain-config-mismatch-discarded</code> események.</td></tr>
+      <tr><td><strong>FR19 / FR46</strong></td><td>Parent-recovery request emission és re-query firings.</td></tr>
+      <tr><td><strong>FR22</strong></td><td>Active-branch változások common-ancestor-rel.</td></tr>
+      <tr><td><strong>FR23 / FR39</strong></td><td>Chain-switch reconciliation step boundaries részletes counter-ekkel.</td></tr>
+      <tr><td><strong>FR27</strong></td><td>Approval-evidence construction.</td></tr>
+      <tr><td><strong>FR38 / FR44</strong></td><td>Creator-order refreshes + creator-role átmenetek.</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Fallback block creation.</td></tr>
+      <tr><td><strong>FR46 / FR47</strong></td><td>Grace-period expiry firings.</td></tr>
+      <tr><td><strong>FR50</strong></td><td>Bonus-pack emission events (trigger ok + transaction count).</td></tr>
+      <tr><td><strong>FR51</strong></td><td>UTXO carry-forward transaction acceptance (custodian-fee, below-fee discard).</td></tr>
+      <tr><td><strong>FR54</strong></td><td>Genesis-initiation események – egyik trigger event class.</td></tr>
+      <tr><td><strong>FR55</strong></td><td>Local tx-creation outcomes (Created / Held / Rejected) + post-acceptance <code>scoring_module</code> commit decision.</td></tr>
+      <tr><td><strong>FR57</strong></td><td>Capacity-pressure eviction events (evicted branch + triggering block).</td></tr>
+      <tr><td><strong>FR58</strong></td><td>Deep-zone full-reconstruction step boundaries + stale side-branch reclamation.</td></tr>
+      <tr><td><strong>FR59</strong></td><td>Restart-resume + rebuild-flow step-boundary események + intake-suspension markerek + module-initialization.</td></tr>
+      <tr><td><strong>FR60</strong></td><td>OOSCW silent-discard + <code>long-disconnect-detected</code> diagnostikai event.</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Replay determinism – a log-folyam reprodukálhatósága ezen alapul; module-initialization event a PRNG seed-et is rögzíti.</td></tr>
+      <tr><td><strong>FR69</strong></td><td>Node-zero trust-anchor sértés events (4 specifikus violation type).</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>9. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>📜 Strukturált emission</h4>
+      <p>Minden internally significant esemény strukturált log record-ot kap.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📋 Esemény-minimum-lista (kibővített)</h4>
+      <p>~30+ kategória 4 csoportban: intake (block/tx/OOSCW/long-disconnect/trust-anchor), chain-state (lifecycle/genesis/rebuild-flow/config), reconciliation (chain-switch/deep-zone/eviction/reclamation), creator/block (creator-order/role/grace/fallback/bonus-pack/carry-forward/approval), storage/rollback.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧭 4 kötelező mező lifecycle-höz</h4>
+      <p>Previous state, new state, trigger event class (8 osztály — FR54 genesis is hozzáadva), active-chain head sequence+hash (collecting esetén „no active chain” sentinel).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🆕 Új események (FR-változások óta)</h4>
+      <p>OOSCW + long-disconnect (FR60), node-zero trust-anchor (FR69), post-acceptance commit (FR55), rebuild-flow (FR59), genesis (FR54), config tentative/durable-lock (FR8), deep-zone reconstruction (FR58), capacity-pressure eviction (FR57), stale reclamation (FR58), bonus-pack (FR50), carry-forward (FR51), module-init + PRNG seed (FR59/FR63).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔑 Deterministic IDs</h4>
+      <p>Block hash+seq, tx hash, branch tip, outgoing/incoming tip + common ancestor (chain switch), pre-reset vote score (penalty).</p>
+    </div>
+    <div class="summary-card">
+      <h4>⚙️ Compile-time gating</h4>
+      <p>Feature flag: enable → emission active; disable → compile-out, zero runtime + zero code-size cost. Semantic NEM függ tőle.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔌 Trait-based sink</h4>
+      <p>Caller routes records: runtime → logger, simulator → analyzer, unit test → in-memory capture buffer.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Egyetlen observability</h4>
+      <p>Nincs külön introspection API, event stream, chain-switch ring buffer. A log-folyam minden megfigyelési igényt kiszolgál.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧪 Tesztelhetőség</h4>
+      <p>Unit-tesztek capture buffer-be irányítva pontosan asszertálják a kibocsátott record-sorrendet – function-level test fedezet.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR64 az observability mono-csatorna FR-je:</strong> Egyetlen, strukturált log-emission folyam, amely minden internally significant eseményt rögzít deterministicus paraméterekkel. Compile-time feature-flag-gel zéró-overhead lehet az embedded production-ban, vagy trait-based sink-en át dinamikusan routolható logger/analyzer/test capture célokba. A „sole observability surface” elv kizárja a párhuzamos introspection API-kat és ring buffer-eket — minden megfigyelési igény ezen az egy csatornán keresztül szolgálható ki, ami egyszerűsíti a karbantartást és garantálja a konzisztenciát logger, simulator, és teszt-keretrendszer között. FR63 (replay determinism) kombinálva FR64-gyel azt eredményezi, hogy a chain modul belső állapota teljes mértékben verifikálható és reprodukálható egy log-folyamból kiindulva.</p>
+</div>
+
+</body>
+</html>

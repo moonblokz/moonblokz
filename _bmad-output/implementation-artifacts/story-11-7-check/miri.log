@@ -1,0 +1,111 @@
+== crates/moonblokz-blockchain: cargo +nightly miri test init_
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.9.2
+   Compiling typenum v1.20.1
+   Compiling rand_core v0.10.1
+   Compiling autocfg v1.5.2
+   Compiling cmov v0.5.4
+   Compiling const-oid v0.10.3
+   Compiling ctutils v0.4.9
+   Compiling ff v0.14.0
+   Compiling cpubits v0.1.1
+   Compiling hybrid-array v0.4.16
+   Compiling group v0.14.0
+   Compiling der v0.8.3
+   Compiling base16ct v1.0.0
+   Compiling libc v0.2.192
+   Compiling num-traits v0.2.19
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.3
+   Compiling sec1 v0.8.1
+   Compiling cpufeatures v0.3.2
+   Compiling digest v0.11.3
+   Compiling signature v3.0.0
+   Compiling cfg-if v1.0.5
+   Compiling rand_core v0.9.5
+   Compiling rand_xoshiro v0.7.0
+   Compiling moonblokz-vm v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm)
+   Compiling crypto-bigint v0.7.12
+   Compiling sha2 v0.11.3
+   Compiling elliptic-curve v0.14.3
+   Compiling primefield v0.14.0
+   Compiling wnaf v0.14.1
+   Compiling primeorder v0.14.0
+   Compiling ecdsa v0.17.1
+   Compiling k256 v0.14.0
+   Compiling moonblokz-crypto v1.0.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-crypto-lib)
+   Compiling moonblokz-chain-types v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-chain-types)
+   Compiling moonblokz-storage v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-storage)
+   Compiling moonblokz-vote v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vote)
+   Compiling moonblokz-configuration v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-configuration)
+   Compiling moonblokz-mempool v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-mempool)
+   Compiling moonblokz-blockchain v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-blockchain)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.82s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-sig/miri/aarch64-apple-darwin/debug/deps/moonblokz_blockchain-152a4ac30693c5d8)
+
+running 6 tests
+test api::tests::genesis::init_is_equivalent_to_new ... ok
+test api::tests::genesis::init_sets_expected_defaults ... ok
+test blocks::tests::init_is_equivalent_to_new ... ok
+test chain_heads::tests::init_is_equivalent_to_new ... ok
+test node_info::tests::init_is_equivalent_to_new ... ok
+test node_info::tests::init_sets_empty_baseline ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1353 filtered out; finished in 19.42s
+
+== crates/moonblokz-mempool: cargo +nightly miri test init_
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.9.2
+   Compiling typenum v1.20.1
+   Compiling rand_core v0.10.1
+   Compiling const-oid v0.10.3
+   Compiling cmov v0.5.4
+   Compiling num-traits v0.2.19
+   Compiling ctutils v0.4.9
+   Compiling ff v0.14.0
+   Compiling cpubits v0.1.1
+   Compiling group v0.14.0
+   Compiling der v0.8.3
+   Compiling base16ct v1.0.0
+   Compiling hybrid-array v0.4.16
+   Compiling libc v0.2.192
+   Compiling cpufeatures v0.3.2
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.3
+   Compiling crypto-bigint v0.7.12
+   Compiling sec1 v0.8.1
+   Compiling cfg-if v1.0.5
+   Compiling rand_core v0.9.5
+   Compiling rand_xoshiro v0.7.0
+   Compiling digest v0.11.3
+   Compiling signature v3.0.0
+   Compiling sha2 v0.11.3
+   Compiling elliptic-curve v0.14.3
+   Compiling primefield v0.14.0
+   Compiling wnaf v0.14.1
+   Compiling ecdsa v0.17.1
+   Compiling primeorder v0.14.0
+   Compiling k256 v0.14.0
+   Compiling moonblokz-crypto v1.0.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-crypto-lib)
+   Compiling moonblokz-chain-types v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-chain-types)
+   Compiling moonblokz-mempool v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-mempool)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.07s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-sig/miri/aarch64-apple-darwin/debug/deps/moonblokz_mempool-42832050d54361e7)
+
+running 2 tests
+test tests::init_is_equivalent_to_new ... ok
+test tests::init_sets_expected_defaults ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 1.06s
+
+== crates/moonblokz-vote: cargo +nightly miri test init_
+   Compiling moonblokz-vote v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vote)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-sig/miri/aarch64-apple-darwin/debug/deps/moonblokz_vote-a92df3577d879c97)
+
+running 2 tests
+test tests::init_is_equivalent_to_new ... ok
+test tests::init_sets_expected_defaults ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.87s
+

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR67 – local_node_id inicializációs paraméter</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --primary-dark: #1e1b4b;
+    --primary-mid: #4338ca;
+    --primary-light: #818cf8;
+    --accent: #a5b4fc;
+    --bg: #eef2ff;
+    --card-bg: #ffffff;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #c7d2fe;
+    --success: #059669;
+    --warning: #d97706;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-mid) 50%, var(--primary-light) 100%);
+    color: white;
+    padding: 48px 32px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(30, 27, 75, 0.3);
+  }
+  header .fr-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 6px 18px;
+    border-radius: 24px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+  }
+  header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  header .subtitle {
+    font-size: 18px;
+    opacity: 0.95;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 32px;
+  }
+  .quote-box {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-mid));
+    color: white;
+    padding: 32px;
+    border-radius: 16px;
+    margin-bottom: 48px;
+    font-size: 16px;
+    font-style: italic;
+    box-shadow: 0 8px 30px rgba(30, 27, 75, 0.2);
+    position: relative;
+  }
+  .quote-box::before {
+    content: '"';
+    font-size: 100px;
+    position: absolute;
+    top: -20px;
+    left: 12px;
+    opacity: 0.2;
+    font-family: Georgia, serif;
+  }
+  .quote-box .quote-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.9;
+    margin-bottom: 12px;
+    font-style: normal;
+    font-weight: 700;
+  }
+  section {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 14px rgba(30, 27, 75, 0.08);
+    border-left: 5px solid var(--primary-light);
+  }
+  section h2 {
+    color: var(--primary-dark);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section h2 .icon {
+    background: linear-gradient(135deg, var(--primary-mid), var(--primary-light));
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 2px 8px rgba(67, 56, 202, 0.3);
+  }
+  section h3 {
+    color: var(--primary-mid);
+    font-size: 19px;
+    font-weight: 600;
+    margin-top: 24px;
+    margin-bottom: 12px;
+  }
+  section p {
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+  section ul, section ol {
+    margin-left: 24px;
+    margin-bottom: 14px;
+  }
+  section li {
+    margin-bottom: 8px;
+  }
+  code {
+    background: #e0e7ff;
+    color: var(--primary-dark);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    font-weight: 600;
+  }
+  .central-thesis {
+    background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+    border-left-color: var(--primary-dark);
+    border: 2px solid var(--border);
+  }
+  .central-thesis .thesis-stmt {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    padding: 18px;
+    background: white;
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-light);
+    margin: 16px 0;
+  }
+  .mermaid-container {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-success { background: #d1fae5; color: #065f46; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger  { background: #fee2e2; color: #991b1b; }
+  .badge-info    { background: #dbeafe; color: #1e40af; }
+  .badge-indigo  { background: #e0e7ff; color: var(--primary-dark); }
+  .fr-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .fr-ref-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.2s;
+  }
+  .fr-ref-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(67, 56, 202, 0.15);
+  }
+  .fr-ref-card .fr-num {
+    display: inline-block;
+    background: var(--primary-dark);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .fr-ref-card h4 {
+    color: var(--primary-dark);
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .fr-ref-card p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .info-table th {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-mid));
+    color: white;
+    padding: 14px 18px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .info-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .info-table tr:last-child td { border-bottom: none; }
+  .info-table tr:hover { background: #eef2ff; }
+  .alert {
+    padding: 18px 22px;
+    border-radius: 10px;
+    margin: 18px 0;
+    border-left: 5px solid;
+  }
+  .alert-info {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+  }
+  .alert-warning {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #78350f;
+  }
+  .alert-success {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #064e3b;
+  }
+  .alert-danger {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+  }
+  .alert-indigo {
+    background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+    border-color: var(--primary-mid);
+    color: var(--primary-dark);
+  }
+  .not-list {
+    list-style: none;
+    margin-left: 0 !important;
+  }
+  .not-list li {
+    background: white;
+    border-left: 4px solid var(--danger);
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .not-list li::before {
+    content: "✗ NEM: ";
+    font-weight: 800;
+    color: var(--danger);
+  }
+  .yes-box {
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    border: 2px solid var(--success);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 16px 0;
+  }
+  .yes-box::before {
+    content: "✓ IGEN: ";
+    font-weight: 800;
+    color: var(--success);
+  }
+  .edge-cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .edge-case {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border-top: 5px solid var(--primary-mid);
+    box-shadow: 0 4px 12px rgba(30, 27, 75, 0.06);
+  }
+  .edge-case h4 {
+    color: var(--primary-dark);
+    font-size: 16px;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .edge-case p {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .consequence-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 20px 0;
+  }
+  @media (max-width: 720px) {
+    .consequence-flow { grid-template-columns: 1fr; }
+  }
+  .consequence-col {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+  .consequence-col.bad {
+    border-color: var(--danger);
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+  }
+  .consequence-col.ok {
+    border-color: var(--success);
+    background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+  }
+  .consequence-col h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .consequence-col.bad h4 { color: #7f1d1d; }
+  .consequence-col.ok h4 { color: #065f46; }
+  .related-fr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .related-fr {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .related-fr .fr-num {
+    font-weight: 800;
+    color: var(--primary-dark);
+    font-size: 18px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .related-fr .fr-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .summary-card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    border-top: 5px solid var(--primary-light);
+    box-shadow: 0 4px 12px rgba(30, 27, 75, 0.06);
+    transition: all 0.25s;
+  }
+  .summary-card:hover {
+    border-top-color: var(--primary-dark);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(30, 27, 75, 0.18);
+  }
+  .summary-card .num {
+    font-size: 30px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .summary-card .label {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  footer {
+    text-align: center;
+    padding: 40px 32px;
+    color: var(--text-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+  }
+  footer .heart { color: var(--primary-mid); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="fr-badge">FUNCTIONAL REQUIREMENT 67</div>
+  <h1>Inicializációs paraméter: <code style="background:rgba(255,255,255,0.15);color:white;">local_node_id: u32</code></h1>
+  <p class="subtitle">A blockchain modul konstrukciós idejű, kód-szintű <code style="background:rgba(255,255,255,0.15);color:white;">local_node_id</code> paramétere — a kanonikus lokális csomópont-azonosító, amelyre minden „lokális vs. távoli" megkülönböztetést végző FR hivatkozik.</p>
+</header>
+
+<main>
+
+<div class="quote-box">
+  <div class="quote-label">📜 PRD idézet — FR67</div>
+  „The blockchain module shall accept a code-level initialization parameter <code style="background:rgba(255,255,255,0.2);color:white;">local_node_id: u32</code> supplied at module construction time. This parameter is the canonical local node identifier referenced by every FR that distinguishes 'the local node' from other nodes — including FR44's <code style="background:rgba(255,255,255,0.2);color:white;">local-is-current-creator</code> determination, FR45's block-creator field assignment and own-transaction prioritization, FR12's active-set / subgroup-membership self-check, FR13's mempool-ownership tie-break, FR27's proposer-self-check, and FR55's local transaction-creation surface. The parameter is not chain-config-derived, is not exposed by the <code style="background:rgba(255,255,255,0.2);color:white;">configuration_module</code>, and is not modifiable through any runtime event surface. The blockchain module performs no authority check on <code style="background:rgba(255,255,255,0.2);color:white;">local_node_id</code>: callers are responsible for supplying a value that corresponds to a node already registered on the network (or to node #0 when the module is operating the genesis bootstrap path of FR54); a <code style="background:rgba(255,255,255,0.2);color:white;">local_node_id</code> referencing a not-yet-registered node simply produces FR44 <code style="background:rgba(255,255,255,0.2);color:white;">local-is-not-current-creator</code> outcomes and prevents block creation until a registration transaction for that identifier is accepted onto the active chain. Replay determinism per FR63 is preserved because the same <code style="background:rgba(255,255,255,0.2);color:white;">local_node_id</code> across a replay reproduces identical outcomes. Misconfiguration consequence: a mistakenly supplied identifier produces blocks signed by FR68 against the wrong identity claim, which other nodes will reject under their own FR9 Tier 1 / Tier 3 signature checks; the local node's chain-following behavior remains correct, but its block-creation contributions will not be accepted by the network until reconfiguration."
+</div>
+
+<section class="central-thesis">
+  <h2><span class="icon">🎯</span>Központi tézis</h2>
+  <p>Az FR67 egy <strong>kód-szintű inicializációs paramétert</strong> definiál: a <code>local_node_id: u32</code> értéket, amelyet a blockchain modul a <strong>konstrukciós idejében</strong> kap meg. Ez az érték a <strong>kanonikus lokális csomópont-azonosító</strong>.</p>
+  <div class="thesis-stmt">
+    Minden FR, amely a „<em>lokális csomópont</em>" és „<em>más csomópontok</em>" között különbséget tesz, ehhez az egyetlen <code>local_node_id</code> értékhez hivatkozik. Ez a paraméter <strong>nem chain-config-derived</strong>, <strong>nem</strong> a <code>configuration_module</code>-on keresztül érhető el, és <strong>semmilyen runtime event-tel nem módosítható</strong>.
+  </div>
+  <p>A modul <strong>nem végez authority check-et</strong> az értéken — a hívó felelőssége a helyes (regisztrált csomópontnak megfelelő) érték biztosítása. A helytelen érték technikai hibákhoz <em>nem</em>, hanem <strong>halk működésbeli következményekhez</strong> vezet: nincs sikeres blokk-készítés a hálózat által elfogadottan.</p>
+
+  <div class="mermaid-container">
+    <pre class="mermaid">
+graph TB
+    CTOR[Module konstrukcio] --> PARAM[local_node_id: u32<br/>code-level parameter]
+    PARAM --> CANON[Canonical local node identifier]
+    CANON --> FR44[FR44:<br/>local-is-current-creator]
+    CANON --> FR45[FR45:<br/>block-creator field +<br/>own-tx prioritization]
+    CANON --> FR12[FR12:<br/>active-set / subgroup<br/>membership self-check]
+    CANON --> FR13[FR13:<br/>mempool-ownership tie-break]
+    CANON --> FR27[FR27:<br/>proposer-self-check]
+    CANON --> FR55[FR55:<br/>local tx creation surface]
+    style PARAM fill:#1e1b4b,color:#fff
+    style CANON fill:#4338ca,color:#fff
+    style FR44 fill:#c7d2fe
+    style FR45 fill:#c7d2fe
+    style FR12 fill:#c7d2fe
+    style FR13 fill:#c7d2fe
+    style FR27 fill:#c7d2fe
+    style FR55 fill:#c7d2fe
+    </pre>
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🔧</span>1. A paraméter karakterisztikája</h2>
+  <p>A <code>local_node_id</code> paraméter pontos szintje és típusa kritikus:</p>
+
+  <table class="info-table">
+    <thead>
+      <tr><th>Tulajdonság</th><th>Érték</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Név</strong></td>
+        <td><code>local_node_id</code></td>
+      </tr>
+      <tr>
+        <td><strong>Típus</strong></td>
+        <td><code>u32</code> (32-bit unsigned integer)</td>
+      </tr>
+      <tr>
+        <td><strong>Szint</strong></td>
+        <td><span class="badge badge-indigo">Code-level</span> — Rust API konstrukciós paraméter</td>
+      </tr>
+      <tr>
+        <td><strong>Ideje</strong></td>
+        <td>Module construction time (egy alkalommal, modul létrehozásakor)</td>
+      </tr>
+      <tr>
+        <td><strong>Szerep</strong></td>
+        <td>Canonical local node identifier — minden „lokális vs. távoli" megkülönböztetés egyetlen kanonikus forrása</td>
+      </tr>
+      <tr>
+        <td><strong>Mutability</strong></td>
+        <td><span class="badge badge-danger">Immutable</span> — semmilyen runtime event nem módosíthatja</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="alert alert-indigo">
+    <strong>Miért „canonical"?</strong> Ha <em>több</em> független forrásból kellene a lokális csomópont azonosítóját kinyerni (pl. chain-configból, configuration_module-ból, runtime eventből), akkor inkonzisztencia lenne lehetséges. Az FR67 az egyetlenes és immutable paraméterrel ezt teljesen kizárja.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🧩</span>2. Melyik FR-ek hivatkoznak rá?</h2>
+  <p>A PRD <strong>hat konkrét FR-t</strong> nevesít, amelyek a <code>local_node_id</code> értékét fogyasztják a „lokális csomópont" megkülönböztetéséhez:</p>
+
+  <div class="fr-ref-grid">
+    <div class="fr-ref-card">
+      <span class="fr-num">FR44</span>
+      <h4><code>local-is-current-creator</code> determination</h4>
+      <p>Annak eldöntése, hogy a következő blokk készítője a <em>jelen</em> csomópont-e (eligibility check a current block-creator FR42 logika ellen).</p>
+    </div>
+    <div class="fr-ref-card">
+      <span class="fr-num">FR45</span>
+      <h4>Block-creator field + own-tx prioritization</h4>
+      <p>A blokk fejlécében a creator-mező értéke a <code>local_node_id</code>; a mempoolban a saját tranzakciók (amelyek <code>creator == local_node_id</code>) prioritást kapnak.</p>
+    </div>
+    <div class="fr-ref-card">
+      <span class="fr-num">FR12</span>
+      <h4>Active-set / subgroup-membership self-check</h4>
+      <p>Annak ellenőrzése, hogy a <code>local_node_id</code> benne van-e az aktuális active set-ben, illetve melyik subgroup-hoz tartozik.</p>
+    </div>
+    <div class="fr-ref-card">
+      <span class="fr-num">FR13</span>
+      <h4>Mempool-ownership tie-break</h4>
+      <p>Mempool-konfliktusok feloldásánál a <code>local_node_id</code> a tie-break egyik tengelye („melyik a saját tranzakcióm").</p>
+    </div>
+    <div class="fr-ref-card">
+      <span class="fr-num">FR27</span>
+      <h4>Proposer-self-check</h4>
+      <p>Annak eldöntése, hogy ennek a körnek a proposer-e a lokális csomópont.</p>
+    </div>
+    <div class="fr-ref-card">
+      <span class="fr-num">FR55</span>
+      <h4>Local transaction-creation surface</h4>
+      <p>A lokális interfész által beadott tranzakciók creator-mezője a <code>local_node_id</code>-t kapja.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Egyetlen forrás, sokféle felhasználás:</strong> bár hat különböző FR használja, mindenhol <em>ugyanaz</em> az érték — pontosan ez a kanonikusság értelme.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🚫</span>3. Mit NEM tehet a <code>local_node_id</code>?</h2>
+  <p>Az FR67 explicit <strong>három tilalmat</strong> rögzít a paraméter eredetét és módosíthatóságát illetően:</p>
+
+  <ul class="not-list">
+    <li><strong>chain-config-derived</strong> — a <code>local_node_id</code> NEM származtatott a chain-config-ból. A chain-config minden csomópont számára azonos információt szolgáltat; az identitás kiválasztása a chain-confign kívüli, lokális dolog.</li>
+    <li><strong>configuration_module exposed</strong> — a <code>local_node_id</code> NEM érhető el a <code>configuration_module</code>-on keresztül. A configuration_module a chain-config tartalmat exponálja; a lokális identitás külön kód-szintű paraméter.</li>
+    <li><strong>Runtime event-tel módosítható</strong> — semmilyen futás közben érkező esemény (radio in, local-interface, telemetry, …) nem változtathatja meg az értéket. Egy módosítás csak <em>új modul-konstrukcióval</em> lehetséges.</li>
+  </ul>
+
+  <div class="yes-box">
+    <code>local_node_id</code> kizárólag <strong>code-level construction-time paraméter</strong> — egyetlen csatorna, egyetlen időpont, egyetlen forrás.
+  </div>
+
+  <div class="mermaid-container">
+    <pre class="mermaid">
+graph LR
+    LOCAL_ID[local_node_id] -->|NEM| A[chain-config-derived]
+    LOCAL_ID -->|NEM| B[configuration_module exposed]
+    LOCAL_ID -->|NEM| C[runtime event<br/>modosithato]
+    LOCAL_ID -->|IGEN| D[code-level<br/>construction-time<br/>parameter]
+    style LOCAL_ID fill:#1e1b4b,color:#fff
+    style A fill:#fee2e2
+    style B fill:#fee2e2
+    style C fill:#fee2e2
+    style D fill:#d1fae5
+    </pre>
+  </div>
+
+  <div class="alert alert-warning">
+    <strong>Miért fontos a runtime immutability?</strong> Ha egy esemény módosíthatná a <code>local_node_id</code> értékét, akkor egy replay (FR63) eltérhetne — például egy „identity-switch" event-tel. Az FR63 replay determinism csak akkor garantálható, ha az identitás a teljes replay során stabil.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🛡️</span>4. „No authority check" — a hívó felelőssége</h2>
+  <p>Egy fontos tervezési döntés: a blockchain modul <strong>nem ellenőrzi</strong>, hogy a kapott <code>local_node_id</code> érvényes-e (azaz egy regisztrált csomópontra mutat-e). A hívó (a beágyazó alkalmazás) <strong>felelős</strong> a helyes érték biztosításáért.</p>
+
+  <h3>4.1 A hívó felelőssége</h3>
+  <p>A hívónak <strong>egy</strong> a következő két eshetőség közül kell teljesítenie:</p>
+  <ol>
+    <li>A <code>local_node_id</code> egy <strong>már regisztrált</strong> csomópontnak felel meg az aktuális hálózaton, VAGY</li>
+    <li>A <code>local_node_id == 0</code>, és a modul a <strong>FR54 genesis bootstrap path</strong>-en operál (azaz épp egy új hálózatot indít, ahol még nincs aktív chain).</li>
+  </ol>
+
+  <h3>4.2 Edge case-ek</h3>
+  <div class="edge-cases">
+    <div class="edge-case">
+      <h4>📥 Még nem regisztrált <code>local_node_id</code></h4>
+      <p>Ha a hívó olyan értéket ad meg, ami az aktív chain szerint <strong>nem regisztrált</strong> csomópontot azonosít, a modul ezt <em>nem</em> hibaként kezeli, hanem egyszerűen: FR44 → <code>local-is-not-current-creator</code> minden körben, vagyis a csomópont <strong>nem készít blokkot</strong>, amíg egy regisztrációs tranzakció az adott azonosítóhoz be nem kerül az aktív chainre.</p>
+    </div>
+    <div class="edge-case">
+      <h4>🌱 <code>local_node_id == 0</code> & FR54 bootstrap</h4>
+      <p>Genesis bootstrap path: új hálózat indítása, ahol még nincs aktív chain. A node #0 ekkor speciális szerepet kap az FR54 szerinti genesis blokk-építés során. A „nem regisztrált" probléma itt nem releváns, mert a genesis bootstrap maga hozza létre az első regisztrációt.</p>
+    </div>
+  </div>
+
+  <div class="mermaid-container">
+    <pre class="mermaid">
+stateDiagram-v2
+    [*] --> NotYetRegistered: local_node_id nem regisztralt csomoponthoz
+    NotYetRegistered --> NotYetRegistered: FR44 local-is-not-current-creator, blokk-keszites tiltva
+    NotYetRegistered --> Registered: regisztracios tx elfogadva aktiv chainen
+    Registered --> Registered: FR44 normal mukodes, blokk-keszites engedelyezett
+
+    [*] --> GenesisBootstrap: local_node_id == 0, FR54 bootstrap path
+    GenesisBootstrap --> Registered: genesis block #1 elkeszitve
+    </pre>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Miért nincs authority check?</strong> Egy hard ellenőrzés idiomatikus tervezésnek tűnhet, de itt felesleges és káros: a paraméter idejében a modul még nem feltétlenül rendelkezik a chain-config aktuális állapotával, vagy a hívó éppen olyan helyzetben van, ahol a regisztráció a chain elindulása <em>után</em> történik. Az FR44 mechanizmusa amúgy is meggátolja a „rossz" identitásból érkező blokkokat — duplikált védelem felesleges lenne.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🔁</span>5. Replay determinism (FR63)</h2>
+  <p>A <code>local_node_id</code> stabilitása egyenes következménye az FR63 <strong>replay determinism</strong> követelményének: a replay során ugyanaz a <code>local_node_id</code> ugyanazokat a kimeneteket produkálja.</p>
+
+  <div class="alert alert-success">
+    <strong>FR63 ↔ FR67 kötés:</strong> mivel a paraméter <strong>nem futás közben változik</strong> — sem chain-configon, sem configuration_module-on, sem runtime event-en keresztül —, egy replay során a <code>local_node_id</code> mindig azonos. Ezért minden FR44 / FR45 / FR12 / FR13 / FR27 / FR55 döntés, ami ezt használja, replay-deterministikus.
+  </div>
+
+  <h3>5.1 Mit jelent ez a gyakorlatban?</h3>
+  <ul>
+    <li>Egy hibakeresési replay (a probe felé telemetry log-okból) ugyanazt a viselkedést produkálja, mint az eredeti futás.</li>
+    <li>Egy property teszt vagy golden teszt determinisztikus a <code>local_node_id</code> bemenetre.</li>
+    <li>Diagnosztikai célokra egy node viselkedése pontosan reprodukálható egy másik gépen — feltéve hogy ugyanazt a <code>local_node_id</code> + ugyanazt a bemeneti event-sztriket kapja.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="icon">⚠️</span>6. Misconfiguration következménye</h2>
+  <p>Mi történik, ha egy operátor <strong>tévedésből</strong> rossz <code>local_node_id</code> értéket konfigurál? A PRD pontosan végigvezet a következménysor:</p>
+
+  <div class="consequence-flow">
+    <div class="consequence-col bad">
+      <h4>✗ ROSSZ: Block-creation kontribúciók elvesznek</h4>
+      <ul>
+        <li>A modul a <strong>FR68 signing kulccsal</strong> aláírt blokkokat hoz létre, de <strong>rossz identity claim</strong>-mel.</li>
+        <li>A blokk a hálózatra megy.</li>
+        <li>Más csomópontok az <strong>FR9 Tier 1 / Tier 3</strong> signature check-jén <strong>elutasítják</strong>.</li>
+        <li>A lokális csomópont blokk-készítési kontribúciói <strong>NEM kerülnek elfogadásra</strong> a hálózaton.</li>
+      </ul>
+    </div>
+    <div class="consequence-col ok">
+      <h4>✓ JÓ: Chain-following helyes marad</h4>
+      <ul>
+        <li>A chain-following / chain-reading viselkedés <strong>HELYES marad</strong>.</li>
+        <li>A node továbbra is konzisztensen olvassa a hálózat blokkjait.</li>
+        <li>FR34 authoritative state projections konzisztensek.</li>
+        <li>Csak a <em>készítési</em> kontribúciók buknak meg — a részvétel passzív szinten zavartalan.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mermaid-container">
+    <pre class="mermaid">
+flowchart TB
+    OP[Operator hiba:<br/>rossz local_node_id] --> SIGN[FR68 signing kulccsal<br/>blokk irasa]
+    SIGN --> MISMATCH[Blokk signed:<br/>rossz identity claim]
+    MISMATCH --> BROADCAST[Halozatra kuld]
+    BROADCAST --> PEER[Mas node-ok<br/>FR9 Tier 1 / Tier 3<br/>signature check]
+    PEER --> REJECT[Reject:<br/>signature mismatch]
+
+    SIGN -.parhuzamosan.-> FOLLOW[Local chain-following:<br/>HELYES marad]
+    FOLLOW --> READ[Local node olvas /<br/>kovet helyesen]
+
+    REJECT --> CONSEQ[Lokalis blokk-keszitesi<br/>kontribuciok NEM elfogadottak]
+    CONSEQ --> RECFG[Recovery:<br/>reconfiguration szukseges]
+
+    style OP fill:#dc2626,color:#fff
+    style MISMATCH fill:#fee2e2
+    style REJECT fill:#dc2626,color:#fff
+    style FOLLOW fill:#d1fae5
+    style READ fill:#d1fae5
+    style RECFG fill:#fef3c7
+    </pre>
+  </div>
+
+  <div class="alert alert-warning">
+    <strong>Helyreállítás (recovery):</strong> a misconfiguration nem old fel magától. Az operátornak <strong>új modul-konstrukcióval</strong> (helyes <code>local_node_id</code>-val) kell újraindítania a node-ot. A node addig is „követő" módban marad, csak blokkot nem készít elfogadottan.
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">🧠</span>7. Tervezési gondolatmenet — miért így?</h2>
+  <p>Az FR67 számos tudatos design-döntést tartalmaz. Érdemes ezeket összegyűjteni:</p>
+
+  <table class="info-table">
+    <thead>
+      <tr><th>Döntés</th><th>Miért?</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Code-level paraméter, nem config-fájl</strong></td>
+        <td>A blockchain modul egy Rust crate; a beágyazó alkalmazás dolga a deployment-szintű konfiguráció kezelése. A modul nem feltételezi semmilyen filesystem / env var jelenlétet.</td>
+      </tr>
+      <tr>
+        <td><strong>Konstrukciós idő, nem runtime</strong></td>
+        <td>Egyetlen, atomic injection-pont az identitásra; nincs lehetőség mid-flight változtatásra → FR63 replay determinism stabil.</td>
+      </tr>
+      <tr>
+        <td><strong>Nem chain-config-derived</strong></td>
+        <td>A chain-config minden node-on azonos; az identitás node-specifikus. Két különböző természetű információ — szeparálva kell tartani.</td>
+      </tr>
+      <tr>
+        <td><strong>Nincs <code>configuration_module</code> exposure</strong></td>
+        <td>A <code>configuration_module</code> a chain-config public felülete; ha a <code>local_node_id</code> ott megjelenne, a két fogalom keverése veszélyes lenne.</td>
+      </tr>
+      <tr>
+        <td><strong>Nincs authority check</strong></td>
+        <td>Az FR44 mechanizmusa amúgy is megakadályozza a rossz identitásból érkező blokkok hálózati elfogadását. Két szintű check redundáns lenne.</td>
+      </tr>
+      <tr>
+        <td><strong>Misconfiguration „silent" elutasítás</strong></td>
+        <td>Nem kell külön failure mechanism — az FR9 / FR44 mechanizmusok természetesen megoldják. A node nem összeomlik, csak nem hat ki a hálózatra block-szinten.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="icon">🔗</span>8. Kapcsolódó FR-ek</h2>
+  <p>Az FR67 közvetlenül hivatkozik vagy közvetve kötődik a következő FR-ekhez:</p>
+  <div class="related-fr-grid">
+    <div class="related-fr">
+      <span class="fr-num">FR9</span>
+      <span class="fr-desc">Tier 1 / Tier 3 signature check — misconfiguration esetén ez utasítja el a rossz identitású blokkokat</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR12</span>
+      <span class="fr-desc">Active-set / subgroup membership self-check — <code>local_node_id</code> consumer</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR13</span>
+      <span class="fr-desc">Mempool-ownership tie-break — <code>local_node_id</code> consumer</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR27</span>
+      <span class="fr-desc">Proposer-self-check — <code>local_node_id</code> consumer</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR44</span>
+      <span class="fr-desc"><code>local-is-current-creator</code> determination — <code>local_node_id</code> primary consumer</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR45</span>
+      <span class="fr-desc">Block-creator field + own-tx prioritization — <code>local_node_id</code> consumer</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR54</span>
+      <span class="fr-desc">Genesis bootstrap — <code>local_node_id == 0</code> speciális esete</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR55</span>
+      <span class="fr-desc">Local transaction-creation surface — <code>local_node_id</code> consumer</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR63</span>
+      <span class="fr-desc">Replay determinism — <code>local_node_id</code> stabilitása biztosítja</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR64</span>
+      <span class="fr-desc">Telemetry log emission — misconfiguration következményei itt diagnosztizálhatók</span>
+    </div>
+    <div class="related-fr">
+      <span class="fr-num">FR68</span>
+      <span class="fr-desc"><code>local_signing_key</code> — párhuzamos initialization parameter; misconfigurationkor ezzel írja alá a rossz identity-jű blokkokat</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="icon">📊</span>9. Összefoglaló — FR67 lényegi pontjai</h2>
+  <div class="summary-cards">
+    <div class="summary-card">
+      <span class="num">🆔</span>
+      <span class="label"><code>local_node_id: u32</code></span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Code-level paraméter, modul konstrukciós idejében átadva.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🎯</span>
+      <span class="label">Kanonikus azonosító</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Egyetlen forrás minden „lokális vs. távoli" megkülönböztetéshez.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">6️⃣</span>
+      <span class="label">Hat FR consumer</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">FR12, FR13, FR27, FR44, FR45, FR55 — mind ide hivatkoznak.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🚫</span>
+      <span class="label">Három tilalom</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">NEM chain-config-derived, NEM configuration_module exposed, NEM runtime-modifiable.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🛡️</span>
+      <span class="label">No authority check</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">A hívó felelőssége a helyes érték biztosítása; a modul nem ellenőriz.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🔁</span>
+      <span class="label">FR63 replay-deterministic</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Stabil paraméter → ugyanaz a replay-output azonos bemenettel.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">⚠️</span>
+      <span class="label">Silent misconfiguration</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Rossz érték → FR9 reject; nincs blokk-elfogadás; chain-following helyes marad.</p>
+    </div>
+    <div class="summary-card">
+      <span class="num">🔧</span>
+      <span class="label">Recovery = reconstruction</span>
+      <p style="font-size:13px;margin-top:8px;color:var(--text-muted);">Új modul-konstrukció helyes <code>local_node_id</code>-val — nincs runtime fix.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>📋 <strong>MoonBlokz PRD — Functional Requirement 67</strong></p>
+  <p style="margin-top:8px;">Inicializációs paraméter: <code>local_node_id: u32</code> — a kanonikus lokális csomópont-azonosító</p>
+  <p style="margin-top:8px;">Készítve <span class="heart">♥</span> figyelmével a részletekre</p>
+</footer>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { curve: 'basis' } });
+</script>
+</body>
+</html>

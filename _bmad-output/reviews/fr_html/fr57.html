@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR57 – Capacity-pressure side-branch eviction</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#ffe4e6', primaryTextColor:'#500724', primaryBorderColor:'#be123c', lineColor:'#500724', secondaryColor:'#fecdd3', tertiaryColor:'#fff1f2'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #500724 0%, #be123c 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(80,7,36,0.32);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.05em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #500724;
+    border-bottom: 3px solid #be123c;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #9f1239; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #500724, #be123c);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR57)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #fecdd3;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #fff1f2; color: #500724; font-weight: 700; }
+  tr:nth-child(even) td { background: #fff5f5; }
+  code {
+    background: #fff1f2;
+    color: #500724;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #be123c;
+    background: #fff1f2;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #500724; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #fecdd3;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.priority { background: #ffe4e6; color: #9f1239; }
+  .badge.rule { background: #fef3c7; color: #92400e; }
+  .badge.protect { background: #d1fae5; color: #065f46; }
+  .badge.tiebreak { background: #dbeafe; color: #1e40af; }
+  .priority-step {
+    background: #fff1f2;
+    border-left: 4px solid #be123c;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 6px;
+  }
+  .priority-step .pnum {
+    display: inline-block;
+    font-weight: 700;
+    color: white;
+    background: #be123c;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-right: 8px;
+    font-size: 0.85em;
+  }
+  .priority-step .ptitle {
+    font-weight: 700;
+    color: #500724;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #fff1f2 0%, white 100%);
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #500724; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #fecdd3, transparent); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR57 – Capacity-pressure side-branch eviction</h1>
+  <div class="subtitle">Amikor a durable storage vagy a bounded block-tree eléri konfigurált kapacitását, a blockchain modul side branch-eket evikál determinisztikus prioritási sorrendben. Az aktív chain blokkjait soha nem evikálja.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    Amikor a durable storage vagy a bounded block-tree konfigurált kapacitása elérve van, és egy újonnan elfogadott blokk számára nincs szabad slot, a blockchain modulnak helyet kell felszabadítania <strong>egyetlen side branch</strong> evikálásával determinisztikus prioritási sorrendben: az a branch evikálódik először, amelynek tip-jének a legalacsonyabb cumulative branch value-ja van. A tie-eket a legalacsonyabb tip sequence, majd a legalacsonyabb tip creator node identifier, majd a legalacsonyabb tip block hash (big-endian unsigned integerként értelmezve) bontja fel. Az eviction visszafelé halad a kiválasztott tip-től a legközelebbi shared ancestor felé, amely meg kell maradjon, mert egy másik megőrzött branch-nek vagy az aktív chain-nek is része. Az eviction nem távolíthat el blokkokat az aktív chain-en. <strong>Minden kapacitás-pressure esemény pontosan egy branch eviction-t vált ki</strong>: mivel minden branch eviction legalább egy blokkot távolít el (legalább a side-branch tip-jét), és a pressure-t pontosan egy beérkező blokk okozta, az egy eviction mindig megoldja az aktuális pressure-t. Az eviction esemény után a branch-bookkeeping struktúrákat frissíteni kell a következő intake esemény előtt.
+  </div>
+</div>
+
+<h2>1. Trigger: kapacitás-elérés</h2>
+<div class="section">
+  <p>Az FR57 eviction folyamat két párhuzamos kapacitás-feltétel valamelyikére indul:</p>
+  <ul>
+    <li><span class="badge rule">trigger 1</span> A <strong>durable storage</strong> eléri a konfigurált kapacitását (FR56 <code>storage capacity</code>).</li>
+    <li><span class="badge rule">trigger 2</span> A <strong>bounded block-tree</strong> eléri a konfigurált kapacitását (FR56 <code>block-tree capacity</code>).</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>Bármelyik kiváltja:</strong> A két kapacitás-fogyasztás független, és bármelyik elérése elindítja az eviction-t. A blockchain modulnak nincs külön „melyikre is reagáljunk” döntése – a kapacitás-pressure megjelenése a trigger.
+  </div>
+</div>
+
+<h2>2. Eviction prioritási sorrend (deterministic)</h2>
+<div class="section">
+  <p>A kiválasztás az alábbi 4-szintű prioritási sorrendben történik – minden szint csak akkor lép működésbe, ha az előző szint tie-t (döntetlent) eredményezett:</p>
+
+  <div class="priority-step">
+    <span class="pnum">1</span>
+    <span class="ptitle">Legalacsonyabb cumulative branch value</span>
+    <p>Az a branch evikálódik először, amelynek tip-jénél a kumulatív branch value (FR21 header-field summation) a <strong>legalacsonyabb</strong>. Ez azt jelenti, hogy a chain szempontjából „leggyengébb” branch megy először.</p>
+  </div>
+
+  <div class="priority-step">
+    <span class="pnum">2</span>
+    <span class="ptitle">Legalacsonyabb tip sequence <span class="badge tiebreak">tie-break</span></span>
+    <p>Ha több branch-nek azonos a cumulative branch value-ja, a tie-t a <strong>legalacsonyabb tip sequence</strong> bontja fel – a régebbi tip megy először.</p>
+  </div>
+
+  <div class="priority-step">
+    <span class="pnum">3</span>
+    <span class="ptitle">Legalacsonyabb tip creator node identifier <span class="badge tiebreak">tie-break</span></span>
+    <p>Még mindig tie esetén a <strong>legalacsonyabb creator node ID</strong>-jú tip megy először.</p>
+  </div>
+
+  <div class="priority-step">
+    <span class="pnum">4</span>
+    <span class="ptitle">Legalacsonyabb tip block hash (big-endian unsigned) <span class="badge tiebreak">tie-break</span></span>
+    <p>Végső tie-break a <strong>tip block hash big-endian unsigned integerként</strong> értelmezve – a legalacsonyabb hash megy először. Ez determinisztikus végső döntő, mivel a hash globálisan unique és deterministikusan számítható.</p>
+  </div>
+
+  <h3>2.1 Prioritási sor döntési fa</h3>
+  <div class="mermaid">
+graph TD
+    A[Durable storage VAGY<br/>bounded block-tree<br/>kapacitas-hatart er el] --> B[Side branch-ek<br/>kandidalasa]
+    B --> C[1. Legalacsonyabb<br/>cumulative branch value]
+    C --> D{Tie?}
+    D -->|igen| E[2. Legalacsonyabb<br/>tip sequence]
+    E --> F{Tie meg?}
+    F -->|igen| G[3. Legalacsonyabb<br/>tip creator node id]
+    G --> H{Tie meg?}
+    H -->|igen| I[4. Legalacsonyabb<br/>tip block hash<br/>big-endian unsigned]
+    D -->|nem| J[Kivalasztott tip]
+    F -->|nem| J
+    H -->|nem| J
+    I --> J
+    J --> K[Eviction backward<br/>tip felol<br/>shared ancestor-ig]
+  </div>
+
+  <div class="callout">
+    <strong>Determinizmus:</strong> A 4 szintű prioritási sorrend biztosítja, hogy minden node ugyanazt a tip-et választja eviction-ra ugyanazon block-tree állapotban. Két node sosem evikálhat eltérő branch-et, ha kapacitás-feltételeik egyszerre teljesülnek.
+  </div>
+</div>
+
+<h2>3. Eviction iránya: tip → backward → shared ancestor</h2>
+<div class="section">
+  <p>Miután a tip kiválasztásra került, az eviction <strong>visszafelé</strong> halad – a tip-től a legközelebbi <strong>shared ancestor</strong> felé:</p>
+
+  <ul>
+    <li><span class="badge rule">irány</span> A tip-től <strong>előd-irányba</strong> halad.</li>
+    <li><span class="badge rule">megálló</span> A legközelebbi shared ancestor, amely meg kell maradjon:
+      <ul>
+        <li>Mert egy <strong>másik megőrzött branch</strong>-nek is része, VAGY</li>
+        <li>Mert az <strong>aktív chain</strong>-nek is része.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>3.1 Backward eviction lépésről lépésre</h3>
+  <div class="mermaid">
+graph LR
+    A[Selected tip] -->|backward step 1| B[Block N-1]
+    B -->|backward step 2| C[Block N-2]
+    C -->|backward step k| D[Shared ancestor<br/>STOP HERE]
+    classDef evicted fill:#dc2626,color:#fff
+    classDef kept fill:#10b981,color:#fff
+    class A,B,C evicted
+    class D kept
+  </div>
+
+  <div class="callout warn">
+    <strong>A shared ancestor megmarad:</strong> Az eviction <strong>nem</strong> törli a shared ancestort – csak az „attól lefelé elágazó”, kizárólag ehhez a branch-hez tartozó blokkokat. Ha más branch is osztozik ezeken a blokkokon, akkor azok is megmaradnak.
+  </div>
+</div>
+
+<h2>4. Hard rule: az aktív chain védve van</h2>
+<div class="section">
+  <div class="callout danger">
+    <strong>Az eviction soha NEM távolíthat el blokkokat az aktív chain-ről.</strong> Ez egy abszolút szabály – még a legszélsőségesebb kapacitás-pressure esetén sem sérülhet.
+  </div>
+
+  <h3>4.1 Block-tree teljes nézet</h3>
+  <div class="mermaid">
+graph TB
+    SA[Shared ancestor<br/>– megmarad,<br/>aktiv chain reszese]
+    SA --> SB1[Side branch B1]
+    SB1 --> SB2[Side branch B2]
+    SB2 --> TIP[Side tip<br/>kivalasztott]
+    SA --> AC1[Active chain B1]
+    AC1 --> AC2[Active chain head]
+    classDef evicted fill:#dc2626,color:#fff
+    classDef active fill:#10b981,color:#fff
+    classDef ancestor fill:#3b82f6,color:#fff
+    class SB1,SB2,TIP evicted
+    class AC1,AC2 active
+    class SA ancestor
+  </div>
+
+  <table>
+    <thead><tr><th>Blokk-szerep</th><th>Eviction-státusz</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Aktív chain blokkjai</td>
+        <td><span class="badge protect">PROTECTED</span> Soha nem evikálódik (kapacitás-pressure-tól függetlenül)</td>
+      </tr>
+      <tr>
+        <td>Shared ancestor (több branch közötti elágazás)</td>
+        <td><span class="badge protect">PROTECTED</span> Csak akkor evikálódhat, ha minden hozzá kapcsolódó branch is evikálódik</td>
+      </tr>
+      <tr>
+        <td>Side branch blokkjai a kiválasztott tip-ig</td>
+        <td><span class="badge priority">EVICTED</span> Tip felől visszafelé az első shared ancestorig</td>
+      </tr>
+      <tr>
+        <td>Más, megőrzött side branch blokkjai</td>
+        <td><span class="badge protect">KEPT</span> Csak akkor evikálódnak, ha külön ki vannak választva ugyanezen prioritási sorban</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>5. Post-eviction: bookkeeping frissítés</h2>
+<div class="section">
+  <div class="callout ok">
+    ✅ <strong>1 pressure esemény = 1 eviction.</strong> Minden kapacitás-pressure esemény pontosan egyetlen branch eviction-t vált ki — nincs batch-elés. Mivel minden branch eviction legalább 1 blokkot eltávolít (legalább a side-branch tip-jét), és a pressure-t pontosan 1 új blokk okozta (amely slotot keres), az egyetlen eviction <strong>mindig megoldja</strong> az aktuális pressure-t.
+  </div>
+
+  <p>Az eviction esemény után, <strong>a következő intake esemény előtt</strong>, a branch-bookkeeping struktúrákat frissíteni kell, hogy a következő esetleges pressure-döntéshez konzisztens állapot álljon rendelkezésre.</p>
+
+  <h3>5.1 Mi tartozik a bookkeeping-be?</h3>
+  <ul>
+    <li>Branch tip-ek listája (cumulative branch value-val).</li>
+    <li>Side branch ancestor-térképezés (a shared ancestor identifikálásához).</li>
+    <li>Storage / block-tree kapacitás-számláló frissítése.</li>
+    <li>Esetleges függőségek más FR-ek (pl. FR58 verification horizon, FR23 chain-switch) felé.</li>
+  </ul>
+</div>
+
+<h2>6. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR20</strong></td><td>Retained side-branch state – ezeket a side branch-eket evikálja az FR57 kapacitás-pressure alatt.</td></tr>
+      <tr><td><strong>FR21</strong></td><td>Cumulative branch value (header-field summation) – ezt használja a prioritási sorrend első szintje.</td></tr>
+      <tr><td><strong>FR23</strong></td><td>Chain-switch reconciliation – az evikálandó side branch-ek a chain-switch kandidálás forrásai.</td></tr>
+      <tr><td><strong>FR56</strong></td><td><code>storage capacity</code> és <code>block-tree capacity</code> – az eviction triggerei.</td></tr>
+      <tr><td><strong>FR58</strong></td><td>Verification horizon (H) – szintén az FR57 kapacitás-pressure eviction politika alá tartozik; extreme storage-pressure esetén a verification horizon megőrzés csökkenthető a side branch evikálás előtt.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <strong>FR58 interakció:</strong> A verification horizon (H prior active-chain block) megőrzése ugyanezen FR57 kapacitás-pressure politika alatt áll. Extrém storage-pressure esetén a verification horizon <em>előbb</em> csökkenhet (effektíve csökkentve H-t), mielőtt bármely side-branch storage evikálódna – mert a verification horizon csak <em>hatékonyság-segédlet</em>, nem helyességi garancia.
+  </div>
+</div>
+
+<h2>7. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>⚡ Trigger</h4>
+      <p>Durable storage VAGY bounded block-tree eléri a konfigurált kapacitását (FR56 storage/block-tree capacity).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Prioritási sor</h4>
+      <p>4-szintű deterministic: cumulative branch value → tip sequence → tip creator node id → tip block hash (big-endian unsigned).</p>
+    </div>
+    <div class="summary-card">
+      <h4>⬅️ Irány</h4>
+      <p>A kiválasztott tip-től visszafelé a legközelebbi shared ancestorig (amely megőrzött, mert más branch-hez vagy aktív chain-hez tartozik).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🛡️ Aktív chain védett</h4>
+      <p>Az eviction <strong>SOHA</strong> nem távolíthat el blokkokat az aktív chain-ről, kapacitás-pressure-tól függetlenül.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📝 Bookkeeping refresh</h4>
+      <p>Minden eviction esemény után frissítendő: tip-lista, ancestor-térképezés, kapacitás-számlálók.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔄 Determinizmus</h4>
+      <p>Minden node ugyanazt a tip-et választja eviction-ra ugyanazon block-tree állapotban (FR63-konform).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔗 FR58 horizon</h4>
+      <p>A verification horizon (H) ugyanezen kapacitás-pressure politika alatt; extrém pressure esetén előbb csökken, mint side-branch eviction.</p>
+    </div>
+    <div class="summary-card">
+      <h4>♻️ FR20 source</h4>
+      <p>A retained side-branch state-eket evikálja – a chain-switch kandidálás forrásait.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR57 a kapacitás-fegyelem FR-je:</strong> Egyszerű, szigorú, determinisztikus szabálycsomag arra az esetre, amikor a durable storage vagy a block-tree elfogy. A 4-szintű prioritási sorrend (cumulative branch value → tip sequence → creator node id → tip hash) biztosítja, hogy minden node ugyanazt evikálja ugyanazon állapotban. Az aktív chain abszolút védett, a shared ancestor csak akkor kerül evikálásra, ha minden kapcsolódó branch is. <strong>Minden pressure esemény pontosan egy branch eviction-t vált ki</strong> — mivel minden branch eviction legalább 1 blokkot szabadít fel, és a pressure-t pontosan 1 beérkező blokk okozta, az egy eviction mindig megoldja az aktuális pressure-t. Az FR58 verification horizon ugyanezen politika alatt áll, és előbb csökken extreme pressure esetén – mert csak hatékonyság-segédlet, nem helyességi garancia.</p>
+</div>
+
+</body>
+</html>
