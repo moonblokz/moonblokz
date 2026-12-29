@@ -480,7 +480,6 @@ fn an_unreadable_liveness_ancestor_is_local() {
         Some(BlockStatus::Stored),
         "a local fault"
     );
-    bc.storage.failing_read_slot = NONE_REF;
 }
 
 // --- AC4: the custodian fee in the FR51 tail classification (DEC-330) -------

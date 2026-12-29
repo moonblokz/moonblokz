@@ -1887,7 +1887,6 @@ fn fr23_local_failures_keep_the_candidate() {
     let si = slot(&bc, &s3);
     assert_eq!(bc.switch_toward(si), SwitchOutcome::Switched);
     assert_eq!(head_of(&bc), (3, s3.view().hash()));
-    bc.storage.fail_saves = false;
 
     // Forward replay: `n6` spends from the mint, which cannot be read. The
     // fork sits above node #1's `b5` (worth 1 100, crediting node #0); `o6`
@@ -2357,7 +2356,6 @@ fn fr23_signature_prepass() {
         "the fork already exists at s3: the pre-pass reads nothing of the \
          old branch"
     );
-    bc.storage.failing_slot = NONE_REF;
 
     // `k4` (node #0's, the top at #4) registers node #2 above the common
     // ancestor `c3` and credits it; node #2's deviation `n5` from the top
