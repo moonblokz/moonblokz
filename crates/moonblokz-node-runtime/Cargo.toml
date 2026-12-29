@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "MoonBlokz node runtime: the hardware-independent bridge that boots and drives the blockchain on embassy."
 license = "MIT"
-repository = "https://github.com/petersallai/moonblokz-node-runtime"
+repository = "https://github.com/moonblokz/moonblokz"
 keywords = ["embedded", "no-std", "blockchain", "moonblokz", "embassy"]
 categories = ["embedded", "no-std"]
 

@@ -7,7 +7,7 @@ license = "MIT"
 homepage = "moonblokz.com"
 authors = ["Peter Sallai (Bad Access)<peter.sallai@badaccess.eu>"]
 keywords = ["moonblokz", "crypto", "schnorr", "bls"]
-repository = "https://github.com/petersallai/moonblokz-crypto-lib"
+repository = "https://github.com/moonblokz/moonblokz"
 readme = "README.md"
 categories = ["crypto"]
 

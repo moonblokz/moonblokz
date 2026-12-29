@@ -1,5 +1,5 @@
 //! Links `memory.x`, and adapts the storage stub to the trait of the
-//! workspace being measured (`FOOTPRINT_WS`): `read_block_into` (DEC-136)
+//! `crates` folder being measured (`FOOTPRINT_WS`): `read_block_into` (DEC-136)
 //! or the older by-value `read_block`, and the slot flag of `save_block` /
 //! `read_block_into` (DEC-426) or the older flagless pair, and the slot mark
 //! (DEC-581) where the trait has it. The roots of the calls that Epic 10

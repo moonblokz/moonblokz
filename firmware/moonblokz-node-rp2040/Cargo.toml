@@ -61,20 +61,20 @@ portable-atomic = { version = "1.13", features = ["critical-section"] }
 
 log = "0.4"
 
-rp-usb-console = { path="../rp-usb-console" }
-moonblokz-radio-lib = { path = "../moonblokz-radio-lib", default-features = false, features = ["radio-device-rp-lora-sx1262","memory-config-medium","connection-matrix-logging"] }
-moonblokz-node-runtime = { path = "../moonblokz-node-runtime", default-features = false, features = ["block-size-2015"] }
-moonblokz-crypto = { path = "../moonblokz-crypto-lib", default-features = false }
+rp-usb-console = { git = "https://github.com/petersallai/rp-usb-console.git" }
+moonblokz-radio-lib = { path = "../../crates/moonblokz-radio-lib", default-features = false, features = ["radio-device-rp-lora-sx1262","memory-config-medium","connection-matrix-logging"] }
+moonblokz-node-runtime = { path = "../../crates/moonblokz-node-runtime", default-features = false, features = ["block-size-2015"] }
+moonblokz-crypto = { path = "../../crates/moonblokz-crypto-lib", default-features = false }
 # The node is the binary, so it is the one place a storage backend is chosen.
-moonblokz-storage = { path="../moonblokz-storage", default-features = false, features = ["backend-rp2040", "block-size-2015"] }
+moonblokz-storage = { path="../../crates/moonblokz-storage", default-features = false, features = ["backend-rp2040", "block-size-2015"] }
 
 rp2040-hal = { version = "0.11"}
 
 # Story 12.3 bench only (feature `bench`, DEC-418). The scheme and block-size
 # features reach these through the runtime's forwarding (feature unification).
-moonblokz-blockchain = { path = "../moonblokz-blockchain", default-features = false, optional = true }
-moonblokz-configuration = { path = "../moonblokz-configuration", default-features = false, optional = true }
-moonblokz-chain-types = { path = "../moonblokz-chain-types", default-features = false, optional = true }
+moonblokz-blockchain = { path = "../../crates/moonblokz-blockchain", default-features = false, optional = true }
+moonblokz-configuration = { path = "../../crates/moonblokz-configuration", default-features = false, optional = true }
+moonblokz-chain-types = { path = "../../crates/moonblokz-chain-types", default-features = false, optional = true }
 
 [profile.release]
 lto = true

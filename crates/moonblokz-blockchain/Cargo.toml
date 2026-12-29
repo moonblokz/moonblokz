@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "MoonBlokz blockchain interpretation crate (no_std, no-alloc"
 license = "MIT"
-repository = "https://github.com/petersallai/moonblokz-blockchain"
+repository = "https://github.com/moonblokz/moonblokz"
 keywords = ["embedded", "no-std", "blockchain", "moonblokz"]
 categories = ["embedded", "no-std"]
 

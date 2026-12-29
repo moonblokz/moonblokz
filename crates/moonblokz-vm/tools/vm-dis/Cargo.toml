@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Disassembler for MoonBlokz configuration bytecode — bytes to the canonical textual form."
 license = "MIT"
-repository = "https://github.com/petersallai/moonblokz-vm"
+repository = "https://github.com/moonblokz/moonblokz"
 
 [lib]
 name = "moonblokz_vm_dis"

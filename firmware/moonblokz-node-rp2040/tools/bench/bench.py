@@ -42,7 +42,7 @@ import argparse, concurrent.futures, glob, os, re, select, statistics, struct, s
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NODE = os.path.abspath(os.path.join(HERE, '..', '..'))
-CHAIN = os.path.abspath(os.path.join(NODE, '..', 'moonblokz-blockchain'))
+CHAIN = os.path.abspath(os.path.join(NODE, '..', '..', 'crates', 'moonblokz-blockchain'))
 RESULTS = os.path.join(HERE, 'results')
 VOL = '/Volumes/RPI-RP2'
 INACTIVITY_S = 3600

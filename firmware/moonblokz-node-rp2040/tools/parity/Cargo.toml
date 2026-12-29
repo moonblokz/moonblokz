@@ -13,11 +13,11 @@ bls-min-pk = ["moonblokz-blockchain/bls-min-pk", "moonblokz-storage/bls-min-pk",
 logging = ["moonblokz-blockchain/logging"]
 
 [dependencies]
-moonblokz-blockchain = { path = "../../../moonblokz-blockchain", default-features = false, features = ["block-size-2015"] }
-moonblokz-storage = { path = "../../../moonblokz-storage", default-features = false, features = ["backend-memory"] }
-moonblokz-crypto = { path = "../../../moonblokz-crypto-lib", default-features = false }
-moonblokz-configuration = { path = "../../../moonblokz-configuration", default-features = false }
-moonblokz-chain-types = { path = "../../../moonblokz-chain-types", default-features = false }
+moonblokz-blockchain = { path = "../../../../crates/moonblokz-blockchain", default-features = false, features = ["block-size-2015"] }
+moonblokz-storage = { path = "../../../../crates/moonblokz-storage", default-features = false, features = ["backend-memory"] }
+moonblokz-crypto = { path = "../../../../crates/moonblokz-crypto-lib", default-features = false }
+moonblokz-configuration = { path = "../../../../crates/moonblokz-configuration", default-features = false }
+moonblokz-chain-types = { path = "../../../../crates/moonblokz-chain-types", default-features = false }
 log = "0.4"
 
 [target.'cfg(target_os = "none")'.dependencies]

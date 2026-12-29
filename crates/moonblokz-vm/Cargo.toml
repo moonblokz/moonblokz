@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "MoonBlokz no_std bytecode execution engine — stack machine, fuel accounting and host seam for computed chain-configuration parameters (FR56)."
 license = "MIT"
-repository = "https://github.com/petersallai/moonblokz-vm"
+repository = "https://github.com/moonblokz/moonblokz"
 keywords = ["embedded", "no-std", "blockchain", "moonblokz", "bytecode"]
 categories = ["embedded", "no-std"]
 

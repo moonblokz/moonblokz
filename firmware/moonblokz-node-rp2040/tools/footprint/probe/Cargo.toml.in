@@ -1,4 +1,4 @@
-# Rendered by footprint.py: @WS@ is the workspace being measured, @TIER@ its
+# Rendered by footprint.py: @WS@ is the `crates` folder being measured, @TIER@ its
 # reference-tier feature.
 [package]
 name = "footprint-probe"

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "MoonBlokz no_std chain-configuration module — parameter registry, code-baked defaults, three-tier resolution, content acceptance and the FR8 commitment state (FR56)."
 license = "MIT"
-repository = "https://github.com/petersallai/moonblokz-configuration"
+repository = "https://github.com/moonblokz/moonblokz"
 keywords = ["embedded", "no-std", "blockchain", "moonblokz", "configuration"]
 categories = ["embedded", "no-std"]
 

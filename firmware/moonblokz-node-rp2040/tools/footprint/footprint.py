@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MoonBlokz node footprint: binary size, static RAM and stack, before/after.
 
-Measures one workspace (a directory holding the `moonblokz-*` sibling crates):
+Measures one checkout of the repository (crates in `crates/`, the node in `firmware/`):
 
 * the `moonblokz-node-rp2040` release firmware: flash (`.vector_table` + `.boot2` +
   `.text` + `.rodata` + `.data`), static RAM (`.data` + `.bss` + `.uninit`), the
@@ -12,7 +12,7 @@ Measures one workspace (a directory holding the `moonblokz-*` sibling crates):
   poll function. The blockchain task runs on Core 0's main stack (DEC-289).
   The node is built with and without `logging`, because both builds ship
   (DEC-637); a place that writes a record carries the USB console's depth;
-* the footprint probe (moonblokz-node-rp2040/tools/footprint/probe): the blockchain stack at the
+* the footprint probe (tools/footprint/probe): the blockchain stack at the
   architecture 5 defaults, built with and without the blockchain, for the
   blockchain's flash and static RAM and its worst-case stack per public
   call (prologue frames summed along the deepest call path, stack_depth.py),
@@ -24,17 +24,17 @@ stack hosts the blockchain task. "Other RAM" is static RAM without the Core 1
 stack reservation. The node build needs the anchor and genesis-config files
 (DEC-291, DEC-292); the tool writes scheme-sized dummies.
 
-    footprint.py                         measure the live workspace
+    footprint.py                         measure the live checkout
     footprint.py --scheme S              ... built for signature scheme S
                                          (schnorr, bls-min-sig, bls-min-pk;
                                          default schnorr): node and probe get
                                          --no-default-features --features S
-    footprint.py --base REPO=REF,...     measure a BASE workspace (git
-                                         worktrees at REF; HEAD for repos not
-                                         named; repos with no commit copied)
-                                         and the live one, print before/after/delta
-                                         (schnorr only: the base is built with
-                                         its defaults, older code has no BLS)
+    footprint.py --base REF              measure a BASE (a git worktree at REF)
+                                         and the live checkout, print
+                                         before/after/delta (schnorr only: the
+                                         base is built with its defaults). REF
+                                         cannot be from before the move into one
+                                         repository (Story 11.7).
 
 The run fails (DEC-327) when the node ELF links the VM's mnemonic table: a
 device call to `moonblokz_vm::instruction()` (about 592 B) costs the node
@@ -45,8 +45,11 @@ Needs the thumbv6m-none-eabi target, arm-none-eabi-size / -nm / -objdump / -objc
 import argparse, json, math, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# The workspace root: <ws>/moonblokz-node-rp2040/tools/footprint (DEC-287).
-LIVE = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+# Where the crates and the node stand in the repository (Story 11.7).
+CRATES = "crates"
+NODE = os.path.join("firmware", "moonblokz-node-rp2040")
+# The repository's root: <root>/firmware/moonblokz-node-rp2040/tools/footprint (DEC-287).
+LIVE = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 # The 264 KB inequality (system constraints §3.2, Story 6.17 AC3): what the probe and
 # the node measure, plus the rows that are not linked or measured yet. Estimates.
 RAM_LIMIT = 264 * 1024
@@ -168,7 +171,7 @@ def check_public_calls(ws):
     """Fails when a public method of the blockchain has no root in the probe, or a
     root names a method that is gone (DEC-622). `outcomes.rs` holds the getters
     of the outcome types, not calls of the module."""
-    api = os.path.join(ws, "moonblokz-blockchain", "src", "api")
+    api = os.path.join(ws, CRATES, "moonblokz-blockchain", "src", "api")
     found = set()
     for name in os.listdir(api):
         if name.endswith(".rs") and name != "outcomes.rs":
@@ -187,7 +190,7 @@ def measure_node(ws, scratch, scheme, logging):
     flags = ["--no-default-features", "--features", features] if scheme else []
     env = dict(os.environ, CARGO_TARGET_DIR=os.path.join(scratch, "target-node"),
                **baked_files(scratch, scheme))
-    node_dir = os.path.join(ws, "moonblokz-node-rp2040")
+    node_dir = os.path.join(ws, NODE)
     run(["cargo", "build", "--release"] + flags, node_dir, env)
     elf = os.path.join(scratch, "target-node", "thumbv6m-none-eabi", "release", "moonblokz-node-rp2040")
     s = sections(elf)
@@ -235,15 +238,15 @@ def measure(ws, scratch, scheme=None):
     probe = os.path.join(scratch, "probe")
     shutil.copytree(os.path.join(HERE, "probe"), probe, dirs_exist_ok=True)
     with open(os.path.join(probe, "Cargo.toml.in")) as fh:
-        toml = fh.read().replace("@WS@", ws)
+        toml = fh.read().replace("@WS@", os.path.join(ws, CRATES))
     # The reference tier's feature, as the measured workspace names it
     # (Story 12.4 renamed block-size-2016 to block-size-2015, DEC-425).
-    with open(os.path.join(ws, "moonblokz-blockchain", "Cargo.toml")) as fh:
+    with open(os.path.join(ws, CRATES, "moonblokz-blockchain", "Cargo.toml")) as fh:
         tier = "block-size-2015" if "block-size-2015" in fh.read() else "block-size-2016"
     toml = toml.replace("@TIER@", tier)
     with open(os.path.join(probe, "Cargo.toml"), "w") as fh:
         fh.write(toml)
-    penv = dict(os.environ, FOOTPRINT_WS=ws, CARGO_TARGET_DIR=os.path.join(scratch, "target-probe"))
+    penv = dict(os.environ, FOOTPRINT_WS=os.path.join(ws, CRATES), CARGO_TARGET_DIR=os.path.join(scratch, "target-probe"))
     pelf = os.path.join(scratch, "target-probe", "thumbv6m-none-eabi", "release", "footprint-probe")
     if scheme:
         run(["cargo", "build", "--release"] + flags, probe, penv)
@@ -330,24 +333,16 @@ def fit(scheme, probe, penv, pelf, node, bc, stack):
             "max_nodes_fit": FIT_POINTS[0] + (RAM_LIMIT - fixed - slots[0]) // per_node}
 
 
-def base_workspace(spec, scratch):
-    refs = dict(kv.split("=", 1) for kv in spec.split(",") if kv)
+def base_workspace(ref, scratch):
+    """A worktree of this repository at `ref`; its path."""
+    for folder in (CRATES, NODE):
+        if subprocess.run(["git", "cat-file", "-e", "%s:%s" % (ref, folder.replace(os.sep, "/"))],
+                          cwd=LIVE, capture_output=True).returncode:
+            sys.exit("--base %s: no such commit, or one without %s: a commit from before the move "
+                     "into one repository (Story 11.7) cannot be measured here" % (ref, folder))
     ws = os.path.join(scratch, "ws")
-    os.makedirs(ws)
-    trees = []
-    for name in sorted(os.listdir(LIVE)):
-        src = os.path.join(LIVE, name)
-        if not (name.startswith("moonblokz-") or name == "rp-usb-console") or not os.path.isdir(src):
-            continue
-        has_commit = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"], cwd=src,
-                                    capture_output=True).returncode == 0
-        if os.path.isdir(os.path.join(src, ".git")) and has_commit:
-            run(["git", "worktree", "add", "--detach", "-q", os.path.join(ws, name),
-                 refs.get(name, "HEAD")], src)
-            trees.append(src)
-        elif name == "moonblokz-node-rp2040" or name in refs:
-            shutil.copytree(src, os.path.join(ws, name), ignore=shutil.ignore_patterns("target"))
-    return ws, trees
+    run(["git", "worktree", "add", "--detach", "-q", ws, ref], LIVE)
+    return ws
 
 
 def kb(n):
@@ -393,7 +388,7 @@ def measure_bench(scratch, scheme, inputs):
     env = dict(os.environ, CARGO_TARGET_DIR=os.path.join(scratch, "target-bench"),
                MOONBLOKZ_BENCH_INPUTS=d, MOONBLOKZ_NODE_ZERO_PUBLIC_KEY=os.path.join(d, "node-zero.pk"))
     run(["cargo", "build", "--release", "--no-default-features", "--features", scheme + ",bench",
-         "--bin", "bench"], os.path.join(LIVE, "moonblokz-node-rp2040"), env)
+         "--bin", "bench"], os.path.join(LIVE, NODE), env)
     elf = os.path.join(scratch, "target-bench", "thumbv6m-none-eabi", "release", "bench")
     listing = run(["arm-none-eabi-objdump", "-d", "--no-show-raw-insn", elf], "/")
     dis = os.path.join(scratch, "bench.dis")
@@ -422,7 +417,7 @@ def measure_bench(scratch, scheme, inputs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--base", help="REPO=REF,... for the before workspace")
+    ap.add_argument("--base", help="the commit to measure as the before")
     ap.add_argument("--json", action="store_true", help="print raw measurements")
     ap.add_argument("--scheme", choices=["schnorr", "bls-min-sig", "bls-min-pk"],
                     default="schnorr", help="signature scheme of the live build")
@@ -448,7 +443,7 @@ def main():
         sys.exit("--base compares schnorr builds only (older code has no BLS)")
     check_public_calls(LIVE)
     scratch = tempfile.mkdtemp(prefix="footprint-")
-    trees = []
+    base = None
     try:
         after = measure(LIVE, os.path.join(scratch, "after"), args.scheme)
         after["scheme"] = args.scheme
@@ -468,17 +463,15 @@ def main():
                 sys.exit("footprint gate failed: margin %s B, stack_ok %s" %
                          (gate.get("margin"), gate.get("stack_ok", gate.get("core1_ok"))))
             return
-        ws, trees = base_workspace(args.base, scratch)
-        before = measure(ws, os.path.join(scratch, "before"))
+        base = base_workspace(args.base, scratch)
+        before = measure(base, os.path.join(scratch, "before"))
         for m in (before, after):  # the path is printed only without --base
             m["node"].pop("deepest_path", None)
         print(json.dumps({"before": before, "after": after}, indent=2) if args.json
               else table(before, after))
     finally:
-        for src in trees:
-            name = os.path.basename(src)
-            subprocess.run(["git", "worktree", "remove", "--force", os.path.join(scratch, "ws", name)],
-                           cwd=src, capture_output=True)
+        if base:
+            subprocess.run(["git", "worktree", "remove", "--force", base], cwd=LIVE, capture_output=True)
         shutil.rmtree(scratch, ignore_errors=True)
 
 
