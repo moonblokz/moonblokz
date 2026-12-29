@@ -1,0 +1,16 @@
+calib: 250000 ticks for 10M insns
+OP keygen       insns=   146984200 stack= 17448 B
+OP sign         insns=    78594760 stack= 14536 B
+OP decompress   insns=    70590560 stack= 22152 B
+CHECK decompress ok
+OP verify       insns=   771925280 stack= 22504 B
+CHECK verify ok
+OP prove_pop    insns=    78603200 stack= 14536 B
+OP verify_pop   insns=   771932520 stack= 22504 B
+CHECK verify_pop ok
+OP multi_sign   insns=    78594800 stack= 14560 B
+OP aggregate40  insns=  1063640960 stack=  9768 B
+CHECK aggregate40 ok
+OP verify_agg40 insns=  3559507600 stack= 25960 B
+CHECK verify_agg40 ok
+CHECK neg_verify_agg ok

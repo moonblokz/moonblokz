@@ -1,0 +1,42 @@
+installation:
+  version: 6.2.2
+  installDate: 2026-02-19T12:58:35.252Z
+  lastUpdated: 2026-04-02T19:22:46.067Z
+modules:
+  - name: core
+    version: 6.2.2
+    installDate: 2026-02-19T12:58:33.814Z
+    lastUpdated: 2026-04-02T19:22:40.653Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: bmm
+    version: 6.2.2
+    installDate: 2026-02-19T12:58:25.887Z
+    lastUpdated: 2026-04-02T19:22:40.653Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: bmb
+    version: 1.1.0
+    installDate: 2026-02-19T12:58:27.798Z
+    lastUpdated: 2026-04-02T19:22:42.624Z
+    source: external
+    npmPackage: bmad-builder
+    repoUrl: https://github.com/bmad-code-org/bmad-builder
+  - name: cis
+    version: 0.1.9
+    installDate: 2026-02-19T12:58:29.371Z
+    lastUpdated: 2026-04-02T19:22:44.910Z
+    source: external
+    npmPackage: bmad-creative-intelligence-suite
+    repoUrl: https://github.com/bmad-code-org/bmad-module-creative-intelligence-suite
+  - name: tea
+    version: 1.7.2
+    installDate: 2026-02-19T12:58:31.079Z
+    lastUpdated: 2026-04-02T19:22:46.065Z
+    source: external
+    npmPackage: bmad-method-test-architecture-enterprise
+    repoUrl: https://github.com/bmad-code-org/bmad-method-test-architecture-enterprise
+ides:
+  - codex

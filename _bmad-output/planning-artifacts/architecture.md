@@ -1,0 +1,1 @@
+../../moonblokz-info/moonblokz-blockchain-architecture.md

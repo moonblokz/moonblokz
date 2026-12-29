@@ -1,0 +1,48 @@
+# Story 10.3 mutation run, 2026-12-24, blockchain 081509b (schnorr), full library suite per mutant, three scratch copies; the working copy was not touched.
+# 20 mutants, 20 killed. The number is the count of failing tests; the first five are named.
+flag-ignored: killed 2 ['query::a_side_block_is_not_served', 'query::the_blocks_served_follow_a_switch'] 91s
+no-ready-check: killed 3 ['admission::collecting_gates_ready_only_queries', 'query::a_block_is_served_only_in_ready', 'query::a_corrupt_block_is_unreadable_until_it_is_released'] 94s
+status-for-flag: killed 1 ['query::the_blocks_served_follow_a_switch'] 31s
+flag-ignored-by-sequence: killed 1 ['query::the_blocks_served_follow_a_switch'] 48s
+window-only: killed 3 ['query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_window_and_the_horizon_are_served'] 20s
+flag-ignored-by-hash: killed 2 ['query::a_side_block_is_not_served', 'query::the_blocks_served_follow_a_switch'] 151s
+window-plus-one: killed 3 ['query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_window_and_the_horizon_are_served'] 23s
+horizon-one-short: killed 3 ['query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_window_and_the_horizon_are_served'] 23s
+head-left-out: killed 5 ['query::a_block_is_served_only_in_ready', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_blocks_served_are_deterministic', 'query::the_blocks_served_follow_a_switch', 'query::the_window_and_the_horizon_are_served'] 24s
+sequence-off-by-one: killed 6 ['query::a_block_that_cannot_be_read_is_unreadable', 'query::a_corrupt_block_is_unreadable_until_it_is_released', 'query::a_side_block_is_not_served', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_blocks_served_follow_a_switch'] 19s
+sequence-at-most: killed 7 ['query::a_block_that_cannot_be_read_is_unreadable', 'query::a_corrupt_block_is_unreadable_until_it_is_released', 'query::a_side_block_is_not_served', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_blocks_served_are_deterministic'] 20s
+hash-first-byte: killed 4 ['query::a_block_is_served_only_in_ready', 'query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_window_and_the_horizon_are_served'] 22s
+first-slot-skipped: killed 4 ['query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_blocks_served_are_deterministic', 'query::the_window_and_the_horizon_are_served'] 22s
+fault-as-not-available: killed 2 ['query::a_block_that_cannot_be_read_is_unreadable', 'query::a_corrupt_block_is_unreadable_until_it_is_released'] 18s
+absent-as-unreadable: killed 3 ['query::a_side_block_is_not_served', 'query::the_blocks_served_follow_a_switch', 'query::the_window_and_the_horizon_are_served'] 16s
+fault-not-noted: killed 1 ['query::a_corrupt_block_is_unreadable_until_it_is_released'] 22s
+padded-view: killed 7 ['query::a_block_is_served_only_in_ready', 'query::a_block_that_cannot_be_read_is_unreadable', 'query::a_joiner_completes_from_one_peer', 'query::a_side_block_is_not_served', 'query::the_blocks_keep_their_bytes_over_a_restart'] 27s
+absent-costs-a-read: killed 1 ['query::the_window_and_the_horizon_are_served'] 21s
+restart-loses-length: killed 55 ['acquisition::fr2_restart_resumes_on_the_heavier_branch', 'creation::a_restart_measures_the_interval_from_its_own_instant', 'creator::a_genesis_anchored_pass_refuses_a_non_top_normal_form_block', 'currency::a_restart_consumes_a_pending_re_entry', 'eviction::a_restart_keeps_shared_ancestors'] 18s
+two-reads: killed 1 ['query::the_window_and_the_horizon_are_served'] 28s
+
+# Code review, 2026-12-24, blockchain 99a5f1e (schnorr), full library suite per mutant: 24 mutants, 24 killed. New: side-block-read, io-error-noted-as-corrupt (in the shared read), query-notes-any-fault (in the query), horizon-fault-as-not-available.
+flag-ignored-by-hash: killed 2 ['query::a_side_block_is_not_served', 'query::the_blocks_served_follow_a_switch'] 30s
+no-ready-check: killed 4 ['admission::collecting_gates_ready_only_queries', 'query::a_block_is_served_only_in_ready', 'query::a_corrupt_block_is_unreadable_until_it_is_released', 'query::a_corrupt_horizon_block_is_released_too'] 30s
+flag-ignored: killed 2 ['query::a_side_block_is_not_served', 'query::the_blocks_served_follow_a_switch'] 30s
+status-for-flag: killed 1 ['query::the_blocks_served_follow_a_switch'] 17s
+flag-ignored-by-sequence: killed 1 ['query::the_blocks_served_follow_a_switch'] 17s
+window-only: killed 4 ['query::a_corrupt_horizon_block_is_released_too', 'query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_window_and_the_horizon_are_served'] 17s
+horizon-one-short: killed 3 ['query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_window_and_the_horizon_are_served'] 17s
+head-left-out: killed 5 ['query::a_block_is_served_only_in_ready', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_blocks_served_are_deterministic', 'query::the_blocks_served_follow_a_switch', 'query::the_window_and_the_horizon_are_served'] 17s
+window-plus-one: killed 4 ['query::a_corrupt_horizon_block_is_released_too', 'query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_window_and_the_horizon_are_served'] 17s
+sequence-off-by-one: killed 7 ['query::a_block_that_cannot_be_read_is_unreadable', 'query::a_corrupt_block_is_unreadable_until_it_is_released', 'query::a_corrupt_horizon_block_is_released_too', 'query::a_side_block_is_not_served', 'query::the_blocks_keep_their_bytes_over_a_restart'] 17s
+sequence-at-most: killed 7 ['query::a_block_that_cannot_be_read_is_unreadable', 'query::a_corrupt_block_is_unreadable_until_it_is_released', 'query::a_side_block_is_not_served', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_blocks_served_are_deterministic'] 17s
+hash-first-byte: killed 5 ['query::a_block_is_served_only_in_ready', 'query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_blocks_served_are_deterministic', 'query::the_window_and_the_horizon_are_served'] 17s
+absent-as-unreadable: killed 3 ['query::a_side_block_is_not_served', 'query::the_blocks_served_follow_a_switch', 'query::the_window_and_the_horizon_are_served'] 17s
+first-slot-skipped: killed 4 ['query::a_joiner_completes_from_one_peer', 'query::the_blocks_keep_their_bytes_over_a_restart', 'query::the_blocks_served_are_deterministic', 'query::the_window_and_the_horizon_are_served'] 17s
+fault-as-not-available: killed 3 ['query::a_block_that_cannot_be_read_is_unreadable', 'query::a_corrupt_block_is_unreadable_until_it_is_released', 'query::a_corrupt_horizon_block_is_released_too'] 17s
+fault-not-noted: killed 2 ['query::a_corrupt_block_is_unreadable_until_it_is_released', 'query::a_corrupt_horizon_block_is_released_too'] 17s
+absent-costs-a-read: killed 2 ['query::a_side_block_is_not_served', 'query::the_window_and_the_horizon_are_served'] 17s
+padded-view: killed 8 ['query::a_block_is_served_only_in_ready', 'query::a_block_that_cannot_be_read_is_unreadable', 'query::a_joiner_completes_from_one_peer', 'query::a_side_block_is_not_served', 'query::the_blocks_keep_their_bytes_over_a_restart'] 17s
+io-error-noted-as-corrupt: killed 56 ['branch::a_failed_restore_re_enters_collecting', 'carry_forward::an_uncomputable_obligation_makes_nothing', 'chain_config::an_unreadable_config_block_survives_the_lock', 'creation::a_stored_own_child_blocks_a_second_child', 'eviction::an_unreadable_block_counts_as_own'] 17s
+side-block-read: killed 1 ['query::a_side_block_is_not_served'] 17s
+two-reads: killed 1 ['query::the_window_and_the_horizon_are_served'] 17s
+horizon-fault-as-not-available: killed 1 ['query::a_corrupt_horizon_block_is_released_too'] 13s
+restart-loses-length: killed 55 ['acquisition::fr2_restart_resumes_on_the_heavier_branch', 'creation::a_restart_measures_the_interval_from_its_own_instant', 'creator::a_genesis_anchored_pass_refuses_a_non_top_normal_form_block', 'currency::a_restart_consumes_a_pending_re_entry', 'eviction::a_restart_keeps_shared_ancestors'] 13s
+query-notes-any-fault: killed 1 ['query::a_block_that_cannot_be_read_is_unreadable']; with the tests of 081509b it survived (1195 passed)

@@ -1,0 +1,65 @@
+{
+  "node": {
+    "flash": 248940,
+    "ram_static": 101048,
+    "core1_stack": 8192,
+    "links_blockchain": true,
+    "chain_pool": 84824,
+    "peak": 58088,
+    "poll_frame": 4128,
+    "vm_mnemonics": []
+  },
+  "blockchain": {
+    "flash": 170228,
+    "ram": 80384,
+    "stack": {
+      "receive_block": 46248,
+      "initialize_from_storage": 49304,
+      "process_genesis": 49904,
+      "on_tick": 50504,
+      "receive_support": 34248
+    }
+  },
+  "budget": {
+    "limit": 270336,
+    "total": 249434,
+    "margin": 20902,
+    "estimated_rows": {
+      "radio-lib memory-config-medium": 61440,
+      "crypto-lib scratch": 4096,
+      "Core 1 radio tasks (not linked yet)": 10240
+    },
+    "chain_pool": 84824,
+    "pool_overhead": 4440,
+    "task_poll_frame": 4128,
+    "main_stack_available": 93512,
+    "stack_required": 72610,
+    "stack_ok": true,
+    "slot_per_node": 66,
+    "max_nodes_fit": 527
+  },
+  "estimate": {
+    "flash": 248940,
+    "ram_other": 92856,
+    "stack_reserved": 8192,
+    "stack_peak": 58088,
+    "blockchain_added": false
+  },
+  "scheme": "bls-min-pk"
+}
+== node ELF deepest task-poll path (frame B, function)
+     4128  embassy_executor::raw::TaskStorage$LT$F$GT$::poll  [indirect call]
+     8344  moonblokz_node_runtime::found_chain
+     4096  moonblokz_blockchain::api::genesis::genesis_block_one
+      184  moonblokz_chain_types::block::BlockBuilder::build_signed_into
+       24  sign
+     9488  sign
+     3224  moonblokz_crypto::bls_zkcrypto_signer::hash_g2
+     1408  bls12_381::hash_to_curve::map_g2::map_to_curve
+    26288  bls12_381::hash_to_curve::map_g2::map_to_curve_simple_swu
+      232  core::iter::traits::iterator::Iterator::fold
+      184  bls12_381::fp2::Fp2::square
+      336  bls12_381::fp::Fp::mul
+       36  __aeabi_lmul
+        8  __aeabi_memmove4
+      108  compiler_builtins::mem::memmove

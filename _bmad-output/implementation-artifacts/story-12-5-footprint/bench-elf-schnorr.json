@@ -1,0 +1,14 @@
+{
+  "scheme": "schnorr",
+  "flash": 245024,
+  "inputs_bytes": 70888,
+  "vm_mnemonics": [],
+  "entries": {
+    "deepest_task_poll": 35848,
+    "receive_block": 19544,
+    "receive_transaction": 13104,
+    "receive_support": 10768,
+    "initialize_from_storage": 29528,
+    "on_tick": 23576
+  }
+}

@@ -1,0 +1,38 @@
+DEC-616 (fix-blank-slot), 2026-12-24: blockchain 3b5569b on main 578ea94, info 4aa8838; run in copies of the working trees. Mutants: schnorr, full library suite. Footprint: dec-616-footprint/, +8 B flash under each scheme, RAM and stack unchanged.
+bench_inputs self-check bls-min-pk exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1187 filtered out; finished in 9.31s
+bench_inputs self-check bls-min-sig exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1187 filtered out; finished in 7.38s
+bench_inputs self-check schnorr exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1187 filtered out; finished in 0.59s
+clippy bls-min-pk exit=0 
+clippy bls-min-sig exit=0 
+clippy schnorr exit=0 
+fmt --check blockchain exit=0 
+fmt --check node-runtime exit=0 
+miri test init_ exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1182 filtered out; finished in 13.34s
+node-runtime build thumbv6m bls-min-pk exit=0 
+node-runtime build thumbv6m bls-min-sig exit=0 
+node-runtime build thumbv6m schnorr exit=0 
+node-runtime clippy bls-min-pk exit=0 
+node-runtime clippy bls-min-sig exit=0 
+node-runtime clippy schnorr exit=0 
+node-runtime test bls-min-pk exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+node-runtime test bls-min-sig exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+node-runtime test schnorr exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test --lib bls-min-pk exit=0 test result: ok. 1187 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 94.72s
+test --lib bls-min-sig exit=0 test result: ok. 1187 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 77.55s
+test --lib schnorr exit=0 test result: ok. 1187 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.53s
+GATES-DONE
+corrupt-not-noted: killed 20 ['eviction::a_refusal_ends_with_the_slot_that_caused_it', 'eviction::a_release_among_own_branches_evicts_one', 'fact::a_wide_build_confirms_a_filter_match_by_reading_the_block', 'head_mark::a_corrupt_slot_no_longer_blocks_an_extension', 'head_mark::a_gap_leaves_the_comparison_to_what_is_held', 'head_mark::a_joiner_loses_its_configuration_or_its_anchor', 'head_mark::a_lost_head_slot_lowers_the_marked_top', 'head_mark::a_lost_inner_slot_waits_for_its_block'] 44s
+empty-not-noted: killed 2 ['head_mark::a_corrupt_slot_no_longer_blocks_an_extension', 'head_mark::a_lost_slot_is_noted_an_io_error_is_not'] 51s
+io-error-noted: killed 55 ['branch::a_failed_restore_re_enters_collecting', 'carry_forward::an_uncomputable_obligation_makes_nothing', 'chain_config::an_unreadable_config_block_survives_the_lock', 'creation::a_stored_own_child_blocks_a_second_child', 'eviction::an_unreadable_block_counts_as_own', 'eviction::an_unreadable_creator_leaves_the_tie_to_the_hash', 'eviction::in_collecting_own_branches_go_last_for_a_slot', 'eviction::in_collecting_the_lowest_tip_goes_and_the_pick_stays'] 44s
+last-one-noted: killed 1 ['head_mark::a_lost_slot_is_noted_an_io_error_is_not'] 43s
+empty-free-slot-counts-as-released: killed 870 ['acquisition::a_sequence_one_transaction_block_gets_the_ordinary_fr36_credit', 'acquisition::fr2_active_length_is_the_configured_w_not_the_capacity', 'acquisition::fr2_active_length_triggers_at_w', 'acquisition::fr2_genesis_anchored_triggers_processing', 'acquisition::fr2_no_candidate_stays_collecting', 'acquisition::fr2_restart_resumes_on_the_heavier_branch', 'acquisition::fr2_stays_collecting_without_configuration', 'acquisition::fr4_seam_reaches_ready_and_promotes_active'] 22s
+MUT-DONE
+before bls-min-pk exit=0
+before bls-min-sig exit=0
+before schnorr exit=0
+after bls-min-pk exit=0
+after bls-min-sig exit=0
+after schnorr exit=0
+FP-DONE
+
+[exited with code 0]

@@ -1,0 +1,14 @@
+{
+  "scheme": "bls-min-pk",
+  "flash": 335484,
+  "inputs_bytes": 91684,
+  "vm_mnemonics": [],
+  "entries": {
+    "deepest_task_poll": 62064,
+    "receive_block": 45968,
+    "receive_transaction": 37008,
+    "receive_support": 34320,
+    "initialize_from_storage": 55824,
+    "on_tick": 49952
+  }
+}

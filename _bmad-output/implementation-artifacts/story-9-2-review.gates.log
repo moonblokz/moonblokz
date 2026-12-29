@@ -1,0 +1,151 @@
+== 2026-12-20 15:12:32 blockchain 71973bc (story-9-2-chain-config-replay)
+fmt --check exit=0
+clippy schnorr exit=0
+test result: ok. 953 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.81s
+test --lib schnorr exit=0
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 952 filtered out; finished in 0.00s
+bench_inputs self-check schnorr exit=101
+clippy bls-min-sig exit=101
+test result: ok. 953 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.86s
+test --lib bls-min-sig exit=0
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 952 filtered out; finished in 0.00s
+bench_inputs self-check bls-min-sig exit=101
+clippy bls-min-pk exit=101
+test result: ok. 953 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.54s
+test --lib bls-min-pk exit=0
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 952 filtered out; finished in 0.00s
+bench_inputs self-check bls-min-pk exit=101
+== node-runtime 80ffc3b (main)
+fmt --check exit=0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+clippy schnorr exit=0
+build thumbv6m schnorr exit=0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+== 15:16:17 miri blockchain init_
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 948 filtered out; finished in 11.71s
+miri test init_ exit=0
+== done 15:16:44
+== 2026-12-20 15:17:27 re-run after removing three no-op drop() calls in support.rs (drop_non_drop under BLS) and with MOONBLOKZ_BENCH_INPUTS set; Miri result above stands (no unsafe or init change since)
+== 2026-12-20 15:17:29 blockchain 71973bc (story-9-2-chain-config-replay)
+fmt --check exit=0
+clippy schnorr exit=0
+test result: ok. 953 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.81s
+test --lib schnorr exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 952 filtered out; finished in 0.23s
+bench_inputs self-check schnorr exit=0
+clippy bls-min-sig exit=0
+test result: ok. 953 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.82s
+test --lib bls-min-sig exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 952 filtered out; finished in 6.55s
+bench_inputs self-check bls-min-sig exit=0
+clippy bls-min-pk exit=0
+test result: ok. 953 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.67s
+test --lib bls-min-pk exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 952 filtered out; finished in 7.34s
+bench_inputs self-check bls-min-pk exit=0
+== node-runtime 80ffc3b (main)
+fmt --check exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+clippy schnorr exit=0
+build thumbv6m schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+== done 15:20:11
+   (the run above is on 71973bc plus the uncommitted drop() removal, committed as 30950a8; tree identical)
+== 2026-12-20 16:42:15 blockchain bcb3f0d (DEC-536 test): test --lib 954 passed exit=0; clippy schnorr/bls-min-sig/bls-min-pk exit=0/0/0; fmt --check exit=0
+== 2026-12-20 18:20:18 blockchain 9c152b6 (story-9-2-chain-config-replay)
+fmt --check exit=0
+clippy schnorr exit=0
+test result: ok. 958 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.87s
+test --lib schnorr exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 957 filtered out; finished in 0.24s
+bench_inputs self-check schnorr exit=0
+clippy bls-min-sig exit=0
+test result: ok. 958 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 15.89s
+test --lib bls-min-sig exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 957 filtered out; finished in 6.64s
+bench_inputs self-check bls-min-sig exit=0
+clippy bls-min-pk exit=0
+test result: ok. 958 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 18.20s
+test --lib bls-min-pk exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 957 filtered out; finished in 7.57s
+bench_inputs self-check bls-min-pk exit=0
+== node-runtime 80ffc3b (main)
+fmt --check exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+clippy schnorr exit=0
+build thumbv6m schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+== done 18:23:15
+== 18:23:15 miri blockchain init_ (9c152b6)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 953 filtered out; finished in 11.59s
+miri test init_ exit=0
+== done 18:23:25
+== 2026-12-20 19:27:20 blockchain 0b5e551 (story-9-2-chain-config-replay)
+fmt --check exit=0
+clippy schnorr exit=0
+test result: ok. 960 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.89s
+test --lib schnorr exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 959 filtered out; finished in 0.23s
+bench_inputs self-check schnorr exit=0
+clippy bls-min-sig exit=0
+test result: ok. 960 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 16.04s
+test --lib bls-min-sig exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 959 filtered out; finished in 6.70s
+bench_inputs self-check bls-min-sig exit=0
+clippy bls-min-pk exit=0
+test result: ok. 960 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 19.00s
+test --lib bls-min-pk exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 959 filtered out; finished in 7.49s
+bench_inputs self-check bls-min-pk exit=0
+== node-runtime 80ffc3b (main)
+fmt --check exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+clippy schnorr exit=0
+build thumbv6m schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+== done 19:30:40
+== 19:30:51 miri blockchain init_ (0b5e551)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 955 filtered out; finished in 11.67s
+miri test init_ exit=0
+== done 19:31:02

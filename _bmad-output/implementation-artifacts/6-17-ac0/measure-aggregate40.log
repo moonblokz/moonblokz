@@ -1,0 +1,16 @@
+== bls-min-sig
+CHECK decompress ok
+CHECK verify ok
+CHECK verify_pop ok
+OP aggregate40  insns=   275710920 stack=  7176 B
+CHECK aggregate40 ok
+CHECK verify_agg40 ok
+CHECK neg_verify_agg ok
+== bls-min-pk
+CHECK decompress ok
+CHECK verify ok
+CHECK verify_pop ok
+OP aggregate40  insns=  1460960360 stack= 17952 B
+CHECK aggregate40 ok
+CHECK verify_agg40 ok
+CHECK neg_verify_agg ok

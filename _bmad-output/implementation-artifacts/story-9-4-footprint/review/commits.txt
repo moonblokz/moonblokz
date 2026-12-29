@@ -1,0 +1,14 @@
+before: 9987aa9
+before schnorr exit=0
+before bls-min-sig exit=0
+before bls-min-pk exit=0
+after: 1df3236
+after schnorr exit=0
+after bls-min-sig exit=0
+after bls-min-pk exit=0
+done
+after (follow-up): 1bf5bb1
+after schnorr exit=0
+after bls-min-sig exit=0
+after bls-min-pk exit=0
+done follow-up

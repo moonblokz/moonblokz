@@ -1,0 +1,215 @@
+--- /Users/slp/moonblokz/moonblokz-blockchain/src/api/restart.rs	2026-12-26 23:28:12.926128000 +0100
++++ src/api/restart.rs	2026-12-27 06:16:36.112154562 +0100
+@@ -573,6 +573,11 @@
+             };
+             match self.previous_hash_of(tail_idx) {
+                 Ok(prev_hash) => self.chain_heads.set_missing_parent_hash(slot, &prev_hash),
++                Err(_)
++                    if !self.is_ready()
++                        && self.chain_heads.tip_at(slot).is_some_and(|tip| {
++                            self.is_acquisition_candidate(tip, self.fr2_length())
++                        }) => {}
+                 Err(cause) => unread = unread.or(Some((tail_idx, cause))),
+             }
+         }
+--- /Users/slp/moonblokz/moonblokz-blockchain/src/api/acquisition.rs	2026-12-26 23:35:15.401692314 +0100
++++ src/api/acquisition.rs	2026-12-27 06:16:43.192828397 +0100
+@@ -115,10 +115,7 @@
+         // configuration held the active-length condition is not evaluated.
+         // Acceptance keeps `W + 2·H` within the `u32` block-storage capacity
+         // (check 16), so the sum fits a `u32`.
+-        let required = self
+-            .active_chain_length()
+-            .zip(self.verification_horizon())
+-            .map(|(w, h)| w + h);
++        let required = self.fr2_length();
+         let mut candidates = self.tips();
+         for (idx, candidate) in candidates.iter_mut().enumerate() {
+             *candidate = *candidate
+@@ -161,13 +158,20 @@
+     /// then delete its head — a valid block when the segment is still shorter
+     /// than its own chain's `W` (block #0 alone, or a held configuration of
+     /// another chain). A later admission re-evaluates.
+-    fn is_acquisition_candidate(&self, tip: u32, required: Option<u32>) -> bool {
++    pub(super) fn is_acquisition_candidate(&self, tip: u32, required: Option<u32>) -> bool {
+         self.segment(tip).is_some_and(|segment| {
+             (segment.earliest == 0 || required.is_some_and(|required| segment.len >= required))
+                 && self.scan_candidate_chain_config(tip, NONE_REF).0 != NONE_REF
+         })
+     }
+ 
++    /// `W + H`, the length a window-anchored segment needs (DEC-177).
++    pub(super) fn fr2_length(&self) -> Option<u32> {
++        self.active_chain_length()
++            .zip(self.verification_horizon())
++            .map(|(w, h)| w + h)
++    }
++
+     /// The continuous blocks from `tip` down. RAM only.
+     fn segment(&self, tip: u32) -> Option<Segment> {
+         let tip_seq = self.blocks.get(tip)?.sequence();
+--- /Users/slp/moonblokz/moonblokz-blockchain/src/api/tests/head_mark.rs	2026-12-26 23:54:30.501919165 +0100
++++ src/api/tests/head_mark.rs	2026-12-27 06:16:01.156298228 +0100
+@@ -1756,3 +1756,47 @@
+     assert!(!holds(&bc, &seven) && bc.is_ready());
+     assert_eq!(head_of(&bc), (5, hash(&a[5])));
+ }
++
++fn zz_seqs(bc: &Node) -> Vec<u32> {
++    let mut s: Vec<u32> = (0..1000u32).filter_map(|i| bc.blocks.get(i).map(|e| e.sequence())).collect();
++    s.sort();
++    s
++}
++#[test]
++fn zz_trial_leave_ready() {
++    for last in [5u32, 8, 12, 14] {
++        for case in ["none", "one passing error", "lasting error"] {
++            let (mut bc, a, _) = world();
++            let mut prev = hash(&a[5]);
++            for seq in 6..=last {
++                let block = match seq {
++                    6 | 12 => balance_snapshot(&bc, seq, prev),
++                    7 | 13 => chain_config_block_from(seq, prev, &mut window_config_builder(W6)),
++                    _ => transfer(seq, prev, 0, 100 + u64::from(seq)),
++                };
++                take(&mut bc, &block);
++                let now = unpaced_now(&mut bc);
++                bc.on_tick(now);
++                prev = hash(&block);
++                assert_eq!(head_of(&bc).0, seq);
++            }
++            let before = zz_seqs(&bc);
++            match case {
++                "none" => {}
++                "one passing error" => {
++                    let low = (0..1000u32).filter_map(|i| bc.blocks.get(i).map(|e| (e.sequence(), i))).min().unwrap();
++                    bc.storage.unreadable.push(low.1);
++                }
++                _ => bc.storage.unreadable.extend(0..1000u32),
++            }
++            bc.leave_ready(crate::logging::name::<TEST_UTXO_BYTES>(None));
++            bc.storage.unreadable.clear();
++            bc.storage.reads_left.set(u32::MAX);
++            let after = zz_seqs(&bc);
++            let pick = bc.evaluate_stopping_condition().is_some();
++            let zero = bc.on_tick(9_000_000_000);
++            let _ = zero;
++            std::println!("TRIAL head={last} {case}: before={before:?} after={after:?} fr2_pick={pick} ready_after_tick={}", bc.is_ready());
++        }
++    }
++}
+
+# RD3: the old head at a restart with too many tips (rule (b)), blockchain and model
+--- /Users/slp/moonblokz/moonblokz-blockchain/src/api/eviction.rs	2026-12-26 23:28:12.925012000 +0100
++++ src/api/eviction.rs	2026-12-27 06:29:41.778490119 +0100
+@@ -266,7 +266,10 @@
+             return None;
+         }
+         let key = if !self.is_ready() {
+-            (0, 0)
++            // At a rebuild a branch FR2 cannot take goes first: it cannot
++            // be the head the node had.
++            let whole = arriving.is_none() && self.is_acquisition_candidate(tip, self.fr2_length());
++            (u8::from(whole), 0)
+         } else {
+             let (fork, lowest) = self.branch_foot(tip);
+             match self.blocks.get(self.active_chain_head_idx) {
+--- /Users/slp/moonblokz/moonblokz-blockchain/src/api/acquisition.rs	2026-12-26 23:35:15.401692314 +0100
++++ src/api/acquisition.rs	2026-12-27 06:29:41.777575905 +0100
+@@ -115,10 +115,7 @@
+         // configuration held the active-length condition is not evaluated.
+         // Acceptance keeps `W + 2·H` within the `u32` block-storage capacity
+         // (check 16), so the sum fits a `u32`.
+-        let required = self
+-            .active_chain_length()
+-            .zip(self.verification_horizon())
+-            .map(|(w, h)| w + h);
++        let required = self.fr2_length();
+         let mut candidates = self.tips();
+         for (idx, candidate) in candidates.iter_mut().enumerate() {
+             *candidate = *candidate
+@@ -161,13 +158,20 @@
+     /// then delete its head — a valid block when the segment is still shorter
+     /// than its own chain's `W` (block #0 alone, or a held configuration of
+     /// another chain). A later admission re-evaluates.
+-    fn is_acquisition_candidate(&self, tip: u32, required: Option<u32>) -> bool {
++    pub(super) fn is_acquisition_candidate(&self, tip: u32, required: Option<u32>) -> bool {
+         self.segment(tip).is_some_and(|segment| {
+             (segment.earliest == 0 || required.is_some_and(|required| segment.len >= required))
+                 && self.scan_candidate_chain_config(tip, NONE_REF).0 != NONE_REF
+         })
+     }
+ 
++    /// `W + H`, the length a window-anchored segment needs (DEC-177).
++    pub(super) fn fr2_length(&self) -> Option<u32> {
++        self.active_chain_length()
++            .zip(self.verification_horizon())
++            .map(|(w, h)| w + h)
++    }
++
+     /// The continuous blocks from `tip` down. RAM only.
+     fn segment(&self, tip: u32) -> Option<Segment> {
+         let tip_seq = self.blocks.get(tip)?.sequence();
+--- /Users/slp/moonblokz/moonblokz-blockchain/src/api/tests/head_mark.rs	2026-12-26 23:54:30.501919165 +0100
++++ src/api/tests/head_mark.rs	2026-12-27 06:27:37.309482228 +0100
+@@ -1756,3 +1756,27 @@
+     assert!(!holds(&bc, &seven) && bc.is_ready());
+     assert_eq!(head_of(&bc), (5, hash(&a[5])));
+ }
++
++#[test]
++fn zz_trial_evict() {
++    for (name, fragments, with_bad) in [("no invalid", 3u8, false), ("few tips", 0, true), ("full + invalid", 3, true)] {
++        let mut bc = node();
++        let a = active();
++        let r = rival(&a);
++        let r5 = rival_head(&a, &r);
++        for block in a.iter().chain(&r) {
++            take(&mut bc, block);
++        }
++        let mut storage = bc.storage;
++        // The switch to r5 is saved; the crash comes before its mark.
++        put(&mut storage, &r5);
++        if with_bad {
++            put(&mut storage, &forged(&a[5], 9000));
++        }
++        for salt in 0..fragments {
++            put(&mut storage, &orphan(9, 1 + salt));
++        }
++        let (bc, outcome) = restarted(storage);
++        std::println!("TRIAL {name}: {outcome:?} head={} heavier head r5 kept={}", if head_of(&bc) == (5, hash(&r5)) { "r5 (the heavier)" } else if head_of(&bc) == (5, hash(&a[5])) { "a5 (the lighter, earlier head)" } else { "other" }, holds(&bc, &r5));
++    }
++}
+--- /Users/slp/moonblokz/moonblokz-model/blocktree.qnt	2026-12-23 21:30:50.330151265 +0100
++++ /Users/slp/.claude/jobs/b7035c53/tmp/mod/blocktree.qnt	2026-12-27 06:28:13.871307939 +0100
+@@ -385,7 +385,7 @@
+       val pick = restartPick(restartTree(s, m, top), top)
+       val tops = s.filter(b => b.id.in(m) and b.seq == top)
+       val onPick = tops.filter(b => (b.id, b.seq).in(pick.path))
+-      val one = if (RULES.rebuild == 4) fr21Best(tops)
++      val one = if (RULES.rebuild >= 4) fr21Best(tops)
+         else (if (onPick != Set()) onPick else tops).fold(NONE, (r, b) => if (b.hash < r.hash) b else r)
+       if (RULES.rebuild >= 3 and top + 1 >= W) Set(pick.id, one.id) else Set(pick.id)
+     }
+@@ -529,7 +529,10 @@
+         val foreign = cs.filter(c => not(c.del.exists(x => x.creator == LOCAL)))
+         // Own branches go last; the bound itself is hard.
+         val from = if (RULES.rebuild >= 1 and RULES.own == 2 and foreign != Set()) foreign else cs
+-        acc.exclude(from.fold(NO_CAND, (w, c) => if (goesBefore(c, w, GENESIS, true)) c else w).del)
++        // A branch FR2 cannot take goes first: it cannot be the old head.
++        val open = from.filter(c => not(complete(c.h, acc) and c.h.seq >= top))
++        val out = if (RULES.rebuild == 5 and open != Set()) open else from
++        acc.exclude(out.fold(NO_CAND, (w, c) => if (goesBefore(c, w, GENESIS, true)) c else w).del)
+       })
+   }
+ 
+@@ -2085,3 +2088,9 @@
+ module slotLostW6 {
+   import blocktree(FR2_RULE = 3, MAX_TWINS = 2, FALLBACKS = true, CLEAR_ON_RESTORE_FAIL = false, DECAY = false, W = 6, H = 3, MAX_BLOCKS = 16, CAPACITY = 99, MAX_HEADS = 99, RULES = { victim: 1, own: 2, trim: true, tip: true, kin: 3, compete: false, merge: true, rebuild: 3, headOwn: false, yield: 1, single: true }, ORPHANS = true, OWN = false, COLLECT = false, BAD = Set(11, 12), RETRY = 3, LATE = true, LOST = 2, WIPE_MARKED = true).*
+ }
++
++module markLateEvict5 {
++  import blocktree(FR2_RULE = 3, MAX_TWINS = 2, FALLBACKS = true, CLEAR_ON_RESTORE_FAIL = false, DECAY = false, W = 4, H = 2, MAX_BLOCKS = 14, CAPACITY = 8, MAX_HEADS = 3, RULES = { victim: 1, own: 2, trim: true, tip: true, kin: 3, compete: false, merge: true, rebuild: 5, headOwn: false, yield: 1, single: true }, ORPHANS = true, OWN = true, COLLECT = true, BAD = Set(11, 12), RETRY = 0, LATE = true, LOST = 0, WIPE_MARKED = true).*
++
++  run twoMarkedTopsTest = twoMarkedTopsSetup.then(restart).expect(activeHead.id == 5 and evictionSafety)
++}

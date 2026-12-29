@@ -1,0 +1,579 @@
+--- a/moonblokz-mempool/src/lib.rs
++++ b/moonblokz-mempool/src/lib.rs
+@@ -50,7 +50,7 @@
+ /// stays deliberately straightforward for Story 2.1; Story 2.2 may compact this
+ /// further if the architecture §6.8 per-entry budget becomes load-bearing.
+ #[derive(Copy, Clone)]
+-#[cfg_attr(test, derive(PartialEq, Eq))]
++#[cfg_attr(any(test, feature = "test-oracle"), derive(PartialEq, Eq))]
+ struct IndexEntry {
+     // `u32` offsets (DEC-223): the capacity stays at least one block, and a
+     // block-size tier above `u16` needs a compact buffer above 64 KB.
+@@ -123,6 +123,7 @@
+ /// Const generics:
+ /// - `COMPACT_BYTES`: byte-buffer capacity (architecture §5 default: 20160).
+ /// - `MAX_ENTRIES`: maximum number of indexed transactions (default: 128).
++#[cfg_attr(any(test, feature = "test-oracle"), derive(PartialEq, Eq))]
+ pub struct Mempool<const COMPACT_BYTES: usize, const MAX_ENTRIES: usize> {
+     compact_buffer: [u8; COMPACT_BYTES],
+     index: [Option<IndexEntry>; MAX_ENTRIES],
+--- a/moonblokz-mempool/Cargo.toml
++++ b/moonblokz-mempool/Cargo.toml
+@@ -17,6 +17,7 @@
+ block-size-2015 = ["moonblokz-chain-types/block-size-2015"]
+ block-size-65536 = ["moonblokz-chain-types/block-size-65536"]
+ introspection = []
++test-oracle = []
+ # The FR64 log records, through the `log` crate (DEC-625). Only
+ # `src/logging.rs` and the tests know this feature (DEC-634).
+ logging = ["dep:log"]
+--- a/moonblokz-blockchain/Cargo.toml
++++ b/moonblokz-blockchain/Cargo.toml
+@@ -29,6 +29,7 @@
+ # field by field. Never part of a production build.
+ [dev-dependencies]
+ moonblokz-vote = { path = "../moonblokz-vote", default-features = false, features = ["test-oracle"] }
++moonblokz-mempool = { path = "../moonblokz-mempool", default-features = false, features = ["test-oracle"] }
+ # The tests' storage is the in-memory backend.
+ moonblokz-storage = { path = "../moonblokz-storage", default-features = false, features = ["backend-memory"] }
+ 
+--- a/moonblokz-blockchain/src/logging.rs
++++ b/moonblokz-blockchain/src/logging.rs
+@@ -321,6 +321,7 @@
+ 
+ /// The last fault written, so that a repeating one is written when it changes
+ /// (DEC-645). With logging off it has no size.
++#[cfg_attr(test, derive(PartialEq))]
+ pub(crate) struct Told<T: Copy + PartialEq>(Note<core::cell::Cell<Option<T>>>);
+ 
+ impl<T: Copy + PartialEq> Told<T> {
+@@ -347,6 +348,7 @@
+ const _: () = assert!(size_of::<Told<(u32, u32)>>() == 0);
+ 
+ /// The last things told, for an event that every scan meets again.
++#[cfg_attr(test, derive(PartialEq))]
+ pub(crate) struct Seen(Note<core::cell::Cell<([u32; 8], usize)>>);
+ 
+ impl Seen {
+@@ -371,8 +373,10 @@
+ /// The fault of this node that ended the last full check. While the next
+ /// checks end in the same one, their records are `debug!` (DEC-650): every
+ /// received block can start a check.
++#[cfg_attr(test, derive(PartialEq))]
+ pub(crate) struct CheckFault(Note<CheckState>);
+ 
++#[cfg_attr(test, derive(PartialEq))]
+ struct CheckState {
+     last: Option<Why>,
+     repeats: bool,
+--- a/moonblokz-blockchain/src/api/fact.rs
++++ b/moonblokz-blockchain/src/api/fact.rs
+@@ -34,6 +34,7 @@
+ }
+ 
+ /// What the slots of the storage did wrong.
++#[cfg_attr(test, derive(PartialEq))]
+ pub(super) struct SlotFaults {
+     /// The first corrupt or empty slot a read met, until the end of the call
+     /// releases it (DEC-584, DEC-616), else [`NONE_REF`].
+--- a/moonblokz-blockchain/src/api/tests/mod.rs
++++ b/moonblokz-blockchain/src/api/tests/mod.rs
+@@ -66,6 +66,7 @@
+ mod records;
+ mod redissemination;
+ mod replay;
++mod rerun;
+ mod restart;
+ mod rules;
+ mod schedule;
+--- a/moonblokz-blockchain/src/api/tests/genesis.rs
++++ b/moonblokz-blockchain/src/api/tests/genesis.rs
+@@ -394,6 +394,12 @@
+     assert!(replenishment_jitter == spec_replenishment_jitter);
+     assert!(exchange == spec_exchange);
+     assert!(recent_answers == spec_recent_answers);
++    assert!(*mempool == *spec_mempool);
++    assert!(*slot_faults == *spec_slot_faults);
++    for idx in 0..built.storage.capacity() {
++        let (mut x, mut y) = ([0u8; MAX_BLOCK_SIZE], [0u8; MAX_BLOCK_SIZE]);
++        assert!(built.storage.read_block_into(idx, &mut x).ok() == spec.storage.read_block_into(idx, &mut y).ok() && x == y);
++    }
+     // The mempool has no `PartialEq`; both sides are its own in-place `init`
+     // with the same sub-seed and node id, so its observable state compares.
+     assert_eq!(mempool.entry_count(), spec_mempool.entry_count());
+--- a/moonblokz-blockchain/src/api/tests/rerun.rs
++++ b/moonblokz-blockchain/src/api/tests/rerun.rs
+@@ -0,0 +1,473 @@
++//! TRIAL of Story 11.4.
++use super::creation::{pay, INTERVAL};
++use super::intake::transfer_by;
++use super::*;
++use std::cell::{Cell, RefCell};
++use std::string::String;
++use std::vec::Vec;
++use moonblokz_chain_types::calculate_hash;
++
++const SLOTS: usize = 32;
++type Inner = MemoryBackend<{ SLOTS * MAX_BLOCK_SIZE + 8000 }>;
++
++#[derive(Clone, Copy, PartialEq, Debug)]
++enum Fault { Io, Corrupt }
++
++/// Reads are numbered; the listed ones fail. A corrupt slot stays so until written.
++struct Listed { inner: Inner, faults: Vec<(u32, Fault)>, reads: Cell<u32>, corrupt: RefCell<Vec<u32>> }
++
++impl StorageTrait for Listed {
++    fn init(&mut self, k: [u8; PRIVATE_KEY_SIZE], n: u32, p: [u8; INIT_PARAMS_SIZE]) -> Result<(), StorageError> { self.inner.init(k, n, p) }
++    fn save_block(&mut self, idx: u32, block: &Block, flag: bool) -> Result<(), StorageError> {
++        self.corrupt.borrow_mut().retain(|s| *s != idx);
++        self.inner.save_block(idx, block, flag)
++    }
++    fn read_block_into(&self, idx: u32, out: &mut [u8; MAX_BLOCK_SIZE]) -> Result<bool, StorageError> {
++        let n = self.reads.replace(self.reads.get() + 1);
++        match self.faults.iter().find(|(at, _)| *at == n) {
++            Some((_, Fault::Io)) => return Err(StorageError::BackendIo { code: 9 }),
++            Some((_, Fault::Corrupt)) => self.corrupt.borrow_mut().push(idx),
++            None => {}
++        }
++        if self.corrupt.borrow().contains(&idx) { return Err(StorageError::IntegrityFailure); }
++        self.inner.read_block_into(idx, out)
++    }
++    fn mark_block(&mut self, idx: u32) -> Result<(), StorageError> { self.inner.mark_block(idx) }
++    fn is_marked(&self, idx: u32) -> Result<bool, StorageError> { self.inner.is_marked(idx) }
++    fn capacity(&self) -> u32 { self.inner.capacity() }
++    fn set_chain_configuration(&mut self, b: &Block) -> Result<(), StorageError> { self.inner.set_chain_configuration(b) }
++    fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError> { self.inner.load_control_data() }
++}
++
++fn same_store(a: &mut Listed, b: &mut Listed) -> Vec<&'static str> {
++    let mut out = Vec::new();
++    if a.reads != b.reads { out.push("storage reads"); }
++    if a.corrupt != b.corrupt { out.push("corrupt slots"); }
++    for idx in 0..a.capacity() {
++        let (mut x, mut y) = ([0u8; MAX_BLOCK_SIZE], [0u8; MAX_BLOCK_SIZE]);
++        let (p, q) = (a.inner.read_block_into(idx, &mut x), b.inner.read_block_into(idx, &mut y));
++        if x != y || p.ok() != q.ok() || a.inner.is_marked(idx).ok() != b.inner.is_marked(idx).ok() { out.push("slot"); }
++    }
++    let of = |s: &mut Listed| s.inner.load_control_data().ok().map(|d| (d.own_node_id, d.init_params, d.chain_configuration.map(|c| c.serialized_bytes().to_vec())));
++    if of(a) != of(b) { out.push("control plane"); }
++    out
++}
++
++#[derive(Clone)]
++enum Event {
++    Boot, Genesis(Vec<u8>), Block(Vec<u8>), Tx(Vec<u8>), Local(Vec<u8>), Support(Vec<u8>),
++    Request(u32, Vec<u32>), Tick, Fetch,
++    State(Vec<u8>), Balance(u32), Utxos([u8; PUBLIC_KEY_SIZE]), ByHash([u8; 32]), BySequence(u32),
++}
++
++struct Run { node: Chain16<Listed>, seed: u64, last: Option<StoredBlock>, told: Vec<String>, local: u32 }
++
++fn fresh(local: u32, seed: u64, storage: Listed) -> Chain16<Listed> {
++    let crypto = Crypto::new([key_of(local); PRIVATE_KEY_SIZE]).ok().expect("key");
++    let zero = *test_crypto().public_key().serialize();
++    let mut slot = core::mem::MaybeUninit::uninit();
++    Blockchain::init(&mut slot, crypto, storage, empty_chain_config(Chain16::<Listed>::BUILD_LIMITS), local, zero, crate::test_seed(seed));
++    // SAFETY: `init` returned.
++    unsafe { slot.assume_init() }
++}
++
++impl Run {
++    fn new(local: u32, seed: u64, faults: &[(u32, Fault)]) -> Self {
++        let mut inner = Inner::new();
++        inner.init([key_of(local); PRIVATE_KEY_SIZE], local, [0; INIT_PARAMS_SIZE]).ok().expect("init");
++        let storage = Listed { inner, faults: faults.to_vec(), reads: Cell::new(0), corrupt: RefCell::default() };
++        Run { node: fresh(local, seed, storage), seed, last: None, told: Vec::new(), local }
++    }
++    fn step(self, event: &Event, now: u64) -> Self {
++        let Run { mut node, seed, mut last, mut told, local } = self;
++        let at = |n: NextCall| match n { NextCall::At(t) => Some(t), NextCall::Idle => None };
++        let tx = |b: &[u8]| TransactionView::from_bytes(b).expect("tx").as_bytes().len();
++        let mut buf = [0u8; MAX_BLOCK_SIZE];
++        let shown = |r: Result<BlockView<'_>, BlockQueryError>| std::format!("{:?}", r.map(|v| calculate_hash(v.serialized_bytes())));
++        let text = match event {
++            Event::Boot => { node = fresh(local, seed, node.storage); let (o, n) = node.initialize_from_storage(now); std::format!("{o:?} {:?}", at(n)) }
++            Event::Genesis(c) => match node.process_genesis(CURRENCY, c) { Ok(g) => std::format!("genesis {:?}", g.block_one.view().hash()), Err(_) => "refused".into() },
++            Event::Block(b) => { let b = Block::from_bytes(b).ok().expect("block"); let (o, n) = node.receive_block(b.view(), now); std::format!("{o:?} {:?}", at(n)) }
++            Event::Tx(b) => { tx(b); let (o, n) = node.receive_transaction(TransactionView::from_bytes(b).unwrap(), now); std::format!("{o:?} {:?}", at(n)) }
++            Event::Local(b) => { let (o, n) = node.submit_local_transaction(TransactionView::from_bytes(b).unwrap(), now); std::format!("{o:?} {:?}", at(n)) }
++            Event::Support(b) => { let (o, n) = node.receive_support(SupportView::from_bytes(b).unwrap(), now); std::format!("{o:?} {:?}", at(n)) }
++            Event::Request(r, k) => { let (o, n) = node.receive_replenishment_request(*r, k, now); std::format!("{o:?} {:?}", at(n)) }
++            Event::Tick => { let (o, n) = node.on_tick(now); let t = std::format!("{o:?} {:?}", at(n)); if let TickOutcome::SendCreatedBlock(s) | TickOutcome::RelayReleasedBlock(s) = o { last = Some(s) } t }
++            Event::Fetch => std::format!("{:?}", node.stored_block(last.as_ref().expect("a block"), &mut buf).map(|v| calculate_hash(v.serialized_bytes()))),
++            Event::State(b) => std::format!("{:?}", node.query_transaction_state(&TransactionView::from_bytes(b).unwrap())),
++            Event::Balance(n) => std::format!("{:?}", node.query_balance(*n)),
++            Event::Utxos(a) => { let mut all = Vec::new(); let r = node.query_address_utxos(a, |u| all.push(u)); std::format!("{r:?} {all:?}") }
++            Event::ByHash(h) => shown(node.query_block_by_hash(h, &mut buf)),
++            Event::BySequence(s) => shown(node.query_block_by_sequence(*s, &mut buf)),
++        };
++        told.push(text);
++        Run { node, seed, last, told, local }
++    }
++    fn all(mut self, events: &[(u64, Event)]) -> Self { for (now, e) in events { self = self.step(e, *now); } self }
++}
++
++fn differences(a: &mut Chain16<Listed>, b: &mut Chain16<Listed>) -> Vec<&'static str> {
++    let mut out = same_store(&mut a.storage, &mut b.storage);
++    let Blockchain {
++        crypto: a_crypto,
++        storage: _,
++        chain_config: a_chain_config,
++        local_node_id: a_local_node_id,
++        node_zero_public_key: a_node_zero_public_key,
++        lifecycle_phase: a_lifecycle_phase,
++        restart_refused: a_restart_refused,
++        blocks: a_blocks,
++        chain_heads: a_chain_heads,
++        node_info: a_node_info,
++        vote_engine: a_vote_engine,
++        last_parent_request_emit_timestamp: a_last_parent_request_emit_timestamp,
++        t_accept: a_t_accept,
++        grace_base: a_grace_base,
++        grace_state: a_grace_state,
++        grace_marker: a_grace_marker,
++        last_emit_ms: a_last_emit_ms,
++        run_obligation: a_run_obligation,
++        run_obligation_tip: a_run_obligation_tip,
++        next_obligation: a_next_obligation,
++        active_chain_head_idx: a_active_chain_head_idx,
++        tentative_config_block_idx: a_tentative_config_block_idx,
++        snake_chain_tail_idx: a_snake_chain_tail_idx,
++        active_branch_value: a_active_branch_value,
++        circulating_currency: a_circulating_currency,
++        active_set: a_active_set,
++        non_conflict: a_non_conflict,
++        support_dedupe: a_support_dedupe,
++        approval: a_approval,
++        active_open_run: a_active_open_run,
++        reentry_due: a_reentry_due,
++        reentry_cause: a_reentry_cause,
++        slot_faults: a_slot_faults,
++        stalled: a_stalled,
++        creation_told: a_creation_told,
++        approval_told: a_approval_told,
++        support_off_told: a_support_off_told,
++        grace_told: a_grace_told,
++        twins_told: a_twins_told,
++        parent_told: a_parent_told,
++        check_fault: a_check_fault,
++        reevaluation_due: a_reevaluation_due,
++        mempool: a_mempool,
++        redissemination: a_redissemination,
++        replenishment_at: a_replenishment_at,
++        replenishment_jitter: a_replenishment_jitter,
++        exchange: a_exchange,
++        recent_answers: a_recent_answers,
++    } = &*a;
++    let Blockchain {
++        crypto: b_crypto,
++        storage: _,
++        chain_config: b_chain_config,
++        local_node_id: b_local_node_id,
++        node_zero_public_key: b_node_zero_public_key,
++        lifecycle_phase: b_lifecycle_phase,
++        restart_refused: b_restart_refused,
++        blocks: b_blocks,
++        chain_heads: b_chain_heads,
++        node_info: b_node_info,
++        vote_engine: b_vote_engine,
++        last_parent_request_emit_timestamp: b_last_parent_request_emit_timestamp,
++        t_accept: b_t_accept,
++        grace_base: b_grace_base,
++        grace_state: b_grace_state,
++        grace_marker: b_grace_marker,
++        last_emit_ms: b_last_emit_ms,
++        run_obligation: b_run_obligation,
++        run_obligation_tip: b_run_obligation_tip,
++        next_obligation: b_next_obligation,
++        active_chain_head_idx: b_active_chain_head_idx,
++        tentative_config_block_idx: b_tentative_config_block_idx,
++        snake_chain_tail_idx: b_snake_chain_tail_idx,
++        active_branch_value: b_active_branch_value,
++        circulating_currency: b_circulating_currency,
++        active_set: b_active_set,
++        non_conflict: b_non_conflict,
++        support_dedupe: b_support_dedupe,
++        approval: b_approval,
++        active_open_run: b_active_open_run,
++        reentry_due: b_reentry_due,
++        reentry_cause: b_reentry_cause,
++        slot_faults: b_slot_faults,
++        stalled: b_stalled,
++        creation_told: b_creation_told,
++        approval_told: b_approval_told,
++        support_off_told: b_support_off_told,
++        grace_told: b_grace_told,
++        twins_told: b_twins_told,
++        parent_told: b_parent_told,
++        check_fault: b_check_fault,
++        reevaluation_due: b_reevaluation_due,
++        mempool: b_mempool,
++        redissemination: b_redissemination,
++        replenishment_at: b_replenishment_at,
++        replenishment_jitter: b_replenishment_jitter,
++        exchange: b_exchange,
++        recent_answers: b_recent_answers,
++    } = &*b;
++    let mut check = |same: bool, name| if !same { out.push(name) };
++    check(a_crypto.public_key().serialize() == b_crypto.public_key().serialize(), "crypto");
++    check(a_chain_config.tentative_content() == b_chain_config.tentative_content() && a_chain_config.durable_content() == b_chain_config.durable_content(), "chain_config");
++    check(a_local_node_id == b_local_node_id, "local_node_id");
++    check(a_node_zero_public_key == b_node_zero_public_key, "node_zero_public_key");
++    check(a_lifecycle_phase == b_lifecycle_phase, "lifecycle_phase");
++    check(a_restart_refused == b_restart_refused, "restart_refused");
++    check(a_blocks == b_blocks, "blocks");
++    check(a_chain_heads == b_chain_heads, "chain_heads");
++    check(a_node_info == b_node_info, "node_info");
++    check(a_vote_engine == b_vote_engine, "vote_engine");
++    check(a_last_parent_request_emit_timestamp == b_last_parent_request_emit_timestamp, "last_parent_request_emit_timestamp");
++    check(a_t_accept == b_t_accept, "t_accept");
++    check(a_grace_base == b_grace_base, "grace_base");
++    check(a_grace_state == b_grace_state, "grace_state");
++    check(a_grace_marker == b_grace_marker, "grace_marker");
++    check(a_last_emit_ms == b_last_emit_ms, "last_emit_ms");
++    check(a_run_obligation == b_run_obligation, "run_obligation");
++    check(a_run_obligation_tip == b_run_obligation_tip, "run_obligation_tip");
++    check(a_next_obligation == b_next_obligation, "next_obligation");
++    check(a_active_chain_head_idx == b_active_chain_head_idx, "active_chain_head_idx");
++    check(a_tentative_config_block_idx == b_tentative_config_block_idx, "tentative_config_block_idx");
++    check(a_snake_chain_tail_idx == b_snake_chain_tail_idx, "snake_chain_tail_idx");
++    check(a_active_branch_value == b_active_branch_value, "active_branch_value");
++    check(a_circulating_currency == b_circulating_currency, "circulating_currency");
++    check(a_active_set == b_active_set, "active_set");
++    check(a_non_conflict == b_non_conflict, "non_conflict");
++    check(a_support_dedupe == b_support_dedupe, "support_dedupe");
++    check(a_approval == b_approval, "approval");
++    check(a_active_open_run == b_active_open_run, "active_open_run");
++    check(a_reentry_due == b_reentry_due, "reentry_due");
++    check(a_reentry_cause == b_reentry_cause, "reentry_cause");
++    check(a_slot_faults == b_slot_faults, "slot_faults");
++    check(a_stalled == b_stalled, "stalled");
++    check(a_creation_told == b_creation_told, "creation_told");
++    check(a_approval_told == b_approval_told, "approval_told");
++    check(a_support_off_told == b_support_off_told, "support_off_told");
++    check(a_grace_told == b_grace_told, "grace_told");
++    check(a_twins_told == b_twins_told, "twins_told");
++    check(a_parent_told == b_parent_told, "parent_told");
++    check(a_check_fault == b_check_fault, "check_fault");
++    check(a_reevaluation_due == b_reevaluation_due, "reevaluation_due");
++    check(a_mempool == b_mempool, "mempool");
++    check(a_redissemination == b_redissemination, "redissemination");
++    check(a_replenishment_at == b_replenishment_at, "replenishment_at");
++    check(a_replenishment_jitter == b_replenishment_jitter, "replenishment_jitter");
++    check(a_exchange == b_exchange, "exchange");
++    check(a_recent_answers == b_recent_answers, "recent_answers");
++    out
++}
++
++struct Tape { run: Option<Run>, events: Vec<(u64, Event)> }
++impl Tape {
++    fn new(local: u32, faults: &[(u32, Fault)]) -> Self { Tape { run: Some(Run::new(local, 7, faults)), events: Vec::new() } }
++    fn put(&mut self, now: u64, e: Event) -> String {
++        let run = self.run.take().unwrap().step(&e, now);
++        let text = run.told.last().unwrap().clone();
++        std::println!("{:>3} {now} reads={} {}", self.events.len(), run.node.storage.reads.get(), &text[..text.len().min(150)]);
++        self.events.push((now, e)); self.run = Some(run); text
++    }
++    fn block(&mut self, now: u64, b: &Block) -> String { self.put(now, Event::Block(b.serialized_bytes().to_vec())) }
++}
++
++fn node_one(faults: &[(u32, Fault)]) -> Tape {
++    let (_, _, blocks) = support_chain(1);
++    let mut t = Tape::new(1, faults);
++    t.put(0, Event::Boot);
++    let mut now = 1_000;
++    for i in [1usize, 0, 2, 4, 3, 5] {
++        now += INTERVAL;
++        t.block(now, &blocks[i]);
++        t.put(now + 200_000, Event::Tick);
++    }
++    let txs: Vec<_> = (0..24u64).map(|k| pay(10 + k, TEST_TRANSFER_FEE + (k % 5) as u32, k)).collect();
++    for x in &txs { now += 10; t.put(now, Event::Tx(x.as_bytes().to_vec())); }
++    let own = transfer_by(1, key_of(1), 0, 9, 5, TEST_TRANSFER_FEE, 0, 1);
++    t.put(now + 1, Event::Local(own.as_bytes().to_vec()));
++    for r in 0..3 { t.put(now + 2, Event::Request(3 + r, Vec::new())); }
++    t.put(now + 3, Event::State(txs[0].as_bytes().to_vec()));
++    now += INTERVAL;
++    for _ in 0..3 { t.put(now, Event::Tick); now += 1; }
++    t
++}
++
++fn finish(mut t: Tape, mut now: u64) -> Tape {
++    for n in 0..3 { t.put(now, Event::Balance(n)); }
++    t.put(now, Event::Utxos([1; PUBLIC_KEY_SIZE]));
++    for s in 0..8 { t.put(now, Event::BySequence(s)); }
++    for _ in 0..3 { now += INTERVAL; t.put(now, Event::Tick); }
++    t.put(now, Event::Boot);
++    for _ in 0..3 { now += INTERVAL; t.put(now, Event::Tick); }
++    for s in 0..8 { t.put(now, Event::BySequence(s)); }
++    t.put(now + 1, Event::Tick);
++    t
++}
++
++#[test]
++fn trial_same_seed() {
++    roomy(|| {
++        for faults in [&[][..], &[(20, Fault::Io), (43, Fault::Corrupt)][..]] {
++            let t = finish(node_one(faults), 9_000_000);
++            logging::listen();
++            let mut a = Run::new(1, 7, faults).all(&t.events);
++            let la = logging::heard();
++            logging::listen();
++            let mut b = Run::new(1, 7, faults).all(&t.events);
++            let lb = logging::heard();
++            assert_eq!(a.told, b.told); assert_eq!(la, lb);
++            std::println!("lines {}", la.len());
++            assert_eq!(differences(&mut a.node, &mut b.node), Vec::<&str>::new());
++            assert_eq!(differences(&mut a.node, &mut t.run.unwrap().node), Vec::<&str>::new());
++        }
++    });
++}
++
++#[test]
++fn trial_other_seed() {
++    roomy(|| {
++        let t = node_one(&[]);
++        for cut in [13, 37, 38, 42, t.events.len()] {
++            for seed in [8, 9, 10] {
++            let mut a = Run::new(1, 7, &[]).all(&t.events[..cut]);
++            let mut b = Run::new(1, seed, &[]).all(&t.events[..cut]);
++            let said: Vec<_> = (0..cut).filter(|i| a.told[*i] != b.told[*i]).collect();
++            std::println!("SEED {seed} cut {cut}: told differs at {said:?}; fields {:?}", differences(&mut a.node, &mut b.node));
++            }
++        }
++    });
++}
++
++fn quiet(t: &mut Tape, now: u64, e: Event) -> String { t.put(now, e) }
++
++fn check(name: &str, t: Tape, local: u32, faults: &[(u32, Fault)]) {
++    logging::listen();
++    let mut a = Run::new(local, 7, faults).all(&t.events);
++    let la = logging::heard();
++    logging::listen();
++    let mut b = Run::new(local, 7, faults).all(&t.events);
++    assert_eq!(la, logging::heard());
++    for l in &la { std::println!("LINE {name} {l}"); }
++    assert_eq!(a.told, b.told);
++    assert_eq!(differences(&mut a.node, &mut b.node), Vec::<&str>::new());
++    assert_eq!(differences(&mut a.node, &mut t.run.unwrap().node), Vec::<&str>::new());
++    std::println!("== {name}: {} events, {} lines, answers {}, lines digest {}", t.events.len(), la.len(),
++        std::format!("{:02x?}", &calculate_hash(a.told.join("\n").as_bytes())[..6]), std::format!("{:02x?}", &calculate_hash(la.join("\n").as_bytes())[..6]));
++}
++
++#[test]
++fn trial_founder() { roomy(|| {
++    let mut t = Tape::new(0, &[]);
++    t.put(0, Event::Boot);
++    t.put(5, Event::Genesis(window_config_builder(16).content().to_vec()));
++    t.put(6, Event::Tick);
++    let reg = registration_tx(1, 0, 1, NODE_ONE_KEY);
++    t.put(7, Event::Local(reg.as_bytes().to_vec()));
++    t.put(7 + INTERVAL, Event::Tick);
++    t.put(8 + INTERVAL, Event::Fetch);
++    t.put(9 + INTERVAL, Event::Tick);
++    check("founder", t, 0, &[]);
++}); }
++
++#[test]
++fn trial_supporter() { roomy(|| {
++    let (g, _, blocks) = support_chain(3);
++    let mut t = Tape::new(3, &[]);
++    let mut now = 0;
++    t.put(0, Event::Boot);
++    for i in [1usize, 0, 2, 3, 4, 5] { now += INTERVAL; t.block(now, &blocks[i]); }
++    let high = pay(50, 4 * TEST_TRANSFER_FEE, 5);
++    t.put(now + 1, Event::Tx(high.as_bytes().to_vec()));
++    for k in 0..3 { t.put(now + 1, Event::Tx(pay(60 + k, 3 * TEST_TRANSFER_FEE, k).as_bytes().to_vec())); }
++    for r in 0..3 { t.put(now + 2, Event::Request(4 + r, Vec::new())); }
++    now += INTERVAL;
++    let light = deviation_after(&g, &blocks[5], 2, 3);
++    t.block(now, &light);
++    let heavy = deviation_after(&g, &blocks[5], 5, 4);
++    t.block(now + 1, &heavy);
++    for m in [0u32, 1, 4] { t.put(now + 2, Event::Support(body_of(&support_by(m, 5, 6, heavy.view().hash())).to_vec())); }
++    t.put(now + 3, Event::Support(body_of(&forged(support_by(1, 2, 6, light.view().hash()))).to_vec()));
++    let n6 = normal_after(&g, &blocks[5], 1, 60);
++    t.block(now + 4, &n6);
++    t.put(now + 5, Event::Tick);
++    check("supporter", t, 3, &[]);
++}); }
++
++#[test]
++fn trial_proposer() { roomy(|| {
++    let (_, _, blocks) = support_chain(5);
++    let mut t = Tape::new(5, &[]);
++    let mut now = 0;
++    t.put(0, Event::Boot);
++    for i in [1usize, 0, 2, 3, 4, 5] { now += INTERVAL; t.block(now, &blocks[i]); }
++    t.put(now + 1, Event::Tx(pay(50, 4 * TEST_TRANSFER_FEE, 5).as_bytes().to_vec()));
++    for _ in 0..12 {
++        now += 200_000;
++        let said = t.put(now, Event::Tick);
++        if said.contains("SendCreatedBlock") { break; }
++    }
++    t.put(now, Event::Fetch);
++    let node = &t.run.as_ref().unwrap().node;
++    let (members, head) = (node.approval.members().to_vec(), head_of(node));
++    std::println!("members {members:?} head {}", head.0);
++    for m in members { t.put(now + 5, Event::Support(body_of(&support_by(m, 5, head.0, head.1)).to_vec())); }
++    for k in 0..3 { t.put(now + 6 + k, Event::Tick); }
++    t.put(now + 9, Event::Fetch);
++    check("proposer", t, 5, &[]);
++}); }
++
++/// The answer read for the radio notes a corrupt slot like a query.
++#[test]
++fn trial_fetch_changes_state() { roomy(|| {
++    for faults in [&[][..], &[(78u32, Fault::Corrupt)][..]] {
++        let mut t = node_one(faults);
++        let now = 6_400_000;
++        t.put(now, Event::Fetch);
++        std::println!("noted {}", t.run.as_ref().unwrap().node.slot_faults.corrupt.get());
++        let ready = |t: &Tape| t.run.as_ref().unwrap().node.is_ready();
++        let before = ready(&t);
++        t.put(now + 1, Event::Tick);
++        std::println!("ready {before} -> {}", ready(&t));
++        check("fetch", t, 1, faults);
++    }
++}); }
++
++/// Two runs that say the same and differ inside.
++#[test]
++fn trial_hidden_difference() { roomy(|| {
++    use rand_xoshiro::rand_core::RngCore;
++    let t = node_one(&[]);
++    let mut a = Run::new(1, 7, &[]).all(&t.events[..13]);
++    let mut b = Run::new(1, 7, &[]).all(&t.events[..13]);
++    b.node.exchange.next_u64();
++    a = a.step(&Event::Tick, 5_700_500); b = b.step(&Event::Tick, 5_700_500);
++    std::println!("told equal {} fields {:?}", a.told == b.told, differences(&mut a.node, &mut b.node));
++}); }
++
++/// Another seed: another own block, and a peer takes either.
++#[test]
++fn trial_either_block_is_valid() { roomy(|| {
++    let t = node_one(&[]);
++    let mut made = Vec::new();
++    for seed in 7..11 {
++        let run = Run::new(1, seed, &[]).all(&t.events);
++        let head = active_block_at(&run.node, head_of(&run.node).0);
++        let (_, mut peer, _) = support_chain(3);
++        let took = receive(&mut peer, &head);
++        std::println!("seed {seed}: #{} {:02x?} peer {took:?}", head.view().sequence(), &head.view().hash()[..4]);
++        made.push(head.view().hash());
++    }
++}); }
++
++/// D21: other instants, the same order of requests.
++#[test]
++fn trial_other_instants() {
++    let run = |arrivals: [u64; 3], ticks: [u64; 3]| {
++        let mut bc = new_test_chain();
++        for (seq, at) in [7u32, 5, 9].into_iter().zip(arrivals) { bc.receive_block(node_transfer_block(seq, 3, seq - 1, 7).view(), at); }
++        ticks.map(|t| match bc.on_tick(t).0 { TickOutcome::SendParentRecoveryRequest(r) => Some(r.claimed_parent_sequence()), _ => None })
++    };
++    for (a, t) in [([0; 3], [1_000_000, 2_000_000, 3_000_000]), ([5, 900, 70_000], [1_000_000, 2_000_000, 3_000_000]), ([1, 2, 3], [77_777, 1_234_567, 9_000_001]), ([9, 9, 9], [u64::MAX / 4, u64::MAX / 3, u64::MAX / 2])] {
++        std::println!("{a:?} {t:?} -> {:?}", run(a, t));
++    }
++}

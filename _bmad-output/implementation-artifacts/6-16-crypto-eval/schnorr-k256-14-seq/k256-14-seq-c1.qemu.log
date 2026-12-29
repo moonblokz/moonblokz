@@ -1,0 +1,8 @@
+k256-14-seq-c1 CAL ticks_for_2M_insns=50000
+k256-14-seq-c1 OP keygen ticks=301501 stack=5476
+k256-14-seq-c1 OP sign ticks=302575 stack=5644
+k256-14-seq-c1 OP decompress ticks=24855 stack=1140
+k256-14-seq-c1 OP verify ticks=374896 stack=10036
+k256-14-seq-c1 OP aggregate40 ticks=27453 stack=3632
+k256-14-seq-c1 OP aggverify40 ticks=24487622 stack=6268
+k256-14-seq-c1 DONE

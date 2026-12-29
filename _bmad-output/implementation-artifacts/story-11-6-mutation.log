@@ -1,0 +1,581 @@
+# Story 11.6 mutation run, 2026-12-27 (Schnorr, logging on; vote and mempool in the second part).
+# blockchain 5f880b4, baseline 1316 passed. One build holds all mutants, each is switched on by a number. A mutant runs against every test that reaches its place
+# (found by a coverage run), so a test left out could not have seen it. `killed n`: n tests fail. `SURVIVED n`: n tests reach it, none fails. `UNREACHED`: no test reaches it.
+# `record`: the record is renamed; `word`: a word is replaced; `cause A->B`: a typed reason is replaced by its neighbour; `logic`: see the name.
+# killed 250, SURVIVED 53, UNREACHED 56, of 359
+
+## Not killed, by reason (AC2.3, AC9, DEC-511; read from the code, not proven by a run; corrected by the code review, see the end)
+
+# a guard for a broken block table, builder, key or slot content the code has judged already; no input of a test gets there
+UNREACHED	record impossible api/acquisition.rs:413
+UNREACHED	word impossible site=check-without-configuration api/acquisition.rs:413
+UNREACHED	record impossible api/admission.rs:693
+UNREACHED	word impossible site=unparsable-view api/admission.rs:693
+UNREACHED	record impossible api/creation.rs:666
+UNREACHED	word impossible site=fill-builder api/creation.rs:666
+UNREACHED	word signing api/creation.rs:88
+UNREACHED	word replaced api/proposer.rs:97
+UNREACHED	word unparsable api/restart.rs:627
+UNREACHED	record impossible api/switch.rs:586
+UNREACHED	record impossible api/switch.rs:690
+UNREACHED	word impossible site=switch-release api/switch.rs:690
+UNREACHED	word next-block api/switch.rs:627
+UNREACHED	word tail api/switch.rs:641
+UNREACHED	word release api/switch.rs:696
+
+# the word is not visible: a start value, or a reason noted while the node is not Ready, where record 23 is silent, and replaced at the next Ready entry
+SURVIVED 1056	word reset api/acquisition.rs:619
+SURVIVED 31	word full-check api/evidence.rs:596
+SURVIVED 1153	word none api/genesis.rs:281
+SURVIVED 1	word none api/genesis.rs:368
+SURVIVED 3	word no-window api/mod.rs:1196
+SURVIVED 144	word none api/switch.rs:55
+SURVIVED 115	word none api/switch.rs:699
+UNREACHED	word no-window api/window.rs:427
+UNREACHED	word no-window api/window.rs:475
+
+# the caller checked it before (Ready, a configured chain, a due block with its kind, a held head or parent, a top creator, room below the size limit), so the guard has nothing to catch
+SURVIVED 45	cause CreationFault::NoConfiguration->SequenceCeiling api/balance.rs:130
+SURVIVED 44	cause CreationFault::MissingKey->NoRoom api/balance.rs:150
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/balance.rs:154
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/balance.rs:159
+SURVIVED 118	cause CreationFault::MissingBlock->Unreadable api/creation.rs:627
+SURVIVED 118	cause CreationFault::NoConfiguration->SequenceCeiling api/creation.rs:631
+SURVIVED 13	cause CreationFault::NoTop->WrongKind api/creation.rs:643
+UNREACHED	cause CreationFault::NoConfiguration->SequenceCeiling api/creation.rs:703
+UNREACHED	cause CreationFault::MissingBlock->Unreadable api/creation.rs:728
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/creation.rs:733
+UNREACHED	cause CreationFault::NoRoom->Content api/creation.rs:735
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/creation.rs:748
+SURVIVED 35	cause NotAnswered::NoConfiguration->NoNextBlock api/exchange.rs:213
+SURVIVED 35	cause NotAnswered::NoConfiguration->NoNextBlock api/exchange.rs:217
+UNREACHED	cause NotOpened::NoSubgroup->NotReady api/proposer.rs:81
+SURVIVED 179	cause NotOpened::NoConfiguration->MissingBlock api/proposer.rs:133
+SURVIVED 179	cause NotOpened::MissingBlock->Unreadable api/proposer.rs:146
+SURVIVED 177	cause NotOpened::MissingBlock->Unreadable api/proposer.rs:168
+SURVIVED 176	cause NotOpened::NoSubgroup->NotReady api/proposer.rs:214
+UNREACHED	cause CreationFault::MissingBlock->Unreadable api/proposer.rs:351
+UNREACHED	cause CreationFault::NoConfiguration->SequenceCeiling api/proposer.rs:352
+SURVIVED 122	cause CreationFault::SequenceCeiling->NoTop api/proposer.rs:400
+UNREACHED	cause CreationError::NotHead->Restore api/proposer.rs:720
+UNREACHED	cause CreationFault::WrongKind->FeeDeclined api/replay.rs:64
+SURVIVED 60	cause CreationFault::NoConfiguration->SequenceCeiling api/replay.rs:72
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/replay.rs:79
+UNREACHED	cause CreationFault::NothingOwed->CreditOverflow api/replay.rs:105
+SURVIVED 6	cause CreationFault::NoConfiguration->SequenceCeiling api/replay.rs:125
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/replay.rs:136
+SURVIVED 18	cause CreationFault::MissingBlock->Unreadable api/replay.rs:156
+SURVIVED 24	cause CreationFault::MissingBlock->Unreadable api/replay.rs:234
+SURVIVED 24	cause CreationFault::NoConfiguration->SequenceCeiling api/replay.rs:238
+SURVIVED 24	cause CreationFault::MissingBlock->Unreadable api/replay.rs:243
+SURVIVED 24	cause CreationFault::SequenceCeiling->NoTop api/replay.rs:249
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/sibling.rs:161
+UNREACHED	cause CreationFault::WrongKind->FeeDeclined api/sibling.rs:218
+SURVIVED 158	cause ApprovalEnd::BlockDeleted->ParentNotActive api/support.rs:436
+SURVIVED 905	cause Withheld::MissingBlock->Unreadable api/support.rs:835
+SURVIVED 905	cause Withheld::NotReady->ActiveSetOff api/support.rs:840
+SURVIVED 454	cause Withheld::ParentNotActive->NotAdmitted api/support.rs:892
+SURVIVED 405	cause Withheld::NoDeviation->EvidenceHeld api/support.rs:957
+UNREACHED	cause TxCause::MissingHead->SequenceCeiling api/transaction_intake.rs:228
+UNREACHED	cause CreationFault::TwinUnjudged->NotDue api/twin.rs:253
+UNREACHED	cause CreationFault::NoRoom->Content api/twin.rs:302
+SURVIVED 20	cause CreationFault::MissingBlock->Unreadable api/twin.rs:307
+SURVIVED 20	cause CreationFault::Content->TwinUnjudged api/twin.rs:325
+SURVIVED 20	cause CreationFault::NoConfiguration->SequenceCeiling api/twin.rs:341
+SURVIVED 5	cause CreationFault::NoTop->WrongKind api/twin.rs:362
+SURVIVED 25	cause CreationFault::NoConfiguration->SequenceCeiling api/window.rs:217
+UNREACHED	cause CreationFault::FeeDeclined->NothingOwed api/window.rs:221
+SURVIVED 25	cause CreationFault::WrongKind->FeeDeclined api/window.rs:230
+SURVIVED 24	cause CreationFault::NoRoom->Content api/window.rs:250
+
+# the step of one of the causes of this list; the step cannot be seen without its cause
+UNREACHED	cause CreationError::Header->CarryForward api/creation.rs:703
+UNREACHED	cause CreationError::CarryForward->Build api/creation.rs:725
+UNREACHED	cause CreationError::Build->Project api/replay.rs:105
+SURVIVED 6	cause CreationError::Build->Project api/replay.rs:125
+SURVIVED 18	cause CreationError::Build->Project api/replay.rs:156
+SURVIVED 24	cause CreationError::Project->Header api/replay.rs:186
+SURVIVED 24	cause CreationError::Build->Project api/replay.rs:230
+SURVIVED 24	cause CreationError::Header->CarryForward api/replay.rs:249
+UNREACHED	cause CreationError::Build->Project api/twin.rs:253
+SURVIVED 20	cause CreationError::Build->Project api/twin.rs:258
+SURVIVED 5	cause CreationError::Header->CarryForward api/twin.rs:261
+UNREACHED	cause CreationError::Build->Project api/twin.rs:302
+SURVIVED 20	cause CreationError::Header->CarryForward api/twin.rs:307
+SURVIVED 15	cause CreationError::Header->CarryForward api/twin.rs:311
+SURVIVED 20	cause CreationError::Build->Project api/twin.rs:325
+
+# the vote engine would have to refuse a block it has just accepted (deferred-work, Story 11.2)
+UNREACHED	word vote-fault api/pacing.rs:168
+UNREACHED	word vote-fault api/proposer.rs:1017
+UNREACHED	word vote-fault api/step.rs:640
+UNREACHED	word vote-fault api/switch.rs:1148
+
+# a local fault no test sets: a read that fails after the same call has read this block, or its branch, already
+SURVIVED 176	cause NotOpened::Unreadable->ParentNotActive api/proposer.rs:194
+SURVIVED 122	cause CreationFault::Unreadable->NoConfiguration api/proposer.rs:431
+SURVIVED 122	cause CreationFault::Rewind->CreatorNotTop api/proposer.rs:433
+SURVIVED 24	cause CreationFault::Rewind->CreatorNotTop api/replay.rs:186
+UNREACHED	cause CreationError::Restore->Sign api/replay.rs:209
+UNREACHED	cause CreationFault::Unreadable->NoConfiguration api/replay.rs:246
+UNREACHED	cause CreationError::Restore->Sign api/sibling.rs:81
+UNREACHED	cause CreationError::Restore->Sign api/sibling.rs:87
+UNREACHED	cause SupportRefusal::SignatureInvalid->RestartRefused api/support.rs:321
+SURVIVED 20	cause CreationFault::Unreadable->NoConfiguration api/twin.rs:258
+
+# the values were computed or checked before from the same state in the same call
+UNREACHED	cause CreationFault::Aggregate->Rewind api/proposer.rs:418
+UNREACHED	cause CreationFault::CreatorNotTop->VoteSum api/proposer.rs:466
+UNREACHED	cause CreationFault::VoteSum->MissingBlock api/proposer.rs:472
+
+# a second read of a block that the same call has read already
+UNREACHED	word tail-unreadable api/switch.rs:819
+
+## All
+
+UNREACHED	record impossible api/acquisition.rs:413
+UNREACHED	word impossible site=check-without-configuration api/acquisition.rs:413
+killed 2	record impossible api/acquisition.rs:1051
+killed 2	word impossible site=ancestry-cycle api/acquisition.rs:1051
+killed 1	word lock-failed api/acquisition.rs:439
+killed 3	word valid api/acquisition.rs:464
+killed 1	word config-adopted api/acquisition.rs:524
+SURVIVED 1056	word reset api/acquisition.rs:619
+killed 1	word pass-failed api/acquisition.rs:986
+UNREACHED	record impossible api/admission.rs:693
+UNREACHED	word impossible site=unparsable-view api/admission.rs:693
+killed 3	record resent api/admission.rs:855
+killed 1	word restart-refused api/admission.rs:747
+killed 2	cause CreationError::Build->Project api/balance.rs:126
+SURVIVED 45	cause CreationFault::NoConfiguration->SequenceCeiling api/balance.rs:130
+killed 1	cause CreationFault::CreditOverflow->MissingKey api/balance.rs:132
+killed 1	cause CreationFault::MissingKey->NoRoom api/balance.rs:142
+SURVIVED 44	cause CreationFault::MissingKey->NoRoom api/balance.rs:150
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/balance.rs:154
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/balance.rs:159
+killed 4	word own-branch api/branch.rs:91
+killed 4	word own-branch api/branch.rs:93
+killed 4	word none api/branch.rs:93
+killed 1	word projection-restore api/branch.rs:244
+killed 1	record parent api/calls.rs:117
+killed 1	word parent state=impossible api/calls.rs:117
+killed 1	word parent cause=no-configuration api/calls.rs:117
+killed 2	record parent api/calls.rs:135
+killed 2	word parent state=asked api/calls.rs:135
+killed 2	word too-large api/chain_config.rs:201
+killed 1	word configuration api/chain_config.rs:341
+killed 1	word configuration api/chain_config.rs:457
+killed 1	word unreadable api/chain_config.rs:470
+killed 9	record created api/creation.rs:561
+killed 11	record not-created api/creation.rs:598
+UNREACHED	record impossible api/creation.rs:666
+UNREACHED	word impossible site=fill-builder api/creation.rs:666
+killed 1	cause CreationError::NotHead->Restore api/creation.rs:541
+killed 2	cause CreationError::Header->CarryForward api/creation.rs:623
+SURVIVED 118	cause CreationFault::MissingBlock->Unreadable api/creation.rs:627
+SURVIVED 118	cause CreationFault::NoConfiguration->SequenceCeiling api/creation.rs:631
+SURVIVED 13	cause CreationFault::NoTop->WrongKind api/creation.rs:643
+UNREACHED	cause CreationError::Header->CarryForward api/creation.rs:703
+UNREACHED	cause CreationFault::NoConfiguration->SequenceCeiling api/creation.rs:703
+UNREACHED	cause CreationError::CarryForward->Build api/creation.rs:725
+UNREACHED	cause CreationFault::MissingBlock->Unreadable api/creation.rs:728
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/creation.rs:733
+UNREACHED	cause CreationFault::NoRoom->Content api/creation.rs:735
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/creation.rs:748
+UNREACHED	word signing api/creation.rs:88
+killed 2	word stored api/creation.rs:89
+killed 1	word re-entry api/creation.rs:90
+killed 10	word creation api/creation.rs:506
+killed 10	word creation api/creation.rs:514
+killed 1	word deferred api/creation.rs:780
+killed 1	word projection-restore api/evidence.rs:503
+SURVIVED 31	word full-check api/evidence.rs:596
+killed 2	record exchange api/exchange.rs:171
+killed 2	word exchange state=answered api/exchange.rs:171
+killed 2	record exchange api/exchange.rs:176
+killed 2	word exchange state=not-answered api/exchange.rs:176
+killed 4	cause NotAnswered::NotReady->TooSoon api/exchange.rs:168
+killed 2	cause NotAnswered::TooSoon->NoConfiguration api/exchange.rs:209
+SURVIVED 35	cause NotAnswered::NoConfiguration->NoNextBlock api/exchange.rs:213
+SURVIVED 35	cause NotAnswered::NoConfiguration->NoNextBlock api/exchange.rs:217
+killed 13	cause NotAnswered::NothingToSend->NotReady api/exchange.rs:240
+killed 2	record impossible api/forward.rs:379
+killed 2	word impossible site=extension-tail api/forward.rs:379
+killed 2	record credit-drop api/forward.rs:406
+killed 1	word credit-drop state=starts api/forward.rs:406
+killed 2	record impossible api/forward.rs:661
+killed 2	word impossible site=side-walk api/forward.rs:661
+killed 27	word side-branch api/forward.rs:577
+killed 27	word side-branch api/forward.rs:586
+SURVIVED 1153	word none api/genesis.rs:281
+SURVIVED 1	word none api/genesis.rs:368
+killed 3	record grace api/grace.rs:213
+killed 2	word grace state=starts api/grace.rs:213
+killed 3	record grace api/grace.rs:222
+killed 3	word grace state=admits api/grace.rs:222
+killed 1	record deleted api/head_mark.rs:292
+killed 1	word deleted cause=head-marks api/head_mark.rs:292
+killed 1	word corrupt-slot api/head_mark.rs:243
+killed 3	word in-block api/mempool_drive.rs:127
+killed 3	word included api/mempool_drive.rs:127
+killed 2	word deferred api/mempool_drive.rs:132
+killed 2	word output-spent api/mempool_drive.rs:132
+killed 2	word expired api/mempool_drive.rs:187
+killed 2	word window api/mempool_drive.rs:187
+killed 1	word in-block api/mempool_drive.rs:249
+killed 1	word on-chain api/mempool_drive.rs:249
+killed 2	word promoted api/mempool_drive.rs:260
+killed 2	word valid api/mempool_drive.rs:260
+killed 13	record deleted api/mod.rs:1146
+SURVIVED 3	word no-window api/mod.rs:1196
+killed 3	word held-block api/pacing.rs:137
+killed 3	word held-block api/pacing.rs:144
+UNREACHED	word vote-fault api/pacing.rs:168
+killed 1	word vote-fault api/pacing.rs:175
+killed 2	record approval api/proposer.rs:100
+killed 2	word approval state=opened api/proposer.rs:100
+killed 6	record approval api/proposer.rs:105
+killed 6	word approval state=not-opened api/proposer.rs:105
+UNREACHED	cause NotOpened::NoSubgroup->NotReady api/proposer.rs:81
+killed 1	cause NotOpened::NotReady->ActiveSetOff api/proposer.rs:125
+killed 2	cause NotOpened::ActiveSetOff->NoConfiguration api/proposer.rs:128
+SURVIVED 179	cause NotOpened::NoConfiguration->MissingBlock api/proposer.rs:133
+killed 2	cause NotOpened::MissingBlock->Unreadable api/proposer.rs:138
+killed 2	cause NotOpened::ParentNotActive->RunBound api/proposer.rs:141
+SURVIVED 179	cause NotOpened::MissingBlock->Unreadable api/proposer.rs:146
+killed 1	cause NotOpened::RunBound->BelowFloor api/proposer.rs:149
+killed 2	cause NotOpened::BelowFloor->NoDeviation api/proposer.rs:152
+killed 1	cause NotOpened::Unreadable->ParentNotActive api/proposer.rs:154
+killed 2	cause NotOpened::NoDeviation->OtherBlockActive api/proposer.rs:156
+SURVIVED 177	cause NotOpened::MissingBlock->Unreadable api/proposer.rs:168
+killed 1	cause NotOpened::Unreadable->ParentNotActive api/proposer.rs:172
+killed 1	cause NotOpened::OtherBlockActive->NoSubgroup api/proposer.rs:174
+killed 1	cause NotOpened::OtherBlockActive->NoSubgroup api/proposer.rs:179
+SURVIVED 176	cause NotOpened::Unreadable->ParentNotActive api/proposer.rs:194
+SURVIVED 176	cause NotOpened::NoSubgroup->NotReady api/proposer.rs:214
+killed 1	cause CreationFault::NotDue->Aggregate api/proposer.rs:350
+UNREACHED	cause CreationFault::MissingBlock->Unreadable api/proposer.rs:351
+UNREACHED	cause CreationFault::NoConfiguration->SequenceCeiling api/proposer.rs:352
+killed 1	cause CreationFault::NoRoom->Content api/proposer.rs:353
+killed 1	cause CreationFault::Unreadable->NoConfiguration api/proposer.rs:359
+SURVIVED 122	cause CreationFault::SequenceCeiling->NoTop api/proposer.rs:400
+UNREACHED	cause CreationFault::Aggregate->Rewind api/proposer.rs:418
+SURVIVED 122	cause CreationFault::Unreadable->NoConfiguration api/proposer.rs:431
+SURVIVED 122	cause CreationFault::Rewind->CreatorNotTop api/proposer.rs:433
+UNREACHED	cause CreationFault::CreatorNotTop->VoteSum api/proposer.rs:466
+UNREACHED	cause CreationFault::VoteSum->MissingBlock api/proposer.rs:472
+killed 1	cause CreationError::Restore->Sign api/proposer.rs:501
+UNREACHED	cause CreationError::NotHead->Restore api/proposer.rs:720
+UNREACHED	word replaced api/proposer.rs:97
+killed 10	word votes-at-parent api/proposer.rs:836
+killed 10	word votes-at-parent api/proposer.rs:838
+killed 10	word none api/proposer.rs:838
+UNREACHED	word vote-fault api/proposer.rs:1017
+killed 1	word deferred api/redissemination.rs:274
+killed 3	cause CreationError::Build->Project api/replay.rs:59
+killed 1	cause CreationFault::Unreadable->NoConfiguration api/replay.rs:62
+UNREACHED	cause CreationFault::WrongKind->FeeDeclined api/replay.rs:64
+SURVIVED 60	cause CreationFault::NoConfiguration->SequenceCeiling api/replay.rs:72
+killed 2	cause CreationFault::CreditOverflow->MissingKey api/replay.rs:75
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/replay.rs:79
+UNREACHED	cause CreationError::Build->Project api/replay.rs:105
+UNREACHED	cause CreationFault::NothingOwed->CreditOverflow api/replay.rs:105
+SURVIVED 6	cause CreationError::Build->Project api/replay.rs:125
+SURVIVED 6	cause CreationFault::NoConfiguration->SequenceCeiling api/replay.rs:125
+killed 1	cause CreationError::Build->Project api/replay.rs:128
+killed 1	cause CreationFault::CreditOverflow->MissingKey api/replay.rs:128
+killed 1	cause CreationError::CarryForward->Build api/replay.rs:132
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/replay.rs:136
+SURVIVED 18	cause CreationError::Build->Project api/replay.rs:156
+SURVIVED 18	cause CreationFault::MissingBlock->Unreadable api/replay.rs:156
+SURVIVED 24	cause CreationError::Project->Header api/replay.rs:186
+SURVIVED 24	cause CreationFault::Rewind->CreatorNotTop api/replay.rs:186
+killed 1	cause CreationError::Restore->Sign api/replay.rs:192
+killed 1	cause CreationError::NotHead->Restore api/replay.rs:202
+UNREACHED	cause CreationError::Restore->Sign api/replay.rs:209
+killed 1	cause CreationError::Restore->Sign api/replay.rs:215
+SURVIVED 24	cause CreationError::Build->Project api/replay.rs:230
+SURVIVED 24	cause CreationFault::MissingBlock->Unreadable api/replay.rs:234
+SURVIVED 24	cause CreationFault::NoConfiguration->SequenceCeiling api/replay.rs:238
+SURVIVED 24	cause CreationFault::MissingBlock->Unreadable api/replay.rs:243
+UNREACHED	cause CreationFault::Unreadable->NoConfiguration api/replay.rs:246
+SURVIVED 24	cause CreationError::Header->CarryForward api/replay.rs:249
+SURVIVED 24	cause CreationFault::SequenceCeiling->NoTop api/replay.rs:249
+killed 1	word projection-restore api/replay.rs:191
+killed 1	record deleted api/restart.rs:545
+killed 1	word deleted cause=unreadable api/restart.rs:545
+killed 1	word already-initialized api/restart.rs:119
+killed 1	word configuration-unparsable api/restart.rs:159
+killed 1	word no-usable-block api/restart.rs:219
+killed 1	word unparsable api/restart.rs:423
+UNREACHED	word unparsable api/restart.rs:627
+killed 2	record exchange api/schedule.rs:387
+killed 2	word exchange state=requested api/schedule.rs:387
+killed 4	word none api/schedule.rs:230
+killed 2	word refused api/schedule.rs:233
+UNREACHED	cause CreationError::Restore->Sign api/sibling.rs:81
+UNREACHED	cause CreationError::Restore->Sign api/sibling.rs:87
+killed 2	cause CreationError::Build->Project api/sibling.rs:160
+UNREACHED	cause CreationFault::Content->TwinUnjudged api/sibling.rs:161
+killed 2	cause CreationFault::Unreadable->NoConfiguration api/sibling.rs:165
+killed 1	cause CreationFault::CreditOverflow->MissingKey api/sibling.rs:172
+UNREACHED	cause CreationFault::WrongKind->FeeDeclined api/sibling.rs:218
+killed 1	word projection-restore api/sibling.rs:135
+killed 2	record impossible api/step.rs:614
+killed 2	word impossible site=currency api/step.rs:614
+UNREACHED	word vote-fault api/step.rs:640
+killed 2	record support-received api/support.rs:202
+killed 1	word support-received result=counted api/support.rs:202
+killed 4	record support-received api/support.rs:207
+killed 5	word support-received result=relayed api/support.rs:207
+killed 8	record support-received api/support.rs:212
+killed 14	word support-received result=refused api/support.rs:212
+killed 4	record approval api/support.rs:346
+killed 4	word approval state=given-up api/support.rs:346
+killed 4	record support-off api/support.rs:366
+killed 3	record support api/support.rs:1034
+killed 3	word support state=sent api/support.rs:1034
+killed 12	record support api/support.rs:1035
+killed 14	word support state=withheld api/support.rs:1035
+killed 1	cause SupportRefusal::RestartRefused->Duplicate api/support.rs:163
+killed 2	cause SupportRefusal::Duplicate->UnknownNode api/support.rs:173
+killed 2	cause SupportRefusal::RegularBlock->NotMember api/support.rs:250
+killed 1	cause SupportRefusal::SignatureInvalid->RestartRefused api/support.rs:259
+killed 1	cause SupportRefusal::NotMember->SignatureInvalid api/support.rs:301
+UNREACHED	cause SupportRefusal::SignatureInvalid->RestartRefused api/support.rs:321
+killed 1	cause ApprovalEnd::Closed->NotReady api/support.rs:394
+killed 1	cause ApprovalEnd::NotReady->RunBound api/support.rs:401
+killed 1	cause ApprovalEnd::RunBound->BlockDeleted api/support.rs:404
+killed 1	cause ApprovalEnd::BlockDeleted->ParentNotActive api/support.rs:406
+killed 1	cause ApprovalEnd::ParentNotActive->BelowFloor api/support.rs:409
+killed 1	cause ApprovalEnd::BelowFloor->OwnEvidence api/support.rs:412
+SURVIVED 158	cause ApprovalEnd::BlockDeleted->ParentNotActive api/support.rs:436
+killed 1	cause ApprovalEnd::OwnEvidence->OtherEvidence api/support.rs:439
+killed 1	cause ApprovalEnd::OtherEvidence->RegularBlock api/support.rs:442
+killed 2	cause ApprovalEnd::RegularBlock->Closed api/support.rs:447
+killed 1	cause SupportRefusal::UnknownNode->EvidenceHeld api/support.rs:533
+killed 1	cause SupportRefusal::EvidenceHeld->WrongProposer api/support.rs:547
+killed 1	cause SupportRefusal::WrongProposer->RegularBlock api/support.rs:555
+killed 1	cause SupportRefusal::RegularBlock->NotMember api/support.rs:564
+killed 1	cause SupportRefusal::NotMember->SignatureInvalid api/support.rs:595
+killed 1	cause SupportRefusal::WrongProposer->RegularBlock api/support.rs:681
+killed 1	cause SupportRefusal::SignatureInvalid->RestartRefused api/support.rs:691
+SURVIVED 905	cause Withheld::MissingBlock->Unreadable api/support.rs:835
+killed 1	cause Withheld::NotReady->ActiveSetOff api/support.rs:836
+SURVIVED 905	cause Withheld::NotReady->ActiveSetOff api/support.rs:840
+killed 1	cause Withheld::NotReady->ActiveSetOff api/support.rs:848
+killed 1	cause Withheld::ActiveSetOff->MissingBlock api/support.rs:851
+killed 3	cause Withheld::BelowFloor->OtherSupported api/support.rs:862
+killed 1	cause Withheld::OtherSupported->Unverified api/support.rs:869
+killed 1	cause Withheld::Unverified->ParentNotActive api/support.rs:872
+killed 1	cause Withheld::ParentNotActive->NotAdmitted api/support.rs:879
+killed 3	cause Withheld::NotAdmitted->ReplayMismatch api/support.rs:884
+SURVIVED 454	cause Withheld::ParentNotActive->NotAdmitted api/support.rs:892
+killed 1	cause Withheld::ReplayMismatch->OtherBlockActive api/support.rs:917
+killed 1	cause Withheld::Unreadable->BelowFloor api/support.rs:936
+killed 1	cause Withheld::ReplayMismatch->OtherBlockActive api/support.rs:937
+killed 1	cause Withheld::Unreadable->BelowFloor api/support.rs:944
+killed 1	cause Withheld::OtherBlockActive->NoDeviation api/support.rs:952
+SURVIVED 405	cause Withheld::NoDeviation->EvidenceHeld api/support.rs:957
+killed 1	cause Withheld::EvidenceHeld->RegularBlock api/support.rs:963
+killed 1	cause Withheld::Unreadable->BelowFloor api/support.rs:969
+killed 1	cause Withheld::EvidenceHeld->RegularBlock api/support.rs:971
+killed 1	cause Withheld::RegularBlock->NotMember api/support.rs:977
+killed 1	cause Withheld::NotMember->RingFull api/support.rs:992
+killed 1	cause Withheld::RingFull->NotReady api/support.rs:997
+killed 5	record twin api/switch.rs:250
+killed 3	word twin found api/switch.rs:250
+killed 2	word twin forged api/switch.rs:250
+UNREACHED	record impossible api/switch.rs:586
+killed 2	record impossible api/switch.rs:674
+killed 2	word impossible site=switch-value api/switch.rs:674
+UNREACHED	record impossible api/switch.rs:690
+UNREACHED	word impossible site=switch-release api/switch.rs:690
+killed 1	record credit-drop api/switch.rs:728
+killed 1	word credit-drop state=starts api/switch.rs:728
+killed 2	record credit-drop api/switch.rs:757
+killed 2	word credit-drop state=ends api/switch.rs:757
+killed 2	word credit-drop cause=passed api/switch.rs:757
+killed 1	record credit-drop api/switch.rs:777
+killed 1	word credit-drop state=ends api/switch.rs:777
+killed 1	word credit-drop cause=undone api/switch.rs:777
+killed 2	record impossible api/switch.rs:1219
+killed 2	word impossible site=switch-tail api/switch.rs:1219
+killed 2	record impossible api/switch.rs:1284
+killed 2	word impossible site=restored-value api/switch.rs:1284
+SURVIVED 144	word none api/switch.rs:55
+killed 2	word too-short api/switch.rs:160
+killed 2	word no-value api/switch.rs:160
+killed 1	word lower api/switch.rs:166
+killed 2	word switch-restore api/switch.rs:343
+killed 2	word no-common-block api/switch.rs:485
+killed 2	word taken api/switch.rs:501
+killed 1	word forged api/switch.rs:514
+killed 1	word forged api/switch.rs:515
+UNREACHED	word next-block api/switch.rs:627
+UNREACHED	word tail api/switch.rs:641
+killed 2	word value api/switch.rs:681
+UNREACHED	word release api/switch.rs:696
+SURVIVED 115	word none api/switch.rs:699
+UNREACHED	word tail-unreadable api/switch.rs:819
+UNREACHED	word vote-fault api/switch.rs:1148
+killed 2	word switch-tail api/switch.rs:1225
+killed 6	record tx api/transaction_intake.rs:212
+killed 6	word tx radio api/transaction_intake.rs:212
+killed 1	word tx local api/transaction_intake.rs:212
+killed 2	cause TxCause::NoRoom->NotReady api/transaction_intake.rs:183
+killed 1	cause TxCause::NotReady->MissingHead api/transaction_intake.rs:203
+UNREACHED	cause TxCause::MissingHead->SequenceCeiling api/transaction_intake.rs:228
+killed 1	cause TxCause::SequenceCeiling->TooLarge api/transaction_intake.rs:232
+killed 1	cause TxCause::TooLarge->CarryForward api/transaction_intake.rs:251
+killed 1	cause TxCause::CarryForward->BeyondHorizon api/transaction_intake.rs:254
+killed 1	cause TxCause::BeyondHorizon->TooManyOutputs api/transaction_intake.rs:264
+killed 1	cause TxCause::TooManyOutputs->HeldAlready api/transaction_intake.rs:278
+killed 1	cause TxCause::Rule api/transaction_intake.rs:281
+killed 1	cause TxCause::HeldAlready->OnChain api/transaction_intake.rs:292
+killed 1	cause TxCause::OnChain->ScanUnread api/transaction_intake.rs:341
+killed 1	cause TxCause::Step api/transaction_intake.rs:387
+killed 1	cause TxCause::ScanUnread->FutureReference api/transaction_intake.rs:398
+killed 1	cause TxCause::FutureReference->NoRoom api/transaction_intake.rs:403
+killed 20	word transaction api/transaction_intake.rs:313
+killed 20	word transaction api/transaction_intake.rs:316
+UNREACHED	cause CreationError::Build->Project api/twin.rs:253
+UNREACHED	cause CreationFault::TwinUnjudged->NotDue api/twin.rs:253
+SURVIVED 20	cause CreationError::Build->Project api/twin.rs:258
+SURVIVED 20	cause CreationFault::Unreadable->NoConfiguration api/twin.rs:258
+SURVIVED 5	cause CreationError::Header->CarryForward api/twin.rs:261
+UNREACHED	cause CreationError::Build->Project api/twin.rs:302
+UNREACHED	cause CreationFault::NoRoom->Content api/twin.rs:302
+SURVIVED 20	cause CreationError::Header->CarryForward api/twin.rs:307
+SURVIVED 20	cause CreationFault::MissingBlock->Unreadable api/twin.rs:307
+SURVIVED 15	cause CreationError::Header->CarryForward api/twin.rs:311
+SURVIVED 20	cause CreationError::Build->Project api/twin.rs:325
+SURVIVED 20	cause CreationFault::Content->TwinUnjudged api/twin.rs:325
+SURVIVED 20	cause CreationFault::NoConfiguration->SequenceCeiling api/twin.rs:341
+SURVIVED 5	cause CreationFault::NoTop->WrongKind api/twin.rs:362
+killed 1	word forged api/twin.rs:147
+killed 1	word forged api/twin.rs:249
+SURVIVED 25	cause CreationFault::NoConfiguration->SequenceCeiling api/window.rs:217
+UNREACHED	cause CreationFault::FeeDeclined->NothingOwed api/window.rs:221
+killed 1	cause CreationFault::Unreadable->NoConfiguration api/window.rs:226
+SURVIVED 25	cause CreationFault::WrongKind->FeeDeclined api/window.rs:230
+killed 1	cause CreationFault::NothingOwed->CreditOverflow api/window.rs:246
+SURVIVED 24	cause CreationFault::NoRoom->Content api/window.rs:250
+UNREACHED	word no-window api/window.rs:427
+killed 1	word recount-failed api/window.rs:472
+UNREACHED	word no-window api/window.rs:475
+killed 1	word window-unreadable api/window.rs:520
+killed 1	word out-of-reach api/window.rs:591
+killed 2	word out-of-reach api/window.rs:605
+killed 1	word not-built approval.rs:498
+killed 1	word not-built approval.rs:511
+killed 2	word count-overflow approval.rs:558
+killed 2	word count-underflow approval.rs:570
+killed 5	logic 18 always written
+killed 1	logic 18 not forgotten by a created block
+killed 1	logic 18 not forgotten by an extension
+killed 1	logic 18 not forgotten by leaving Ready or switch (1)
+killed 5	logic 18 for a short fill
+killed 1	logic 18 after the assertion
+killed 1	logic 26 not told of a lost Ready
+killed 2	logic 25 ends one block early
+killed 2	logic 25 ends one block late
+killed 1	logic 25 undone after an abandoned switch
+killed 1	logic 23 outside Ready
+killed 2	logic 20 given up every call
+killed 1	logic 20 also for the own evidence
+killed 1	logic D2 takes a corrupt slot too
+killed 2	logic D2 never
+killed 3	logic 24 every scan
+killed 3	logic 19 every call
+killed 1	logic 19 not forgotten (1)
+killed 1	logic 19 not forgotten (2)
+killed 1	logic 28 impossible every call
+killed 1	logic 28 not forgotten
+
+## moonblokz-mempool 2b76040 (baseline 60 passed) and moonblokz-vote 5d6a694 (81 passed), one build per mutant
+
+killed 1	mempool victim named after the eviction
+killed 1	mempool word evicted
+killed 1	mempool word capacity
+killed 1	mempool level
+killed 1	mempool no record
+killed 1	vote votes line direction apply
+killed 1	vote votes line direction undo
+killed 1	vote no closing line at the undo
+killed 1	vote undo names above and below swapped
+killed 1	vote nodes counts every node
+killed 1	vote before sums after
+killed 1	vote interest alone is told
+killed 1	vote steps joined without plus
+killed 1	vote level of the step
+
+## Further mutants of Task 9 at 5ec562c, vote 5d6a694 (first number: tests that fail)
+
+killed 2	vote step written in the check pass
+killed 4	trial without an end: own-branch
+killed 10	trial without an end: creation
+killed 20	trial without an end: transaction
+killed 3	trial without an end: held-block
+killed 10	trial without an end: votes-at-parent
+killed 27	trial without an end: side-branch
+
+## Code review, blockchain c23005c, Schnorr, logging on, all tests, one build per mutant: 37 killed of 43
+
+killed 1	P1 forget api/proposer.rs: two_approvals_at_one_position_have_two_ends
+killed 1	RD3 at arrival too api/eviction.rs: an_arrival_in_collecting_leaves_the_marked_branch
+killed 3	RD3 key api/eviction.rs: an_unmarked_heavier_head_survives_the_bound_on_the_tips the_old_head_survives_the_bound_on_the_tips records_change_nothing_on_the_other_paths
+killed 1	P2 wait api/calls.rs: a_waiting_release_asks_for_no_parent
+killed 1	P5 exchange api/exchange.rs: a_call_that_leaves_ready_answers_with_nothing
+killed 1	P3 lost api/restart.rs: a_second_lost_slot_is_released_too
+killed 1	P6 in-block api/mempool_drive.rs: a_variant_is_told_from_the_transaction
+killed 1	P5 resent api/admission.rs: a_call_that_leaves_ready_answers_with_nothing
+killed 1	P6 not-fitted api/mempool_drive.rs: a_variant_is_told_from_the_transaction
+killed 1	P7 grace api/switch.rs: a_node_that_left_ready_tells_again
+killed 1	P6 not-fitted same api/mempool_drive.rs: a_variant_is_told_from_the_transaction
+killed 1	P7 support-off api/switch.rs: a_node_that_left_ready_tells_again
+killed 4	P9 replay order api/replay.rs: a_direct_runs_carry_forwards_are_paced_by_fr29 a_failed_restore_re_enters_collecting a_direct_replay_names_the_fault_that_stopped_it
+killed 1	P9 sibling api/sibling.rs: a_failed_round_is_followed_by_rank_twos_sibling
+killed 2	P8 evidence end api/proposer.rs: an_own_evidence_that_is_not_the_head_gives_nothing_up the_sibling_cases_evidence_is_admitted_under_its_tip_and_switched_to
+killed 5	P10 fault api/creation.rs: a_stored_own_child_blocks_a_second_child a_fact_block_names_the_fault_that_stopped_it a_stored_own_run_replay_is_not_rebuilt
+killed 1	P11 restore api/grace.rs: a_fault_of_the_rewind_is_not_a_rank_that_waits
+killed 1	P11 not-connected api/support.rs: a_support_is_withheld_for_its_reason
+SURVIVED 0	P11 above unreadable api/support.rs
+SURVIVED 0	P11 twin no api/twin.rs
+killed 1	P12 trial api/transaction_intake.rs: a_trial_names_an_unavailable_output
+killed 1	P13 starts api/acquisition.rs: a_running_credit_drop_is_told_on_the_way_to_ready
+killed 1	P13 range high api/switch.rs: a_running_credit_drop_is_told_on_the_way_to_ready
+killed 1	P13 range low api/switch.rs: a_running_credit_drop_is_told_on_the_way_to_ready
+SURVIVED 0	P9 left replay api/replay.rs
+killed 1	P15 repeat api/creation.rs: a_refusal_of_the_builder_is_told_once
+SURVIVED 0	no-subgroup (line 81) api/proposer.rs
+killed 1	evidence side api/proposer.rs: an_evidence_names_the_fault_that_stopped_it
+killed 1	P11 rewind api/grace.rs: a_fault_of_the_rewind_is_not_a_rank_that_waits
+killed 1	P11 opener api/grace.rs: a_fault_of_the_rewind_is_not_a_rank_that_waits
+killed 1	no-subgroup api/proposer.rs: an_approval_without_a_subgroup_is_told
+killed 1	open: returning set read api/proposer.rs: an_approval_names_the_fault_that_kept_it_closed
+killed 1	open: rank read api/proposer.rs: an_approval_names_the_fault_that_kept_it_closed
+killed 1	evidence: watermark read api/proposer.rs: an_evidence_names_the_fault_that_stopped_it
+killed 1	evidence: rewind api/proposer.rs: an_evidence_names_the_fault_that_stopped_it
+SURVIVED 0	replay: obligation read api/replay.rs
+killed 1	replay: rewind api/replay.rs: a_side_replay_names_the_fault_that_stopped_it
+killed 2	sibling: read api/sibling.rs: a_failed_restore_of_the_siblings_rewind_reenters_collecting an_unreadable_block_is_named_as_the_reason
+killed 1	fact: proof read api/twin.rs: a_fact_block_names_the_fault_that_stopped_it
+killed 1	fact: judged api/twin.rs: a_fact_block_names_the_fault_that_stopped_it
+killed 2	replay: restore api/replay.rs: a_failed_restore_re_enters_collecting a_side_replay_names_the_fault_that_stopped_it
+SURVIVED 0	NoDeviation api/support.rs
+killed 1	replaced word api/proposer.rs: two_approvals_at_one_position_have_two_ends
+
+# not killed, by reason
+# P11 above unreadable: a guard for a broken block table (the walk is RAM only).
+# P11 twin no: a pair that is due was judged a twin's before; the word is a guard.
+# P9 left replay: the next check ends the call the same way. Between them only the pacing origin and the obligation of the run would be set in a node that leaves Ready; no test looks at them. The code is as on main.
+# no-subgroup (line 81): the accumulator refuses what `rank_subgroup` has bounded already.
+# replay: obligation read: a run's replay of a carry-forward whose dropping block cannot be read; no test sets it. The same word is tested in the builder.
+# NoDeviation: the block of the regular creator gets no record 21 at all (`no_support_is_withheld_from_a_regular_block`), so its word is never seen.
+
+# reasons in the list above that were wrong or are out of date
+# `replaced` (proposer.rs) and `NoSubgroup` (proposer.rs, the read of the subgroup) are reachable and tested now.
+# `NotHead` of an own evidence is reachable by a storage fault and tested now.
+# `TwinUnjudged` (twin.rs:253) is reachable by a storage fault and tested now.
+# "a local fault no test sets": proposer.rs 194, 431, 433, replay.rs 186, 209 and twin.rs 258 are tested now; the two of sibling.rs are gone from the code; replay.rs 246 is the case above; support.rs 321 needs a failed key read before it in the same call (a forged support is refused earlier).

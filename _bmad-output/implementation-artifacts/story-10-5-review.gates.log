@@ -1,0 +1,95 @@
+# Story 10.5 gates, 2026-12-25
+blockchain e923ac4 (story-10-5-local-transaction-surface, clean), mempool 1b615f1, node-runtime 80ffc3b, node-rp2040 7698342, chain-types 04d4e08, configuration f6dfb18, storage a41b204, vote e843d0a
+bench_inputs self-check bls-min-pk exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1239 filtered out; finished in 8.96s
+bench_inputs self-check bls-min-sig exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1239 filtered out; finished in 8.69s
+bench_inputs self-check schnorr exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1239 filtered out; finished in 0.64s
+clippy bls-min-pk exit=0 
+clippy bls-min-sig exit=0 
+clippy schnorr exit=0 
+fmt --check blockchain exit=0 
+miri test init_ blockchain exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1234 filtered out; finished in 15.20s
+node-runtime build thumbv6m bls-min-pk exit=0 
+node-runtime build thumbv6m bls-min-sig exit=0 
+node-runtime build thumbv6m schnorr exit=0 
+node-runtime clippy bls-min-pk exit=0 
+node-runtime clippy bls-min-sig exit=0 
+node-runtime clippy schnorr exit=0 
+node-runtime test bls-min-pk exit=0 9 passed, 0 failed (unit tests)
+node-runtime test bls-min-sig exit=0 9 passed, 0 failed (unit tests)
+node-runtime test schnorr exit=0 9 passed, 0 failed (unit tests)
+test --lib bls-min-pk exit=0 test result: ok. 1239 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 89.93s
+test --lib bls-min-sig exit=0 test result: ok. 1239 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 78.09s
+test --lib schnorr exit=0 test result: ok. 1239 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 12.51s
+
+== head bd8a0af (a comment changed since e923ac4)
+clippy bls-min-pk exit=0
+clippy bls-min-sig exit=0
+clippy schnorr exit=0
+fmt --check blockchain exit=0
+test --lib bls-min-pk exit=0 test result: ok. 1239 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 84.21s
+test --lib bls-min-sig exit=0 test result: ok. 1239 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 65.86s
+test --lib schnorr exit=0 test result: ok. 1239 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 8.12s
+
+== footprint.py --json, main (9854c2a) against af4b003, one path per scheme (story-10-5-footprint/): identical, nothing on the node calls the two entrances
+before bls-min-pk exit=0
+before schnorr exit=0
+before bls-min-sig exit=0
+after bls-min-sig exit=0
+after bls-min-pk exit=0
+after schnorr exit=0
+
+== cost of the entrances, schnorr, the probe extended in a scratch copy (not committed)
+main, probe calls receive_transaction:            flash 135268 B, stack 13588 B
+af4b003, probe calls receive_transaction:         flash 135284 B
+af4b003, probe calls both:                        flash 135452 B, stack 13644 B each (on_tick 24076 B)
+
+== mutation: story-10-5-mutation.log, 22 of 22 killed
+terminology-check exit=0
+operating-model-built-check exit=0
+both checks on info 5d78474
+
+# Code review, 2026-12-25
+== blockchain 31b4ca7, all gates
+bench_inputs self-check bls-min-pk exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1241 filtered out; finished in 8.01s
+bench_inputs self-check bls-min-sig exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1241 filtered out; finished in 7.02s
+bench_inputs self-check schnorr exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1241 filtered out; finished in 0.60s
+clippy bls-min-pk exit=0 
+clippy bls-min-sig exit=0 
+clippy schnorr exit=0 
+fmt --check blockchain exit=0 
+miri test init_ blockchain exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1236 filtered out; finished in 15.17s
+node-runtime build thumbv6m bls-min-pk exit=0 
+node-runtime build thumbv6m bls-min-sig exit=0 
+node-runtime build thumbv6m schnorr exit=0 
+node-runtime clippy bls-min-pk exit=0 
+node-runtime clippy bls-min-sig exit=0 
+node-runtime clippy schnorr exit=0 
+node-runtime test bls-min-pk exit=0
+node-runtime test bls-min-sig exit=0
+node-runtime test schnorr exit=0
+test --lib bls-min-pk exit=0 test result: ok. 1241 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 116.38s
+test --lib bls-min-sig exit=0 test result: ok. 1241 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 106.72s
+test --lib schnorr exit=0 test result: ok. 1241 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 24.32s
+== blockchain 83d5051 (one more test case), the head
+clippy bls-min-pk exit=0
+clippy bls-min-sig exit=0
+clippy schnorr exit=0
+fmt --check blockchain exit=0
+test --lib bls-min-pk exit=0 test result: ok. 1241 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 115.89s
+test --lib bls-min-sig exit=0 test result: ok. 1241 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 97.39s
+test --lib schnorr exit=0 test result: ok. 1241 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 15.48s
+== footprint, blockchain 83d5051 against main, one path per scheme; after-*.txt replaced. Extended probe in a scratch copy
+bls-min-pk head, plain exit 0 {'flash': 177416, 'ram': 83624, 'stack': {'receive_block': 46480, 'initialize_from_storage': 49520, 'process_genesis': 49896, 'on_tick': 50736, 'receive_support': 37264}}
+bls-min-pk head, radio exit 0 {'flash': 178100, 'ram': 83624, 'stack': {'receive_block': 46480, 'initialize_from_storage': 49520, 'process_genesis': 49896, 'on_tick': 50736, 'receive_support': 37264, 'receive_transaction': 37176}}
+bls-min-pk head, both exit 0 {'flash': 178268, 'ram': 83624, 'stack': {'receive_block': 46480, 'initialize_from_storage': 49520, 'process_genesis': 49896, 'on_tick': 50736, 'receive_support': 37264, 'receive_transaction': 37248, 'submit_local_transaction': 37240}}
+bls-min-pk main, radio exit 0 {'flash': 178020, 'ram': 83624, 'stack': {'receive_block': 46480, 'initialize_from_storage': 49520, 'process_genesis': 49896, 'on_tick': 50736, 'receive_support': 37264, 'receive_transaction': 37184}}
+bls-min-sig head, plain exit 0 {'flash': 178104, 'ram': 96904, 'stack': {'receive_block': 39296, 'initialize_from_storage': 42712, 'process_genesis': 31032, 'on_tick': 43568, 'receive_support': 26192}}
+bls-min-sig head, radio exit 0 {'flash': 178788, 'ram': 96904, 'stack': {'receive_block': 39296, 'initialize_from_storage': 42712, 'process_genesis': 31032, 'on_tick': 43568, 'receive_support': 26192, 'receive_transaction': 26608}}
+bls-min-sig head, both exit 0 {'flash': 178952, 'ram': 96904, 'stack': {'receive_block': 39296, 'initialize_from_storage': 42712, 'process_genesis': 31032, 'on_tick': 43568, 'receive_support': 26192, 'receive_transaction': 26680, 'submit_local_transaction': 26672}}
+bls-min-sig main, radio exit 0 {'flash': 178496, 'ram': 96904, 'stack': {'receive_block': 39296, 'initialize_from_storage': 42712, 'process_genesis': 31032, 'on_tick': 43568, 'receive_support': 26192, 'receive_transaction': 26608}}
+schnorr head, plain exit 0 {'flash': 134736, 'ram': 118976, 'stack': {'receive_block': 19820, 'initialize_from_storage': 23164, 'process_genesis': 17444, 'on_tick': 24068, 'receive_support': 13660}}
+schnorr head, radio exit 0 {'flash': 135404, 'ram': 118976, 'stack': {'receive_block': 19820, 'initialize_from_storage': 23164, 'process_genesis': 17444, 'on_tick': 24068, 'receive_support': 13660, 'receive_transaction': 13580}}
+schnorr head, both exit 0 {'flash': 135564, 'ram': 118976, 'stack': {'receive_block': 19820, 'initialize_from_storage': 23164, 'process_genesis': 17444, 'on_tick': 24068, 'receive_support': 13660, 'receive_transaction': 13652, 'submit_local_transaction': 13644}}
+schnorr main, radio exit 0 {'flash': 135268, 'ram': 118976, 'stack': {'receive_block': 19828, 'initialize_from_storage': 23172, 'process_genesis': 17452, 'on_tick': 24076, 'receive_support': 13660, 'receive_transaction': 13588}}
+terminology-check exit=0
+operating-model-built-check exit=0 (info e228943)

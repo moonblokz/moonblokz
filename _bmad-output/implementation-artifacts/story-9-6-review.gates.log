@@ -1,0 +1,214 @@
+# Story 9.6 gates
+== 2026-12-23 09:56:25
+blockchain ad3fdc3 (story-9-6-capacity-pressure-eviction) dirty=0
+configuration 315de20 (story-9-6-capacity-pressure-eviction) dirty=0
+node-rp2040 3378a3f (story-9-6-capacity-pressure-eviction) dirty=0
+node-runtime 80ffc3b (main) dirty=0
+chain-types 04d4e08 (main) dirty=0
+== blockchain
+clippy schnorr exit=0
+test result: ok. 1078 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 8.14s
+test --lib schnorr exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1078 filtered out; finished in 0.73s
+bench_inputs self-check schnorr exit=0
+== configuration
+clippy schnorr exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test schnorr exit=0
+== node-runtime
+clippy schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+build thumbv6m schnorr exit=0
+== blockchain
+clippy bls-min-sig exit=0
+test result: ok. 1078 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 57.32s
+test --lib bls-min-sig exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1078 filtered out; finished in 7.09s
+bench_inputs self-check bls-min-sig exit=0
+== configuration
+clippy bls-min-sig exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test bls-min-sig exit=0
+== node-runtime
+clippy bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+== blockchain
+clippy bls-min-pk exit=0
+test result: ok. 1078 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 76.15s
+test --lib bls-min-pk exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1078 filtered out; finished in 7.85s
+bench_inputs self-check bls-min-pk exit=0
+== configuration
+clippy bls-min-pk exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test bls-min-pk exit=0
+== node-runtime
+clippy bls-min-pk exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+fmt --check blockchain exit=0
+fmt --check configuration exit=0
+fmt --check node-rp2040 exit=0
+fmt --check node-runtime exit=0
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+config-encoder test exit=0
+config-encoder clippy exit=0
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1073 filtered out; finished in 12.52s
+miri test init_ exit=0
+== node-rp2040 release builds: footprint.py, three schemes exit=0 (story-9-6-footprint/commits.txt)
+== mutation: story-9-6-mutation.log, 72 of 73 killed, 1 equivalent
+== KB: operating-model-built-check.py 0 findings, terminology-check.py 0 findings
+
+# --- review re-run
+# Story 9.6 gates
+== 2026-12-23 10:35:06
+blockchain 0b63f79 (story-9-6-capacity-pressure-eviction) dirty=0
+configuration 315de20 (story-9-6-capacity-pressure-eviction) dirty=0
+node-rp2040 3378a3f (story-9-6-capacity-pressure-eviction) dirty=0
+node-runtime 80ffc3b (main) dirty=0
+chain-types 04d4e08 (main) dirty=0
+== blockchain
+clippy schnorr exit=0
+test result: ok. 1082 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 8.12s
+test --lib schnorr exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1082 filtered out; finished in 0.66s
+bench_inputs self-check schnorr exit=0
+== configuration
+clippy schnorr exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test schnorr exit=0
+== node-runtime
+clippy schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+build thumbv6m schnorr exit=0
+== blockchain
+clippy bls-min-sig exit=0
+test result: ok. 1082 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 54.35s
+test --lib bls-min-sig exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1082 filtered out; finished in 7.00s
+bench_inputs self-check bls-min-sig exit=0
+== configuration
+clippy bls-min-sig exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test bls-min-sig exit=0
+== node-runtime
+clippy bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+== blockchain
+clippy bls-min-pk exit=0
+test result: ok. 1082 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 73.60s
+test --lib bls-min-pk exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1082 filtered out; finished in 7.59s
+bench_inputs self-check bls-min-pk exit=0
+== configuration
+clippy bls-min-pk exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test bls-min-pk exit=0
+== node-runtime
+clippy bls-min-pk exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+fmt --check blockchain exit=0
+fmt --check configuration exit=0
+fmt --check node-rp2040 exit=0
+fmt --check node-runtime exit=0
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+config-encoder test exit=0
+config-encoder clippy exit=0
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1077 filtered out; finished in 12.57s
+miri test init_ exit=0
+
+# --- review re-run, DEC-573
+# Story 9.6 gates
+== 2026-12-23 11:29:00
+blockchain 7c0c891 (story-9-6-capacity-pressure-eviction) dirty=0
+configuration 315de20 (story-9-6-capacity-pressure-eviction) dirty=0
+node-rp2040 3378a3f (story-9-6-capacity-pressure-eviction) dirty=0
+node-runtime 80ffc3b (main) dirty=0
+chain-types 04d4e08 (main) dirty=0
+== blockchain
+clippy schnorr exit=0
+test result: ok. 1082 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 8.48s
+test --lib schnorr exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1082 filtered out; finished in 0.69s
+bench_inputs self-check schnorr exit=0
+== configuration
+clippy schnorr exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test schnorr exit=0
+== node-runtime
+clippy schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+build thumbv6m schnorr exit=0
+== blockchain
+clippy bls-min-sig exit=0
+test result: ok. 1082 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 64.43s
+test --lib bls-min-sig exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1082 filtered out; finished in 8.29s
+bench_inputs self-check bls-min-sig exit=0
+== configuration
+clippy bls-min-sig exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test bls-min-sig exit=0
+== node-runtime
+clippy bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+== blockchain
+clippy bls-min-pk exit=0
+test result: ok. 1082 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 87.42s
+test --lib bls-min-pk exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1082 filtered out; finished in 8.15s
+bench_inputs self-check bls-min-pk exit=0
+== configuration
+clippy bls-min-pk exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test bls-min-pk exit=0
+== node-runtime
+clippy bls-min-pk exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+fmt --check blockchain exit=0
+fmt --check configuration exit=0
+fmt --check node-rp2040 exit=0
+fmt --check node-runtime exit=0
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+config-encoder test exit=0
+config-encoder clippy exit=0
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1077 filtered out; finished in 12.57s
+miri test init_ exit=0

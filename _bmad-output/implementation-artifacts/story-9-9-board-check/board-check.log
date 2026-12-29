@@ -1,0 +1,32 @@
+== 2026-12-23 17:46:42 /BS, flash markcheck, first 64 KB of storage erased
+MC boot phase=write por=true run=false wd=1 saves=true up=2
+[INFO] markcheck: MC mark slot=0 ok=true us=448 changed=1 at=2015 fe->00
+[INFO] markcheck: MC mark slot=1 ok=true us=448 changed=1 at=4063 ff->01
+[INFO] markcheck: MC mark slot=3 ok=true us=448 changed=1 at=4063 fe->00
+[INFO] markcheck: MC mark slot=2 ok=true us=444 changed=1 at=2015 ff->01
+[INFO] markcheck: MC mark slot=4 ok=true us=448 changed=1 at=2015 fe->00
+[INFO] markcheck: MC slot=0 read_ok=true flag=false content=true marked=true byte=00 good=true
+[INFO] markcheck: MC slot=1 read_ok=true flag=true content=true marked=true byte=01 good=true
+[INFO] markcheck: MC slot=2 read_ok=true flag=true content=true marked=true byte=01 good=true
+[INFO] markcheck: MC slot=3 read_ok=true flag=false content=true marked=true byte=00 good=true
+[INFO] markcheck: MC slot=4 read_ok=true flag=false content=true marked=false byte=fe good=true
+[INFO] markcheck: MC slot=5 read_ok=true flag=true content=true marked=false byte=ff good=true
+[INFO] markcheck: MC result PASS
+== 2026-12-23 17:46:52 /RS (chip reset)
+MC boot phase=read por=true run=false wd=2 saves=true up=5
+[INFO] markcheck: MC slot=0 read_ok=true flag=false content=true marked=true byte=00 good=true
+[INFO] markcheck: MC slot=1 read_ok=true flag=true content=true marked=true byte=01 good=true
+[INFO] markcheck: MC slot=2 read_ok=true flag=true content=true marked=true byte=01 good=true
+[INFO] markcheck: MC slot=3 read_ok=true flag=false content=true marked=true byte=00 good=true
+[INFO] markcheck: MC slot=4 read_ok=true flag=false content=true marked=false byte=fe good=true
+[INFO] markcheck: MC slot=5 read_ok=true flag=true content=true marked=false byte=ff good=true
+[INFO] markcheck: MC result PASS
+== 2026-12-23 17:59:10 after unplugging the board (power-cycle)
+MC boot phase=read por=true run=false wd=0 saves=true up=5
+[INFO] markcheck: MC slot=0 read_ok=true flag=false content=true marked=true byte=00 good=true
+[INFO] markcheck: MC slot=1 read_ok=true flag=true content=true marked=true byte=01 good=true
+[INFO] markcheck: MC slot=2 read_ok=true flag=true content=true marked=true byte=01 good=true
+[INFO] markcheck: MC slot=3 read_ok=true flag=false content=true marked=true byte=00 good=true
+[INFO] markcheck: MC slot=4 read_ok=true flag=false content=true marked=false byte=fe good=true
+[INFO] markcheck: MC slot=5 read_ok=true flag=true content=true marked=false byte=ff good=true
+[INFO] markcheck: MC result PASS

@@ -1,0 +1,10 @@
+[INFO] crypto_timing: crypto_timing bls-min-sig (125 MHz, us)
+[INFO] crypto_timing: bls-min-sig keygen 2048962
+[INFO] crypto_timing: bls-min-sig sign 2024179
+[INFO] crypto_timing: bls-min-sig verify 11711671
+[INFO] crypto_timing: bls-min-sig prove_possession 2023418
+[INFO] crypto_timing: bls-min-sig verify_possession 11711726
+[INFO] crypto_timing: bls-min-sig multi_sign 2023346
+[INFO] crypto_timing: bls-min-sig aggregate_40 5852444
+[INFO] crypto_timing: bls-min-sig verify_aggregate_40 51597636
+[INFO] crypto_timing: bls-min-sig all_verified true

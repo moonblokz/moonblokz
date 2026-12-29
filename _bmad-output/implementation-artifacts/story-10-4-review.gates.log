@@ -1,0 +1,81 @@
+# Story 10.4 gates, 2026-12-24
+blockchain 1b9bf1d, mempool ff5ca6b (story-10-4-replenishment-responder, both clean), chain-types 04d4e08, configuration f6dfb18, storage a41b204, vote e843d0a, node-runtime 80ffc3b, node-rp2040 7698342; run in a copy of the working trees
+bench_inputs self-check bls-min-pk exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1225 filtered out; finished in 7.66s
+bench_inputs self-check bls-min-sig exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1225 filtered out; finished in 7.02s
+bench_inputs self-check schnorr exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1225 filtered out; finished in 0.73s
+clippy bls-min-pk exit=0 
+clippy bls-min-sig exit=0 
+clippy schnorr exit=0 
+fmt --check blockchain exit=0 
+fmt --check mempool exit=0 
+mempool clippy bls-min-pk exit=0 
+mempool clippy bls-min-sig exit=0 
+mempool clippy schnorr exit=0 
+mempool test bls-min-pk exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+mempool test bls-min-sig exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+mempool test schnorr exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+miri test init_ blockchain exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1220 filtered out; finished in 14.26s
+miri test init_ mempool exit=0 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.92s
+node-runtime build thumbv6m bls-min-pk exit=0 
+node-runtime build thumbv6m bls-min-sig exit=0 
+node-runtime build thumbv6m schnorr exit=0 
+node-runtime clippy bls-min-pk exit=0 
+node-runtime clippy bls-min-sig exit=0 
+node-runtime clippy schnorr exit=0 
+node-runtime test bls-min-pk exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+node-runtime test bls-min-sig exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+node-runtime test schnorr exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test --lib bls-min-pk exit=0 test result: ok. 1225 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 90.16s
+test --lib bls-min-sig exit=0 test result: ok. 1225 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 73.17s
+test --lib schnorr exit=0 test result: ok. 1225 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.71s
+== footprint.py --json, main (blockchain 4ad1675, mempool 6eed51a) against blockchain c434bec, mempool ff5ca6b, one path per scheme (story-10-4-footprint/); 1b9bf1d changes tests only
+before schnorr exit=0
+before bls-min-sig exit=0
+before bls-min-pk exit=0
+after bls-min-sig exit=0
+after schnorr exit=0
+after bls-min-pk exit=0
+== mutation: story-10-4-mutation.log, 41 of 42 killed, 1 equivalent
+0 finding(s) in 51 file(s)
+terminology-check exit=0
+0 finding(s)
+operating-model-built-check exit=0
+both checks on info b4b6a9d
+
+== code review 2026-12-25: all gates on blockchain 52bb300, mempool a117b47
+fmt --check mempool exit=0 
+mempool test bls-min-pk exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+mempool test bls-min-sig exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+miri test init_ mempool exit=0 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.92s
+mempool test schnorr exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+fmt --check blockchain exit=0 
+mempool clippy bls-min-pk exit=0 
+mempool clippy bls-min-sig exit=0 
+mempool clippy schnorr exit=0 
+miri test init_ blockchain exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1226 filtered out; finished in 15.03s
+test --lib schnorr exit=0 test result: ok. 1231 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.38s
+clippy schnorr exit=0 
+test --lib bls-min-sig exit=0 test result: ok. 1231 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 67.80s
+bench_inputs self-check schnorr exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1231 filtered out; finished in 0.62s
+node-runtime test schnorr exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+clippy bls-min-sig exit=0 
+node-runtime clippy schnorr exit=0 
+test --lib bls-min-pk exit=0 test result: ok. 1231 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 85.50s
+bench_inputs self-check bls-min-sig exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1231 filtered out; finished in 7.71s
+node-runtime test bls-min-sig exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+clippy bls-min-pk exit=0 
+node-runtime clippy bls-min-sig exit=0 
+node-runtime build thumbv6m schnorr exit=0 
+bench_inputs self-check bls-min-pk exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1231 filtered out; finished in 9.40s
+node-runtime test bls-min-pk exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+node-runtime clippy bls-min-pk exit=0 
+node-runtime build thumbv6m bls-min-sig exit=0 
+node-runtime build thumbv6m bls-min-pk exit=0 
+== final, blockchain 339c5fb (after 52bb300: one doc comment, one test assertion)
+final test --lib schnorr exit=0 test result: ok. 1231 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.45s
+final clippy schnorr exit=0
+final test --lib bls-min-sig exit=0 test result: ok. 1231 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 70.24s
+final clippy bls-min-sig exit=0
+final test --lib bls-min-pk exit=0 test result: ok. 1231 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 86.74s
+final clippy bls-min-pk exit=0
+final fmt --check exit=0

@@ -1,0 +1,121 @@
+# Story 10.1 gates, 2026-12-24
+blockchain 069afff (story-10-1-transaction-state) dirty=0; chain-types 04d4e08, configuration f6dfb18, mempool 6eed51a, storage a41b204, vote e843d0a, node-runtime 80ffc3b, node-rp2040 7698342 (main) dirty=0
+== blockchain
+fmt --check blockchain exit=0
+test result: ok. 6 passed (Miri)
+miri test init_ exit=0
+clippy schnorr exit=0
+test result: ok. 1165 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.39s
+test --lib schnorr exit=0
+clippy bls-min-sig exit=0
+test result: ok. 1165 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 57.97s
+test --lib bls-min-sig exit=0
+clippy bls-min-pk exit=0
+test result: ok. 1165 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 77.06s
+test --lib bls-min-pk exit=0
+bench_inputs self-check schnorr exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1163 filtered out; finished in 0.22s
+bench_inputs self-check bls-min-sig exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1163 filtered out; finished in 6.86s
+bench_inputs self-check bls-min-pk exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1163 filtered out; finished in 7.36s
+== node-runtime
+node-runtime clippy schnorr exit=0
+node-runtime test schnorr exit=0
+node-runtime build thumbv6m schnorr exit=0
+node-runtime clippy bls-min-sig exit=0
+node-runtime test bls-min-sig exit=0
+node-runtime build thumbv6m bls-min-sig exit=0
+node-runtime clippy bls-min-pk exit=0
+node-runtime test bls-min-pk exit=0
+node-runtime build thumbv6m bls-min-pk exit=0
+== footprint.py --json, main (8c98b37) against 069afff in one path per scheme, six runs exit=0 (story-10-1-footprint/)
+== mutation: story-10-1-mutation.log, 47 of 47 killed
+== model (moonblokz-model, story-10-1-t1-spacing): 40 scenario tests of lifecycle.qnt pass; livenessNoHold 4 x 6000 runs on three instances and siblingsAgree 6000 runs each, exit 0; the three T2First instances 6000 runs each, exit 0; the controls and the witness are violated as expected
+
+# Code review, 2026-12-24
+blockchain 8dd2fd7, info 86ecd12, model story-10-1-t1-spacing; the other repositories unchanged
+fmt --check blockchain exit=0
+clippy schnorr exit=0
+test --lib schnorr exit=0 test result: ok. 1175 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.17s
+clippy bls-min-sig exit=0
+test --lib bls-min-sig exit=0 test result: ok. 1175 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 67.77s
+clippy bls-min-pk exit=0
+test --lib bls-min-pk exit=0 test result: ok. 1175 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 97.96s
+miri test init_ exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1170 filtered out; finished in 8.20s
+bench_inputs self-check schnorr exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 0.23s
+bench_inputs self-check bls-min-sig exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 10.40s
+bench_inputs self-check bls-min-pk exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 11.23s
+node-runtime build thumbv6m bls-min-pk exit=0
+node-runtime build thumbv6m bls-min-sig exit=0
+node-runtime build thumbv6m schnorr exit=0
+node-runtime clippy bls-min-pk exit=0
+node-runtime clippy bls-min-sig exit=0
+node-runtime clippy schnorr exit=0
+node-runtime test bls-min-pk exit=0
+node-runtime test bls-min-sig exit=0
+node-runtime test schnorr exit=0
+AC4.1 against main's intake (no twin check at intake, no settle_twin): 8 tests fail, both halves of AC4.1 among them
+== footprint, main (8c98b37) against 8dd2fd7
+after schnorr exit=0
+after bls-min-sig exit=0
+after bls-min-pk exit=0
+schnorr {'node.flash': (187196, 360), 'node.peak': (29680, 0), 'blockchain.flash': (135088, 464), 'blockchain.stack.receive_block': (19812, 16), 'estimate.flash': (187196, 360)}
+bls-min-sig {'node.flash': (261008, 364), 'node.peak': (47680, 0), 'blockchain.flash': (178004, 464), 'blockchain.stack.receive_block': (39280, 16), 'estimate.flash': (261008, 364)}
+bls-min-pk {'node.flash': (256328, 348), 'node.peak': (58080, 0), 'blockchain.flash': (177304, 492), 'blockchain.stack.receive_block': (46472, 8), 'estimate.flash': (256328, 348)}
+== model, one line per run (main, invariant, samples, seed); exit=1 is the expected violation of a witness (noT2AfterT1) or a control (…Unarmed, …Rederive)
+test lifecycleByz exit=0   1 passing (23073ms) 
+test lifecycleCarryDense exit=0   1 passing (62086ms) 
+test lifecycleCarryDenseFactFirst exit=0   1 passing (45765ms) 
+test lifecycleCarryDenseOffSlot exit=0   1 passing (38375ms) 
+test lifecycleCarryDensePair exit=0   1 passing (35349ms) 
+test lifecycleCarryDenseQuarter exit=0   2 passing (81499ms) 
+test lifecycleNoHoldByz exit=0   1 passing (3946ms) 
+test lifecycleNoHoldTie exit=0   1 passing (7564ms) 
+test lifecycleQuietArmed exit=0   1 passing (5812ms) 
+test lifecycleQuietRunArmed exit=0   1 passing (6146ms) 
+test lifecycleQuietRunUnarmed exit=0   1 passing (6548ms) 
+test lifecycleQuietUnarmed exit=0   1 passing (4013ms) 
+test lifecycleRunNoReplays exit=0   3 passing (63240ms) 
+test lifecycleRunReplays exit=0   1 passing (25997ms) 
+test lifecycleSiblingAsBuilt exit=0   1 passing (4239ms) 
+test lifecycleSiblingRun exit=0   1 passing (7898ms) 
+test lifecycleSiblingRunSeedInterim exit=0   1 passing (6113ms) 
+test lifecycleSlotH exit=0   2 passing (63127ms) 
+test lifecycleSlotHalf exit=0   2 passing (62808ms) 
+test lifecycleT1NoReset exit=0   1 passing (6108ms) 
+test lifecycleT1Resets exit=0   3 passing (16736ms) 
+test lifecycleT1SiblingRederives exit=0   1 passing (4188ms) 
+test lifecycleT2FactFirst exit=0   1 passing (30809ms) 
+test lifecycleT2FactOpenerKind exit=0   2 passing (32405ms) 
+test lifecycleT2FactOpenerOwed exit=0   1 passing (19259ms) 
+test lifecycleT2First exit=0   1 passing (30861ms) 
+test lifecycleT2QuietArmed exit=0   1 passing (8303ms) 
+test lifecycleT2QuietUnarmed exit=0   1 passing (5949ms) 
+test lifecycleT2Run exit=0   1 passing (7131ms) 
+test lifecycleT2Saturated exit=0   1 passing (12952ms) 
+test lifecycleT2SaturatedGap exit=0   1 passing (8635ms) 
+test lifecycleTie exit=0   1 passing (20754ms) 
+lifecycleT1H5L1 livenessNoHold 6000 0xa101 exit=0 95s
+lifecycleT1H5L1 livenessNoHold 6000 0xa103 exit=0 96s
+lifecycleT1H5L1 livenessNoHold 6000 0xa102 exit=0 97s
+lifecycleT1H5L1 noT2AfterT1 6000 0xa101 exit=1 13s
+lifecycleT1H5L1 siblingsAgree 6000 0xa105 exit=0 80s
+lifecycleT1H5L1 livenessNoHold 6000 0xa104 exit=0 99s
+lifecycleT1NoHoldH5Replays livenessNoHold 6000 0xa101 exit=0 101s
+lifecycleT1NoHoldH5Replays livenessNoHold 6000 0xa102 exit=0 97s
+lifecycleT1NoHoldH5Replays noT2AfterT1 6000 0xa101 exit=1 11s
+lifecycleT1NoHoldH5Replays livenessNoHold 6000 0xa103 exit=0 99s
+lifecycleT1NoHoldH5ReplaysRederive siblingsAgree 6000 0xa101 exit=1 12s
+lifecycleT1NoHoldH5Replays livenessNoHold 6000 0xa104 exit=0 98s
+lifecycleT1NoHoldH5Replays siblingsAgree 6000 0xa105 exit=0 72s
+lifecycleT1QuietSlots livenessNoHold 6000 0xa101 exit=0 103s
+lifecycleT1QuietSlots livenessNoHold 6000 0xa102 exit=0 103s
+lifecycleT1QuietSlots noT2AfterT1 6000 0xa101 exit=1 15s
+lifecycleT1QuietSlots livenessNoHold 6000 0xa103 exit=0 101s
+lifecycleT1QuietSlotsUnarmed livenessNoHold 6000 0xa101 exit=1 13s
+lifecycleT1QuietSlots siblingsAgree 6000 0xa105 exit=0 72s
+lifecycleT1QuietSlots livenessNoHold 6000 0xa104 exit=0 100s
+lifecycleT2FirstH5L1 livenessNoHold 6000 0xa106 exit=0 104s
+lifecycleT2FirstNoHoldH5Replays livenessNoHold 6000 0xa106 exit=0 102s
+lifecycleT2FirstQuietSlots livenessNoHold 6000 0xa106 exit=0 99s

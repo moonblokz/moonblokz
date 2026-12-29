@@ -1,0 +1,45 @@
+== schnorr
+1001ff44 0000000e t moonblokz_blockchain::snake_chain::carries_carry_forward
+1001090c 00000030 t moonblokz_blockchain::api::support::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::carry_forward_agrees::{{closure}}
+1000a938 00000040 t moonblokz_blockchain::api::grace::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::carries_carry_forward_at
+1001fefa 0000004a t moonblokz_blockchain::snake_chain::carry_forward_of
+1000b4cc 00000114 t moonblokz_blockchain::api::replay::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::build_carry_forward_replay_into
+1000dc48 0000034c t moonblokz_blockchain::api::window::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::build_carry_forward_into
+  build_carry_forward_into: 1000dc48:	b5f0      	push	{r4, r5, r6, r7, lr}
+  build_carry_forward_into: 1000dc4c:	4ec5      	ldr	r6, [pc, #788]	; (1000df64 <_ZN20moonblokz_blockchain3api6window116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24build_carry_forward_into17h9b3efb76dbb480c1E+0x31c>)
+  build_carry_forward_into: 1000dc50:	4bc7      	ldr	r3, [pc, #796]	; (1000df70 <_ZN20moonblokz_blockchain3api6window116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24build_carry_forward_into17h9b3efb76dbb480c1E+0x328>)
+  build_carry_forward_into: 1000dc56:	4dc5      	ldr	r5, [pc, #788]	; (1000df6c <_ZN20moonblokz_blockchain3api6window116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24build_carry_forward_into17h9b3efb76dbb480c1E+0x324>)
+  build_carry_forward_replay_into: 1000b4cc:	b5f0      	push	{r4, r5, r6, r7, lr}
+  build_carry_forward_replay_into: 1000b4d0:	4e3f      	ldr	r6, [pc, #252]	; (1000b5d0 <_ZN20moonblokz_blockchain3api6replay116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$31build_carry_forward_replay_into17h348f835ff4ab8350E+0x104>)
+  build_carry_forward_replay_into: 1000b4d4:	4e40      	ldr	r6, [pc, #256]	; (1000b5d8 <_ZN20moonblokz_blockchain3api6replay116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$31build_carry_forward_replay_into17h348f835ff4ab8350E+0x10c>)
+  build_carry_forward_replay_into: 1000b4e6:	4c3b      	ldr	r4, [pc, #236]	; (1000b5d4 <_ZN20moonblokz_blockchain3api6replay116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$31build_carry_forward_replay_into17h348f835ff4ab8350E+0x108>)
+  carries_carry_forward_at: 1000a938:	b5f0      	push	{r4, r5, r6, r7, lr}
+  carries_carry_forward_at: 1000a93c:	4e0d      	ldr	r6, [pc, #52]	; (1000a974 <_ZN20moonblokz_blockchain3api5grace116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24carries_carry_forward_at17h62845664a299f852E+0x3c>)
+  carries_carry_forward_at: 1000a946:	490a      	ldr	r1, [pc, #40]	; (1000a970 <_ZN20moonblokz_blockchain3api5grace116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24carries_carry_forward_at17h62845664a299f852E+0x38>)
+  carry_forward_agrees: 1001090c:	b580      	push	{r7, lr}
+== bls-min-sig
+1002efd4 0000000e t moonblokz_blockchain::snake_chain::carries_carry_forward
+10012544 00000034 t moonblokz_blockchain::api::support::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::carry_forward_agrees::{{closure}}
+1000c538 00000040 t moonblokz_blockchain::api::grace::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::carries_carry_forward_at
+1002ef8a 0000004a t moonblokz_blockchain::snake_chain::carry_forward_of
+1000d0e8 00000118 t moonblokz_blockchain::api::replay::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::build_carry_forward_replay_into
+1000f8a4 00000350 t moonblokz_blockchain::api::window::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::build_carry_forward_into
+  build_carry_forward_into: 1000f8a4:	b5f0      	push	{r4, r5, r6, r7, lr}
+  build_carry_forward_into: 1000f8a8:	4ec6      	ldr	r6, [pc, #792]	; (1000fbc4 <_ZN20moonblokz_blockchain3api6window116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24build_carry_forward_into17he0f6f1491f2ae73fE+0x320>)
+  build_carry_forward_into: 1000f8ac:	4bc8      	ldr	r3, [pc, #800]	; (1000fbd0 <_ZN20moonblokz_blockchain3api6window116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24build_carry_forward_into17he0f6f1491f2ae73fE+0x32c>)
+  build_carry_forward_into: 1000f8b2:	4bc6      	ldr	r3, [pc, #792]	; (1000fbcc <_ZN20moonblokz_blockchain3api6window116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24build_carry_forward_into17he0f6f1491f2ae73fE+0x328>)
+  build_carry_forward_replay_into: 1000d0e8:	b5f0      	push	{r4, r5, r6, r7, lr}
+  build_carry_forward_replay_into: 1000d0ec:	4e3e      	ldr	r6, [pc, #248]	; (1000d1e8 <_ZN20moonblokz_blockchain3api6replay116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$31build_carry_forward_replay_into17hb1e96d9f61dd41abE+0x100>)
+  build_carry_forward_replay_into: 1000d0f0:	4e3f      	ldr	r6, [pc, #252]	; (1000d1f0 <_ZN20moonblokz_blockchain3api6replay116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$31build_carry_forward_replay_into17hb1e96d9f61dd41abE+0x108>)
+  build_carry_forward_replay_into: 1000d0fa:	4938      	ldr	r1, [pc, #224]	; (1000d1dc <_ZN20moonblokz_blockchain3api6replay116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$31build_carry_forward_replay_into17hb1e96d9f61dd41abE+0xf4>)
+  carries_carry_forward_at: 1000c538:	b5f0      	push	{r4, r5, r6, r7, lr}
+  carries_carry_forward_at: 1000c53c:	4e0d      	ldr	r6, [pc, #52]	; (1000c574 <_ZN20moonblokz_blockchain3api5grace116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24carries_carry_forward_at17h2b74819c41063b94E+0x3c>)
+  carries_carry_forward_at: 1000c546:	490a      	ldr	r1, [pc, #40]	; (1000c570 <_ZN20moonblokz_blockchain3api5grace116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$24carries_carry_forward_at17h2b74819c41063b94E+0x38>)
+  carry_forward_agrees: 10012544:	b580      	push	{r7, lr}
+  carry_forward_agrees: 1001254e:	4909      	ldr	r1, [pc, #36]	; (10012574 <_ZN20moonblokz_blockchain3api7support116_$LT$impl$u20$moonblokz_blockchain..api..Blockchain$LT$Crypto$C$Storage$C$Config$C$_$C$_$C$_$C$_$C$_$C$_$C$_$GT$$GT$20carry_forward_agrees28_$u7b$$u7b$closure$u7d$$u7d$17h5c034a13922b8930E+0x30>)
+== schnorr node ELF, reg-adjusted prologues (push {r4-r7,lr} 20 B + add sp, r6 from the literal pool)
+build_carry_forward_into: 5968 B (5948 + 20)
+build_carry_forward_replay_into: 3992 B (3972 + 20)
+carries_carry_forward_at: 2040 B (2020 + 20)
+carry_forward_agrees: 8 B (push {r7, lr})
+None of them lies on the deepest task-poll path (paths-schnorr.txt, paths-bls-min-sig.txt: no carry-forward frame; node peak 29 688 / 47 432 B).

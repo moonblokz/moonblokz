@@ -1,0 +1,189 @@
+# After the review page (DEC-641): the mutants of the phase records, blockchain 13c1672; `cause-acquisition-1-candidate` became the three `candidate-*`
+cause-acquisition-4-pass-failed    on  exit=101 killed       1 api::tests::balance::a_balance_block_below_w_is_refused 40s
+BASE-off                           off exit=0 SURVIVED     0  41s
+cause-acquisition-2-valid          on  exit=101 killed       1 api::tests::logging::a_joining_node_says_how_it_became_ready 41s
+BASE-on                            on  exit=0 SURVIVED     0  41s
+cause-genesis                      on  exit=101 killed       1 api::tests::logging::genesis_is_a_phase_change 24s
+to-before-change                   on  exit=101 killed       4 api::tests::balance::a_balance_block_below_w_is_refused api::tests::chain_config::an_unreadable_config_block_survives_the_lock api::tests::chain_config::fr8_mismatch_adopts_candidate_content_and_reruns_in_one_call 24s
+no-genesis-record                  on  exit=101 killed       1 api::tests::logging::genesis_is_a_phase_change 24s
+from-after-change                  on  exit=101 killed       3 api::tests::balance::a_balance_block_below_w_is_refused api::tests::chain_config::an_unreadable_config_block_survives_the_lock api::tests::logging::a_joining_node_says_how_it_became_ready 30s
+genesis-from-after                 on  exit=101 killed       1 api::tests::logging::genesis_is_a_phase_change 23s
+phase-word                         on  exit=101 killed       3 api::tests::balance::a_balance_block_below_w_is_refused api::tests::chain_config::an_unreadable_config_block_survives_the_lock api::tests::logging::a_joining_node_says_how_it_became_ready 23s
+args-evaluated-when-off            off exit=101 killed       2 api::tests::head_mark::a_slot_can_turn_corrupt_at_any_read api::tests::logging::records_change_nothing 29s
+candidate-head-for-tip             on  exit=101 killed       1 api::tests::logging::a_joining_node_says_how_it_became_ready 24s
+candidate-word                     on  exit=101 killed       1 api::tests::logging::a_joining_node_says_how_it_became_ready 21s
+candidate-no-record                on  exit=101 killed       1 api::tests::logging::a_joining_node_says_how_it_became_ready 21s
+record-macro-silent                on  exit=101 killed       17 api::tests::balance::a_balance_block_below_w_is_refused api::tests::branch::a_failed_restore_re_enters_collecting api::tests::chain_config::an_unreadable_config_block_survives_the_lock 21s
+
+# Story 11.1 mutation run of the code review, 2026-12-26 (blockchain e949ccb, console 8210ca6)
+cause-switch-1-switch-restore      on  exit=101 killed       1 api::tests::switch::fr23_restore_failure_on_the_new_branch_reenters_collecting 41s
+BASE-on                            on  exit=0 SURVIVED     0  41s
+cause-branch-1-projection-restore  on  exit=101 killed       1 api::tests::branch::a_failed_restore_re_enters_collecting 41s
+BASE-off                           off exit=0 SURVIVED     0  41s
+cause-switch-2-vote-fault          on  exit=0 SURVIVED     0  24s
+cause-sibling-1-projection-restore on  exit=101 killed       1 api::tests::fallback::a_failed_restore_of_the_siblings_rewind_reenters_collecting 24s
+cause-window-1-recount-failed      on  exit=101 killed       1 api::tests::currency::a_failed_ready_entry_walk_asks_for_the_re_entry 24s
+cause-evidence-1-projection-restore on  exit=101 killed       1 api::tests::evidence::a_failed_restore_in_the_evidence_check_reenters_at_the_root 31s
+cause-pacing-1-vote-fault          on  exit=0 SURVIVED     0  23s
+cause-pacing-2-vote-fault          on  exit=101 killed       1 api::tests::late_hold::a_failed_undo_of_a_held_blocks_votes_reenters_collecting 22s
+cause-step-1-vote-fault            on  exit=0 SURVIVED     0  23s
+cause-proposer-1-vote-fault        on  exit=0 SURVIVED     0  22s
+cause-replay-1-projection-restore  on  exit=101 killed       1 api::tests::branch::a_failed_restore_re_enters_collecting 22s
+cause-acquisition-1-candidate      on  exit=101 killed       1 api::tests::logging::a_joining_node_says_how_it_became_ready 23s
+cause-acquisition-2-lock-failed    on  exit=101 killed       1 api::tests::chain_config::an_unreadable_config_block_survives_the_lock 22s
+cause-acquisition-3-valid          on  exit=101 killed       1 api::tests::logging::a_joining_node_says_how_it_became_ready 23s
+cause-acquisition-4-config-adopted on  exit=101 killed       1 api::tests::chain_config::fr8_mismatch_adopts_candidate_content_and_reruns_in_one_call 23s
+cause-acquisition-5-pass-failed    on  exit=101 killed       1 api::tests::balance::a_balance_block_below_w_is_refused 22s
+cause-head_mark-1-corrupt-slot     on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 22s
+cause-genesis                      on  exit=101 killed       1 api::tests::logging::genesis_is_a_phase_change 23s
+last-cause                         on  exit=101 killed       1 api::tests::logging::the_first_fault_is_the_cause 22s
+due-ignored                        on  exit=101 killed       2 api::tests::evidence::a_failed_restore_in_the_pass_marks_no_reentry api::tests::logging::the_first_fault_is_the_cause 23s
+from-after-change                  on  exit=101 killed       3 api::tests::balance::a_balance_block_below_w_is_refused api::tests::chain_config::an_unreadable_config_block_survives_the_lock api::tests::logging::a_joining_node_says_how_it_became_ready 22s
+to-before-change                   on  exit=101 killed       4 api::tests::balance::a_balance_block_below_w_is_refused api::tests::chain_config::an_unreadable_config_block_survives_the_lock api::tests::chain_config::fr8_mismatch_adopts_candidate_content_and_reruns_in_one_call 22s
+no-genesis-record                  on  exit=101 killed       1 api::tests::logging::genesis_is_a_phase_change 23s
+genesis-from-after                 on  exit=101 killed       1 api::tests::logging::genesis_is_a_phase_change 22s
+dropped-after-clear                on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 22s
+given-up-after                     on  exit=101 killed       2 api::tests::logging::a_lost_head_says_what_is_given_up api::tests::switch::fr23_restore_failure_on_the_new_branch_reenters_collecting 23s
+given-up-after-release             on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 22s
+leave-head-is-given-up             on  exit=101 killed       2 api::tests::logging::a_lost_head_says_what_is_given_up api::tests::switch::fr23_restore_failure_on_the_new_branch_reenters_collecting 23s
+no-leave-record                    on  exit=101 killed       8 api::tests::branch::a_failed_restore_re_enters_collecting api::tests::currency::a_failed_ready_entry_walk_asks_for_the_re_entry api::tests::evidence::a_failed_restore_in_the_evidence_check_reenters_at_the_root 22s
+switch-none                        on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-on-off                      on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-top-down                    on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-tip-only                    on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-ancestor-too                on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-lacks-tip                   on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-undone-recorded             on  exit=101 killed       1 api::tests::switch::fr23_restore_failure_on_the_new_branch_reenters_collecting 23s
+switch-slot                        on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+slot-for-sequence                  on  exit=101 killed       3 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready api::tests::logging::a_stored_child_has_its_own_record 23s
+head-value-own                     on  exit=101 killed       1 api::tests::logging::a_head_names_its_value_votes_and_tail 23s
+head-parent                        on  exit=101 killed       3 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready api::tests::logging::a_stored_child_has_its_own_record 23s
+head-no-record                     on  exit=101 killed       3 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready api::tests::logging::a_stored_child_has_its_own_record 23s
+head-tail-zero                     on  exit=101 killed       1 api::tests::logging::a_head_names_its_value_votes_and_tail 23s
+storage-read-in-record             on  exit=101 killed       2 api::tests::head_mark::a_slot_can_turn_corrupt_at_any_read api::tests::logging::records_change_nothing 22s
+given-up-where-stopped             on  exit=101 killed       1 api::tests::switch::fr23_restore_failure_on_the_new_branch_reenters_collecting 22s
+args-evaluated-when-off            off exit=101 killed       2 api::tests::head_mark::a_slot_can_turn_corrupt_at_any_read api::tests::logging::records_change_nothing 28s
+stored-child-twice                 on  exit=101 killed       1 api::tests::logging::a_stored_child_has_its_own_record 24s
+facts-creator                      on  exit=101 killed       1 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds 22s
+facts-kind                         on  exit=101 killed       4 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready 22s
+facts-votes                        on  exit=101 killed       1 api::tests::logging::a_head_names_its_value_votes_and_tail 22s
+facts-txs                          on  exit=101 killed       2 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds api::tests::logging::a_stored_child_has_its_own_record 22s
+facts-spent                        on  exit=101 killed       1 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds 22s
+facts-added                        on  exit=101 killed       1 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds 22s
+facts-swapped                      on  exit=101 killed       1 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds 22s
+hex-short                          on  exit=101 killed       7 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready api::tests::logging::a_lost_head_says_what_is_given_up 23s
+hash-cut                           on  exit=101 killed       7 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready api::tests::logging::a_lost_head_says_what_is_given_up 23s
+none-word                          on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 23s
+phase-word                         on  exit=101 killed       3 api::tests::balance::a_balance_block_below_w_is_refused api::tests::chain_config::an_unreadable_config_block_survives_the_lock api::tests::logging::a_joining_node_says_how_it_became_ready 19s
+record-macro-silent                on  exit=101 killed       17 api::tests::balance::a_balance_block_below_w_is_refused api::tests::branch::a_failed_restore_re_enters_collecting api::tests::chain_config::an_unreadable_config_block_survives_the_lock 22s
+BASE src/line.rs 0 ['test result: ok. 6 passed; 0 failed;']
+BASE src/node_scope.rs 0 ['test result: ok. 3 passed; 0 failed;']
+BASE src/simulation/log_capture.rs 0 ['test result: ok. 1 passed; 0 failed;']
+line-no-room-for-end       101 killed tests::a_cut_line_stays_cut_when_more_is_written tests::the_last_packet_is_a_short_one tests::a_cut_line_shows_it_and_keeps_its_line_end
+line-no-dots               101 killed tests::a_cut_line_shows_it_and_keeps_its_line_end tests::a_cut_line_stays_cut_when_more_is_written
+line-no-end                101 killed tests::a_line_that_fits_is_whole tests::a_cut_line_shows_it_and_keeps_its_line_end tests::a_cut_line_stays_cut_when_more_is_written
+line-255                   101 killed tests::a_line_that_fits_is_whole tests::a_cut_line_shows_it_and_keeps_its_line_end tests::a_cut_line_stays_cut_when_more_is_written
+prefix-half-char           101 killed tests::a_prefix_is_kept_whole_or_cut_at_a_character
+prefix-short               101 killed tests::a_prefix_is_kept_whole_or_cut_at_a_character
+notice-takes-last-slot     101 killed tests::a_notice_never_takes_the_last_slot
+room-always-two            101 killed tests::a_notice_never_takes_the_last_slot
+full-last-packet           101 killed tests::the_last_packet_is_a_short_one
+wrapper-no-restore         101 killed node_scope::tests::nodes_that_take_turns_keep_their_own_identifier node_scope::tests::a_nested_node_gives_the_outer_one_back node_scope::tests::a_panic_in_a_node_gives_the_outer_one_back
+wrapper-restores-none      101 killed node_scope::tests::a_nested_node_gives_the_outer_one_back
+wrapper-first-poll-only    101 killed node_scope::tests::a_nested_node_gives_the_outer_one_back node_scope::tests::nodes_that_take_turns_keep_their_own_identifier
+wrapper-zero-is-none       101 killed node_scope::tests::nodes_that_take_turns_keep_their_own_identifier
+sim-no-prefix              101 killed simulation::log_capture::tests::a_nodes_line_is_printed_with_its_identifier_and_captured
+sim-capture-prefixed       101 killed simulation::log_capture::tests::a_nodes_line_is_printed_with_its_identifier_and_captured
+sim-no-capture             101 killed simulation::log_capture::tests::a_nodes_line_is_printed_with_its_identifier_and_captured
+
+# Before the review:
+# Story 11.1 mutation run, 2026-12-25
+== moonblokz-blockchain d572b2d, Schnorr, whole suite per mutant, in copies of the crate
+args-evaluated-when-off            off exit=101 killed       2 api::tests::head_mark::a_slot_can_turn_corrupt_at_any_read api::tests::logging::records_change_nothing 30s
+BASE-off                           off exit=0 SURVIVED     0  25s
+BASE-on                            on  exit=0 SURVIVED     0  24s
+cause-acquisition-1-candidate      on  exit=101 killed       1 api::tests::logging::a_joining_node_says_how_it_became_ready 25s
+cause-acquisition-2-lock-failed    on  exit=101 killed       1 api::tests::chain_config::an_unreadable_config_block_survives_the_lock 26s
+cause-acquisition-3-valid          on  exit=101 killed       1 api::tests::logging::a_joining_node_says_how_it_became_ready 25s
+cause-acquisition-4-config-adopted on  exit=101 killed       1 api::tests::chain_config::fr8_mismatch_adopts_candidate_content_and_reruns_in_one_call 24s
+cause-acquisition-5-pass-failed    on  exit=101 killed       1 api::tests::balance::a_balance_block_below_w_is_refused 24s
+cause-branch-1-projection-restore  on  exit=101 killed       1 api::tests::branch::a_failed_restore_re_enters_collecting 24s
+cause-evidence-1-projection-restore on  exit=101 killed       1 api::tests::evidence::a_failed_restore_in_the_evidence_check_reenters_at_the_root 24s
+cause-genesis                      on  exit=101 killed       1 api::tests::logging::genesis_is_a_phase_change 24s
+cause-head_mark-1-corrupt-slot     on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 24s
+cause-pacing-1-vote-fault          on  exit=0 SURVIVED     0  24s
+cause-pacing-2-vote-fault          on  exit=101 killed       1 api::tests::late_hold::a_failed_undo_of_a_held_blocks_votes_reenters_collecting 24s
+cause-proposer-1-vote-fault        on  exit=0 SURVIVED     0  24s
+cause-replay-1-projection-restore  on  exit=101 killed       1 api::tests::branch::a_failed_restore_re_enters_collecting 26s
+cause-sibling-1-projection-restore on  exit=101 killed       1 api::tests::fallback::a_failed_restore_of_the_siblings_rewind_reenters_collecting 24s
+cause-step-1-vote-fault            on  exit=0 SURVIVED     0  24s
+cause-switch-1-switch-restore      on  exit=101 killed       1 api::tests::switch::fr23_restore_failure_on_the_new_branch_reenters_collecting 25s
+cause-switch-2-vote-fault          on  exit=0 SURVIVED     0  24s
+cause-window-1-recount-failed      on  exit=101 killed       1 api::tests::currency::a_failed_ready_entry_walk_asks_for_the_re_entry 25s
+dropped-after-clear                on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 24s
+due-ignored                        on  exit=101 killed       68 api::tests::balance::an_off_chain_balance_run_is_deterministic api::tests::balance::an_off_chain_runs_balance_replay_lists_its_own_branch api::tests::branch::a_refilled_slot_does_not_keep_the_classification 24s
+facts-added                        on  exit=101 killed       1 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds 23s
+facts-creator                      on  exit=101 killed       1 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds 24s
+facts-kind                         on  exit=101 killed       3 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready 25s
+facts-spent                        on  exit=101 killed       1 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds 23s
+facts-swapped                      on  exit=101 killed       1 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds 25s
+facts-txs                          on  exit=101 killed       1 api::tests::logging::a_head_counts_the_outputs_it_spends_and_adds 22s
+facts-votes                        on  exit=101 killed       1 api::tests::logging::a_head_names_its_value_votes_and_tail 23s
+from-after-change                  on  exit=101 killed       3 api::tests::balance::a_balance_block_below_w_is_refused api::tests::chain_config::an_unreadable_config_block_survives_the_lock api::tests::logging::a_joining_node_says_how_it_became_ready 24s
+genesis-from-after                 on  exit=101 killed       1 api::tests::logging::genesis_is_a_phase_change 24s
+given-up-after                     on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 24s
+given-up-after-release             on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 24s
+hash-cut                           on  exit=101 killed       5 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready api::tests::logging::a_lost_head_says_what_is_given_up 26s
+head-no-record                     on  exit=101 killed       2 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready 23s
+head-parent                        on  exit=101 killed       2 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready 24s
+head-tail-zero                     on  exit=101 killed       1 api::tests::logging::a_head_names_its_value_votes_and_tail 24s
+head-value-own                     on  exit=101 killed       1 api::tests::logging::a_head_names_its_value_votes_and_tail 24s
+hex-short                          on  exit=101 killed       5 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready api::tests::logging::a_lost_head_says_what_is_given_up 25s
+last-cause                         on  exit=101 killed       1 api::tests::logging::the_first_fault_is_the_cause 24s
+leave-head-is-given-up             on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 24s
+no-genesis-record                  on  exit=101 killed       1 api::tests::logging::genesis_is_a_phase_change 24s
+no-leave-record                    on  exit=101 killed       8 api::tests::branch::a_failed_restore_re_enters_collecting api::tests::currency::a_failed_ready_entry_walk_asks_for_the_re_entry api::tests::evidence::a_failed_restore_in_the_evidence_check_reenters_at_the_root 24s
+none-word                          on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 27s
+phase-word                         on  exit=101 killed       3 api::tests::balance::a_balance_block_below_w_is_refused api::tests::chain_config::an_unreadable_config_block_survives_the_lock api::tests::logging::a_joining_node_says_how_it_became_ready 18s
+record-macro-silent                on  exit=101 killed       16 api::tests::balance::a_balance_block_below_w_is_refused api::tests::branch::a_failed_restore_re_enters_collecting api::tests::chain_config::an_unreadable_config_block_survives_the_lock 22s
+slot-for-sequence                  on  exit=101 killed       2 api::tests::logging::a_head_names_its_value_votes_and_tail api::tests::logging::a_joining_node_says_how_it_became_ready 23s
+storage-read-in-record             on  exit=101 killed       2 api::tests::head_mark::a_slot_can_turn_corrupt_at_any_read api::tests::logging::records_change_nothing 23s
+switch-ancestor-too                on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-lacks-tip                   on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-none                        on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 24s
+switch-on-off                      on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-slot                        on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-tip-only                    on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 23s
+switch-top-down                    on  exit=101 killed       1 api::tests::logging::a_switch_names_each_adopted_block 29s
+switch-undone-recorded             on  exit=101 killed       1 api::tests::switch::fr23_restore_failure_on_the_new_branch_reenters_collecting 23s
+to-before-change                   on  exit=101 killed       4 api::tests::balance::a_balance_block_below_w_is_refused api::tests::chain_config::an_unreadable_config_block_survives_the_lock api::tests::chain_config::fr8_mismatch_adopts_candidate_content_and_reruns_in_one_call 24s
+== rp-usb-console, moonblokz-radio-lib, moonblokz-radio-simulator
+BASE src/line.rs 0 ['test result: ok. 4 passed; 0 failed;']
+BASE src/node_scope.rs 0 ['test result: ok. 3 passed; 0 failed;']
+BASE src/simulation/log_capture.rs 0 ['test result: ok. 1 passed; 0 failed;']
+line-no-room-for-end       101 killed tests::a_cut_line_stays_cut_when_more_is_written tests::a_cut_line_shows_it_and_keeps_its_line_end
+line-no-dots               101 killed tests::a_cut_line_shows_it_and_keeps_its_line_end tests::a_cut_line_stays_cut_when_more_is_written
+line-no-end                101 killed tests::a_cut_line_stays_cut_when_more_is_written tests::a_line_that_fits_is_whole tests::a_cut_line_shows_it_and_keeps_its_line_end
+line-255                   101 killed tests::a_cut_line_stays_cut_when_more_is_written tests::a_cut_line_shows_it_and_keeps_its_line_end tests::a_line_that_fits_is_whole
+prefix-half-char           101 killed tests::a_prefix_is_kept_whole_or_cut_at_a_character
+prefix-short               101 killed tests::a_prefix_is_kept_whole_or_cut_at_a_character
+wrapper-no-restore         101 killed node_scope::tests::nodes_that_take_turns_keep_their_own_identifier node_scope::tests::a_nested_node_gives_the_outer_one_back node_scope::tests::a_panic_in_a_node_gives_the_outer_one_back
+wrapper-restores-none      101 killed node_scope::tests::a_nested_node_gives_the_outer_one_back
+wrapper-first-poll-only    101 killed node_scope::tests::a_nested_node_gives_the_outer_one_back node_scope::tests::nodes_that_take_turns_keep_their_own_identifier
+wrapper-zero-is-none       101 killed node_scope::tests::nodes_that_take_turns_keep_their_own_identifier
+sim-no-prefix              101 killed simulation::log_capture::tests::a_nodes_line_is_printed_with_its_identifier_and_captured
+sim-capture-prefixed       101 killed simulation::log_capture::tests::a_nodes_line_is_printed_with_its_identifier_and_captured
+sim-no-capture             101 killed simulation::log_capture::tests::a_nodes_line_is_printed_with_its_identifier_and_captured
+
+== moonblokz-blockchain 0e55878: the mutants of the lines changed after the run above
+BASE-off                           off exit=0 SURVIVED     0  25s
+BASE-on                            on  exit=0 SURVIVED     0  25s
+cause-switch-1-switch-restore      on  exit=101 killed       1 api::tests::switch::fr23_restore_failure_on_the_new_branch_reenters_collecting 25s
+cause-switch-2-vote-fault          on  exit=0 SURVIVED     0  25s
+last-cause                         on  exit=101 killed       1 api::tests::logging::the_first_fault_is_the_cause 99s
+dropped-after-clear                on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 99s
+due-ignored                        on  exit=101 killed       2 api::tests::evidence::a_failed_restore_in_the_pass_marks_no_reentry api::tests::logging::the_first_fault_is_the_cause 99s
+cause-head_mark-1-corrupt-slot     on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 100s
+given-up-after-release             on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 23s
+given-up-after                     on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 23s
+leave-head-is-given-up             on  exit=101 killed       1 api::tests::logging::a_lost_head_says_what_is_given_up 23s

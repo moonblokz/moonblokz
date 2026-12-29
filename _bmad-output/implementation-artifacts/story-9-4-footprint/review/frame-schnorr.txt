@@ -1,0 +1,26 @@
+1000dbc8 <moonblokz_blockchain::api::balance::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::spacing_due>:
+1000dbc8:	push	{r4, r5, r6, r7, lr}
+1000dbca:	add	r7, sp, #12
+1000dbcc:	sub	sp, #76	; 0x4c
+1000dbce:	str	r1, [sp, #24]
+1000dbd0:	mov	r4, r0
+1000dbd2:	movs	r0, #5
+1000dbd4:	lsls	r0, r0, #9
+1000dbd6:	adds	r1, r4, r0
+1000dbd8:	add	r6, sp, #52	; 0x34
+1000dbda:	mov	r0, r6
+1000dbdc:	bl	1000094c <<moonblokz_configuration::ChainConfiguration<Sink> as moonblokz_configuration::ChainConfigTrait>::active_configuration>
+1000dbe0:	ldrb	r5, [r6, #20]
+1000dbe2:	cmp	r5, #2
+1000dd4c <moonblokz_blockchain::api::balance::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::with_spacing>:
+1000dd4c:	push	{r7, lr}
+1000dd4e:	add	r7, sp, #0
+1000dd50:	lsls	r3, r2, #24
+1000dd52:	bne.n	1000dd5c <moonblokz_blockchain::api::balance::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::with_spacing+0x10>
+1000dd54:	bl	1000dbc8 <moonblokz_blockchain::api::balance::<impl moonblokz_blockchain::api::Blockchain<Crypto,Storage,Config,_,_,_,_,_,_,_>>::spacing_due>
+1000dd58:	uxtb	r0, r0
+1000dd5a:	lsls	r2, r0, #1
+1000dd5c:	mov	r0, r2
+1000dd5e:	pop	{r7, pc}
+
+callers of spacing_due: []

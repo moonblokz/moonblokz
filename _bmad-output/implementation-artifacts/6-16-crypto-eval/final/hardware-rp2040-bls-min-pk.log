@@ -1,0 +1,11 @@
+# D7 hardware run, Waveshare RP2040-LoRa, 125 MHz, crypto_timing-bls-min-pk.uf2 (built 2026-11-17 from main), us
+[INFO] crypto_timing: crypto_timing bls-min-pk (125 MHz, us)
+[INFO] crypto_timing: bls-min-pk keygen 1321485
+[INFO] crypto_timing: bls-min-pk sign 4068609
+[INFO] crypto_timing: bls-min-pk verify 12703887
+[INFO] crypto_timing: bls-min-pk prove_possession 4068039
+[INFO] crypto_timing: bls-min-pk verify_possession 12703400
+[INFO] crypto_timing: bls-min-pk multi_sign 4068581
+[INFO] crypto_timing: bls-min-pk aggregate_40 39587779
+[INFO] crypto_timing: bls-min-pk verify_aggregate_40 42541793
+[INFO] crypto_timing: bls-min-pk all_verified true

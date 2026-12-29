@@ -1,0 +1,123 @@
+TEST_START 9430 IMPL 1265 1286 9412
+tests/acquisition              2115 lines   41 tests
+tests/admission                 657 lines   24 tests
+tests/chain_config              882 lines   20 tests
+tests/evidence                 1710 lines   46 tests
+tests/forward                  1293 lines   21 tests
+tests/mod                      1188 lines   17 tests
+tests/proposer                 1596 lines   38 tests
+tests/restart                   879 lines   22 tests
+tests/support                   927 lines   36 tests
+tests/support_chain*            882 lines   25 tests
+tests/switch                   1923 lines   30 tests
+tests/utxo                      900 lines   23 tests
+tests/vote_headers*             877 lines   13 tests
+tests/window                   1447 lines   26 tests
+total tests 382
+
+fixtures defined outside tests/mod and used from another file:
+  10620-10630 tests/admission          TestChain                                -> tests/acquisition, tests/forward, tests/mod, tests/restart, tests/support_chain*, tests/switch, tests/utxo, tests/vote_headers*, tests/window
+  10631-10643 tests/admission          new_test_chain                           -> tests/acquisition, tests/chain_config, tests/forward, tests/mod, tests/utxo, tests/window
+  10644-10674 tests/admission          chained_node_transfer_block              -> tests/acquisition
+  10675-10699 tests/admission          node_transfer_block                      -> tests/acquisition, tests/chain_config, tests/forward, tests/restart, tests/vote_headers*, tests/window
+  10735-10760 tests/admission          linked_transfer_block                    -> tests/acquisition, tests/chain_config, tests/restart, tests/vote_headers*, tests/window
+  11134-11158 tests/acquisition        salted_linked_block                      -> tests/vote_headers*, tests/window
+  11392-11397 tests/acquisition        W6                                       -> tests/chain_config, tests/forward, tests/utxo, tests/vote_headers*, tests/window
+  11398-11404 tests/acquisition        W6Chain                                  -> tests/vote_headers*, tests/window
+  11405-11410 tests/acquisition        W6Storage                                -> tests/forward, tests/switch
+  11411-11420 tests/acquisition        w6_storage                               -> tests/forward, tests/window
+  11421-11438 tests/acquisition        new_w6_chain                             -> tests/chain_config, tests/utxo, tests/vote_headers*, tests/window
+  11439-11451 tests/acquisition        new_unconfigured_w6_chain                -> tests/chain_config, tests/utxo
+  11644-11716 tests/acquisition        registration_block                       -> tests/admission, tests/chain_config, tests/forward, tests/mod
+  11717-11740 tests/acquisition        chain_config_anchor_block                -> tests/admission, tests/chain_config, tests/restart, tests/utxo
+  11741-11746 tests/acquisition        w6_config_anchor_block                   -> tests/chain_config, tests/switch, tests/utxo, tests/vote_headers*, tests/window
+  11747-11780 tests/acquisition        chain_config_block_from                  -> tests/chain_config, tests/evidence, tests/restart, tests/support_chain*, tests/utxo
+  11781-11794 tests/acquisition        alt_config_builder                       -> tests/chain_config, tests/restart
+  11795-11822 tests/acquisition        SMALL_BLOCK_SIZE_LIMIT                   -> tests/chain_config, tests/utxo
+  11823-11843 tests/acquisition        small_limit_config_builder               -> tests/chain_config, tests/utxo
+  11844-11857 tests/acquisition        bound_violating_config_builder           -> tests/chain_config
+  11858-11867 tests/acquisition        content_of                               -> tests/chain_config, tests/restart
+  11868-11879 tests/acquisition        admit_chain_config_anchor                -> tests/admission, tests/forward, tests/mod, tests/utxo
+  11880-11918 tests/acquisition        balance_block                            -> tests/admission, tests/chain_config, tests/evidence, tests/forward, tests/mod, tests/utxo, tests/window
+  11919-11957 tests/acquisition        transfer_block                           -> tests/forward, tests/utxo
+  14131-14142 tests/restart            restart                                  -> tests/forward, tests/proposer, tests/support_chain*, tests/switch, tests/vote_headers*
+  15024-15041 tests/window             w6_below                                 -> tests/acquisition, tests/chain_config, tests/utxo, tests/vote_headers*
+  15042-15047 tests/window             w6_horizon_block                         -> tests/acquisition, tests/chain_config, tests/vote_headers*
+  15073-15084 tests/window             w6_clean_block                           -> tests/utxo
+  15151-15165 tests/window             extend_active_head                       -> tests/switch, tests/vote_headers*
+  15793-15827 tests/utxo               complex_tx_block                         -> tests/evidence, tests/forward, tests/switch, tests/vote_headers*
+  15828-15841 tests/utxo               utxo_tx                                  -> tests/evidence, tests/forward, tests/switch, tests/vote_headers*
+  15842-15871 tests/utxo               utxo_tx_vote                             -> tests/forward, tests/switch
+  15872-15876 tests/utxo               admit                                    -> tests/forward
+  15877-15891 tests/utxo               utxo_test_chain                          -> tests/forward
+  16286-16300 tests/utxo               FailingReadStorage                       -> tests/proposer, tests/support, tests/support_chain*, tests/switch
+  16693-16696 tests/forward            Chain16                                  -> tests/acquisition, tests/evidence, tests/proposer, tests/support, tests/support_chain*, tests/switch, tests/vote_headers*
+  16697-16699 tests/forward            CURRENCY                                 -> tests/admission, tests/support_chain*, tests/switch, tests/vote_headers*, tests/window
+  16700-16712 tests/forward            ready_genesis                            -> tests/switch, tests/vote_headers*, tests/window
+  16713-16736 tests/forward            ready_genesis_w6                         -> tests/switch
+  16737-16741 tests/forward            head_of                                  -> tests/admission, tests/evidence, tests/proposer, tests/support, tests/support_chain*, tests/switch, tests/vote_headers*, tests/window
+  16742-16745 tests/forward            receive                                  -> tests/admission, tests/evidence, tests/proposer, tests/support, tests/support_chain*, tests/switch, tests/vote_headers*, tests/window
+  16746-16781 tests/forward            registration_tx                          -> tests/support_chain*, tests/switch, tests/vote_headers*
+  16782-16807 tests/forward            tx_block                                 -> tests/proposer, tests/support, tests/support_chain*, tests/switch, tests/vote_headers*, tests/window
+  16814-16820 tests/forward            transfer                                 -> tests/acquisition, tests/admission, tests/evidence, tests/switch, tests/utxo, tests/vote_headers*, tests/window
+  16821-16827 tests/forward            register                                 -> tests/admission, tests/evidence, tests/mod, tests/switch, tests/vote_headers*
+  16828-16837 tests/forward            node_zero_snapshot                       -> tests/switch
+  16838-16860 tests/forward            assert_same_state                        -> tests/vote_headers*
+  16861-16873 tests/forward            same_slot                                -> tests/vote_headers*
+  16874-16900 tests/forward            step_reason                              -> tests/evidence, tests/proposer, tests/support, tests/support_chain*
+  17139-17145 tests/forward            FaultyStorage                            -> tests/switch, tests/vote_headers*
+  17187-17221 tests/forward            faulty_utxo_genesis                      -> tests/switch, tests/vote_headers*
+  17280-17298 tests/forward            full_w6_genesis                          -> tests/switch
+  17299-17307 tests/forward            snapshot_block                           -> tests/switch, tests/vote_headers*
+  17922-17930 tests/forward            revalue                                  -> tests/switch, tests/vote_headers*
+  17931-17975 tests/forward            resign                                   -> tests/switch, tests/vote_headers*, tests/window
+  17976-17985 tests/forward            valued                                   -> tests/switch, tests/vote_headers*
+  17986-17988 tests/vote_headers*      NODE_ONE_KEY                             -> tests/support, tests/switch
+  17989-17996 tests/vote_headers*      vote_snapshot                            -> tests/evidence, tests/proposer, tests/support, tests/support_chain*, tests/switch, tests/window
+  17997-18001 tests/vote_headers*      v                                        -> tests/restart, tests/switch, tests/window
+  18002-18022 tests/vote_headers*      votes_for                                -> tests/proposer, tests/support, tests/support_chain*, tests/switch, tests/window
+  18023-18057 tests/vote_headers*      alt                                      -> tests/switch
+  18058-18078 tests/vote_headers*      real_on                                  -> tests/evidence, tests/proposer, tests/support_chain*, tests/switch, tests/window
+  18079-18115 tests/vote_headers*      brute_value                              -> tests/switch
+  18116-18134 tests/vote_headers*      slot                                     -> tests/acquisition, tests/chain_config, tests/evidence, tests/forward, tests/mod, tests/proposer, tests/restart, tests/support, tests/support_chain*, tests/switch, tests/utxo, tests/window
+  18135-18142 tests/vote_headers*      status_of                                -> tests/support, tests/support_chain*, tests/switch
+  18143-18175 tests/vote_headers*      valued_w6                                -> tests/switch
+  18290-18311 tests/vote_headers*      faulty_genesis                           -> tests/switch
+  18566-18578 tests/vote_headers*      utxo_side_fixture                        -> tests/switch
+  18579-18585 tests/vote_headers*      side_spend                               -> tests/switch
+  18863-18893 tests/switch             headed                                   -> tests/support, tests/utxo, tests/window
+  18902-18914 tests/switch             two_creator_chain                        -> tests/support
+  21631-21639 tests/support            verified                                 -> tests/evidence, tests/proposer, tests/support_chain*, tests/switch
+  21705-21752 tests/support_chain*     reheader                                 -> tests/evidence, tests/proposer, tests/support
+  21753-21797 tests/support_chain*     balance_snapshot                         -> tests/evidence, tests/proposer, tests/support
+  21814-21822 tests/support_chain*     key_of                                   -> tests/evidence, tests/proposer, tests/support
+  21823-21847 tests/support_chain*     local_node                               -> tests/evidence, tests/proposer, tests/support
+  21851-21863 tests/support_chain*     local_storage                            -> tests/evidence, tests/proposer, tests/support
+  21864-21865 tests/support_chain*     SupportChain                             -> tests/evidence, tests/proposer, tests/support
+  21866-21930 tests/support_chain*     support_chain_on                         -> tests/evidence, tests/proposer, tests/support
+  21931-21934 tests/support_chain*     support_chain                            -> tests/evidence, tests/proposer, tests/support
+  21935-21942 tests/support_chain*     deviation_after                          -> tests/evidence, tests/proposer, tests/support
+  21943-21949 tests/support_chain*     normal_after                             -> tests/evidence, tests/proposer, tests/support
+  21950-21961 tests/support_chain*     support_for                              -> tests/proposer, tests/support
+  21962-22002 tests/support_chain*     assert_active_set_matches                -> tests/forward, tests/switch, tests/vote_headers*
+  22462-22473 tests/support_chain*     long_support_chain                       -> tests/support
+  22474-22514 tests/support_chain*     long_support_chain_on                    -> tests/support
+  22598-22614 tests/support            support_by                               -> tests/proposer
+  22615-22620 tests/support            forged                                   -> tests/proposer, tests/restart, tests/switch, tests/window
+  22621-22629 tests/support            intake                                   -> tests/forward, tests/proposer
+  22645-22660 tests/support            u_block                                  -> tests/proposer, tests/support_chain*
+  23407-23418 tests/proposer           proposer_chain                           -> tests/evidence, tests/support_chain*
+  23434-23438 tests/proposer           engine_votes                             -> tests/evidence
+  23439-23442 tests/proposer           held                                     -> tests/chain_config, tests/evidence, tests/mod, tests/restart, tests/support, tests/window
+  23443-23453 tests/proposer           Evidence                                 -> tests/evidence
+  23454-23475 tests/proposer           evidence_of                              -> tests/evidence
+  23508-23511 tests/proposer           test_crypto                              -> tests/evidence
+  23512-23526 tests/proposer           sibling_proposer                         -> tests/evidence
+  23527-23540 tests/proposer           accumulate                               -> tests/evidence, tests/support_chain*
+  23553-23569 tests/proposer           plant                                    -> tests/evidence
+  24413-24414 tests/proposer           FailingSupportStorage                    -> tests/evidence
+  24415-24425 tests/proposer           failing_storage                          -> tests/evidence
+  24662-24682 tests/proposer           plant_child                              -> tests/evidence
+shared fixtures: 102 lines: 1821
+{'tests/admission': 106, 'tests/acquisition': 399, 'tests/restart': 12, 'tests/window': 51, 'tests/utxo': 114, 'tests/forward': 336, 'tests/vote_headers*': 232, 'tests/switch': 44, 'tests/support': 57, 'tests/support_chain*': 332, 'tests/proposer': 138}
+harness tests: ['init_sets_expected_defaults', 'init_is_equivalent_to_new', 'code_baked_defaults_reproduce_the_retired_stub', 'unconfigured_node_falls_back_to_the_framing_bound_and_idles', 'chain_info_reaches_the_scheduler_in_ready', 'chain_info_reads_the_derived_watermark', 'chain_info_is_declined_while_collecting', 'walking_skeleton_genesis_success', 'genesis_head_is_connected_no_parent_recovery', 'walking_skeleton_refuses_non_zero_local_node_id', 'walking_skeleton_rejects_oversized_initial_chain_config', 'walking_skeleton_refuses_genesis_when_chain_config_already_locked', 'walking_skeleton_refuses_second_genesis', 'walking_skeleton_refuses_storage_save_failure', 'walking_skeleton_refuses_uninitialized_storage', 'walking_skeleton_refuses_genesis_blocks_above_the_declared_limit', 'walking_skeleton_query_carries_no_next_call']

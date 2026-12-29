@@ -1,0 +1,60 @@
+# Story 10.2 gates, 2026-12-24
+blockchain 391e1e2 (story-10-2-value-state-queries) dirty=0, chain-types 04d4e08, configuration f6dfb18, mempool 6eed51a, storage a41b204, vote e843d0a, node-runtime 80ffc3b, node-rp2040 7698342
+bench_inputs self-check bls-min-pk exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1185 filtered out; finished in 7.78s
+bench_inputs self-check bls-min-sig exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1185 filtered out; finished in 7.00s
+bench_inputs self-check schnorr exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1185 filtered out; finished in 0.65s
+clippy bls-min-pk exit=0 
+clippy bls-min-sig exit=0 
+clippy schnorr exit=0 
+fmt --check blockchain exit=0 
+fmt --check node-runtime exit=0 
+miri test init_ exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1180 filtered out; finished in 13.24s
+node-runtime build thumbv6m bls-min-pk exit=0 
+node-runtime build thumbv6m bls-min-sig exit=0 
+node-runtime build thumbv6m schnorr exit=0 
+node-runtime clippy bls-min-pk exit=0 
+node-runtime clippy bls-min-sig exit=0 
+node-runtime clippy schnorr exit=0 
+node-runtime test bls-min-pk exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+node-runtime test bls-min-sig exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+node-runtime test schnorr exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test --lib bls-min-pk exit=0 test result: ok. 1185 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 80.31s
+test --lib bls-min-sig exit=0 test result: ok. 1185 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 60.71s
+test --lib schnorr exit=0 test result: ok. 1185 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.49s
+== footprint.py --json, main (ada4751) against 391e1e2 in one path per scheme, six runs (story-10-2-footprint/)
+before bls-min-pk exit=0
+before schnorr exit=0
+before bls-min-sig exit=0
+final schnorr exit=0
+final bls-min-pk exit=0
+final bls-min-sig exit=0
+== mutation: story-10-2-mutation.log, 23 of 23 killed
+== d9c60b1 after 391e1e2: comment only (query.rs); schnorr again: fmt exit=0, clippy exit=0, 1185 passed / 1 ignored
+
+# Code review, 2026-12-24: blockchain f7e2ad0, dirty=0; the other repositories as above, info f113ef6
+bench_inputs self-check bls-min-pk exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1186 filtered out; finished in 7.68s
+bench_inputs self-check bls-min-sig exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1186 filtered out; finished in 6.91s
+bench_inputs self-check schnorr exit=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1186 filtered out; finished in 0.59s
+clippy bls-min-pk exit=0 
+clippy bls-min-sig exit=0 
+clippy schnorr exit=0 
+fmt --check blockchain exit=0 
+fmt --check node-runtime exit=0 
+miri test init_ exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1181 filtered out; finished in 13.24s
+node-runtime build thumbv6m bls-min-pk exit=0 
+node-runtime build thumbv6m bls-min-sig exit=0 
+node-runtime build thumbv6m schnorr exit=0 
+node-runtime clippy bls-min-pk exit=0 
+node-runtime clippy bls-min-sig exit=0 
+node-runtime clippy schnorr exit=0 
+node-runtime test bls-min-pk exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+node-runtime test bls-min-sig exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+node-runtime test schnorr exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test --lib bls-min-pk exit=0 test result: ok. 1186 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 77.95s
+test --lib bls-min-sig exit=0 test result: ok. 1186 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 58.67s
+test --lib schnorr exit=0 test result: ok. 1186 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.17s
+== footprint, three runs on f7e2ad0: byte-identical to the result for 391e1e2
+reviewed schnorr exit=0
+reviewed bls-min-sig exit=0
+reviewed bls-min-pk exit=0
+== mutation: 28 of 28 killed; terminology-check 0, operating-model-built-check 0
