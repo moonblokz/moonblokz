@@ -1,0 +1,94 @@
+# Runs the groups of ./check.sh. Versions of dependencies are not fixed, so a
+# weekly run shows when a new version of someone else's crate breaks the build.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.changed.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: ./check.sh code-changed "$BASE" | tee -a "$GITHUB_OUTPUT"
+
+  check:
+    name: ${{ matrix.group }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - fmt
+          - crates schnorr
+          - crates bls-min-sig
+          - crates bls-min-pk
+          - blockchain schnorr
+          - blockchain bls-min-sig
+          - blockchain bls-min-pk
+          - device schnorr
+          - device bls-min-sig
+          - device bls-min-pk
+          - other
+          - simulator
+          - miri
+          - library
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # cargo cannot fetch from a shallow clone.
+          fetch-depth: ${{ matrix.group == 'library' && 0 || 1 }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv6m-none-eabi
+          components: clippy, rustfmt
+      - if: matrix.group == 'miri'
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: miri, rust-src
+      - run: ./check.sh ${{ matrix.group }}
+
+  passed:
+    name: All checks passed
+    needs: [changes, check]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      # A skipped or cancelled group is no passed one; only a change of texts
+      # may skip them all.
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          CHECK: ${{ needs.check.result }}
+        run: |
+          echo "changes: $CHANGES, code: $CODE, check: $CHECK"
+          test "$CHANGES" = success
+          test "$CHECK" = success || { test "$CODE" = false && test "$CHECK" = skipped; }
