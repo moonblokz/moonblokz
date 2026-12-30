@@ -92,7 +92,7 @@
 
 mod logging;
 
-use core::cmp::Ordering;
+  use core::cmp::Ordering;
 use core::num::NonZeroU16;
 use logging::{Steps, Tally};
 use moonblokz_chain_types::{
