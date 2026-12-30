@@ -1,0 +1,23 @@
+Story 11.7, final gates, 2026-12-30, on the computer of the Project Lead (macOS)
+head 39da898, rustc 1.101.0 (4fe83d837 2026-12-22)
+check.sh, one line per group:
+blockchain bls-min-pk | exit 0 | 2716 tests
+blockchain bls-min-sig | exit 0 | 2716 tests
+blockchain schnorr | exit 0 | 2716 tests
+crates bls-min-pk | exit 0 | 659 tests
+crates bls-min-sig | exit 0 | 656 tests
+crates schnorr | exit 0 | 658 tests
+device bls-min-pk | exit 0 | 0 tests
+device bls-min-sig | exit 0 | 0 tests
+device schnorr | exit 0 | 0 tests
+fmt | exit 0 | 0 tests
+library | exit 0 | 0 tests
+miri | exit 0 | 10 tests
+other | exit 0 | 143 tests
+simulator | exit 0 | 19 tests
+tests together: 10293
+bench.py schnorr --emulated:
+[12:56:21] schnorr: creation: 635 answers, emulated, 0 differ, 39 s
+[12:55:42] schnorr: evidence: 72 answers, emulated, 0 differ, 30 s
+[12:55:11] schnorr: main: 375 answers, emulated, 0 differ, 38 s
+[12:56:57] schnorr: parity: 878 answers, emulated, 0 differ, 35 s

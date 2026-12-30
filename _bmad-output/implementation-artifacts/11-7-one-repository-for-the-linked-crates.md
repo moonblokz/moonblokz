@@ -1,6 +1,6 @@
 # Story 11.7: One Repository for the Linked Crates and the Public Front Page
 
-Status: in-progress
+Status: review
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
 > **D1 to D6 are ratified (Project Lead, 2026-12-29).** Task 0 registers them. The move itself is already decided (Project Lead, 2026-12-25) and only lacks its register row.
@@ -208,7 +208,7 @@ Related: the mobile application is open source and joins this repository in Epic
 - [x] **Task 7: The front page (AC7)**, its own branch from `main`, not stacked. The texts go to the Project Lead one at a time. Ask before switching on private vulnerability reporting; the Project Lead uploads the shared picture.
 - [x] **Task 8: The workspace (AC6.4, AC6.5, AC10).** `AGENTS.md`, `project-context.md`, scripts, the planning material. Copy the files of F11 that are still needed. Propose where the twelve old checkouts go, so that nobody edits them by mistake.
 - [x] **Task 9: Knowledge base, texts (AC6.7, AC12.2).** Then `operating-model-built-check.py` and `terminology-check.py`.
-- [ ] **Task 10: Completion.** Gates in `story-11-7-review.gates.log` with exit codes and head commits; test ledger (DEC-402); close the entry of `deferred-work.md`; last, the search for old wording (DEC-624): "sibling", "own repository", "multi-repo", `petersallai/moonblokz-<crate>`.
+- [x] **Task 10: Completion.** Gates in `story-11-7-review.gates.log` with exit codes and head commits; test ledger (DEC-402); close the entry of `deferred-work.md`; last, the search for old wording (DEC-624): "sibling", "own repository", "multi-repo", `petersallai/moonblokz-<crate>`.
 - [ ] **Task 11: The old repositories (AC8).** After the code review and all merges, with its own approval.
 
 ## Dev Notes
