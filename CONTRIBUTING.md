@@ -1,0 +1,63 @@
+# Contributing
+
+Everyone is welcome. MoonBlokz is a one-person project so far, so even small help is visible.
+
+**Questions first:** [SUPPORT.md](SUPPORT.md) shows how to get an answer. **A security problem** please never in public: see [SECURITY.md](SECURITY.md).
+
+## What helps now
+
+You do not have to write code.
+
+- **Try the simulator** as [the README](README.md#try-it-without-hardware) describes, above all on Linux and Windows, and tell me what did not work.
+- **Read and doubt.** Look for a mistake in [how it works](docs/how-it-works.md) or in the [knowledge base](moonblokz-info/moonblokz-index.md). The [known risks](moonblokz-info/moonblokz-algorithmic-risk-register.md) and the [security model](moonblokz-info/moonblokz-blockchain-security-model.md) show what I already know about; an attack that is missing there is the most valuable thing you can send.
+- **Tell me about a use.** If you know a farm, a work site or a community that could use this, describe how they settle things today.
+- **Share what you know** about LoRa in the field, embedded Rust, cryptography, or the economy of small currencies.
+- **Fix something**, from a typing error to a bug.
+
+## Where to write
+
+- Something is broken: an [issue](https://github.com/moonblokz/moonblokz/issues). Please say what you did, what happened, and which system and commit you used.
+- An idea or an opinion: the [discussions](https://github.com/moonblokz/moonblokz/discussions).
+
+## Before you write code
+
+Small fixes can come as a pull request right away. **For anything larger, please open an issue first.** Many questions that look open were already decided, with reasons, and much of the next work is already planned; I do not want you to spend an evening on something that I then cannot accept.
+
+Three things are special here:
+
+- **Memory is scarce.** A node has 264 KB of RAM. Only what is needed goes into the code: no spare fields, no functions for later. The [rules](moonblokz-info/moonblokz-system-constraints.md) explain it.
+- **All nodes must reach the same result.** A change in the blockchain that looks harmless can split a network.
+- **Code and knowledge base change together**, in one pull request.
+
+## Build and check
+
+You need a recent stable [Rust](https://rustup.rs); for the firmware also `rustup target add thumbv6m-none-eabi`. Each crate is built from its own folder; there is no workspace at the root.
+
+```sh
+./check.sh                       # lists the groups of checks
+./check.sh fmt                   # formatting
+./check.sh crates schnorr        # tests and clippy of the smaller crates
+./check.sh blockchain schnorr    # the blockchain
+```
+
+GitHub runs the same groups on every pull request, also with the other two signature schemes. Locally one scheme is enough to start with. [docs/verification.md](docs/verification.md) tells what else is checked.
+
+## Pull requests
+
+- One change in one pull request, with a sentence about why.
+- A test that fails without your change, if it changes behaviour.
+- `./check.sh fmt` and the group of the crate you touched pass.
+- You may use AI, as I do. Please say so, and only send what you have understood and checked yourself.
+- What you contribute is published under the [MIT license](LICENSE) of the project.
+
+I read everything, but I am alone, so an answer can take some days.
+
+## How the work is planned
+
+I plan with [BMAD](https://github.com/bmad-code-org/BMAD-METHOD), a method for developing with AI agents. Its results are in `_bmad-output/`: the plan, one file for each story, and the reviews. You do not need BMAD to contribute. If you want to work with these files the way I do, install version 6.2.2 in the root of your clone; git ignores the installation:
+
+```sh
+npx bmad-method@6.2.2 install
+```
+
+`AGENTS.md` holds the rules for AI assistants that work in this repository.
