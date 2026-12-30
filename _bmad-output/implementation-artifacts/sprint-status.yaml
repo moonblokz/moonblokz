@@ -34,7 +34,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-06-24 12:14 CEST
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 project: moonblokz
 project_key: NOKEY
 tracking_system: file-system
@@ -564,7 +564,8 @@ development_status:
   # 11.7 added 2026-12-25 (Project Lead), after the epic-start pass: order ... -> 11.5 -> chore-radio-lib-fresh-clone-build -> 11.7 -> retrospective; its decision is registered at its create-story.
   # 11.7 create-story (2026-12-29): D1 RATIFIED (a) (history rewritten with full PR numbers). D2 RATIFIED (a) (no root workspace). D3 RATIFIED (a) (rp-usb-console by git until the first release). D4 RATIFIED (a) (full folder names). D5 RATIFIED (c) (GitHub checks every crate, AC11).
   # D6 RATIFIED (a) 2026-12-29: the planning material goes into the root of the new repository, publicly. Registered DEC-665 (the move), DEC-666..671, DEC-672 (use as a library, 13-11), DEC-673 (telemetry repositories, 16-8); next free DEC-676 since 2026-12-30, O-065. Extended 2026-12-29: moonblokz-info and moonblokz-model move in too; the clone stands in /Users/slp/moonblokz-project/moonblokz since 2026-12-29 (published 2026-12-30); this copy of the file is the valid one. Trial done in a throwaway repository (story-11-7-trial/): trees equal, 1357 blockchain tests, 1960 emulated answers, .rodata +24 B. Next: dev-story.
-  11-7-one-repository-for-the-linked-crates: review  # also the public front page: README, ROADMAP, CONTRIBUTING, SECURITY, docs/ (Project Lead, 2026-12-25)
+  # 11.7 merged 2026-12-30: #1-#4, #8-#10 (main 8a69fbf); code review: RD1 (a), RD2 (a), 23 patches; the fourteen old repositories archived. Next free DEC-676, O-065. Next: 11.8 create-story, in /Users/slp/moonblokz-project/moonblokz.
+  11-7-one-repository-for-the-linked-crates: done  # also the public front page: README, ROADMAP, CONTRIBUTING, SECURITY, docs/ (Project Lead, 2026-12-25)
   # 11.8 added 2026-12-29 (Project Lead): after 11.7, before the retrospective; its decision is registered at its create-story.
   11-8-capacity-profile-and-public-keys-from-flash: backlog  # first: which MAX_BLOCKS / MAX_NODES make sense per scheme (Project Lead decides); then removes the public_keys RAM array, no key cache; replaces the LRU idea of architecture 12.3
   epic-11-retrospective: optional

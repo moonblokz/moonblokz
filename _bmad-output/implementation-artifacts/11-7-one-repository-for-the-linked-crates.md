@@ -1,6 +1,6 @@
 # Story 11.7: One Repository for the Linked Crates and the Public Front Page
 
-Status: review
+Status: done
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
 > **D1 to D6 are ratified (Project Lead, 2026-12-29).** Task 0 registers them. The move itself is already decided (Project Lead, 2026-12-25) and only lacks its register row.
@@ -203,13 +203,13 @@ Related: the mobile application is open source and joins this repository in Epic
 - [x] **Task 4: Paths, tools, guard (AC2, AC5, AC6.1–6.3, 6.6).** `story-11-7-trial/rewire.sh` shows the lines (its second half is the trial of D2 (b)).
 - [x] **Task 4b: The checks on GitHub (AC11).** They can only be tried there: on the first pull request, before it is merged. Note how long they take. Whether a merge needs them to be green is a repository setting: ask the Project Lead.
 - [x] **Task 5: Record "after" and compare (AC2, AC3, AC4, AC9).** Mutants for AC5: a file in each of the four places; the check of one place removed.
-- [ ] **Until the end of the story: nothing that changes gets lost** (Project Lead, 2026-12-29). Before each push, before Task 11 and at the end: `story-11-7-old-folder-check.sh` says whether anything changed in the old folder or in one of the fourteen old repositories since it was carried over; each line is carried into this repository or explained. What this session writes later (story, status, epics, register, recordings, scripts) is committed here.
+- [x] **Until the end of the story: nothing that changes gets lost** (Project Lead, 2026-12-29). Before each push, before Task 11 and at the end: `story-11-7-old-folder-check.sh` says whether anything changed in the old folder or in one of the fourteen old repositories since it was carried over; each line is carried into this repository or explained. What this session writes later (story, status, epics, register, recordings, scripts) is committed here.
 - [x] **Task 6: The first pull request** (import and paths), after approval to push. It must be merged with a **merge commit**; squash or rebase destroys the history. Afterwards compare `main` with the tested state.
 - [x] **Task 7: The front page (AC7)**, its own branch from `main`, not stacked. The texts go to the Project Lead one at a time. Ask before switching on private vulnerability reporting; the Project Lead uploads the shared picture.
 - [x] **Task 8: The workspace (AC6.4, AC6.5, AC10).** `AGENTS.md`, `project-context.md`, scripts, the planning material. Copy the files of F11 that are still needed. Propose where the twelve old checkouts go, so that nobody edits them by mistake.
 - [x] **Task 9: Knowledge base, texts (AC6.7, AC12.2).** Then `operating-model-built-check.py` and `terminology-check.py`.
 - [x] **Task 10: Completion.** Gates in `story-11-7-review.gates.log` with exit codes and head commits; test ledger (DEC-402); close the entry of `deferred-work.md`; last, the search for old wording (DEC-624): "sibling", "own repository", "multi-repo", `petersallai/moonblokz-<crate>`.
-- [ ] **Task 11: The old repositories (AC8).** After the code review and all merges, with its own approval.
+- [x] **Task 11: The old repositories (AC8).** After the code review and all merges, with its own approval.
 
 ## Dev Notes
 
@@ -361,7 +361,7 @@ Claude Opus 5.6 (Claude Code); the review by three separate sessions of the same
 
 "none" (DEC-592): these are checks of files and texts, without code that a mutant could change; for AC1, AC3 and AC12.3 the state before the move is the comparison.
 
-**Not done yet:** AC8 (after the review, with its own approval) and AC12.5 (the memory of the assistant, last).
+- 2026-12-30, end of the story: #9 and #10 merged (`939081b`, `8a69fbf`); the whole check of `main` is green at `8a69fbf`. **AC8:** each of the fourteen old repositories has the pointer at the head of its README and is archived; nothing was deleted. The old-folder check reports from now on the fourteen commits with the pointer, and the unmerged branches of the storage and the crypto library named above; nothing else is left to carry over. **AC12.5:** the memory of the assistant is copied to the place of the new folder.
 
 ### Review Findings
 
