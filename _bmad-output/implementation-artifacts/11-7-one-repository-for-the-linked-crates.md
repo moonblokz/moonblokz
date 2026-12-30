@@ -345,6 +345,40 @@ Related: the mobile application is open source and joins this repository in Epic
 
 **Not done yet:** AC8 (after the review, with its own approval) and AC12.5 (the memory of the assistant, last).
 
+### Review Findings
+
+Code review of 2026-12-30 over `31444e3..939081b`: three reviewers without the history of the work (diff only; with the repository; against this story). 42 findings, 28 after merging.
+
+- [ ] [Review][Decision] RD1: AC9 and DEC-665 say that the code does not change, but the newer Rust made this story change it — five source files of the VM, vote and blockchain (same behaviour, by two readings), two tests, and the meaning of the radio library's `std`
+- [ ] [Review][Decision] RD2: AC4.3 asks for a run of `parity` on the board if the code differs; it differs, and no run was made
+- [ ] [Review][Patch] High: a source file moved into a text folder counts as "texts only", so nothing is tested and the gate is green (reproduced) [check.sh, code-changed]
+- [ ] [Review][Patch] High: the simulator's icons, compiled into it, count as texts [check.sh, code-changed]
+- [ ] [Review][Patch] High: on `main` a waiting run is cancelled by the next push, and a text push after a failed one is green; `main` gets a group of its own for each run and always runs everything [.github/workflows/check.yml]
+- [ ] [Review][Patch] High: a changed base of a pull request starts no new run [.github/workflows/check.yml]
+- [ ] [Review][Patch] High: the README's first trial names a button that does not exist and a scene of two nodes with a wall between them [README.md:43]
+- [ ] [Review][Patch] Medium: the comparison of answers and sizes is recorded for the code before the clippy changes only; repeat it at the head, with `evicted` explained, and take the new sizes into the knowledge base [reviews/story-11-7-after, moonblokz-system-constraints.md §3]
+- [ ] [Review][Patch] Medium: clippy leaves out storage, `config-encoder`, firmware and simulator without saying so [check.sh, docs/verification.md]
+- [ ] [Review][Patch] Medium: "more than 3,000" emulated answers hold before a release; at each step it is 1,960 [docs/verification.md:24]
+- [ ] [Review][Patch] Medium: four live texts still name old places [story-review-html-companion.md, moonblokz-glossary.md:72, project-context.md:38, simulator README.md:53]
+- [ ] [Review][Patch] Medium: direct `cargo test` lacks the test stack that `check.sh` sets [AGENTS.md, story-11-7-gates.py]
+- [ ] [Review][Patch] Medium: `--base` measures the folder's name for commits before DEC-674 [footprint.py]
+- [ ] [Review][Patch] Low: Miri passes when no test matches [check.sh]
+- [ ] [Review][Patch] Low: further arguments are ignored [check.sh]
+- [ ] [Review][Patch] Low: `fmt` leaves out `tools/parity` and the examples, and no group builds them [check.sh]
+- [ ] [Review][Patch] Low: the old-folder check does not notice a failing git command [story-11-7-old-folder-check.sh]
+- [ ] [Review][Patch] Low: `clean.sh` ends with an error after success; `link-old-checkouts.sh` makes dead links; `story-11-7-gates.py` and `operating-model-built-check.py` pass with nothing to check
+- [ ] [Review][Patch] Low: names of functions with a shortened trait are not followed [stack_depth.py:109]
+- [ ] [Review][Patch] Low: a broken-off `--base` leaves a worktree entry [footprint.py]
+- [ ] [Review][Patch] Low: the same image needs the same `Cargo.lock` [firmware Cargo.toml, comment]
+- [ ] [Review][Patch] Low: contradictions between texts: 50 blocks or more than 50, "I don't read the code" or "not line by line", the radio library missing from the Miri lists, the library example without the target [docs/, AGENTS.md, README.md]
+- [ ] [Review][Patch] Low: absolute paths in scripts (AC10.5)
+- [ ] [Review][Patch] Low: how GitHub shows the two linked documents is not recorded (AC10.4)
+- [ ] [Review][Patch] Low: ledger without rows for AC4.3, 6.3, 6.4, 6.7, 9, 10, 11.10, reasons for "none", file list, `quint` log, sprint-status comment
+- [x] [Review][Defer] The simulator has about 80 findings of clippy — deferred, pre-existing
+- [x] [Review][Defer] `moonblokz-storage-std-example` does not compile (`save_block` lacks an argument) — deferred, pre-existing
+
+Dismissed: two resets removed from tests (a new chain is built right after each).
+
 ### File List
 
 ### Change Log

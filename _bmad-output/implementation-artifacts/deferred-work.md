@@ -1251,3 +1251,8 @@ DEC-119; DEC-402 (Epic 7 retro) deferred the file-wide "Owner: none" triage to t
 
 - **[CLOSED by Story 11.7: there is no workspace at the root (DEC-667), so each crate takes the resolver of its own edition; a clone without lockfiles passes `check.sh`]** ~~**The monorepo's root needs `resolver = "3"`.**~~ A workspace without a root package does not take the resolver from its members' edition. Without it Cargo picks dependency versions that the installed Rust cannot build (`fixed` 1.32 asks for Rust 1.97), and a fresh clone fails.
 - **[Owner: 12.6] The new LoRa driver has not been tried on a board.** The upstream commit moved to `2da7ca2` (the local lockfiles held `597beac` in the node and `cf3c067` in the library). By code reading, the modulation (SF7, 125 kHz) and the sync word are unchanged, and a packet with a bad hardware CRC still reaches the software CRC (`*TM5*`). Changed inside the driver: the oscillator of a board with a TCXO stays on between operations, and CAD waits on after an interrupt without a result. To be seen on two boards: sending, receiving, CAD.
+
+## Deferred from: code review of 11-7-one-repository-for-the-linked-crates (2026-12-30)
+
+- **[Owner: 12.11, which works on the simulator] The simulator has about 80 findings of clippy** (`cargo clippy --all-targets -- -D warnings`, Rust 1.101). Until then `check.sh` leaves it out by name.
+- **[Owner: 12.16] `moonblokz-storage-std-example` does not compile:** `save_block` lacks its third argument (`src/main.rs:69`). Older than Story 11.7.
