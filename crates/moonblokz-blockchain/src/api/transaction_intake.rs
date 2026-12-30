@@ -302,7 +302,8 @@ impl<
     /// a reference above `h + 1` or a scan that could not read. FR15 skips the
     /// scan except for a scan-pending entry (DEC-373): no other pool entry is
     /// Already-confirmed on the active chain, since every block that joins it
-    /// passes FR32 step (2) (DEC-362).
+    /// passes FR32 step (2) (DEC-362), but a registration held before its
+    /// signature was checked, which the step never lets through (DEC-677).
     pub(super) fn judge_on_chain(
         &mut self,
         tx: &TransactionView<'_>,
