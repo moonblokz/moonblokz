@@ -116,7 +116,7 @@ The code takes no new input. `SECURITY.md` and Issues open a channel to people, 
 
 **AC10: The planning material (D6).**
 1. `/Users/slp/moonblokz-project/moonblokz` is the clone of the new repository; BMAD runs there as before. Beside it stand `moonblokz-marketing`, `moonblokz-financing`, the five telemetry repositories and `rp-usb-console`. The old folder `/Users/slp/moonblokz` keeps the old checkouts and the rest; nothing in it is deleted.
-2. The root `.gitignore` leaves out the BMAD installation, `.claude`, `.codex` and `_bmad-output/archive/`; of BMAD only `_bmad/_config/manifest.yaml`, `_bmad/core/config.yaml` and `_bmad/bmm/config.yaml` are tracked. No other repository lies in the folder (D6 as amended).
+2. The root `.gitignore` leaves out the BMAD installation, `.claude`, `.codex` and `_bmad-output/archive/`; of BMAD only `_bmad/core/config.yaml` and `_bmad/bmm/config.yaml` are tracked. *(Amended 2026-12-30: `_bmad/_config/manifest.yaml` was tracked too; with it the installer stops with an error in a fresh clone, see the completion notes.)* No other repository lies in the folder (D6 as amended).
 3. The review pages with their scripts, logs and data move from the root to `_bmad-output/reviews/`; the scripts that ran before the move run from there. *(Most generators had already stopped working when their story branches were deleted after the merges: in a mirror of the old folder 9 of them ran; the finished pages stay as records.)*
 4. `CONTRIBUTING.md` names the BMAD version and how to install it. `prd.md` and `architecture.md` stay links into `moonblokz-info/`, which is now in the same repository; it is checked that GitHub shows them usefully, otherwise a sentence with ordinary links stands beside them.
 5. Before publication the material is read for private content, not only searched. Absolute paths (`/Users/slp`, 118 files) are replaced in scripts and rules; in finished stories they stay.
@@ -287,6 +287,23 @@ Related: the mobile application is open source and joins this repository in Epic
 - 2026-12-30: `SUPPORT.md` (AC7.5): its steps were tried in four fresh sessions of Claude Code that saw only the `moonblokz-info` folder of the published repository, three with its own starter questions, one in Hungarian. All answered from the files, named them and kept built and planned apart. They also found three places where the knowledge base lagged; corrected the same day at the request of the Project Lead, no rule changed: (1) the clean-slot spacing `K = ⌊H/4⌋` from `H = 12` and the bound for a delayed fact block (DEC-551), in the PRD (FR48), its FR index, the algorithm, the algorithm summary, the architecture and the risk register (AR-016); dated decisions and provenance entries keep the old wording. (2) DEC-329 is built (Story 8.5), in the risk register (AR-023) and the operating model. (3) The marked top is built (Story 9.9), in the security model. Beside them: the default window 504 in the architecture's tuning recipe.
 - 2026-12-29: `AGENTS.md` and `CLAUDE.md` joined, `AGENTS.md` rewritten for the new layout. The review pages, their scripts and the recordings of this story are in `_bmad-output/reviews/`, the live scripts in `_bmad-output/scripts/`. `reviews/link-old-checkouts.sh` gives the generators the old checkouts as local links. The drafts of article X/1 were left out; the Project Lead decides where they go.
 - 2026-12-29, AC2 on this computer: a clone without `Cargo.lock` passes all fourteen groups of `check.sh` with freshly chosen versions (logs in `story-11-7-check/`). Linux has not been tried.
+- 2026-12-30: `AI.md`, `docs/verification.md`, `docs/how-it-works.md` and the picture for shared links approved by the Project Lead. In `AI.md` the numbers (72 review pages, more than 1,300 tests) and one link changed, and, as he decided, "one for nearly every story" became "for 86 finished stories". The picture and its script are in the private marketing repository; he uploads the PNG by hand.
+- 2026-12-30, AC10.4: the installation of BMAD 6.2.2 was tried in fresh clones. With the tracked `_bmad/_config/manifest.yaml` it stopped with an error: the installer tries to update every module of that list, and one of them (`bmb`) has moved. Without the file it installs, tried twice; it changes two tracked settings files, and `CONTRIBUTING.md` says so.
+- 2026-12-30, links of the eight texts (75): every file and heading exists, every address answers, except `medium.com`, which refuses scripts (403).
+- **Sources of the numbers and claims (AC7.3):**
+
+  | Text | Claim | Source |
+  |---|---|---|
+  | `AI.md` | more than 600 decisions | 673 rows in `moonblokz-decision-register.md` |
+  | `AI.md` | 72 review pages, 86 finished stories | `_bmad-output/reviews/story-*-review.html`; `done` stories in `sprint-status.yaml` |
+  | `AI.md`, `verification.md` | more than 1,300 blockchain tests | 1 358 in the run on GitHub |
+  | `verification.md` | more than 10,000 test runs | 10 293 in the last run of #1 |
+  | `verification.md` | 3,230 answers on the board, none differs | Story 11.5, AC4.3 |
+  | `verification.md` | what is proven, modelled or estimated | security model §3 and §4 |
+  | `how-it-works.md` | 504 blocks, 50 deep, 15 minutes, the grace times | configuration specification, IDs 21, 30, 1, 2 and 31 |
+  | `how-it-works.md` | about 18 payments in a block | system constraints (Schnorr; fewer with BLS) |
+  | `how-it-works.md` | votes, creator order, approval, branches, replays, penalty for two blocks | algorithm summary §7 to §10 |
+  | `how-it-works.md` | relaying, link measurements, requests for missing parts | radio concept and radio algorithm |
 
 ### File List
 
