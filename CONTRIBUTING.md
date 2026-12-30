@@ -12,12 +12,13 @@ You do not have to write code.
 - **Read and doubt.** Look for a mistake in [how it works](docs/how-it-works.md) or in the [knowledge base](moonblokz-info/moonblokz-index.md). The [known risks](moonblokz-info/moonblokz-algorithmic-risk-register.md) and the [security model](moonblokz-info/moonblokz-blockchain-security-model.md) show what I already know about; an attack that is missing there is the most valuable thing you can send.
 - **Tell me about a use.** If you know a farm, a work site or a community that could use this, describe how they settle things today.
 - **Share what you know** about LoRa in the field, embedded Rust, cryptography, or the economy of small currencies.
+- **Bring it to newer hardware.** The node runs on the RP2040 today. A port to another chip needs a radio driver, a storage backend and a firmware of its own; the blockchain stays as it is. The ESP32-S3 is [my next target](ROADMAP.md#3-better-hardware-the-esp32-s3), and other boards are welcome too. Please open an issue first, so that we do not do the same work twice.
 - **Build something around it:** a tool, a test, a scene for the simulator, an example.
 - **Report a bug**, or fix one outside the core (see below).
 
 ## The core of the blockchain: no outside code yet
 
-Thank you, but until the core algorithms of the blockchain are stable, I do not take code for them from others. They depend on each other so closely that I want to carry them through in one mental model, my own. This concerns the rules by which the nodes agree, in `moonblokz-blockchain`, `moonblokz-vote` and `moonblokz-mempool`.
+Thank you, but until the core algorithms of the blockchain are stable, I do not take code for them from others. They depend on each other so closely that I want to carry them through in one mental model, my own. This concerns the rules by which the nodes agree, and the form of the data they agree on: `moonblokz-blockchain`, `moonblokz-vote`, `moonblokz-mempool` and `moonblokz-chain-types`.
 
 This will change later. Until then, a bug report, a doubt, a counterexample or a failing test for the core is just as welcome as anything else; only the change in the code will be mine.
 
