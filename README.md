@@ -1,14 +1,23 @@
 # MoonBlokz
 
-**A blockchain for local communities that works without the internet.** The nodes are small, cheap radio devices. They talk to each other directly over LoRa, and together they keep one shared ledger.
-
-I build MoonBlokz for local resilience: a village, a small town or a city district should be able to own a part of its infrastructure that keeps working when the internet or the central services do not. It is meant for everyday use, at the market, in the corner shop, between neighbours. Then nothing has to be switched on in a crisis, because it is already running.
-
-Payments are its first use. The network has no central server and no operator: whoever runs the nodes owns the network.
+**A blockchain that works without the internet.** The nodes are small, cheap radio devices. They talk to each other directly over LoRa, and together they keep one shared ledger of who owes what to whom. There is no central server and no operator: whoever runs the nodes owns the network.
 
 ![The radio simulator with a network of 100 nodes](tools/moonblokz-radio-simulator/docs/images/screenshot1.png)
 
 > **MoonBlokz is under development and not ready for real value.** Do not use it for real money. There is no token sale, and there is no public network to join.
+
+## What it is for
+
+MoonBlokz is meant for places where people or machines have to settle things with each other, and where nobody can count on the internet or a central service.
+
+- **Communities.** A village, a small town or a city district owns a payment network of its own. It is used every day, at the market, in the corner shop, between neighbours, so nothing has to be switched on when the central systems fail: it is already running. This local resilience is the first goal of my work.
+- **Farms.** Neighbouring farms share machines, fuel, water and storage, on fields without coverage, and the accounts keep themselves.
+- **Work sites, ports and warehouses.** Many companies work in one large area. Deliveries, equipment and services are recorded and settled on the spot.
+- **Disaster response and relief camps.** Supplies and work are accounted for where the infrastructure is damaged or never existed.
+- **Off-grid communities and research expeditions.** Shared resources are tracked for months without a connection to the outside.
+- **Machines among themselves.** Devices pay each other for energy, transport or data. The furthest form of this idea is an economy of machines in space, mining an asteroid far from any network on Earth.
+
+These are the uses it is designed for, not running installations. [moonblokz.com](https://www.moonblokz.com) describes ten of them in more detail.
 
 ## What works and what does not yet
 
