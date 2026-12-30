@@ -324,7 +324,7 @@ Claude Opus 5.6 (Claude Code); the review by three separate sessions of the same
 - 2026-12-30, code review: the checks at the head are in `reviews/story-11-7-after/review/`. The 3,230 answers equal those from before the move; the BLS schemes emulated: 639 and 631 answers, 0 differ. New sizes for three schemes are in the knowledge base. `footprint.py --base` against a commit without DEC-674 now gives 0.0 KiB for equal code.
 - 2026-12-30, AC4.3 on the board (RD2): Schnorr main 375, evidence 72, creation 635, parity 878, together 1,960 answers, 0 differ from the computer (`tools/bench/results/schnorr*-s117.*`).
 - 2026-12-30: two old repositories hold commits that were never merged: `moonblokz-crypto-lib` one (`ee2df16`, a trial with `crypto_bigint`), `moonblokz-storage` four older ones. They stay there; archiving deletes nothing.
-- 2026-12-30: the window of the simulator was not operated in this story; the README's first trial was corrected by reading the code. The Project Lead looks at it once.
+- 2026-12-30, AC7.1: the README's first trial was corrected by reading the code; the Project Lead then operated the window as it says, and the message spreads through the network.
 
 ### Test ledger (DEC-402)
 
