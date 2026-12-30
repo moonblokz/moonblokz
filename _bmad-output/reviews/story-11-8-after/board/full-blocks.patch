@@ -1,0 +1,208 @@
+diff -ru --exclude target crates/moonblokz-blockchain/src/api/tests/acquisition.rs fb-after/crates/moonblokz-blockchain/src/api/tests/acquisition.rs
+--- crates/moonblokz-blockchain/src/api/tests/acquisition.rs	2026-12-30 16:07:52.059597112 +0100
++++ fb-after/crates/moonblokz-blockchain/src/api/tests/acquisition.rs	2026-12-30 19:30:16.365831909 +0100
+@@ -207,7 +207,7 @@
+         Crypto,
+         MemoryBackend<{ 8 * MAX_BLOCK_SIZE + 8000 }>,
+         TestConfig,
+-        16,
++        64,
+         16,
+         TEST_MAX_BLOCKS,
+         4,
+diff -ru --exclude target crates/moonblokz-blockchain/src/api/tests/bench_inputs.rs fb-after/crates/moonblokz-blockchain/src/api/tests/bench_inputs.rs
+--- crates/moonblokz-blockchain/src/api/tests/bench_inputs.rs	2026-12-30 08:05:44.986477556 +0100
++++ fb-after/crates/moonblokz-blockchain/src/api/tests/bench_inputs.rs	2026-12-30 19:30:01.417442549 +0100
+@@ -174,7 +174,7 @@
+ /// The bench node: an id inside every chain's `max_node_count` (16) that no
+ /// chain registers, so it is never a subgroup member (no support emission)
+ /// and no transaction of the inputs is its own (the mempool's own class).
+-const BENCH_NODE: u32 = 15;
++const BENCH_NODE: u32 = 45;
+ 
+ /// The production mempool (`moonblokz-node-rp2040` `profile.rs`).
+ const BENCH_MEMPOOL_BYTES: usize = 20_160;
+@@ -188,7 +188,7 @@
+     Crypto,
+     BenchStorage,
+     TestConfig,
+-    16,
++    64,
+     16,
+     BENCH_SLOTS,
+     40,
+@@ -2392,3 +2392,78 @@
+     write_inputs(&dir.join("creation"), &creation, &creation_counts);
+     parity::write(&dir.join("parity"));
+ }
++
++fn generate_full() -> Inputs {
++    let w = 16;
++    let mut storage = W16Storage::new();
++    storage.init([key_of(0); PRIVATE_KEY_SIZE], 0, [0u8; INIT_PARAMS_SIZE]).ok().expect("init");
++    let mut g = local_node(0, storage);
++    let genesis = g.process_genesis(CURRENCY, window_config_builder(w).content()).ok().expect("genesis");
++    let limit = g.chain_config.active_configuration().expect("configured").block_size_limit();
++    let entries = super::super::balance::balance_k_max(limit) as u32;
++    let last_node = entries - 1;
++    let k = moonblokz_configuration::clean_slot_spacing(test_horizon(w));
++    let mut blocks: Vec<(String, Block)> = std::vec![("genesis".into(), genesis.block_zero), ("genesis".into(), genesis.block_one)];
++    let mut next = 1;
++    // Registrations, then funds for every initiator.
++    while next <= last_node {
++        if let Some(b) = owed_replay(&mut g) { blocks.push(("early replay".into(), b)); continue; }
++        let (s, prev) = next_slot(&g);
++        if next > 1 && s % k == k - 1 { let b = filler(&mut g, 5); blocks.push(("filler".into(), b)); continue; }
++        let end = (next + if next == 1 { 5 } else { (MAX_PAYLOAD_SIZE / (REGISTRATION_SIZE + 2)) as u32 }).min(last_node + 1);
++        let regs = tx_block(s, prev, 0, |b| for n in next..end {
++            b.add_registration(&registration_tx(s - 1, 0, n, key_of(n))).ok().expect("registration");
++        });
++        let b = accept(&mut g, &regs);
++        blocks.push((std::format!("reg x{}", end - next), b));
++        next = end;
++    }
++    let mut amounts = 1_000u64;
++    let own_n = (MAX_TRANSFERS as u32).min(last_node);
++    let mut funded = 1;
++    let (mut full_seen, mut own, mut zero) = (0, 0, 0);
++    while full_seen < 3 || own < 4 || zero < 4 {
++        let (s, prev) = next_slot(&g);
++        assert!(s < 90);
++        if let Some(b) = owed_replay(&mut g) {
++            let what = match b.view().balances() { Some(p) => { assert_eq!(p.count() as u32, entries); full_seen += 1; std::format!("full balance {entries}") } None => "config".into() };
++            blocks.push((what, b)); continue;
++        }
++        if s % k == k - 1 { let b = filler(&mut g, 5); blocks.push(("filler".into(), b)); continue; }
++        if funded <= own_n {
++            let end = (funded + MAX_TRANSFERS as u32).min(own_n + 1);
++            let t = tx_block(s, prev, 0, |b| for n in funded..end { b.add_node_transfer(&transfer_tx(s, n, 100_000)).ok().expect("fund"); });
++            let b = accept(&mut g, &t); blocks.push(("funding".into(), b)); funded = end; continue;
++        }
++        if full_seen == 0 { let b = filler(&mut g, 5); blocks.push(("filler".into(), b)); continue; }
++        let target = next_target(&g, 5);
++        let by_own = own <= zero;
++        let txs: Vec<NodeTransfer> = (1..=own_n).map(|n| {
++            amounts += 1;
++            if by_own { transfer_by(n, n, amounts, s - 1, if n == target { target % 5 + 1 } else { target }, TEST_TRANSFER_FEE) }
++            else { transfer_by(0, 0, amounts, s - 1, target, TEST_TRANSFER_FEE) }
++        }).collect();
++        let b = block_of(&mut g, &txs.iter().collect::<Vec<_>>());
++        if by_own { own += 1 } else { zero += 1 }
++        blocks.push((std::format!("tx x{own_n} by {}", if by_own { "others" } else { "node 0" }), b));
++    }
++    let mut inputs = Inputs::default();
++    inputs.identity();
++    inputs.erase("F erase");
++    let (zero_block, rest) = blocks.split_first().expect("blocks");
++    inputs.marked_block("F", &rest[0].1, &rest[0].0, BLOCK_SILENT);
++    inputs.marked_block("F", &zero_block.1, &zero_block.0, BLOCK_SILENT);
++    for (what, b) in &rest[1..] { inputs.marked_block("F", b, what, BLOCK_SILENT); }
++    inputs
++}
++
++#[test]
++#[ignore = "throwaway"]
++fn full_bench_inputs() {
++    let root = std::env::var("MOONBLOKZ_BENCH_INPUTS").expect("dir");
++    let (inputs, counts) = std::thread::Builder::new().stack_size(256 << 20).spawn(|| {
++        let i = generate_full(); let c = self_check(&i, main_seed(), false); (i, c)
++    }).expect("thread").join().expect("generated");
++    for r in &inputs.records { if r.kind == KIND_MARK { std::println!("{}", String::from_utf8_lossy(&r.payload)); } }
++    write_inputs(&std::path::Path::new(&root).join(scheme_name()), &inputs, &counts);
++}
+diff -ru --exclude target crates/moonblokz-blockchain/src/api/tests/currency.rs fb-after/crates/moonblokz-blockchain/src/api/tests/currency.rs
+--- crates/moonblokz-blockchain/src/api/tests/currency.rs	2026-12-30 08:05:44.989160321 +0100
++++ fb-after/crates/moonblokz-blockchain/src/api/tests/currency.rs	2026-12-30 19:30:25.460089353 +0100
+@@ -403,7 +403,7 @@
+ #[test]
+ fn an_unreadable_currency_is_local_at_the_ranking() {
+     let (founder, _, _) = currency_chain();
+-    let returned = [false; 16];
++    let returned = [false; 64];
+     let a_prime = APrime {
+         proposer: 1,
+         u: 0,
+diff -ru --exclude target crates/moonblokz-blockchain/src/api/tests/fixtures.rs fb-after/crates/moonblokz-blockchain/src/api/tests/fixtures.rs
+--- crates/moonblokz-blockchain/src/api/tests/fixtures.rs	2026-12-30 16:07:52.780517651 +0100
++++ fb-after/crates/moonblokz-blockchain/src/api/tests/fixtures.rs	2026-12-30 19:30:16.365414406 +0100
+@@ -8,7 +8,7 @@
+     Crypto,
+     MemoryBackend<{ 8 * MAX_BLOCK_SIZE + 8000 }>,
+     TestConfig,
+-    16,
++    64,
+     16,
+     TEST_MAX_BLOCKS,
+     4,
+@@ -219,7 +219,7 @@
+     Crypto,
+     W6Storage,
+     TestConfig,
+-    16,
++    64,
+     6,
+     16,
+     4,
+@@ -1108,7 +1108,7 @@
+     Crypto,
+     S,
+     TestConfig,
+-    16,
++    64,
+     SN,
+     MB,
+     4,
+@@ -2421,7 +2421,7 @@
+         Crypto,
+         S,
+         TestConfig,
+-        16,
++        64,
+         SNAKE,
+         BLOCKS,
+         4,
+diff -ru --exclude target crates/moonblokz-blockchain/src/api/tests/head_mark.rs fb-after/crates/moonblokz-blockchain/src/api/tests/head_mark.rs
+--- crates/moonblokz-blockchain/src/api/tests/head_mark.rs	2026-12-30 08:05:44.993002425 +0100
++++ fb-after/crates/moonblokz-blockchain/src/api/tests/head_mark.rs	2026-12-30 19:30:16.366294163 +0100
+@@ -1524,7 +1524,7 @@
+     Crypto,
+     SupportStorage,
+     TestConfig,
+-    16,
++    64,
+     16,
+     TEST_MAX_BLOCKS,
+     16,
+diff -ru --exclude target crates/moonblokz-blockchain/src/api/tests/mod.rs fb-after/crates/moonblokz-blockchain/src/api/tests/mod.rs
+--- crates/moonblokz-blockchain/src/api/tests/mod.rs	2026-12-30 16:09:10.687516294 +0100
++++ fb-after/crates/moonblokz-blockchain/src/api/tests/mod.rs	2026-12-30 19:30:16.364775651 +0100
+@@ -141,7 +141,7 @@
+ /// The network node cap every test configuration declares (DEC-228): the
+ /// test chains' `MAX_NODES`. The default 1000 exceeds it, so acceptance
+ /// would refuse a content that left it out (configuration §6 check 18).
+-const TEST_MAX_NODES: u32 = 16;
++const TEST_MAX_NODES: u32 = 64;
+ 
+ /// The block table of the `TEST_W` harnesses: the window, the horizon and
+ /// one competing branch of depth `H` (configuration §6 check 16). The test
+@@ -567,7 +567,7 @@
+     Crypto,
+     MemoryBackend<{ 8 * MAX_BLOCK_SIZE + 8000 }>,
+     TestConfig,
+-    16,
++    64,
+     16,
+     TEST_MAX_BLOCKS,
+     4,
+diff -ru --exclude target crates/moonblokz-blockchain/src/api/tests/utxo.rs fb-after/crates/moonblokz-blockchain/src/api/tests/utxo.rs
+--- crates/moonblokz-blockchain/src/api/tests/utxo.rs	2026-12-30 08:05:44.998687956 +0100
++++ fb-after/crates/moonblokz-blockchain/src/api/tests/utxo.rs	2026-12-30 19:30:16.367738299 +0100
+@@ -495,7 +495,7 @@
+     Crypto,
+     FailingReadStorage,
+     TestConfig,
+-    16,
++    64,
+     16,
+     TEST_MAX_BLOCKS,
+     4,

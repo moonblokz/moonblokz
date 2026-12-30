@@ -567,7 +567,9 @@ development_status:
   # 11.7 merged 2026-12-30: #1-#4, #8-#10 (main 8a69fbf); code review: RD1 (a), RD2 (a), 23 patches; the fourteen old repositories archived. Next free DEC-676, O-065. Next: 11.8 create-story, in /Users/slp/moonblokz-project/moonblokz.
   11-7-one-repository-for-the-linked-crates: done  # also the public front page: README, ROADMAP, CONTRIBUTING, SECURITY, docs/ (Project Lead, 2026-12-25)
   # 11.8 added 2026-12-29 (Project Lead): after 11.7, before the retrospective; its decision is registered at its create-story.
-  11-8-capacity-profile-and-public-keys-from-flash: backlog  # first: which MAX_BLOCKS / MAX_NODES make sense per scheme (Project Lead decides); then removes the public_keys RAM array, no key cache; replaces the LRU idea of architecture 12.3
+  # 11.8 create-story (2026-12-30): D1 RATIFIED (e) -> DEC-676 (remove the key array first, then measure, propose flash reserve / MAX_NODES / MAX_BLOCKS, discuss; the result is the new default); D2 (chain defaults) is taken with it; D3 RATIFIED (a) -> DEC-677 (at intake the initializer's signature first, then the key search). Next free DEC-678, O-065. dev-story started 2026-12-30. Baseline main a91993f. No trial build.
+  # 11.8 profile (2026-12-30): RATIFIED -> DEC-678 (1 000 / 1 000 / 500 nodes, 654 blocks, chain defaults stay; 50 / ~25 KB for user code is the goal of 12.17); next free DEC-679, O-065.
+  11-8-capacity-profile-and-public-keys-from-flash: done  # code review 2026-12-30: RD1 (a), RD2 (c), RD3 measured; 9 patches  # first removes the public_keys RAM array, no key cache; then which MAX_BLOCKS / MAX_NODES make sense per scheme, from measured values (DEC-676); replaces the LRU idea of architecture 12.3
   epic-11-retrospective: optional
 
   # Epic 12 added 2026-11-19 (Project Lead, Story 6.9 D3): AR12 node runtime bridge, owned by no earlier epic.
