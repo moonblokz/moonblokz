@@ -265,7 +265,7 @@ The current load algorithm for both backends is conceptually:
    - otherwise return `ControlPlaneCorrupted`,
 6. if a valid record exists:
    - return that record,
-   - and rewrite invalid replicas from the first valid record as best-effort repair. A repair that fails withholds nothing (DEC-324): the load returns the valid record, the other invalid replicas are still tried, and the rp2040 backend keeps the last failure for `take_repair_failure()`, which the firmware logs after reading its identity.
+   - and rewrite invalid replicas from the first valid record as best-effort repair. A repair that fails withholds nothing (DEC-324): the load returns the valid record, the other invalid replicas are still tried, and the rp2040 backend reads each repaired page back (the flash driver does not report a page that did not take the data) and keeps the last failure for `take_repair_failure()`, which the firmware logs after reading its identity.
 
 `load_control_data` alone decodes the chain-configuration block. If a block with a valid checksum did not parse, it would answer `ControlPlaneIncompatible` (another firmware wrote it), and `load_private_key` would still return the key. Today every stored block parses.
 
@@ -495,6 +495,7 @@ The current public `BackendIo { code }` map includes:
 - `211` — flash page erase failed
 - `212` — flash page write failed
 - `213` — unexpected RP2040 save-path backend branch or save-path encoding failure branch
+- `214` — a repaired control-plane page reads back differently
 - `220` — flash page read failed during retrieve path
 
 ### RP2040 mock-flash test codes

@@ -48,6 +48,11 @@ const CP_CHAIN_CONFIG_OFFSET: usize = CP_MAX_BLOCK_SIZE_OFFSET + 4;
 const CP_CRC32_OFFSET: usize = CP_CHAIN_CONFIG_OFFSET + MAX_BLOCK_SIZE;
 const CONTROL_PLANE_ENTRY_SIZE: usize = CP_CRC32_OFFSET + 4;
 
+/// Bytes compared at once when a repaired page is read back: a small stack
+/// buffer, a divisor of the page size.
+const VERIFY_CHUNK_SIZE: usize = 64;
+const _: () = assert!(FLASH_PAGE_SIZE.is_multiple_of(VERIFY_CHUNK_SIZE));
+
 /// Number of block slots per RP2040 flash page.
 pub const BLOCKS_PER_PAGE: usize = FLASH_PAGE_SIZE / SLOT_SIZE_BYTES;
 
@@ -441,11 +446,8 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
         self.data_storage_start_address + replica_index * FLASH_PAGE_SIZE
     }
 
-    fn read_page(
-        &self,
-        page_address: usize,
-        out: &mut [u8; FLASH_PAGE_SIZE],
-    ) -> Result<(), StorageError> {
+    /// Reads `out.len()` bytes from `page_address`: a page, or a part of one.
+    fn read_page(&self, page_address: usize, out: &mut [u8]) -> Result<(), StorageError> {
         #[cfg(any(test, not(target_arch = "arm")))]
         {
             let flash_mock = self.flash_mock.borrow();
@@ -511,6 +513,23 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
 
         #[allow(unreachable_code)]
         Err(StorageError::BackendIo { code: 212 })
+    }
+
+    /// Compares a page just written with what the flash holds. The driver reports
+    /// a wrong address, never a worn page that did not take the data (DEC-324).
+    fn verify_page(
+        &self,
+        page_address: usize,
+        page: &[u8; FLASH_PAGE_SIZE],
+    ) -> Result<(), StorageError> {
+        let mut stored = [0u8; VERIFY_CHUNK_SIZE];
+        for (index, expected) in page.chunks_exact(VERIFY_CHUNK_SIZE).enumerate() {
+            self.read_page(page_address + index * VERIFY_CHUNK_SIZE, &mut stored)?;
+            if stored != expected {
+                return Err(StorageError::BackendIo { code: 214 });
+            }
+        }
+        Ok(())
     }
 
     /// CRC32 checksum for error-detection only (bit-rot protection).
@@ -636,7 +655,10 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
     #[inline(never)]
     fn classify_control_replica(&self, replica_index: usize) -> Result<(), StorageError> {
         let mut page = self.page_buffer.borrow_mut();
-        self.read_page(self.control_plane_page_address(replica_index), &mut page)?;
+        self.read_page(
+            self.control_plane_page_address(replica_index),
+            &mut page[..],
+        )?;
         let entry: &[u8; CONTROL_PLANE_ENTRY_SIZE] = page[..CONTROL_PLANE_ENTRY_SIZE]
             .try_into()
             .map_err(|_| StorageError::ControlPlaneCorrupted)?;
@@ -681,7 +703,7 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
         source: usize,
     ) -> Result<RefMut<'_, [u8; FLASH_PAGE_SIZE]>, StorageError> {
         let mut page = self.page_buffer.borrow_mut();
-        self.read_page(self.control_plane_page_address(source), &mut page)?;
+        self.read_page(self.control_plane_page_address(source), &mut page[..])?;
         let entry: &[u8; CONTROL_PLANE_ENTRY_SIZE] = page[..CONTROL_PLANE_ENTRY_SIZE]
             .try_into()
             .map_err(|_| StorageError::ControlPlaneCorrupted)?;
@@ -691,7 +713,7 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
     }
 
     /// Rewrites the invalid replicas with a valid page, as well as it can: each
-    /// is tried, and the last failure is kept for [`Self::take_repair_failure`].
+    /// is tried and read back, and the last failure is kept for [`Self::take_repair_failure`].
     fn repair_control_replicas(
         &self,
         invalid: &[bool; CONTROL_PLANE_COUNT],
@@ -702,7 +724,8 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
                 let address = self.control_plane_page_address(index);
                 let repaired = self
                     .erase_page(address)
-                    .and_then(|()| self.write_page(address, page));
+                    .and_then(|()| self.write_page(address, page))
+                    .and_then(|()| self.verify_page(address, page));
                 if let Err(error) = repaired {
                     self.repair_failure.set(Some(error));
                 }
@@ -944,9 +967,10 @@ struct MockFlash<const SIZE: usize> {
     flip_read: core::cell::Cell<Option<(usize, usize)>>,
     #[cfg(test)]
     erases: usize,
-    /// Test seam: a worn page, by its address, and whether its erase still works.
+    /// Test seam: a worn page, by its address, and how it fails: its erase (211)
+    /// or its write (212) reports an error, or the write is lost silently (214).
     #[cfg(test)]
-    worn: Option<(u32, bool)>,
+    worn: Option<(u32, u16)>,
 }
 
 #[cfg(any(test, not(target_arch = "arm")))]
@@ -989,7 +1013,7 @@ impl<const SIZE: usize> MockFlash<SIZE> {
             return Err(231);
         }
         #[cfg(test)]
-        if self.worn == Some((from, false)) {
+        if self.worn == Some((from, 211)) {
             return Err(211);
         }
         self.data[from_index..to_index].fill(0xFF);
@@ -1007,8 +1031,10 @@ impl<const SIZE: usize> MockFlash<SIZE> {
             return Err(232);
         }
         #[cfg(test)]
-        if self.worn.is_some_and(|(page, _)| page == from) {
-            return Err(212);
+        match self.worn {
+            Some((page, 212)) if page == from => return Err(212),
+            Some((page, 214)) if page == from => return Ok(()),
+            _ => {}
         }
         // As NOR flash: a program only clears bits, an erase sets them.
         for (stored, byte) in self.data[from_index..to_index].iter_mut().zip(bytes) {
@@ -1706,7 +1732,7 @@ mod tests {
     /// failure is told apart, once, and the other invalid replica is repaired.
     #[test]
     fn a_failed_repair_withholds_nothing_and_is_told_apart() {
-        for (erases, code) in [(false, 211), (true, 212)] {
+        for code in [211, 212, 214] {
             let mut backend = Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::new_for_tests(0)
                 .unwrap_or_else(|_| unreachable!());
             let key = [7u8; PRIVATE_KEY_SIZE];
@@ -1739,7 +1765,7 @@ mod tests {
                     let mut flash = backend.flash_mock.borrow_mut();
                     flash.data[worn + CP_OWN_NODE_ID_OFFSET] = 0;
                     flash.data[other + CP_OWN_NODE_ID_OFFSET] = 0;
-                    flash.worn = Some((worn as u32, erases));
+                    flash.worn = Some((worn as u32, code));
                 }
                 call(&mut backend);
                 assert!(matches!(

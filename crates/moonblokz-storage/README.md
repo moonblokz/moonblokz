@@ -97,6 +97,7 @@ cargo check --no-default-features --features backend-rp2040,schnorr,block-size-6
 - `211`: RP2040 flash page erase failed.
 - `212`: RP2040 flash page write failed.
 - `213`: RP2040 save path reached an unexpected backend branch.
+- `214`: a repaired RP2040 control-plane page reads back differently.
 - `220`: RP2040 flash page read failed during retrieve path.
 - Test-only (`backend-rp2040` unit tests with mock flash):
 - `230`: mock flash read out of bounds.
