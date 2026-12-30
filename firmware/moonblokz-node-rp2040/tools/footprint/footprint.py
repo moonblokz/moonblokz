@@ -344,6 +344,11 @@ def base_workspace(ref, scratch):
                      "into one repository (Story 11.7) cannot be measured here" % (ref, folder))
     ws = os.path.join(scratch, "ws")
     run(["git", "worktree", "add", "--detach", "-q", ws, ref], LIVE)
+    # Git ignores the lockfile: without this the base takes the newest versions of
+    # other libraries, and the comparison measures those too.
+    lock = os.path.join(LIVE, NODE, "Cargo.lock")
+    if os.path.exists(lock):
+        shutil.copy(lock, os.path.join(ws, NODE))
     return ws
 
 

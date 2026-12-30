@@ -7,6 +7,8 @@ MoonBlokz node firmware for RP2040 boards with an SX1262 LoRa radio (Raspberry P
 
 ## Build
 
+Needs Rust 1.101 or newer (`trim-paths`, DEC-674).
+
 The chain's identity is baked into the build (DEC-291, DEC-292). Both variables must name files; the build fails without them.
 
 | Variable | Content |

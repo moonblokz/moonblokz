@@ -26,7 +26,7 @@ I don't read the code. I review the understanding.
 
 I see no real chance of the AI deliberately deceiving me. What I do expect is that sometimes it won't fully understand an algorithm, or how that algorithm fits into the whole system. So my main job as a reviewer is to find the points where that deep understanding is missing, and to work out why. When I find the reason, the fix goes into the knowledge base too, not only into the code, so the same misunderstanding is less likely to come back.
 
-I work from the proposal behind each decision and from the review pages, which show what was built and how it works. There are 72 of them so far, for 86 finished stories. When I see a hole in an argument, I start digging and don't stop until I have turned it inside out. My mindset is somewhere between a strict examiner and a chess player: when I find a weak point, that is where I attack.
+I work from the proposal behind each decision and from the review pages, which show what was built and how it works. There are 72 of them so far, for 87 finished stories. When I see a hole in an argument, I start digging and don't stop until I have turned it inside out. My mindset is somewhere between a strict examiner and a chess player: when I find a weak point, that is where I attack.
 
 I ask for a visual version of almost everything, because inconsistencies are much easier to spot in a picture. I also have something to compare it with. The algorithms were deep in my head before AI joined the project, as my [Medium articles](https://medium.com/moonblokz) show. I look for the points that don't match my own picture.
 
