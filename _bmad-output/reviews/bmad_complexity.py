@@ -23,6 +23,14 @@ CODE_REPOS = ["moonblokz-blockchain", "moonblokz-chain-types", "moonblokz-mempoo
               "moonblokz-node-runtime", "moonblokz-node-rp2040",
               "moonblokz-radio-simulator"]
 KB_REPO = "moonblokz-info"
+# Since Story 11.7 everything is in one repository. The history from before the move
+# is read from the old checkouts (link-old-checkouts.sh), because MANUAL names their
+# commits; from the new repository only what came after the import, so that no commit
+# counts twice.
+ONE_REPO = "../.."
+IMPORT_END = "31444e3"  # "Move moonblokz-model into this repository", the last import
+CODE_PATH = r"^(?:crates|firmware|tools)/([^/]+)/.*\.rs$"
+KB_PATH = r"^moonblokz-info/.*\.md$"
 
 # Pre-PR commits that name no story (Epics 1-5). A pair means the commit holds two
 # stories' work; it is split evenly between them.
@@ -72,14 +80,14 @@ def _commit_stats(repo, h, pattern):
         if len(p) == 3 and p[0].isdigit() and re.search(pattern, p[2]):
             add += int(p[0]); dele += int(p[1])
     tests = 0
-    if pattern == r"\.rs$":
+    if pattern in (r"\.rs$", CODE_PATH):
         patch = git(repo, "show", "--format=", "-U0", h, "--", "*.rs")
         tests = len(re.findall(r"^\+\s*#\[test\]", patch, re.M)) - \
             len(re.findall(r"^-\s*#\[test\]", patch, re.M))
     return add, dele, tests
 
 
-def _attribute(repo, ref, extra_branches=()):
+def _attribute(repo, ref, extra_branches=(), after=None):
     """{commit: (story list, date, kind)} for non-merge commits of ref (+open branches)."""
     by_commit = {}
     # branch inheritance from merges on main
@@ -94,7 +102,7 @@ def _attribute(repo, ref, extra_branches=()):
     for br, key in extra_branches:
         for c in git(repo, "rev-list", "--no-merges", f"{ref}..{br}").split():
             by_commit.setdefault(c, key)
-    revs = [ref] + [br for br, _ in extra_branches]
+    revs = [ref] + [br for br, _ in extra_branches] + ([f"^{after}"] if after else [])
     res = {}
     for line in git(repo, "log", *revs, "--no-merges", "--format=%H\t%ad\t%s",
                     "--date=short").splitlines():
@@ -127,8 +135,54 @@ def _new_metrics():
             "repos": set(), "prs": 0, "dates": set(), "rs_days": {}, "merged": ""}
 
 
+def _crates_of(h):
+    names = git(ONE_REPO, "show", "--format=", "--name-only", h).splitlines()
+    return {m.group(1) for n in names for m in [re.search(CODE_PATH, n)] if m}
+
+
+def _collect_prs(repo, met, branches, after=None):
+    """PRs: merges on main naming a story branch, plus open story branches."""
+    revs = ["origin/main"] + ([f"^{after}"] if after else [])
+    for line in git(repo, "log", *revs, "--merges", "--first-parent",
+                    "--format=%cI\t%s").splitlines():
+        when, line = line.split("\t", 1)
+        if not line.startswith("Merge pull request"):
+            continue
+        m = BRANCH_RE.search(_branch_of_merge(line))
+        if m:
+            mm = met.setdefault((int(m.group(1)), int(m.group(2))), _new_metrics())
+            mm["prs"] += 1
+            mm["merged"] = max(mm["merged"], when)
+    for _, k in branches:
+        met.setdefault(k, _new_metrics())["prs"] += 1
+
+
+def _collect_one_repo(open_keys, met):
+    branches = _open_branches(ONE_REPO, open_keys)
+    # A branch that is merged but not deleted yet is not open.
+    branches = [(b, k) for b, k in branches
+                if git(ONE_REPO, "rev-list", "-n1", f"origin/main..{b}")]
+    for h, (keys, d) in _attribute(ONE_REPO, "origin/main", branches, IMPORT_END).items():
+        a, dl, t = _commit_stats(ONE_REPO, h, CODE_PATH)
+        ka, kd, _ = _commit_stats(ONE_REPO, h, KB_PATH)
+        share = 1.0 / len(keys)
+        for k in keys:
+            m = met.setdefault(k, _new_metrics())
+            m["dates"].add(d)
+            m["commits"] += share
+            m["kb"] += (ka + kd) * share
+            m["rs_add"] += a * share; m["rs_del"] += dl * share
+            m["tests"] += t * share
+            m["rs_days"][d] = m["rs_days"].get(d, 0.0) + (a + dl) * share
+            m["repos"] |= _crates_of(h)
+    _collect_prs(ONE_REPO, met, branches, IMPORT_END)
+
+
 def collect_git(open_keys):
     met = {}
+    if not git(ONE_REPO, "rev-parse", "--verify", IMPORT_END):
+        raise SystemExit("bmad_complexity: the end of the import is not in this repository")
+    _collect_one_repo(open_keys, met)
     for repo in CODE_REPOS + [KB_REPO]:
         if not (ROOT / repo / ".git").exists():
             continue
@@ -149,19 +203,7 @@ def collect_git(open_keys):
                     m["rs_days"][d] = m["rs_days"].get(d, 0.0) + (a + dl) * share
                     if a + dl:
                         m["repos"].add(repo)
-        # PRs: merges on main naming a story branch, plus open story branches
-        for line in git(repo, "log", "origin/main", "--merges", "--first-parent",
-                        "--format=%cI\t%s").splitlines():
-            when, line = line.split("\t", 1)
-            if not line.startswith("Merge pull request"):
-                continue
-            m = BRANCH_RE.search(_branch_of_merge(line))
-            if m:
-                mm = met.setdefault((int(m.group(1)), int(m.group(2))), _new_metrics())
-                mm["prs"] += 1
-                mm["merged"] = max(mm["merged"], when)
-        for _, k in branches:
-            met.setdefault(k, _new_metrics())["prs"] += 1
+        _collect_prs(repo, met, branches)
     return met
 
 

@@ -155,7 +155,7 @@ def parse_fr_glossary(text):
     return g
 
 # epics.md cites FRs by number only; the labels come from the KB FR/NFR index.
-FR_INDEX = ROOT / "moonblokz-info/moonblokz-blockchain-prd-fr-index.md"
+FR_INDEX = ROOT.parent.parent / "moonblokz-info/moonblokz-blockchain-prd-fr-index.md"
 fr_glossary = parse_fr_glossary(FR_INDEX.read_text(encoding="utf-8"))
 
 # ---------------------------------------------------------------- coverage map
