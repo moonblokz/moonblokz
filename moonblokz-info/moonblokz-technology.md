@@ -373,9 +373,9 @@ This is a portability architecture built on shared contracts, not on pretending 
 
 The present knowledge base sharpens the original Part II architectural framing in several important ways.
 
-### The project is now a multi-repository Rust system
+### The project is now a system of many Rust crates
 
-MoonBlokz currently spans several focused repositories and crates rather than one single portable library with a small set of helpers.
+MoonBlokz consists of several focused crates rather than one single portable library with a small set of helpers. The crates that link each other, the firmware, the simulator, this knowledge base and the formal models are in one repository, `moonblokz/moonblokz` (DEC-665); the telemetry side is kept outside it (DEC-673).
 
 At the knowledge-base level, the main architectural areas include:
 

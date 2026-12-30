@@ -1,6 +1,6 @@
 # moonblokz-model
 
-Formal models of the MoonBlokz consensus: abstract, executable specifications checked against the guarantees of the [blockchain security model](https://github.com/petersallai/moonblokz-info/blob/main/moonblokz-blockchain-security-model.md) (DEC-465, DEC-466). The models are derived from the [Blockchain PRD](https://github.com/petersallai/moonblokz-info/blob/main/moonblokz-blockchain-prd.md); on any divergence the PRD wins, and a divergence found here is a finding to raise, not to model around.
+Formal models of the MoonBlokz consensus: abstract, executable specifications checked against the guarantees of the [blockchain security model](../moonblokz-info/moonblokz-blockchain-security-model.md) (DEC-465, DEC-466). The models are derived from the [Blockchain PRD](../moonblokz-info/moonblokz-blockchain-prd.md); on any divergence the PRD wins, and a divergence found here is a finding to raise, not to model around.
 
 ## Models
 

@@ -1072,7 +1072,7 @@ The Probe-side setup script currently defaults to concrete Fermyon-hosted URLs u
 1. delete existing `assets/node/moonblokz_node_*`,
 2. delete `assets/node/version.json`,
 3. copy one new `moonblokz_node_*` UF2 file from:
-   - `../moonblokz-radio-lib/examples/moonblokz-radio-embedded-test/versioninfo/node/`
+   - `../moonblokz/crates/moonblokz-radio-lib/examples/moonblokz-radio-embedded-test/versioninfo/node/`
 4. copy one new `version.json` from the same source,
 5. verify that `assets/node/version.json` exists,
 6. verify that exactly one `moonblokz_node_*` file exists,

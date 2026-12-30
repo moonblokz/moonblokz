@@ -125,10 +125,10 @@ cargo new --lib moonblokz-chain-types
 ### Decision Priority Analysis
 
 **Critical Decisions (Block Implementation):**
-- Two separate repositories:
+- Two separate crates, both in `crates/` of the MoonBlokz repository (DEC-665; until then each had its own repository):
   - `moonblokz-storage`
   - `moonblokz-chain-types`
-- `moonblokz-storage` depends on `moonblokz-chain-types` (path dependency allowed during development/testing).
+- `moonblokz-storage` depends on `moonblokz-chain-types` by path.
 - Backend selection in `moonblokz-storage` uses Cargo features with strict compile-time exclusivity:
   - at most one backend feature may be enabled; a `StorageTrait`-only consumer enables none
   - compile error if zero or multiple backend features are enabled
@@ -181,7 +181,7 @@ cargo new --lib moonblokz-chain-types
 ### Decision Impact Analysis
 
 **Implementation Sequence:**
-1. Initialize both repositories/crates and boundary contracts.
+1. Initialize both crates and boundary contracts.
 2. Implement compile-time backend feature policy in `moonblokz-storage`.
 3. Integrate `moonblokz-chain-types` dependency and canonical block + hash-function interfaces.
 4. Implement RP2040 backend and in-memory backend independently.
@@ -228,10 +228,10 @@ cargo new --lib moonblokz-chain-types
 ### Structure Patterns
 
 **Repository Organization:**
-- Two separate repositories:
-  - `moonblokz-chain-types`
-  - `moonblokz-storage`
-- `moonblokz-storage` may use relative path dependency to `moonblokz-chain-types` for local development/testing.
+- Two separate crates in one repository (DEC-665):
+  - `crates/moonblokz-chain-types`
+  - `crates/moonblokz-storage`
+- `moonblokz-storage` uses a relative path dependency to `moonblokz-chain-types`.
 
 **Backend Isolation Rules:**
 - No shared backend implementation code between backend modules.
@@ -459,8 +459,8 @@ moonblokz-storage/
 ### Development Workflow Integration
 
 **Development Structure:**
-- Library-focused workflow (`cargo check`, `cargo test`) per repo.
-- Local path dependency allowed between repos for development.
+- Library-focused workflow (`cargo check`, `cargo test`) per crate.
+- Path dependencies between the crates.
 
 **Build/Test Structure:**
 - Backend matrix testing with `--no-default-features` and one backend feature per run.

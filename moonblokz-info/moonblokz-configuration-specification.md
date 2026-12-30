@@ -33,7 +33,7 @@ Out of scope: governance of runtime configuration changes (no runtime change pat
 
 ## 2. Crate layout and dependency rules
 
-Two new crates, each in its own repository, linked by path dependency per the workspace convention:
+Two crates in `crates/` of the MoonBlokz repository (DEC-665), linked by path dependency:
 
 | Crate | Contents | Depends on |
 |---|---|---|
@@ -42,7 +42,7 @@ Two new crates, each in its own repository, linked by path dependency per the wo
 
 Both crates are `no_std` and no-alloc. Neither may pull in `embassy` or `alloc`: the dependency-graph gate (`cargo tree -e normal | grep -iE 'embassy|alloc'` empty) applies to both, and transitively protects `moonblokz-blockchain`, which depends on `moonblokz-configuration`. This is what keeps the blockchain core host-testable without an async runtime, and it is the reason the transport-shaped integrations of §10 are injected rather than imported.
 
-Each repository also carries its host-side tools as separate `std` packages (§11), kept out of the library packages so that feature unification cannot pull `std` into a `no_std` library.
+Each crate folder also carries its host-side tools as separate `std` packages (§11), kept out of the library packages so that feature unification cannot pull `std` into a `no_std` library.
 
 `moonblokz-vm` knows nothing about chain configuration. It receives a program, its arguments, a fuel budget, and a host handle; every chain-specific concept — what a key means, what the fuel limit is, which parameter is being resolved — stays in `moonblokz-configuration`. The crate is therefore independently testable, and the later smart-contract runtime can build on it without inheriting the configuration registry.
 
