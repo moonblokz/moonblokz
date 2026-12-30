@@ -119,7 +119,7 @@ The code takes no new input. `SECURITY.md` and Issues open a channel to people, 
 2. The root `.gitignore` leaves out the BMAD installation, `.claude`, `.codex` and `_bmad-output/archive/`; of BMAD only `_bmad/core/config.yaml` and `_bmad/bmm/config.yaml` are tracked. *(Amended 2026-12-30: `_bmad/_config/manifest.yaml` was tracked too; with it the installer stops with an error in a fresh clone, see the completion notes.)* No other repository lies in the folder (D6 as amended).
 3. The review pages with their scripts, logs and data move from the root to `_bmad-output/reviews/`; the scripts that ran before the move run from there. *(Most generators had already stopped working when their story branches were deleted after the merges: in a mirror of the old folder 9 of them ran; the finished pages stay as records.)*
 4. `CONTRIBUTING.md` names the BMAD version and how to install it. `prd.md` and `architecture.md` stay links into `moonblokz-info/`, which is now in the same repository; it is checked that GitHub shows them usefully, otherwise a sentence with ordinary links stands beside them.
-5. Before publication the material is read for private content, not only searched. Absolute paths (`/Users/slp`, 118 files) are replaced in scripts and rules; in finished stories they stay.
+5. Before publication the material is read for private content, not only searched. Absolute paths (`/Users/slp`, 118 files) are replaced in scripts and rules; in finished stories they stay. *(Clarified 2026-12-30: this includes the one-time scripts of finished stories. Most of them name working folders of that time, which no longer exist.)*
 6. A status change that belongs to a story is part of its pull request; an entry after the merge goes directly to `main`. This rule stands in `AGENTS.md`.
 
 **AC11: The checks on GitHub (D5).** They run for each pull request and each push to `main`, and once a week, because no versions are fixed.
@@ -143,7 +143,7 @@ The code takes no new input. `SECURITY.md` and Issues open a channel to people, 
 
 **AC8: The old repositories (last, with separate approval).** Each README starts with a pointer to the new place; then the repository is archived. Nothing is deleted. Before that, the simulator, the firmware and the tests build from a clone of the published repository.
 
-**AC9: The code is unchanged.** `git diff` between the import commit and the end shows, under `src/` of the crates, the firmware and the simulator, only comments and `conditions.rs`.
+**AC9: The code is unchanged.** `git diff` between the import commit and the end shows, under `src/` of the crates, the firmware and the simulator, only comments and `conditions.rs`. *(Amended 2026-12-30, RD1: the behaviour does not change; a rewrite that the newer compiler makes necessary is allowed, if every recorded answer stays the same.)*
 
 ## Decisions
 
@@ -269,6 +269,8 @@ Related: the mobile application is open source and joins this repository in Epic
 
 ### Agent Model Used
 
+Claude Opus 5.6 (Claude Code); the review by three separate sessions of the same model.
+
 ### Debug Log References
 
 ### Completion Notes List
@@ -277,7 +279,7 @@ Related: the mobile application is open source and joins this repository in Epic
 - 2026-12-29, trial of the final scripts with the twelve, in a working clone (nothing pushed); logs in `story-11-7-before/` and `story-11-7-after/`, same lockfiles on both sides:
   - Gates (`story-11-7-gates.py`, 100 commands): same exit codes and counts, except the blockchain with 1 358 instead of 1 357 tests in all six builds (the new test of AC5). The radio library's clippy fails with the same errors on both sides (12.16).
   - Answers (`story-11-7-answers.py`, six runs, 3 230 answers): the files are byte for byte equal. Old place, computer against emulator: 0 differ. New place, after the runs of the same evening: 3 230 answers, 0 differ.
-  - Footprint, checkouts at paths of about equal length: static RAM and stack peaks equal in every build; `.rodata` +32 B in all six; `.text` equal without logging, 8 B smaller with it. The path strings that differ are source paths in panic messages, `rp-usb-console` now with the long path of cargo's git folder. In `bls-min-sig` with logging one function, `moonblokz_mempool::logging::evicted`, is 16 B larger; the cause is not examined. At a longer path the image grows by up to 840 B, so compare only at equal path lengths.
+  - Footprint, checkouts at paths of about equal length: static RAM and stack peaks equal in every build; `.rodata` +32 B in all six; `.text` equal without logging, 8 B smaller with it. The path strings that differ are source paths in panic messages, `rp-usb-console` now with the long path of cargo's git folder. In `bls-min-sig` with logging one function, `moonblokz_mempool::logging::evicted`, is 16 B larger. *(Review, 2026-12-30: the sources were equal and only the folder differed. Since DEC-674 the folder is not in the image, and two clones at paths of different length give the same image byte for byte, this function included. So the path is the likely cause; the old compiler was not tried again.)* At a longer path the image grows by up to 840 B, so compare only at equal path lengths.
   - The rule of the create-story trial for pull request numbers was wrong: it also changed "node #0" and "block #1" into links, about half of F8's 349 mentions. `story-11-7-py/mentions.py` changes only the merge lines and 14 other lines, each read.
 - 2026-12-29: `/Users/slp/moonblokz-project/moonblokz` is the working place; `_bmad-output` and the BMAD installation were copied there (448 tracked files, the same list as in the old local repository). From here on this copy is the valid one; the old folder is no longer edited. Searched for addresses, keys, and names from the private repositories: nothing found. Reading for private content (AC10.5): `epics.md`, `sprint-status.yaml`, the retrospectives, briefs, proposals and drafts were read in full; for the story files, logs and review pages the search has to do (7 MB of text; Project Lead, 2026-12-29). Nothing had to be removed; the Project Lead accepted the small findings (nickname, two quotes, times of day, headers of the drafts). `comparison.html` and the drafts of article X/1 went to the private marketing repository.
 - 2026-12-29: pushed (draft pull request moonblokz/moonblokz#1) with the approval of the Project Lead. Opening it started no workflow run, for an unknown reason; closing and reopening it did. **The first run was green and had tested nothing:** `check.sh code-changed` used `git diff | grep -q` under `pipefail`, `grep` left early, and the long list counted as texts only. Tried before only with short lists. Fixed; without a readable list everything runs.
@@ -319,6 +321,11 @@ Related: the mobile application is open source and joins this repository in Epic
 - 2026-12-30: #8 merged (`c578024`). Rust on the computer of the Project Lead updated from 1.91.1 to 1.101.0, which the firmware needs now.
 - 2026-12-30, search for old wording (DEC-624): what is left stands in finished stories, in dated decisions and in the storage crate's planning of February 2026, whose architecture now points to the valid one. The two drafts are marked as used; the entry of `deferred-work.md` is closed.
 
+- 2026-12-30, code review: the checks at the head are in `reviews/story-11-7-after/review/`. The 3,230 answers equal those from before the move; the BLS schemes emulated: 639 and 631 answers, 0 differ. New sizes for three schemes are in the knowledge base. `footprint.py --base` against a commit without DEC-674 now gives 0.0 KiB for equal code.
+- 2026-12-30, AC4.3 on the board (RD2): Schnorr main 375, evidence 72, creation 635, parity 878, together 1,960 answers, 0 differ from the computer (`tools/bench/results/schnorr*-s117.*`).
+- 2026-12-30: two old repositories hold commits that were never merged: `moonblokz-crypto-lib` one (`ee2df16`, a trial with `crypto_bigint`), `moonblokz-storage` four older ones. They stay there; archiving deletes nothing.
+- 2026-12-30, AC7.1: the README's first trial was corrected by reading the code; the Project Lead then operated the window as it says, and the message spreads through the network.
+
 ### Test ledger (DEC-402)
 
 | AC | Test or check | Mutants or controls |
@@ -342,10 +349,65 @@ Related: the mobile application is open source and joins this repository in Epic
 | AC12.2 | relative links checked by a script | one broken link found |
 | AC12.3 | `quint test`: `blocktreeMarked`, `lifecycleByz` | none |
 | AC12.4 | #4: text only, no group ran, the final check reported | #5 to #8: code, all groups ran |
+| AC4.3 | the four Schnorr variants on the board, `tools/bench/results/schnorr*-s117.*` | those of Story 11.5 |
+| AC6.3, 6.7 | read; the search for old wording, repeated at the review, which still found four places | none |
+| AC6.4 | read: `AGENTS.md` stands in the root and forbids `git clean -x` | none |
+| AC9 | `git diff` read by two reviewers; `reviews/story-11-7-after/review/answers.json` equals the file from before the move | the controls of Story 11.5 |
+| AC10.1 to 10.3, 10.6 | read; `git status` after a BMAD installation | none |
+| AC10.4 (links) | GitHub shows a linked document only as a link: `CONTRIBUTING.md` names both | none |
+| AC10.5 | read before publication; `git grep /Users/` | none |
+| AC11.7 (texts only) | `check.sh code-changed` on five changes: moved code, deleted icon, text, picture in `docs/`, no base | the first two gave `false` before the review |
+| AC11.10 | read: `docs/verification.md` | none |
+
+"none" (DEC-592): these are checks of files and texts, without code that a mutant could change; for AC1, AC3 and AC12.3 the state before the move is the comparison.
 
 **Not done yet:** AC8 (after the review, with its own approval) and AC12.5 (the memory of the assistant, last).
 
+### Review Findings
+
+Code review of 2026-12-30 over `31444e3..939081b`: three reviewers without the history of the work (diff only; with the repository; against this story). 42 findings, 28 after merging.
+
+- [x] [Review][Decision] RD1, ruled (a) on 2026-12-30: AC9 and DEC-665 are amended, the behaviour stays the same; the 3,230 answers are byte for byte those from before the move. AC9 and DEC-665 say that the code does not change, but the newer Rust made this story change it — five source files of the VM, vote and blockchain (same behaviour, by two readings), two tests, and the meaning of the radio library's `std`
+- [x] [Review][Decision] RD2, ruled (a) on 2026-12-30: the four Schnorr variants run on the board now, BLS before the release. AC4.3 asks for a run of `parity` on the board if the code differs; it differs, and no run was made
+- [x] [Review][Patch] High: a source file moved into a text folder counts as "texts only", so nothing is tested and the gate is green (reproduced) [check.sh, code-changed]
+- [x] [Review][Patch] High: the simulator's icons, compiled into it, count as texts [check.sh, code-changed]
+- [x] [Review][Patch] High: on `main` a waiting run is cancelled by the next push, and a text push after a failed one is green; `main` gets a group of its own for each run and always runs everything [.github/workflows/check.yml]
+- [x] [Review][Patch] High: a changed base of a pull request starts no new run [.github/workflows/check.yml]
+- [x] [Review][Patch] High: the README's first trial names a button that does not exist and a scene of two nodes with a wall between them [README.md:43]
+- [x] [Review][Patch] Medium: the comparison of answers and sizes is recorded for the code before the clippy changes only; repeat it at the head, with `evicted` explained, and take the new sizes into the knowledge base [reviews/story-11-7-after, moonblokz-system-constraints.md §3]
+- [x] [Review][Patch] Medium: clippy leaves out storage, `config-encoder`, firmware and simulator without saying so [check.sh, docs/verification.md]
+- [x] [Review][Patch] Medium: "more than 3,000" emulated answers hold before a release; at each step it is 1,960 [docs/verification.md:24]
+- [x] [Review][Patch] Medium: four live texts still name old places [story-review-html-companion.md, moonblokz-glossary.md:72, project-context.md:38, simulator README.md:53]
+- [x] [Review][Patch] Medium: direct `cargo test` lacks the test stack that `check.sh` sets [AGENTS.md, story-11-7-gates.py]
+- [x] [Review][Patch] Medium: `--base` measures the folder's name for commits before DEC-674 [footprint.py]
+- [x] [Review][Patch] Low: Miri passes when no test matches [check.sh]
+- [x] [Review][Patch] Low: further arguments are ignored [check.sh]
+- [x] [Review][Patch] Low: `fmt` leaves out `tools/parity` and the examples, and no group builds them [check.sh]
+- [x] [Review][Patch] Low: the old-folder check does not notice a failing git command [story-11-7-old-folder-check.sh]
+- [x] [Review][Patch] Low: `clean.sh` ends with an error after success; `link-old-checkouts.sh` makes dead links; `story-11-7-gates.py` and `operating-model-built-check.py` pass with nothing to check
+- [x] [Review][Patch] Low: names of functions with a shortened trait are not followed [stack_depth.py:109]
+- [x] [Review][Patch] Low: a broken-off `--base` leaves a worktree entry [footprint.py]
+- [x] [Review][Patch] Low: the same image needs the same `Cargo.lock` [firmware Cargo.toml, comment]
+- [x] [Review][Patch] Low: contradictions between texts: 50 blocks or more than 50, "I don't read the code" or "not line by line", the radio library missing from the Miri lists, the library example without the target [docs/, AGENTS.md, README.md]
+- [x] [Review][Patch] Low: absolute paths in scripts: AC10.5 clarified, one manifest repaired
+- [x] [Review][Patch] Low: how GitHub shows the two linked documents is not recorded (AC10.4)
+- [x] [Review][Patch] Low: ledger without rows for AC4.3, 6.3, 6.4, 6.7, 9, 10, 11.10, reasons for "none", file list, `quint` log, sprint-status comment
+- [x] [Review][Defer] The simulator has about 80 findings of clippy — deferred, pre-existing
+- [x] [Review][Defer] Both examples of the storage do not compile (`save_block` lacks an argument) — deferred, pre-existing
+
+Dismissed: two resets removed from tests (a new chain is built right after each).
+
 ### File List
+
+The import (`31444e3`) is not listed. Since then:
+
+- Root: `README.md`, `ROADMAP.md`, `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `AI.md`, `AGENTS.md`, `CLAUDE.md`, `check.sh`, `.gitignore`, `.gitattributes`, `.github/workflows/check.yml`, `docs/how-it-works.md`, `docs/verification.md`, `_bmad/core/config.yaml`, `_bmad/bmm/config.yaml`
+- Every `Cargo.toml` of `crates/`, `firmware/` and `tools/` (`repository`, paths); the storage's own workflow is gone
+- `moonblokz-blockchain`: `src/api/exchange.rs`, `src/api/step.rs`, `src/chain_heads.rs`, `src/api/tests/conditions.rs`, `crediting.rs`, `switch.rs`, `.cargo/config.toml`; `moonblokz-vote/src/lib.rs`; `moonblokz-vm/src/lib.rs`
+- `firmware/moonblokz-node-rp2040`: `README.md`, `tools/bench/bench.py`, `tools/footprint/`, `tools/parity/Cargo.toml`
+- `tools/moonblokz-radio-simulator`: `README.md`, the picture of the test infrastructure
+- `moonblokz-info/`: the documents that described separate repositories, the decision register (DEC-665 to DEC-675), the sizes in the system constraints and the architecture
+- `_bmad-output/`: the planning material, `reviews/`, `scripts/`
 
 ### Change Log
 

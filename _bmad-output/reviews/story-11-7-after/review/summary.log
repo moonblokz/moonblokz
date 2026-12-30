@@ -1,0 +1,30 @@
+939081b
+rustc 1.101.0 (4fe83d837 2026-12-22)
+answers exit 0
+cmp with before exit 0
+emulated bls-min-sig creation exit 0
+emulated bls-min-pk creation exit 0
+[13:36:30] bls-min-pk: creation: 631 answers, emulated, 0 differ, 440 s
+[13:35:48] bls-min-sig: creation: 639 answers, emulated, 0 differ, 399 s
+
+footprint schnorr exit 0
+footprint bls-min-pk exit 0
+footprint bls-min-sig exit 0
+two folders a exit 0
+two folders a-much-longer-folder-name-than-the-other exit 0
+c8e5a65019c818fbd1228ebdb4954c16
+c8e5a65019c818fbd1228ebdb4954c16
+00000078 _RNvNtCshWNfhNPMLxm_17moonblokz_mempool7logging7evicted
+00000048 _RNvXNvNtCshWNfhNPMLxm_17moonblokz_mempool7logging7evictedNtB2_3HexNtNtCs9ihrP2E2QP1_4core3fmt7Display3fmt
+00000078 _RNvNtCshWNfhNPMLxm_17moonblokz_mempool7logging7evicted
+00000048 _RNvXNvNtCshWNfhNPMLxm_17moonblokz_mempool7logging7evictedNtB2_3HexNtNtCs9ihrP2E2QP1_4core3fmt7Display3fmt
+base d4eef28 exit 0
+| Metric | Before | After | Change |
+|---|---:|---:|---:|
+| Binary size (flash, estimated node) | 226.0 KiB | 226.0 KiB | +0.0 KiB |
+| RAM without stack (static, estimated node) | 130.0 KiB | 130.0 KiB | 0 |
+| Stack: Core 1 reservation (blockchain task before Story 12.1; USB / radio since) | 8.0 KiB | 8.0 KiB | 0 |
+| Stack: blockchain peak (probe entry max before Story 12.1; node task poll since) | 29.5 KiB | 29.5 KiB | 0 |
+| Stack peak: `receive_block` | 20.5 KiB | 20.5 KiB | 0 |
+| Stack peak: `initialize_from_storage` | 23.9 KiB | 23.9 KiB | 0 |
+.  f7c7b65 [story-11-7-review]

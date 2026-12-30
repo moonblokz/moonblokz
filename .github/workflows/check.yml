@@ -4,6 +4,8 @@ name: Check
 
 on:
   pull_request:
+    # `edited`: a new target branch means other changes to check.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
   schedule:
@@ -13,8 +15,10 @@ on:
 permissions:
   contents: read
 
+# A new push replaces the run of a pull request. Every other run has a group of
+# its own, because GitHub would cancel one that waits.
 concurrency:
-  group: check-${{ github.ref }}
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -33,7 +37,8 @@ jobs:
           persist-credentials: false
       - id: changed
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # Empty outside a pull request: `main` is always checked as a whole.
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: ./check.sh code-changed "$BASE" | tee -a "$GITHUB_OUTPUT"
 
   check:

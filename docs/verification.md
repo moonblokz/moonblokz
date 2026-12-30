@@ -1,6 +1,6 @@
 # How the code is checked
 
-Most of the code of MoonBlokz is written by AI, and I do not read it line by line. [AI.md](../AI.md) tells why, and what I check myself. This page describes the other half: the checks that the code has to pass, and what they do not show.
+Most of the code of MoonBlokz is written by AI, and I do not read it. [AI.md](../AI.md) tells why, and what I check myself. This page describes the other half: the checks that the code has to pass, and what they do not show.
 
 **In short:** the checks give good reason to believe that a node does what the documents say. They do not prove that the design is safe, and they do not replace a network that has run for months. No such network exists yet, and nobody outside the project has audited the code.
 
@@ -14,14 +14,14 @@ GitHub runs these for every pull request that touches code, and once a week, bec
 | **Builds for the device** | The firmware builds for the RP2040 with all three signature schemes. |
 | **An outside project** | The crates can be used from another project, not only from here. |
 | **Miri** | The blockchain, the votes and the waiting transactions build their large structures directly in raw memory, and they do it without undefined behaviour. The other crates of the chain forbid such code; the radio library is not checked this way. |
-| **Formatting and Clippy** | Common mistakes. The radio library is not covered by Clippy yet. |
+| **Formatting and Clippy** | Common mistakes. Clippy does not cover the radio library and the simulator yet. |
 
 ## Checks with every step of the development
 
 The work is cut into small steps, called stories. A story that changes the blockchain also goes through these. They are started by hand, not by GitHub.
 
 - **Faults put in on purpose.** For each behaviour that a story adds, the code is broken in a chosen place, and a test has to notice it. A test that cannot fail proves nothing.
-- **The same answers on a different processor.** More than 3,000 recorded answers of the blockchain, to blocks, messages and queries, are compared between the computer and an emulated 32-bit processor. They must be equal to the last bit.
+- **The same answers on a different processor.** Nearly 2,000 recorded answers of the blockchain, to blocks, messages and queries, are compared between the computer and an emulated 32-bit processor. They must be equal to the last bit. These use the Schnorr signatures; before a release the two BLS schemes follow, together more than 3,000 answers.
 - **Memory.** The size of the program, its memory and the deepest use of the stack are calculated from the finished firmware. A build that could run out of memory is not accepted.
 - **A separate AI review.** Another session of the AI, which did not write the code, looks for faults in it. It finds some in nearly every story.
 - **The decisions and their reasons** are recorded, and I go through them myself with a review page made for the story.

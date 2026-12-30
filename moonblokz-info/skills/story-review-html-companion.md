@@ -24,7 +24,7 @@ Use it after a story's code is committed (typically on its branch or merged), wh
 - The story specification file (BMAD story `.md`) for its Acceptance Criteria, Dev Notes, and any review findings.
 - The changed source files, read in full for surrounding context.
 - The owning subsystem's PRD/architecture docs for FR/section citations.
-- The node footprint before and after the change, from `tools/footprint/footprint.py` in the workspace root (Step 1).
+- The node footprint before and after the change, from `firmware/moonblokz-node-rp2040/tools/footprint/footprint.py` (Step 1).
 
 ## Step 1 — Gather accurate diff data
 
@@ -36,13 +36,13 @@ Drive everything from the real diff; never paraphrase code from memory.
 - Classify each change unit: **added** (new method/enum/module — whole thing is `+`), **modified** (existing method — mixed context/`+`/`-`), or **moved** (removed from one file, added in another).
 - Read the final source around each unit so the shown method body is exact and the explanation is grounded.
 
-**Measure the node footprint.** Run `python3 -I tools/footprint/footprint.py --base <repo>=<BASE ref>,...` from the workspace root, naming every repository the change touches with its pre-change ref; the live workspace is the "after" side. It builds both sides and prints, before / after / change, in KiB:
+**Measure the node footprint.** Run `python3 firmware/moonblokz-node-rp2040/tools/footprint/footprint.py --base <BASE ref>` from the root of the repository; the working tree is the "after" side. A commit from before the move into one repository (Story 11.7) cannot be measured. It builds both sides and prints, before / after / change, in KiB:
 
 - **binary size** — flash of the `moonblokz-node-rp2040` release firmware;
 - **RAM without stack** — the node's static RAM (`.data` + `.bss`) minus the Core 1 stack reservation;
 - **stack** — the Core 1 stack reservation (`CORE1_STACK`, which hosts the blockchain task) and the blockchain's measured worst-case stack peak, overall and per API entry point.
 
-While the node does not instantiate the blockchain, the tool adds the blockchain's flash and static RAM, measured on its probe binary at the architecture §5 defaults, to the node build, so these are labelled *estimated*. A repository with no commit (e.g. a not-yet-published `moonblokz-node`) is copied as is to the "before" side, so a change confined to its uncommitted work shows no delta there — state that on the page rather than reporting `0` as measured. The probe's storage stub follows the trait of the measured version; adapt `tools/footprint/probe` when a change alters the APIs it calls.
+While the node does not instantiate the blockchain, the tool adds the blockchain's flash and static RAM, measured on its probe binary at the architecture §5 defaults, to the node build, so these are labelled *estimated*. The probe's storage stub follows the trait of the measured version; adapt `tools/footprint/probe` when a change alters the APIs it calls.
 
 ## Step 2 — Page structure
 

@@ -78,8 +78,8 @@ moonblokz-chain-types = { path = "../../crates/moonblokz-chain-types", default-f
 
 [profile.release]
 # Panic messages hold source paths. Shortened, they carry no folder or user name of
-# the computer, and the same code gives the same image from every folder (DEC-674).
-# Needs Rust 1.101.
+# the computer, and the same code with the same `Cargo.lock` gives the same image
+# from every folder (DEC-674). Needs Rust 1.101.
 trim-paths = "object"
 lto = true
 opt-level = "z"

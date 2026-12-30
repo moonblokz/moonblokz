@@ -106,11 +106,12 @@ def depth(n, stack=()):
 # three deep (the record, a block's name, its hash, a byte); one more is spare.
 FMT_NESTING = 4
 # Each pattern knows both forms of a name: `_ZN` of older compilers, `_R` of
-# newer ones (seen with Rust 1.101).
+# newer ones (seen with Rust 1.101), where a trait named before is shortened to
+# `B…_`.
 LOG_FN = re.compile(r'\.\.Log\$GT\$3log17h|^_RNvX.*3Log3log(?![0-9a-z])')
 LOG_CALL = re.compile(r'__private_api3log(17h|u?[A-Z])')
-VALUE_FMT = re.compile(r'\.\.fmt\.\..*\$GT\$3fmt17h|^_RNvX.*\d(Display|Debug|LowerHex|UpperHex|LowerExp|UpperExp|Octal|Binary|Pointer)3fmt(?![0-9a-z])')
-SINK = re.compile(r'\.\.fmt\.\.Write\$GT\$|3fmt5Write10write_char|^_RNv[XY].*5Write\d+write_(str|char|fmt)')
+VALUE_FMT = re.compile(r'\.\.fmt\.\..*\$GT\$3fmt17h|^_RNvX.*(\d(Display|Debug|LowerHex|UpperHex|LowerExp|UpperExp|Octal|Binary|Pointer)|B[0-9a-zA-Z]*_)3fmt(?![0-9a-z])')
+SINK = re.compile(r'\.\.fmt\.\.Write\$GT\$|3fmt5Write10write_char|^_RNv[XY].*(5Write|B[0-9a-zA-Z]*_)\d+write_(str|char|fmt)')
 if follow_logger:
     front = [n for n in funcs if LOG_FN.search(n) and re.search(r'__private_api(\.\.|\w*12)GlobalLogger', n)]
     loggers = [n for n in funcs if LOG_FN.search(n) and 'NopLogger' not in n and n not in front]

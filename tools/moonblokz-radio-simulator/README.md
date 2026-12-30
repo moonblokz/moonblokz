@@ -50,7 +50,7 @@ Comprehensive details about MoonBlokz can be found in the [MoonBlokz article ser
 Prerequisites: a recent Rust toolchain (stable) on macOS/Linux/Windows.
 
 1. Build and run the simulator
-    - The app starts with a file picker—select a scene JSON from the `scenes/` folder (e.g., `scenes/example.json`) or your own (see “Scene file format”).
+    - The app starts with a file picker—select a scene JSON from the `scenes/` folder (e.g., `scenes/simulation/example.json`) or your own (see “Scene file format”).
 2. Use the top “Controls” panel to adjust simulation speed or enable Auto speed.
 3. Click nodes on the map to open the Inspector and view their radio stream.
 

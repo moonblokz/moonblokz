@@ -40,7 +40,7 @@ cd moonblokz/tools/moonblokz-radio-simulator
 cargo run --release
 ```
 
-Choose the simulation mode and open `scenes/simulation/example.json`. Click a node to see what it hears, and press *Send Message…* to watch a message spread through the network. More in the [simulator's README](tools/moonblokz-radio-simulator/README.md).
+Choose the simulation mode and open `scenes/simulation/100_random_nodes.json`. Click a node and press *Start Measurement*: a message starts there, and you can watch it spread through the network. More in the [simulator's README](tools/moonblokz-radio-simulator/README.md).
 
 *Tried on macOS. On Linux the simulator is built and its tests run with every change, but nobody has looked at its window there yet. Windows is not tried.*
 
@@ -61,7 +61,7 @@ codegen-units = 1
 panic = "abort"
 ```
 
-This builds for the RP2040 (`thumbv6m-none-eabi`). The interfaces still change without notice. A ready-made way to combine a node with your own code is planned; until then the [firmware](firmware/moonblokz-node-rp2040) is the example to follow.
+This is for the RP2040: `rustup target add thumbv6m-none-eabi`, then `cargo build --release --target thumbv6m-none-eabi`. The interfaces still change without notice. A ready-made way to combine a node with your own code is planned; until then the [firmware](firmware/moonblokz-node-rp2040) is the example to follow.
 
 ## What is where
 

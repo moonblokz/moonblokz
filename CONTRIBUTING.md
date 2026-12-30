@@ -62,7 +62,7 @@ I read everything, but I am alone, so an answer can take some days.
 
 ## How the work is planned
 
-I plan with [BMAD](https://github.com/bmad-code-org/BMAD-METHOD), a method for developing with AI agents. Its results are in `_bmad-output/`: the plan, one file for each story, and the reviews. You do not need BMAD to contribute. If you want to work with these files the way I do, install version 6.2.2 in the root of your clone:
+I plan with [BMAD](https://github.com/bmad-code-org/BMAD-METHOD), a method for developing with AI agents. Its results are in `_bmad-output/`: the plan, one file for each story, and the reviews. Two files of the plan are only links there: the [requirements](moonblokz-info/moonblokz-blockchain-prd.md) and the [architecture](moonblokz-info/moonblokz-blockchain-architecture.md). You do not need BMAD to contribute. If you want to work with these files the way I do, install version 6.2.2 in the root of your clone:
 
 ```sh
 npx bmad-method@6.2.2 install

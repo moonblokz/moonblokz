@@ -59,12 +59,12 @@ for c in ['blockchain', 'mempool', 'vote']:
 for c in ['chain-types', 'crypto-lib', 'vm', 'configuration', 'vote', 'mempool', 'storage', 'blockchain', 'radio-lib', 'node-runtime', 'node-rp2040', 'radio-simulator']:
     job(f'fmt.{c}', c, 'cargo fmt --check', 'fmt')
 
-jobs = [j for j in jobs if re.search(a.only, j[0])]
+jobs = [j for j in jobs if re.search(a.only, j[0])] or sys.exit('no command matches --only')
 os.makedirs(OUT, exist_ok=True)
 KEY = {'schnorr': 32, 'bls-min-sig': 96, 'bls-min-pk': 48}  # the public key of each scheme
 for name, size in (*KEY.items(), ('config', 64)):
     open(os.path.join(OUT, name + '.dummy'), 'wb').write(bytes(size))
-ENV = dict(os.environ, CARGO_TERM_COLOR='never',
+ENV = dict(os.environ, RUST_MIN_STACK='4194304', CARGO_TERM_COLOR='never',
            MOONBLOKZ_GENESIS_CHAIN_CONFIG=os.path.join(OUT, 'config.dummy'))
 
 

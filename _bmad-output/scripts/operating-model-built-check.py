@@ -4,7 +4,8 @@ Flags rows whose Built cell has fallen behind the plan:
   - "not built" / "partial" whose owner story (a number not inside "built (...)"
     or "built in ...") is done in sprint-status;
   - "partial" with no owner story and no "§" pointer for the remaining work;
-  - a story number that sprint-status does not know.
+  - a story number that sprint-status does not know;
+  - a Built cell that starts with none of the three words.
 
 Usage: python3 -I operating-model-built-check.py [MODEL.md]   (exit 1 if anything is flagged)
 """
@@ -22,17 +23,25 @@ for m in re.finditer(r"^\s+(\d+)-(\d+)-[a-z0-9-]+:\s*([a-z-]+)", SPRINT.read_tex
 
 findings = []
 section = ""
+rows, in_built = 0, False
 for line in MODEL.read_text().splitlines():
     if line.startswith("#"):
         section = line.lstrip("# ").strip()
         continue
     if not line.startswith("|"):
+        in_built = False
         continue
     cells = [c.strip() for c in line.strip("|").split("|")]
     built = cells[-1]
+    if built == "Built":  # the head of a table with this column
+        in_built = True
+        continue
     kind = next((k for k in ("not built", "partial", "built") if built.startswith(k)), None)
     if kind is None:
+        if in_built and built.strip("-—: "):
+            findings.append(f"unreadable Built cell '{built[:40]}': {section} | {cells[0]}")
         continue
+    rows += 1
     num = r"(?<![\d.])(\d{1,2}\.\d{1,2})(?![\d.])"
     row = f"{section} | {cells[0]}"
     if kind == "built":
@@ -55,5 +64,7 @@ for line in MODEL.read_text().splitlines():
 
 for f in findings:
     print(f)
-print(f"{len(findings)} finding(s)")
+if not rows:
+    sys.exit("no row with a Built cell found")
+print(f"{rows} rows, {len(findings)} finding(s)")
 sys.exit(1 if findings else 0)
