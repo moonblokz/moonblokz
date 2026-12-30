@@ -267,7 +267,7 @@ So the present conceptual state is clear:
 - MoonBlokz has a replaceable classical crypto subsystem,
 - but it does not yet have a practical post-quantum-ready implementation path in the library.
 
-No standardized post-quantum signature fits the consensus path today (sizes, the `MAX_NODES` key array, no compact aggregation); a migration path — a key-type tag and a signed key rotation, LMS / HSS for low-volume signatures — is an open, undecided question (O-039).
+No standardized post-quantum signature fits the consensus path today (sizes, also of the key in every balance entry; no compact aggregation); a migration path — a key-type tag and a signed key rotation, LMS / HSS for low-volume signatures — is an open, undecided question (O-039).
 
 ## Main Conceptual Conclusions
 

@@ -276,7 +276,7 @@ A private trait (or a small set of type parameters) names the signature group, t
 
 ### Key-validation cost
 
-Decompressing and subgroup-checking a G2 key (min-sig) costs about 50–89 M instructions, paid on every verify that parses a key: a 40-key aggregate check is about 41 s with per-use validation against about 9 s with pre-validated keys (QEMU-based estimates). An LRU cache of validated keys ([Blockchain Architecture](./moonblokz-blockchain-architecture.md) §12.3) is the remedy if it binds; it matters now that the chain uses BLS (Story 6.17).
+Decompressing and subgroup-checking a G2 key (min-sig) costs about 50–89 M instructions, paid on every verify that parses a key: a 40-key aggregate check is about 41 s with per-use validation against about 9 s with pre-validated keys (QEMU-based estimates). Keeping validated keys ([Blockchain Architecture](./moonblokz-blockchain-architecture.md) §12.3) is the remedy if it binds; it matters now that the chain uses BLS (Story 6.17).
 
 ### Practical consequence
 

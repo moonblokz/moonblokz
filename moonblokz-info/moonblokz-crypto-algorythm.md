@@ -331,7 +331,7 @@ Built in Story 6.16 (DEC-247): zkcrypto `bls12_381` 0.9.2, the IETF proof-of-pos
 | Public keys (key aggregation) | G2, 96 B | G1, 48 B |
 | Aggregate | 50 B | 98 B |
 
-Min-sig keeps wire artifacts small; min-pk halves the `MAX_NODES` key array, but its hash-to-G2 signing needs the larger stack, so on the RP2040 it fits fewer nodes than min-sig ([System Constraints](./moonblokz-system-constraints.md) §3.4).
+Min-sig keeps wire artifacts small; min-pk halves the key in every balance entry, but its hash-to-G2 signing needs the larger stack, so on the RP2040 it fits fewer nodes than min-sig ([System Constraints](./moonblokz-system-constraints.md) §3.4).
 
 ### Keys
 
