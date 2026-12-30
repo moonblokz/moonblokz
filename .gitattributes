@@ -1,0 +1,7 @@
+# The planning material and the knowledge base are documentation: without this
+# GitHub shows the project as HTML because of the review pages.
+_bmad-output/** linguist-documentation
+moonblokz-info/** linguist-documentation
+# GitHub takes these for other languages (Bluespec and RPC).
+*.qnt -linguist-detectable
+memory.x linguist-language=Linker-Script
