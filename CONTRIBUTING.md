@@ -62,10 +62,12 @@ I read everything, but I am alone, so an answer can take some days.
 
 ## How the work is planned
 
-I plan with [BMAD](https://github.com/bmad-code-org/BMAD-METHOD), a method for developing with AI agents. Its results are in `_bmad-output/`: the plan, one file for each story, and the reviews. You do not need BMAD to contribute. If you want to work with these files the way I do, install version 6.2.2 in the root of your clone; git ignores the installation:
+I plan with [BMAD](https://github.com/bmad-code-org/BMAD-METHOD), a method for developing with AI agents. Its results are in `_bmad-output/`: the plan, one file for each story, and the reviews. You do not need BMAD to contribute. If you want to work with these files the way I do, install version 6.2.2 in the root of your clone:
 
 ```sh
 npx bmad-method@6.2.2 install
 ```
+
+Git ignores the installation, except two small settings files, `_bmad/core/config.yaml` and `_bmad/bmm/config.yaml`. The installer writes your own name and the date into them; please leave these changes out of your commits.
 
 `AGENTS.md` holds the rules for AI assistants that work in this repository.

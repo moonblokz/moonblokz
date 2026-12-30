@@ -4,15 +4,13 @@ Cargo.lock
 __pycache__/
 .DS_Store
 
-# Local tools and settings. BMAD is installed, not stored: only its list of
-# versions and its settings are part of the repository.
+# Local tools and settings. BMAD is installed, not stored: only its settings
+# are part of the repository. Its list of modules is not: the installer would try
+# to update every module in it, and fails in a fresh clone.
 /.agents/
 /.claude/
 /.codex/
 /_bmad/*
-!/_bmad/_config/
-/_bmad/_config/*
-!/_bmad/_config/manifest.yaml
 !/_bmad/core/
 /_bmad/core/*
 !/_bmad/core/config.yaml
