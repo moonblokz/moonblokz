@@ -1,0 +1,61 @@
+    Finished `release` profile [optimized] target(s) in 0.27s
+     Running unittests src/lib.rs (target/release/build/moonblokz-blockchain/86dbddbbe97ba90a/out/moonblokz_blockchain-86dbddbbe97ba90a)
+
+running 1 test
+test api::tests::bench_inputs::writes_the_bench_inputs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1356 filtered out; finished in 0.40s
+
+   Compiling version_check v0.9.5
+   Compiling subtle v2.6.1
+   Compiling hybrid-array v0.4.16
+   Compiling cpufeatures v0.2.17
+   Compiling ff v0.14.0
+   Compiling generic-array v0.14.7
+   Compiling group v0.14.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.3
+   Compiling pairing v0.24.2
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.3
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling bls12_381 v0.9.2
+   Compiling sha2 v0.10.9
+   Compiling moonblokz-crypto v1.0.0 (./crates/moonblokz-crypto-lib)
+   Compiling moonblokz-chain-types v0.1.0 (./crates/moonblokz-chain-types)
+   Compiling moonblokz-vote v0.1.0 (./crates/moonblokz-vote)
+   Compiling moonblokz-storage v0.1.0 (./crates/moonblokz-storage)
+   Compiling moonblokz-mempool v0.1.0 (./crates/moonblokz-mempool)
+   Compiling moonblokz-configuration v0.1.0 (./crates/moonblokz-configuration)
+   Compiling moonblokz-blockchain v0.1.0 (./crates/moonblokz-blockchain)
+    Finished `release` profile [optimized] target(s) in 1m 16s
+     Running unittests src/lib.rs (target/release/build/moonblokz-blockchain/791aeb1198b48a76/out/moonblokz_blockchain-791aeb1198b48a76)
+
+running 1 test
+test api::tests::bench_inputs::writes_the_bench_inputs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1356 filtered out; finished in 13.02s
+
+   Compiling moonblokz-crypto v1.0.0 (./crates/moonblokz-crypto-lib)
+   Compiling moonblokz-chain-types v0.1.0 (./crates/moonblokz-chain-types)
+   Compiling moonblokz-mempool v0.1.0 (./crates/moonblokz-mempool)
+   Compiling moonblokz-configuration v0.1.0 (./crates/moonblokz-configuration)
+   Compiling moonblokz-vote v0.1.0 (./crates/moonblokz-vote)
+   Compiling moonblokz-storage v0.1.0 (./crates/moonblokz-storage)
+   Compiling moonblokz-blockchain v0.1.0 (./crates/moonblokz-blockchain)
+    Finished `release` profile [optimized] target(s) in 1m 00s
+     Running unittests src/lib.rs (target/release/build/moonblokz-blockchain/7d763821f60285f6/out/moonblokz_blockchain-7d763821f60285f6)
+
+running 1 test
+test api::tests::bench_inputs::writes_the_bench_inputs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1356 filtered out; finished in 14.41s
+
+schnorr main bae9176e 375
+schnorr evidence d25218c5 72
+schnorr creation 69607ad8 635
+schnorr parity 86753e78 878
+bls-min-sig creation fde42806 639
+bls-min-pk creation 30155644 631

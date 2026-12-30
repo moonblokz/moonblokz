@@ -349,6 +349,14 @@ def base_workspace(ref, scratch):
     lock = os.path.join(LIVE, NODE, "Cargo.lock")
     if os.path.exists(lock):
         shutil.copy(lock, os.path.join(ws, NODE))
+    # Before DEC-674 the image held the paths of its sources: without this the
+    # comparison measures the name of the scratch folder too.
+    manifest = os.path.join(ws, NODE, "Cargo.toml")
+    with open(manifest) as f:
+        text = f.read()
+    if "trim-paths" not in text:
+        with open(manifest, "w") as f:
+            f.write(text.replace("[profile.release]\n", '[profile.release]\ntrim-paths = "object"\n', 1))
     return ws
 
 
@@ -450,7 +458,6 @@ def main():
         sys.exit("--base compares schnorr builds only (older code has no BLS)")
     check_public_calls(LIVE)
     scratch = tempfile.mkdtemp(prefix="footprint-")
-    base = None
     try:
         after = measure(LIVE, os.path.join(scratch, "after"), args.scheme)
         after["scheme"] = args.scheme
@@ -477,8 +484,9 @@ def main():
         print(json.dumps({"before": before, "after": after}, indent=2) if args.json
               else table(before, after))
     finally:
-        if base:
-            subprocess.run(["git", "worktree", "remove", "--force", base], cwd=LIVE, capture_output=True)
+        if args.base:  # also if it broke off before `base_workspace` returned
+            subprocess.run(["git", "worktree", "remove", "--force", os.path.join(scratch, "ws")],
+                           cwd=LIVE, capture_output=True)
         shutil.rmtree(scratch, ignore_errors=True)
 
 

@@ -1,0 +1,23 @@
+| Metric | Before | After | Change |
+|---|---:|---:|---:|
+| Binary size (flash, estimated node) | 226.0 KiB | 226.0 KiB | +0.0 KiB |
+| RAM without stack (static, estimated node) | 130.0 KiB | 130.0 KiB | 0 |
+| Stack: Core 1 reservation (blockchain task before Story 12.1; USB / radio since) | 8.0 KiB | 8.0 KiB | 0 |
+| Stack: blockchain peak (probe entry max before Story 12.1; node task poll since) | 29.5 KiB | 29.5 KiB | 0 |
+| Stack peak: `receive_block` | 20.5 KiB | 20.5 KiB | 0 |
+| Stack peak: `initialize_from_storage` | 23.9 KiB | 23.9 KiB | 0 |
+| Stack peak: `process_genesis` | 17.1 KiB | 17.1 KiB | 0 |
+| Stack peak: `on_tick` | 24.6 KiB | 24.6 KiB | 0 |
+| Stack peak: `receive_support` | 13.6 KiB | 13.6 KiB | 0 |
+| Stack peak: `receive_transaction` | 13.6 KiB | 13.6 KiB | 0 |
+| Stack peak: `submit_local_transaction` | 13.6 KiB | 13.6 KiB | 0 |
+| Stack peak: `receive_replenishment_request` | 14.9 KiB | 14.9 KiB | 0 |
+| Stack peak: `query_transaction_state` | 2.4 KiB | 2.4 KiB | 0 |
+| Stack peak: `query_balance` | 0.0 KiB | 0.0 KiB | 0 |
+| Stack peak: `query_address_utxos` | 2.4 KiB | 2.4 KiB | 0 |
+| Stack peak: `query_block_by_hash` | 0.3 KiB | 0.3 KiB | 0 |
+| Stack peak: `query_block_by_sequence` | 0.2 KiB | 0.2 KiB | 0 |
+| Stack peak: `stored_block` | 0.3 KiB | 0.3 KiB | 0 |
+| Stack peak: `mempool_transaction` | 0.6 KiB | 0.6 KiB | 0 |
+| Stack peak: `replenishment_snapshot` | 0.6 KiB | 0.6 KiB | 0 |
+| Stack peak: `getters` | 0.0 KiB | 0.0 KiB | 0 |

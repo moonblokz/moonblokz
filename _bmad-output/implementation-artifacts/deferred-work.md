@@ -1255,4 +1255,4 @@ DEC-119; DEC-402 (Epic 7 retro) deferred the file-wide "Owner: none" triage to t
 ## Deferred from: code review of 11-7-one-repository-for-the-linked-crates (2026-12-30)
 
 - **[Owner: 12.11, which works on the simulator] The simulator has about 80 findings of clippy** (`cargo clippy --all-targets -- -D warnings`, Rust 1.101). Until then `check.sh` leaves it out by name.
-- **[Owner: 12.16] `moonblokz-storage-std-example` does not compile:** `save_block` lacks its third argument (`src/main.rs:69`). Older than Story 11.7.
+- **[Owner: 13.11, the use as a library, which needs working examples] Both examples of the storage do not compile** (`crates/moonblokz-storage/examples/`): `save_block` lacks its third argument. Older than Story 11.7. The two examples of the radio library compile. No group of `check.sh` builds any example; add them there with the repair.

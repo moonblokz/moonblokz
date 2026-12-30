@@ -42,11 +42,13 @@ scheme() {
 }
 
 group=${1:-}
+case $group in crates | blockchain | device | code-changed) most=2 ;; *) most=1 ;; esac
+[ $# -le $most ] || { echo "too many arguments: $*" >&2; exit 2; }
 case $group in
   fmt)
-    for manifest in "$ROOT"/{crates,firmware,tools}/*/Cargo.toml; do
-      folder=$(dirname "$manifest")
-      run "${folder#"$ROOT"/}" cargo fmt --check
+    manifests=$(git -C "$ROOT" ls-files 'crates/*Cargo.toml' 'firmware/*Cargo.toml' 'tools/*Cargo.toml')
+    for manifest in $manifests; do
+      run "$(dirname "$manifest")" cargo fmt --check
     done
     ;;
   crates)
@@ -60,8 +62,9 @@ case $group in
     done
     test_and_clippy moonblokz-crypto-lib "$S"
     run crates/moonblokz-configuration cargo test -p moonblokz-config-encoder --no-default-features --features "$S"
+    run crates/moonblokz-configuration cargo clippy -p moonblokz-config-encoder --all-targets --no-default-features --features "$S" -- -D warnings
     for backend in backend-memory backend-rp2040; do
-      run crates/moonblokz-storage cargo test --no-default-features --features "$backend,$S,block-size-2015"
+      test_and_clippy moonblokz-storage "$backend,$S,block-size-2015"
     done
     ;;
   blockchain)
@@ -80,6 +83,7 @@ case $group in
     run crates/moonblokz-node-runtime cargo build --release --target $THUMB --no-default-features --features "$S,block-size-2015"
     for features in "$S" "$S,logging"; do
       run firmware/moonblokz-node-rp2040 cargo build --release --no-default-features --features "$features"
+      run firmware/moonblokz-node-rp2040 cargo clippy --release --no-default-features --features "$features" -- -D warnings
     done
     ;;
   other)
@@ -92,12 +96,17 @@ case $group in
     run firmware/moonblokz-node-rp2040 python3 tools/bench/test_bench.py
     ;;
   simulator)
+    # No clippy yet: it has about 80 findings (deferred-work.md).
     run tools/moonblokz-radio-simulator cargo build
     run tools/moonblokz-radio-simulator cargo test
     ;;
   miri)
     for crate in blockchain mempool vote; do
-      run "crates/moonblokz-$crate" cargo +nightly miri test init_
+      log=$(mktemp)
+      run "crates/moonblokz-$crate" cargo +nightly miri test init_ | tee "$log"
+      # A filter that matches no test passes too.
+      grep -qE '^test result: ok\. [1-9]' "$log" || { echo "no construction test ran" >&2; exit 1; }
+      rm "$log"
     done
     ;;
   library)
@@ -125,9 +134,11 @@ T
   code-changed)
     # Only a list that was read and holds nothing but texts says "false". Not
     # in a pipe: `grep -q` stops early, and a long `git diff` then fails.
-    texts='\.(md|html|png|jpg|svg)$|^LICENSE$|^(docs|moonblokz-info|moonblokz-model|_bmad|_bmad-output)/'
+    # Pictures count by their folder: the simulator's icons are compiled in.
+    # `--no-renames`: otherwise a file that moved shows its new place only.
+    texts='\.(md|html)$|^LICENSE$|^(docs|moonblokz-info|moonblokz-model|_bmad|_bmad-output)/'
     code=true
-    if files=$(git -C "$ROOT" diff --name-only "${2:-none}" HEAD -- 2>/dev/null) &&
+    if files=$(git -C "$ROOT" diff --no-renames --name-only "${2:-none}" HEAD -- 2>/dev/null) &&
       [ -z "$(grep -vE "$texts" <<< "$files")" ]; then
       code=false
     fi

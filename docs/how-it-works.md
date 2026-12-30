@@ -18,7 +18,7 @@ flowchart TD
     B --> C["The node with the most votes makes a block"]
     C --> D["Every node checks the block"]
     D --> E["New blocks are built on it"]
-    E --> F["50 blocks deep: final"]
+    E --> F["more than 50 blocks deep: final"]
     C -. "silent" .-> G["The next node steps in, a small group approves"]
     G --> D
 ```

@@ -4,5 +4,5 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 git ls-files '*Cargo.toml' | while read -r manifest; do
   folder=$(dirname "$manifest")
-  [ -d "$folder/target" ] && (echo "==> $folder" && cd "$folder" && cargo clean)
+  if [ -d "$folder/target" ]; then (echo "==> $folder" && cd "$folder" && cargo clean); fi
 done

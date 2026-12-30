@@ -69,7 +69,7 @@ Legend letters — generic `s`, `b`, `n`; approval `p`, `u`, `x`, `k`, `j`, `d`,
 
 ## Preferred terms
 
-One word per concept. A retired form appears only in this table, in an entry's former-name note, and in the decision-register row that retired it; `terminology-check.py` (workspace root) reports the forms its rules cover anywhere else.
+One word per concept. A retired form appears only in this table, in an entry's former-name note, and in the decision-register row that retired it; `_bmad-output/scripts/terminology-check.py` reports the forms its rules cover anywhere else.
 
 | Use | Not | Where defined |
 |---|---|---|

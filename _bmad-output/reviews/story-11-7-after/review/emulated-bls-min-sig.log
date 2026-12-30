@@ -1,0 +1,15 @@
+
+running 1 test
+test api::tests::bench_inputs::writes_the_bench_inputs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1356 filtered out; finished in 13.00s
+
+warning: unused dependency `log`
+  --> Cargo.toml:21:1
+   |
+21 | log = "0.4"
+   | ^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `log`
+[13:35:48] bls-min-sig: creation: 639 answers, emulated, 0 differ, 399 s
