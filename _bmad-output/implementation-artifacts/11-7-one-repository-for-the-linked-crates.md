@@ -1,6 +1,6 @@
 # Story 11.7: One Repository for the Linked Crates and the Public Front Page
 
-Status: in-progress
+Status: review
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
 > **D1 to D6 are ratified (Project Lead, 2026-12-29).** Task 0 registers them. The move itself is already decided (Project Lead, 2026-12-25) and only lacks its register row.
@@ -201,14 +201,14 @@ Related: the mobile application is open source and joins this repository in Epic
 - [x] **Task 2: The local folder (F12, D6 as amended).** `/Users/slp/moonblokz-project/` is new; the clone goes into it, with a copy of the BMAD installation. The old folder keeps the skeleton with `Blockchain.xmind` and the local git repository that has tracked the planning material since 2026-12-29. When everything has passed in the new place, and after a word to the Project Lead: the planning material joins in its final state, without that repository's history, and the marketing, finance, telemetry and `rp-usb-console` repositories move over with their uncommitted changes.
 - [x] **Task 3: The import (AC1, AC12.1).** `story-11-7-import.sh`, first tried with the twelve on 2026-12-29. Final run with all fourteen after #157 is merged, so that the last state of the knowledge base moves. *Done 2026-12-29: 1 901 commits, all fourteen trees equal.*
 - [x] **Task 4: Paths, tools, guard (AC2, AC5, AC6.1–6.3, 6.6).** `story-11-7-trial/rewire.sh` shows the lines (its second half is the trial of D2 (b)).
-- [ ] **Task 4b: The checks on GitHub (AC11).** They can only be tried there: on the first pull request, before it is merged. Note how long they take. Whether a merge needs them to be green is a repository setting: ask the Project Lead.
-- [ ] **Task 5: Record "after" and compare (AC2, AC3, AC4, AC9).** Mutants for AC5: a file in each of the four places; the check of one place removed.
+- [x] **Task 4b: The checks on GitHub (AC11).** They can only be tried there: on the first pull request, before it is merged. Note how long they take. Whether a merge needs them to be green is a repository setting: ask the Project Lead.
+- [x] **Task 5: Record "after" and compare (AC2, AC3, AC4, AC9).** Mutants for AC5: a file in each of the four places; the check of one place removed.
 - [ ] **Until the end of the story: nothing that changes gets lost** (Project Lead, 2026-12-29). Before each push, before Task 11 and at the end: `story-11-7-old-folder-check.sh` says whether anything changed in the old folder or in one of the fourteen old repositories since it was carried over; each line is carried into this repository or explained. What this session writes later (story, status, epics, register, recordings, scripts) is committed here.
 - [x] **Task 6: The first pull request** (import and paths), after approval to push. It must be merged with a **merge commit**; squash or rebase destroys the history. Afterwards compare `main` with the tested state.
 - [x] **Task 7: The front page (AC7)**, its own branch from `main`, not stacked. The texts go to the Project Lead one at a time. Ask before switching on private vulnerability reporting; the Project Lead uploads the shared picture.
-- [ ] **Task 8: The workspace (AC6.4, AC6.5, AC10).** `AGENTS.md`, `project-context.md`, scripts, the planning material. Copy the files of F11 that are still needed. Propose where the twelve old checkouts go, so that nobody edits them by mistake.
-- [ ] **Task 9: Knowledge base, texts (AC6.7, AC12.2).** Then `operating-model-built-check.py` and `terminology-check.py`.
-- [ ] **Task 10: Completion.** Gates in `story-11-7-review.gates.log` with exit codes and head commits; test ledger (DEC-402); close the entry of `deferred-work.md`; last, the search for old wording (DEC-624): "sibling", "own repository", "multi-repo", `petersallai/moonblokz-<crate>`.
+- [x] **Task 8: The workspace (AC6.4, AC6.5, AC10).** `AGENTS.md`, `project-context.md`, scripts, the planning material. Copy the files of F11 that are still needed. Propose where the twelve old checkouts go, so that nobody edits them by mistake.
+- [x] **Task 9: Knowledge base, texts (AC6.7, AC12.2).** Then `operating-model-built-check.py` and `terminology-check.py`.
+- [x] **Task 10: Completion.** Gates in `story-11-7-review.gates.log` with exit codes and head commits; test ledger (DEC-402); close the entry of `deferred-work.md`; last, the search for old wording (DEC-624): "sibling", "own repository", "multi-repo", `petersallai/moonblokz-<crate>`.
 - [ ] **Task 11: The old repositories (AC8).** After the code review and all merges, with its own approval.
 
 ## Dev Notes
@@ -315,6 +315,35 @@ Related: the mobile application is open source and joins this repository in Epic
 - 2026-12-30, DEC-675: `main` needs the green check "All checks passed", squash and rebase are off, the owners may pass over the rule.
 - 2026-12-30: the branch `crypto_bigint` stays in the old folder and is not uploaded (Project Lead).
 - 2026-12-30, AC6.5: `bmad_complexity.py` reads the old history from the old checkouts and from this repository only what came after the import (`31444e3`). Against the version before, only the row of this story changes (73 lines of Rust added and 35 deleted, the same as counted by hand), so no commit counts twice. The overview page is generated again.
+- 2026-12-30, AC11.9: three deliberate faults, each in a draft pull request that was closed without a merge (#5 a failing test, #6 a formatting fault, #7 a firmware that does not build). Exactly the groups concerned turned red (`crates` in the three schemes; `fmt`; `device` in the three schemes), with them "All checks passed", and GitHub blocked the merge.
+- 2026-12-30: #8 merged (`c578024`). Rust on the computer of the Project Lead updated from 1.91.1 to 1.101.0, which the firmware needs now.
+- 2026-12-30, search for old wording (DEC-624): what is left stands in finished stories, in dated decisions and in the storage crate's planning of February 2026, whose architecture now points to the valid one. The two drafts are marked as used; the entry of `deferred-work.md` is closed.
+
+### Test ledger (DEC-402)
+
+| AC | Test or check | Mutants or controls |
+|---|---|---|
+| AC1.1, 1.2, 1.3, 1.5, AC12.1 | `story-11-7-import.sh`: trees and numbers of commits; `main` equals the tested state | none |
+| AC1.4 | `story-11-7-py/mentions.py`, each changed line read | the first rule was wrong and was seen in the trial |
+| AC2.1, 2.2, 2.3 | `check.sh`, all groups, in a clone without lockfiles; GitHub on Linux | #5, #7 |
+| AC2.4, AC11.6 | `check.sh library`; the README's example, from the published repository | none |
+| AC3 | `story-11-7-gates.py` before and after; `gates.tsv` | none |
+| AC4.1, 4.2 | `story-11-7-answers.py`, `bench.py --emulated` before and after | the controls of Story 11.5 |
+| AC4.4 | `footprint.py` before and after, at paths of equal length | equal code against itself |
+| AC5.1, 5.2 | `nothing_is_compiled_conditionally_outside_the_list` | a file in each of six places |
+| AC5.3 | `a_cargo_file_above_the_crates_is_found` | two places taken out of the list |
+| AC6.1 | `footprint.py`, with `--bench-inputs`, with `--base` | equal code against itself |
+| AC6.2 | `test_bench.py`, `bench.py --emulated` | those of Story 11.5 |
+| AC6.5 | `bmad_complexity.py` before and after | none |
+| AC6.6 | read: both jobs of the storage's old workflow (tests with each backend, `check_backend_features.sh`) are in `check.sh crates` and `other` | none |
+| AC7 | links checked by a script, commands tried in an empty folder, approval of each text | none |
+| AC10.4 | BMAD installed in a fresh clone | with the tracked list it fails |
+| AC11.1 to 11.8 | the runs of #1, #2, #8 | #5, #6, #7 (AC11.9) |
+| AC12.2 | relative links checked by a script | one broken link found |
+| AC12.3 | `quint test`: `blocktreeMarked`, `lifecycleByz` | none |
+| AC12.4 | #4: text only, no group ran, the final check reported | #5 to #8: code, all groups ran |
+
+**Not done yet:** AC8 (after the review, with its own approval) and AC12.5 (the memory of the assistant, last).
 
 ### File List
 

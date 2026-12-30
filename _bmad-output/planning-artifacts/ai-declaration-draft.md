@@ -1,5 +1,7 @@
 # Draft of `AI.md` for the public repository (Story 11.7)
 
+**Used on 2026-12-30: the valid text is [`AI.md`](../../AI.md). This draft stays as a record.**
+
 Source: Project Lead, 2026-12-26. Everything below the line is the text of `AI.md`; this header does not go into it.
 
 Before publishing:

@@ -1,5 +1,7 @@
 # Draft of `SUPPORT.md` for the public repository (Story 11.7)
 
+**Used on 2026-12-30: the valid text is [`SUPPORT.md`](../../SUPPORT.md). This draft stays as a record.**
+
 Source: Project Lead, 2026-12-26. Everything below the line is the text of `SUPPORT.md`; this header does not go into it. `SUPPORT.md` is a file name GitHub knows and offers to people who open an issue.
 
 Before publishing:

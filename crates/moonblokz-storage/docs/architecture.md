@@ -12,6 +12,8 @@ status: 'complete'
 completedAt: '2026-02-25'
 ---
 
+> **History.** This is the architecture as it was planned in February 2026. The valid one is [`moonblokz-info/moonblokz-storage-architecture.md`](../../../moonblokz-info/moonblokz-storage-architecture.md); the two crates are in one repository now (DEC-665).
+
 # Architecture Decision Document
 
 _This document builds collaboratively through step-by-step discovery. Sections are appended as we work through each architectural decision together._
