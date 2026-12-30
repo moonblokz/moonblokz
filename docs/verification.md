@@ -13,7 +13,7 @@ GitHub runs these for every pull request that touches code, and once a week, bec
 | **Tests in three variants** | Every crate that uses signatures passes its tests with Schnorr and with both forms of BLS. Together more than 10,000 test runs; the blockchain alone has more than 1,300 tests. |
 | **Builds for the device** | The firmware builds for the RP2040 with all three signature schemes. |
 | **An outside project** | The crates can be used from another project, not only from here. |
-| **Miri** | The few places that work with raw memory do so correctly. All other crates of the chain forbid such code. |
+| **Miri** | The blockchain, the votes and the waiting transactions build their large structures directly in raw memory, and they do it without undefined behaviour. The other crates of the chain forbid such code; the radio library is not checked this way. |
 | **Formatting and Clippy** | Common mistakes. The radio library is not covered by Clippy yet. |
 
 ## Checks with every step of the development
