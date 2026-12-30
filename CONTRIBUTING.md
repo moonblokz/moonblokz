@@ -12,7 +12,14 @@ You do not have to write code.
 - **Read and doubt.** Look for a mistake in [how it works](docs/how-it-works.md) or in the [knowledge base](moonblokz-info/moonblokz-index.md). The [known risks](moonblokz-info/moonblokz-algorithmic-risk-register.md) and the [security model](moonblokz-info/moonblokz-blockchain-security-model.md) show what I already know about; an attack that is missing there is the most valuable thing you can send.
 - **Tell me about a use.** If you know a farm, a work site or a community that could use this, describe how they settle things today.
 - **Share what you know** about LoRa in the field, embedded Rust, cryptography, or the economy of small currencies.
-- **Fix something**, from a typing error to a bug.
+- **Build something around it:** a tool, a test, a scene for the simulator, an example.
+- **Report a bug**, or fix one outside the core (see below).
+
+## The core of the blockchain: no outside code yet
+
+Thank you, but until the core algorithms of the blockchain are stable, I do not take code for them from others. They depend on each other so closely that I want to carry them through in one mental model, my own. This concerns the rules by which the nodes agree, in `moonblokz-blockchain`, `moonblokz-vote` and `moonblokz-mempool`.
+
+This will change later. Until then, a bug report, a doubt, a counterexample or a failing test for the core is just as welcome as anything else; only the change in the code will be mine.
 
 ## Where to write
 
@@ -21,12 +28,12 @@ You do not have to write code.
 
 ## Before you write code
 
-Small fixes can come as a pull request right away. **For anything larger, please open an issue first.** Many questions that look open were already decided, with reasons, and much of the next work is already planned; I do not want you to spend an evening on something that I then cannot accept.
+Outside the core, small fixes can come as a pull request right away. **For anything larger, please open an issue first.** Many questions that look open were already decided, with reasons, and much of the next work is already planned; I do not want you to spend an evening on something that I then cannot accept.
 
 Three things are special here:
 
 - **Memory is scarce.** A node has 264 KB of RAM. Only what is needed goes into the code: no spare fields, no functions for later. The [rules](moonblokz-info/moonblokz-system-constraints.md) explain it.
-- **All nodes must reach the same result.** A change in the blockchain that looks harmless can split a network.
+- **All nodes must reach the same result.** A change that looks harmless can split a network, also in the crates around the core, such as the configuration or the storage.
 - **Code and knowledge base change together**, in one pull request.
 
 ## Build and check
