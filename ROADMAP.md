@@ -51,13 +51,34 @@ For a network that serves a community, this will be the much better hardware. If
 
 **Reached when** a few units run outdoors for several days without anybody touching them.
 
-## Not scheduled yet
+## Later, not scheduled yet
 
-These are needed before MoonBlokz can hold real value, and they have no place in the order yet:
+Three larger subjects that have no place in the order yet.
 
-- an independent security audit;
-- the return of a node that was away for so long that the others no longer keep the blocks it missed;
-- protection against filling the ledger with a great number of tiny amounts.
+### Tuning the economy
+
+Every chain has its own currency, and its founder sets the rules of it: how much a new block earns, what a transaction and a registration cost, and what it costs to keep unspent amounts on the chain. The mechanisms exist, and these values can even be small programs that follow the size of the network. What is missing is the knowledge of which values work well together.
+
+- Models and simulations of whole economies, from a village to a group of machines.
+- A money supply that stays steady, or grows slowly, while fees take money out and new blocks bring it in.
+- A registration price that stays low for a small network and rises as the network nears the size its radio and hardware can carry.
+- Recommended settings that a founder can choose from. The rules of a chain are fixed when it is founded, so good defaults matter.
+
+### Smart contracts
+
+The nodes already contain a small virtual machine, which computes such settings today. It was designed so that contracts can be built on it later. They will be small: a contract has to fit into one block, and it acts on rare, important events. In return, it can rely on something most blockchains lack: the participants are registered nodes, so a known node can sign that something happened in the real world.
+
+- Payment held back until the agreed people confirm that the work is done.
+- Goods that pass from hand to hand, and are paid for when they arrive.
+- Pumps, chargers and gates that charge by a tariff.
+- Booking a shared machine, or handing out rations of fuel and water.
+- A simple way to write a contract, possibly by putting it together on a phone.
+
+A contract will pay for the space it takes up in every node, and disappear when nobody pays for it any more. This is how the chain can stay small forever.
+
+### Data over the same radio network
+
+The mesh that carries the blocks could also carry other data, with a confirmation that it arrived: messages between people, readings of sensors, commands to machines. A community would get a means of communication along with its payments, and a farm could reach its sensors where there is no coverage. Nodes could be paid on the chain for passing the data on. The hard part is the radio: there is very little airtime, and the blocks must always come first.
 
 ## Follow it or help
 
