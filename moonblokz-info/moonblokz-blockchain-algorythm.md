@@ -525,7 +525,7 @@ Algorithmically, a chain-configuration payload is treated as:
 The payload therefore contains:
 
 1. the configuration-content bytes,
-2. and a content-signature by node `#0` over the canonical bytes of that configuration content.
+2. and a content-signature by node `#0` over the ASCII tag `"MBCFG"` followed by the canonical bytes of that configuration content (DEC-321).
 
 This content-signature is distinct from the ordinary block-creator signature in the block header:
 
@@ -548,10 +548,10 @@ config_values      : config_value_count × {
                          value_length : u8      (1 B)
                          value        : value_length bytes
                      }
-content_signature  : [u8; SIGNATURE_SIZE]       (node #0, over the content region)
+content_signature  : [u8; SIGNATURE_SIZE]       (node #0, over "MBCFG" ‖ the content region)
 ```
 
-The **content region** is the count field plus every entry. Its end is **derived** by walking the entries, never read from a fixed offset, which is what makes truncation and trailing padding detectable. The content region is the canonical byte sequence the node-#0 content-signature covers, so every rule that could alter those bytes for a given logical configuration is permanent from the moment a chain exists.
+The **content region** is the count field plus every entry. Its end is **derived** by walking the entries, never read from a fixed offset, which is what makes truncation and trailing padding detectable. The content region is the canonical byte sequence the node-#0 content-signature covers, after the tag `"MBCFG"`; the tag keeps a block signature of node `#0` from passing as a content-signature (DEC-321). So every rule that could alter those bytes for a given logical configuration is permanent from the moment a chain exists.
 
 The **key byte** carries both the parameter identity and the form of the value that follows: bit 7 clear means the value is a literal, bit 7 set means it is a bytecode program for the mini virtual machine, and bits 0–6 are the parameter identifier. `0x00` and `0x80` (identifier zero in either form) are invalid, and `0xFF` is reserved as the escape introducing a multi-byte key — a recorded forward-extension path that is not implemented, and that a current decoder treats as malformed content. Identifier `127` is permanently unallocated, because its bytecode form would be `0xFF` and collide with that escape; the usable identifier range is therefore **1–126**.
 

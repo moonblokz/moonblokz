@@ -23,7 +23,7 @@ use moonblokz_chain_types::{
     MAX_TRANSACTION_SIZE, NODE_INFO_SIZE, NodeTransfer, PAYLOAD_TYPE_APPROVAL,
     PAYLOAD_TYPE_BALANCE, PAYLOAD_TYPE_CHAIN_CONFIG, PAYLOAD_TYPE_TRANSACTION,
     PAYLOAD_TYPE_TWIN_FACT, REGISTRATION_SIZE, Registration, TransactionView, TwinFactView,
-    UTXO_OUTPUT_SIZE,
+    UTXO_OUTPUT_SIZE, sign_chain_config_content,
 };
 use moonblokz_configuration::{
     BuildLimits, ChainConfigTrait, ChainInfoSource, chain_info, clean_slot_spacing,

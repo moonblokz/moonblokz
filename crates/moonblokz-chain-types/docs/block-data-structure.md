@@ -184,7 +184,7 @@ by node #0.
 |---|---|---|
 | `config_value_count` | `u16` | Number of override entries. Bounded by the protocol, not the block: duplicate identifiers are refused, so at most 126 entries. |
 | `config_values` | `count × entry` | The entries, back-to-back with no padding. |
-| `content_signature` | `[u8; SIGNATURE_SIZE]` | Node #0's signature over the content region. |
+| `content_signature` | `[u8; SIGNATURE_SIZE]` | Node #0's signature over the ASCII tag `MBCFG` followed by the content region (the first two fields). The tag is not in the payload. |
 
 **Per entry:**
 

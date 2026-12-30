@@ -327,13 +327,13 @@ fn walking_skeleton_genesis_success() {
     );
     assert!(
         bc.crypto.verify_signature(
-            &initial_chain_config_bytes[..],
+            &[&b"MBCFG"[..], &initial_chain_config_bytes[..]].concat(),
             &Signature::new(block_one_config.content_signature())
                 .ok()
                 .expect("the trailer is a well-formed signature"),
             bc.crypto.public_key(),
         ),
-        "FR54: node #0 signs Block #1's content region"
+        "FR54: node #0 signs the tag and Block #1's content region"
     );
     assert!(
         any_nonzero(block_one.signature()),

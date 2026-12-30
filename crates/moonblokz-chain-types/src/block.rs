@@ -88,6 +88,8 @@ const SIGNING_PREIMAGE_SIZE: usize = SIGNATURE_OFFSET + HASH_SIZE;
 // Domain separation is by message form (DEC-248): the preimage starts with the
 // version byte. A node transfer is the one fixed-size signed transaction whose
 // type byte (1) equals the block version (1), so the two must differ in length.
+// A chain configuration's content has no form of its own, so it is signed after a
+// tag (`CONTENT_SIGNATURE_TAG`, DEC-321).
 const _: () = assert!(SIGNING_PREIMAGE_SIZE != crate::transaction::NODE_TRANSFER_SIZE);
 // `build_signed` writes the payload hash into the signature field to sign.
 const _: () = assert!(SIGNING_PREIMAGE_SIZE <= HEADER_SIZE);

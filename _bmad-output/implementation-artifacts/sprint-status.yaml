@@ -699,7 +699,7 @@ development_status:
   chore-dec-325-defensive-branch-review: done  # due: before Epic 8
   chore-dec-326-forbid-unsafe-code: done  # due: before Epic 8 (bundled with DEC-325, retro action 2)
   chore-dec-327-footprint-vm-mnemonic-gate: done  # due: before Epic 8 (bundled with DEC-325, retro action 2)
-  chore-dec-321-mbcfg-content-signature-tag: backlog  # due: before the Epic 12 radio story
+  chore-dec-321-mbcfg-content-signature-tag: review  # built 2026-12-30, chore-dec-321.md; due: before the Epic 12 radio story
   chore-dec-324-rp2040-storage-repair-fixes: backlog  # due: before the Epic 12 radio story
   chore-dec-622-footprint-probe-all-entrances: done  # node-rp2040 #14, KB #149, merged 2026-12-25; measurements in chore-dec-622-footprint/
   chore-radio-lib-fresh-clone-build: done  # radio-lib #8, merged 2026-12-29 (13bfa83); DEC-605; due: before 11-7 (was 12-6, moved 2026-12-25); adapt rp_lora_sx1262.rs calculate_link_quality to lora-phy's Rssi / Snr types, no version pin (DEC-295)

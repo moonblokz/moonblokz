@@ -362,12 +362,14 @@ mod tests {
     ];
 
     /// Frames `content` as a chain-config payload: the content region followed
-    /// by node #0's signature over it (the Story 5.7 envelope).
+    /// by node #0's signature over the tag and it (the Story 5.7 envelope).
     fn framed_config_payload(content: &[u8]) -> ([u8; CFG_PAYLOAD_BUF], usize) {
         let mut payload = [0u8; CFG_PAYLOAD_BUF];
         let payload_len = content.len() + SIGNATURE_SIZE;
         payload[..content.len()].copy_from_slice(content);
-        payload[content.len()..payload_len].copy_from_slice(crypto().sign(content).serialize());
+        let signature =
+            moonblokz_chain_types::sign_chain_config_content(&crypto(), content).expect("fits");
+        payload[content.len()..payload_len].copy_from_slice(signature.serialize());
         (payload, payload_len)
     }
 

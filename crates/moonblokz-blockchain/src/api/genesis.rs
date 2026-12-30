@@ -697,8 +697,11 @@ impl<
         let payload_len = content_len + SIGNATURE_SIZE;
         let mut payload = [0u8; MAX_PAYLOAD_SIZE];
         payload[..content_len].copy_from_slice(initial_chain_config_bytes);
-        payload[content_len..payload_len]
-            .copy_from_slice(self.crypto.sign(initial_chain_config_bytes).serialize());
+        let Some(signature) = sign_chain_config_content(&self.crypto, initial_chain_config_bytes)
+        else {
+            unreachable!("the framed chain-config payload was capacity-checked");
+        };
+        payload[content_len..payload_len].copy_from_slice(signature.serialize());
         let chain_config_payload = &payload[..payload_len];
 
         // Tentative first: acceptance runs inside the load and before anything

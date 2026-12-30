@@ -1256,7 +1256,7 @@ mod tests {
     }
 
     #[test]
-    fn the_signature_covers_the_content_region() {
+    fn the_signature_covers_the_tag_and_the_content_region() {
         let payload = encode("vote_interest = 3\n", KEY).expect("encodes");
         let view = moonblokz_chain_types::ChainConfigBlockPayloadView::from_payload(&payload)
             .expect("framing is well formed");
@@ -1264,6 +1264,9 @@ mod tests {
         let signature = moonblokz_crypto::Signature::new(view.content_signature())
             .ok()
             .expect("signature deserializes");
-        assert!(crypto.verify_signature(view.content(), &signature, crypto.public_key()));
+        let mut buffer = [0u8; moonblokz_chain_types::SIGNED_CONTENT_MAX];
+        let signed = view.signed_content(&mut buffer).expect("fits");
+        assert!(signed.starts_with(b"MBCFG"));
+        assert!(crypto.verify_signature(signed, &signature, crypto.public_key()));
     }
 }

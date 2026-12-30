@@ -61,14 +61,14 @@ config_values      : config_value_count × {
                          value_length : u8      (1 B)
                          value        : value_length bytes
                      }
-content_signature  : [u8; SIGNATURE_SIZE]       (node #0, over "MBCFG" ‖ the content region — DEC-321, from the domain-tag chore; the content region alone until then)
+content_signature  : [u8; SIGNATURE_SIZE]       (node #0, over "MBCFG" ‖ the content region)
 ```
 
 The **content region** is the count field plus every entry — `payload[..content_end]`. `content_end` is derived by walking the entries, never read from a fixed offset; that is what makes truncation and trailing padding detectable. The signature width is `moonblokz_crypto::SIGNATURE_SIZE`, never a literal.
 
 Multi-byte fields are little-endian throughout, matching every other multi-byte field in `moonblokz-chain-types`.
 
-The content region is the canonical byte sequence signed by node #0 per FR7. It is invariant for the lifetime of the chain and is reproduced byte-identically in every FR49 replay chain-config block, by every node that creates one. Every rule in this specification that could alter the byte sequence for a given logical configuration — key allocation, value framing, entry ordering — is therefore permanent from the moment a chain exists.
+The content region is the canonical byte sequence signed by node #0 per FR7, after the ASCII tag `"MBCFG"`. The tag is not part of the payload; it keeps node #0's block signatures from passing as content signatures (DEC-321). It is invariant for the lifetime of the chain and is reproduced byte-identically in every FR49 replay chain-config block, by every node that creates one. Every rule in this specification that could alter the byte sequence for a given logical configuration — key allocation, value framing, entry ordering — is therefore permanent from the moment a chain exists.
 
 Entries are stored back-to-back with no padding. Entry order is not semantically significant, but it is byte-significant: the signature covers the bytes as written, so a replay reproduces the original order.
 
