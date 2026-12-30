@@ -65,6 +65,9 @@ ESTIMATED_ROWS = {
     # 1.25 x its deepest task (26 504 B) less the 8 KiB CORE1_STACK in .bss.
     "Core 1 stack for the radio": 33130 - 8 * 1024,
 }
+# Printed with every result (DEC-681); Story 12.17 removes it.
+ASSUMPTION = ("NOTE: the margin counts the radio's receive task as Story 12.17 has to correct it: "
+              "26 504 B of stack. Today it needs 64 352 B, and the node with the radio does not fit.")
 # Before Story 12.1 (a node that does not link the blockchain).
 LEGACY_ROWS = {
     "mempool (not linked yet)": 24883,
@@ -461,6 +464,7 @@ def main():
     if args.base and args.scheme != "schnorr":
         sys.exit("--base compares schnorr builds only (older code has no BLS)")
     check_public_calls(LIVE)
+    print(ASSUMPTION, file=sys.stderr)  # stdout stays JSON
     scratch = tempfile.mkdtemp(prefix="footprint-")
     try:
         after = measure(LIVE, os.path.join(scratch, "after"), args.scheme)
