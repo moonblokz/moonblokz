@@ -143,7 +143,7 @@ independent of which `r` members signed. Only `x` may create blocks above `d` on
 
 ### 10.1 Window
 
-Active length ≤ `W`; the tail does not advance before the chain reaches `W`. Extending past `W` drops tail block `t`; if `t` carries essential state, the new head must be or carry the matching replay, otherwise the head is invalid [FR48]. A block at `s ≡ K − 1 (mod K)`, the slot spacing `K` (`⌊H/2⌋` from `H = 6`, else `H`, so a deviation run ends within `K` positions and a twin fact block it delays still lands while the other twin is held; DEC-502, DEC-506), must be clean (approval evidence, or a transaction block with no registration and no UTXO output), so a slot never has a due replay [DEC-265, DEC-502]. Each dropping block triggers at most one replay category (the registration / complex-transaction exclusion), so one head always suffices:
+Active length ≤ `W`; the tail does not advance before the chain reaches `W`. Extending past `W` drops tail block `t`; if `t` carries essential state, the new head must be or carry the matching replay, otherwise the head is invalid [FR48]. A block at `s ≡ K − 1 (mod K)`, the slot spacing `K` (`⌊H/4⌋` from `H = 12`, `⌊H/2⌋` for `6 ≤ H < 12`, else `H`, so a deviation run ends within `K` positions and a twin fact block delayed by two back-to-back runs, three at the defaults, still lands while the other twin is held; DEC-502, DEC-551), must be clean (approval evidence, or a transaction block with no registration and no UTXO output), so a slot never has a due replay [DEC-265, DEC-502, DEC-551]. Each dropping block triggers at most one replay category (the registration / complex-transaction exclusion), so one head always suffices:
 
 | Dropping `t` | Required head content |
 |---|---|
