@@ -388,9 +388,9 @@ Engineering consequence:
 - this is the current intended use shape for integrators,
 - and documentation should continue to present storage as a direct chain-runtime dependency rather than an autonomous storage service.
 
-## Path dependencies inside the workspace, Git outside
+## Path dependencies inside the repository, Git outside
 
-Inside the MoonBlokz workspace every sibling crate links storage by path (`path = "../moonblokz-storage"`); the README's Git form is for consumers outside the workspace, with crates.io as a later phase.
+Inside the MoonBlokz repository every sibling crate links storage by path (`path = "../moonblokz-storage"`); the README's Git form is for consumers outside the repository, with crates.io as a later phase.
 
 Engineering consequence:
 

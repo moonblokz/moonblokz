@@ -85,7 +85,7 @@ A full block table or `chain_heads` adds residuals (Story 9.6):
 | Liveness | analyses (AR-008, AR-021); radio simulator; formal model (`lifecycle.qnt`) | estimates; model: holds with honest nodes, and with one equivocator under the hold-free rules (`HOLD = false`, `H = 5`, `LAG = 1`), where the held variant froze (O-053, resolved by DEC-503) |
 | Approval safety | hypergeometric analysis (§3) | computed |
 
-**Formal model (DEC-466).** An abstract model of the protocol in Quint, kept in its own repository, `moonblokz-model`. It runs in two modes: `quint run` samples random executions for quick checks, and `quint verify` (Apalache or TLC) checks every state up to a step bound.
+**Formal model (DEC-466).** An abstract model of the protocol in Quint, kept in [`moonblokz-model/`](../moonblokz-model/README.md) of the same repository (DEC-665). It runs in two modes: `quint run` samples random executions for quick checks, and `quint verify` (Apalache or TLC) checks every state up to a step bound.
 - **First scope:**
   - the block tree with Stored / Connected / Active statuses;
   - FR2 (DEC-464), the FR21 order, the FR22 triggers, the FR58 bound and its reclaim;

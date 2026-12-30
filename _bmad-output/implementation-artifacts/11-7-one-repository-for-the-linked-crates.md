@@ -304,6 +304,10 @@ Related: the mobile application is open source and joins this repository in Epic
   | `how-it-works.md` | about 18 payments in a block | system constraints (Schnorr; fewer with BLS) |
   | `how-it-works.md` | votes, creator order, approval, branches, replays, penalty for two blocks | algorithm summary §7 to §10 |
   | `how-it-works.md` | relaying, link measurements, requests for missing parts | radio concept and radio algorithm |
+- 2026-12-30: #2 merged with a merge commit (`a04eade`), 16 of 16 checks green on the pull request. The organization has a profile page (public repository `moonblokz/.github`, text approved by the Project Lead). #3 makes GitHub count the code only, not the review pages.
+- 2026-12-30, AC10.1: `moonblokz-financing`, `moonblokz-marketing`, the five telemetry repositories and `rp-usb-console` moved beside the clone, with the approval of the Project Lead; commit, branches, uncommitted changes and file list of each are the same before and after. Paths corrected in the two private repositories (AC12.5) and in `update-node.sh`, which was not run because it deploys; its new source path exists.
+- 2026-12-30, AC12.2 and AC12.3: the documents that still described separate repositories are corrected (storage, configuration, technology, telemetry, security model, architecture risk table), and the README of the models links into this repository. 888 relative links outside `_bmad-output` checked: one is broken, a picture in the simulator's test infrastructure specification that was never in any of the repositories' histories. Scenario tests of the models from the new place: `blocktreeMarked` 5 of 5, `lifecycleByz` 1 of 1.
+- 2026-12-30, before the archiving: the branch `crypto_bigint` of `moonblokz-crypto-lib` (one commit of 2025-05-21, "not compiling") was never pushed; the Project Lead decides about it. The five commits that `moonblokz-storage` has only locally appear in the new history by their messages.
 
 ### File List
 
