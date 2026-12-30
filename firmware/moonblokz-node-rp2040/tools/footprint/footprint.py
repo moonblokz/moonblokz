@@ -335,18 +335,14 @@ def fit(scheme, probe, penv, pelf, node, bc, stack):
             "max_nodes_fit": FIT_POINTS[0] + (RAM_LIMIT - fixed - slots[0]) // per_node}
 
 
-def base_workspace(ref):
+def base_workspace(ref, scratch):
     """A worktree of this repository at `ref`; its path."""
     for folder in (CRATES, NODE):
         if subprocess.run(["git", "cat-file", "-e", "%s:%s" % (ref, folder.replace(os.sep, "/"))],
                           cwd=LIVE, capture_output=True).returncode:
             sys.exit("--base %s: no such commit, or one without %s: a commit from before the move "
                      "into one repository (Story 11.7) cannot be measured here" % (ref, folder))
-    # The panic messages hold the path of the sources, so a longer path makes a
-    # larger image (760 B for 25 characters). The base gets a path as long as the
-    # live one.
-    tmp, name = os.path.realpath("/tmp"), "footprint-%d" % os.getpid()
-    ws = os.path.join(tmp, name + "x" * max(0, len(LIVE) - len(tmp) - 1 - len(name)))
+    ws = os.path.join(scratch, "ws")
     run(["git", "worktree", "add", "--detach", "-q", ws, ref], LIVE)
     # Git ignores the lockfile: without this the base takes the newest versions of
     # other libraries, and the comparison measures those too.
@@ -474,7 +470,7 @@ def main():
                 sys.exit("footprint gate failed: margin %s B, stack_ok %s" %
                          (gate.get("margin"), gate.get("stack_ok", gate.get("core1_ok"))))
             return
-        base = base_workspace(args.base)
+        base = base_workspace(args.base, scratch)
         before = measure(base, os.path.join(scratch, "before"))
         for m in (before, after):  # the path is printed only without --base
             m["node"].pop("deepest_path", None)

@@ -39,7 +39,7 @@ Three things are special here:
 
 ## Build and check
 
-You need a recent stable [Rust](https://rustup.rs); for the firmware also `rustup target add thumbv6m-none-eabi`. Each crate is built from its own folder; there is no workspace at the root.
+You need a recent stable [Rust](https://rustup.rs); for the firmware at least Rust 1.101 and `rustup target add thumbv6m-none-eabi`. Each crate is built from its own folder; there is no workspace at the root.
 
 ```sh
 ./check.sh                       # lists the groups of checks
