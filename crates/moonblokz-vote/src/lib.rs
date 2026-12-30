@@ -3499,3 +3499,11 @@ mod tests {
         assert!(lines.is_empty(), "{lines:?}");
     }
 }
+
+#[cfg(test)]
+mod trial {
+    #[test]
+    fn this_test_fails_on_purpose() {
+        assert_eq!(1 + 1, 3);
+    }
+}
