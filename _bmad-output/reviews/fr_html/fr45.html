@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR45 — Block assembly master rule</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f0fdf4;
+    color: #14532d;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #166534 0%, #22c55e 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(22,101,52,0.08);
+    border: 1px solid #bbf7d0;
+  }
+  section h2 {
+    color: #166534;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #86efac;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #15803d;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #14532d;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #14532d;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #166534, #22c55e);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .trig-card {
+    background: #f0fdf4;
+    border: 2px solid #86efac;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .trig-card h4 {
+    margin: 0 0 8px 0;
+    color: #166534;
+    font-size: 1.05em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #bbf7d0;
+  }
+  th {
+    background: #f0fdf4;
+    color: #166534;
+    font-weight: 600;
+  }
+  tr:hover { background: #dcfce7; }
+  code {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #15803d;
+  }
+  .formula-box {
+    background: #14532d;
+    color: #bbf7d0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #166534 0%, #22c55e 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #bbf7d0;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.gray { background: #e5e7eb; color: #374151; }
+  .pill.leaf { background: #dcfce7; color: #166534; }
+  .order-step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 8px 0;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+  }
+  .order-step .num {
+    background: #22c55e;
+    color: white;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .header-fields {
+    background: #14532d;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    color: #dcfce7;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+    line-height: 1.8;
+  }
+  .header-fields .field-name {
+    color: #86efac;
+    font-weight: 600;
+  }
+  .header-fields .comment {
+    color: #94a3b8;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR45 — Block assembly master rule</h1>
+  <div class="subtitle">Trigger conditions · replay obligation · content priority · mempool selection (fee-per-byte → ownership → crc32 → bytes) · header construction · post-creation effects</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR45?</h2>
+  <div class="quote-box">
+    Az FR45 a <strong>master block assembly</strong> szabálya, melyet a local node alkalmaz, ha az FR44 szerint jogosult creator (vagy fallback creator, vagy FR27 proposer). Specifikálja: <em>(1) trigger conditions</em> az ordinary block creation-höz, <em>(2) replay obligation</em> emit szabályok ("without waiting"), <em>(3) replay-block content rule</em> per payload_type, <em>(4) approval-workflow exception</em> proposer-only, <em>(5) no-progress is correct behavior</em>, <em>(6) content-assembly priority</em>, <em>(7) registration / complex-tx mutual-exclusivity</em>, <em>(8) deterministic mempool selection ordering</em>, <em>(9) size bound</em>, <em>(10) header construction</em>, <em>(11) post-creation effects</em>.
+  </div>
+  <div class="banner">⚙️ Master block assembly: 11 szabálykategória; deterministikus, FR63 PRNG-mentes ordering</div>
+</section>
+
+<section>
+  <h2>2. Trigger conditions</h2>
+  <div class="mermaid">
+flowchart TD
+    Eligible[Local node ELIGIBLE creator<br/>FR44 binary check + fallback / FR27 proposer]:::eligible
+    Eligible --> RP{Pending replay<br/>obligation?<br/>FR49/FR50/FR51}
+    RP -->|igen| Em[Emit replay block<br/>without waiting<br/>fill threshold-ot bypass-olja]:::emit
+    RP -->|nem| Tr{Transactional trigger?}
+    Tr -->|a - mempool fills<br/>threshold percent<br/>of MAX_BLOCK_SIZE| OK1[Block creation OK]:::ok
+    Tr -->|b - FR46 timer event<br/>+ enough time<br/>+ ≥1 mempool tx| OK2[Block creation OK]:::ok
+    Tr -->|nincs| NoProg[NO-PROGRESS<br/>helyes viselkedés<br/>nem error nem FR60]:::nop
+
+    classDef eligible fill:#166534,stroke:#14532d,color:#fff
+    classDef emit fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef ok fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef nop fill:#e5e7eb,stroke:#6b7280,color:#374151
+  </div>
+  <div class="grid-2">
+    <div class="trig-card">
+      <h4>(a) Mempool fill threshold</h4>
+      <p>A mempool elegendő ordinary tx-et tartalmaz, hogy a configured <strong>transactional block-fill threshold percentage</strong>-t elérje a <code>MAX_BLOCK_SIZE</code>-ban.</p>
+    </div>
+    <div class="trig-card">
+      <h4>(b) FR46 timer event + ≥1 tx</h4>
+      <p>External block-creation timer event érkezik, eltelt elegendő idő a chain config szerint, és <strong>legalább 1 ordinary mempool tx</strong> beilleszthető.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Replay obligation — "without waiting"</h2>
+  <div class="info-box">
+    🚀 <strong>Speciális emit szabály:</strong> Pending essential snake_chain replay obligation (FR49 chain-config / FR50 balance / FR51 zero-input UTXO carry-forward) <em>azonnal</em> emit-elődik, amint a local node eligible — <strong>nem vár</strong> a fill threshold-ra vagy az inter-block timer-re.
+  </div>
+  <div class="warning-box">
+    ⚠️ <strong>"Without waiting" pontos jelentése:</strong> a replay block kiemelkedik az ordinary transactional content elé, mihelyt a local node <em>eligible</em>. <strong>NEM bypass-olja a creator-eligibility-t</strong> — egy non-eligible node soha nem emit-el replay block-ot. Az obligation-t bárki kielégíti, aki a következő eligible node lesz.
+  </div>
+</section>
+
+<section>
+  <h2>4. Replay-block content rule (per payload_type)</h2>
+  <div class="mermaid">
+flowchart TD
+    Drop[Dropping tail block]:::drop
+    Drop --> T{payload_type?}
+    T -->|payload_type=1<br/>transaction block| TT{Tartalmaz?}
+    TT -->|type=3 complex<br/>unspent UTXO outputs| C1[FR51 zero-input<br/>UTXO carry-forward<br/>payload_type=1]:::c1
+    TT -->|type=2 registrations<br/>seed source = dropping| C2[FR50 balance replay<br/>payload_type=2<br/>NodeInfo entries]:::c2
+    TT -->|sem nem| None[Nincs replay obligation]:::none
+    T -->|payload_type=2<br/>balance block| C3[FR50 balance replay<br/>payload_type=2]:::c3
+    T -->|payload_type=3<br/>chain-config| C4[FR49 chain-config replay<br/>payload_type=3<br/>durable-locked config]:::c4
+    T -->|payload_type=4<br/>approval evidence| None2[NINCS replay obligation]:::none2
+
+    classDef drop fill:#166534,stroke:#14532d,color:#fff
+    classDef c1 fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef c2 fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef c3 fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef c4 fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef none fill:#e5e7eb,stroke:#6b7280,color:#374151
+    classDef none2 fill:#e5e7eb,stroke:#6b7280,color:#374151
+  </div>
+  <div class="info-box">
+    🔒 <strong>FR6/FR9 mutual-exclusivity invariant:</strong> Egy dropping transaction block (<code>payload_type=1</code>) <strong>at most one</strong> replay-t triggerel — vagy UTXO carry-forward (FR51), vagy balance replay (FR50), <em>soha nem mindkettő</em>. Az ennek köszönhetően az FR48 transient-multi-replay accommodation steady-state-ben no-op invariant.
+  </div>
+  <div class="info-box">
+    💰 <strong>Replay block reward:</strong> Minden replay-bearing creator <strong>1 <code>replay_block_reward</code></strong> per FR36(c). Konszekutív replay block-ok creator-jai általában <em>különböző</em> node-ok az ordinary vote progression révén (FR44 post-acceptance creator-order projection).
+  </div>
+</section>
+
+<section>
+  <h2>5. Approval-workflow exception (FR27)</h2>
+  <div class="warning-box">
+    🎯 <strong>Proposer-only authorization:</strong> A deviation block creator-ja (a Proposer) az <em>egyetlen</em> authorized creator a deviation-bearing branch <em>minden</em> blokkjához a deviation block fölött — ide értve <strong>minden intervening snake_chain essential-state replay block</strong>-ot is, amelyet az FR29 elvár a deviation block és az evidence block között.
+  </div>
+  <div class="success-box">
+    💵 <strong>Reward attribution:</strong> A Proposer <strong>1 <code>replay_block_reward</code></strong>-ot accumulál minden intervening replay block-ra, amelyet ő készít. Az approval evidence block creation maga külön szabályozott (FR27), nem alá vetett az ordinary trigger conditions-nek.
+  </div>
+</section>
+
+<section>
+  <h2>6. No-progress is correct behavior</h2>
+  <div class="info-box">
+    🛌 <strong>Helyes viselkedés:</strong> Ha (1) a local mempool üres, (2) nincs pending replay obligation, és (3) nincs admissible content a replenishment-ből, akkor a trigger conditions (a) és (b) <em>egyszerűen nincsenek</em> kielégítve, és <strong>nem készül blokk</strong>.
+  </div>
+  <div class="success-box">
+    ✅ <strong>Ez a szándékos viselkedés:</strong>
+    <ul class="tight">
+      <li>NEM error</li>
+      <li>NEM FR60 long-disconnect</li>
+      <li>NEM subject to recovery action</li>
+      <li>A modul <em>NEM</em> szintetizál tx-eket vagy üres blokkokat a forward progress-hez</li>
+      <li>FR46 timer tick processing tovább folytatódik normálisan</li>
+    </ul>
+  </div>
+  <p>Ez érvényes mind a <em>very-early-chain regime</em>-ben (single-node post-genesis state), mind bármely későbbi pillanatban szerves transaction-traffic absence során.</p>
+</section>
+
+<section>
+  <h2>7. Content-assembly priority</h2>
+  <div class="mermaid">
+graph TD
+    Asm[Block content assembly]:::asm
+    Asm --> P1[Priority 1<br/>pending snake_chain<br/>essential-state replay]:::p1
+    P1 --> P2[Priority 2<br/>ordinary mempool<br/>transactions]:::p2
+    P2 --> Sel[Mempool selection logic<br/>FR45 ordering]:::sel
+    Sel --> S1[fee-per-byte DESC]:::s
+    Sel --> S2[ownership tie<br/>own > other]:::s
+    Sel --> S3[crc32 ascending]:::s
+    Sel --> S4[lexicographic bytes]:::s
+
+    classDef asm fill:#166534,stroke:#14532d,color:#fff
+    classDef p1 fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef p2 fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef sel fill:#22c55e,stroke:#15803d,color:#fff
+    classDef s fill:#dcfce7,stroke:#16a34a,color:#14532d
+  </div>
+</section>
+
+<section>
+  <h2>8. Registration / complex-tx mutual-exclusivity (FR6)</h2>
+  <div class="mermaid">
+flowchart TD
+    Asm[payload_type=1 block<br/>under construction]:::asm
+    Asm --> Q1{Pending UTXO<br/>carry-forward FR51?}
+    Q1 -->|igen| Force[FORCED:<br/>type=1 + type=3<br/>NEM tartalmazhat type=2]:::force
+    Q1 -->|nem| Q2{Mempool tartalmaz<br/>BÁRMELY type=2 ÉS type=3?}
+    Q2 -->|igen| Pri{Highest-priority<br/>candidate's kind<br/>FR45 ordering szerint}
+    Pri -->|type=2 wins| Reg[Block: type=1 + csak type=2<br/>type=3 vár]:::reg
+    Pri -->|type=3 wins| Com[Block: type=1 + csak type=3<br/>type=2 vár]:::com
+    Q2 -->|nem mindkét kind van| Free[Free assembly]:::free
+
+    classDef asm fill:#166534,stroke:#14532d,color:#fff
+    classDef force fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef reg fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef com fill:#fae8ff,stroke:#a21caf,color:#86198f
+    classDef free fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+  <div class="info-box">
+    💡 <strong>Pending balance-replay (FR50):</strong> külön <code>payload_type=2</code> blokkot emit-el, és <em>nem</em> constraint-eli a same-sequence transaction-block content-class-t.
+  </div>
+  <div class="warning-box">
+    ⚠️ A <em>kind-loser</em> tx-ek vár-nak egy subsequent block-ra; <strong>nincs carry-over priority adjustment</strong>.
+  </div>
+</section>
+
+<section>
+  <h2>9. Mempool transaction-selection ordering</h2>
+  <h3>Fee-per-byte definíció</h3>
+  <div class="formula-box">
+fee_per_byte(tx) := tx.transaction_fee / serialized_byte_length(tx)
+  </div>
+
+  <h3>Transaction fee per type</h3>
+  <table>
+    <thead>
+      <tr><th>Tx type</th><th>Fee</th><th>Megjegyzés</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>type=1</code> Node transfer</td><td>Explicit <code>fee</code> field</td><td>—</td></tr>
+      <tr><td><code>type=2</code> Registration</td><td>Explicit <code>fee</code> field</td><td><code>registration_price</code> NEM része (FR6, FR36)</td></tr>
+      <tr><td><code>type=3</code> Complex</td><td>Σ inputs − Σ outputs (Algorithm 13)</td><td>Non-negative</td></tr>
+      <tr><td><code>type=3</code> Zero-input carry-fwd</td><td>0</td><td>FR51; sosem kerül a mempool-ba</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Selection ordering — 4-step deterministic</h3>
+  <div class="order-step">
+    <div class="num">1</div>
+    <div><strong>Fee-per-byte DESC</strong> — magasabb fee-per-byte előbb</div>
+  </div>
+  <div class="order-step">
+    <div class="num">2</div>
+    <div><strong>Ownership tie-break</strong> — equal fee-per-byte esetén: <em>own &gt; other</em> (locally-initialized prioritized)</div>
+  </div>
+  <div class="order-step">
+    <div class="num">3</div>
+    <div><strong>CRC32 ascending</strong> — equal fee-per-byte + same ownership: alacsonyabb crc32 előbb (FR30 index field)</div>
+  </div>
+  <div class="order-step">
+    <div class="num">4</div>
+    <div><strong>Lexicographic bytes</strong> — crc32 collision esetén: lexicographic byte comparison</div>
+  </div>
+  <div class="success-box">
+    ✅ <strong>Deterministic per FR63:</strong> ugyanazon mempool snapshot-ra ugyanaz a selection eredmény minden node-on.
+  </div>
+</section>
+
+<section>
+  <h2>10. Size bound</h2>
+  <div class="info-box">
+    📏 <strong>MAX_BLOCK_SIZE:</strong> Az assembled blokk nem haladhatja meg a configured <code>MAX_BLOCK_SIZE</code>-t.
+  </div>
+  <div class="success-box">
+    ✅ <strong>A replay obligation content garantáltan befér.</strong> Minden replay egyetlen, már elfogadott dropping tail blokk essential state-jét reprodukálja — a dropping blokk eredetileg is teljesítette a <code>MAX_BLOCK_SIZE</code> feltételt, így a replikációs tartalma is befér:
+    <ul class="tight">
+      <li><strong>Chain-config replay (FR49):</strong> byte-identical konfigurációs tartalom — méret-egyezés.</li>
+      <li><strong>Balance replay (FR50):</strong> NodeInfo entry-k, amelyek per-entry mérete a dropping balance blokk seed-source byte-jaiban már bent volt (single-block-conservation invariant).</li>
+      <li><strong>Zero-input UTXO carry-forward (FR51):</strong> a továbbvitt output-ok össz-mérete legfeljebb a dropping tx blokk UTXO output stream-je; custodian-fee reduction csak csökkenti.</li>
+    </ul>
+  </div>
+  <div class="info-box">
+    🧩 <strong>A size bound csak az opcionális kiegészítő tartalmat szabályozza:</strong> ha a creator <code>payload_type=1</code> transaction blokkot bocsát ki UTXO carry-forward-dal, <em>további</em> ordinary mempool tx-eket pakolhat mellé — de csak akkor, ha beférnek a maradék <code>MAX_BLOCK_SIZE</code> budget-be. Ha nem férnek be, egyszerűen <strong>kihagyásra kerülnek</strong> — a blokk soha nem dobódik el emiatt, csak a kiegészítő tartalom mennyisége csökken.
+  </div>
+</section>
+
+<section>
+  <h2>11. Header construction</h2>
+  <div class="header-fields">
+<span class="field-name">sequence</span>: u32  <span class="comment">// monotonic active-chain sequence</span><br/>
+<span class="field-name">creator</span>: u32  <span class="comment">// local node identifier</span><br/>
+<span class="field-name">mined_amount</span>: u64  <span class="comment">// per chain-config reward rule</span><br/>
+<span class="field-name">payload_type</span>: u8  <span class="comment">// 1=tx, 2=balance, 3=chain-config, 4=approval evidence</span><br/>
+<span class="field-name">consumed_votes</span>: u64  <span class="comment">// pre-block accumulated, incl anti-capture, excl block-content votes</span><br/>
+<span class="field-name">first_voted_node</span>: u32  <span class="comment">// local node when expected; per grace-period accounting if fallback</span><br/>
+<span class="field-name">consumed_votes_from_first_voted_node</span>: u64  <span class="comment">// 0 when expected creator</span><br/>
+<span class="field-name">previous_hash</span>: [u8; 32]  <span class="comment">// hash of current active-chain head</span><br/>
+<span class="field-name">signature</span>: [u8; 64]  <span class="comment">// creator signature over header + payload</span>
+  </div>
+  <div class="info-box">
+    💡 <strong><code>consumed_votes</code> pontos szemantikája:</strong> a local node <em>accumulated vote score</em>-ja a creator selection pillanatában — vagyis a <em>previous active-chain head block</em> acceptance-éből örökölt állapot, beleértve az anti-capture interest-et, <em>de kizárva</em> a most-épülő blokk transaction-jeiből származó vote accumulation-t.
+  </div>
+</section>
+
+<section>
+  <h2>12. Post-creation effects</h2>
+  <p>A creation (ide értve a deviation blokkokat is, mivel azok is FR45 alapján készülnek) <strong>ugyanazon a path-en</strong> updáteli a derived state-et, mint a normál active-chain extension:</p>
+  <ul class="tight">
+    <li><strong>Creator vote-score reset</strong> (FR37 step 3) — local node score → 0</li>
+    <li><strong>Anti-capture interest growth</strong> minden non-creator-ra (FR37 step 1)</li>
+    <li><strong>Mempool removal</strong> az included tx-ekre (FR32)</li>
+    <li><strong>snake_chain tail-advance accounting</strong> bármilyen replayed essential state-re</li>
+    <li><strong>FR36 creator credit</strong> alkalmazása: <code>mined_amount + tx fees + replay_block_reward</code> (utóbbi ha applicable per FR36(c)) → local balance</li>
+  </ul>
+</section>
+
+<section>
+  <h2>13. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR6 / FR9</strong></td><td>Tier 1 mutual-exclusivity invariant (registration vs complex-tx)</td></tr>
+      <tr><td><strong>FR27</strong></td><td>Approval workflow — proposer-only exception</td></tr>
+      <tr><td><strong>FR29</strong></td><td>Intervening replay blocks deviation és evidence között</td></tr>
+      <tr><td><strong>FR30</strong></td><td>Mempool index — CRC32 forrása selection ordering-hez</td></tr>
+      <tr><td><strong>FR32</strong></td><td>Mempool removal post-creation</td></tr>
+      <tr><td><strong>FR36</strong></td><td>Creator credit — mined_amount + fees + replay_block_reward</td></tr>
+      <tr><td><strong>FR37</strong></td><td>Creator vote-score reset + anti-capture growth post-creation</td></tr>
+      <tr><td><strong>FR38</strong></td><td>Post-acceptance creator-order projection</td></tr>
+      <tr><td><strong>FR44</strong></td><td>Eligibility binary check + fallback expansion</td></tr>
+      <tr><td><strong>FR46</strong></td><td>External time driver — block-creation timer event</td></tr>
+      <tr><td><strong>FR47</strong></td><td>Grace-period expiry firing handler</td></tr>
+      <tr><td><strong>FR48</strong></td><td>Transient-multi-replay accommodation (no-op steady-state)</td></tr>
+      <tr><td><strong>FR49 / FR50 / FR51</strong></td><td>Replay obligation típusok (chain-config / balance / UTXO carry-forward)</td></tr>
+      <tr><td><strong>FR60</strong></td><td>Long-disconnect — NO-progress nem ide tartozik</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Determinism garancia a selection ordering-re</td></tr>
+      <tr><td><strong>Algorithm 13</strong></td><td>Type=3 fee számítás</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR45 = <strong>master block assembly rule</strong> — 11 szabálykategória eligible creator-ra</li>
+      <li><strong>Trigger:</strong> (a) mempool fill threshold % MAX_BLOCK_SIZE elérve, VAGY (b) FR46 timer + ≥1 mempool tx</li>
+      <li><strong>Replay obligation:</strong> "without waiting" — emit immediately when eligible; NEM bypass-olja a creator-eligibility-t</li>
+      <li><strong>Replay content rule:</strong> dropping block payload_type-jával matches; FR6 mutual-exclusivity miatt at most 1 kategória</li>
+      <li><strong>Approval workflow:</strong> proposer-only minden intervening replay block-ra; reward Proposer-hez</li>
+      <li><strong>No-progress = correct behavior</strong>: nem error, nem FR60; nincs synthetic tx vagy üres blokk</li>
+      <li><strong>Content priority:</strong> 1) replay, 2) ordinary mempool tx (FR45 ordering)</li>
+      <li><strong>Mutual-exclusivity:</strong> type=1 block NEM tartalmazhat egyszerre type=2-t és type=3-at; UTXO carry-forward force-olja type=1+type=3-at</li>
+      <li><strong>Selection ordering:</strong> fee-per-byte DESC → ownership (own &gt; other) → crc32 ASC → lexicographic bytes (deterministic)</li>
+      <li><strong>Size:</strong> ≤ MAX_BLOCK_SIZE; replay az egész blokkot elveheti ha kell</li>
+      <li><strong>Header:</strong> sequence, creator, mined_amount, payload_type, consumed_votes (pre-block-creation), first_voted_node, consumed_votes_from_first_voted_node, previous_hash, signature</li>
+      <li><strong>Post-creation:</strong> ugyanaz mint normál extension — vote reset, anti-capture, mempool removal, tail-advance, FR36 creator credit</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

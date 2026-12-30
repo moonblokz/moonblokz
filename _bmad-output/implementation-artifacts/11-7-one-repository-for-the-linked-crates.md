@@ -1,0 +1,299 @@
+# Story 11.7: One Repository for the Linked Crates and the Public Front Page
+
+Status: in-progress
+<!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
+
+> **D1 to D6 are ratified (Project Lead, 2026-12-29).** Task 0 registers them. The move itself is already decided (Project Lead, 2026-12-25) and only lacks its register row.
+>
+> **Steps that need a separate approval when they come:** the push to the public repository, moving local folders in the workspace, GitHub settings, the public texts, and archiving the old repositories.
+>
+> **Register numbers.** Registered: **DEC-665** for the move, **DEC-666..671** for D1 to D6, **DEC-672** for the use as a library (epics, Story 13.11), **DEC-673** for the telemetry repositories (epics, Story 16.8). Next free after that: DEC-674, O-065 (checked 2026-12-29; no open pull request in `moonblokz-info`). Check again before use.
+>
+> **Baselines (2026-12-29, `main`, clean, no open pull request in any of the twelve crates' repositories):**
+>
+> | Repository | Commit | Commits | New place |
+> |---|---|---|---|
+> | `moonblokz-chain-types` | `04d4e08` | 80 | `crates/` |
+> | `moonblokz-crypto-lib` | `9f6a3d3` | 38 | `crates/` |
+> | `moonblokz-vm` | `efa5547` | 14 | `crates/` |
+> | `moonblokz-configuration` | `f6dfb18` | 87 | `crates/` |
+> | `moonblokz-vote` | `d37be3b` | 53 | `crates/` |
+> | `moonblokz-mempool` | `da9680e` | 50 | `crates/` |
+> | `moonblokz-storage` | `a41b204` | 69 | `crates/` |
+> | `moonblokz-blockchain` | `0a5b195` | 493 | `crates/` |
+> | `moonblokz-radio-lib` | `13bfa83` | 99 | `crates/` |
+> | `moonblokz-node-runtime` | `fb8e9e3` | 28 | `crates/` |
+> | `moonblokz-node-rp2040` | `947e62e` | 72 | `firmware/` |
+> | `moonblokz-radio-simulator` | `220e2dd` | 109 | `tools/` |
+> | `moonblokz-model` | `0fed2c5` | 56 | root |
+> | `moonblokz-info` | after the merge of #157 | | root |
+>
+> The last two were added by the Project Lead on 2026-12-29 (DEC-665). In this file "the twelve" are the repositories of the crates, the firmware and the simulator. Not moved: `rp-usb-console` `b3d97dc` (DEC-668) and the five telemetry repositories (DEC-673). Target: `moonblokz/moonblokz`, public, one commit (`5686ed6`, the MIT `LICENSE`), merge commits allowed.
+
+## Story
+
+As a developer who meets MoonBlokz for the first time, and as its maintainer,
+I want the crates that link each other by path in one repository,
+so that everything builds from one clone, a change across crates is one commit and one pull request, and one commit names the MoonBlokz source of a build (O-047).
+
+## Context
+
+The story moves files, changes paths and writes public texts. The code does not change. `chore-radio-lib-fresh-clone-build` is merged, so a fresh clone builds.
+
+### Findings (create-story, 2026-12-29)
+
+*Tried* means done in a throwaway repository on the Project Lead's computer (scripts: `story-11-7-trial/` in the workspace root); *read* means found by reading only. Nothing was pushed.
+
+- **F1: The move with history works.** *Tried.* `git-filter-repo` put each repository into its folder and twelve merges joined them, in about 10 seconds. For all twelve, the tree of the new folder is the tree of the old `main`, bit by bit. The result has 1 205 commits: 1 192 old, 12 merges and the first commit. `.git` is 14 MB.
+- **F2: Few paths change.** *Tried.* Five files, 16 lines: the manifests of the firmware, `tools/parity`, the simulator and the radio library's embedded example, and `CHAIN` in `bench.py`. Paths between crates stay as they are, if the folders keep their names (D4). `footprint.py`, its probe and the texts come on top.
+- **F3: It builds and answers as before.** *Tried*, from the rewired repository, Schnorr only: the simulator and the firmware build; the blockchain passes 1 357 tests (1 ignored), the fixed `DIGEST` of Story 11.4 and the `cfg` guard among them; `bench.py schnorr --emulated` compares 1 960 answers of the four variants and finds no difference between the computer and the emulated processor. BLS, logging, the other crates' full suites and the board were not tried.
+- **F4: The footprint is almost equal when the dependency versions are.** *Tried*, Schnorr, without logging, with the old checkout's `Cargo.lock` copied into both layouts: `.text`, `.data`, `.bss` and the list of symbol sizes are equal; `.rodata` grows by 24 B. The likely cause is the longer source paths in panic messages (not proven). With freshly chosen versions the image was 8 B larger again. So compare with one lockfile.
+- **F5: One workspace over `crates/` is possible, and gives the same tests.** *Tried.* 184 packages resolve, and the blockchain passes the same 1 357 tests. `cargo test --workspace` does not compile: two time drivers of embassy meet (`_embassy_time_now` is defined twice). The signature schemes exclude each other as well. This is D2.
+- **F6: Firmware and simulator cannot share a workspace with the crates without a change.** *Read.* Cargo takes profiles from the workspace root only. The firmware needs `opt-level = "z"`, LTO and `panic = "abort"`, also for `dev`; the simulator would get them too. The firmware's `.cargo/config.toml` also sets the target by folder.
+- **F7: The published `rp-usb-console` is too old.** *Read.* crates.io has 0.2.4 of 2026-01-10. The repository still says 0.2.4 but contains the changes of Story 11.1 (384-byte lines, count of lost lines), which the firmware uses. This is D3.
+- **F8: 349 mentions of pull requests in commit messages would point to the wrong place.** *Tried.* `#86` in a message means a pull request of the old repository; in the new one GitHub would link it to that repository's own number 86. This is part of D1.
+- **F9: Cited commits.** *Read.* About 690 different abbreviated hashes stand in the story files and `sprint-status.yaml`, and `bmad_complexity.py` reads the old repositories by name and hash. They stay valid as long as the old repositories and local checkouts exist.
+- **F10: One workflow runs on GitHub today.** *Read.* `moonblokz-storage/.github/workflows/rust.yml` runs its test matrix at each push and passes (last run 2026-12-23). GitHub reads workflows only from the repository's root, so it would stop silently. This is D5. The notes of the Epic 11 pass say that no repository *of the node* has a build server; this one tests a library it links.
+- **F11: Files that exist only on this computer.** *Read.* Git ignores `scenes/analyzer/config.toml` of the simulator (the access to the hub), the `Cargo.lock` files and the bench's `.uf2` files. A new clone has none of them. Two local branches are not merged and not on GitHub: `crypto_bigint` in the crypto library (1 commit, 2025-05) and `deep-code-and-prd-review` in the storage (5 commits, 2026-03).
+- **F12: The local folder `moonblokz/moonblokz` is taken.** *Read.* It holds an old skeleton without any commit or remote, and `Blockchain.xmind` (377 KB), which exists nowhere in a repository.
+- **F13: A script outside the twelve reads from one of them.** *Read.* `moonblokz-telemetry-update-server/update-node.sh` copies node images from `../moonblokz-radio-lib/examples/…/versioninfo/node/`. That repository has uncommitted changes of the Project Lead.
+- **F14: Front page.** *Read.* The scene is `scenes/simulation/example.json`; the simulator's README names `scenes/example.json`. Private vulnerability reporting is switched off in the new repository; Discussions and Issues are on. The picture for shared links can only be set by hand in the settings.
+
+- **F15: The planning material has no version control, and BMAD is an unchanged installation.** *Read.* BMAD looks for `_bmad` and `_bmad-output` in the project's root. All 986 files of its install list have the listed checksum (`_bmad`; `.agents` was not compared). `.codex` holds session histories. This is D6.
+- **F16: An outside project can use the crates from the new repository.** *Tried*, with and without a root workspace: a project with `moonblokz-node-runtime` and `moonblokz-radio-lib` (SX1262) as git dependencies builds for `thumbv6m-none-eabi`, with equal versions. The tables of optimisation levels do not reach it; it needs its own. From the separate repositories this cannot work, because a path dependency does not leave the repository that cargo fetched. The Project Lead expects most users to use MoonBlokz this way.
+
+**Model scope (DEC-509):** no rule changes; the model stays as it is.
+
+### Outside inputs (DEC-621)
+
+The code takes no new input. `SECURITY.md` and Issues open a channel to people, not to the node.
+
+## Acceptance Criteria
+
+**AC1: The move (D1, D4).**
+1. The fourteen repositories stand in the folders of the table above, at the commits of `main` at the time of the move.
+2. For each one, the tree of its folder in the import commit equals the tree of the old `main`. The check is a script whose output is kept.
+3. The number of commits is the sum of the old ones plus the merges and what was there. Authors and dates are unchanged.
+4. No commit message has a bare `#<number>` that means an old pull request, and no number of a block, a node or a decision ("node #0", "block #1") is taken for one.
+5. The import is separate from every other change: the paths change in commits after it.
+
+**AC2: Everything builds from one clone.** In an empty folder outside the workspace, with no `Cargo.lock` and no sibling folder:
+1. the simulator, the firmware in three schemes, `tools/parity`, the tools of the VM and the configuration, and the examples that build today;
+2. the tests of every crate;
+3. no manifest, script or build file names a path outside the repository.
+4. An outside project that names the node runtime and the radio library as git dependencies builds for the RP2040 and for the computer, from a local clone before the push and from the published repository after it (`story-11-7-trial/use-as-library.sh`; the computer uses the echo device).
+
+**AC3: The same tests.** Every crate passes the same tests with the same counts as before the move, in every scheme and block size its gates name today, for the blockchain, mempool and vote also with `logging`. A table lists old and new counts, both taken from logs with exit codes. Only the tests AC5 adds are new. Miri `init_`, clippy, `cargo fmt --check` and the `thumbv6m` builds give the same result as before; an error that existed before (radio library, Story 12.16) is listed, not fixed.
+
+**AC4: The same answers and the same size.**
+1. The `DIGEST` constants of Story 11.4 are unchanged.
+2. `bench.py --emulated` before and after the move, Schnorr with four variants and each BLS scheme with the creation variant: every final `DIGEST` is equal **between the old and the new place**, not only between computer and emulator.
+3. The board is not needed: the emulated run covers the answers (DEC-662), and AC4.4 the image. If AC4.4 shows a difference in code, a board run of the `parity` variant is added.
+4. Footprint before and after, three schemes, logging off and on, with the same `Cargo.lock` *(F4)*. `.text`, static RAM and the stack peaks are equal; every other difference is explained. Then a new baseline with fresh versions is recorded.
+
+**AC5: The guard against conditional compilation (DEC-634, DEC-664).**
+1. `conditions.rs` still reads the seven crates.
+2. It also fails on a `Cargo.toml`, `.cargo/config.toml` or `.cargo/config` in the root of the repository and in `crates/`, because cargo applies them to all crates. *(If D2 (b) is ratified: the root manifest may contain the workspace table and the optimisation levels of `dev` for the listed packages, nothing else.)*
+3. A test shows for each of these places that a file there is found. Limit, as with `RUSTFLAGS`: cargo settings above the repository or in the home folder are not seen.
+
+**AC6: Tools and references.**
+1. `footprint.py` works in the new layout, for the node, the bench (`--bench-inputs`), `budget` and `--base`. `--base` needs one worktree of one repository instead of one for each sibling; it cannot measure a commit from before the move, and says so. The probe (`build.rs`, `Cargo.toml.in`) finds the crates.
+2. `bench.py` and `test_bench.py` work from the new place.
+3. The `repository` fields, READMEs and the header comment in the blockchain's `.cargo/config.toml` ("built from its own repository") are right.
+4. One `AGENTS.md`, in the root of the new repository, takes the place of the workspace's. It forbids `git clean -x` in the root: that would delete the BMAD installation, the lockfiles and local settings.
+5. `project-context.md`, `bmad_complexity.py` (old history from the old checkouts, new commits from the new one, no commit counted twice), `clean.sh` and `moonblokz-telemetry-update-server/update-node.sh` *(F13)* follow.
+6. The workflow of the storage is replaced by those of AC11; nothing it checks today is lost.
+7. The knowledge base (list in the Dev Notes).
+
+**AC7: The front page**, in English, for a reader who does not know the project. Content as in `epics.md`, Story 11.7: `README.md`, `ROADMAP.md` (no dates, no epic numbers), `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `AI.md`, `docs/how-it-works.md`, `docs/verification.md`, and the picture for shared links.
+1. The commands of the README were run as written in an empty folder. It says on which systems they were tried.
+2. The README has a short part on using the crates in one's own project: the dependency lines and the recommended profile, tried as AC2.4 says, and an honest sentence that a ready-made way to combine the node with own code comes later (Story 13.11).
+3. Each number and claim is checked against the knowledge base; a list in the story file names the source of each. What works and what is planned stand apart: the simulator shows the radio network, not yet the blockchain (Story 12.11), and the node does not yet send blocks over the radio (Story 12.6).
+4. The README says that the project is not ready for real value and that there is no token sale.
+5. The instructions at the head of both drafts are carried out: the steps of `SUPPORT.md` are tried in a fresh session, the numbers of `AI.md` are refreshed, its links checked. The wording of `AI.md` changes only in numbers and links, unless the Project Lead says otherwise.
+6. `SECURITY.md` names a private way that works on the day of publication.
+7. The Project Lead approved every text and the pictures.
+
+**AC10: The planning material (D6).**
+1. `/Users/slp/moonblokz-project/moonblokz` is the clone of the new repository; BMAD runs there as before. Beside it stand `moonblokz-marketing`, `moonblokz-financing`, the five telemetry repositories and `rp-usb-console`. The old folder `/Users/slp/moonblokz` keeps the old checkouts and the rest; nothing in it is deleted.
+2. The root `.gitignore` leaves out the BMAD installation, `.claude`, `.codex` and `_bmad-output/archive/`; of BMAD only `_bmad/_config/manifest.yaml`, `_bmad/core/config.yaml` and `_bmad/bmm/config.yaml` are tracked. No other repository lies in the folder (D6 as amended).
+3. The review pages with their scripts, logs and data move from the root to `_bmad-output/reviews/`; the scripts that ran before the move run from there. *(Most generators had already stopped working when their story branches were deleted after the merges: in a mirror of the old folder 9 of them ran; the finished pages stay as records.)*
+4. `CONTRIBUTING.md` names the BMAD version and how to install it. `prd.md` and `architecture.md` stay links into `moonblokz-info/`, which is now in the same repository; it is checked that GitHub shows them usefully, otherwise a sentence with ordinary links stands beside them.
+5. Before publication the material is read for private content, not only searched. Absolute paths (`/Users/slp`, 118 files) are replaced in scripts and rules; in finished stories they stay.
+6. A status change that belongs to a story is part of its pull request; an entry after the merge goes directly to `main`. This rule stands in `AGENTS.md`.
+
+**AC11: The checks on GitHub (D5).** They run for each pull request and each push to `main`, and once a week, because no versions are fixed.
+1. Tests in the three schemes: chain types, crypto library, configuration with `config-encoder`, vote, mempool, storage with both backends and its feature checks, blockchain, node runtime. Blockchain, mempool and vote also with `logging`. The VM with its tools, and the radio library with the echo device, once each.
+2. The simulator builds on Linux.
+3. For `thumbv6m-none-eabi`: the node runtime and the firmware in the three schemes, with dummy files for the key and the chain configuration.
+4. `cargo fmt --check` for everything; clippy with `-D warnings` for every crate that is clean before the move. The radio library is not (Story 12.16), and it is left out by name with that reason.
+5. Miri `init_` for the blockchain, the mempool and the vote.
+6. The outside project of AC2.4.
+7. Each job can be started locally with the same command: the workflow calls the commands of `AGENTS.md` and holds none of its own. One final job is green only if all others are; a job that was skipped or cancelled does not count as passed.
+8. The workflow may only read the repository, uses no secrets, and runs only actions of GitHub and the Rust toolchain action the storage uses today.
+9. Seen to fail: a failing test, a formatting fault and a broken firmware build, each on a branch that is not merged.
+10. Not checked there, and said so in `docs/verification.md`: the emulated run, footprint, mutation runs, the formal models and the board.
+
+**AC12: The knowledge base and the models (DEC-665, added 2026-12-29).**
+1. `moonblokz-info/` and `moonblokz-model/` stand in the root with their history, checked as in AC1.2 to AC1.4.
+2. Their relative links work; links that name the old GitHub address point to the new place, except in history. The steps of `SUPPORT.md` are tried with the folder `moonblokz-info/`.
+3. The checking scripts and the commands of the models run from the new place, and a scenario test of each model passes as before.
+4. A pull request that changes only texts does not run the tests of the crates, and the final job of AC11.7 still reports.
+5. The local memory of the AI assistant is copied to the new folder, and the links of the private repositories to `_bmad-output` and `moonblokz-info` are adjusted.
+
+**AC8: The old repositories (last, with separate approval).** Each README starts with a pointer to the new place; then the repository is archived. Nothing is deleted. Before that, the simulator, the firmware and the tests build from a clone of the published repository.
+
+**AC9: The code is unchanged.** `git diff` between the import commit and the end shows, under `src/` of the crates, the firmware and the simulator, only comments and `conditions.rs`.
+
+## Decisions
+
+All six concern files, tools and history. None adds a byte or a rule to the node (system-constraints §0.1).
+
+### D1: How does the history move? (F1, F8, F9) — **RATIFIED (a)** — Project Lead, 2026-12-29 → DEC-666
+
+- **(a) RATIFIED: rewrite the paths, and complete the pull request numbers.** Each repository's history is rewritten as if its files had always been in the new folder, and `#86` becomes `petersallai/moonblokz-blockchain#86`. Reasoning: `git log`, `git blame` and GitHub's history page work for every file across the move, and the mentions lead to the right pull request. Cost: all commits get new hashes. The old hashes, cited about 690 times in the story files, are found in the archived repositories only.
+- (b) Join the histories unchanged (`git subtree`). The hashes stay valid in the new repository. Against it: a file's history on GitHub ends at the move, and 349 mentions point to wrong pull requests as soon as the new repository reaches those numbers.
+- (c) Start without history. Against it: the scope asks for the history, and the reasons in 1 192 commits would be one step further away.
+
+### D2: One Cargo workspace, several or none? (F5, F6, F16) — **RATIFIED (a)** — Project Lead, 2026-12-29 → DEC-667
+
+For someone who uses the crates as a library the options are equal (F16).
+
+- **(a) RATIFIED: none at the root.** Each crate stays what it is; the VM and the configuration keep their small workspaces with their tools. Every command works as today after `cd crates/<name>`. Reasoning: the move is then provably without effect, and no file at the root can change seven crates at once (the danger behind DEC-664). A common workspace would bring little: its obvious command, `cargo test --workspace`, cannot work. A manifest at the root would also reach the Rust repositories that lie in the same folder (D6). Cost: the table of optimisation levels stays in eight manifests, each crate has its own `target` folder, and `cargo` in the root only says that it finds no manifest; the README has to say where to start.
+- (b) One workspace over `crates/`, firmware and simulator outside. One table, one `target`, one lockfile. Tried, and it gives the same tests. It needs `resolver = "3"` and an exception in the guard, and runs of several schemes side by side need separate target folders, or they wait for each other. It can still be introduced later without moving a file.
+- (c) One workspace over everything. Against it: F6.
+
+With (a) the entry "The monorepo's root needs `resolver = "3"`" in `deferred-work.md` is closed as not applicable.
+
+### D3: How does the firmware reach `rp-usb-console`? (F7) — **RATIFIED (a)** — Project Lead, 2026-12-29 → DEC-668
+
+- **(a) RATIFIED: by git, without a fixed commit**, until the first release. Reasoning: it works today (tried), follows DEC-295, and the interface may still change in Epic 12. Before a release, a published version takes its place (Epic 13). Cost: until a lockfile is committed, one commit of the new repository does not name the version of `rp-usb-console` and `lora-phy`; O-047 is therefore solved for the MoonBlokz crates and stays open for these two. To change the console and the firmware together, a local `[patch]` is needed.
+- (b) Publish the current state on crates.io now and use that. Against it: a published version is permanent, and Epic 12 may change it again.
+- (c) Move it into the new repository. Against it: it is a crate for everyone with its own users, and the scope leaves it out.
+
+### D4: Do the folders keep the full names? (F2) — **RATIFIED (a)** — Project Lead, 2026-12-29 → DEC-669
+
+- **(a) RATIFIED: yes, `crates/moonblokz-chain-types`.** Reasoning: the paths between crates, the guard's list and the places named in the knowledge base stay right; the folder is the name of the crate (except `moonblokz-crypto-lib`, whose crate is `moonblokz-crypto`, as today). Cost: a repeated prefix.
+- (b) Short names, `crates/chain-types`, as `epics.md` lists them. Shorter to read. Against it: every path dependency, the guard, the probe and the knowledge base change, for looks only.
+
+### D5: What happens to the workflow of the storage? (F10) — **RATIFIED (c)** — Project Lead, 2026-12-29 → DEC-670
+
+- **(c) RATIFIED: GitHub checks every crate**, with the content of AC11. Reasoning: a check that covers one of twelve crates says little about the repository, and most users will build on the crates (F16), so a visible check of all of them has a value of its own. It also runs on a second system (Linux) and on a machine that is not the developer's. Cost: more work in this story; and because no versions are fixed (DEC-295), the check can turn red through a new version of someone else's crate. That is wanted: a user of the crates would meet the same fault.
+- (a) Only the storage's workflow, moved to the root. Rejected by the Project Lead: it makes no sense alone. It was the recommendation.
+- (b) No workflow until Epic 13. Rejected: a working check would be lost.
+
+It does not replace the local gates of a story. The reason in DEC-634 ("there is no build server") gets a note; the test it introduced stays, since it checks the sources and not the place where it runs. Automatic builds of releases stay in Story 13.6.
+
+### D6: Where does the planning material go? (F15) — **RATIFIED (a)** — Project Lead, 2026-12-29 → DEC-671
+
+> **Amended by the Project Lead on 2026-12-29:** the clone is `/Users/slp/moonblokz-project/moonblokz`, and the other repositories stand beside it, not inside. Private material then never lies in the folder of the public repository. The knowledge base and the formal models join the repository (DEC-665). The local folder and the cost named under (a) are replaced by this.
+
+- **(a) RATIFIED: into the root of the new repository, publicly.** Code, story and status change together, one `AGENTS.md` is enough, and BMAD finds its folders where it expects them. The local workspace folder becomes the clone. Of BMAD itself only the list of versions and the settings are committed; the installation stays local. Cost: the status file belongs to a branch, and private repositories lie as ignored folders inside the working folder of a public one.
+- (b) A public repository of its own, `moonblokz-planning`. Rejected: a change of code and its story would again be two pull requests, for a slightly shorter list of folders on the front page.
+- (c) All of BMAD committed as well. Rejected: 23 MB of someone else's files in the public repository, for a version that a list can name.
+
+Related: the mobile application is open source and joins this repository in Epic 15. `moonblokz-financing` and `moonblokz-marketing` are private repositories and never become public.
+
+## Tasks / Subtasks
+
+- [x] **Task 0: Knowledge base, decisions.** Rows for the move (with the three rejected alternatives from `epics.md`) and for D1 to D5; note at O-047. Branch `story-11-7-one-repository` in `moonblokz-info`, draft pull request against `main`.
+- [x] **Task 1: Record "before" (AC3, AC4).** In the old layout, at the commits above: test counts, gates, the final `DIGEST` values, footprint. Keep the lockfiles used.
+- [ ] **Task 2: The local folder (F12, D6 as amended).** `/Users/slp/moonblokz-project/` is new; the clone goes into it, with a copy of the BMAD installation. The old folder keeps the skeleton with `Blockchain.xmind` and the local git repository that has tracked the planning material since 2026-12-29. When everything has passed in the new place, and after a word to the Project Lead: the planning material joins in its final state, without that repository's history, and the marketing, finance, telemetry and `rp-usb-console` repositories move over with their uncommitted changes.
+- [x] **Task 3: The import (AC1, AC12.1).** `story-11-7-import.sh`, first tried with the twelve on 2026-12-29. Final run with all fourteen after #157 is merged, so that the last state of the knowledge base moves. *Done 2026-12-29: 1 901 commits, all fourteen trees equal.*
+- [ ] **Task 4: Paths, tools, guard (AC2, AC5, AC6.1–6.3, 6.6).** `story-11-7-trial/rewire.sh` shows the lines (its second half is the trial of D2 (b)).
+- [ ] **Task 4b: The checks on GitHub (AC11).** They can only be tried there: on the first pull request, before it is merged. Note how long they take. Whether a merge needs them to be green is a repository setting: ask the Project Lead.
+- [ ] **Task 5: Record "after" and compare (AC2, AC3, AC4, AC9).** Mutants for AC5: a file in each of the four places; the check of one place removed.
+- [ ] **Until the end of the story: nothing that changes gets lost** (Project Lead, 2026-12-29). Before each push, before Task 11 and at the end: `story-11-7-old-folder-check.sh` says whether anything changed in the old folder or in one of the fourteen old repositories since it was carried over; each line is carried into this repository or explained. What this session writes later (story, status, epics, register, recordings, scripts) is committed here.
+- [ ] **Task 6: The first pull request** (import and paths), after approval to push. It must be merged with a **merge commit**; squash or rebase destroys the history. Afterwards compare `main` with the tested state.
+- [ ] **Task 7: The front page (AC7)**, its own branch from `main`, not stacked. The texts go to the Project Lead one at a time. Ask before switching on private vulnerability reporting; the Project Lead uploads the shared picture.
+- [ ] **Task 8: The workspace (AC6.4, AC6.5, AC10).** `AGENTS.md`, `project-context.md`, scripts, the planning material. Copy the files of F11 that are still needed. Propose where the twelve old checkouts go, so that nobody edits them by mistake.
+- [ ] **Task 9: Knowledge base, texts (AC6.7, AC12.2).** Then `operating-model-built-check.py` and `terminology-check.py`.
+- [ ] **Task 10: Completion.** Gates in `story-11-7-review.gates.log` with exit codes and head commits; test ledger (DEC-402); close the entry of `deferred-work.md`; last, the search for old wording (DEC-624): "sibling", "own repository", "multi-repo", `petersallai/moonblokz-<crate>`.
+- [ ] **Task 11: The old repositories (AC8).** After the code review and all merges, with its own approval.
+
+## Dev Notes
+
+### Traps
+
+- **Tests without a comparison prove little.** `bench.py --emulated` compares the computer with the emulator, both in the new place. AC4.2 needs the values from the old one.
+- **Lockfiles decide the versions.** A fresh clone picks newer versions than the old checkouts. First compare with the old lockfile, then once more with fresh versions; a difference then has one possible cause at a time.
+- **The lockfile of the firmware needs one new line** for the git source of `rp-usb-console` (cargo adds it).
+- **`git-filter-repo` is not installed.** The trial used it from a Python environment of its own; it changes only throwaway clones. Never run it in a checkout of the workspace.
+- **Before the push:** it is public and cannot be taken back. All twelve repositories are public already, so the history shows nothing new. A search for assigned keys, passwords and tokens in the full history of all twelve found only a placeholder (`your-secret-api-key-here`, simulator); repeat it on the rewritten history.
+- **Cargo reads settings by the folder it is started from.** Start in the crate: the target of the firmware, the test aliases of the radio library, the simulator's arena size and the Miri setting all depend on it. The README's commands therefore need their `cd`.
+- **Cargo looks upwards for a workspace.** A stray `Cargo.toml` in the workspace root above the clone would be found by crates without a workspace table of their own.
+- **`footprint.py` calls its root "workspace"** and lists sibling folders by the prefix `moonblokz-`. It also needs the names of the `time_…` functions and the blockchain task; do not change these.
+- **The `.gitignore` files** keep working in their folders. A root one is needed for `target`, `Cargo.lock`, `.DS_Store`, `__pycache__`.
+- **Files for assistants:** GitHub reads `.github/copilot-instructions.md` only at the root. The two in the radio library and the simulator move along without effect; the same goes for the storage's old planning files in `docs/`. Tidying them is not part of this story.
+- **zsh does not split a list in a variable.** Run loops over the repositories under `bash -c`.
+- **Linux is new.** So far only the storage was tested there. A test that fails only there is a finding of its own; the code does not change in this story (AC9), so it goes to the Project Lead.
+- **The toolchain on GitHub is the newest stable one,** the local one is 1.91.1. Newer clippy lints can fail there first.
+- **Disk:** the trial needed 7 GB. Check `df` before running schemes side by side.
+- **macOS only:** the commands can be tried here on macOS. For Linux the README needs the packages of the window library; say that it is untested, or test it.
+
+### Knowledge-base scope
+
+- `moonblokz-technology.md`: "The project is now a multi-repository Rust system".
+- `moonblokz-configuration-specification.md`: "each in its own repository, linked by path dependency per the workspace convention".
+- `moonblokz-storage-architecture.md` and `-implementation.md`: two separate repositories, path dependencies inside and git outside.
+- `moonblokz-blockchain-architecture.md`: the steps that wire the crates into the firmware.
+- The storage, radio, crypto, simulator and telemetry documents name files as `moonblokz-storage/src/…`. With D4 (a) the names stay right and only need one sentence, in `moonblokz-technology.md`, on where the crates are.
+- Decision register: O-047; rows that are history stay as they are.
+- The operating model has no row for this story.
+
+### Entry of `deferred-work.md` this story closes
+
+"The monorepo's root needs `resolver = "3"`" (see D2).
+
+### Not in this story
+
+- Changes of behavior; the faults of the radio library (12.16).
+- Committing `Cargo.lock`, crates.io, releases, user documentation and tutorials, the website (Epic 13).
+- The telemetry tools: they stay where they are until Story 16.8 (DEC-673). Only `update-node.sh` gets its new path.
+
+### Previous story (11.5) and the chore
+
+- A check can pass without checking: the review of 11.5 found several. Every comparison here is seen to fail once.
+- Gate logs carry exit codes; a "done" at the end is no proof.
+- The chore chose `resolver = "3"` in the radio library instead of fixed versions. It is an edition 2021 crate, so the line has to stay.
+
+### References
+
+- `epics.md` Story 11.7 (scope, "Done when", notes), Story 11.8, Epic 13
+- `support-draft.md`, `ai-declaration-draft.md` in `planning-artifacts/`
+- Decision register: DEC-295, DEC-402, DEC-592, DEC-624, DEC-634, DEC-662 to DEC-664, O-017, O-047
+- `moonblokz-blockchain/src/api/tests/conditions.rs`; `moonblokz-node-rp2040/tools/` (`bench/bench.py`, `footprint/footprint.py`, `footprint/probe/`, `parity/`)
+- `story-11-7-trial/`: `assemble.sh`, `rewire.sh`, `footprint-compare.sh`, `use-as-library.sh`
+
+## Dev Agent Record
+
+### Agent Model Used
+
+### Debug Log References
+
+### Completion Notes List
+
+- 2026-12-29: Ultimate context engine analysis completed - comprehensive developer guide created.
+- 2026-12-29, trial of the final scripts with the twelve, in a working clone (nothing pushed); logs in `story-11-7-before/` and `story-11-7-after/`, same lockfiles on both sides:
+  - Gates (`story-11-7-gates.py`, 100 commands): same exit codes and counts, except the blockchain with 1 358 instead of 1 357 tests in all six builds (the new test of AC5). The radio library's clippy fails with the same errors on both sides (12.16).
+  - Answers (`story-11-7-answers.py`, six runs, 3 230 answers): the files are byte for byte equal. Old place, computer against emulator: 0 differ. New place, after the runs of the same evening: 3 230 answers, 0 differ.
+  - Footprint, checkouts at paths of about equal length: static RAM and stack peaks equal in every build; `.rodata` +32 B in all six; `.text` equal without logging, 8 B smaller with it. The path strings that differ are source paths in panic messages, `rp-usb-console` now with the long path of cargo's git folder. In `bls-min-sig` with logging one function, `moonblokz_mempool::logging::evicted`, is 16 B larger; the cause is not examined. At a longer path the image grows by up to 840 B, so compare only at equal path lengths.
+  - The rule of the create-story trial for pull request numbers was wrong: it also changed "node #0" and "block #1" into links, about half of F8's 349 mentions. `story-11-7-py/mentions.py` changes only the merge lines and 14 other lines, each read.
+- 2026-12-29: `/Users/slp/moonblokz-project/moonblokz` is the working place; `_bmad-output` and the BMAD installation were copied there (448 tracked files, the same list as in the old local repository). From here on this copy is the valid one; the old folder is no longer edited. Searched for addresses, keys, and names from the private repositories: nothing found. Reading for private content (AC10.5): `epics.md`, `sprint-status.yaml`, the retrospectives, briefs, proposals and drafts were read in full; for the story files, logs and review pages the search has to do (7 MB of text; Project Lead, 2026-12-29). Nothing had to be removed; the Project Lead accepted the small findings (nickname, two quotes, times of day, headers of the drafts). `comparison.html` and the drafts of article X/1 went to the private marketing repository.
+- 2026-12-29: pushed (draft pull request moonblokz/moonblokz#1) with the approval of the Project Lead. Opening it started no workflow run, for an unknown reason; closing and reopening it did. **The first run was green and had tested nothing:** `check.sh code-changed` used `git diff | grep -q` under `pipefail`, `grep` left early, and the long list counted as texts only. Tried before only with short lists. Fixed; without a readable list everything runs.
+- 2026-12-29: the second run failed in 9 of 14 groups. GitHub has Rust 1.101.0, this computer 1.91.1. Causes and fixes: (1) new findings of clippy in `moonblokz-vm`, `-vote`, `-blockchain` (25 places, tests included), rewritten; (2) two unoptimised blockchain tests need more than 2 MB of stack, `check.sh` gives test threads 4 MB; (3) the simulator linked two time drivers, its own and embassy-time's, which only the Linux linker noticed: `std` of the radio library no longer turns on `embassy-time/std`, `radio-device-echo` does; (4) `library` got a shallow clone, because a number `0` is false in a workflow expression. So this story does change node code, against its first plan; not pinned to an old compiler, because development follows the newest versions. Proof of equal behaviour, on this computer with 1.91.1: the 3 230 answers are byte for byte equal, static RAM and stack peaks are equal, flash is 16 to 24 B smaller.
+- 2026-12-29: `footprint.py` and `stack_depth.py` did not know the names that Rust 1.101 gives to functions and stopped. Both forms are read now; with 1.91.1 all three schemes give the same numbers as before the change. Firmware with logging, 1.91.1 against 1.101.0: flash schnorr 239 648 / 232 240, bls-min-sig 312 920 / 295 448, bls-min-pk 308 616 / 291 496 B; stack peak 29 816 / 30 164, 48 872 / 49 000, 58 080 / 58 000 B; static RAM equal; the stack fits in all. `--bench-inputs` and `--base` were not run with 1.101.
+- 2026-12-29: `AGENTS.md` and `CLAUDE.md` joined, `AGENTS.md` rewritten for the new layout. The review pages, their scripts and the recordings of this story are in `_bmad-output/reviews/`, the live scripts in `_bmad-output/scripts/`. `reviews/link-old-checkouts.sh` gives the generators the old checkouts as local links. The drafts of article X/1 were left out; the Project Lead decides where they go.
+- 2026-12-29, AC2 on this computer: a clone without `Cargo.lock` passes all fourteen groups of `check.sh` with freshly chosen versions (logs in `story-11-7-check/`). Linux has not been tried.
+
+### File List
+
+### Change Log
+
+- 2026-12-29: create-story, with a trial of the move. D1 to D5 open.
+- 2026-12-29: D6 (a) ratified; AC10 added.
+- 2026-12-29: D1 (a) ratified.
+- 2026-12-29: D2 (a) ratified; F16, AC2.4 and AC7.2 added (use as a library).
+- 2026-12-29: D3 (a) and D4 (a) ratified.
+- 2026-12-29: D5 (c) ratified against the recommendation (a); AC11 and Task 4b added.
+- 2026-12-29: `moonblokz-info` and `moonblokz-model` join the repository (AC12); D6 amended: the clone stands in `moonblokz-project/`; DEC-673 for the telemetry repositories.

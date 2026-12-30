@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR35 — Derived projections update szabályok (2 trigger)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #eef2ff;
+    color: #1e1b4b;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #312e81 0%, #6366f1 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(49,46,129,0.08);
+    border: 1px solid #e0e7ff;
+  }
+  section h2 {
+    color: #312e81;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #c7d2fe;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #4338ca;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #eef2ff;
+    border-left: 4px solid #6366f1;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #1e1b4b;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #eef2ff;
+    border: 1px solid #a5b4fc;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #1e1b4b;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #312e81, #6366f1);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-6 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .trig-card {
+    background: #eef2ff;
+    border: 2px solid #a5b4fc;
+    border-radius: 10px;
+    padding: 14px 14px;
+    text-align: center;
+  }
+  .trig-card .num {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #6366f1;
+  }
+  .trig-card .title {
+    font-weight: 600;
+    color: #312e81;
+    margin: 6px 0 4px 0;
+    font-size: 0.96em;
+  }
+  .trig-card .fr {
+    font-size: 0.78em;
+    color: #4338ca;
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  .ops-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .op-card {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .op-card h4 {
+    margin: 0 0 8px 0;
+    color: #312e81;
+    font-size: 1em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e0e7ff;
+  }
+  th {
+    background: #eef2ff;
+    color: #312e81;
+    font-weight: 600;
+  }
+  tr:hover { background: #f5f3ff; }
+  code {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #4338ca;
+  }
+  .formula-box {
+    background: #1e1b4b;
+    color: #c7d2fe;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #312e81 0%, #6366f1 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #c7d2fe;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.indigo { background: #e0e7ff; color: #312e81; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR35 — Derived projections update szabályok</h1>
+  <div class="subtitle">2 trigger az FR34 projekcióinak frissítésére: forward extension és chain-switch reconciliation. Minden más egyéb FR-ek által szabályozott következmény.</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR35?</h2>
+  <div class="quote-box">
+    Az FR34-ben definiált derived projekciókat (balance, vote score, public-key map, block-navigation-and-UTXO cache, max-node-id watermark) <strong>pontosan 2 trigger</strong> esetén kell frissíteni: <em>(1) forward extension</em> — új blokk accepted az aktív láncon; <em>(2) chain-switch reconciliation</em> — az aktív branch változik <span class="ref-tag">FR22</span> / <span class="ref-tag">FR23</span> szerint, step-wise backward+forward walk-ként. Minden egyéb állapot-hatás a saját FR-jében szabályozott (mempool reconciliation: FR32; grace-period reset: FR37; tail-advance carry-forward: FR51; vote-szabályok intra-block sorrendje: FR37) — itt nem ismétlődik.
+  </div>
+  <div class="banner">⚙️ FR34 a "mit", FR35 a "mikor és hogyan" — pontosan 2 trigger, minden más egyéb FR-ek által szabályozott következmény</div>
+</section>
+
+<section>
+  <h2>2. A 2 trigger</h2>
+  <div class="mermaid">
+graph TD
+    Trig[FR35 update triggers]:::trig
+    Trig --> T1[1 - Forward extension<br/>új blokk accepted az aktív láncon]:::t
+    Trig --> T2[2 - Chain-switch reconciliation<br/>FR22/FR23 step-wise<br/>backward+forward walk]:::t
+
+    classDef trig fill:#312e81,stroke:#1e1b4b,color:#fff
+    classDef t fill:#e0e7ff,stroke:#6366f1,color:#312e81
+  </div>
+  <div class="grid-2">
+    <div class="trig-card"><div class="num">1</div><div class="title">Forward extension</div><div class="fr">új blokk accepted az aktív láncon → egyszeri per-block update</div></div>
+    <div class="trig-card"><div class="num">2</div><div class="title">Chain-switch reconciliation</div><div class="fr">FR22/FR23 step-wise walk: rollback half (per-block undo) → forward half (per-block apply)</div></div>
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért csak 2?</strong> Az "egyéb" hatások — mempool tisztítás, vote-reset, grace penalty, tail-advance carry-forward — vagy <em>egy block-application következményei</em> (és így a 2 triggerbe esnek), vagy <em>más FR triggere</em> (FR37 grace-period reset, FR51 carry-forward). FR35 nem duplikálja ezeket.
+  </div>
+</section>
+
+<section>
+  <h2>3. Per-block update set</h2>
+  <p>Mindkét trigger esetében — forward extension egyetlen blokkra, chain-switch-nél a step-wise walk minden lépésénél (rollback half: per-block undo; forward half: per-block apply) — egy blokk applikálása az alábbi inkrementális frissítéseket eredményezi az FR34 projekciókon:</p>
+  <div class="mermaid">
+flowchart TD
+    Block([Block-application step<br/>forward extension VAGY walk-step]):::start
+    Block --> B1[Per-node balance<br/>FR36 fee + mining reward credit]:::p
+    Block --> B2[Vote scores<br/>FR37 anti-capture growth + intra-block ordering<br/>incl. creator reset]:::p
+    Block --> B3[Public-key mapping<br/>registration tx-ek node_id → public_key]:::p
+    Block --> B4[Max-node-id watermark<br/>refresh registration esetén]:::p
+    Block --> B5[Block-navigation-and-UTXO cache slot<br/>FR34: sequence, hash, parent_slot_index<br/>+ utxo_unspent_bitfield init=0 új blokkra]:::p
+    Block --> B6[utxo_unspent bits set=1<br/>minden consumed UTXO inputra<br/>FR34 cache slot-okban]:::p
+    Block --> B7[seed_source_sequence FR50<br/>forward: NodeInfo entry-k és registration tx-ek<br/>by node_id → block.sequence<br/>rollback: bounded backward scan]:::p
+
+    classDef start fill:#312e81,stroke:#1e1b4b,color:#fff
+    classDef p fill:#e0e7ff,stroke:#6366f1,color:#312e81
+  </div>
+  <div class="info-box">
+    💡 <strong>FR37 intra-block ordering:</strong> a vote-szabályok determinisztikus sorrendje (anti-capture interest growth → vote-field accumulation → creator reset) FR37-ben van definiálva, FR35 csak utal rá.
+  </div>
+</section>
+
+<section>
+  <h2>4. Chain-switch reconciliation — rollback + replay walk</h2>
+  <div class="danger-box">
+    🔄 <strong>Diff-patch in place tilos:</strong> a chain-switch <em>nem</em> oldja meg a projekciókat in-place diff-patch-csel. Csak az <span class="ref-tag">FR23</span> step-wise rollback-then-replay walk a megengedett.
+  </div>
+  <div class="mermaid">
+flowchart LR
+    Old[Old active branch tip]:::old
+    CA[Common ancestor]:::ca
+    New[New active branch tip]:::new
+
+    Old -->|"rollback half<br/>per-block undo<br/>(inverse of update set)"| CA
+    CA -->|"forward half<br/>per-block apply<br/>(update set)"| New
+
+    classDef old fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef ca fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef new fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+  <div class="info-box">
+    💡 A walk minden lépésénél ugyanaz a per-block update set fut (Section 3), csak az iránya különbözik (undo vs. apply). Az autoritatív walk-modell FR23-ban van definiálva; FR35 csak rögzíti, hogy a projekciók ezt a modellt követik.
+  </div>
+</section>
+
+<section>
+  <h2>5. Mit NEM ír le az FR35 (és miért)</h2>
+  <p>A korábbi verzióban szereplő "5 további trigger" valójában <em>nem</em> trigger — vagy egy block-application következménye, vagy más FR triggere. FR35 nem ismétli őket:</p>
+  <table>
+    <thead>
+      <tr><th>Korábbi FR35 elem</th><th>Miért nem szükséges</th><th>Hová tartozik</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Mempool reconciliation</strong></td>
+        <td>Forward extension <em>következménye</em>; chain-switch alatt step-wise walk része. A backward-walk add / forward-walk remove modell már FR32-ben le van fektetve.</td>
+        <td><span class="ref-tag">FR32</span> + <span class="ref-tag">FR15</span> Deferred re-eval</td>
+      </tr>
+      <tr>
+        <td><strong>Creator vote reset</strong></td>
+        <td>FR37 intra-block ordering step (3) — nem önálló trigger, hanem a forward extension automatikus része.</td>
+        <td><span class="ref-tag">FR37</span></td>
+      </tr>
+      <tr>
+        <td><strong>Grace-period penalty</strong></td>
+        <td>FR47 timeout fire-jakor egy fallback creator deviation blokkot készít (FR44 eligibility); a reset csak akkor effektuálódik, amikor a deviation blokk az aktív láncra kerül — a forward extension-en keresztül viszi a reset-et (FR37 felelősség). Különálló trigger nem létezik.</td>
+        <td><span class="ref-tag">FR37</span> / <span class="ref-tag">FR47</span></td>
+      </tr>
+      <tr>
+        <td><strong>snake_chain tail advance</strong></td>
+        <td>Forward extension következménye (a tail-imminent trigger replay blokkot eredményez, ami szintén csak egy block-application). A custodian-fee reduction és below-fee discard FR51 belső szabálya.</td>
+        <td><span class="ref-tag">FR51</span> (carry-forward), <span class="ref-tag">FR49</span>/<span class="ref-tag">FR50</span> (chain-config/balance replay)</td>
+      </tr>
+      <tr>
+        <td><strong>Mempool tx invalidálás per-block</strong></td>
+        <td>A step-wise walk közben egy tx, amelyet egy blokk invalidálna, később újraválhat valid-dá (FR23 reverzibilitási alapelv miatt). A korábbi "remove invalidated tx" rule per-block immediate eltávolítás lenne, ami hibás. A helyes modell: walk után a window-expiry FR32 lépésében takarítunk ki, FR15 Deferred-eket re-evaluálunk.</td>
+        <td><span class="ref-tag">FR32</span> + <span class="ref-tag">FR15</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>6. Per-projekció hatás-mátrix</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Projekció</th>
+        <th>Trigger 1: Forward extension</th>
+        <th>Trigger 2: Chain-switch (walk-step)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Per-node balance (FR36)</strong></td>
+        <td>✅ Apply credit + tx hatások</td>
+        <td>🔄 Rollback half: undo; Forward half: apply</td>
+      </tr>
+      <tr>
+        <td><strong>Vote score (FR37)</strong></td>
+        <td>✅ Anti-capture growth + tx-vote accum + creator reset (FR37 sorrend)</td>
+        <td>🔄 Rollback half: undo (reverse FR37 sorrend); Forward half: apply</td>
+      </tr>
+      <tr>
+        <td><strong>Public-key map</strong></td>
+        <td>✅ Új registration → új mapping</td>
+        <td>🔄 Rollback half: remove; Forward half: add</td>
+      </tr>
+      <tr>
+        <td><strong>Block-navigation-and-UTXO cache (FR34)</strong></td>
+        <td>✅ Új slot init: sequence/hash/parent_slot_index/utxo_unspent_bitfield=0; consumed UTXO bits set=1</td>
+        <td>🔄 Rollback half: remove slot, consumed bits → 0; Forward half: add slot, consumed bits → 1</td>
+      </tr>
+      <tr>
+        <td><strong>Max-node-id watermark</strong></td>
+        <td>✅ Refresh registration esetén</td>
+        <td>🔄 Rollback half: undo (visszaállítás a korábbi maxra); Forward half: apply</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>7. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR34</strong></td><td>Az 5 projekció definíciója — mit kell update-elni</td></tr>
+      <tr><td><strong>FR22 / FR23</strong></td><td>Chain-switch trigger és step-wise backward+forward walk modell</td></tr>
+      <tr><td><strong>FR32</strong></td><td>Mempool reconciliation chain-switch alatt — a "korábbi FR35 mempool rules" autoritatív helye</td></tr>
+      <tr><td><strong>FR15</strong></td><td>Deferred mempool tx re-evaluation</td></tr>
+      <tr><td><strong>FR36</strong></td><td>Per-block fee + mining-reward credit</td></tr>
+      <tr><td><strong>FR37</strong></td><td>Anti-capture vote-interest growth + creator reset + intra-block ordering</td></tr>
+      <tr><td><strong>FR44</strong></td><td>Grace-period definíció + originally-top retains vote score during cycle</td></tr>
+      <tr><td><strong>FR49 / FR50 / FR51</strong></td><td>snake_chain replay blokkok — a tail-advance carry-forward és custodian-fee FR51 belső szabálya</td></tr>
+      <tr><td><strong>ADR-007</strong></td><td>Vote module ownership</td></tr>
+      <tr><td><strong>ADR-016</strong></td><td>Spent-bit semantics — utxo_unspent_bitfield bit-jei ezt valósítják meg</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR35 = <strong>2 update trigger</strong> az FR34 projekcióira: <em>(1) forward extension</em> (új blokk az aktív láncon), <em>(2) chain-switch reconciliation</em> (FR22/FR23 step-wise walk).</li>
+      <li>Per-block update set (mindkét triggernél): per-node balance (FR36), vote score (FR37), public-key map (registration), max-node-id watermark (registration), block-navigation-and-UTXO cache slot + utxo_unspent_bitfield bits, seed_source_sequence (FR50 forward/rollback rule).</li>
+      <li>Chain-switch alatt: <strong>rollback + replay walk</strong> (FR23), in-place diff-patch tilos.</li>
+      <li>Minden egyéb projekció-érintő szabály <em>más FR autoritatív területe</em>: mempool reconciliation = FR32 + FR15; grace-period reset = FR37; carry-forward + custodian-fee = FR51; intra-block vote sorrend = FR37; spent-bit szemantika = ADR-016.</li>
+      <li>FR35 nem duplikál szabályokat más FR-ekből — csak a 2 triggert és a per-block update set-et tartja meg.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

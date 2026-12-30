@@ -1,0 +1,6 @@
+k256-14-bip340 CAL ticks_for_2M_insns=50000
+k256-14-bip340 OP keygen ticks=301533 stack=5916
+k256-14-bip340 OP sign ticks=303582 stack=5860
+k256-14-bip340 OP decompress ticks=24903 stack=1632
+k256-14-bip340 OP verify ticks=372759 stack=9988
+k256-14-bip340 DONE

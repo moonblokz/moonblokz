@@ -1,0 +1,62 @@
+{
+  "node": {
+    "flash": 185036,
+    "ram_static": 139256,
+    "core1_stack": 8192,
+    "links_blockchain": true,
+    "chain_pool": 123032,
+    "peak": 29680,
+    "poll_frame": 4144,
+    "vm_mnemonics": []
+  },
+  "blockchain": {
+    "flash": 133376,
+    "ram": 118536,
+    "stack": {
+      "receive_block": 19788,
+      "initialize_from_storage": 23132,
+      "process_genesis": 17452,
+      "on_tick": 24044,
+      "receive_support": 10636
+    }
+  },
+  "budget": {
+    "limit": 270336,
+    "total": 252132,
+    "margin": 18204,
+    "estimated_rows": {
+      "radio-lib memory-config-medium": 61440,
+      "crypto-lib scratch": 4096,
+      "Core 1 radio tasks (not linked yet)": 10240
+    },
+    "chain_pool": 123032,
+    "pool_overhead": 4496,
+    "task_poll_frame": 4144,
+    "main_stack_available": 55304,
+    "stack_required": 37100,
+    "stack_ok": true,
+    "slot_per_node": 51,
+    "max_nodes_fit": 1356
+  },
+  "estimate": {
+    "flash": 185036,
+    "ram_other": 131064,
+    "stack_reserved": 8192,
+    "stack_peak": 29680,
+    "blockchain_added": false
+  },
+  "scheme": "schnorr"
+}
+== node ELF deepest task-poll path (frame B, function)
+     4144  embassy_executor::raw::TaskStorage$LT$F$GT$::poll  [indirect call]
+     8344  moonblokz_node_runtime::found_chain
+     4344  load_control_data
+     6528  moonblokz_storage::backend_rp2040::Rp2040Backend$LT$_$GT$::load_primary_control_record_and_repair
+     4224  moonblokz_storage::backend_rp2040::Rp2040Backend$LT$_$GT$::read_control_record_from_replica
+     2048  moonblokz_chain_types::block::Block::from_bytes
+        8  index_mut
+        8  index_mut
+        8  core::slice::index::slice_index_fail
+        8  core::panicking::panic_fmt
+        8  _RNvCskdKJRKLKjqM_7___rustc17rust_begin_unwind
+        8  rp2040_hal::reset

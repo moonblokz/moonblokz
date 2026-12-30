@@ -1,0 +1,47 @@
+Story 11.5 gates, 2026-12-29 02:29
+head blockchain 446f5c0 dirty=0
+head node-rp2040 053116a dirty=0
+head info 0bc99b7 dirty=0
+exit=0 0s [clippy-bench-bls-min-pk] cargo clippy --release --no-default-features --features bls-min-pk,bench --bin bench -- -D warnings :: 
+exit=0 1s [clippy-bench-bls-min-sig] cargo clippy --release --no-default-features --features bls-min-sig,bench --bin bench -- -D warnings :: 
+exit=0 2s [clippy-bench-schnorr] cargo clippy --release --no-default-features --features schnorr,bench --bin bench -- -D warnings :: 
+exit=0 8s [clippy-bls-min-pk] cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings :: 
+exit=0 0s [clippy-bls-min-pklogging] cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015,logging -- -D warnings :: 
+exit=0 0s [clippy-bls-min-sig] cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings :: 
+exit=0 0s [clippy-bls-min-siglogging] cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015,logging -- -D warnings :: 
+exit=0 1s [clippy-parity-host-bls-min-pk] cargo clippy --release --all-targets --no-default-features --features bls-min-pk,logging --target aarch64-apple-darwin -- -D warnings :: 
+exit=0 0s [clippy-parity-host-bls-min-sig] cargo clippy --release --all-targets --no-default-features --features bls-min-sig,logging --target aarch64-apple-darwin -- -D warnings :: 
+exit=0 1s [clippy-parity-host-schnorr] cargo clippy --release --all-targets --no-default-features --features schnorr,logging --target aarch64-apple-darwin -- -D warnings :: 
+exit=0 0s [clippy-parity-thumb-bls-min-pk] cargo clippy --release --no-default-features --features bls-min-pk --target thumbv6m-none-eabi -- -D warnings :: 
+exit=0 0s [clippy-parity-thumb-bls-min-sig] cargo clippy --release --no-default-features --features bls-min-sig --target thumbv6m-none-eabi -- -D warnings :: 
+exit=0 0s [clippy-parity-thumb-schnorr] cargo clippy --release --no-default-features --features schnorr --target thumbv6m-none-eabi -- -D warnings :: 
+exit=0 31s [clippy-schnorr] cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings :: 
+exit=0 2s [clippy-schnorrlogging] cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015,logging -- -D warnings :: 
+exit=0 119s [emulated-schnorr] python3 -B tools/bench/bench.py schnorr --emulated --inputs /Users/slp/.claude/jobs/541a7ba7/tmp/in-gate :: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1355 filtered out; finished in 1.30s [02:25:41] schnorr: main: 375 answers, emulated, 0 differ, 102 s [02:25:41] schnorr: evidence: 72 answers, emulated, 0 differ, 92 s [02:25:54] schnorr: creation: 635 answers, emulated, 0 differ, 114 s [02:25:54] schnorr: parity: 878 
+exit=0 28s [fmt-blockchain] cargo fmt --check :: 
+exit=0 14s [fmt-node] cargo fmt --check :: 
+exit=0 3s [fmt-parity] cargo fmt --check :: 
+exit=0 22s [logging-schnorr] python3 -B tools/bench/bench.py schnorr --logging --skip-gen --inputs /Users/slp/.claude/jobs/541a7ba7/tmp/in-gate :: [02:26:20] schnorr: main: 375 answers, with log records, 0 differ, 18 s [02:26:20] schnorr: evidence: 72 answers, with log records, 0 differ, 18 s [02:26:20] schnorr: creation: 635 answers, with log records, 0 differ, 19 s [02:26:20] schnorr: parity: 878 answers, with log records, 0 differ, 18 s 
+exit=0 65s [miri] cargo +nightly miri test init_ :: test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1352 filtered out; finished in 19.42s 
+exit=0 1s [test-bench-py] python3 -B tools/bench/test_bench.py :: Ran 10 tests in 0.031s 
+exit=0 176s [test-bls-min-pk] cargo test --no-default-features --features bls-min-pk,block-size-2015 --lib :: test result: ok. 1357 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 175.28s 
+exit=0 119s [test-bls-min-pklogging] cargo test --no-default-features --features bls-min-pk,block-size-2015,logging --lib :: test result: ok. 1357 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 118.20s 
+exit=0 154s [test-bls-min-sig] cargo test --no-default-features --features bls-min-sig,block-size-2015 --lib :: test result: ok. 1357 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 153.54s 
+exit=0 119s [test-bls-min-siglogging] cargo test --no-default-features --features bls-min-sig,block-size-2015,logging --lib :: test result: ok. 1357 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 118.61s 
+exit=0 0s [test-parity-bls-min-pk] cargo test --no-default-features --features bls-min-pk --target aarch64-apple-darwin :: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s 
+exit=0 0s [test-parity-bls-min-sig] cargo test --no-default-features --features bls-min-sig --target aarch64-apple-darwin :: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s 
+exit=0 1s [test-parity-schnorr] cargo test --no-default-features --features schnorr --target aarch64-apple-darwin :: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s 
+exit=0 35s [test-schnorr] cargo test --no-default-features --features schnorr,block-size-2015 --lib :: test result: ok. 1357 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 28.04s 
+exit=0 16s [test-schnorrlogging] cargo test --no-default-features --features schnorr,block-size-2015,logging --lib :: test result: ok. 1357 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 12.65s 
+exit=0 1s [thumb-bls-min-pk] cargo build --release --target thumbv6m-none-eabi --no-default-features --features bls-min-pk,block-size-2015 :: 
+exit=0 1s [thumb-bls-min-pklogging] cargo build --release --target thumbv6m-none-eabi --no-default-features --features bls-min-pk,block-size-2015,logging :: 
+exit=0 1s [thumb-bls-min-sig] cargo build --release --target thumbv6m-none-eabi --no-default-features --features bls-min-sig,block-size-2015 :: 
+exit=0 0s [thumb-bls-min-siglogging] cargo build --release --target thumbv6m-none-eabi --no-default-features --features bls-min-sig,block-size-2015,logging :: 
+exit=0 23s [thumb-schnorr] cargo build --release --target thumbv6m-none-eabi --no-default-features --features schnorr,block-size-2015 :: 
+exit=0 2s [thumb-schnorrlogging] cargo build --release --target thumbv6m-none-eabi --no-default-features --features schnorr,block-size-2015,logging :: 
+
+Emulated BLS comparison (AC4.2), node-rp2040 4d8ad5e; the replay code has not changed since:
+[23:54:20] bls-min-sig: creation: 639 answers, emulated, 0 differ, 623 s
+bls-min-sig emulated creation exit=0
+[23:55:09] bls-min-pk: creation: 631 answers, emulated, 0 differ, 672 s
+bls-min-pk emulated creation exit=0

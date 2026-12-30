@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR49 — Chain-config replay</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #fffbeb;
+    color: #451a03;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(146,64,14,0.08);
+    border: 1px solid #fde68a;
+  }
+  section h2 {
+    color: #92400e;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #fcd34d;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #b45309;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #fffbeb;
+    border-left: 4px solid #d97706;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #451a03;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #451a03;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #92400e, #d97706);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .opt-card {
+    border-radius: 10px;
+    padding: 18px 20px;
+    border: 2px solid;
+  }
+  .opt-card.mvp {
+    background: #d1fae5;
+    border-color: #10b981;
+  }
+  .opt-card.post {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  .opt-card h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.1em;
+  }
+  .opt-card.mvp h4 { color: #064e3b; }
+  .opt-card.post h4 { color: #78350f; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #fde68a;
+  }
+  th {
+    background: #fffbeb;
+    color: #92400e;
+    font-weight: 600;
+  }
+  tr:hover { background: #fef3c7; }
+  code {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #b45309;
+  }
+  .formula-box {
+    background: #451a03;
+    color: #fde68a;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #fde68a;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.gold { background: #fde68a; color: #92400e; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR49 — Chain-config replay</h1>
+  <div class="subtitle">Chain-config block drop imminent → identical configuration content replay a head-en; állandó single-block-ahead, immediate-pre-drop discipline (nincs look-ahead variáns); high-priority replay work FR45 alatt</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR49?</h2>
+  <div class="quote-box">
+    Amikor egy <strong>chain-config block</strong> kezd kiesni az aktív-lánc ablakból, a blockchain modul a drop engedélyezése <em>előtt</em> <strong>schedule</strong>-eli egy új chain-config block létrehozását a head-en, amely <em>identikus configuration content</em>-tel rendelkezik. <strong>Scheduling discipline:</strong> a replay obligation a következő head block-ban emit-elődik, miután a drop imminent-té vált — azaz az a head block, amelynek acceptance-e egyébként advance-elné a tail-t a dropping chain-config block-on túl — <strong>nincs multi-block lookahead</strong>, <strong>nincs early scheduling</strong>. Ez a <em>single-block-ahead, immediate-pre-drop discipline</em> a chain-config replay <strong>állandó szabálya</strong>, NEM egy MVP-simplifikáció: chain-config blokkok <em>mindig</em> a kiesés pillanatában replay-elődnek a head-be, és <strong>semmilyen project fázisban nem létezik look-ahead vagy forward-shift variáns</strong> rájuk. Az <span class="ref-tag">FR50</span> balance-blokk spacing-driven smoothing emisszió (Trigger 2) egy <em>külön mechanizmus</em>, ami <strong>csak balance blokkokra</strong> vonatkozik — chain-config replay-t nem érinti. A discipline megőrzi a <strong>replay determinizmust (FR63)</strong>, anélkül hogy chain-config-replay lookahead paraméterre lenne szükség. A replay obligation <strong>high-priority replay work</strong>-ként kezelendő az FR45 content-assembly priority rule szerint, és <em>precedence-et élvez</em> az ordinary mempool tranzakciókkal és az FR27 approval evidence block emission-nal szemben.
+  </div>
+  <div class="banner">⚙️ Chain-config replay: identical content; mindig single-block-ahead (nincs look-ahead variáns); high-priority FR45 alatt; precedence ordinary tx + FR27 evidence felett</div>
+</section>
+
+<section>
+  <h2>2. Trigger és scheduling</h2>
+  <div class="mermaid">
+flowchart TD
+    CC[Chain-config block<br/>az aktív ablak végén]:::cc
+    CC --> Im[Drop imminent<br/>= a következő head block acceptance<br/>advance-elné a tail-t past it]:::im
+    Im --> Sched[FR49 schedule:<br/>új chain-config block a head-en<br/>identikus configuration content]:::sched
+    Sched --> Emit[Replay block emitted<br/>a NEXT head block-ban]:::emit
+    Emit --> Drop[Drop NOW permitted<br/>tail advance OK]:::drop
+
+    Sched -.-> Disc[Discipline:<br/>single-block-ahead<br/>NO multi-block lookahead<br/>NO early scheduling<br/>(állandó szabály — nincs look-ahead variáns)]:::disc
+
+    classDef cc fill:#92400e,stroke:#451a03,color:#fff
+    classDef im fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+    classDef sched fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef emit fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef drop fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef disc fill:#fae8ff,stroke:#a21caf,color:#86198f
+  </div>
+</section>
+
+<section>
+  <h2>3. Steady-state timeline</h2>
+  <div class="mermaid">
+graph LR
+    B1[Block N tail<br/>chain-config]:::tail
+    B1 --> B2[Block N+1]:::mid
+    B2 --> B3[...]:::mid
+    B3 --> B4[Block N+W-1 head]:::head
+    B4 --> B5[Block N+W head new<br/>replay chain-config emit]:::replay
+    B5 -.->|tail advance| B6[Block N drops<br/>N+1 új tail]:::drop
+
+    classDef tail fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef mid fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+    classDef head fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef replay fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef drop fill:#e5e7eb,stroke:#6b7280,color:#374151
+  </div>
+  <div class="info-box">
+    💡 <strong>Az emit pillanat:</strong> A replay chain-config block <em>pontosan abban a head block-ban</em> emit-elődik, amelynek elfogadása az <code>N</code> block tail-drop-ját engedélyezné. Ennél előbb nem, és nem is később.
+  </div>
+</section>
+
+<section>
+  <h2>4. Scheduling discipline (állandó szabály)</h2>
+  <div class="formula-box">
+discipline := "single-block-ahead, immediate-pre-drop"<br/>
+<br/>
+emit_block_sequence := tail_drop_block_sequence  (= next head block)<br/>
+<br/>
+constraints:<br/>
+&nbsp;&nbsp;NO multi-block lookahead<br/>
+&nbsp;&nbsp;NO early scheduling (i.e. block-ahead &gt; 1 nem)<br/>
+&nbsp;&nbsp;NO chain-config-replay lookahead parameter needed<br/>
+&nbsp;&nbsp;NO post-MVP variant — minden fázisban érvényes
+  </div>
+  <div class="success-box">
+    ✅ <strong>Miért egyszerű?</strong>
+    <ul class="tight">
+      <li>Csak <em>egy</em> block-ahead-et kell néznünk — a következő head-et</li>
+      <li>Determinizmus megőrződik (FR63) ezen rögzített pozíció miatt</li>
+      <li>Nincs külön konfigurációs paraméter szükséges</li>
+      <li>Egyszerű implementáció: amikor a drop imminent → emit a head-en</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>5. Nincs look-ahead variáns chain-config replay-re</h2>
+  <div class="danger-box">
+    🚫 <strong>Chain-config replay semmilyen fázisban nem kap look-ahead vagy forward-shift optimalizációt.</strong> A single-block-ahead, immediate-pre-drop discipline egyaránt érvényes MVP-ben és minden későbbi fázisban. Chain-config blokkok mindig pontosan a kieséssel együtt replay-elődnek a head-be.
+  </div>
+  <div class="info-box">
+    💡 <strong>Az FR50 balance-blokk spacing-driven smoothing emisszió (Trigger 2) egy külön mechanizmus, ami <em>kizárólag</em> balance blokkokra vonatkozik:</strong> célja a balance blokkok <em>egyenletes eloszlásának</em> folyamatos biztosítása a láncon (a <code>seed_source_sequence</code> projection + bonus-pack mechanizmus révén, MVP-ben). A chain-config replay-t ez NEM érinti.
+  </div>
+  <div class="grid-2">
+    <div class="opt-card mvp">
+      <h4>⚙️ Chain-config (FR49) — single-block-ahead minden fázisban</h4>
+      <ul class="tight">
+        <li>Emit a <strong>next head block</strong>-ban, kiesés pillanatában</li>
+        <li><strong>Nincs</strong> multi-block lookahead</li>
+        <li><strong>Nincs</strong> early scheduling</li>
+        <li><strong>Nincs</strong> forward-shift variáns</li>
+        <li>FR63 determinizmus megőrződik</li>
+      </ul>
+    </div>
+    <div class="opt-card post">
+      <h4>📊 Balance (FR50) — spacing-driven smoothing in MVP</h4>
+      <ul class="tight">
+        <li><strong>Csak</strong> balance blokkokra vonatkozik (NEM chain-config)</li>
+        <li>Spacing-driven smoothing (Algorithm 16) — most MVP-ben</li>
+        <li>Cél: balance blokkok egyenletes eloszlása a láncon</li>
+        <li>Mechanizmus: <code>seed_source_sequence</code> projection + bonus-pack</li>
+        <li>Részletek: <span class="ref-tag">FR50</span> Trigger 2</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Priority — FR45 content-assembly</h2>
+  <div class="mermaid">
+graph TD
+    Pri[FR45 content-assembly priority]:::pri
+    Pri --> P1[1 - FR49 chain-config replay<br/>HIGH PRIORITY]:::p1
+    Pri --> P2[2 - Approval evidence block<br/>FR27 emission]:::p2
+    Pri --> P3[3 - Ordinary mempool tx]:::p3
+
+    P1 -.->|precedence| P2
+    P1 -.->|precedence| P3
+    P2 -.-> P3
+
+    classDef pri fill:#92400e,stroke:#451a03,color:#fff
+    classDef p1 fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef p2 fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef p3 fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  </div>
+  <div class="warning-box">
+    ⚠️ <strong>Precedence szabály:</strong> a chain-config replay obligation <strong>high-priority replay work</strong>-ként kezelendő az FR45 content-assembly priority rule szerint:
+    <ul class="tight">
+      <li>Precedence az <strong>ordinary mempool tranzakciók</strong> felett</li>
+      <li>Precedence az <strong>FR27 approval evidence block emission</strong> felett</li>
+    </ul>
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért prioritást kap?</strong> Mert ha a chain-config block elveszne preservation nélkül, a chain-config állapot rekonstrukciója lehetetlenné válna a FR3 forward traversal-ben — a tail invariáns (FR48) sérülhet.
+  </div>
+</section>
+
+<section>
+  <h2>7. Identikus configuration content</h2>
+  <div class="formula-box">
+new_chain_config_block.payload<br/>
+&nbsp;&nbsp;:= dropping_chain_config_block.payload    <span style="color:#94a3b8">// IDENTICAL</span><br/>
+<br/>
+new_chain_config_block.header<br/>
+&nbsp;&nbsp;:= valid head header (FR45)               <span style="color:#94a3b8">// új sequence, creator, signature, stb.</span>
+  </div>
+  <div class="info-box">
+    🔁 <strong>Bit-pontos payload preservation:</strong> A replay chain-config block a dropping block configuration content-jét hordozza, byte-szinten azonos módon. A header természetesen különbözik (új sequence, új creator, új signature, új previous_hash, stb.).
+  </div>
+</section>
+
+<section>
+  <h2>8. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR27</strong></td><td>Approval evidence block emission — chain-config replay precedence felette</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Content-assembly priority rule — high-priority replay work</td></tr>
+      <tr><td><strong>FR48</strong></td><td>Active chain bounded length — drop-imminent trigger forrása</td></tr>
+      <tr><td><strong>FR50</strong></td><td>Balance replay — analóg replay obligation</td></tr>
+      <tr><td><strong>FR51</strong></td><td>UTXO carry-forward — analóg replay obligation</td></tr>
+      <tr><td><strong>FR56</strong></td><td>configuration_module — szabályozási paraméterek (W, stb.)</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Replay determinism — megőrzés alapja</td></tr>
+      <tr><td><strong>FR50 Trigger 2</strong></td><td>Spacing-driven smoothing balance blokkokra — most MVP-ben; chain-config replay-t NEM érinti</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR49 = <strong>chain-config replay</strong>: dropping chain-config block content-jét identikusan replikálja a head-en</li>
+      <li><strong>Állandó scheduling discipline:</strong> single-block-ahead, immediate-pre-drop — minden fázisban érvényes</li>
+      <li>Replay block a <strong>next head block</strong>-ban emit-elődik, amikor a drop imminent</li>
+      <li><strong>NO multi-block lookahead, NO early scheduling, NO forward-shift</strong> — egyetlen project fázisban sem</li>
+      <li>Megőrzi a <strong>replay determinizmust (FR63)</strong> lookahead paraméter nélkül</li>
+      <li><strong>FR50 Trigger 2 (spacing-driven smoothing) CSAK a balance blokkokra vonatkozik (most MVP-ben)</strong> — chain-config replay-t nem érinti, mindig pontosan a kieséssel együtt replay-elődik</li>
+      <li><strong>High-priority replay work</strong> FR45 content-assembly priority szerint</li>
+      <li><strong>Precedence</strong> ordinary mempool tx felett ÉS FR27 approval evidence block emission felett</li>
+      <li>Identikus configuration content; csak header különbözik (új sequence, creator, signature)</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

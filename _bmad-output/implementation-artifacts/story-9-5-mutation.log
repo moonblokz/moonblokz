@@ -1,0 +1,163 @@
+== 2026-12-22 10:25:25 mutation run (schnorr, full --lib suite per mutant)
+M1 (the None row's zero-input refusal) moonblokz-blockchain/src/snake_chain.rs: killed; restored cmp=ok
+    test result: FAILED. 1032 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.97s
+    killer: api::tests::carry_forward::an_unowed_carry_forward_is_refused
+    killer: snake_chain::tests::binding_covers_every_row
+M2a (amount > fee -> >= (validator)) moonblokz-blockchain/src/available_utxo.rs: killed; restored cmp=ok
+    test result: FAILED. 1029 passed; 5 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.85s
+    killer: api::tests::carry_forward::a_carry_forward_is_deterministic
+    killer: api::tests::carry_forward::a_spent_output_is_not_carried
+    killer: api::tests::carry_forward::the_carry_forward_content_is_checked_in_the_drops_read
+    killer: api::tests::currency::a_window_anchored_joiner_reads_the_total_over_a_carry_forward
+    killer: api::tests::window::creation_makes_an_owed_carry_forward
+M2b (amount > fee -> >= (generator)) moonblokz-blockchain/src/api/window.rs: killed; restored cmp=ok
+    test result: FAILED. 1032 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.89s
+    killer: api::tests::carry_forward::a_carry_forward_is_deterministic
+    killer: api::tests::window::creation_makes_an_owed_carry_forward
+M3a (amount - fee -> amount (validator)) moonblokz-blockchain/src/available_utxo.rs: killed; restored cmp=ok
+    test result: FAILED. 1010 passed; 24 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.79s
+    killer: api::tests::carry_forward::a_carry_forward_is_deterministic
+    killer: api::tests::carry_forward::a_carry_forward_only_block_is_held_until_the_interval
+    killer: api::tests::carry_forward::a_due_carry_forward_goes_before_a_due_fact_block
+    killer: api::tests::carry_forward::a_direct_runs_carry_forwards_are_paced_by_fr29
+    killer: api::tests::carry_forward::a_run_carry_forward_beside_a_transfer_is_refused
+    killer: api::tests::carry_forward::a_spent_output_is_not_carried
+    killer: api::tests::carry_forward::an_owed_carry_forward_alone_is_made_at_the_interval
+    killer: api::tests::carry_forward::an_output_is_carried_until_it_reaches_the_fee
+    ... 16 more
+M3b (amount - fee -> amount (generator)) moonblokz-blockchain/src/api/window.rs: killed; restored cmp=ok
+    test result: FAILED. 1017 passed; 17 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.83s
+    killer: api::tests::carry_forward::a_carry_forward_is_deterministic
+    killer: api::tests::carry_forward::a_due_carry_forward_goes_before_a_due_fact_block
+    killer: api::tests::carry_forward::an_output_is_carried_until_it_reaches_the_fee
+    killer: api::tests::carry_forward::a_direct_runs_carry_forwards_are_paced_by_fr29
+    killer: api::tests::carry_forward::an_owed_carry_forward_alone_is_made_at_the_interval
+    killer: api::tests::carry_forward::a_run_carry_forward_beside_a_transfer_is_refused
+    killer: api::tests::carry_forward::the_carry_forward_counts_toward_the_fill_threshold
+    killer: api::tests::carry_forward::a_runs_early_child_is_not_held
+    ... 9 more
+M4a (skip the spent-bit test (validator)) moonblokz-blockchain/src/available_utxo.rs: killed; restored cmp=ok
+    test result: FAILED. 1032 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.88s
+    killer: api::tests::carry_forward::a_spent_output_is_not_carried
+    killer: api::tests::carry_forward::a_switch_restores_a_horizon_blocks_bit
+M4b (skip the spent-bit test (generator)) moonblokz-blockchain/src/api/window.rs: killed; restored cmp=ok
+    test result: FAILED. 1032 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.90s
+    killer: api::tests::carry_forward::a_switch_restores_a_horizon_blocks_bit
+    killer: api::tests::carry_forward::an_off_chain_runs_carry_forward_carries_its_own_branch
+M5 (the end-together check (an extra output passes)) moonblokz-blockchain/src/available_utxo.rs: killed; restored cmp=ok
+    test result: FAILED. 1033 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.78s
+    killer: api::tests::carry_forward::the_carry_forward_content_is_checked_in_the_drops_read
+M6 (Tier 1 (vi): one carry-forward per block) moonblokz-blockchain/src/staged_validation.rs: killed; restored cmp=ok
+    test result: FAILED. 1033 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.86s
+    killer: api::tests::carry_forward::the_carry_forward_shape_is_refused_at_tier_1
+M7 (Tier 1: UTXO outputs only) moonblokz-blockchain/src/staged_validation.rs: killed; restored cmp=ok
+    test result: FAILED. 1033 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.86s
+    killer: api::tests::carry_forward::the_carry_forward_shape_is_refused_at_tier_1
+M8 (Tier 1: vote = 0) moonblokz-blockchain/src/staged_validation.rs: killed; restored cmp=ok
+    test result: FAILED. 1033 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.99s
+    killer: api::tests::carry_forward::the_carry_forward_shape_is_refused_at_tier_1
+M9 (the generator's order (odd outputs first)) moonblokz-blockchain/src/api/window.rs: killed; restored cmp=ok
+    test result: FAILED. 1025 passed; 9 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.88s
+    killer: api::tests::carry_forward::a_direct_runs_carry_forwards_are_paced_by_fr29
+    killer: api::tests::carry_forward::a_run_carry_forward_beside_a_transfer_is_refused
+    killer: api::tests::carry_forward::a_silent_tops_carry_forward_is_made_by_rank_one
+    killer: api::tests::carry_forward::a_runs_early_child_is_not_held
+    killer: api::tests::carry_forward::an_off_chain_runs_carry_forward_carries_its_own_branch
+    killer: api::tests::carry_forward::an_unarmed_node_in_a_quiet_carry_run_makes_the_sibling
+    killer: api::tests::carry_forward::support_refuses_a_carry_forward_where_y_carries_none
+    killer: api::tests::carry_forward::support_requires_the_carry_forward_where_y_carries_one
+    ... 1 more
+M10 (the gate's Utxo admission) moonblokz-blockchain/src/api/creation.rs: killed; restored cmp=ok
+    test result: FAILED. 1026 passed; 8 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.86s
+    killer: api::tests::carry_forward::a_carry_forward_is_deterministic
+    killer: api::tests::carry_forward::a_due_carry_forward_goes_before_a_due_fact_block
+    killer: api::tests::carry_forward::an_output_is_carried_until_it_reaches_the_fee
+    killer: api::tests::carry_forward::an_owed_carry_forward_alone_is_made_at_the_interval
+    killer: api::tests::carry_forward::a_silent_tops_carry_forward_is_made_by_rank_one
+    killer: api::tests::carry_forward::the_carry_forward_counts_toward_the_fill_threshold
+    killer: api::tests::carry_forward::the_fill_after_a_carry_forward_skips_a_registration
+    killer: api::tests::window::creation_makes_an_owed_carry_forward
+M11 (creation_instant's empty-mempool interval (the carry not a candidate)) moonblokz-blockchain/src/api/creation.rs: killed; restored cmp=ok
+    test result: FAILED. 1031 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.88s
+    killer: api::tests::carry_forward::a_due_carry_forward_goes_before_a_due_fact_block
+    killer: api::tests::carry_forward::an_owed_carry_forward_alone_is_made_at_the_interval
+    killer: api::tests::carry_forward::a_silent_tops_carry_forward_is_made_by_rank_one
+M12 (is_ordinary restored (a carry-forward-only block unpaced)) moonblokz-blockchain/src/api/pacing.rs: killed; restored cmp=ok
+    test result: FAILED. 1032 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.83s
+    killer: api::tests::carry_forward::a_carry_forward_only_block_is_held_until_the_interval
+    killer: api::tests::pacing::every_small_transaction_block_paces
+M13 (the run exemption from pacing (pace_wait)) moonblokz-blockchain/src/api/pacing.rs: killed; restored cmp=ok
+    test result: FAILED. 1032 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.89s
+    killer: api::tests::carry_forward::a_direct_runs_carry_forwards_are_paced_by_fr29
+    killer: api::tests::carry_forward::a_runs_early_child_is_not_held
+M13b (the run exemption from the hold (is_held_child)) moonblokz-blockchain/src/api/pacing.rs: killed; restored cmp=ok
+    test result: FAILED. 1033 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.06s
+    killer: api::tests::carry_forward::a_runs_early_child_is_not_held
+M14 (direct arming (the carry-forward as a fill candidate)) moonblokz-blockchain/src/api/creation.rs: killed; restored cmp=ok
+    test result: FAILED. 1030 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.93s
+    killer: api::tests::carry_forward::a_due_carry_forward_goes_before_a_due_fact_block
+    killer: api::tests::carry_forward::an_owed_carry_forward_alone_is_made_at_the_interval
+    killer: api::tests::carry_forward::a_silent_tops_carry_forward_is_made_by_rank_one
+    killer: api::tests::carry_forward::the_carry_forward_counts_toward_the_fill_threshold
+M15 (run arming's pre-filter (no set-bit test)) moonblokz-blockchain/src/api/grace.rs: killed; restored cmp=ok
+    test result: FAILED. 1031 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.86s
+    killer: api::tests::carry_forward::a_run_opener_without_a_set_bit_below_reads_nothing
+    killer: api::tests::switch::fr23_local_failures_keep_the_candidate
+    killer: api::tests::switch::fr23_signature_prepass
+M15b (run arming (the carry clause)) moonblokz-blockchain/src/api/grace.rs: killed; restored cmp=ok
+    test result: FAILED. 1033 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.98s
+    killer: api::tests::carry_forward::an_unarmed_node_in_a_quiet_carry_run_makes_the_sibling
+M16 (the run's single-transaction rule) moonblokz-blockchain/src/api/evidence.rs: killed; restored cmp=ok
+    test result: FAILED. 1033 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.81s
+    killer: api::tests::carry_forward::a_run_carry_forward_beside_a_transfer_is_refused
+M17 (support's y test (only x carries)) moonblokz-blockchain/src/api/support.rs: killed; restored cmp=ok
+    test result: FAILED. 1033 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.93s
+    killer: api::tests::carry_forward::support_refuses_a_carry_forward_where_y_carries_none
+M17b (support's carry-forward test dropped) moonblokz-blockchain/src/api/support.rs: killed; restored cmp=ok
+    test result: FAILED. 1032 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.91s
+    killer: api::tests::carry_forward::support_refuses_a_carry_forward_where_y_carries_none
+    killer: api::tests::carry_forward::support_requires_the_carry_forward_where_y_carries_one
+M18 (clean_slot_spacing's H/4 band -> H/2) moonblokz-configuration/src/lib.rs: killed; restored cmp=ok
+    test result: FAILED. 13 passed; 64 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    test result: FAILED. 1032 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.88s
+    killer: tests::a_getconfig_declaring_an_argument_is_declined
+    killer: tests::a_computed_zero_repeat_interval_falls_back_to_its_default
+    killer: tests::a_chain_info_read_with_the_wrong_argument_count_is_declined
+    killer: tests::a_program_default_resolves_as_tier_two
+    killer: tests::a_program_reads_the_bound_chain_info_source
+    killer: tests::a_chain_info_value_violating_its_bound_falls_to_the_next_tier
+    killer: tests::a_narrower_accessor_saturates
+    killer: tests::a_program_that_traps_is_accepted_and_falls_back_at_resolution
+    ... 58 more
+M18b (clean_slot_spacing's H >= 12 edge -> 13) moonblokz-configuration/src/lib.rs: killed; restored cmp=ok
+    test result: FAILED. 76 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+    test result: FAILED. 1032 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.84s
+    killer: tests::the_slot_spacing_quarters_the_horizon_from_twelve
+    killer: api::tests::carry_forward::back_to_back_runs_land_the_fact_block_by_s_plus_h
+    killer: api::tests::carry_forward::the_slot_rule_reads_the_quarter_spacing_from_twelve
+M20 (a due carry-forward goes before a due fact block (creation_instant)) moonblokz-blockchain/src/api/creation.rs: killed; restored cmp=ok
+    test result: FAILED. 1033 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.89s
+    killer: api::tests::carry_forward::a_due_carry_forward_goes_before_a_due_fact_block
+== done 10:28:59
+
+# Story 9.5 code review — mutants for the review patches (2026-12-22)
+# Method: back up the source, apply one mutant, `cargo test --lib` (schnorr), restore with a cmp check and a fresh mtime.
+# blockchain c6e2efc's sources (patches applied, pre-commit), configuration 9439455.
+MR1a support.rs carry_forward_agrees: x read only where owed (`!owed ||`) — the RD1 one-way rule
+  exit=101 1038 passed / 2 failed; restored=cmp-equal; killers: carry_forward::support_refuses_a_carry_forward_where_nothing_is_owed, switch::fr22_non_triggers_compare_nothing
+MR1b support.rs evaluate_support step (4): below W (`p < W`) skips the read (`None => true`)
+  exit=101 1038 / 2; restored; killers: carry_forward::support_refuses_a_carry_forward_where_nothing_is_owed, switch::fr22_non_triggers_compare_nothing
+MR2 genesis.rs BUILD_LIMITS: no 255 cap (`UTXO_BITFIELD_WIDTH` as is)
+  exit=101 1039 / 1; restored; killer: acquisition::the_utxo_capacity_is_capped_at_one_transactions_outputs
+MP1 grace.rs replay_due_at_awaited: a balance opener does not short-circuit (`return false`)
+  exit=101 1038 / 2; restored; killers: balance::an_unarmed_node_in_a_quiet_balance_run_makes_the_sibling, spacing::an_unarmed_node_in_a_quiet_trigger_2_run_makes_the_sibling
+MP3 grace.rs: the pre-filter alone arms (D4 (c), no opener read)
+  exit=101 1038 / 2; restored; killers: carry_forward::a_run_opener_above_an_at_fee_drop_reads_once_and_arms_nothing, carry_forward::an_unarmed_node_in_a_quiet_carry_run_makes_the_sibling
+MP10 support.rs watermark_below_from: no skip of the run's own blocks
+  exit=101 1039 / 1; restored; killer: carry_forward::the_watermark_walk_reads_only_the_runs_opener
+M16a configuration clean_slot_spacing: `H / 2` from H = 12 (the old band)
+  exit=101 1038 / 5; restored; killers: quarter::{the_quarter_world_owes_carry_forwards_at_every_free_position, one_run_delays_the_fact_block_to_the_next_slot, two_back_to_back_runs_land_the_fact_block_by_s_plus_h}, carry_forward::{back_to_back_runs_land_the_fact_block_by_s_plus_h, the_slot_rule_reads_the_quarter_spacing_from_twelve}
+  (first run, before the world's slot-rule probe: 2 killers, none in quarter.rs — the world's geometry fit K = 6 too; the probe ties it to the production K)
+M16b proposer.rs create_own_block: a due fact block before a due carry-forward (C6 inverted)
+  exit=101 1040 / 3; restored; killers: carry_forward::a_due_carry_forward_goes_before_a_due_fact_block, quarter::one_run_delays_the_fact_block_to_the_next_slot, quarter::two_back_to_back_runs_land_the_fact_block_by_s_plus_h
+Review mutants: 8 / 8 killed, every restore cmp-equal, no build failure.

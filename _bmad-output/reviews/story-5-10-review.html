@@ -1,0 +1,1214 @@
+<meta charset="utf-8">
+<title>Story 5.10 &#x2014; review companion</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+/* Long unbroken identifiers in the last column were crushing the prose columns to
+   one word per line. Give the wide tables a floor and let the container scroll,
+   and allow the identifier lists themselves to wrap. */
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:last-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.pill.removed{color:var(--risk);border-color:var(--del-edge)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.high{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.mermaid svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#rulings">Rulings</a></li>
+<li><a href="#shape">Shape of the change</a></li>
+<li><a href="#api">API surface</a></li>
+<li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+<li><a href="#findings">Review findings</a></li>
+</ul>
+<p class="side-h">moonblokz-chain-types/src/transaction.rs</p><ul>
+<li><a href="#u-txlen"><code>payload_content_len</code> &#x2014; walk the declared count</a></li>
+</ul>
+<p class="side-h">moonblokz-chain-types/src/balance.rs</p><ul>
+<li><a href="#u-ballen"><code>payload_content_len</code> &#x2014; fixed stride, no walk</a></li>
+</ul>
+<p class="side-h">moonblokz-chain-types/src/chain_config.rs</p><ul>
+<li><a href="#u-cfgend"><code>content_end</code> &#x2014; the envelope walk, made padding-tolerant</a></li>
+<li><a href="#u-frompayload"><code>from_payload</code> &#x2014; now a wrapper around the walk</a></li>
+</ul>
+<p class="side-h">moonblokz-chain-types/src/block.rs</p><ul>
+<li><a href="#u-contentlen"><code>BlockView::content_length</code> &#x2014; the entry point</a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/api.rs</p><ul>
+<li><a href="#u-initoutcome"><code>InitOutcome</code> &#x2014; the restart arms arrive</a></li>
+<li><a href="#u-rejectreason"><code>RestartRejectReason</code> &#x2014; four ways to refuse</a></li>
+<li><a href="#u-refusedflag"><code>restart_refused</code> &#x2014; the refusal has to have teeth</a></li>
+<li><a href="#u-initfs"><code>initialize_from_storage</code> &#x2014; the <code>todo!()</code> becomes the story</a></li>
+<li><a href="#u-exactview"><code>exact_view</code> &#x2014; every restart read goes through here</a></li>
+<li><a href="#u-scanlimit"><code>durable_scan_limit</code> &#x2014; the first caller of <code>capacity()</code></a></li>
+<li><a href="#u-rebuild"><code>rebuild_block_tree_from_storage</code> &#x2014; five passes over the slots</a></li>
+<li><a href="#u-prevhash"><code>previous_hash_of</code> &#x2014; the read pass&#xA0;5 needs</a></li>
+<li><a href="#u-tentative"><code>reestablish_tentative_chain_config</code> &#x2014; the unrequested step</a></li>
+<li><a href="#u-drive"><code>receive_block</code> &#x2014; the spine moves out</a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/chain_heads.rs</p><ul>
+<li><a href="#u-rebuildheads"><code>rebuild_from_blocks</code> &#x2014; heads from a finished graph</a></li>
+<li><a href="#u-seed"><code>stored_head_tail</code> &#x2014; the read half of the seam</a></li>
+<li><a href="#u-setter"><code>set_missing_parent_hash</code> &#x2014; the write half</a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#tests">Tests</a></li><li><a href="#open">Handed on</a></li><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+  <section id="overview">
+    <p class="kicker">Story 5.10 &#xB7; FR59 restart equivalence: rebuild-from-durable-blocks</p>
+    <h1>A node that can put itself back together</h1>
+    <p class="prose">A restarted node keeps almost nothing: its node id, its key, the chain-config block, and the
+      retained blocks. No lifecycle phase, no derived projection, no tree topology. Everything else it must
+      re-derive &#x2014; and it must arrive somewhere a fresh node fed the same blocks would also arrive. The story
+      turned out to be blocked on something nobody had built: a block read back from storage comes back
+      zero-padded, so it no longer knows its own length, and therefore no longer hashes to itself.</p>
+    <div class="stats"><div class="stat"><span class="k">files</span><span class="v">6</span><span class="n">two crates &#x2014; chain-types, then blockchain</span></div><div class="stat"><span class="k">lines</span><span class="v">+2251 / -343</span><span class="n">1197 of the additions are test code</span></div><div class="stat"><span class="k">tests</span><span class="v">266 &#x2192; 301</span><span class="n">blockchain 197&#x2192;219, chain-types 69&#x2192;82</span></div><div class="stat"><span class="k">clippy</span><span class="v">0 new</span><span class="n">both crates, <code>--all-targets</code></span></div><div class="stat"><span class="k">new unsafe</span><span class="v">none</span><span class="n">Miri: <code>init_</code>&#xA0;6, <code>chain_heads</code>&#xA0;24, <code>blocks</code>&#xA0;22</span></div><div class="stat"><span class="k">RAM delta</span><span class="v">1 byte</span><span class="n"><code>restart_refused</code>, added post-review</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:19.32%" title="production logic: 435"></span><span class="seg doc" style="width:11.86%" title="doc-comments: 267"></span><span class="seg test" style="width:53.18%" title="test code: 1197"></span><span class="seg misc" style="width:15.64%" title="comments / blank / attrs: 352"></span></div><div class="legend"><span class="lg"><i class="add"></i>production logic <b>435</b></span><span class="lg"><i class="doc"></i>doc-comments <b>267</b></span><span class="lg"><i class="test"></i>test code <b>1197</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>352</b></span></div><p class="note">Only the <b>logic</b> slice is rendered as diffs below. Doc-comments are elided behind an ellipsis marker where they run long, and test code is tabulated rather than shown.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the second diagram first &#x2014; the padded-read-back
+      problem is the reason this story spans two crates, and nothing else makes sense before it. Then the spine
+      diagram, then the rulings, then the findings panel. The file sections run in dependency order: chain-types
+      builds the length recovery, <code>src/api.rs</code> consumes it. <b>C1 and C2 in the findings are the ones to
+      read</b> &#x2014; both were confirmed by running code before being accepted, and both sat behind doc comments
+      asserting the opposite.</div>
+    <p class="prose dim" style="margin-top:14px">Base <code>main</code> &#x2192; head <code>HEAD</code> on
+      branch <code>story-5-10-restart-equivalence</code> in <b>both</b> crates:
+      chain-types <code>8c0a0db</code>, <code>f76d53a</code>; blockchain <code>5faec5f</code>, <code>0b85698</code>,
+      <code>87329bf</code>, <code>88e6825</code> and <code>ae0ef26</code> (the post-review follow-up, C11). A git worktree was deliberately not used &#x2014; the blockchain crate path-depends on
+      <code>../moonblokz-chain-types</code>, which a worktree would not resolve.</p>
+  </section>
+
+  <section class="b" id="rulings">
+    <h2>Rulings on the record</h2>
+    <p class="prose">Three rulings came with the story and two came out of the code review. D1 is why this story
+      spans two crates at all. D2 is the one that turned out to be half-wrong as shipped &#x2014; Rv2 is its
+      correction, and the review proved the gap with a test rather than arguing it.</p>
+    <section class="ruling"><header><span class="rid">D1</span><h3>The length prerequisite lands inside this story</h3></header><p>FR59 was unimplementable without a way to recover a block's exact length from a padded read-back, and the 2026-07-24 record had already leaned to recomputation in chain-types over a storage-format change. What was open was only <i>where</i> it lands. Folding it in avoids renumbering 5.11/5.12 &#x2014; which <code>deferred-work.md</code> warns against, having been bitten once. The cost accepted knowingly: this story is larger than its epic description implies, and its first task is in a different crate from its subject.</p></section><section class="ruling"><header><span class="rid">D2</span><h3>A resurrected (lazily deleted) block is admitted</h3></header><p><code>StorageTrait</code> has no delete: freeing a slot releases it and the durable bytes survive until overwritten. The durable footprint is therefore <i>what is readable</i>, and the rebuild admits it. Safe because every deletion driver is deterministic and re-fires &#x2014; but the review found that half of that argument was false as shipped (Rv2). The rejected alternative, a durable tombstone, needs <code>StorageTrait::delete_block</code> and touches the rp2040 flash format.</p></section><section class="ruling"><header><span class="rid">D3</span><h3>The outcome arm is <code>ResumedCollecting</code>, not <code>ResumedProcessing</code></h3></header><p>The epics text paired &#x201C;sets <code>lifecycle_phase = Collecting</code> unconditionally&#x201D; with &#x201C;returns <code>ResumedProcessing</code>&#x201D;. The name came from a superseded design in which the phase was persisted; FR59 persists none, so the old name would contradict the state it reports.</p></section><section class="ruling"><header><span class="rid">Rv1</span><h3>The restored configuration is verified before the lock is taken</h3></header><p>Found by the code review. <code>load_durable</code> runs structural acceptance and <b>no</b> signature check, so a restart took the <i>irrevocable</i> FR8/FR54 lock on the control plane's word &#x2014; while the <i>revocable</i> tentative path in this same story ran the full FR7 gate. The control plane's CRC32 is documented as bit-rot detection and explicitly not tamper resistance. The asymmetry was the evidence; it is now gone. This deviates from AC2 as originally ratified, deliberately.</p></section><section class="ruling"><header><span class="rid">Rv2</span><h3>A restart re-runs the FR8 lock-time cleanups</h3></header><p>AC9's convergence argument named <code>delete_mismatching_chain_config_blocks</code> and <code>reevaluate_retained_blocks_against_lock</code>. Both sit behind <code>if !is_durable_locked()</code> in the spine, and step&#xA0;2 restores the lock <i>before</i> the spine runs &#x2014; so on every restart of a locked node neither fired. Proven by test. They now run once for a lock that was restored rather than newly taken.</p></section>
+  </section>
+
+  <section class="b" id="shape">
+    <h2>Shape of the change</h2>
+    <figure class="dia" id="d-spine"><figcaption class="dia-h">The restart spine, and its four refusals</figcaption><pre class="mermaid">flowchart TD
+  A["init() - Collecting, empty tree"] --&gt; B["initialize_from_storage(now)"]
+  B --&gt; G0{"already initialized?"}
+  G0 --&gt;|yes| R0["Rejected AlreadyInitialized"]
+  G0 --&gt;|no| C["step 1: load_control_data() once"]
+  C --&gt;|Err, blocks present| R1["Rejected ControlPlaneUnreadable"]
+  C --&gt;|Err, store empty| S1["StartedCollecting - fresh join"]
+  C --&gt;|Ok| D["step 2: restore the durable config"]
+  D --&gt;|FR7 fails or module refuses| R2["Rejected ChainConfigUnusable"]
+  D --&gt;|ok, or none present| E["step 3: rebuild tree, linkage, heads"]
+  E --&gt; F{"any block admitted?"}
+  F --&gt;|no, slots were damaged| R3["Rejected NoUsableTree"]
+  F --&gt;|no, store was empty| S1
+  F --&gt;|yes| H["step 4: re-establish a tentative if unconfigured"]
+  H --&gt; I["step 5: drive_dominant_chain_acquisition()"]
+  I --&gt; J["step 6: FR8 cleanups, if the lock was restored"]
+  J --&gt; K{"Ready?"}
+  K --&gt;|yes| S2["ResumedReady"]
+  K --&gt;|no| S3["ResumedCollecting"]</pre><figcaption class="dia-c">The one public entry point. Configuration is restored at step&#xA0;2, before anything can consult it: the FR19/FR46 cadence is <code>None</code> while unconfigured, so the returned <code>NextCall</code> would otherwise be <code>Idle</code>. Steps&#xA0;4 and&#xA0;6 are the two additions the acceptance criteria did not ask for &#x2014; one to keep a pre-lock node able to converge, one because AC9's convergence claim was otherwise false.</figcaption></figure>
+<figure class="dia" id="d-len"><figcaption class="dia-h">Why a padded read-back needs a structural length</figcaption><pre class="mermaid">flowchart TD
+  W["wire bytes, 253 B - the bytes that were signed and hashed"] --&gt; SB["save_block()"]
+  SB --&gt; SL["durable slot: 253 real bytes + 1763 zero bytes"]
+  SL --&gt; RB["read_block() - returns the whole slot"]
+  RB --&gt; P["Block::from_bytes(slot)"]
+  P --&gt;|"len() = 2016, the slice"| H1["hash() over 2016 B - the wrong hash"]
+  P --&gt;|"content_length() - structural walk"| T["trim to 253 B"]
+  T --&gt; H2["hash() over 253 B - the real hash"]
+  H1 --&gt; X["dedup index, find_parent, FR6 checks all miss"]
+  H2 --&gt; Y["dedup index, find_parent, FR6 checks all work"]</pre><figcaption class="dia-c"><code>Block::from_bytes</code> records the length of whatever slice it is handed, and the backends hand it the whole padded slot. Every consumer the rebuild needs &#x2014; the <code>(sequence, hash)</code> index, <code>find_parent</code>, the FR6 byte-exact checks &#x2014; depends on the lower path. Reverting the trim fails 8 of the 13 original restart tests.</figcaption></figure>
+  </section>
+
+  <section class="b" id="api">
+    <h2>API surface</h2>
+    <p class="prose">Two genuinely public additions, both in chain-types, plus three new arms on an existing
+      <code>pub</code> enum. Everything the restart itself needs is <code>pub(crate)</code>. No new module, crate or
+      dependency &#x2014; and no new <code>Blockchain</code> field, so the RAM budget is unchanged and the three
+      compile-enforced construction sites were untouched.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Kind</th><th>What this story built</th><th>Story</th></tr></thead>
+      <tbody><tr><td><code>BlockView::content_length</code></td><td class="mono">-&gt; Option&lt;usize&gt;</td><td><span class="pill added">added pub</span></td><td>Structural, count-based recovery of a block's exact serialized length. <code>None</code> rather than a guess on any incoherence.</td><td class="mono">5.10</td></tr><tr><td><code>Block::content_length</code></td><td class="mono">-&gt; Option&lt;usize&gt;</td><td><span class="pill added">added pub</span></td><td>One-line delegate, the crate's established Owned/View pattern.</td><td class="mono">5.10</td></tr><tr><td><code>Blockchain::initialize_from_storage</code></td><td class="mono">CallResult&lt;InitOutcome&gt;</td><td><span class="pill modified">modified pub</span></td><td>The restart branch stops being a <code>todo!()</code>. Also gained a runtime one-shot guard.</td><td class="mono">5.1 / 5.10</td></tr><tr><td><code>InitOutcome</code></td><td class="mono">enum</td><td><span class="pill modified">modified pub</span></td><td><code>ResumedReady</code>, <code>ResumedCollecting</code>, <code>Rejected(_)</code> join <code>StartedCollecting</code>.</td><td class="mono">5.10</td></tr><tr><td><code>RestartRejectReason</code></td><td class="mono">enum</td><td><span class="pill added">added pub</span></td><td><code>ControlPlaneUnreadable</code>, <code>ChainConfigUnusable</code>, <code>NoUsableTree</code>, <code>AlreadyInitialized</code>. A failed precondition is an outcome, never a panic.</td><td class="mono">5.10</td></tr><tr><td><code>drive_dominant_chain_acquisition</code></td><td class="mono">()</td><td><span class="pill added">added crate</span></td><td>The FR2/FR3/FR6 spine, lifted out of <code>receive_block</code> so both callers drive one body.</td><td class="mono">5.10</td></tr><tr><td><code>ChainHeadsTable::rebuild_from_blocks</code></td><td class="mono">()</td><td><span class="pill added">added crate</span></td><td>Builds the whole table from a finished graph instead of replaying arrivals.</td><td class="mono">5.10</td></tr><tr><td><code>stored_head_tail</code> / <code>set_missing_parent_hash</code></td><td class="mono">Option&lt;u32&gt; / ()</td><td><span class="pill added">added crate</span></td><td>The seam for the one cache field a rebuild cannot derive from the tree.</td><td class="mono">5.10</td></tr><tr><td><code>chain_config::content_end</code></td><td class="mono">-&gt; Option&lt;usize&gt;</td><td><span class="pill added">added crate</span></td><td>The envelope walk, split out of <code>from_payload</code> so a padded payload can use it.</td><td class="mono">5.10</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="acs">
+    <h2>Acceptance criteria &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>AC</th><th>What it requires</th><th>Where it lives</th><th>What covers it</th></tr></thead>
+      <tbody><tr><th scope="row">AC1</th><td>Structural, count-based length recovery; never a trailing-zero scan.</td><td><code>chain-types block.rs content_length</code>, per-type helpers in <code>transaction.rs</code> / <code>balance.rs</code> / <code>chain_config.rs</code></td><td><code>content_length_recovers_*</code> (4), <code>*_is_not_fooled_by_*</code> (2), <code>*_refuses_*</code> (4)</td></tr><tr><th scope="row">AC1b</th><td>The approval payload has no format; fail loudly rather than guess.</td><td><code>PAYLOAD_TYPE_APPROVAL</code> arm, tagged FR12/FR27</td><td><code>content_length_answers_an_empty_approval_and_refuses_a_populated_one</code></td></tr><tr><th scope="row">AC2</th><td>Footprint read once; configuration restored before anything consults it.</td><td><code>initialize_from_storage</code> steps 1&#x2013;2</td><td><code>fr59_restart_rebuilds_and_reaches_ready</code>, <code>fr59_a_control_plane_config_failing_fr7_is_refused</code></td></tr><tr><th scope="row">AC3</th><td>Rebuild at durable indices, structurally, without re-admission.</td><td><code>rebuild_block_tree_from_storage</code> passes 1&#x2013;3</td><td><code>*_scan_does_not_stop_at_the_first_empty_slot</code>, <code>*_links_parents_stored_after_their_children</code></td></tr><tr><th scope="row">AC4</th><td><code>chain_heads</code> and branch bookkeeping rebuilt from the completed tree.</td><td><code>rebuild_from_blocks</code> + rebuild pass 5</td><td><code>fr59_restart_preserves_the_missing_parent_hash_of_a_stored_head</code> (review), <code>*_preserves_side_branches</code></td></tr><tr><th scope="row">AC5</th><td>Collecting unconditionally, then the identical FR2/FR3 spine.</td><td><code>drive_dominant_chain_acquisition</code>, shared with <code>receive_block</code></td><td><code>*_rebuilds_and_reaches_ready</code>, <code>*_stays_collecting_without_a_qualifying_candidate</code></td></tr><tr><th scope="row">AC6</th><td>Mempool empty; intake suspended for the rebuild flow.</td><td>doc contract on <code>initialize_from_storage</code></td><td>None &#x2014; and none possible: <code>Blockchain</code> has no mempool field until Epic&#xA0;7.</td></tr><tr><th scope="row">AC7</th><td>Side branches survive; no silent collapse (FR20).</td><td>rebuild passes 1&#x2013;4</td><td><code>fr59_restart_preserves_side_branches</code></td></tr><tr><th scope="row">AC8</th><td>Equivalence with a fresh node fed the same blocks; not resumable.</td><td>the whole path</td><td><code>fr59_restart_is_equivalent_to_a_fresh_node_fed_the_same_blocks</code> (strengthened in review to compare <code>chain_heads</code> and the projection)</td></tr><tr><th scope="row">AC9</th><td>Resurrected blocks are admitted; the node still converges.</td><td>rebuild pass 1 + <code>initialize_from_storage</code> step 6</td><td><code>*_resurrects_a_deleted_block_and_still_converges</code>, <code>*_cleans_up_an_off_chain_mismatching_config_block</code> (review)</td></tr><tr><th scope="row">AC10</th><td>Replay determinism: same footprint, same tree.</td><td>ascending scan; <code>now</code> only stamps head arrival</td><td><code>fr59_restart_is_deterministic</code> (strengthened in review to compare the per-slot tree and phase)</td></tr><tr><th scope="row">AC11</th><td>A corrupt store is refused, not panicked on; a bad slot is skipped.</td><td><code>RestartRejectReason</code>, the skip arms</td><td><code>*_rejects_a_populated_store_with_an_unreadable_control_plane</code>, <code>*_a_store_whose_every_slot_is_corrupt_is_refused</code> (review), <code>*_skips_a_slot_whose_length_cannot_be_recovered</code></td></tr><tr><th scope="row">AC12</th><td>Correct the stale &#x201C;Story 5.7&#x201D; forward-tags.</td><td>8 corrections in <code>api.rs</code>; <code>epics.md</code>, <code>deferred-work.md</code></td><td>Not testable &#x2014; verified by inspection; the 6 genuine 5.7 references were left intact.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">One BMAD <code>code-review</code> pass over the branch diff, before this page: three adversarial
+      layers &#x2014; Blind Hunter (diff only), Edge Case Hunter (diff plus repository), Acceptance Auditor (diff
+      against the ACs, the PRD and the epic) &#x2014; two of them on a different model than the one that wrote the
+      code. 33 raw findings, 25 after dedup; two dismissed as noise and seven deferred, neither listed here.
+      <b>Three of these were confirmed by running code before being accepted</b>, and the probes were reverted
+      afterwards. C1 is the most damaging and the least visible: it made every restarted node's FR19 parent recovery
+      dead for every disconnected branch, permanently, and none of the thirteen tests written for the story saw it.</p>
+    <article class="finding high"><header><span class="fid">C1</span><h4>A restart destroyed every Stored head's <code>missing_parent_hash</code></h4><span class="state">fixed</span></header><p>Every head was written with the all-zero sentinel and <code>recompute_caches</code> was called with <code>NONE_REF</code>, so the <code>Anchor::Tail</code> arm could never resolve and every sibling candidate was itself zeroed. <code>select_parent_recovery</code> then emitted FR19 requests for a hash that can never resolve &#x2014; permanently, for every disconnected branch. Found by the Acceptance Auditor; invisible to all 13 original tests.</p><p class="res"><span class="lab">Resolution</span><b>Confirmed by execution</b> before acceptance (live <code>0xAB..</code>, post-restart <code>0x00</code>). Rebuild pass&#xA0;5 now seeds each Stored head from its tail point's real <code>previous_hash</code>. Regression test confirmed to fail without the fix.</p></article><article class="finding high"><header><span class="fid">C2</span><h4>The rebuild admitted two genesis blocks; live intake admits one</h4><span class="state">fixed</span></header><p>Pass&#xA0;1 de-duplicates on <code>(sequence, hash)</code>, and the single-genesis guard lives in <code>tier1_admit</code>, which the rebuild bypasses. Two distinct sequence-0 blocks both entered the tree and pass&#xA0;3 anointed whichever sat at the lower slot. Reachable precisely through the resurrection path D2 ratified. Found independently by Blind Hunter and Edge Case Hunter.</p><p class="res"><span class="lab">Resolution</span><b>Confirmed by execution</b> (<code>sequence-0 blocks in rebuilt tree = 2</code>). Pass&#xA0;1 now enforces the rule, first-by-index matching the live first-come behaviour; the false comment was corrected.</p></article><article class="finding high"><header><span class="fid">C3</span><h4>AC9's convergence argument was false for everything off the candidate chain</h4><span class="state">fixed</span></header><p>The two cleanup functions AC9 names each have one caller, both inside <code>if !is_durable_locked()</code> in the spine &#x2014; which a restart never reaches, because step&#xA0;2 restored the lock first. The FR17 intake gate is bypassed too. Off-chain mismatching config blocks survived indefinitely in a bounded table.</p><p class="res"><span class="lab">Resolution</span>Ruled Rv2: step&#xA0;6 runs both cleanups for a restored lock. Regression test confirmed to fail without it. The false claim in the doc comment and in the Completion Notes was corrected.</p></article><article class="finding high"><header><span class="fid">C4</span><h4>Three <code>debug_assert!</code>s were the only guard against a second call</h4><span class="state">fixed</span></header><p><code>initialize_from_storage</code> is public with no one-shot guard. A second call on a node with no durable config re-entered the rebuild: <code>insert_at</code> would overwrite occupied entries and <code>rebuild_from_blocks</code> would interleave duplicate heads &#x2014; all three protections compiled out in exactly the release builds that run on the device. The same class as Story 5.9's ratified finding.</p><p class="res"><span class="lab">Resolution</span>A runtime guard returning <code>Rejected(AlreadyInitialized)</code>, plus a test.</p></article><article class="finding warn"><header><span class="fid">C5</span><h4>A store whose every slot is unreadable reported itself a fresh join</h4><span class="state">fixed</span></header><p>AC11 requires <code>Rejected</code> for &#x201C;a store whose readable slots yield no usable tree&#x201D;. <code>if rebuilt == 0 { StartedCollecting }</code> meant a node whose control plane read fine but whose slots were all corrupt silently discarded its whole chain. Untested in either direction.</p><p class="res"><span class="lab">Resolution</span><code>NoUsableTree</code>, keyed on slots that failed rather than were absent, plus a <code>CorruptSlotsStorage</code> stub &#x2014; <code>MemoryBackend</code> cannot produce <code>IntegrityFailure</code>.</p></article><article class="finding warn"><header><span class="fid">C6</span><h4>The irrevocable lock was taken without verifying the block's FR7 signature</h4><span class="state">fixed</span></header><p><code>load_durable</code> runs structural acceptance only. The <i>revocable</i> tentative path in the same story ran the full FR7 gate; the <i>permanent</i> one did not. Classified by the auditor as &#x201C;satisfies the spec; the spec is the weak link&#x201D;.</p><p class="res"><span class="lab">Resolution</span>Ruled Rv1: the control-plane block passes the same state-free gate before <code>load_durable</code>.</p></article><article class="finding warn"><header><span class="fid">C7</span><h4>Two tests did not test the criteria they cite</h4><span class="state">fixed</span></header><p>The AC8 equivalence test compared neither the <code>node_info</code> projection nor the <code>chain_heads</code> set &#x2014; both named by AC8, and comparing the latter would have caught C1. The AC10 determinism test was one of the five that still passed with the length trim reverted.</p><p class="res"><span class="lab">Resolution</span>Both strengthened: the equivalence test compares <code>chain_heads</code> and the projection; the determinism test compares the per-slot tree, the head set and the phase.</p></article><article class="finding info"><header><span class="fid">C8</span><h4>Surplus tips were dropped by index rather than evicted by policy</h4><span class="state">fixed</span></header><p>When tips exceed <code>MAX_BRANCH_COUNT</code> the loop broke on a full table, silently dropping the highest-index tips, while the comment claimed it matched <code>insert_head</code> &#x2014; which evicts first. <code>select_eviction_victim</code> keys on lowest head sequence then lowest hash.</p><p class="res"><span class="lab">Resolution</span>The rebuild now calls <code>evict_one</code>, so the retained set is policy-selected.</p></article><article class="finding info"><header><span class="fid">C9</span><h4>Three doc claims the control flow did not support, and a deleted doc comment</h4><span class="state">fixed</span></header><p>The AC9 cleanup claim (C3), the pass-3 &#x201C;single-genesis guard&#x201D; comment copied from <code>recover_from_failed_pass</code> where it <i>is</i> true, and a quote attributed to FR59 that is the epics'. Separately, <code>rebuild_from_blocks</code>'s doc had been spliced onto <code>insert_head</code>'s, leaving that function undocumented.</p><p class="res"><span class="lab">Resolution</span>All four corrected.</p></article><article class="finding high"><header><span class="fid">C11</span><h4>A refused restart was ignorable, and ignoring it overwrote the chain</h4><span class="state">fixed</span></header><p>Raised after the review, reading the refusal states off this page. Both <code>ChainConfigUnusable</code> and <code>NoUsableTree</code> leave the node looking exactly like a fresh one &#x2014; empty tree, <code>Collecting</code>, no configuration &#x2014; while durable storage still holds the chain. The refusal protects nothing unless the module stops: measured, a caller that ignored <code>Rejected(_)</code> and kept feeding blocks had <code>next_free_index()</code> hand out slot&#xA0;0, and <code>save_block</code> overwrote a durable block. The node would silently begin destroying the chain it had just failed to load.</p><p class="res"><span class="lab">Resolution</span><code>receive_block</code> answers <code>Rejected(Unstorable)</code> until re-initialization, whose documented meaning is already exactly this. <b>Not</b> <code>NotReady</code>: that is the FR1 phase gate, transient and self-healing, where this is terminal. A per-admission durable-occupancy check was rejected instead &#x2014; FR5/FR19/FR8 deletion is slot <i>release</i>, so a freed slot still reads back occupied and legitimate admissions would be refused. <code>AlreadyInitialized</code> deliberately does not set the flag.</p></article><article class="finding info"><header><span class="fid">C10</span><h4>Minor: a full-capacity scan where presence was the question</h4><span class="state">fixed</span></header><p><code>durable_block_count</code> used <code>.filter(..).count()</code> although the result was only ever compared against zero &#x2014; on the path taken precisely when the device has already suffered a storage fault.</p><p class="res"><span class="lab">Resolution</span>Renamed <code>durable_blocks_present</code>, short-circuiting on <code>.any()</code>.</p></article>
+  </section>
+
+  <section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Each card shows the whole changed item as a diff against <code>main</code>. Lines carrying a
+      <span style="color:var(--accent)">&#x25CF;</span> have a hover note.</p>
+    <section class="filesec" id="f-ct-src-transaction-rs"><header class="fh"><h3>moonblokz-chain-types/src/transaction.rs</h3><span class="badge">+26 / -0</span><p>The variable-length half of the length walk.</p></header><article class="card" id="u-txlen">
+  <header><p class="kicker">added</p><h4><code>payload_content_len</code> &#x2014; walk the declared count</h4><div class="tags"><span class="tag add">AC1</span><span class="tag fr">FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Walks a transaction payload transaction by transaction, using the declared 2-byte count and <code>transaction_size</code>, and returns where the content ends.</p>
+    <p><span class="lab">Why it matters</span>This is the half of the length recovery that cannot be arithmetic: transactions are variable-length, and a complex transaction is variable within that. Everything downstream &#x2014; the block hash, the creator signature preimage, the chain-config content identity &#x2014; is taken over exactly these bytes.</p>
+    <ul class="notes"><li><code>transaction_size</code> already bounds-checks against the slice it is handed, so the running offset can never pass the end of the payload. The existing function was left untouched rather than widened; only a new caller was added beside it.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-chain-types/src/transaction.rs:806</div><div class="code"><div class="cl el">10 doc-comment lines</div>
+<div class="cl add" data-tip="New: the per-payload-type entry point `content_length` dispatches to.">pub(crate) fn payload_content_len(payload: &amp;[u8]) -&gt; Option&lt;usize&gt; {</div>
+<div class="cl add">    // The 2-byte transaction count, matching `TransactionBlockPayloadView`.</div>
+<div class="cl add">    if payload.len() &lt; 2 {</div>
+<div class="cl add">        return None;</div>
+<div class="cl add">    }</div>
+<div class="cl add">    let count = u16::from_le_bytes([payload[0], payload[1]]);</div>
+<div class="cl add">    let mut offset = 2usize;</div>
+<div class="cl add">    for _ in 0..count {</div>
+<div class="cl add">        // `transaction_size` bounds-checks against the slice it is handed, so</div>
+<div class="cl add">        // the running offset can never pass the end of the payload here.</div>
+<div class="cl add" data-tip="`?` on both: an over-running count or an unknown discriminant refuses rather than guessing a length.">        let size = transaction_size(payload.get(offset..)?)?;</div>
+<div class="cl add">        offset += size;</div>
+<div class="cl add">    }</div>
+<div class="cl add">    Some(offset)</div>
+<div class="cl add">}</div></div></div>
+</article></section>
+<section class="filesec" id="f-ct-src-balance-rs"><header class="fh"><h3>moonblokz-chain-types/src/balance.rs</h3><span class="badge">+21 / -0</span><p>The fixed-stride half.</p></header><article class="card" id="u-ballen">
+  <header><p class="kicker">added</p><h4><code>payload_content_len</code> &#x2014; fixed stride, no walk</h4><div class="tags"><span class="tag add">AC1</span><span class="tag fr">FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Balance entries are a fixed 48 bytes behind a 6-byte header, so the length is arithmetic over the declared count.</p>
+    <p><span class="lab">Why it matters</span>Shown because it is the case that looks too simple to get wrong and still has a refusal in it: a declared count that over-runs the buffer must return <code>None</code>, not a length past the slice.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-chain-types/src/balance.rs:20</div><div class="code"><div class="cl el">9 doc-comment lines</div>
+<div class="cl add">pub(crate) fn payload_content_len(payload: &amp;[u8]) -&gt; Option&lt;usize&gt; {</div>
+<div class="cl add">    if payload.len() &lt; BALANCE_HEADER_SIZE {</div>
+<div class="cl add">        return None;</div>
+<div class="cl add">    }</div>
+<div class="cl add">    let count = u16::from_le_bytes([payload[0], payload[1]]) as usize;</div>
+<div class="cl add" data-tip="checked arithmetic: a hostile count cannot wrap into a plausible small length.">    let len = BALANCE_HEADER_SIZE.checked_add(count.checked_mul(NODE_INFO_SIZE)?)?;</div>
+<div class="cl add" data-tip="The declared count claims more entries than the buffer holds.">    if len &gt; payload.len() {</div>
+<div class="cl add">        return None;</div>
+<div class="cl add">    }</div>
+<div class="cl add">    Some(len)</div>
+<div class="cl add">}</div></div></div>
+</article></section>
+<section class="filesec" id="f-ct-src-chain_config-rs"><header class="fh"><h3>moonblokz-chain-types/src/chain_config.rs</h3><span class="badge">+95 / -35</span><p>The envelope walk split so a padded payload can use it without relaxing the strict path.</p></header><article class="card" id="u-cfgend">
+  <header><p class="kicker">added</p><h4><code>content_end</code> &#x2014; the envelope walk, made padding-tolerant</h4><div class="tags"><span class="tag add">AC1</span><span class="tag fr">FR7 / FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The per-entry walk lifted out of <code>from_payload</code>, keeping every validation but dropping the requirement that the buffer end exactly where the signature does.</p>
+    <p><span class="lab">Why it matters</span><code>from_payload</code> asserts <code>offset + SIGNATURE_SIZE == payload.len()</code>, which is what makes the envelope strict &#x2014; and is exactly why it returns <code>None</code> on a padded read-back. Splitting the walk lets the restart path reuse the validation without the exact-length test, instead of relaxing a rule the live path depends on.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> this is the only behaviour-neutrality claim in the chain-types half. The new <code>offset + SIG &gt; len</code> check is subsumed by <code>from_payload</code>'s retained <code>!=</code>, so the strict path is unchanged &#x2014; confirm that reading.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-chain-types/src/chain_config.rs:136</div><div class="code"><div class="cl el">12 doc-comment lines</div>
+<div class="cl add" data-tip="New: the walk, addressable on its own.">pub(crate) fn content_end(payload: &amp;[u8]) -&gt; Option&lt;usize&gt; {</div>
+<div class="cl add">    if payload.len() &lt; CONFIG_VALUE_COUNT_SIZE + moonblokz_crypto::SIGNATURE_SIZE {</div>
+<div class="cl add">        return None;</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    let count = u16::from_le_bytes([payload[0], payload[1]]);</div>
+<div class="cl add">    // One bit per usable identifier (1..=126): a duplicate in either value</div>
+<div class="cl add">    // form is malformed, so the flag bit is masked off before the test.</div>
+<div class="cl add">    let mut seen: u128 = 0;</div>
+<div class="cl add">    let mut offset = CONFIG_VALUE_COUNT_SIZE;</div>
+<div class="cl add"> </div>
+<div class="cl add">    for _ in 0..count {</div>
+<div class="cl add">        if offset + 2 &gt; payload.len() {</div>
+<div class="cl add">            return None;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let key_byte = payload[offset];</div>
+<div class="cl add">        if !is_valid_key_byte(key_byte) {</div>
+<div class="cl add">            return None;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let id_bit = 1u128 &lt;&lt; parameter_id_of(key_byte);</div>
+<div class="cl add">        if seen &amp; id_bit != 0 {</div>
+<div class="cl add">            return None;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        seen |= id_bit;</div>
+<div class="cl add"> </div>
+<div class="cl add">        offset += 2 + payload[offset + 1] as usize;</div>
+<div class="cl add">        if offset &gt; payload.len() {</div>
+<div class="cl add">            return None;</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    // The signature has to fit after the content region, whatever follows it.</div>
+<div class="cl add" data-tip="Weaker than from_payload&#x27;s `!=`: the signature must fit, but the buffer may continue (padding).">    if offset + moonblokz_crypto::SIGNATURE_SIZE &gt; payload.len() {</div>
+<div class="cl add">        return None;</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl add">    Some(offset)</div>
+<div class="cl add">}</div></div></div>
+</article>
+<article class="card" id="u-frompayload">
+  <header><p class="kicker">modified</p><h4><code>from_payload</code> &#x2014; now a wrapper around the walk</h4><div class="tags"><span class="tag mod">AC1</span><span class="tag fr">FR7</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The inlined walk is replaced by a call to <code>content_end</code>; the exact-length assertion stays here, where it belongs.</p>
+    <p><span class="lab">Why it matters</span>The strictness is the point of this constructor &#x2014; a payload with trailing or missing bytes is a different signed byte sequence. Keeping the assertion at this level and the walk below it means the two callers differ in exactly one rule, visibly.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-chain-types/src/chain_config.rs:93</div><div class="code"><div class="cl ctx">    pub fn from_payload(payload: &amp;&#x27;a [u8]) -&gt; Option&lt;Self&gt; {</div>
+<div class="cl del">        if payload.len() &lt; CONFIG_VALUE_COUNT_SIZE + moonblokz_crypto::SIGNATURE_SIZE {</div>
+<div class="cl del">            return None;</div>
+<div class="cl del">        }</div>
+<div class="cl add" data-tip="The walk, and all of its refusals, unchanged.">        let content_len = content_end(payload)?;</div>
+<div class="cl ctx"> </div>
+<div class="cl del">        let count = u16::from_le_bytes([payload[0], payload[1]]);</div>
+<div class="cl del">        // One bit per usable identifier (1..=126): a duplicate in either value</div>
+<div class="cl del">        // form is malformed, so the flag bit is masked off before the test.</div>
+<div class="cl del">        let mut seen: u128 = 0;</div>
+<div class="cl del">        let mut offset = CONFIG_VALUE_COUNT_SIZE;</div>
+<div class="cl del"> </div>
+<div class="cl del">        for _ in 0..count {</div>
+<div class="cl del">            if offset + 2 &gt; payload.len() {</div>
+<div class="cl del">                return None;</div>
+<div class="cl del">            }</div>
+<div class="cl del">            let key_byte = payload[offset];</div>
+<div class="cl del">            if !is_valid_key_byte(key_byte) {</div>
+<div class="cl del">                return None;</div>
+<div class="cl del">            }</div>
+<div class="cl del">            let id_bit = 1u128 &lt;&lt; parameter_id_of(key_byte);</div>
+<div class="cl del">            if seen &amp; id_bit != 0 {</div>
+<div class="cl del">                return None;</div>
+<div class="cl del">            }</div>
+<div class="cl del">            seen |= id_bit;</div>
+<div class="cl del"> </div>
+<div class="cl del">            offset += 2 + payload[offset + 1] as usize;</div>
+<div class="cl del">            if offset &gt; payload.len() {</div>
+<div class="cl del">                return None;</div>
+<div class="cl del">            }</div>
+<div class="cl del">        }</div>
+<div class="cl del"> </div>
+<div class="cl del">        // `content_end` is where the walk stopped. Anything else in the payload</div>
+<div class="cl del">        // must be exactly the signature: a shorter or longer remainder is</div>
+<div class="cl del">        // truncation or padding, and both change the signed byte sequence.</div>
+<div class="cl del">        if offset + moonblokz_crypto::SIGNATURE_SIZE != payload.len() {</div>
+<div class="cl add">        // Anything past the content region must be exactly the signature: a</div>
+<div class="cl add">        // shorter or longer remainder is truncation or padding, and both change</div>
+<div class="cl add">        // the signed byte sequence. This strictness is what makes the envelope</div>
+<div class="cl add">        // exact, and it is why `content_end` is factored out rather than</div>
+<div class="cl add">        // relaxed &#x2014; a padded read-back needs the walk without this test.</div>
+<div class="cl add" data-tip="The retained exact-length test: this is what the padded path must not have.">        if content_len + moonblokz_crypto::SIGNATURE_SIZE != payload.len() {</div>
+<div class="cl ctx">            return None;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        Some(Self {</div>
+<div class="cl ctx">            payload,</div>
+<div class="cl del">            content_len: offset,</div>
+<div class="cl add">            content_len,</div>
+<div class="cl ctx">        })</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-ct-src-block-rs"><header class="fh"><h3>moonblokz-chain-types/src/block.rs</h3><span class="badge">+343 / -0</span><p>The entry point, plus 13 tests. Every test parses from a <i>padded</i> buffer, because that is the only shape the problem occurs in.</p></header><article class="card" id="u-contentlen">
+  <header><p class="kicker">added</p><h4><code>BlockView::content_length</code> &#x2014; the entry point</h4><div class="tags"><span class="tag add">AC1</span><span class="tag add">AC1b</span><span class="tag fr">FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Dispatches on <code>payload_type</code> to the per-type helper, adds the header, and refuses when the result would exceed the slice.</p>
+    <p><span class="lab">Why it matters</span>This is the function the whole story rests on. <code>len()</code> reports how long the borrowed slice is; this reports how long the block actually <i>is</i>. They agree for wire bytes and diverge for a durable read-back, and every hash and signature check downstream is taken over the latter.</p>
+    <ul class="notes"><li>Payload type&#xA0;4 (approval) has no wire format anywhere in the crate. Rather than guess, the arm answers <code>HEADER_SIZE</code> only while the payload is entirely zero &#x2014; the one shape constructible today &#x2014; and <code>None</code> otherwise, so Epic&#xA0;6 breaks loudly here instead of silently hashing a truncated block.</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> the naming hazard. <code>BlockView::len</code>, <code>Block::len</code>, <code>BlockEntry::len</code> and <code>BlockTable::len</code> already mean four different things; this is a fifth length on the same nouns. Confirm every call site picks the one it means.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-chain-types/src/block.rs:239</div><div class="code"><div class="cl el">27 doc-comment lines</div>
+<div class="cl add" data-tip="The structural length, not the slice length.">    pub fn content_length(&amp;self) -&gt; Option&lt;usize&gt; {</div>
+<div class="cl add">        let payload = self.payload();</div>
+<div class="cl add">        let payload_len = match self.payload_type() {</div>
+<div class="cl add">            PAYLOAD_TYPE_TRANSACTION =&gt; crate::transaction::payload_content_len(payload)?,</div>
+<div class="cl add">            PAYLOAD_TYPE_BALANCE =&gt; crate::balance::payload_content_len(payload)?,</div>
+<div class="cl add">            PAYLOAD_TYPE_CHAIN_CONFIG =&gt; crate::chain_config::content_end(payload)?</div>
+<div class="cl add">                .checked_add(moonblokz_crypto::SIGNATURE_SIZE)?,</div>
+<div class="cl add">            // FR12/FR27 &#x2014; Epic 6 must extend this arm when the approval payload</div>
+<div class="cl add">            // gains a format. Answering `HEADER_SIZE` for a non-empty payload</div>
+<div class="cl add">            // would be a guess, and a wrong block hash is worse than a refusal.</div>
+<div class="cl add" data-tip="No format exists for this payload type yet (Epic 6, FR12/FR27).">            PAYLOAD_TYPE_APPROVAL =&gt; {</div>
+<div class="cl add" data-tip="A validity assertion, not the length source: a populated approval payload is undecidable, so refuse.">                if payload.iter().any(|byte| *byte != 0) {</div>
+<div class="cl add">                    return None;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                0</div>
+<div class="cl add">            }</div>
+<div class="cl add">            _ =&gt; return None,</div>
+<div class="cl add">        };</div>
+<div class="cl add"> </div>
+<div class="cl add">        let total = HEADER_SIZE.checked_add(payload_len)?;</div>
+<div class="cl add" data-tip="A computed length past the buffer is incoherence, not a block.">        if total &gt; self.bytes.len() {</div>
+<div class="cl add">            return None;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        Some(total)</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-api-rs"><header class="fh"><h3>moonblokz-blockchain/src/api.rs</h3><span class="badge">+1692 / -269</span><p>The restart itself: outcomes, the six-step entry point, the rebuild, and the spine that moved out of <code>receive_block</code>.</p></header><article class="card" id="u-initoutcome">
+  <header><p class="kicker">modified</p><h4><code>InitOutcome</code> &#x2014; the restart arms arrive</h4><div class="tags"><span class="tag mod">AC5</span><span class="tag fr">FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>ResumedReady</code>, <code>ResumedCollecting</code> and <code>Rejected(_)</code> join the single <code>StartedCollecting</code> that Story&#xA0;5.1 shipped.</p>
+    <p><span class="lab">Why it matters</span>Story 5.1 declared these in prose and shipped none of them &#x2014; the crate's declare-and-tag-forward discipline. This is the story that was tagged.</p>
+    <ul class="notes"><li><code>ResumedCollecting</code> is deliberately not the epics' <code>ResumedProcessing</code> (ruling D3): FR59 persists no phase, the node is in Collecting, and an arm must not contradict the state it reports.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:145</div><div class="code"><div class="cl ctx">pub enum InitOutcome {</div>
+<div class="cl ctx">    /// Storage held no blocks (fresh join): the node stays in `Collecting` as a</div>
+<div class="cl ctx">    /// pure receiver and acquires the chain from the mesh (FR1).</div>
+<div class="cl ctx">    StartedCollecting,</div>
+<div class="cl add">    /// FR59 restart: the tree was rebuilt from durable blocks and the FR2/FR3/FR6</div>
+<div class="cl add">    /// spine carried it to `Ready`.</div>
+<div class="cl add" data-tip="The spine ran and reached Ready.">    ResumedReady,</div>
+<div class="cl add">    /// FR59 restart: the tree was rebuilt, but no candidate segment satisfied the</div>
+<div class="cl add">    /// FR2 stopping condition (or no configuration is held), so the node stays in</div>
+<div class="cl add">    /// `Collecting` and continues ordinary intake until one does.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Named for the phase the node is actually in. The epics text called this</div>
+<div class="cl add">    /// `ResumedProcessing`, inherited from a superseded design in which the</div>
+<div class="cl add">    /// lifecycle phase was persisted; FR59 persists no phase marker and enters</div>
+<div class="cl add">    /// `Collecting` unconditionally, so that name would contradict the state it</div>
+<div class="cl add">    /// reports (Story 5.10, ratified 2026-09-20).</div>
+<div class="cl add" data-tip="Rebuilt, but no candidate qualified - or no configuration is held.">    ResumedCollecting,</div>
+<div class="cl add">    /// FR59 restart: the durable footprint cannot be used to rebuild.</div>
+<div class="cl add" data-tip="A precondition failed. Architecture 3.6: an outcome, never a panic.">    Rejected(RestartRejectReason),</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="u-rejectreason">
+  <header><p class="kicker">added</p><h4><code>RestartRejectReason</code> &#x2014; four ways to refuse</h4><div class="tags"><span class="tag add">AC11</span><span class="tag fr">FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The refusal taxonomy. Two arms came with the story; <code>NoUsableTree</code> and <code>AlreadyInitialized</code> came out of the code review.</p>
+    <p><span class="lab">Why it matters</span>Each names a different thing that is wrong, and the distinction is load-bearing: an unreadable control plane is a different repair from a store whose slots are corrupt, and both differ from a caller bug.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:174</div><div class="code"><div class="cl add">/// Why an FR59 restart refused the durable store (architecture &#xA7;3.6: a failed</div>
+<div class="cl add">/// precondition is a `Rejected` outcome, never a panic).</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl add">#[derive(PartialEq, Eq)]</div>
+<div class="cl add">pub enum RestartRejectReason {</div>
+<div class="cl add">    /// Durable blocks are present but the control plane could not be read, so the</div>
+<div class="cl add">    /// configuration those blocks were validated under cannot be established.</div>
+<div class="cl add">    ControlPlaneUnreadable,</div>
+<div class="cl add">    /// The control plane holds a chain-config block that cannot be used &#x2014; its</div>
+<div class="cl add">    /// envelope does not frame, its node-#0 content signature does not verify,</div>
+<div class="cl add">    /// or the configuration module refused its content. Continuing would run the</div>
+<div class="cl add">    /// chain under a configuration nobody committed to.</div>
+<div class="cl add">    ChainConfigUnusable,</div>
+<div class="cl add">    /// Durable blocks are present but not one of them could be rebuilt &#x2014; every</div>
+<div class="cl add">    /// slot was unreadable or unmeasurable. Reported rather than silently</div>
+<div class="cl add">    /// answering `StartedCollecting`, which would discard the whole chain and</div>
+<div class="cl add">    /// present a damaged node as a fresh one.</div>
+<div class="cl add" data-tip="Review C5: slots were present and none could be rebuilt. Not a fresh join.">    NoUsableTree,</div>
+<div class="cl add">    /// The node has already been initialized. `initialize_from_storage` is a</div>
+<div class="cl add">    /// one-shot boot step; a second call would rebuild over live state.</div>
+<div class="cl add" data-tip="Review C4: a one-shot boot step, guarded at runtime rather than by debug_assert.">    AlreadyInitialized,</div>
+<div class="cl add">}</div></div></div>
+</article>
+<article class="card" id="u-refusedflag">
+  <header><p class="kicker">added</p><h4><code>restart_refused</code> &#x2014; the refusal has to have teeth</h4><div class="tags"><span class="tag add">AC11</span><span class="tag fr">FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One byte recording that a restart refused a store it could not rebuild.</p>
+    <p><span class="lab">Why it matters</span>Added after the review, from reading the refusal states off this page. Both <code>ChainConfigUnusable</code> and <code>NoUsableTree</code> leave the node looking exactly like a fresh one &#x2014; empty tree, <code>Collecting</code>, no configuration &#x2014; while durable storage still holds the chain. The refusal protects nothing unless the module itself stops: a caller that ignored it and kept feeding blocks had <code>next_free_index()</code> hand out slot&#xA0;0, and <code>save_block</code> overwrote a durable block. The node would silently begin destroying the chain it had just failed to load.</p>
+    <ul class="notes"><li>The obvious alternative &#x2014; check durable occupancy per admission instead of remembering the failure &#x2014; does not work. FR5, FR19 and FR8 deletion are all slot <i>release</i>, so a freed slot still reads back as occupied and a perfectly legitimate admission would be refused. That is why this is a remembered fact rather than a derived one.</li><li>This is the story's only RAM cost: the field packs beside the 1-byte <code>lifecycle_phase</code>. It also re-armed the three compile-enforced construction sites, which is how the crate makes a new field impossible to forget.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the flag is never cleared. That is deliberate &#x2014; recovery means re-initializing the node, not resuming it &#x2014; but confirm no caller expects a self-healing node.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:581</div><div class="code"><div class="cl add">    /// FR59 &#x2014; set when [`Self::initialize_from_storage`] refused a durable</div>
+<div class="cl add">    /// store it could not rebuild, and never cleared.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// A refused restart leaves the node looking exactly like a fresh one: empty</div>
+<div class="cl add">    /// tree, `Collecting`, no configuration. The durable store, meanwhile, still</div>
+<div class="cl add">    /// holds the chain. Admitting a block into that state would take</div>
+<div class="cl add">    /// `next_free_index() == 0` and `save_block(0, ..)` would overwrite a</div>
+<div class="cl add">    /// durable block &#x2014; the node would silently begin destroying the chain</div>
+<div class="cl add">    /// it failed to load. The refusal only protects anything if the module stops</div>
+<div class="cl add">    /// accepting work, so it stops here rather than trusting every caller to act</div>
+<div class="cl add">    /// on the outcome.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Checking durable occupancy per admission instead is not an option: FR5,</div>
+<div class="cl add">    /// FR19 and FR8 deletion are all slot *release*, so a freed slot still reads</div>
+<div class="cl add">    /// back as an occupied one and a legitimate admission would be refused.</div>
+<div class="cl add" data-tip="One byte, packed beside lifecycle_phase. Never cleared: recovery is re-initialization.">    restart_refused: bool,</div></div></div>
+</article>
+<article class="card" id="u-initfs">
+  <header><p class="kicker">modified</p><h4><code>initialize_from_storage</code> &#x2014; the <code>todo!()</code> becomes the story</h4><div class="tags"><span class="tag mod">AC2</span><span class="tag mod">AC5</span><span class="tag mod">AC11</span><span class="tag fr">FR59 / FR8 / FR30</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Six ordered steps: refuse a second call, read the control plane once, restore and verify the durable configuration, rebuild the tree, re-establish a tentative if none is held, drive the shared spine, and re-run the FR8 cleanups for a restored lock.</p>
+    <p><span class="lab">Why it matters</span>The ordering is the design. Configuration must precede everything that reads it &#x2014; the FR19/FR46 cadence answers <code>None</code> while unconfigured, so the returned <code>NextCall</code> would be <code>Idle</code> and the restarted node would schedule nothing until its first admission.</p>
+    <ul class="notes"><li>Steps&#xA0;4 and&#xA0;6 are additions no acceptance criterion asked for. Step&#xA0;4 exists because FR8's tentative phase is not durable, so a node that shut down before the lock would come back holding nothing and could never run the derivation &#x2014; which would make AC8's equivalence plainly false for any pre-lock node. Step&#xA0;6 exists because AC9's convergence argument named cleanups that this path never reached (review C3).</li><li>The phase is never restored from storage: FR59 persists no lifecycle marker, and any in-flight processing state from the previous session is discarded.</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> the step order is the whole correctness argument, and three of the six steps were added or moved after the first implementation. Read them as a sequence and ask what each one would break if it ran one position earlier or later.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1265</div><div class="code"><div class="cl el">21 doc-comment lines</div>
+<div class="cl del">    pub fn initialize_from_storage(&amp;mut self, _now: u64) -&gt; CallResult&lt;InitOutcome&gt; {</div>
+<div class="cl del" data-tip="Removed: the Story-5.1 probe, replaced by the control-data-driven rebuild it forward-tagged.">        let has_durable_blocks = self.storage.read_block(0).is_ok();</div>
+<div class="cl del">        if has_durable_blocks {</div>
+<div class="cl del">            // FR59 restart rebuild &#x2014; Story 5.7 reads the retained durable blocks,</div>
+<div class="cl del">            // rebuilds the tree, and runs the FR2/FR3 spine. Not built here.</div>
+<div class="cl del">            todo!(&quot;FR59 restart rebuild from durable storage &#x2014; Story 5.7&quot;);</div>
+<div class="cl el">37 doc-comment lines</div>
+<div class="cl add">    pub fn initialize_from_storage(&amp;mut self, now: u64) -&gt; CallResult&lt;InitOutcome&gt; {</div>
+<div class="cl add">        // Step 0 &#x2014; this is a one-shot boot step (AR6 / architecture &#xA7;3.6). A</div>
+<div class="cl add">        // second call would rebuild over live state: `insert_at` would overwrite</div>
+<div class="cl add">        // occupied entries and `rebuild_from_blocks` would interleave duplicate</div>
+<div class="cl add">        // head entries, both guarded only by `debug_assert!`s that compile out</div>
+<div class="cl add">        // in exactly the release builds that run on the device. Refused at</div>
+<div class="cl add">        // runtime instead.</div>
+<div class="cl add" data-tip="Review C4: the one-shot guard. debug_assert! compiles out in the builds that run on the device.">        if self.blocks.len() != 0 || !matches!(self.lifecycle_phase, LifecyclePhase::Collecting) {</div>
+<div class="cl add">            return (</div>
+<div class="cl add">                InitOutcome::Rejected(RestartRejectReason::AlreadyInitialized),</div>
+<div class="cl add">                NextCall::Idle,</div>
+<div class="cl add">            );</div>
+<div class="cl ctx">        }</div>
+<div class="cl del">        // Fresh join: empty durable storage &#x2192; remain a pure receiver (FR1).</div>
+<div class="cl del">        (InitOutcome::StartedCollecting, NextCall::Idle)</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Step 1 &#x2014; the durable footprint, read exactly once.</div>
+<div class="cl add">        //</div>
+<div class="cl add">        // A store whose control plane was never initialized is indistinguishable</div>
+<div class="cl add">        // from a fresh node, so it is only an error when blocks are actually</div>
+<div class="cl add">        // present: then the node would be rebuilding a chain without knowing the</div>
+<div class="cl add">        // configuration those blocks were accepted under.</div>
+<div class="cl add">        let control = match self.storage.load_control_data() {</div>
+<div class="cl add">            Ok(control) =&gt; control,</div>
+<div class="cl add">            Err(_) =&gt; {</div>
+<div class="cl add">                return if !self.durable_blocks_present() {</div>
+<div class="cl add">                    (InitOutcome::StartedCollecting, NextCall::Idle)</div>
+<div class="cl add">                } else {</div>
+<div class="cl add" data-tip="Post-review: every refusal that leaves an unrebuilt durable store arms the intake guard. AlreadyInitialized deliberately does not.">                    self.restart_refused = true;</div>
+<div class="cl add">                    (</div>
+<div class="cl add">                        InitOutcome::Rejected(RestartRejectReason::ControlPlaneUnreadable),</div>
+<div class="cl add">                        NextCall::Idle,</div>
+<div class="cl add">                    )</div>
+<div class="cl add">                };</div>
+<div class="cl add">            }</div>
+<div class="cl add">        };</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Step 2 &#x2014; re-establish the FR8/FR54 durable lock before the scan.</div>
+<div class="cl add">        //</div>
+<div class="cl add">        // `chain_configuration.is_some()` is the **only** durable evidence of the</div>
+<div class="cl add">        // lock: no boolean is persisted. Ordering matters three ways, all</div>
+<div class="cl add">        // pointing here: the FR19/FR46 cadence is `None` while unconfigured (so</div>
+<div class="cl add">        // the returned `NextCall` would be `Idle`), `enforceable_block_size_limit`</div>
+<div class="cl add">        // answers the structural ceiling until a lock exists, and the FR2 gate</div>
+<div class="cl add">        // below refuses to run the derivation unconfigured.</div>
+<div class="cl add">        let mut restored_durable_config = false;</div>
+<div class="cl add">        if let Some(config_block) = control.chain_configuration.as_ref() {</div>
+<div class="cl add">            let bytes = config_block.serialized_bytes();</div>
+<div class="cl add">            // The control plane stores the block zero-padded to the slot width</div>
+<div class="cl add">            // and records no length, exactly like a block slot, so the payload</div>
+<div class="cl add">            // has to come from the recovered exact length &#x2014; never from</div>
+<div class="cl add">            // `serialized_bytes().len()`.</div>
+<div class="cl add">            let Some(view) = Self::exact_view(bytes) else {</div>
+<div class="cl add" data-tip="Post-review: every refusal that leaves an unrebuilt durable store arms the intake guard. AlreadyInitialized deliberately does not.">                self.restart_refused = true;</div>
+<div class="cl add">                return (</div>
+<div class="cl add">                    InitOutcome::Rejected(RestartRejectReason::ChainConfigUnusable),</div>
+<div class="cl add">                    NextCall::Idle,</div>
+<div class="cl add">                );</div>
+<div class="cl add">            };</div>
+<div class="cl add">            // FR7 before an irrevocable commitment (review decision, 2026-09-21).</div>
+<div class="cl add">            // `load_durable` runs the module&#x27;s structural acceptance and no</div>
+<div class="cl add">            // signature check, so without this the node would take a permanent</div>
+<div class="cl add">            // FR8/FR54 lock on the control plane&#x27;s word alone &#x2014; while the</div>
+<div class="cl add">            // *revocable* tentative path below verifies. The control plane&#x27;s</div>
+<div class="cl add">            // CRC32 is bit-rot detection, explicitly not tamper resistance, and</div>
+<div class="cl add">            // `node_zero_public_key` is a construction parameter precisely so a</div>
+<div class="cl add">            // corrupted store cannot supply its own trust anchor.</div>
+<div class="cl add" data-tip="Review C6 / ruling Rv1: FR7 before an irrevocable commitment, matching the revocable path.">            if tier1_chain_config_block(&amp;view, &amp;self.node_zero_public_key, &amp;self.crypto).is_err() {</div>
+<div class="cl add" data-tip="Post-review: every refusal that leaves an unrebuilt durable store arms the intake guard. AlreadyInitialized deliberately does not.">                self.restart_refused = true;</div>
+<div class="cl add">                return (</div>
+<div class="cl add">                    InitOutcome::Rejected(RestartRejectReason::ChainConfigUnusable),</div>
+<div class="cl add">                    NextCall::Idle,</div>
+<div class="cl add">                );</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let payload = view.payload();</div>
+<div class="cl add">            if self.chain_config.load_durable(payload).is_err() {</div>
+<div class="cl add" data-tip="Post-review: every refusal that leaves an unrebuilt durable store arms the intake guard. AlreadyInitialized deliberately does not.">                self.restart_refused = true;</div>
+<div class="cl add">                return (</div>
+<div class="cl add">                    InitOutcome::Rejected(RestartRejectReason::ChainConfigUnusable),</div>
+<div class="cl add">                    NextCall::Idle,</div>
+<div class="cl add">                );</div>
+<div class="cl add">            }</div>
+<div class="cl add">            self.reset_vote_engine();</div>
+<div class="cl add">            restored_durable_config = true;</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Step 3 &#x2014; rebuild the tree, its linkage and its heads.</div>
+<div class="cl add" data-tip="`unusable` is what separates a damaged store from an empty one.">        let RebuildStats { admitted, unusable } = self.rebuild_block_tree_from_storage(now);</div>
+<div class="cl add">        if admitted == 0 {</div>
+<div class="cl add">            let outcome = if unusable != 0 {</div>
+<div class="cl add">                // Slots were present and not one of them could be rebuilt. This</div>
+<div class="cl add">                // is a damaged store, not an empty one; answering</div>
+<div class="cl add">                // `StartedCollecting` here would discard the node&#x27;s whole chain</div>
+<div class="cl add">                // and present it as fresh.</div>
+<div class="cl add" data-tip="Post-review: every refusal that leaves an unrebuilt durable store arms the intake guard. AlreadyInitialized deliberately does not.">                self.restart_refused = true;</div>
+<div class="cl add" data-tip="Review C5: slots were there and none rebuilt - refuse rather than discard the chain silently.">                InitOutcome::Rejected(RestartRejectReason::NoUsableTree)</div>
+<div class="cl add" data-tip="Keyed on the restore having happened, not on is_durable_locked() - which is also true for a node built already-locked.">            } else if restored_durable_config {</div>
+<div class="cl add">                // No blocks, but a configuration *was* restored from the control</div>
+<div class="cl add">                // plane: something was resumed, and the node is not the pure</div>
+<div class="cl add">                // receiver `StartedCollecting` promises &#x2014; it will refuse any</div>
+<div class="cl add">                // chain-config that disagrees with the lock it now holds. Keyed</div>
+<div class="cl add">                // on the restore actually having happened, not on</div>
+<div class="cl add">                // `is_durable_locked()`, which is also true for a node</div>
+<div class="cl add">                // constructed already-locked and never restarted.</div>
+<div class="cl add">                InitOutcome::ResumedCollecting</div>
+<div class="cl add">            } else {</div>
+<div class="cl add">                InitOutcome::StartedCollecting</div>
+<div class="cl add">            };</div>
+<div class="cl add">            return (outcome, self.next_parent_recovery_call());</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Step 4 &#x2014; FR8 tentative re-establishment.</div>
+<div class="cl add">        //</div>
+<div class="cl add">        // A node that shut down before the durable lock held its configuration</div>
+<div class="cl add">        // only tentatively, and the tentative is not persisted. Nothing in the</div>
+<div class="cl add">        // rebuild path re-loads it, because the rebuild deliberately does not go</div>
+<div class="cl add">        // through `tier1_admit`. Without this the restarted node would hold no</div>
+<div class="cl add">        // configuration at all, the FR2 gate would refuse, and it could not</div>
+<div class="cl add">        // converge until some *new* chain-config block happened to arrive &#x2014;</div>
+<div class="cl add">        // while a fresh node fed the same blocks would adopt one immediately.</div>
+<div class="cl add">        // That gap would break the FR59 equivalence the whole story is about.</div>
+<div class="cl add" data-tip="Step 4: the FR8 tentative is not durable, so re-adopt one from the retained tree.">        if self.chain_config.active_configuration().is_none() {</div>
+<div class="cl add">            self.reestablish_tentative_chain_config();</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Step 5 &#x2014; the identical acquisition spine a fresh join runs.</div>
+<div class="cl add">        if self.chain_config.active_configuration().is_some() {</div>
+<div class="cl add" data-tip="The identical spine a fresh join drives - shared body, not a copy.">            self.drive_dominant_chain_acquisition();</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Step 6 &#x2014; the FR8 lock-time cleanups, for a lock that was *restored*</div>
+<div class="cl add">        // rather than newly taken (review decision, 2026-09-21).</div>
+<div class="cl add">        //</div>
+<div class="cl add">        // Both cleanups sit behind `if !is_durable_locked()` in the spine, so a</div>
+<div class="cl add">        // restart that restored the lock in step 2 never reaches them &#x2014; and the</div>
+<div class="cl add">        // FR17 intake gate that would otherwise catch a post-lock mismatching</div>
+<div class="cl add">        // config block is bypassed too, because the rebuild does not go through</div>
+<div class="cl add">        // `tier1_admit`. Without this, AC9&#x27;s convergence argument is only half</div>
+<div class="cl add">        // true: a mismatching config block or an FR9-oversized block that is</div>
+<div class="cl add">        // *off* the candidate chain is never re-condemned and occupies a slot in</div>
+<div class="cl add">        // the bounded table forever. On the candidate chain the FR3/FR6 pass plus</div>
+<div class="cl add">        // FR5 recovery already handle it.</div>
+<div class="cl add" data-tip="Step 6 / ruling Rv2: the FR8 cleanups the spine skips when the lock was restored rather than taken.">        if self.chain_config.is_durable_locked() {</div>
+<div class="cl add">            self.delete_mismatching_chain_config_blocks();</div>
+<div class="cl add">            self.reevaluate_retained_blocks_against_lock();</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        let outcome = if self.is_ready() {</div>
+<div class="cl add">            InitOutcome::ResumedReady</div>
+<div class="cl add">        } else {</div>
+<div class="cl add">            InitOutcome::ResumedCollecting</div>
+<div class="cl add">        };</div>
+<div class="cl add">        (outcome, self.next_parent_recovery_call())</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="u-exactview">
+  <header><p class="kicker">added</p><h4><code>exact_view</code> &#x2014; every restart read goes through here</h4><div class="tags"><span class="tag add">AC1</span><span class="tag add">AC3</span><span class="tag fr">FR59 / FR6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Parse the padded slot, ask the block how long it really is, then re-parse the trimmed prefix.</p>
+    <p><span class="lab">Why it matters</span>Three lines, and the whole prerequisite lands on them. A view over the raw slot hashes the padding too, so the <code>(sequence, hash)</code> index, <code>find_parent</code> and every FR6 byte-exact check would be computed over the wrong bytes. Reverting this trim fails 8 of the 13 original restart tests.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1465</div><div class="code"><div class="cl el">9 doc-comment lines</div>
+<div class="cl add">    fn exact_view(bytes: &amp;[u8]) -&gt; Option&lt;BlockView&lt;&#x27;_&gt;&gt; {</div>
+<div class="cl add">        let probe = BlockView::from_bytes(bytes).ok()?;</div>
+<div class="cl add" data-tip="The structural length; `None` propagates as &#x27;skip this slot&#x27;.">        let exact = probe.content_length()?;</div>
+<div class="cl add" data-tip="Re-parse the trimmed prefix: this view hashes correctly.">        BlockView::from_bytes(bytes.get(..exact)?).ok()</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-scanlimit">
+  <header><p class="kicker">added</p><h4><code>durable_scan_limit</code> &#x2014; the first caller of <code>capacity()</code></h4><div class="tags"><span class="tag add">AC3</span><span class="tag fr">FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The scan runs to <code>min(storage.capacity(), MAX_BLOCKS)</code>.</p>
+    <p><span class="lab">Why it matters</span><code>StorageTrait</code> exposes no enumeration at all &#x2014; the only primitive is reading index by index &#x2014; and <code>capacity()</code> had no caller anywhere in the crate before this story. The table bound matters because <code>blocks[i]</code> and <code>storage_index = i</code> are the same slot: a slot the table cannot address could not have been written by this node.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1490</div><div class="code"><div class="cl add">    /// Upper bound for a durable scan: the storage&#x27;s slot capacity, never past</div>
+<div class="cl add">    /// the in-memory table (`blocks[i] &lt;-&gt; storage_index = i` is 1:1, so a slot</div>
+<div class="cl add">    /// the table cannot address could not have been written by this node).</div>
+<div class="cl add">    fn durable_scan_limit(&amp;self) -&gt; u32 {</div>
+<div class="cl add" data-tip="First use in the crate; the storage seam had no iterator.">        let capacity = self.storage.capacity();</div>
+<div class="cl add">        let table = MAX_BLOCKS as u32;</div>
+<div class="cl add">        if capacity &lt; table { capacity } else { table }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-rebuild">
+  <header><p class="kicker">added</p><h4><code>rebuild_block_tree_from_storage</code> &#x2014; five passes over the slots</h4><div class="tags"><span class="tag add">AC3</span><span class="tag add">AC4</span><span class="tag add">AC7</span><span class="tag add">AC9</span><span class="tag fr">FR59 / FR11 / FR19 / FR20</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Materialize every readable slot at its own index; resolve parent linkage in a second pass; re-establish the genesis anchor; build <code>chain_heads</code> from the finished graph; seed the missing-parent caches.</p>
+    <p><span class="lab">Why it matters</span>Linkage is a second pass because durable slot order is not topological &#x2014; a parent can live at a higher index than its child, and a one-pass rebuild would silently orphan it. Pass&#xA0;5 exists because the missing-parent hash is the one cache field that cannot be derived from the tree: <code>BlockEntry</code> holds a block's own hash and its parent <i>index</i>, never its <code>previous_hash</code>.</p>
+    <ul class="notes"><li>No Tier-1 re-run. Every byte in a slot got there through <code>tier1_admit</code>, which persists only after the gate passes, so re-verifying N Schnorr signatures at boot buys nothing the FR6 pass does not redo for the candidate it adopts.</li><li>Blocks land at their own durable index via <code>insert_at(i, ..)</code>, never <code>next_free_index()</code>: the 1:1 identity with <code>storage_index</code> is what makes slot release equal durable deletion everywhere else in the crate.</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> the two review findings both lived in this function. C2 &#x2014; the single-genesis rule belongs to <code>tier1_admit</code> and had to be restated here. C1 &#x2014; pass&#xA0;5 did not exist, and without it FR19 parent recovery is dead for every disconnected branch, silently and forever.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1499</div><div class="code"><div class="cl el">31 doc-comment lines</div>
+<div class="cl add">    fn rebuild_block_tree_from_storage(&amp;mut self, now: u64) -&gt; RebuildStats {</div>
+<div class="cl add">        let limit = self.durable_scan_limit();</div>
+<div class="cl add">        let mut admitted = 0usize;</div>
+<div class="cl add">        let mut unusable = 0usize;</div>
+<div class="cl add">        let mut genesis_admitted = false;</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Pass 1 &#x2014; materialize every readable slot at its own index. Parent</div>
+<div class="cl add">        // linkage is deliberately left unresolved: durable slot order is not</div>
+<div class="cl add">        // topological, so a parent may live at a higher index than its child.</div>
+<div class="cl add">        for idx in 0..limit {</div>
+<div class="cl add">            // A slot that cannot be read (`BlockAbsent` for an empty one;</div>
+<div class="cl add">            // `IntegrityFailure`, which only the rp2040 backend can produce) or</div>
+<div class="cl add">            // whose payload does not frame coherently enough to measure is</div>
+<div class="cl add">            // skipped rather than fatal &#x2014; one bad slot must not cost the node</div>
+<div class="cl add">            // its chain. `InvalidIndex` cannot occur: the scan is already bounded</div>
+<div class="cl add">            // by `capacity()`.</div>
+<div class="cl add">            //</div>
+<div class="cl add">            // FR64 &#x2014; the skipped-slot count is a structured-log event, not a</div>
+<div class="cl add">            // field: surfacing it would mean carrying a counter no caller reads</div>
+<div class="cl add">            // until Epic 11 builds the log sink. Emission point marked here.</div>
+<div class="cl add">            let padded = match self.storage.read_block(idx) {</div>
+<div class="cl add">                Ok(block) =&gt; block,</div>
+<div class="cl add">                // An empty slot is not damage; anything else is.</div>
+<div class="cl add" data-tip="An empty slot is not damage; anything else is counted.">                Err(StorageError::BlockAbsent) =&gt; continue,</div>
+<div class="cl add">                Err(_) =&gt; {</div>
+<div class="cl add">                    unusable += 1;</div>
+<div class="cl add">                    continue;</div>
+<div class="cl add">                }</div>
+<div class="cl add">            };</div>
+<div class="cl add">            let Some(view) = Self::exact_view(padded.serialized_bytes()) else {</div>
+<div class="cl add">                unusable += 1;</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            let hash = view.hash();</div>
+<div class="cl add">            let sequence = view.sequence();</div>
+<div class="cl add"> </div>
+<div class="cl add">            // The single-genesis rule, which lives in `tier1_admit` and is</div>
+<div class="cl add">            // therefore bypassed by this path. Pass 1 de-duplicates on</div>
+<div class="cl add">            // `(sequence, hash)`, so two *distinct* sequence-0 blocks would both</div>
+<div class="cl add">            // insert and pass 3 would anoint whichever sat at the lower slot &#x2014;</div>
+<div class="cl add">            // a state live intake can never produce. Reachable exactly through</div>
+<div class="cl add">            // the AC9 resurrection of a condemned genesis whose slot was never</div>
+<div class="cl add">            // reused. First by index wins, matching the live first-come rule.</div>
+<div class="cl add" data-tip="Review C2: the single-genesis rule, which tier1_admit owns and this path bypasses.">            if sequence == 0 {</div>
+<div class="cl add">                if genesis_admitted {</div>
+<div class="cl add">                    continue;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                genesis_admitted = true;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            // FR11: the tree must never hold the same (sequence, hash) twice &#x2014;</div>
+<div class="cl add">            // cheap insurance against a corrupt store, and what `insert_at`</div>
+<div class="cl add">            // debug-asserts.</div>
+<div class="cl add">            if sequence == NONE_REF || self.blocks.find(sequence, &amp;hash).is_some() {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add"> </div>
+<div class="cl add">            let mut entry = BlockEntry::new(hash, NONE_REF, sequence);</div>
+<div class="cl add">            entry.set_status(BlockStatus::Stored);</div>
+<div class="cl add">            entry.set_len(view.len() as u16);</div>
+<div class="cl add">            entry.set_payload_type(view.payload_type());</div>
+<div class="cl add" data-tip="At the durable index - blocks[i] and storage_index = i are the same slot.">            self.blocks.insert_at(idx, entry);</div>
+<div class="cl add">            admitted += 1;</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Pass 2 &#x2014; resolve parent linkage now that every block is present.</div>
+<div class="cl add">        for idx in 0..limit {</div>
+<div class="cl add">            if self.blocks.get(idx).is_none() {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let Ok(padded) = self.storage.read_block(idx) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            let Some(view) = Self::exact_view(padded.serialized_bytes()) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            let Ok(prev_hash) = &lt;[u8; 32]&gt;::try_from(view.previous_hash()) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add" data-tip="Pass 2: durable order is not topological, so linkage waits until every block is present.">            if let Some(parent) = self.blocks.find_parent(&amp;prev_hash, view.sequence()) {</div>
+<div class="cl add">                self.blocks.resolve_parent_ref(idx, parent);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Pass 3 &#x2014; re-establish the genesis anchor, the same way the FR5</div>
+<div class="cl add">        // recovery re-establishes it after a deletion: the single surviving</div>
+<div class="cl add">        // sequence-0 block is the active-chain root. `chain_heads` needs this</div>
+<div class="cl add">        // before it classifies heads, because a head is Connected only if it</div>
+<div class="cl add">        // walks to a block flagged on-active-chain.</div>
+<div class="cl add">        self.active_chain_head_idx = NONE_REF;</div>
+<div class="cl add">        for idx in 0..limit {</div>
+<div class="cl add">            if self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(idx)</div>
+<div class="cl add">                .is_some_and(|entry| entry.sequence() == 0)</div>
+<div class="cl add">            {</div>
+<div class="cl add" data-tip="The genesis anchor, re-established exactly as the FR5 recovery re-establishes it.">                self.blocks.set_on_active_chain(idx, true);</div>
+<div class="cl add">                self.active_chain_head_idx = idx;</div>
+<div class="cl add">                break; // the single-genesis guard admits at most one block #0</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Pass 4 &#x2014; heads and branch bookkeeping from the finished graph.</div>
+<div class="cl add">        self.chain_heads</div>
+<div class="cl add">            .rebuild_from_blocks(&amp;mut self.blocks, now, self.active_chain_head_idx);</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Pass 5 &#x2014; seed each Stored head&#x27;s missing-parent cache.</div>
+<div class="cl add">        //</div>
+<div class="cl add">        // This is the one `chain_heads` cache field a rebuild cannot derive from</div>
+<div class="cl add">        // the tree: `BlockEntry` holds a block&#x27;s own hash and its parent *index*,</div>
+<div class="cl add">        // never its `previous_hash`. Left unseeded, every Stored head keeps the</div>
+<div class="cl add">        // all-zero sentinel and `select_parent_recovery` emits FR19 requests for</div>
+<div class="cl add">        // a hash that can never resolve &#x2014; for the lifetime of the node. The</div>
+<div class="cl add">        // crate warns about exactly that state twice already.</div>
+<div class="cl add">        for slot in 0..MAX_BRANCH_COUNT {</div>
+<div class="cl add">            let Some(tail_idx) = self.chain_heads.stored_head_tail(slot) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add" data-tip="Review C1: the one cache field a rebuild cannot derive from the tree.">            let Some(prev_hash) = self.previous_hash_of(tail_idx) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            self.chain_heads.set_missing_parent_hash(slot, &amp;prev_hash);</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        RebuildStats { admitted, unusable }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-prevhash">
+  <header><p class="kicker">added</p><h4><code>previous_hash_of</code> &#x2014; the read pass&#xA0;5 needs</h4><div class="tags"><span class="tag add">AC4</span><span class="tag fr">FR19</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Reads a slot, trims it, and hands back the block's <code>previous_hash</code>.</p>
+    <p><span class="lab">Why it matters</span>Added by the code review. The value was already in hand during pass&#xA0;2 and thrown away; recovering it is what keeps a restarted node's FR19 parent recovery pointed at a hash that can actually resolve.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1656</div><div class="code"><div class="cl add">    /// The `previous_hash` of the block in durable slot `idx`, trimmed to its</div>
+<div class="cl add">    /// recovered exact length. `None` when the slot cannot be read or measured.</div>
+<div class="cl add">    fn previous_hash_of(&amp;self, idx: u32) -&gt; Option&lt;[u8; 32]&gt; {</div>
+<div class="cl add">        let padded = self.storage.read_block(idx).ok()?;</div>
+<div class="cl add" data-tip="Trimmed, because previous_hash is read by offset and the padded slot parses the same - but the hash it belongs to would not.">        let view = Self::exact_view(padded.serialized_bytes())?;</div>
+<div class="cl add">        &lt;[u8; 32]&gt;::try_from(view.previous_hash()).ok()</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-tentative">
+  <header><p class="kicker">added</p><h4><code>reestablish_tentative_chain_config</code> &#x2014; the unrequested step</h4><div class="tags"><span class="tag add">AC8</span><span class="tag fr">FR8 / FR59</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>When no durable configuration was restored, adopt one tentatively from the lowest-indexed retained chain-config block that passes the FR7 gate and the module's acceptance.</p>
+    <p><span class="lab">Why it matters</span>No acceptance criterion asked for this, and it is still required. FR8's tentative phase is not durable and the rebuild deliberately does not go through <code>tier1_admit</code>, so without it a node that shut down before the lock comes back holding nothing: the FR2 gate refuses the derivation, the scheduler sits idle, and it cannot converge until some new config block happens to arrive &#x2014; while a fresh node fed the same blocks adopts one immediately. AC8's equivalence would simply be false.</p>
+    <ul class="notes"><li>FR8 defines the tentative as &#x201C;the first&#x201D; such block, which is arrival-ordered &#x2014; and arrival order is exactly what a restart has lost. Lowest durable index substitutes: deterministic, and sufficient for the property Story&#xA0;5.9 already established is the one FR8 can guarantee across orderings (convergence on the same end state, not identity of the intermediate tentative).</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> this re-admits configuration content without going through intake. Confirm the two residuals recorded as deferred: it does not re-assert <code>accept_content</code> over the <i>other</i> retained config blocks, and it can adopt from a block the previous session had deleted.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1664</div><div class="code"><div class="cl el">17 doc-comment lines</div>
+<div class="cl add">    fn reestablish_tentative_chain_config(&amp;mut self) {</div>
+<div class="cl add">        let limit = self.durable_scan_limit();</div>
+<div class="cl add">        for idx in 0..limit {</div>
+<div class="cl add">            let is_config = self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(idx)</div>
+<div class="cl add">                .is_some_and(|entry| entry.payload_type() == PAYLOAD_TYPE_CHAIN_CONFIG);</div>
+<div class="cl add">            if !is_config {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let Ok(padded) = self.storage.read_block(idx) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            let Some(view) = Self::exact_view(padded.serialized_bytes()) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            // The same state-free FR7 gate the intake path uses, so the two</div>
+<div class="cl add">            // cannot drift.</div>
+<div class="cl add" data-tip="The same state-free FR7 gate the intake path uses, so the two cannot drift.">            if tier1_chain_config_block(&amp;view, &amp;self.node_zero_public_key, &amp;self.crypto).is_err() {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Tentative, never promoted: a restart restores a lock, it does not create one.">            if self.chain_config.load_tentative(view.payload()).is_ok() {</div>
+<div class="cl add">                self.tentative_config_block_idx = idx;</div>
+<div class="cl add">                self.reset_vote_engine();</div>
+<div class="cl add">                return;</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-drive">
+  <header><p class="kicker">modified</p><h4><code>receive_block</code> &#x2014; the spine moves out</h4><div class="tags"><span class="tag mod">AC5</span><span class="tag fr">FR59 / FR2</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The FR2/FR3/FR6 acquisition loop leaves <code>receive_block</code> and becomes <code>drive_dominant_chain_acquisition</code>; the entry gate stays at this call site.</p>
+    <p><span class="lab">Why it matters</span>FR59 requires the restart to reuse the identical acquisition, reconstruction and validation paths, with no separate restart-only logic. Sharing one body makes that true by construction rather than by review discipline &#x2014; a copy would drift the first time either path changed.</p>
+    <ul class="notes"><li>The extraction was verified behaviour-neutral on its own, before any restart code was written: 197/197 green with the call in place and nothing else changed.</li><li>The gate (<code>AcceptedSilently</code>, Collecting, configured) stays here because the two callers have different reasons to be there; both must hold the same two invariants on entry, which the extracted body now debug-asserts.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> a move is the easiest place to change something by accident. The collapsed run below is the moved body; diff it against the new function if you want the move proved rather than asserted.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1921</div><div class="code"><div class="cl ctx">    pub fn receive_block(</div>
+<div class="cl ctx">        &amp;mut self,</div>
+<div class="cl ctx">        block: BlockView&lt;&#x27;_&gt;,</div>
+<div class="cl ctx">        now: u64,</div>
+<div class="cl ctx">    ) -&gt; CallResult&lt;ReceiveBlockOutcome&gt; {</div>
+<div class="cl ctx">        // FR60 window if Ready+available (Epic 9); any `Err` &#x2192; no window &#x2192; FR60 skipped.</div>
+<div class="cl add">        // A refused restart leaves an empty tree over a populated durable store,</div>
+<div class="cl add">        // so `next_free_index()` would hand out slot 0 and `save_block` would</div>
+<div class="cl add">        // overwrite a durable block: the node would silently start destroying</div>
+<div class="cl add">        // the chain it failed to load. Refuse operationally. `Unstorable`</div>
+<div class="cl add">        // already means &quot;the block may be perfectly valid but could not be</div>
+<div class="cl add">        // stored&quot;, which is exactly the situation.</div>
+<div class="cl add">        //</div>
+<div class="cl add">        // Deliberately **not** `NotReady`: that is the FR1 phase gate, which is</div>
+<div class="cl add">        // transient and self-healing, while this is terminal and needs an</div>
+<div class="cl add">        // operator. `ReceiveBlockOutcome` has no such arm in any case, because</div>
+<div class="cl add">        // FR1 keeps block intake active while Collecting.</div>
+<div class="cl add" data-tip="Post-review: after a refused restart, admitting anything would overwrite a durable block. Unstorable, not NotReady - see the field&#x27;s card.">        if self.restart_refused {</div>
+<div class="cl add">            return (</div>
+<div class="cl add" data-tip="An operational refusal that already means &#x27;valid block, could not be stored&#x27;. FR1 keeps intake active, so there is no NotReady arm here.">                ReceiveBlockOutcome::Rejected(RejectReason::Unstorable),</div>
+<div class="cl add">                NextCall::Idle,</div>
+<div class="cl add">            );</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl ctx">        let window = self.active_snake_chain_window().ok();</div>
+<div class="cl ctx">        let outcome = classify_block(self, &amp;block, window, now);</div>
+<div class="cl ctx">        // FR2 dominant-chain acquisition (Story 5.2): a successful collecting-phase</div>
+<div class="cl ctx">        // admission may complete a candidate segment. Evaluate the stopping</div>
+<div class="cl ctx">        // condition and, on success, transition Collecting&#x2192;Processing. Runs only</div>
+<div class="cl ctx">        // after a real admission (not on duplicate/reject) and only while</div>
+<div class="cl ctx">        // Collecting (Processing/Ready never re-trigger). `AcceptedSilently` is</div>
+<div class="cl ctx">        // currently the sole accept outcome; when Epic 6/8 add `AcceptedAndSend*`</div>
+<div class="cl ctx">        // accept variants they must be included in this gate (else a block admitted</div>
+<div class="cl ctx">        // under them would miss the transition).</div>
+<div class="cl ctx">        //</div>
+<div class="cl ctx">        // The configuration is part of the gate (Story 5.8): the FR3 derivation</div>
+<div class="cl ctx">        // reads the FR37 vote parameters, so without a loaded configuration the</div>
+<div class="cl ctx">        // pass would run on `vote_parameters`&#x27; inert baseline and produce a</div>
+<div class="cl ctx">        // projection the node would then go `Ready` on. Specification &#xA7;5.2: the</div>
+<div class="cl ctx">        // block is simply not advanced past the last stage that needs no</div>
+<div class="cl ctx">        // configuration-derived parameter &#x2014; it stays admitted, the node stays</div>
+<div class="cl ctx">        // `Collecting`, and the next admission after a configuration loads</div>
+<div class="cl ctx">        // re-evaluates FR2 over the same tree. Gated here rather than inside</div>
+<div class="cl ctx">        // `run_processing_pass`, because a refusal there is a `ProcessingError`</div>
+<div class="cl ctx">        // and would trigger the FR5 recovery&#x27;s block deletion &#x2014; punishing a block</div>
+<div class="cl ctx">        // for the node&#x27;s own missing configuration.</div>
+<div class="cl ctx">        if outcome == ReceiveBlockOutcome::AcceptedSilently</div>
+<div class="cl ctx">            &amp;&amp; self.lifecycle_phase == LifecyclePhase::Collecting</div>
+<div class="cl ctx">            &amp;&amp; self.chain_config.active_configuration().is_some()</div>
+<div class="cl ctx">        {</div>
+<div class="cl el">243 lines moved verbatim into drive_dominant_chain_acquisition</div>
+<div class="cl add" data-tip="The extracted body, now shared with the FR59 restart.">            self.drive_dominant_chain_acquisition();</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        (outcome, self.next_parent_recovery_call())</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-chain_heads-rs"><header class="fh"><h3>moonblokz-blockchain/src/chain_heads.rs</h3><span class="badge">+104 / -4</span><p>Bulk head construction, and the seam for the cache it cannot derive.</p></header><article class="card" id="u-rebuildheads">
+  <header><p class="kicker">added</p><h4><code>rebuild_from_blocks</code> &#x2014; heads from a finished graph</h4><div class="tags"><span class="tag add">AC4</span><span class="tag fr">FR19 / FR20</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Every block that is no retained block's parent is a tip; insert an entry per tip, recompute its caches, then recompute <code>head_ref_count</code> from the tree's edges.</p>
+    <p><span class="lab">Why it matters</span>The incremental <code>on_block_admitted</code> path cannot serve here: it restamps <code>arrival_timestamp</code> and does merge/fork accounting written around one block appearing at a time, so replaying it over durable slots would make the result depend on slot order &#x2014; which AC10 forbids.</p>
+    <ul class="notes"><li>Two quantities are provably unrecoverable and are not faked. <code>arrival_timestamp</code> is head-scoped (FR18) and not persisted, so every rebuilt head takes <code>now</code>; <code>last_request_timestamp</code> is zero, which the scheduler already reads as &#x201C;never requested&#x201D;. A restarted node's FR19 schedule restarts; it does not resume.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> <code>recompute_caches</code> is called with <code>NONE_REF</code> and a zero hash, which is what left every Stored head with an all-zero missing-parent hash (review C1). The caller now seeds it afterwards &#x2014; confirm that ordering, and that nothing reads the cache in between.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:370</div><div class="code"><div class="cl el">19 doc-comment lines</div>
+<div class="cl add" data-tip="New bulk entry point; the table&#x27;s invariants stay inside the module that owns them.">    pub(crate) fn rebuild_from_blocks&lt;const MAX_BLOCKS: usize&gt;(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add">        blocks: &amp;mut BlockTable&lt;MAX_BLOCKS&gt;,</div>
+<div class="cl add">        arrival_now: u64,</div>
+<div class="cl add">        active_head_idx: u32,</div>
+<div class="cl add">    ) {</div>
+<div class="cl add">        debug_assert!(self.count() == 0, &quot;rebuild expects an empty table&quot;);</div>
+<div class="cl add"> </div>
+<div class="cl add">        for idx in 0..MAX_BLOCKS {</div>
+<div class="cl add">            let idx = idx as u32;</div>
+<div class="cl add">            if blocks.get(idx).is_none() {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            // A tip is a block no retained block names as its parent.</div>
+<div class="cl add">            let has_child = (0..MAX_BLOCKS).any(|child| {</div>
+<div class="cl add">                blocks</div>
+<div class="cl add">                    .get(child as u32)</div>
+<div class="cl add">                    .is_some_and(|entry| entry.parent_ref() == idx)</div>
+<div class="cl add">            });</div>
+<div class="cl add">            if has_child {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add"> </div>
+<div class="cl add" data-tip="Review C8: evict by the FR19 rule rather than dropping whichever tips sit at the highest indices.">            if self.count() &gt;= MAX_BRANCH_COUNT {</div>
+<div class="cl add">                // More tips than the build allows branches. Evict by the same</div>
+<div class="cl add">                // FR19 rule the incremental path uses (lowest head sequence,</div>
+<div class="cl add">                // then lowest hash) rather than dropping whichever tips happen</div>
+<div class="cl add">                // to sit at the highest slot indices &#x2014; the retained set must be</div>
+<div class="cl add">                // policy-selected, not index-biased.</div>
+<div class="cl add">                self.evict_one(blocks, active_head_idx);</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let Some(slot) = self.first_empty() else {</div>
+<div class="cl add">                // Unreachable unless every entry is the active head and so</div>
+<div class="cl add">                // cannot be evicted; the surplus tip is then simply untracked,</div>
+<div class="cl add">                // exactly as `insert_head` leaves it (bounded resources, FR20).</div>
+<div class="cl add">                break;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            self.heads[slot] = ChainHeadEntry {</div>
+<div class="cl add">                head_idx: idx,</div>
+<div class="cl add">                tail_or_connection_idx: idx,</div>
+<div class="cl add">                missing_parent_hash: [0; 32],</div>
+<div class="cl add">                last_request_timestamp: 0,</div>
+<div class="cl add">                arrival_timestamp: arrival_now,</div>
+<div class="cl add">                branch_value: 0,</div>
+<div class="cl add">                flags: 0,</div>
+<div class="cl add">            };</div>
+<div class="cl add">            // No just-admitted block anchors this recompute, so the tail-point&#x27;s</div>
+<div class="cl add">            // `previous_hash` is resolved the same way the FR5 follow-up resolves</div>
+<div class="cl add">            // it: from a sibling head&#x27;s cache, else from the entry&#x27;s own value.</div>
+<div class="cl add" data-tip="No just-admitted block anchors this; the missing-parent hash is seeded by the caller afterwards.">            self.recompute_caches(slot, blocks, NONE_REF, &amp;[0u8; 32]);</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add" data-tip="The same full out-degree recompute the FR5 deletion follow-up relies on.">        Self::recompute_head_ref_counts(blocks);</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-seed">
+  <header><p class="kicker">added</p><h4><code>stored_head_tail</code> &#x2014; the read half of the seam</h4><div class="tags"><span class="tag add">AC4</span><span class="tag fr">FR19</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A read/write pair letting the caller supply the one cache field the table cannot derive.</p>
+    <p><span class="lab">Why it matters</span>Added by the code review. Durable storage belongs to <code>Blockchain</code>, not to this table, so the table cannot read a block's <code>previous_hash</code> itself &#x2014; and giving it a storage handle to do so would couple a bookkeeping structure to the I/O seam. A two-call seam keeps the dependency pointing the right way.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:444</div><div class="code"><div class="cl el">9 doc-comment lines</div>
+<div class="cl add" data-tip="Only Stored heads need one: a Connected head has a connection point, not a missing parent.">    pub(crate) fn stored_head_tail(&amp;self, slot: usize) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        let head = self.heads.get(slot)?;</div>
+<div class="cl add">        if head.is_empty() || head.is_connected() {</div>
+<div class="cl add">            return None;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        Some(head.tail_or_connection_idx)</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-setter">
+  <header><p class="kicker">added</p><h4><code>set_missing_parent_hash</code> &#x2014; the write half</h4><div class="tags"><span class="tag add">AC4</span><span class="tag fr">FR19</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Writes the hash the caller resolved into the head's cache.</p>
+    <p><span class="lab">Why it matters</span>Shown whole because it is small and because its guard matters: it writes only into an occupied slot, so a stale slot index from a caller that raced a deletion cannot invent a head.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:461</div><div class="code"><div class="cl add">    /// FR59 &#x2014; counterpart to [`Self::stored_head_tail`]; see its rationale.</div>
+<div class="cl add">    pub(crate) fn set_missing_parent_hash(&amp;mut self, slot: usize, hash: &amp;[u8; 32]) {</div>
+<div class="cl add" data-tip="Bounds-checked, and only into an occupied slot.">        if let Some(head) = self.heads.get_mut(slot)</div>
+<div class="cl add">            &amp;&amp; !head.is_empty()</div>
+<div class="cl add">        {</div>
+<div class="cl add">            head.missing_parent_hash = *hash;</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+  </section>
+
+  <section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">32 added across the two crates, and no existing test was weakened or reworked. The
+      discriminating evidence is in two parts. Reverting the exact-length trim fails <b>8 of the 13</b> original
+      restart tests &#x2014; which also says what that signal does <i>not</i> cover, and the review used the five
+      survivors to find the weak ones. Then three of the six review regressions were each confirmed to fail with
+      their own fix reverted: the missing-parent-hash seed, the single-genesis rule, and the restored-lock cleanup.
+      The three follow-up tests at the end of the table came later, from reading this page rather than the code, and
+      two of those were confirmed the same way.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>File</th><th>AC</th><th>What it asserts</th></tr></thead>
+      <tbody><tr><td class="mono">content_length_recovers_a_transaction_block</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>Padded slot in, exact bytes and the real hash out.</td></tr><tr><td class="mono">content_length_recovers_a_balance_block</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>Same, fixed-stride payload.</td></tr><tr><td class="mono">content_length_recovers_a_chain_config_block</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>Same, through the split envelope walk.</td></tr><tr><td class="mono">content_length_recovers_a_complex_transaction_with_mixed_item_types</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>UTXO and balance inputs and outputs in one transaction; the arithmetic is asserted explicitly.</td></tr><tr><td class="mono">content_length_is_not_fooled_by_content_ending_in_zero</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>The block's last real byte is <code>0x00</code> &#x2014; the case that rules out a trailing-zero scan.</td></tr><tr><td class="mono">content_length_is_not_fooled_by_a_chain_config_value_ending_in_zero</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>Same hazard inside the signed content region.</td></tr><tr><td class="mono">content_length_of_empty_transaction_and_balance_payloads</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>Zero-item payloads, and the documented ambiguity with a padded header-only block.</td></tr><tr><td class="mono">content_length_refuses_a_count_that_over_runs_the_buffer</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>600 declared, none present.</td></tr><tr><td class="mono">content_length_refuses_an_unknown_transaction_discriminant</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>Well-framed payload, unrecognised transaction type (added in review).</td></tr><tr><td class="mono">content_length_refuses_an_unknown_complex_input_discriminant</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>The same for a complex transaction's input walk (added in review).</td></tr><tr><td class="mono">content_length_refuses_an_unknown_payload_type</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>Payload type 9.</td></tr><tr><td class="mono">content_length_answers_an_empty_approval_and_refuses_a_populated_one</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1b</td><td>The loud-failure contract for the format Epic 6 has not defined.</td></tr><tr><td class="mono">content_length_equals_len_for_exact_wire_bytes</td><td class="mono dim">chain-types/block.rs</td><td class="mono">AC1</td><td>The two lengths agree until storage pads the block.</td></tr><tr><td class="mono">fr59_a_short_block_survives_the_storage_round_trip</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC1/AC3</td><td>The prerequisite through the real storage seam: save short, read padded, recover, bytes and hash identical.</td></tr><tr><td class="mono">fr59_restart_rebuilds_and_reaches_ready</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC2/AC5</td><td>The whole spine, ending in <code>ResumedReady</code>.</td></tr><tr><td class="mono">fr59_restart_stays_collecting_without_a_qualifying_candidate</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC5</td><td><code>ResumedCollecting</code>, block retained.</td></tr><tr><td class="mono">fr59_restart_is_equivalent_to_a_fresh_node_fed_the_same_blocks</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC8</td><td>Restart vs fresh node: active chain, block count, locked configuration, <code>chain_heads</code> and the projection.</td></tr><tr><td class="mono">fr59_restart_scan_does_not_stop_at_the_first_empty_slot</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC3</td><td>Slots 1 and 3 occupied, 0 and 2 empty.</td></tr><tr><td class="mono">fr59_restart_links_parents_stored_after_their_children</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC3</td><td>Child at slot 0, parent at slot 1.</td></tr><tr><td class="mono">fr59_restart_preserves_side_branches</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC7</td><td>A fork that stays Collecting; both tips and the fork point survive.</td></tr><tr><td class="mono">fr59_restart_resurrects_a_deleted_block_and_still_converges</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC9</td><td>Durable bytes with no tree entry &#x2014; the post-deletion state &#x2014; come back, and the chain still converges.</td></tr><tr><td class="mono">fr59_restart_skips_a_slot_whose_length_cannot_be_recovered</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC3/AC11</td><td>One unmeasurable slot does not cost the chain.</td></tr><tr><td class="mono">fr59_restart_rejects_a_populated_store_with_an_unreadable_control_plane</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC11</td><td><code>ControlPlaneUnreadable</code>.</td></tr><tr><td class="mono">fr59_an_empty_store_is_a_fresh_join_even_without_a_control_plane</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC11</td><td>The Story-5.1 join path still works; an empty store is not damage.</td></tr><tr><td class="mono">fr59_restart_reestablishes_a_tentative_when_nothing_was_locked</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC8</td><td>The same content is held again, still tentative &#x2014; a restart never promotes.</td></tr><tr><td class="mono">fr59_restart_is_deterministic</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC10</td><td>Two restarts of one store: identical per-slot tree, head count, phase and outcome, under a different <code>now</code>.</td></tr><tr><td class="mono">fr59_restart_preserves_the_missing_parent_hash_of_a_stored_head</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC4</td><td><b>Review C1.</b> Asserted through the outbound FR19 request, which is what a peer actually receives. Fails without the fix.</td></tr><tr><td class="mono">fr59_restart_admits_at_most_one_genesis</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC3</td><td><b>Review C2.</b> Two distinct sequence-0 blocks in storage, one in the tree. Fails without the fix.</td></tr><tr><td class="mono">fr59_a_second_initialize_from_storage_is_refused</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC11</td><td><b>Review C4.</b> <code>AlreadyInitialized</code>, and the tree is untouched.</td></tr><tr><td class="mono">fr59_a_store_whose_every_slot_is_corrupt_is_refused</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC11</td><td><b>Review C5.</b> Via a new <code>CorruptSlotsStorage</code> stub; <code>MemoryBackend</code> cannot produce <code>IntegrityFailure</code>.</td></tr><tr><td class="mono">fr59_a_control_plane_config_failing_fr7_is_refused</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC2</td><td><b>Review C6.</b> A tampered content region never becomes an irrevocable lock.</td></tr><tr><td class="mono">fr59_restart_cleans_up_an_off_chain_mismatching_config_block</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC9</td><td><b>Review C3.</b> The live path refuses it; the restart must too. Fails without the fix.</td></tr><tr><td class="mono">a_refused_restart_stops_accepting_blocks_instead_of_overwriting_the_chain</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC11</td><td><b>Follow-up C11.</b> The caller ignores the refusal and keeps feeding the node; the block is refused and the durable slot is still intact. Fails without the guard.</td></tr><tr><td class="mono">a_no_usable_tree_refusal_also_stops_accepting_blocks</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC11</td><td><b>Follow-up C11.</b> The same for the other refusal that leaves an unrebuilt store. Fails without the guard.</td></tr><tr><td class="mono">a_duplicate_initialize_call_does_not_stop_a_healthy_node</td><td class="mono dim">blockchain/api.rs</td><td class="mono">AC11</td><td><b>Follow-up C11.</b> <code>AlreadyInitialized</code> must not poison a node that is already up and running.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b prose" id="open">
+    <h2>Handed on</h2>
+    <ul><li><b>Epic&#xA0;6 (FR12/FR27) must extend the approval arm of <code>content_length</code>.</b> It answers <code>HEADER_SIZE</code> only while the payload is entirely zero, and <code>None</code> otherwise &#x2014; so a restart will refuse such a block rather than hash a truncated one. That is the intended loud failure, not a bug to work around.</li><li><b>Story&#xA0;9.2 shares the window-anchored joiner question.</b> A node whose retained window contains no chain-config block loses its candidate head repeatedly; for a restarting node the retained set is the one it previously validated, so the exposure is the joiner's, not the restarter's.</li><li><b>Epic&#xA0;7 must re-assert AC6's mempool half.</b> Nothing is reconstructed because <code>Blockchain</code> has no mempool field yet; the assertion belongs to the story that adds one.</li><li><b>Seven deferrals are recorded</b> in <code>deferred-work.md</code>, including the up-to-four storage sweeps per boot, the approval padding bit-flip, and FR59's unpersisted tentative flag &#x2014; the gap that forced step&#xA0;4.</li></ul>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span>The six steps of <code>initialize_from_storage</code> are in the right order. Three of them were added or moved after the first implementation; each one would break something if it ran a position earlier or later.</span></label></li><li><label><input type="checkbox" id="ck1"><span>Step&#xA0;4 (<code>reestablish_tentative_chain_config</code>) is work no acceptance criterion asked for. Confirm it is required rather than convenient &#x2014; and that adopting from a possibly-resurrected config block is acceptable.</span></label></li><li><label><input type="checkbox" id="ck2"><span>Ruling Rv2's cleanup runs <i>after</i> the spine and deletes blocks. Confirm a restart is a legitimate moment to perform destructive tree cleanup.</span></label></li><li><label><input type="checkbox" id="ck3"><span>The single-genesis rule now exists in two places &#x2014; <code>tier1_admit</code> and the rebuild. Confirm they cannot drift, or that drifting is harmless.</span></label></li><li><label><input type="checkbox" id="ck4"><span><code>content_length</code> is a fifth meaning of &#x201C;length&#x201D; on these types. Confirm no call site picks the wrong one.</span></label></li><li><label><input type="checkbox" id="ck5"><span>The acquisition-loop extraction is asserted behaviour-neutral on the strength of 197/197 green. Confirm by diffing the moved body if that is not enough.</span></label></li><li><label><input type="checkbox" id="ck6"><span>A restarted node's FR19 recovery schedule restarts rather than resumes, and head arrival timestamps are lost. Confirm nothing downstream depends on either surviving a reboot.</span></label></li><li><label><input type="checkbox" id="ck7"><span>AC11's skipped-slot count is not surfaced; the skip sites carry an FR64 marker instead. Confirm deferring it to Epic&#xA0;11 is right.</span></label></li><li><label><input type="checkbox" id="ck8"><span><code>restart_refused</code> is never cleared, so a node that refused a restart stays refusing until it is re-initialized. Confirm that is the recovery model you want, and that the eventual bridge acts on <code>Rejected(_)</code> rather than relying on this backstop.</span></label></li></ol>
+  </section>
+
+  <footer>Generated by <code>story-5-10-review.gen.py</code> from the working tree
+    (<code>main</code>..<code>HEAD</code>). Re-run it after any change to the branch: the code comes from the
+    source, the prose does not.</footer>
+</main>
+</div>
+<div id="tip"></div>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+function renderDiagrams(){
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+Date.now(), src);
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>

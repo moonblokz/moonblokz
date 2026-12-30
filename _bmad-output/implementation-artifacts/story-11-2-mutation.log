@@ -1,0 +1,361 @@
+# Story 11.2 mutation run, 2026-12-26 (Schnorr, logging on). `record`: the record is renamed; `word`: a word is replaced; `logic`: see the name.
+# Final run, blockchain 77f9033: the survivors of the first run and every place changed after it
+SURVIVED 1277	record src/api/admission.rs:673 impossible	29s
+killed 2	word src/api/admission.rs:612 loaded	29s
+killed 1	record src/api/acquisition.rs:1041 impossible	29s
+SURVIVED 1277	record src/api/acquisition.rs:412 impossible	29s
+killed 1	word src/api/admission.rs:311 head	25s
+killed 1	word src/api/chain_config.rs:453 configuration	25s
+killed 1	word src/api/chain_config.rs:234 locked	25s
+killed 1	word src/api/chain_config.rs:338 configuration	25s
+killed 1	word src/api/chain_config.rs:449 loaded	25s
+killed 3	record src/api/forward.rs:389 head	25s
+killed 1	record src/api/forward.rs:373 impossible	25s
+killed 1	record src/api/genesis.rs:302 seed	25s
+killed 1	record src/api/genesis.rs:647 phase	25s
+killed 2	record src/api/genesis.rs:759 phase	25s
+SURVIVED 1277	word src/api/genesis.rs:361 none	25s
+SURVIVED 1277	word src/api/genesis.rs:281 none	25s
+killed 1	word src/api/genesis.rs:644 locked	25s
+killed 1	word src/api/genesis.rs:644 genesis	25s
+killed 1	record src/api/pacing.rs:252 released	25s
+killed 2	record src/api/pacing.rs:279 released	25s
+SURVIVED 1277	word src/api/pacing.rs:149 vote-fault	25s
+killed 1	word src/api/pacing.rs:156 vote-fault	25s
+SURVIVED 1277	word src/api/proposer.rs:873 vote-fault	25s
+killed 1	word src/api/pacing.rs:283 head	25s
+killed 1	record src/api/restart.rs:310 boot-end	26s
+killed 1	word src/api/restart.rs:120 already-initialized	26s
+killed 4	record src/api/restart.rs:201 boot	27s
+killed 1	record src/api/restart.rs:320 boot-end	26s
+killed 1	word src/api/restart.rs:421 unparsable	26s
+SURVIVED 1277	word src/api/restart.rs:597 unparsable	26s
+killed 1	word src/api/restart.rs:160 configuration-unparsable	26s
+killed 1	word src/api/restart.rs:196 no-usable-block	26s
+killed 1	word src/api/restart.rs:281 resumed	26s
+killed 2	word src/api/restart.rs:645 held	26s
+killed 2	word src/api/restart.rs:645 loaded	26s
+killed 1	word src/api/restart.rs:522 unreadable	26s
+killed 1	word src/api/restart.rs:229 resumed	27s
+killed 3	word src/api/restart.rs:214 none	28s
+killed 1	word src/api/restart.rs:212 loaded	28s
+killed 1	word src/api/restart.rs:210 locked	28s
+killed 2	word src/api/schedule.rs:222 none	27s
+killed 1	word src/api/restart.rs:231 started	27s
+killed 1	word src/api/schedule.rs:252 release	27s
+killed 1	word src/api/schedule.rs:253 approval	27s
+killed 2	word src/api/schedule.rs:286 none	26s
+killed 3	word src/api/schedule.rs:262 none	26s
+killed 1	word src/api/schedule.rs:288 balance	26s
+killed 1	word src/api/schedule.rs:287 chain-config	26s
+killed 1	word src/api/schedule.rs:289 utxo	25s
+killed 1	record src/api/step.rs:618 impossible	25s
+SURVIVED 1277	word src/api/step.rs:644 vote-fault	25s
+SURVIVED 1277	record src/api/switch.rs:521 impossible	25s
+killed 1	record src/api/switch.rs:609 impossible	31s
+killed 1	record src/api/switch.rs:1072 impossible	31s
+SURVIVED 1277	record src/api/switch.rs:625 impossible	31s
+killed 2	record src/api/switch.rs:657 head	31s
+killed 1	word src/api/switch.rs:455 forged	34s
+killed 1	word src/api/switch.rs:454 forged	34s
+killed 1	record src/api/switch.rs:1137 impossible	34s
+SURVIVED 1277	word src/api/switch.rs:49 none	34s
+SURVIVED 1277	word src/api/switch.rs:576 tail	32s
+killed 2	word src/api/switch.rs:541 undo	32s
+SURVIVED 1277	word src/api/switch.rs:631 release	32s
+SURVIVED 1277	word src/api/switch.rs:562 next-block	32s
+SURVIVED 1277	word src/api/switch.rs:1003 vote-fault	33s
+SURVIVED 1277	word src/api/switch.rs:634 none	33s
+killed 1	word src/api/twin.rs:148 forged	33s
+killed 1	word src/api/twin.rs:247 forged	33s
+killed 1	word src/api/window.rs:579 out-of-reach	33s
+killed 1	word src/api/window.rs:682 released	33s
+killed 1	word src/api/window.rs:565 out-of-reach	33s
+killed 1	word src/intake.rs:151 none	33s
+killed 1	word src/intake.rs:206 chain-config-mismatch-discarded	27s
+killed 2	logic next without a new head	27s
+killed 6	word src/logging.rs:256 none	27s
+killed 14	word src/logging.rs:247 none	28s
+killed 3	logic stalled always told	27s
+killed 3	logic unreadable control plane starts	27s
+killed 1	logic stalled not forgotten	27s
+killed 1	logic stalled by slot only	27s
+killed 4	logic restart refusal not remembered	29s
+killed 6	logic steps undone	29s
+killed 1	logic refused: the head itself	29s
+killed 6	logic steps applied	29s
+killed 1	logic head marks: one record per block	30s
+killed 1	logic head marks: count	30s
+killed 1	logic collecting: longest first	30s
+killed 2	logic undoing counted as applied	30s
+killed 1	logic boot after the full check	24s
+killed 4	logic start of a switch before its check	24s
+END source unchanged=True
+
+# First run, before the tests it asked for (1275 tests); the source was edited meanwhile, the run used its own copy
+killed 2	record src/api/acquisition.rs:345 phase	42s
+SURVIVED 1275	record src/api/acquisition.rs:412 impossible	43s
+killed 2	record src/api/acquisition.rs:226 collecting	43s
+killed 3	record src/api/acquisition.rs:769 check-end	43s
+killed 4	record src/api/acquisition.rs:786 check-end	25s
+killed 1	record src/api/acquisition.rs:1041 impossible	25s
+killed 1	word src/api/acquisition.rs:438 lock-failed	25s
+killed 1	record src/api/acquisition.rs:1280 check	25s
+killed 2	word src/api/acquisition.rs:462 valid	25s
+killed 3	word src/api/acquisition.rs:410 valid	25s
+killed 1	word src/api/acquisition.rs:522 config-adopted	25s
+killed 1	word src/api/acquisition.rs:976 pass-failed	25s
+killed 1	word src/api/acquisition.rs:457 valid	25s
+killed 1	word src/api/acquisition.rs:502 config-adopted	25s
+killed 1	word src/api/acquisition.rs:216 no-configuration	25s
+killed 1	word src/api/acquisition.rs:887 check-failed	25s
+killed 1	word src/api/acquisition.rs:218 excluded-by-marks	25s
+killed 1	word src/api/acquisition.rs:220 broken-link	25s
+killed 2	word src/api/acquisition.rs:222 too-short	25s
+killed 1	word src/api/acquisition.rs:224 no-configuration	25s
+killed 2	word src/api/acquisition.rs:763 invalid	26s
+SURVIVED 1275	record src/api/admission.rs:673 impossible	26s
+killed 1	word src/api/acquisition.rs:765 local	26s
+killed 6	record src/api/admission.rs:334 block	26s
+killed 2	word src/api/admission.rs:612 received	26s
+killed 2	word src/api/admission.rs:612 loaded	26s
+killed 1	word src/api/admission.rs:727 restart-refused	26s
+killed 1	word src/api/admission.rs:307 held	26s
+killed 1	word src/api/admission.rs:309 stored	26s
+killed 1	word src/api/admission.rs:318 side	26s
+killed 1	word src/api/admission.rs:320 orphan	26s
+SURVIVED 1275	word src/api/admission.rs:311 head	26s
+killed 1	word src/api/branch.rs:235 projection-restore	27s
+killed 7	record src/api/chain_config.rs:84 config	27s
+killed 1	record src/api/chain_config.rs:235 config	27s
+killed 1	word src/api/admission.rs:727 refused	27s
+killed 1	word src/api/chain_config.rs:201 too-large	27s
+killed 6	word src/api/chain_config.rs:72 dropped	27s
+SURVIVED 1275	word src/api/chain_config.rs:338 configuration	27s
+killed 1	word src/api/chain_config.rs:453 configuration	27s
+killed 3	record src/api/eviction.rs:461 evicted	26s
+killed 1	word src/api/chain_config.rs:449 loaded	27s
+killed 1	word src/api/chain_config.rs:234 locked	27s
+killed 1	word src/api/chain_config.rs:449 adopted	27s
+killed 2	word src/api/fact.rs:22 read	30s
+killed 1	word src/api/eviction.rs:469 evicted	30s
+killed 7	record src/api/fact.rs:67 storage-error	30s
+killed 1	word src/api/evidence.rs:503 projection-restore	30s
+killed 1	word src/api/fact.rs:23 save	23s
+killed 1	word src/api/fact.rs:25 read-mark	23s
+killed 1	word src/api/fact.rs:24 mark	28s
+killed 1	word src/api/fact.rs:26 control-read	28s
+killed 1	word src/api/fact.rs:27 control-write	21s
+killed 1	record src/api/forward.rs:373 impossible	27s
+killed 3	record src/api/forward.rs:389 head	25s
+killed 1	record src/api/forward.rs:647 joined	25s
+killed 2	record src/api/forward.rs:669 stalled	27s
+killed 1	word src/api/forward.rs:451 invalid	27s
+killed 1	word src/api/forward.rs:514 invalid	26s
+killed 1	record src/api/genesis.rs:302 seed	25s
+killed 1	record src/api/genesis.rs:649 phase	25s
+killed 2	record src/api/genesis.rs:761 phase	25s
+SURVIVED 1275	word src/api/genesis.rs:281 none	25s
+SURVIVED 1275	word src/api/genesis.rs:361 none	25s
+SURVIVED 1275	word src/api/genesis.rs:646 locked	25s
+SURVIVED 1275	word src/api/genesis.rs:646 genesis	25s
+killed 3	record src/api/head_mark.rs:234 slot-released	25s
+killed 1	record src/api/head_mark.rs:292 deleted	25s
+killed 1	word src/api/head_mark.rs:243 corrupt-slot	27s
+killed 1	word src/api/head_mark.rs:241 corrupt-slot	27s
+killed 1	word src/api/mod.rs:1166 deleted	27s
+killed 8	record src/api/mod.rs:1108 deleted	28s
+killed 1	record src/api/pacing.rs:252 released	27s
+killed 2	record src/api/pacing.rs:279 released	26s
+killed 1	word src/api/pacing.rs:156 vote-fault	25s
+SURVIVED 1275	word src/api/pacing.rs:149 vote-fault	26s
+killed 1	word src/api/pacing.rs:258 invalid	25s
+killed 1	word src/api/pacing.rs:283 head	25s
+killed 1	word src/api/pacing.rs:283 replaced	25s
+SURVIVED 1275	word src/api/proposer.rs:873 vote-fault	25s
+killed 1	word src/api/replay.rs:180 projection-restore	25s
+killed 2	record src/api/restart.rs:202 boot	25s
+killed 1	record src/api/restart.rs:313 boot-end	25s
+killed 1	record src/api/restart.rs:303 boot-end	25s
+killed 1	word src/api/restart.rs:119 already-initialized	25s
+SURVIVED 1275	word src/api/restart.rs:161 configuration-unparsable	25s
+SURVIVED 1275	word src/api/restart.rs:414 unparsable	25s
+killed 1	word src/api/restart.rs:197 no-usable-block	25s
+SURVIVED 1275	word src/api/restart.rs:590 unparsable	25s
+killed 1	word src/api/restart.rs:282 resumed	25s
+killed 2	word src/api/restart.rs:638 loaded	25s
+killed 1	word src/api/restart.rs:515 unreadable	25s
+killed 2	word src/api/restart.rs:638 held	25s
+killed 1	word src/api/restart.rs:211 locked	25s
+killed 2	word src/api/restart.rs:215 none	25s
+SURVIVED 1275	word src/api/restart.rs:213 loaded	25s
+SURVIVED 1275	word src/api/restart.rs:230 resumed	26s
+killed 1	word src/api/restart.rs:232 started	26s
+killed 2	word src/api/schedule.rs:222 none	26s
+killed 1	record src/api/schedule.rs:274 next	26s
+killed 1	word src/api/schedule.rs:225 refused	26s
+killed 1	word src/api/schedule.rs:250 parent-request	25s
+killed 1	word src/api/schedule.rs:252 release	25s
+killed 1	word src/api/schedule.rs:251 creation	25s
+SURVIVED 1275	word src/api/schedule.rs:253 approval	26s
+killed 1	word src/api/schedule.rs:254 grace	26s
+killed 2	word src/api/schedule.rs:262 none	26s
+killed 2	word src/api/schedule.rs:255 replenishment	26s
+killed 1	word src/api/schedule.rs:285 unknown	28s
+killed 1	word src/api/schedule.rs:286 none	27s
+SURVIVED 1275	word src/api/schedule.rs:287 chain-config	27s
+SURVIVED 1275	word src/api/schedule.rs:288 balance	27s
+SURVIVED 1275	word src/api/schedule.rs:289 utxo	26s
+killed 1	word src/api/sibling.rs:134 projection-restore	26s
+SURVIVED 1275	word src/api/step.rs:644 vote-fault	26s
+killed 1	record src/api/step.rs:618 impossible	26s
+killed 4	record src/api/switch.rs:195 compare	27s
+killed 2	record src/api/switch.rs:403 phase	27s
+killed 1	record src/api/switch.rs:467 switch-end	27s
+killed 2	record src/api/switch.rs:463 switch	27s
+killed 4	record src/api/switch.rs:478 switch-end	28s
+killed 1	record src/api/switch.rs:595 impossible	27s
+SURVIVED 1275	record src/api/switch.rs:611 impossible	27s
+killed 2	record src/api/switch.rs:643 head	27s
+killed 1	record src/api/switch.rs:1058 impossible	27s
+killed 1	record src/api/switch.rs:1123 impossible	27s
+killed 1	word src/api/switch.rs:154 too-short	27s
+SURVIVED 1275	word src/api/switch.rs:49 none	27s
+killed 1	word src/api/switch.rs:160 lower	26s
+killed 2	word src/api/switch.rs:295 switch-restore	26s
+killed 1	word src/api/switch.rs:433 no-common-block	26s
+killed 2	word src/api/switch.rs:441 taken	26s
+killed 1	word src/api/switch.rs:443 local	27s
+killed 1	word src/api/switch.rs:454 forged	27s
+killed 1	word src/api/switch.rs:455 forged	27s
+killed 1	word src/api/switch.rs:529 undo	27s
+SURVIVED 1275	word src/api/switch.rs:549 next-block	26s
+SURVIVED 1275	word src/api/switch.rs:562 tail	26s
+killed 1	word src/api/switch.rs:582 invalid	26s
+killed 1	word src/api/switch.rs:602 value	26s
+SURVIVED 1275	word src/api/switch.rs:617 release	27s
+SURVIVED 1275	word src/api/switch.rs:620 none	27s
+SURVIVED 1275	word src/api/switch.rs:989 vote-fault	27s
+killed 1	word src/api/switch.rs:154 no-value	27s
+killed 1	word src/api/switch.rs:487 restore-failed	26s
+killed 3	word src/api/switch.rs:489 abandoned	25s
+SURVIVED 1275	word src/api/twin.rs:148 forged	26s
+SURVIVED 1275	word src/api/twin.rs:247 forged	26s
+killed 1	word src/api/window.rs:447 recount-failed	26s
+SURVIVED 1275	word src/api/window.rs:565 out-of-reach	25s
+killed 1	word src/api/window.rs:579 out-of-reach	25s
+killed 1	word src/api/window.rs:682 released	25s
+killed 1	word src/intake.rs:151 known	25s
+killed 1	word src/intake.rs:151 none	25s
+killed 1	word src/intake.rs:173 long-disconnect-detected	26s
+killed 1	word src/intake.rs:174 below-bound	26s
+killed 1	word src/intake.rs:181 refused	21s
+killed 1	word src/intake.rs:205 refused	21s
+killed 1	word src/intake.rs:206 chain-config-mismatch-discarded	21s
+killed 2	word src/intake.rs:235 refused	22s
+killed 6	word src/logging.rs:161 collecting	21s
+killed 4	word src/logging.rs:162 processing	21s
+killed 3	word src/logging.rs:163 ready	21s
+killed 11	word src/logging.rs:247 none	21s
+killed 6	word src/logging.rs:256 none	19s
+killed 1	logic deletion told even if nothing went	25s
+killed 8	logic count after	25s
+killed 8	logic name read after the deletion	25s
+killed 3	logic slot name after it is freed	25s
+killed 2	logic check at every block	25s
+killed 1	logic check at the end too	25s
+killed 2	logic next without a new head	25s
+killed 1	logic fault never forgotten	26s
+killed 3	logic fault always told	25s
+killed 2	logic stalled always told	25s
+killed 3	logic a good read forgets any fault	25s
+SURVIVED 1275	logic stalled not forgotten	25s
+SURVIVED 1275	logic stalled by slot only	25s
+killed 3	logic unreadable control plane starts	25s
+killed 2	logic corrupt slot also record 31	25s
+killed 4	logic restart refusal not remembered	25s
+killed 1	logic fingerprint without domain	25s
+killed 1	logic left out not counted as skipped	25s
+killed 1	logic left out still admitted	25s
+killed 1	logic unlinked not counted	25s
+killed 1	logic marks not cleared on a marked block	25s
+killed 2	logic value without a judgement	25s
+killed 1	logic refused: any but the highest	25s
+killed 1	logic refused: the head itself	26s
+killed 5	logic steps undone	25s
+killed 5	logic steps applied	25s
+killed 1	logic undoing counted as applied	25s
+SURVIVED 1275	logic collecting: longest first	25s
+killed 1	logic head marks: one record per block	25s
+killed 1	logic head marks: count	25s
+killed 7	logic digest of another content	25s
+killed 8	logic code not written	25s
+killed 5	logic group not written	25s
+killed 2	logic two words swapped	25s
+killed 1	logic boot after the full check	25s
+killed 4	logic start of a switch before its check	22s
+END source unchanged=False
+# Code review, 2026-12-26: 47 mutants on the changed code, 43 killed. First run, 11 survive:
+killed 1	review P3 interior block compared	36s
+killed 1	review P3 active block compared	36s
+killed 1	review P2 note kept	36s
+killed 5	review P1 refusal by the count of slots only	36s
+killed 1	review P4 other slot remembered	25s
+killed 1	review P4 other operation forgotten	25s
+killed 2	review P4 never forgotten	25s
+killed 2	review P4 all forgotten	25s
+killed 2	review P4 forgets on another slot	26s
+killed 1	review P6 switch	26s
+killed 1	review P6 leave	25s
+killed 1	review P7 reentry	26s
+SURVIVED 1288	review P7 release with a pick	26s
+SURVIVED 1288	review P7 configuration lost at the lock	26s
+SURVIVED 1288	review P7 configuration lost in the check	26s
+killed 1	review P7 release	26s
+SURVIVED 1288	review P10 vote fault step	25s
+SURVIVED 1288	review P10 vote fault undo	26s
+SURVIVED 1288	review P10 vote fault held	26s
+SURVIVED 1288	review P10 vote fault held undo	26s
+SURVIVED 1288	review P10 tail judgement	25s
+killed 3	review P10 undo read	26s
+killed 1	review P10 not adopted	25s
+killed 1	review P10 undo bits	26s
+killed 1	review P10 local cause	25s
+killed 1	review P11 tip not named	25s
+SURVIVED 1288	review P12 head though the node leaves	25s
+killed 1	review P13 never after the genesis	25s
+killed 1	review P14 side walk	28s
+SURVIVED 1288	review P13 also outside Ready	28s
+killed 1	review RD1 start not lowered	28s
+killed 2	review RD1 always repeats	28s
+killed 1	review RD1 not settled at Ready	27s
+SURVIVED 1288	review RD1 not settled at invalid	27s
+killed 1	review RD1 first cause kept	27s
+killed 1	review RD1 never repeats	27s
+killed 1	review RD1 lock failure not kept	21s
+killed 1	review RD1 begin missing	21s
+END source unchanged=True
+# Second run, after seven checks were added (survivors, and the changed records and words). The two lines after the first END are void: the test failed without a mutant too; the last two lines are their repetition.
+killed 1	word src/api/acquisition.rs:774 local	26s
+killed 1	record src/api/chain_config.rs:435 config	26s
+killed 1	word src/api/chain_config.rs:470 unreadable	26s
+killed 4	word src/api/acquisition.rs:771 invalid	26s
+killed 1	word src/api/restart.rs:219 no-usable-block	25s
+killed 1	record src/api/forward.rs:636 impossible	26s
+killed 1	word src/api/pacing.rs:285 head	26s
+killed 2	word src/api/pacing.rs:287 replaced	26s
+killed 1	review P7 release with a pick	26s
+killed 1	word src/api/switch.rs:444 local	26s
+killed 1	review P7 configuration lost at the lock	26s
+killed 1	review P7 configuration lost in the check	26s
+SURVIVED 1288	review P10 tail judgement	25s
+killed 1	review P12 head though the node leaves	25s
+SURVIVED 1288	review P13 also outside Ready	25s
+killed 1	review RD1 not settled at invalid	25s
+END source unchanged=True
+killed 1	review P10 tail judgement	17s
+killed 2	review P13 also outside Ready	17s
+END source unchanged=True
+killed 1	review P13 also outside Ready	21s
+killed 1	review P10 tail judgement	21s
+END source unchanged=True

@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story 6.3 review</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px;max-width:260px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:first-child,#api td:first-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{white-space:nowrap;font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px;flex-wrap:wrap}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.risk{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.pill.removed{color:var(--risk);border-color:var(--del-edge)}
+.state.deferred{color:var(--warn)}.state.decided{color:var(--accent)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px;max-width:90ch}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.dia-svg{overflow-x:auto;text-align:center}
+.dia-svg svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding-inline:16px}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+table.fp{max-width:760px}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.grow{color:var(--warn);font-weight:600}td.shrink{color:var(--ok);font-weight:600}td.flat{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#footprint">Node footprint</a></li>
+<li><a href="#rulings">Decisions</a></li>
+<li><a href="#shape">Shape of the change</a></li>
+<li><a href="#api">API surface</a></li>
+<li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+<li><a href="#findings">Review findings</a></li></ul>
+<p class="side-h">blockchain &#xB7; api.rs</p><ul>
+<li><a href="#a-outcome"><code>SwitchOutcome</code>, <code>PrePass</code></a></li>
+<li><a href="#a-fees"><code>fees_and_utxo_outputs</code></a></li>
+<li><a href="#a-projection"><code>Projection</code></a></li>
+<li><a href="#a-state">State: <code>complete_from_sequence</code></a></li>
+<li><a href="#a-floor"><code>derive_block</code> &#x2014; floor seed</a></li>
+<li><a href="#a-pass"><code>run_processing_pass</code> returns <code>C</code></a></li>
+<li><a href="#a-keyind"><code>key_is_branch_independent</code></a></li>
+<li><a href="#a-judge"><code>judge_head_extension</code></a></li>
+<li><a href="#a-tails"><code>new_tail_value</code>, <code>tail_successor</code></a></li>
+<li><a href="#a-apply"><code>apply_stored_child</code></a></li>
+<li><a href="#a-switch"><code>switch_toward</code></a></li>
+<li><a href="#a-gate">Gate inputs and helpers</a></li>
+<li><a href="#a-prepass"><code>switch_signature_prepass</code></a></li>
+<li><a href="#a-undohead"><code>undo_active_head</code></a></li>
+<li><a href="#a-seedscan"><code>previous_seed_sources</code></a></li>
+<li><a href="#a-undo"><code>undo_committed_block</code></a></li>
+<li><a href="#a-commit"><code>commit_switch</code></a></li>
+<li><a href="#a-restore">Restore and stop</a></li>
+<li><a href="#a-reenter">Re-entry into collecting</a></li>
+<li><a href="#a-docs">Stale comments</a></li>
+</ul>
+<p class="side-h">blockchain &#xB7; reconciliation.rs</p><ul>
+<li><a href="#r-gate"><code>switch_admitted</code></a></li>
+</ul>
+<p class="side-h">blockchain &#xB7; other files</p><ul>
+<li><a href="#o-lifecycle"><code>Ready &#x2192; Collecting</code></a></li>
+<li><a href="#o-chainheads"><code>chain_heads.rs</code></a></li>
+<li><a href="#o-status">Status docs</a></li>
+</ul>
+<p class="side-h">vote &#xB7; lib.rs</p><ul>
+<li><a href="#v-seed"><code>seed_from_balance_block</code> doc</a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#tests">Tests</a></li><li><a href="#open">Handed on</a></li><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+<section id="overview">
+    <p class="kicker">Story 6.3 &#xB7; reversible chain-switch reconciliation &#x2014; backward rollback, forward replay, state coherence</p>
+    <h1>A winning side branch becomes the active chain by an in-place walk that either completes or puts the original chain back exactly</h1>
+    <p class="prose">The switch seam Story 6.2 left as a no-op now runs the whole FR23 walk. <b>Back:</b> each block above the
+      common ancestor is undone by the exact inverse of the per-block step &#x2014; the vote undo, its own output bits, the
+      seed sources found by a bounded backward scan, the creator credit, the transaction inverses &#x2014; and demoted to
+      Connected. <b>Forward:</b> the new branch is replayed through the same Tier-3 step the head extension uses, against a
+      <i>virtual</i> tail, so the tail releases wait for the commit and a failure can still restore everything.
+      <b>No trust:</b> a switch runs only when every block its replay drops or references is retained, and the replay checks
+      the tail-drop preservation of every block (DEC-204); before Story 6.14 retains the horizon, a chain whose tail has
+      advanced therefore does not switch. A signature pre-pass deletes forged blocks by established creators before
+      anything is touched, and a completeness horizon keeps a window-anchored joiner from undoing below its last floor
+      seeding. <b>Second fault:</b> if the restore itself fails, the node does not stay ready on a shorter chain; it
+      re-enters collecting over its retained tree (DEC-205).</p>
+    <div class="stats"><div class="stat"><span class="k">story</span><span class="v">6.3</span><span class="n">FR23 reversible chain switch, FR24 coherence, FR39 rollback-sensitive state</span></div><div class="stat"><span class="k">repos</span><span class="v">2</span><span class="n">moonblokz-blockchain (7 files), moonblokz-vote (1 doc line)</span></div><div class="stat"><span class="k">lines</span><span class="v">+2154 / &#x2212;260</span><span class="n">blockchain <code>src/</code>; 1266 of the additions are test code</span></div><div class="stat"><span class="k">tests</span><span class="v">326 &#x2192; 341</span><span class="n">blockchain <code>cargo test</code> (debug); 15 rebased, 2 rewritten for DEC-205</span></div><div class="stat"><span class="k">clippy</span><span class="v">0 &#x2192; 0</span><span class="n">blockchain and vote, <code>--all-targets</code></span></div><div class="stat"><span class="k">new unsafe</span><span class="v">0</span><span class="n">Miri <code>init_</code>, <code>chain_heads::</code>, <code>blocks::</code>, <code>lifecycle::</code>, <code>branch_value::</code>, <code>reconciliation::</code></span></div><div class="stat"><span class="k">public API</span><span class="v">0</span><span class="n">every addition is private or <code>pub(crate)</code></span></div><div class="stat"><span class="k">new state</span><span class="v">+4 B</span><span class="n">one <code>u32</code> field, absorbed by padding: static RAM unchanged</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:26.04%" title="production logic: 561"></span><span class="seg doc" style="width:10.21%" title="doc-comments: 220"></span><span class="seg test" style="width:58.77%" title="test code: 1266"></span><span class="seg misc" style="width:4.97%" title="comments / blank / attrs: 107"></span></div><div class="legend"><span class="lg"><i class="add"></i>production logic <b>561</b></span><span class="lg"><i class="doc"></i>doc-comments <b>220</b></span><span class="lg"><i class="test"></i>test code <b>1266</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>107</b></span></div><p class="note">Of the +2154 added lines, only the <b>logic</b> slice is rendered as diffs below. Long doc-comments are elided behind an ellipsis marker, test code is tabulated rather than shown, and an unchanged stretch of a long function is replaced by a marker line.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the two diagrams; the admission rule
+      <a href="#r-gate"><code>switch_admitted</code></a>; then <a href="#a-switch"><code>switch_toward</code></a> top to bottom
+      &#x2014; <a href="#a-prepass">the pre-pass</a>, <a href="#a-undohead"><code>undo_active_head</code></a>,
+      <a href="#a-undo"><code>undo_committed_block</code></a>, <a href="#a-seedscan">the seed scan</a>,
+      <a href="#a-judge">the binding in <code>judge_head_extension</code></a>, <a href="#a-commit">the commit</a>,
+      <a href="#a-restore">the restore</a> and <a href="#a-reenter">the re-entry after a failed one</a>; last the completeness horizon (<a href="#a-pass"><code>run_processing_pass</code></a>).
+      The scrutiny boxes sit on the load-bearing ones.</div>
+    <p class="prose dim" style="margin-top:14px">Branches against their merge base with <code>origin/main</code>:
+      moonblokz-blockchain <code>d1c35f3</code> &#x2192; <code>b64766a</code> (draft PR #30, including the code-review patches and DEC-205)
+      and moonblokz-vote <code>105eb85</code> &#x2192; <code>a62c91e</code> (draft PR #5, doc only). The decisions landed in the
+      KB ahead of development (DEC-166..171, DEC-204; DEC-205 after the review); Built cells and register statuses are in moonblokz-info #67. Neither
+      is shown as a diff.</p>
+  </section>
+<section class="b" id="footprint">
+    <h2>Node footprint</h2>
+    <p class="prose">Measured by <code>tools/footprint/footprint.py --json</code> twice: once in the live workspace with
+      the blockchain at <code>main</code> (before) and once in the story workspace after the review patches and DEC-205 (after) &#x2014;
+      the <code>--base</code> mode would copy a git worktree&#x2019;s checkout rather than check out <code>main</code>. Each side
+      is the <code>moonblokz-node</code> release firmware plus the blockchain&#x2019;s flash and static RAM from the footprint
+      probe at the architecture &#xA7;5 defaults (the node does not yet instantiate the blockchain, so these are estimates);
+      stack is the Core 1 reservation and the probe&#x2019;s worst-case path per API entry point.</p>
+    <div class="scroll"><table class="fp">
+      <thead><tr><th>Metric</th><th class="num">Before</th><th class="num">After</th><th class="num">Change</th></tr></thead>
+      <tbody><tr><td>Binary size (flash, estimated node)</td><td class="num">72.7 KiB</td><td class="num">77.5 KiB</td><td class="num grow">+4.8 KiB</td></tr><tr><td>RAM without stack (static, estimated node)</td><td class="num">107.9 KiB</td><td class="num">107.9 KiB</td><td class="num flat">0</td></tr><tr><td>Stack: Core 1 reservation (blockchain task)</td><td class="num">24.0 KiB</td><td class="num">24.0 KiB</td><td class="num flat">0</td></tr><tr><td>Stack: blockchain worst-case peak</td><td class="num">18.8 KiB</td><td class="num">18.8 KiB</td><td class="num grow">+16 B</td></tr><tr><td>Stack peak: <code>receive_block</code></td><td class="num">11.3 KiB</td><td class="num">11.7 KiB</td><td class="num grow">+344 B</td></tr><tr><td>Stack peak: <code>initialize_from_storage</code></td><td class="num">15.2 KiB</td><td class="num">15.5 KiB</td><td class="num grow">+352 B</td></tr><tr><td>Stack peak: <code>process_genesis</code></td><td class="num">18.8 KiB</td><td class="num">18.8 KiB</td><td class="num grow">+16 B</td></tr><tr><td>Stack peak: <code>on_tick</code></td><td class="num">1.0 KiB</td><td class="num">1.0 KiB</td><td class="num flat">0</td></tr></tbody></table></div>
+    <p class="prose dim">The flash growth is the walk itself; the 4-byte field fits existing padding. The switch&#x2019;s
+      read frames never nest with each other, so the walk alone added 24 B of stack; the rest of the
+      <code>receive_block</code> and <code>initialize_from_storage</code> growth is DEC-205&#x2019;s re-entry, which runs
+      the acquisition spine inside the FR22 comparison. The worst case, <code>process_genesis</code>, is unchanged and
+      stays inside the 24 KiB reservation.</p>
+  </section>
+<section class="b" id="rulings">
+    <h2>Decisions on the record</h2>
+    <p class="prose">The six story decisions were ratified by the Project Lead on 2026-10-22 (D1&#x2013;D6, DEC-166..171);
+      DEC-204 (2026-10-29) amended D1 after the create-story analysis showed that a single creator could get a skipped
+      replay adopted at a branch tip. DEC-205 (2026-11-07) followed the review, when the Project Lead rejected the
+      shorter-chain stop after a second fault. Each heading carries its story label and register number for reference.</p>
+    <section class="ruling"><header><span class="rid">D1 &#xB7; DEC-166, amended by DEC-204</span><h3>The switch bound, and no trust in a switch</h3></header><p>A switch is admitted only when the common ancestor lies within <code>H</code> blocks of the node&#x2019;s own head (FR58&#x2019;s bound; <code>H</code> from a seam returning 50 until Story 6.14). DEC-204 withdrew the interim trust: a switch also needs every block its replay or a restore drops or references to be retained, and the replay evaluates the tail-drop preservation of every block. Skipping a due replay is exact evidence. Before 6.14, a chain whose tail has advanced does not switch.</p></section><section class="ruling"><header><span class="rid">D2 &#xB7; DEC-167</span><h3>A completeness horizon C</h3></header><p>The highest sequence at which the ready-entry processing pass floor-seeded a node (0 on a genesis-anchored chain). Floor seeding has no inverse and below it the projection was partial, so no backward walk crosses it. Residual: a joiner on the losing tip of a fork below C stays there until a restart or Story 9.7.</p></section><section class="ruling"><header><span class="rid">D3 &#xB7; DEC-168</span><h3>Restore in place, delete the offender; tail releases wait for the commit</h3></header><p>The replay&#x2019;s tail advances run against a virtual tail, and the releases (which delete branches forked at a released block) run at the commit. A Tier-3 failure restores the original chain in place and deletes the offender with its descendants (no atomic recovery in Ready); a local fault restores without deleting; a fault while restoring stops on a valid shorter chain.</p></section><section class="ruling"><header><span class="rid">D4 &#xB7; DEC-169</span><h3>The seed-source restore is built here</h3></header><p>A bounded backward scan per undone balance block finds each owner&#x2019;s previous source (a balance entry or its registration), or the released sentinel; Story 9.3 converts it to the sequence form.</p></section><section class="ruling"><header><span class="rid">D5 &#xB7; DEC-170</span><h3>A fork-relative signature pre-pass</h3></header><p>Before anything is mutated, every unmarked new-branch block whose creator was registered at or below the fork point is verified; the first bad one is exact evidence and goes with its descendants. Residual: forged values by registered nodes still cost one walk each (accepted, AR-019 / DEC-191).</p></section><section class="ruling"><header><span class="rid">After review &#xB7; DEC-205, amends DEC-168</span><h3>A failed restore re-enters collecting</h3></header><p>A second fault while restoring used to leave the node ready on a valid but shorter chain. Every ready-state rule assumes a matured window of <code>W</code> blocks with the horizon below the tail (DEC-177, DEC-204), so the node now deletes the offender and re-enters collecting over its retained tree: the derived state is discarded, every block becomes Stored, <code>chain_heads</code> is rebuilt as the FR59 restart does (no storage re-read, because the switch wrote nothing), and the FR2 spine runs. <code>Ready &#x2192; Collecting</code> is the only runtime exit from ready. No block can force it, so AR-014&#x2019;s exposure does not grow.</p></section><section class="ruling"><header><span class="rid">D6 &#xB7; DEC-171</span><h3>The walk lives in api.rs</h3></header><p>The state it rewrites is private to <code>api</code>; <code>reconciliation.rs</code> holds the admission rule and points to the walk.</p></section>
+  </section>
+<section class="b" id="shape">
+    <h2>Shape of the change</h2>
+    <figure class="dia" id="d-walk"><figcaption class="dia-h">switch_toward after Story 6.3</figcaption><pre class="mermaid">flowchart TD
+  T["FR22 win: switch_toward head"] --&gt; AN["common ancestor A"]
+  AN --&gt; G["gate: A within H of the head, A at or above C, every dropped or referenced block retained"]
+  G --&gt;|refused| NA["NotAdmitted - nothing read or changed"]
+  G --&gt; P["signature pre-pass over the new branch"]
+  P --&gt;|bad signature| D1["Deleted - forgery and descendants"]
+  P --&gt;|read fails| K1["Kept"]
+  P --&gt; B["backward walk: undo each block above A, Active to Connected"]
+  B --&gt;|local fault| RS["restore the original chain"]
+  B --&gt; F["forward replay: shared step, binding at s from W, virtual tail"]
+  F --&gt;|exact evidence or local fault| RS
+  F --&gt; CK["value matches the entry, releases will succeed"]
+  CK --&gt;|no| RS
+  CK --&gt; C["commit: caches, value hand-over, deferred releases"]
+  C --&gt; SW["Switched"]
+  RS --&gt;|evidence| D2["Deleted - offender and descendants"]
+  RS --&gt;|local fault| K2["Kept"]
+  RS --&gt;|second fault| RF["RestoreFailed - offender deleted"]
+  RF --&gt; RC["DEC-205: Ready to Collecting over the retained tree, FR2 spine"]
+  RC --&gt;|candidate qualifies| RD["Ready again, one more comparison"]
+  RC --&gt;|pass fails locally| CO["stays collecting, retries at the next admission"]</pre><figcaption class="dia-c">Every mutation happens after the gate and the pre-pass; every path after the first undo ends in a commit or a restore. Deletion happens only on exact evidence; a second fault leaves ready instead of staying on a shorter chain.</figcaption></figure>
+    <figure class="dia" id="d-status"><figcaption class="dia-h">Block status edges a switch uses</figcaption><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Stored: Tier 1 intake
+  Stored --&gt; Connected: Tier 2, ancestry reaches the active chain
+  Stored --&gt; Active: head extension or processing pass
+  Connected --&gt; Active: switch replay
+  Active --&gt; Connected: switch backward walk
+  Connected --&gt; [*]: exact evidence, deleted with descendants
+  Active --&gt; [*]: released when it leaves the window</pre><figcaption class="dia-c">The switch adds the two middle edges: the replay promotes Connected blocks to Active, the backward walk demotes the abandoned branch to Connected without deleting it.</figcaption></figure>
+  </section>
+<section class="b" id="api">
+    <h2>API surface</h2>
+    <p class="prose">The public API is unchanged; <code>ReceiveBlockOutcome</code> stays the admitted block&#x2019;s outcome whatever the switch does.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Kind</th><th>What it is</th><th>File</th></tr></thead>
+      <tbody><tr><td><code>switch_toward</code></td><td class="mono">fn(&amp;mut self, u32) -&gt; SwitchOutcome</td><td><span class="pill modified">modified private</span></td><td>The seam becomes the walk; it returns what happened.</td><td class="mono">api.rs</td></tr><tr><td><code>SwitchOutcome</code>, <code>PrePass</code></td><td class="mono">enum</td><td><span class="pill added">added private</span></td><td>Switched / NotAdmitted / Kept / Deleted / RestoreFailed; the pre-pass verdict.</td><td class="mono">api.rs</td></tr><tr><td><code>reconciliation::switch_admitted</code></td><td class="mono">fn(u32, u32, u32, u32, u32, u32) -&gt; bool</td><td><span class="pill added">added crate</span></td><td>The admission rule.</td><td class="mono">reconciliation.rs</td></tr><tr><td><code>run_processing_pass</code></td><td class="mono">-&gt; Result&lt;(u64, u32), ProcessingError&gt;</td><td><span class="pill modified">modified crate</span></td><td>Also returns the completeness horizon.</td><td class="mono">api.rs</td></tr><tr><td><code>judge_head_extension</code>, <code>apply_stored_child</code>, <code>new_tail_value</code></td><td class="mono">+ tail: u32</td><td><span class="pill modified">modified private</span></td><td>Measured from a given tail (physical or virtual).</td><td class="mono">api.rs</td></tr><tr><td><code>key_is_branch_independent</code></td><td class="mono">+ bound: u32</td><td><span class="pill modified">modified private</span></td><td>The fork point as the bound.</td><td class="mono">api.rs</td></tr><tr><td><code>Blockchain.complete_from_sequence</code></td><td class="mono">u32 field</td><td><span class="pill added">added private</span></td><td>The completeness horizon, +4 B (padding).</td><td class="mono">api.rs</td></tr><tr><td><code>compare_and_switch</code>, <code>reenter_collecting</code></td><td class="mono">fn(&amp;mut self, .., u64)</td><td><span class="pill added">added private</span></td><td>FR22&#x2019;s comparison with its switch; the DEC-205 re-entry.</td><td class="mono">api.rs</td></tr><tr><td><code>lifecycle::is_legal_transition</code></td><td class="mono">+ Ready &#x2192; Collecting</td><td><span class="pill modified">modified crate</span></td><td>The only runtime exit from Ready (DEC-205).</td><td class="mono">lifecycle.rs</td></tr><tr><td><code>ChainHeadsTable::clear</code></td><td class="mono">fn(&amp;mut self)</td><td><span class="pill added">added crate</span></td><td>Empties the table for the re-entry&#x2019;s rebuild.</td><td class="mono">chain_heads.rs</td></tr><tr><td><code>Blockchain.last_switch_target</code></td><td class="mono">#[cfg(test)] field</td><td><span class="pill removed">removed</span></td><td>The 6.2 test seam observation.</td><td class="mono">api.rs</td></tr></tbody></table></div>
+  </section>
+<section class="b" id="acs">
+    <h2>Acceptance criteria &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>AC</th><th>What it requires</th><th>Where it lives</th><th>What covers it</th></tr></thead>
+      <tbody><tr><th scope="row">AC1</th><td>The seam runs the walk: ancestor, the gate (switch bound, completeness horizon, every block retained), the pre-pass; the test seam field removed; the public API unchanged.</td><td><code>switch_toward</code>, <code>switch_admitted</code>, <code>common_ancestor</code></td><td><code>fr23_switch_matches_a_fresh_node_on_the_new_chain</code>, <code>fr23_no_switch_once_the_tail_has_advanced</code>, <code>the_admission_rule_follows_bound_completeness_and_retention</code></td></tr><tr><th scope="row">AC2</th><td>The exact inverse of the per-block step: fallible first (read, value, bits, vote undo), then bits, seed sources, creator credit, transaction inverses; Active to Connected.</td><td><code>undo_committed_block</code>, <code>undo_active_head</code>, <code>fees_and_utxo_outputs</code></td><td><code>fr23_undo_inverts_every_block_kind</code></td></tr><tr><th scope="row">AC3</th><td>Backward walk to the ancestor; a local fault restores.</td><td><code>switch_toward</code>, <code>undo_active_head</code></td><td><code>fr23_local_failures_keep_the_candidate</code></td></tr><tr><th scope="row">AC4</th><td>Forward replay through the shared step; tail-drop preservation at every s from W; no UTXO trust; key uniqueness on the branch&#x2019;s own roster; the value check before the commit.</td><td><code>apply_stored_child</code>, <code>judge_head_extension</code>, <code>promote_replayed</code></td><td><code>fr23_replay_resolves_utxo_against_the_new_chain</code>, <code>fr23_replay_checks_key_uniqueness_on_the_new_branch</code>, <code>fr23_tail_advances_wait_for_the_commit</code></td></tr><tr><th scope="row">AC5</th><td>Commit: caches, value hand-over before any release, deferred releases with their subtraction; no comparison follows.</td><td><code>commit_switch</code>, <code>releases_will_succeed</code></td><td><code>fr23_tail_advances_wait_for_the_commit</code>, <code>fr23_switch_matches_a_fresh_node_on_the_new_chain</code></td></tr><tr><th scope="row">AC6</th><td>Failure: restore in place and delete the offender on evidence; a local fault keeps; a second fault deletes the offender and re-enters collecting (DEC-205).</td><td><code>restore_original</code>, <code>stop_restore</code>, <code>delete_offender</code>, <code>compare_and_switch</code>, <code>reenter_collecting</code></td><td><code>fr23_evidence_restores_and_deletes_the_offender</code>, <code>fr23_restore_failure_reenters_collecting</code>, <code>fr23_restore_failure_on_the_new_branch_reenters_collecting</code></td></tr><tr><th scope="row">AC7</th><td>One call, no blend, no durable write; an ordinary path.</td><td><code>switch_toward</code></td><td><code>fr23_local_failures_keep_the_candidate</code> (switch with every save failing)</td></tr><tr><th scope="row">AC8</th><td>Mempool and later inverse seams documented, nothing pre-built.</td><td>comments in <code>switch_toward</code>, <code>commit_switch</code></td><td>&#x2014;</td></tr><tr><th scope="row">AC9</th><td>The completeness horizon C: recorded by the pass, cleared with the chain.</td><td><code>Projection</code>, <code>run_processing_pass</code>, <code>promote_candidate_active</code></td><td><code>fr22_admissibility_follows_the_w4_window</code> (C = 103), the admission-rule unit test</td></tr><tr><th scope="row">AC10</th><td>Equal to a fresh node on the new chain; order independence; switch then restart.</td><td>&#x2014;</td><td><code>fr23_switch_matches_a_fresh_node_on_the_new_chain</code>, <code>fr23_admission_order_does_not_change_the_outcome</code>, <code>fr23_switch_survives_a_restart</code></td></tr><tr><th scope="row">AC11</th><td>Fixture rebase and the listed cases, including the four negative checks.</td><td>test module</td><td>Tests table</td></tr><tr><th scope="row">AC12</th><td>Gates, Miri, footprint, KB.</td><td>&#x2014;</td><td>341 passed, clippy 0, Miri, the footprint above, moonblokz-info #67</td></tr></tbody></table></div>
+  </section>
+<section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">One BMAD <code>code-review</code> pass, 2026-10-29, three layers on Fable 5.1 &#x2014; Blind Hunter, Edge
+      Case Hunter, Acceptance Auditor &#x2014; over both branches and the KB PR. No decision; seventeen patches (all applied,
+      <code>33fc470</code>, KB <code>9adafa1</code> / <code>7517da4</code>); three deferred; eleven dismissed in triage. After
+      the review, the Project Lead&#x2019;s DEC-205 replaced the restore-failure stop (<code>b64766a</code>, KB <code>86e9e71</code>).</p>
+    <article class="finding risk"><header><span class="fid">code</span><h4>A second fault in the restore&#x2019;s undo left the head on the new branch</h4><span class="state fixed">fixed</span></header><p>The window could stay longer than <code>W</code> (virtual advances never released) and the active head&#x2019;s entry kept a side value.</p><p class="res"><span class="lab">Resolution</span><code>stop_restore</code> deleted the offender first, cleared the active head&#x2019;s entry, gave the old head its value and released the excess. Superseded by DEC-205: the stop now only deletes the offender and the node re-enters collecting.</p></article><article class="finding risk"><header><span class="fid">DEC-205</span><h4>After review: a stopped restore left the node ready on a chain shorter than the rules assume</h4><span class="state decided">decided</span></header><p>Every ready-state rule assumes a matured window of <code>W</code> blocks with the horizon below the tail: the FR48 binding and the replay triggers key on the tail, a head extension would refuse a valid below-tail UTXO reference as evidence, maturity and the switch gate are misjudged. Reachable from Story 6.14 on, when the common ancestor can lie below <code>S_tail + W &#x2212; 1</code>.</p><p class="res"><span class="lab">Resolution</span>The Project Lead ratified DEC-205: the node re-enters collecting over its retained tree (<code>compare_and_switch</code>, <code>reenter_collecting</code>, <code>Ready &#x2192; Collecting</code>); two tests rewritten; KB in #67.</p></article><article class="finding risk"><header><span class="fid">code</span><h4>A re-applied block that would advance the tail was left unpromoted</h4><span class="state fixed">fixed</span></header><p>Its effects were committed but it stayed Connected.</p><p class="res"><span class="lab">Resolution</span>Promoted before the stop.</p></article><article class="finding warn"><header><span class="fid">code</span><h4>A failing release could skip the commit&#x2019;s subtraction</h4><span class="state fixed">fixed</span></header><p>The commit returned before subtracting after a partial run of releases.</p><p class="res"><span class="lab">Resolution</span><code>releases_will_succeed</code> checks before anything is committed; a breach is a local failure.</p></article><article class="finding warn"><header><span class="fid">code</span><h4>The restore&#x2019;s undo was bounded only by a path test</h4><span class="state fixed">fixed</span></header><p>A failed ancestor walk could undo below the common ancestor.</p><p class="res"><span class="lab">Resolution</span>The undo stops at the ancestor.</p></article><article class="finding warn"><header><span class="fid">code</span><h4>Undo preconditions</h4><span class="state fixed">fixed</span></header><p>The bits precondition was not checked; an exhausted seed scan released silently.</p><p class="res"><span class="lab">Resolution</span>Both are real checks now, failing locally.</p></article><article class="finding info"><header><span class="fid">tests</span><h4>Test strength (seven findings)</h4><span class="state fixed">fixed</span></header><p>A conditional no-write case; no <code>chain_heads</code> comparison; no order-independence or new-branch restore-failure case; a restart that FR2 alone could satisfy; no fee-paying undo; an unread claim.</p><p class="res"><span class="lab">Resolution</span>All added or tightened.</p></article><article class="finding info"><header><span class="fid">docs+KB</span><h4>Docs and KB wording</h4><span class="state fixed">fixed</span></header><p>The outcome docs assumed the original chain; the pre-pass &#x201C;nothing mutated&#x201D;; Built cells without the DEC-204 caveat; register statuses; mixed KB units in the stack rows.</p><p class="res"><span class="lab">Resolution</span>Fixed in code comments and moonblokz-info #67.</p></article><article class="finding info"><header><span class="fid">deferred</span><h4>Three deferred</h4><span class="state deferred">deferred</span></header><p>An inconsistent table retries at every trigger without repair; no test of a vote-engine undo refusal; the window-anchored switch case is unreachable before 6.14.</p><p class="res"><span class="lab">Resolution</span>Recorded in deferred-work.</p></article>
+  </section>
+<section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Each card shows the changed item as a diff against the merge base. Lines carrying a
+      <span style="color:var(--accent)">&#x25CF;</span> have a hover note; an italic <span style="color:var(--faint)">&#x22EF;</span>
+      line marks elided doc-comments or an unchanged stretch of a long function. Not carded: the <code>use</code> line that
+      imports <code>NODE_INFO_SIZE</code>, the three one-line index-hygiene resets of the completeness horizon, and the test
+      module (see Tests).</p>
+<section class="filesec" id="f-moonblokz-blockchain-src-api-rs"><header class="fh"><h3>moonblokz-blockchain/src/api.rs</h3><span class="badge">+2045 / &#x2212;211 (of which +1266 test code)</span><p>The walk, its inverses, the gate inputs, the completeness horizon, the binding at every <code>s &#x2265; W</code>, the re-entry after a restore failure.</p></header>
+<article class="card" id="a-outcome">
+  <header><p class="kicker">added</p><h4><code>SwitchOutcome</code> and <code>PrePass</code></h4><div class="tags"><span class="tag add" data-tip="AC6; DEC-193 retry in 9.7">switch outcomes</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>What a switch did &#x2014; switched, refused before any work, kept after a local fault, an offender deleted, or a restore that stopped early &#x2014; and the pre-pass verdict.</p>
+    <p><span class="lab">Why it matters</span>The one switch entry point now has a result; Story 9.7&#x2019;s retry over an admission&#x2019;s next-ranked heads (DEC-193) reads it, and the tests assert it directly.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:655</div><div class="code"><div class="cl add">/// What an FR23 chain switch did (Story 6.3 AC6). Story 9.7&#x27;s retry over an</div>
+<div class="cl add">/// admission&#x27;s next-ranked heads (DEC-193) reads it.</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug, PartialEq))]</div>
+<div class="cl add">enum SwitchOutcome {</div>
+<div class="cl add">    /// The new branch is active.</div>
+<div class="cl add">    Switched,</div>
+<div class="cl add">    /// Not attempted: outside FR58&#x27;s bound, below the completeness horizon,</div>
+<div class="cl add">    /// or a dropped or referenced block not retained (DEC-159, DEC-167,</div>
+<div class="cl add">    /// DEC-204). Nothing changed.</div>
+<div class="cl add" data-tip="Refused by the gate before the pre-pass: nothing read, nothing changed.">    NotAdmitted,</div>
+<div class="cl add">    /// A local failure: the original chain stands, nothing was deleted.</div>
+<div class="cl add">    Kept,</div>
+<div class="cl add">    /// Exact evidence: the original chain stands and the offending block was</div>
+<div class="cl add">    /// deleted with its descendants.</div>
+<div class="cl add">    Deleted,</div>
+<div class="cl add">    /// A second fault while restoring: the walk stopped where the restore</div>
+<div class="cl add">    /// was, a chain shorter than the window and horizon every ready-state</div>
+<div class="cl add">    /// rule assumes, so the caller re-enters collecting (DEC-205); the</div>
+<div class="cl add">    /// offender, if any, was deleted.</div>
+<div class="cl add" data-tip="A second fault while restoring: the caller re-enters collecting (DEC-205).">    RestoreFailed,</div>
+<div class="cl add">}</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:677</div><div class="code"><div class="cl add">/// The chain-switch signature pre-pass verdict (Story 6.3 D5, DEC-170).</div>
+<div class="cl add">enum PrePass {</div>
+<div class="cl add">    /// Every fork-independent creator&#x27;s signature verified.</div>
+<div class="cl add">    Clean,</div>
+<div class="cl add">    /// The lowest new-branch block with a bad signature, and the summed FR21</div>
+<div class="cl add">    /// value from the switch target down to it, inclusive.</div>
+<div class="cl add" data-tip="The lowest bad block and the summed value from the target down to it: the retarget value after deletion.">    Invalid { block: u32, through: u64 },</div>
+<div class="cl add">    /// A read failed: no switch, no evidence.</div>
+<div class="cl add">    Local,</div>
+<div class="cl add">}</div></div></div>
+</article>
+<article class="card" id="a-fees">
+  <header><p class="kicker">added</p><h4><code>fees_and_utxo_outputs</code> and <code>MAX_BALANCE_ENTRIES</code></h4><div class="tags"><span class="tag add" data-tip="AC2">committed-block undo</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Recomputes, from the payload, the transaction-fee total the per-block step credited to the creator, and the block&#x2019;s UTXO-output count; bounds the owner list a balance-block undo copies.</p>
+    <p><span class="lab">Why it matters</span>The fee total is never stored (it is a return value of the step), yet the creator-credit inverse needs it; the output count is the undo&#x2019;s bit precondition.</p>
+    <ul class="notes"><li>Mirrors <code>apply_transaction</code> / <code>apply_complex</code>: a registration&#x2019;s fee is not counted in block #0, a zero-input carry-forward pays none.</li><li>Wrapping and saturating sums are exact here: the forward step checked them.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> The undo&#x2019;s creator debit is only exact if this recount equals what the forward step credited. A future change to the forward fee rules (Story 7.2) must change this function too.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:688</div><div class="code"><div class="cl add">/// An upper bound on a balance block&#x27;s entries (the payload also carries</div>
+<div class="cl add">/// its header): the owner list a committed-block undo copies before its</div>
+<div class="cl add">/// seed-source scan (Story 6.3 AC2).</div>
+<div class="cl add">const MAX_BALANCE_ENTRIES: usize = MAX_PAYLOAD_SIZE / NODE_INFO_SIZE;</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:693</div><div class="code"><div class="cl add">/// FR36(b): the transaction-fee total the per-block step credited to the</div>
+<div class="cl add">/// block&#x27;s creator, recomputed from the payload for the committed-block undo</div>
+<div class="cl add">/// (Story 6.3 AC2) &#x2014; the sums of `apply_transaction` / `apply_complex`, whose</div>
+<div class="cl add">/// checks made them exact &#x2014; and the block&#x27;s UTXO-output count, its own</div>
+<div class="cl add">/// available-UTXO bits (the AC2 precondition of the undo).</div>
+<div class="cl add">fn fees_and_utxo_outputs(view: &amp;BlockView&lt;&#x27;_&gt;) -&gt; (u64, usize) {</div>
+<div class="cl add">    let Some(txs) = view.transactions() else {</div>
+<div class="cl add">        return (0, 0);</div>
+<div class="cl add">    };</div>
+<div class="cl add">    let mut outputs = 0usize;</div>
+<div class="cl add">    let is_genesis_zero = view.sequence() == 0;</div>
+<div class="cl add">    let mut total = 0u64;</div>
+<div class="cl add">    for tx in txs.iter() {</div>
+<div class="cl add">        if let Some(nt) = tx.as_node_transfer() {</div>
+<div class="cl add">            total = total.wrapping_add(nt.fee() as u64);</div>
+<div class="cl add">        } else if let Some(reg) = tx.as_registration() {</div>
+<div class="cl add">            if !is_genesis_zero {</div>
+<div class="cl add">                total = total.wrapping_add(reg.fee());</div>
+<div class="cl add">            }</div>
+<div class="cl add">        } else if let Some(cx) = tx.as_complex() {</div>
+<div class="cl add">            outputs += cx</div>
+<div class="cl add">                .outputs()</div>
+<div class="cl add">                .filter(|output| output.as_utxo().is_some())</div>
+<div class="cl add">                .count();</div>
+<div class="cl add">            if cx.input_count() == 0 {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let mut in_sum: u64 = 0;</div>
+<div class="cl add">            for input in cx.inputs() {</div>
+<div class="cl add">                if let Some(bi) = input.as_balance() {</div>
+<div class="cl add">                    in_sum = in_sum.saturating_add(bi.amount());</div>
+<div class="cl add">                } else if let Some(ui) = input.as_utxo() {</div>
+<div class="cl add">                    in_sum = in_sum.saturating_add(ui.amount());</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let mut out_sum: u64 = 0;</div>
+<div class="cl add">            for output in cx.outputs() {</div>
+<div class="cl add">                if let Some(uo) = output.as_utxo() {</div>
+<div class="cl add">                    out_sum = out_sum.saturating_add(uo.amount());</div>
+<div class="cl add">                } else if let Some(bo) = output.as_balance() {</div>
+<div class="cl add">                    out_sum = out_sum.saturating_add(bo.amount());</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Same arithmetic as apply_complex: the fee is the surplus of a complex transaction with inputs.">            total = total.wrapping_add(in_sum.saturating_sub(out_sum));</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+<div class="cl add">    (total, outputs)</div>
+<div class="cl add">}</div></div></div>
+</article>
+<article class="card" id="a-projection">
+  <header><p class="kicker">modified</p><h4><code>Projection.last_floor_seed</code></h4><div class="tags"><span class="tag mod" data-tip="D2, DEC-167">completeness horizon</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The processing pass records the highest sequence at which it floor-seeded a node.</p>
+    <p><span class="lab">Why it matters</span>Floor seeding overwrites state and has no inverse; a chain switch must never walk back across it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:599</div><div class="code"><div class="cl el">10 unchanged lines</div>
+<div class="cl ctx">    /// A non-complete FR3 pass has met its first balance block, which</div>
+<div class="cl ctx">    /// initialized the watermark.</div>
+<div class="cl ctx">    saw_balance_block: bool,</div>
+<div class="cl add">    /// The highest sequence at which a non-complete FR3 pass floor-seeded a</div>
+<div class="cl add">    /// node; 0 while none (Story 6.3 D2, DEC-167).</div>
+<div class="cl add">    last_floor_seed: u32,</div>
+<div class="cl ctx">}</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:619</div><div class="code"><div class="cl ctx">    const COMPLETE: Self = Self {</div>
+<div class="cl ctx">        complete: true,</div>
+<div class="cl ctx">        roster_bounded: true,</div>
+<div class="cl ctx">        saw_balance_block: true,</div>
+<div class="cl add">        last_floor_seed: 0,</div>
+<div class="cl ctx">    };</div></div></div>
+</article>
+<article class="card" id="a-state">
+  <header><p class="kicker">modified</p><h4>State: <code>complete_from_sequence</code> replaces the test seam field</h4><div class="tags"><span class="tag mod" data-tip="D2, DEC-167">completeness horizon C</span><span class="tag mod" data-tip="absorbed by padding: static RAM unchanged">+4 B</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One new <code>u32</code> on <code>Blockchain</code>: the completeness horizon <code>C</code>. The 6.2 test-only <code>last_switch_target</code> goes; <code>init</code> and <code>new</code> write the new field.</p>
+    <p><span class="lab">Why it matters</span>A switch is observable through the active head now, so the seam observation is not needed; <code>C</code> keeps a switch from undoing below the last floor seeding of a window-anchored join.</p>
+    <ul class="notes"><li>Cleared wherever the active chain is cleared: the rebuild, the atomic recovery, and a deletion that removes the head (index hygiene).</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:900</div><div class="code"><div class="cl add">    active_branch_value: u64,</div>
+<div class="cl add">    // FR23 completeness horizon `C` (Story 6.3 D2, DEC-167): the highest</div>
+<div class="cl add">    // sequence at which the Ready-entry FR3 pass floor-seeded a node &#x2014; 0 on a</div>
+<div class="cl add">    // genesis-anchored chain. Floor seeding has no inverse, and below it the</div>
+<div class="cl add">    // projection was partial, so a chain switch never walks back across it.</div>
+<div class="cl add">    // Set at every FR3 promotion, 0 without an active chain; once the tail</div>
+<div class="cl add">    // passes it, it constrains nothing.</div>
+<div class="cl add" data-tip="4 B; 0 on a genesis-anchored chain.">    complete_from_sequence: u32,</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1091</div><div class="code"><div class="cl add">            (&amp;raw mut (*p).active_branch_value).write(0);</div>
+<div class="cl add">            (&amp;raw mut (*p).complete_from_sequence).write(0);</div></div></div>
+</article>
+<article class="card" id="a-floor">
+  <header><p class="kicker">modified</p><h4><code>derive_block</code> &#x2014; record the floor seeding</h4><div class="tags"><span class="tag mod" data-tip="D2">completeness horizon</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>When a balance block floor-seeds a node in a non-complete pass, the pass remembers its sequence.</p>
+    <p><span class="lab">Why it matters</span>This is the only place that knows when seeding happens; the switch needs the fact long after the pass.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3560</div><div class="code"><div class="cl add">                if floor_seeded &amp;&amp; let Ok(v) = BlockView::from_bytes(view.serialized_bytes()) {</div>
+<div class="cl add">                    self.vote_engine.seed_from_balance_block(v);</div>
+<div class="cl add">                }</div>
+<div class="cl add">                // Floor seeding has no inverse: a chain switch never walks</div>
+<div class="cl add">                // back across it (Story 6.3 D2, DEC-167).</div>
+<div class="cl add">                if floor_seeded {</div>
+<div class="cl add">                    projection.last_floor_seed = projection.last_floor_seed.max(seq);</div></div></div>
+</article>
+<article class="card" id="a-pass">
+  <header><p class="kicker">modified</p><h4><code>run_processing_pass</code> returns <code>C</code></h4><div class="tags"><span class="tag mod" data-tip="D2">completeness horizon</span><span class="tag fr" data-tip="DEC-159, DEC-168">no copy in Ready</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The pass returns the window value and the completeness horizon; the acquisition hands both to the promotion.</p>
+    <p><span class="lab">Why it matters</span>The horizon is 0 on a genesis-anchored candidate, the last floor-seeding sequence otherwise, or the tip when nothing was seeded (conservative).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3391</div><div class="code"><div class="cl add">        // Story 6.3 D2 (DEC-167): the completeness horizon `C` &#x2014; 0 on a</div>
+<div class="cl add">        // genesis-anchored candidate, else the highest floor-seeding sequence,</div>
+<div class="cl add">        // or the tip when the pass seeded nothing (conservative; FR50 coverage</div>
+<div class="cl add">        // is Story 9.3&#x27;s).</div>
+<div class="cl add">        let complete_from = if genesis_anchored {</div>
+<div class="cl add">            0</div>
+<div class="cl add">        } else if projection.last_floor_seed != 0 {</div>
+<div class="cl add">            projection.last_floor_seed</div>
+<div class="cl add">        } else {</div>
+<div class="cl add" data-tip="A window-anchored pass that seeded nothing: C is the tip, so no switch walks below it.">            self.blocks.get(marked[0]).map_or(0, |e| e.sequence())</div>
+<div class="cl add">        };</div>
+<div class="cl add">        result.map(|()| (window_value, complete_from))</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2574</div><div class="code"><div class="cl add">                Ok((window_value, complete_from)) =&gt; {</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:5458</div><div class="code"><div class="cl add">    fn promote_candidate_active(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add">        candidate_tip_idx: u32,</div>
+<div class="cl add">        window_value: u64,</div>
+<div class="cl add">        complete_from: u32,</div>
+<div class="cl add">    ) {</div>
+<div class="cl add">        // Only the candidate is the active chain. A Collecting genesis anchor</div>
+<div class="cl add">        // that the candidate does not contain (FR2 adopted a window-anchored</div>
+<div class="cl add">        // segment, or a restart re-flagged it) would otherwise keep its flag</div>
+<div class="cl add">        // and leave its branch looking Connected for good (review r2).</div>
+<div class="cl add">        for idx in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl add">            self.blocks.set_on_active_chain(idx, false);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let mut cur = candidate_tip_idx;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            self.blocks.set_status(cur, BlockStatus::Active);</div>
+<div class="cl add">            self.blocks.set_on_active_chain(cur, true);</div>
+<div class="cl add">            match self.blocks.get(cur) {</div>
+<div class="cl add">                Some(entry) =&gt; {</div>
+<div class="cl add">                    let parent = entry.parent_ref();</div>
+<div class="cl add">                    if parent == NONE_REF {</div>
+<div class="cl add">                        break;</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                    cur = parent;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                None =&gt; break,</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        self.active_chain_head_idx = candidate_tip_idx;</div>
+<div class="cl add">        self.establish_snake_chain_window();</div>
+<div class="cl add">        // The FR3 walk summed exactly the window just established (D5).</div>
+<div class="cl add">        self.active_branch_value = window_value;</div>
+<div class="cl add">        self.complete_from_sequence = complete_from;</div></div></div>
+</article>
+<article class="card" id="a-keyind">
+  <header><p class="kicker">modified</p><h4><code>key_is_branch_independent</code> takes the bound</h4><div class="tags"><span class="tag mod" data-tip="D5, DEC-170">fork-relative signature check</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The sequence bound is a parameter: intake passes <code>S_tail</code> (unchanged behaviour), the switch&#x2019;s pre-pass passes the common ancestor.</p>
+    <p><span class="lab">Why it matters</span>A node whose seed source lies at or below the fork point was registered on the shared prefix, so its key is the same on both branches; one function serves both callers.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4130</div><div class="code"><div class="cl del">    /// Whether `creator`&#x27;s key is the same on every branch that can connect</div>
+<div class="cl del">    /// (FR9 Tier 1 case (2); Story 6.2 D6, DEC-157): node #0 (the FR69 trust</div>
+<div class="cl del">    /// anchor), or a node seeded at or below `S_tail`. Every branch that can</div>
+<div class="cl del">    /// connect contains the chain up to `S_tail` (DEC-125), so such a node holds</div>
+<div class="cl del">    /// one key on all of them; a node registered inside the window may hold</div>
+<div class="cl del">    /// another key on a side branch. RAM only.</div>
+<div class="cl del">    fn key_is_branch_independent(&amp;self, creator: u32) -&gt; bool {</div>
+<div class="cl add">    /// Whether `creator`&#x27;s key is the same on every branch that forks at or</div>
+<div class="cl add">    /// above the block at sequence `bound` (FR9 Tier 1 case (2); Story 6.2 D6,</div>
+<div class="cl el">6 doc-comment lines</div>
+<div class="cl add">    fn key_is_branch_independent(&amp;self, creator: u32, bound: u32) -&gt; bool {</div>
+<div class="cl ctx">        if creator == 0 {</div>
+<div class="cl ctx">            return true;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        match self.node_info.seed_source_of(creator) {</div>
+<div class="cl ctx">            None =&gt; false,</div>
+<div class="cl ctx">            Some(SEED_SOURCE_RELEASED) =&gt; true,</div>
+<div class="cl del">            Some(source) =&gt; match (</div>
+<div class="cl del">                self.blocks.get(source),</div>
+<div class="cl del">                self.blocks.get(self.snake_chain_tail_idx),</div>
+<div class="cl del">            ) {</div>
+<div class="cl del">                (Some(source), Some(tail)) =&gt; source.sequence() &lt;= tail.sequence(),</div>
+<div class="cl del">                _ =&gt; false,</div>
+<div class="cl del">            },</div>
+<div class="cl add" data-tip="The source block&#x27;s sequence against the caller&#x27;s bound.">            Some(source) =&gt; self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(source)</div>
+<div class="cl add">                .is_some_and(|source| source.sequence() &lt;= bound),</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2189</div><div class="code"><div class="cl add">        let signature_verified = self.lifecycle_phase == LifecyclePhase::Ready</div>
+<div class="cl add">            &amp;&amp; self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(self.snake_chain_tail_idx)</div>
+<div class="cl add">                .is_some_and(|tail| {</div>
+<div class="cl add">                    self.key_is_branch_independent(block.creator(), tail.sequence())</div></div></div>
+</article>
+<article class="card" id="a-judge">
+  <header><p class="kicker">modified</p><h4><code>judge_head_extension</code> &#x2014; the binding at every <code>s &#x2265; W</code></h4><div class="tags"><span class="tag mod" data-tip="DEC-204">no trust in a switch</span><span class="tag mod" data-tip="D3, DEC-168">virtual tail</span><span class="tag fr" data-tip="FR48">tail-drop preservation</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The window gate is measured from a <code>tail</code> argument (the physical tail, or a replay&#x2019;s virtual one); the FR48 binding is evaluated for every block at sequence <code>&#x2265; W</code> against its retained dropped block.</p>
+    <p><span class="lab">Why it matters</span>Skipping a due replay is exact evidence wherever the binding can be evaluated: after a backward walk the window is shorter than <code>W</code>, and the old code would have skipped the check. A dropped block that is not retained cannot be evaluated &#x2014; a local failure, never trust.</p>
+    <p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> In the head-extension path the two conditions coincide (a full window drops the tail itself), so behaviour there is unchanged; confirm no Ready path reaches <code>sequence &#x2265; W</code> with a window shorter than <code>W</code> other than the switch replay, or it would stall as a local failure.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4342</div><div class="code"><div class="cl ctx">    /// Judges a prospective extension of the active head &#x2014; a direct one at</div>
+<div class="cl ctx">    /// intake (AC3, before it is stored) or a stored child (AC4) &#x2014; in the</div>
+<div class="cl ctx">    /// complete context (D3): first the FR48 window gate, then the fallible</div>
+<div class="cl ctx">    /// half of the per-block step. On `Valid` its invertible effects are</div>
+<div class="cl ctx">    /// applied; otherwise the derived state is as it was (D1). `idx` is the</div>
+<div class="cl ctx">    /// block&#x27;s slot, already holding its entry.</div>
+<div class="cl del">    fn judge_head_extension(&amp;mut self, view: &amp;BlockView&lt;&#x27;_&gt;, idx: u32) -&gt; Extension {</div>
+<div class="cl add" data-tip="The tail is now an argument: the replay passes its virtual tail.">    fn judge_head_extension(&amp;mut self, view: &amp;BlockView&lt;&#x27;_&gt;, idx: u32, tail: u32) -&gt; Extension {</div>
+<div class="cl ctx">        let head = self.active_chain_head_idx;</div>
+<div class="cl ctx">        let Some(head_hash) = self.blocks.get(head).map(|entry| *entry.hash()) else {</div>
+<div class="cl ctx">            return Extension::Local;</div>
+<div class="cl ctx">        };</div>
+<div class="cl ctx">        // FR48 window gate (9.1): an extension that would make the active</div>
+<div class="cl del">        // chain longer than `W` drops the tail block, which its binding must</div>
+<div class="cl del">        // allow. `W` is read now (FR56), never the capacity.</div>
+<div class="cl add">        // chain longer than `W`, measured from `tail`, drops `tail`, which its</div>
+<div class="cl add">        // binding must allow. `tail` is the physical tail, or a chain-switch</div>
+<div class="cl add">        // replay&#x27;s virtual one (Story 6.3 D3). `W` is read now (FR56), never</div>
+<div class="cl add">        // the capacity.</div>
+<div class="cl ctx">        let mut advance = None;</div>
+<div class="cl ctx">        if let Some(w) = self.active_chain_length() {</div>
+<div class="cl del">            let (Some(tail), Some(head)) = (</div>
+<div class="cl del">                self.blocks.get(self.snake_chain_tail_idx),</div>
+<div class="cl del">                self.blocks.get(head),</div>
+<div class="cl del">            ) else {</div>
+<div class="cl add">            let (Some(tail_entry), Some(head_entry)) =</div>
+<div class="cl add">                (self.blocks.get(tail), self.blocks.get(head))</div>
+<div class="cl add">            else {</div>
+<div class="cl ctx">                return Extension::Local;</div>
+<div class="cl ctx">            };</div>
+<div class="cl add">            let sequence = head_entry.sequence() + 1;</div>
+<div class="cl ctx">            // New length `S_head + 1 &#x2212; S_tail + 1` exceeds `W`.</div>
+<div class="cl del">            if (head.sequence() + 1).saturating_sub(tail.sequence()) &gt;= w {</div>
+<div class="cl del">                let Ok(obligation) =</div>
+<div class="cl del">                    classify_tail_drop(&amp;self.blocks, &amp;self.node_info, self.snake_chain_tail_idx)</div>
+<div class="cl add">            let full = sequence.saturating_sub(tail_entry.sequence()) &gt;= w;</div>
+<div class="cl add">            // DEC-204: a block at `sequence &#x2265; W` drops block `sequence &#x2212; W`</div>
+<div class="cl add">            // wherever the walk stands, and its binding is evaluated against</div>
+<div class="cl add">            // that retained block &#x2014; the tail when the window is full, a block</div>
+<div class="cl add">            // below a window a chain-switch backward walk shortened otherwise</div>
+<div class="cl add">            // (Story 6.14&#x27;s horizon). A dropped block that is not retained</div>
+<div class="cl add">            // cannot be evaluated: a local failure, never trust.</div>
+<div class="cl add" data-tip="Every block at s &gt;= W drops block s - W, wherever the walk stands (DEC-204).">            if sequence &gt;= w {</div>
+<div class="cl add">                let dropped = if full {</div>
+<div class="cl add">                    tail</div>
+<div class="cl add">                } else {</div>
+<div class="cl add">                    match self.ancestor_at(head, sequence - w) {</div>
+<div class="cl add">                        Ok(Some(dropped)) =&gt; dropped,</div>
+<div class="cl add" data-tip="A dropped block that is not retained: cannot evaluate, so no verdict and no adoption.">                        _ =&gt; return Extension::Local,</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                };</div>
+<div class="cl add">                let Ok(obligation) = classify_tail_drop(&amp;self.blocks, &amp;self.node_info, dropped)</div>
+<div class="cl ctx">                else {</div>
+<div class="cl ctx">                    return Extension::Local;</div>
+<div class="cl ctx">                };</div>
+<div class="cl ctx">                if tail_drop_binding(obligation, view) == TailBinding::Invalid {</div>
+<div class="cl ctx">                    return Extension::Invalid;</div>
+<div class="cl ctx">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">            if full {</div>
+<div class="cl ctx">                // FR21 (iii): the block that becomes `S_tail` leaves every</div>
+<div class="cl ctx">                // sum; its value is read now, before anything is mutated, so</div>
+<div class="cl ctx">                // a failed read is a local failure (Story 6.1 D1).</div>
+<div class="cl del">                let Some(tail_value) = self.new_tail_value() else {</div>
+<div class="cl add" data-tip="The new tail&#x27;s FR21 value is read before anything is mutated.">                let Some(tail_value) = self.new_tail_value(tail) else {</div>
+<div class="cl ctx">                    return Extension::Local;</div>
+<div class="cl ctx">                };</div>
+<div class="cl ctx">                advance = Some(tail_value);</div>
+<div class="cl el">12 unchanged lines</div></div></div>
+</article>
+<article class="card" id="a-tails">
+  <header><p class="kicker">modified</p><h4><code>new_tail_value</code> and <code>tail_successor</code></h4><div class="tags"><span class="tag mod" data-tip="D3">virtual tail</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The new tail&#x2019;s value is read for a given tail; the flagged child of a tail is its own helper.</p>
+    <p><span class="lab">Why it matters</span>The replay advances a virtual tail along the active chain and needs the same lookups for it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4412</div><div class="code"><div class="cl ctx">    /// The FR21 value of the block that becomes `S_tail` when the window</div>
+<div class="cl del">    /// advances: the current tail&#x27;s active-chain child. `None` on a failed</div>
+<div class="cl del">    /// read &#x2014; a local failure. The tail is never the head here: that needs</div>
+<div class="cl del">    /// `W = 1`, where FR60 refuses every extension (`s_new &#x2265; s_head + W`).</div>
+<div class="cl del">    fn new_tail_value(&amp;self) -&gt; Option&lt;u64&gt; {</div>
+<div class="cl del">        let tail = self.snake_chain_tail_idx;</div>
+<div class="cl del">        let child = (0..MAX_BLOCKS as u32).find(|idx| {</div>
+<div class="cl del">            self.blocks</div>
+<div class="cl del">                .get(*idx)</div>
+<div class="cl del">                .is_some_and(|entry| entry.parent_ref() == tail &amp;&amp; entry.is_on_active_chain())</div>
+<div class="cl del">        })?;</div>
+<div class="cl del">        self.block_value_at(child)</div>
+<div class="cl add">    /// advances past `tail`: its active-chain child. `None` on a failed read &#x2014;</div>
+<div class="cl add">    /// a local failure. The tail is never the head here: that needs `W = 1`,</div>
+<div class="cl add">    /// where FR60 refuses every extension (`s_new &#x2265; s_head + W`).</div>
+<div class="cl add">    fn new_tail_value(&amp;self, tail: u32) -&gt; Option&lt;u64&gt; {</div>
+<div class="cl add">        self.block_value_at(self.tail_successor(tail)?)</div>
+<div class="cl ctx">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4420</div><div class="code"><div class="cl add">    /// The active-chain child of `tail`: the block that becomes `S_tail`</div>
+<div class="cl add">    /// when the window advances past it. RAM only, O(`MAX_BLOCKS`).</div>
+<div class="cl add">    fn tail_successor(&amp;self, tail: u32) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        (0..MAX_BLOCKS as u32).find(|idx| {</div>
+<div class="cl add">            self.blocks</div>
+<div class="cl add">                .get(*idx)</div>
+<div class="cl add">                .is_some_and(|entry| entry.parent_ref() == tail &amp;&amp; entry.is_on_active_chain())</div>
+<div class="cl add">        })</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-apply">
+  <header><p class="kicker">modified</p><h4><code>apply_stored_child</code> takes the tail</h4><div class="tags"><span class="tag mod" data-tip="AC4">one per-block step</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The continuation passes the physical tail; the replay and the restore pass theirs.</p>
+    <p><span class="lab">Why it matters</span>The forward replay is the shared Tier-3 step, not a second implementation.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:5405</div><div class="code"><div class="cl del">    /// Reads a stored child of the head and runs the whole per-block step on it.</div>
+<div class="cl add">    /// Reads a child of the head and runs the whole per-block step on it, the</div>
+<div class="cl add">    /// window gate measured from `tail` (the physical tail, or a chain-switch</div>
+<div class="cl add">    /// replay&#x27;s virtual one, Story 6.3 D3).</div>
+<div class="cl ctx">    #[inline(never)]</div>
+<div class="cl del">    fn apply_stored_child(&amp;mut self, child: u32) -&gt; ChildStep {</div>
+<div class="cl add">    fn apply_stored_child(&amp;mut self, child: u32, tail: u32) -&gt; ChildStep {</div>
+<div class="cl ctx">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl ctx">        let Some(view) = self.view_retained(child, &amp;mut buf) else {</div>
+<div class="cl ctx">            return ChildStep::Local;</div>
+<div class="cl ctx">        };</div>
+<div class="cl del">        match self.judge_head_extension(&amp;view, child) {</div>
+<div class="cl add">        match self.judge_head_extension(&amp;view, child, tail) {</div>
+<div class="cl ctx">            Extension::Valid {</div>
+<div class="cl ctx">                advance,</div>
+<div class="cl ctx">                derivation,</div>
+<div class="cl el">12 unchanged lines</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4482</div><div class="code"><div class="cl add">            match self.apply_stored_child(child, self.snake_chain_tail_idx) {</div></div></div>
+</article>
+<article class="card" id="a-switch">
+  <header><p class="kicker">modified</p><h4><code>switch_toward</code> &#x2014; the seam becomes the walk</h4><div class="tags"><span class="tag mod" data-tip="FR23, D1-D6">reversible chain switch</span><span class="tag fr" data-tip="FR24">no partial state</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Common ancestor, the admission gate, the signature pre-pass, the backward walk, the forward replay against a virtual tail, two pre-commit checks, then the commit &#x2014; or the restore.</p>
+    <p><span class="lab">Why it matters</span>This is the whole chain switch: every path ends in the original chain exactly, the new chain exactly, or, after a second fault, a re-entry into collecting (DEC-205). It runs inside one call and writes no block bytes, so no surface sees a blend.</p>
+    <ul class="notes"><li>Story 7.4 adds the mempool re-add (per undone block), removal (per applied block) and window expiry (after the commit) at the three marked points.</li><li>No comparison follows a switch (FR22 (d)); the next admission&#x2019;s continuation picks up a Stored child of the new head.</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> Every early return after the first mutation must go through <code>restore_original</code>; the first mutation is the first <code>undo_active_head</code>. Check that no other return exists between it and <code>commit_switch</code>.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4720</div><div class="code"><div class="cl del">    /// The FR23 chain switch toward `head` (FR22): the entry point Story 6.3</div>
+<div class="cl del">    /// implements (with `reconciliation.rs`&#x27;s walk). Until then a win is</div>
+<div class="cl del">    /// detected and not acted on (Story 6.2 D2, DEC-153); it is reconsidered at</div>
+<div class="cl del">    /// the head&#x27;s next trigger or at a restart, whose Ready entry re-values</div>
+<div class="cl del">    /// every side head. No pending-switch state is kept.</div>
+<div class="cl del">    #[cfg_attr(not(test), allow(unused_variables))]</div>
+<div class="cl del">    fn switch_toward(&amp;mut self, head: u32) {</div>
+<div class="cl del">        // FR64 (Epic 11 `LogSink`): emit the active-branch change per FR22</div>
+<div class="cl del">        // with the common ancestor. Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl del">        #[cfg(test)]</div>
+<div class="cl del">        {</div>
+<div class="cl del">            self.last_switch_target = Some(head);</div>
+<div class="cl add">    /// The FR23 chain switch toward `head` (FR22; Story 6.3, DEC-166..171,</div>
+<div class="cl add">    /// DEC-204): an atomic, in-place walk &#x2014; back from the active head to the</div>
+<div class="cl el">17 doc-comment lines</div>
+<div class="cl add">    fn switch_toward(&amp;mut self, head: u32) -&gt; SwitchOutcome {</div>
+<div class="cl add">        let Some(ancestor) = self.common_ancestor(head) else {</div>
+<div class="cl add">            return SwitchOutcome::NotAdmitted;</div>
+<div class="cl add">        };</div>
+<div class="cl add" data-tip="Gate first: RAM-only, before any read.">        if !self.in_place_switch_allowed(ancestor) {</div>
+<div class="cl add">            // FR64: the switch-bound / completeness / evaluability refusal.</div>
+<div class="cl add">            // Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl add">            return SwitchOutcome::NotAdmitted;</div>
+<div class="cl ctx">        }</div>
+<div class="cl add" data-tip="Verify fork-independent creators before anything is mutated (D5).">        match self.switch_signature_prepass(head, ancestor) {</div>
+<div class="cl add">            PrePass::Clean =&gt; {}</div>
+<div class="cl add">            PrePass::Local =&gt; return SwitchOutcome::Kept,</div>
+<div class="cl add">            PrePass::Invalid { block, through } =&gt; {</div>
+<div class="cl add">                // No projection was mutated (the pre-pass only marked the</div>
+<div class="cl add">                // signatures it verified): delete the forgery, and give the</div>
+<div class="cl add">                // entry retargeted onto its parent the value below it.</div>
+<div class="cl add">                let value = self</div>
+<div class="cl add">                    .chain_heads</div>
+<div class="cl add">                    .branch_value_of(head)</div>
+<div class="cl add">                    .map(|value| value.saturating_sub(through));</div>
+<div class="cl add">                self.delete_offender(block, value);</div>
+<div class="cl add">                return SwitchOutcome::Deleted;</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let old_head = self.active_chain_head_idx;</div>
+<div class="cl add">        let old_value = self.active_branch_value;</div>
+<div class="cl add"></div>
+<div class="cl add">        // AC3 &#x2014; the backward walk. Story 7.4: re-add each undone block&#x27;s</div>
+<div class="cl add">        // transactions to the mempool here (FR32 (1)).</div>
+<div class="cl add">        while self.active_chain_head_idx != ancestor {</div>
+<div class="cl add" data-tip="A local fault in the backward walk: restore, delete nothing.">            if self.undo_active_head().is_err() {</div>
+<div class="cl add">                return self.restore_original(ancestor, old_head, old_value, None);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add"></div>
+<div class="cl add">        // AC4 &#x2014; the forward replay, with the tail advances against a virtual</div>
+<div class="cl add">        // tail and released only at the commit (D3, DEC-168). Story 7.4:</div>
+<div class="cl add">        // remove each applied block&#x27;s transactions from the mempool here</div>
+<div class="cl add">        // (FR32 (2)).</div>
+<div class="cl add">        let mut virtual_tail = self.snake_chain_tail_idx;</div>
+<div class="cl add">        let mut advances = 0usize;</div>
+<div class="cl add">        let mut released_value = 0u64;</div>
+<div class="cl add">        while self.active_chain_head_idx != head {</div>
+<div class="cl add">            let Some(next) = self.next_toward(head) else {</div>
+<div class="cl add">                return self.restore_original(ancestor, old_head, old_value, None);</div>
+<div class="cl add">            };</div>
+<div class="cl add" data-tip="The shared step, its window gate fed by the virtual tail.">            match self.apply_stored_child(next, virtual_tail) {</div>
+<div class="cl add">                ChildStep::Applied { advance, value } =&gt; {</div>
+<div class="cl add">                    self.promote_replayed(next, value);</div>
+<div class="cl add">                    if let Some(tail_value) = advance {</div>
+<div class="cl add">                        let Some(successor) = self.tail_successor(virtual_tail) else {</div>
+<div class="cl add">                            return self.restore_original(ancestor, old_head, old_value, None);</div>
+<div class="cl add">                        };</div>
+<div class="cl add" data-tip="A virtual advance: counted and valued now, released only at the commit (D3).">                        virtual_tail = successor;</div>
+<div class="cl add">                        advances += 1;</div>
+<div class="cl add">                        released_value = released_value.saturating_add(tail_value);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                }</div>
+<div class="cl add">                ChildStep::Invalid =&gt; {</div>
+<div class="cl add">                    // `next`&#x27;s parent is the current head: its value is the</div>
+<div class="cl add">                    // active value now, before anything is undone.</div>
+<div class="cl add" data-tip="The offender&#x27;s parent value, in RAM: the retarget&#x27;s value after deletion.">                    let parent_value = self.active_branch_value;</div>
+<div class="cl add">                    return self.restore_original(</div>
+<div class="cl add">                        ancestor,</div>
+<div class="cl add">                        old_head,</div>
+<div class="cl add">                        old_value,</div>
+<div class="cl add">                        Some((next, parent_value)),</div>
+<div class="cl add">                    );</div>
+<div class="cl add">                }</div>
+<div class="cl add">                ChildStep::Local =&gt; {</div>
+<div class="cl add">                    return self.restore_original(ancestor, old_head, old_value, None);</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // The walk must land on the value the comparison ranked (FR21): a</div>
+<div class="cl add">        // mismatch means an inconsistent table &#x2014; a local failure.</div>
+<div class="cl add" data-tip="The walk must land on the value the comparison ranked.">        if self.chain_heads.branch_value_of(head) != Some(self.active_branch_value) {</div>
+<div class="cl add">            return self.restore_original(ancestor, old_head, old_value, None);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // Every deferred release must succeed, so the commit&#x27;s summed FR21</div>
+<div class="cl add">        // (iii) subtraction is exact (AC5): the physical tail is the flagged</div>
+<div class="cl add">        // root and the virtual tail lies on the new head&#x27;s ancestry, the chain</div>
+<div class="cl add">        // `advance_snake_chain_tail` walks. A breach is a local failure,</div>
+<div class="cl add">        // before anything is committed.</div>
+<div class="cl add" data-tip="Review patch: the commit&#x27;s releases cannot fail, so its summed subtraction is exact.">        if advances &gt; 0 &amp;&amp; !self.releases_will_succeed(head, virtual_tail) {</div>
+<div class="cl add">            return self.restore_original(ancestor, old_head, old_value, None);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        self.commit_switch(head, old_head, old_value, advances, released_value);</div>
+<div class="cl add">        SwitchOutcome::Switched</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-gate">
+  <header><p class="kicker">added</p><h4><code>releases_will_succeed</code>, <code>common_ancestor</code>, <code>in_place_switch_allowed</code>, <code>verification_horizon</code>, <code>next_toward</code></h4><div class="tags"><span class="tag add" data-tip="AC1, D1, D2, DEC-204">admission gate</span><span class="tag add" data-tip="review">pre-commit check</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Small RAM-only helpers: the ancestor walk, the gate&#x2019;s inputs, the <code>H</code> seam (50 until Story 6.14 reads the configured value), the next block toward a target, and the check that the deferred releases will all succeed.</p>
+    <p><span class="lab">Why it matters</span>They keep <code>switch_toward</code> readable; the gate itself is the pure <code>switch_admitted</code> in <code>reconciliation.rs</code>.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4830</div><div class="code"><div class="cl add">    /// Whether the commit&#x27;s deferred releases, from the physical tail up to</div>
+<div class="cl add">    /// `virtual_tail`, will all succeed: the tail is the active chain&#x27;s flagged</div>
+<div class="cl add">    /// root and `virtual_tail` is a proper ancestor of `head`, so every block</div>
+<div class="cl add">    /// released has a flagged child on the way to `head`. RAM only.</div>
+<div class="cl add">    fn releases_will_succeed(&amp;self, head: u32, virtual_tail: u32) -&gt; bool {</div>
+<div class="cl add">        let tail = self.snake_chain_tail_idx;</div>
+<div class="cl add">        let tail_is_root = self</div>
+<div class="cl add">            .blocks</div>
+<div class="cl add">            .get(tail)</div>
+<div class="cl add">            .is_some_and(|entry| entry.is_on_active_chain() &amp;&amp; entry.parent_ref() == NONE_REF);</div>
+<div class="cl add">        tail_is_root</div>
+<div class="cl add">            &amp;&amp; virtual_tail != head</div>
+<div class="cl add">            &amp;&amp; self.blocks.get(virtual_tail).is_some_and(|entry| {</div>
+<div class="cl add">                matches!(self.ancestor_at(head, entry.sequence()), Ok(Some(idx)) if idx == virtual_tail)</div>
+<div class="cl add">            })</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4847</div><div class="code"><div class="cl add">    /// The common ancestor of the active chain and `head`&#x27;s branch: the first</div>
+<div class="cl add">    /// block on the active chain below `head` (the connection point). RAM only.</div>
+<div class="cl add">    fn common_ancestor(&amp;self, head: u32) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        let mut cur = head;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            let entry = self.blocks.get(cur)?;</div>
+<div class="cl add">            if entry.is_on_active_chain() {</div>
+<div class="cl add">                return Some(cur);</div>
+<div class="cl add">            }</div>
+<div class="cl add">            cur = entry.parent_ref();</div>
+<div class="cl add">        }</div>
+<div class="cl add">        None</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4861</div><div class="code"><div class="cl add">    /// Whether a switch with common ancestor `ancestor` may run in place</div>
+<div class="cl add">    /// (Story 6.3 AC1; [`crate::reconciliation::switch_admitted`]).</div>
+<div class="cl add">    fn in_place_switch_allowed(&amp;self, ancestor: u32) -&gt; bool {</div>
+<div class="cl add">        let (Some(ancestor), Some(root), Some(top), Some(w)) = (</div>
+<div class="cl add">            self.blocks.get(ancestor),</div>
+<div class="cl add">            self.blocks.get(self.snake_chain_tail_idx),</div>
+<div class="cl add">            self.blocks.get(self.active_chain_head_idx),</div>
+<div class="cl add">            self.active_chain_length(),</div>
+<div class="cl add">        ) else {</div>
+<div class="cl add">            return false;</div>
+<div class="cl add">        };</div>
+<div class="cl add">        crate::reconciliation::switch_admitted(</div>
+<div class="cl add">            ancestor.sequence(),</div>
+<div class="cl add">            root.sequence(),</div>
+<div class="cl add">            top.sequence(),</div>
+<div class="cl add">            w,</div>
+<div class="cl add">            self.verification_horizon(),</div>
+<div class="cl add">            self.complete_from_sequence,</div>
+<div class="cl add">        )</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4882</div><div class="code"><div class="cl add">    /// FR58&#x27;s `H` (DEC-160, DEC-166): the registry default until Story 6.14</div>
+<div class="cl add">    /// reads `verification_horizon` (ID 30) from the active configuration.</div>
+<div class="cl add">    fn verification_horizon(&amp;self) -&gt; u32 {</div>
+<div class="cl add" data-tip="The registry default; Story 6.14 reads verification_horizon (ID 30) instead (DEC-160, DEC-166).">        50</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4888</div><div class="code"><div class="cl add">    /// The next block toward `target` above the active head: `target`&#x27;s</div>
+<div class="cl add">    /// ancestor one sequence higher. RAM only.</div>
+<div class="cl add">    fn next_toward(&amp;self, target: u32) -&gt; Option&lt;u32&gt; {</div>
+<div class="cl add">        let sequence = self.blocks.get(self.active_chain_head_idx)?.sequence() + 1;</div>
+<div class="cl add">        self.ancestor_at(target, sequence).ok().flatten()</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-prepass">
+  <header><p class="kicker">added</p><h4><code>switch_signature_prepass</code></h4><div class="tags"><span class="tag add" data-tip="D5, DEC-170; AR-019 residual">fork-relative signature check</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Top-down from the target to the ancestor: reads each new-branch block once (its FR21 value), verifies the creator signature of every unmarked block whose key is the same on both branches, marks the good ones and reports the lowest bad one.</p>
+    <p><span class="lab">Why it matters</span>A forged side block naming an established creator is deleted before any undo or replay, so an unregistered radio sender cannot force a full walk; the marks spare the replay a second verification.</p>
+    <ul class="notes"><li>Reads every new block, not only unmarked ones (a recorded deviation): the reads give the value the retargeted entry needs after a deletion.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> The read frame stays live while <code>verify_block_creator_signature</code> runs its own frame; the measured <code>receive_block</code> peak includes it (11.6 KB of 24 KB).</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4895</div><div class="code"><div class="cl add">    /// Story 6.3 D5 (DEC-170): verifies, before anything is mutated, the</div>
+<div class="cl add">    /// creator signature of every unmarked new-branch block above `ancestor`</div>
+<div class="cl el">5 doc-comment lines</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add">    fn switch_signature_prepass(&amp;mut self, head: u32, ancestor: u32) -&gt; PrePass {</div>
+<div class="cl add">        let Some(bound) = self.blocks.get(ancestor).map(|entry| entry.sequence()) else {</div>
+<div class="cl add">            return PrePass::Local;</div>
+<div class="cl add">        };</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        let mut through = 0u64;</div>
+<div class="cl add">        let mut lowest = None;</div>
+<div class="cl add">        let mut cur = head;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            if cur == ancestor {</div>
+<div class="cl add">                return match lowest {</div>
+<div class="cl add">                    Some((block, through)) =&gt; PrePass::Invalid { block, through },</div>
+<div class="cl add">                    None =&gt; PrePass::Clean,</div>
+<div class="cl add">                };</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let Some((parent, verified)) = self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(cur)</div>
+<div class="cl add">                .map(|entry| (entry.parent_ref(), entry.is_signature_verified()))</div>
+<div class="cl add">            else {</div>
+<div class="cl add">                return PrePass::Local;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            let Some(view) = self.view_retained(cur, &amp;mut buf) else {</div>
+<div class="cl add">                return PrePass::Local;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            through = through.saturating_add(block_value(&amp;view));</div>
+<div class="cl add" data-tip="Only creators registered at or below the fork point: their key is the same on both branches.">            if !verified &amp;&amp; self.key_is_branch_independent(view.creator(), bound) {</div>
+<div class="cl add">                match self.verify_block_creator_signature(&amp;view) {</div>
+<div class="cl add">                    Some(true) =&gt; {</div>
+<div class="cl add">                        self.blocks.mark_signature_verified(cur);</div>
+<div class="cl add">                    }</div>
+<div class="cl add" data-tip="Keeps walking down: the lowest bad block wins, so the whole forged suffix goes.">                    Some(false) =&gt; lowest = Some((cur, through)),</div>
+<div class="cl add">                    None =&gt; {}</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">            cur = parent;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        PrePass::Local</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-undohead">
+  <header><p class="kicker">added</p><h4><code>undo_active_head</code> and <code>balance_owners</code></h4><div class="tags"><span class="tag add" data-tip="AC2, AC3">backward walk</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Undoes the active head block and demotes it Active &#x2192; Connected. For a balance block it first copies the owner list, checks each owner&#x2019;s seed source is this block, and computes the previous sources.</p>
+    <p><span class="lab">Why it matters</span>All fallible work happens before the first mutation, so a failure leaves the step undone and the walk restores.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4943</div><div class="code"><div class="cl add">    /// AC2 + AC3: undoes the active head block &#x2014; the exact inverse of</div>
+<div class="cl add">    /// [`Self::validate_and_derive_block`] &#x2014; demotes it Active &#x2192; Connected</div>
+<div class="cl add">    /// and moves the head to its parent. `Err` is a local failure with nothing</div>
+<div class="cl add">    /// changed: a failed read, an inconsistent seed source or value, or a</div>
+<div class="cl add">    /// vote-engine refusal &#x2014; never evidence (AC2 step 2).</div>
+<div class="cl add">    fn undo_active_head(&amp;mut self) -&gt; Result&lt;(), ()&gt; {</div>
+<div class="cl add">        let idx = self.active_chain_head_idx;</div>
+<div class="cl add">        let entry = self.blocks.get(idx).ok_or(())?;</div>
+<div class="cl add">        let (parent, payload_type) = (entry.parent_ref(), entry.payload_type());</div>
+<div class="cl add">        let mut owners = [NONE_REF; MAX_BALANCE_ENTRIES];</div>
+<div class="cl add">        let mut sources = [NONE_REF; MAX_BALANCE_ENTRIES];</div>
+<div class="cl add">        let mut count = 0;</div>
+<div class="cl add">        if payload_type == PAYLOAD_TYPE_BALANCE {</div>
+<div class="cl add">            count = self.balance_owners(idx, &amp;mut owners).ok_or(())?;</div>
+<div class="cl add">            // Undone top-down, so every later block listing an owner is</div>
+<div class="cl add">            // undone already: its seed source is this block (D9).</div>
+<div class="cl add">            if owners[..count]</div>
+<div class="cl add">                .iter()</div>
+<div class="cl add" data-tip="A real precondition check: undone top-down, every owner&#x27;s source is this block.">                .any(|owner| self.node_info.seed_source_of(*owner) != Some(idx))</div>
+<div class="cl add">            {</div>
+<div class="cl add">                return Err(());</div>
+<div class="cl add">            }</div>
+<div class="cl add">            self.previous_seed_sources(parent, &amp;owners[..count], &amp;mut sources[..count])?;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        self.undo_committed_block(idx, &amp;owners[..count], &amp;sources[..count])?;</div>
+<div class="cl add">        self.blocks.set_status(idx, BlockStatus::Connected);</div>
+<div class="cl add">        self.blocks.set_on_active_chain(idx, false);</div>
+<div class="cl add">        self.active_chain_head_idx = parent;</div>
+<div class="cl add">        Ok(())</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4974</div><div class="code"><div class="cl add">    /// The owner ids of the balance block at `idx`, copied out so the</div>
+<div class="cl add">    /// seed-source scan&#x27;s read buffer never lives beside this one (AC12).</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add">    fn balance_owners(&amp;self, idx: u32, owners: &amp;mut [u32; MAX_BALANCE_ENTRIES]) -&gt; Option&lt;usize&gt; {</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        let view = self.view_retained(idx, &amp;mut buf)?;</div>
+<div class="cl add">        let mut count = 0;</div>
+<div class="cl add">        for info in view.balances()?.iter() {</div>
+<div class="cl add">            *owners.get_mut(count)? = info.owner();</div>
+<div class="cl add">            count += 1;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        Some(count)</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-seedscan">
+  <header><p class="kicker">added</p><h4><code>previous_seed_sources</code></h4><div class="tags"><span class="tag add" data-tip="D4, DEC-169">seed-source restore</span><span class="tag fr" data-tip="FR50">balance replay coverage</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One backward scan for every owner of an undone balance block: the nearest balance block listing it or the block registering it, down to the root; the released sentinel when the root misses too.</p>
+    <p><span class="lab">Why it matters</span>Without it a switch would leave nodes pointing at a demoted block, which would misclassify the next tail drop and the intake signature rule.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4988</div><div class="code"><div class="cl add">    /// Story 6.3 D4 (DEC-169): each owner&#x27;s previous FR50 seed source &#x2014; the</div>
+<div class="cl add">    /// nearest block at or below `from` that lists it in a balance block or</div>
+<div class="cl el">7 doc-comment lines</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add">    fn previous_seed_sources(&amp;self, from: u32, owners: &amp;[u32], out: &amp;mut [u32]) -&gt; Result&lt;(), ()&gt; {</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        let mut remaining = owners.len();</div>
+<div class="cl add">        let mut cur = from;</div>
+<div class="cl add">        let mut ended = false;</div>
+<div class="cl add">        for _ in 0..=MAX_BLOCKS {</div>
+<div class="cl add">            if remaining == 0 || cur == NONE_REF {</div>
+<div class="cl add">                ended = true;</div>
+<div class="cl add">                break;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let entry = self.blocks.get(cur).ok_or(())?;</div>
+<div class="cl add">            let (parent, payload_type) = (entry.parent_ref(), entry.payload_type());</div>
+<div class="cl add" data-tip="Chain-config and approval blocks can name neither: skipped unread.">            if payload_type == PAYLOAD_TYPE_BALANCE || payload_type == PAYLOAD_TYPE_TRANSACTION {</div>
+<div class="cl add">                let view = self.view_retained(cur, &amp;mut buf).ok_or(())?;</div>
+<div class="cl add">                let mut found = |node: u32| {</div>
+<div class="cl add">                    for (owner, source) in owners.iter().zip(out.iter_mut()) {</div>
+<div class="cl add">                        if *owner == node &amp;&amp; *source == NONE_REF {</div>
+<div class="cl add">                            *source = cur;</div>
+<div class="cl add">                            remaining -= 1;</div>
+<div class="cl add">                        }</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                };</div>
+<div class="cl add">                if let Some(payload) = view.balances() {</div>
+<div class="cl add">                    for info in payload.iter() {</div>
+<div class="cl add">                        found(info.owner());</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                } else if let Some(txs) = view.transactions() {</div>
+<div class="cl add">                    for tx in txs.iter() {</div>
+<div class="cl add">                        if let Some(reg) = tx.as_registration() {</div>
+<div class="cl add">                            found(reg.new_node_id());</div>
+<div class="cl add">                        }</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                }</div>
+<div class="cl add">            }</div>
+<div class="cl add">            cur = parent;</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="Review patch: an exhausted walk (a corrupt parent cycle) is a local failure, not a silent release.">        if !ended {</div>
+<div class="cl add">            return Err(());</div>
+<div class="cl add">        }</div>
+<div class="cl add">        for source in out.iter_mut() {</div>
+<div class="cl add">            if *source == NONE_REF {</div>
+<div class="cl add">                *source = SEED_SOURCE_RELEASED;</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        Ok(())</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-undo">
+  <header><p class="kicker">added</p><h4><code>undo_committed_block</code></h4><div class="tags"><span class="tag add" data-tip="AC2, E6-10, DEC-061">exact per-block inverse</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The inverse of the per-block step on a committed block: the bit precondition and the vote undo (fallible), then the own output bits, the seed sources, the creator credit and the transaction inverses (infallible).</p>
+    <p><span class="lab">Why it matters</span>Reuses <code>invert_transactions</code> and the vote engine&#x2019;s <code>undo_block</code>; a balance block seeds nothing in Ready, so its seeding inverse is the identity (O-009, decided by DEC-025).</p>
+    <p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> The order matters: every fallible operation (read, value check, bit check, vote undo) precedes the first infallible effect. Also check the creator-debit gate (<code>seq &gt; 1</code>, seeded) mirrors <code>commit_block</code>&#x2019;s credit gate.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:5045</div><div class="code"><div class="cl add">    /// Story 6.3 AC2: the exact inverse of the per-block step on the</div>
+<div class="cl add">    /// committed block at `idx` &#x2014; fallible preparation first, then infallible</div>
+<div class="cl el">6 doc-comment lines</div>
+<div class="cl add">    #[inline(never)]</div>
+<div class="cl add">    fn undo_committed_block(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add">        idx: u32,</div>
+<div class="cl add">        owners: &amp;[u32],</div>
+<div class="cl add">        sources: &amp;[u32],</div>
+<div class="cl add">    ) -&gt; Result&lt;(), ()&gt; {</div>
+<div class="cl add">        let mut buf = [0u8; MAX_BLOCK_SIZE];</div>
+<div class="cl add">        let view = self.view_retained(idx, &amp;mut buf).ok_or(())?;</div>
+<div class="cl add">        let value = block_value(&amp;view);</div>
+<div class="cl add">        let remaining_value = self.active_branch_value.checked_sub(value).ok_or(())?;</div>
+<div class="cl add">        // AC2 precondition, a real check: undone top-down, the block&#x27;s bits are</div>
+<div class="cl add">        // exactly its own outputs, all set (every later spend of them is undone</div>
+<div class="cl add">        // already).</div>
+<div class="cl add">        let (fees, outputs) = fees_and_utxo_outputs(&amp;view);</div>
+<div class="cl add">        if (0..AVAILABLE_UTXO_BYTES * 8)</div>
+<div class="cl add" data-tip="Review patch: the bits are exactly the block&#x27;s own outputs, all set.">            .any(|bit| self.blocks.utxo_available(idx, bit) != Some(bit &lt; outputs))</div>
+<div class="cl add">        {</div>
+<div class="cl add">            return Err(());</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // The vote engine refuses atomically; its errors are the node&#x27;s own</div>
+<div class="cl add">        // state, never evidence against the block (AC2 step 2).</div>
+<div class="cl add">        if let Ok(v) = BlockView::from_bytes(view.serialized_bytes()) {</div>
+<div class="cl add" data-tip="Vote errors are the node&#x27;s own state, never evidence.">            self.vote_engine.undo_block(v).map_err(|_| ())?;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // Undone top-down: every descendant spend of this block&#x27;s outputs is</div>
+<div class="cl add">        // undone already and side branches never touch bits, so its bits are</div>
+<div class="cl add">        // exactly its own outputs.</div>
+<div class="cl add" data-tip="Off the chain, a block holds no bit.">        self.blocks.clear_available_utxo(idx);</div>
+<div class="cl add">        for (owner, source) in owners.iter().zip(sources) {</div>
+<div class="cl add">            self.node_info.move_seed_source(*owner, *source);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        if view.sequence() &gt; 1 &amp;&amp; self.node_info.is_seeded(view.creator()) {</div>
+<div class="cl add">            self.node_info</div>
+<div class="cl add">                .debit(view.creator(), view.mined_amount() as u64 + fees);</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="The 6.0 inverses: balances, registrations, the watermark, spent UTXO bits.">        self.invert_transactions(&amp;view, idx, usize::MAX);</div>
+<div class="cl add">        self.active_branch_value = remaining_value;</div>
+<div class="cl add">        Ok(())</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-commit">
+  <header><p class="kicker">added</p><h4><code>promote_replayed</code> and <code>commit_switch</code></h4><div class="tags"><span class="tag add" data-tip="AC5, D3">commit</span><span class="tag fr" data-tip="FR19 (iii)">chain_heads switch event</span><span class="tag fr" data-tip="FR21 (iv)">values unchanged by a switch</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Promotion of a replayed block Connected &#x2192; Active; the commit: caches, the value hand-over, then the deferred releases and one FR21 (iii) subtraction.</p>
+    <p><span class="lab">Why it matters</span>The order is load-bearing: the release step&#x2019;s fragment reclamation reads current caches, and a release may delete the old head&#x2019;s branch, so its value is handed over first.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:5094</div><div class="code"><div class="cl add">    /// Promotes a block the replay (or the restore) just applied: Connected &#x2192;</div>
+<div class="cl add">    /// Active (FR9), on the active chain, the new head; its FR21 value joins</div>
+<div class="cl add">    /// the active value. The tail is left to the commit (D3).</div>
+<div class="cl add">    fn promote_replayed(&amp;mut self, idx: u32, value: u64) {</div>
+<div class="cl add">        self.blocks.set_status(idx, BlockStatus::Active);</div>
+<div class="cl add">        self.blocks.set_on_active_chain(idx, true);</div>
+<div class="cl add">        self.active_chain_head_idx = idx;</div>
+<div class="cl add">        self.active_branch_value += value;</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:5104</div><div class="code"><div class="cl add">    /// AC5 &#x2014; the commit, after which nothing fails: FR19 event (iii) first</div>
+<div class="cl add">    /// (the release step&#x27;s fragment reclamation reads current caches), the</div>
+<div class="cl el">5 doc-comment lines</div>
+<div class="cl add">    fn commit_switch(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add">        head: u32,</div>
+<div class="cl add">        old_head: u32,</div>
+<div class="cl add">        old_value: u64,</div>
+<div class="cl add">        advances: usize,</div>
+<div class="cl add">        released_value: u64,</div>
+<div class="cl add">    ) {</div>
+<div class="cl add">        self.chain_heads.recompute_all_caches(&amp;self.blocks);</div>
+<div class="cl add">        // The active value is never an entry (DEC-144); the old head, if an</div>
+<div class="cl add">        // entry still names it, carries the old active value.</div>
+<div class="cl add" data-tip="The active value is never an entry (DEC-144).">        self.chain_heads.set_branch_value(head, 0);</div>
+<div class="cl add">        self.chain_heads.set_branch_value(old_head, old_value);</div>
+<div class="cl add">        for _ in 0..advances {</div>
+<div class="cl add" data-tip="Unreachable after the pre-commit check; kept as a real guard.">            if !self.advance_snake_chain_tail() {</div>
+<div class="cl add">                // Unreachable by construction &#x2014; the replay advanced the</div>
+<div class="cl add">                // virtual tail along the same flagged chain. FR64: log the</div>
+<div class="cl add">                // invariant breach. Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl add">                return;</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        self.active_branch_value = self.active_branch_value.saturating_sub(released_value);</div>
+<div class="cl add">        self.chain_heads</div>
+<div class="cl add">            .subtract_branch_value(&amp;self.blocks, released_value);</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-restore">
+  <header><p class="kicker">added</p><h4><code>restore_original</code>, <code>on_path_to</code>, <code>stop_restore</code>, <code>delete_offender</code></h4><div class="tags"><span class="tag add" data-tip="AC6, D3, DEC-168">failure semantics</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Undo what is above the original path (never below the ancestor), re-apply the original branch by the same step, then delete the offender on exact evidence. A second fault stops the walk; the offender still goes, and the caller re-enters collecting (DEC-205).</p>
+    <p><span class="lab">Why it matters</span>This is what makes the switch reversible: the virtual tail kept every block in RAM, so nothing has to be reconstructed.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> Every <code>stop_restore</code> path must end in <code>RestoreFailed</code>, which is the only outcome that triggers the re-entry; a <code>Kept</code> or <code>Deleted</code> after a partial restore would leave the shorter chain in Ready.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:5137</div><div class="code"><div class="cl add">    /// AC6 &#x2014; restores the original chain after a failed walk: undoes every</div>
+<div class="cl add">    /// block above the original chain&#x27;s path (never below `ancestor`),</div>
+<div class="cl el">5 doc-comment lines</div>
+<div class="cl add">    fn restore_original(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add">        ancestor: u32,</div>
+<div class="cl add">        old_head: u32,</div>
+<div class="cl add">        old_value: u64,</div>
+<div class="cl add">        offender: Option&lt;(u32, u64)&gt;,</div>
+<div class="cl add">    ) -&gt; SwitchOutcome {</div>
+<div class="cl add">        while !self.on_path_to(old_head) {</div>
+<div class="cl add" data-tip="Review patch: never undo below the common ancestor.">            if self.active_chain_head_idx == ancestor || self.undo_active_head().is_err() {</div>
+<div class="cl add">                return self.stop_restore(offender);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let tail = self.snake_chain_tail_idx;</div>
+<div class="cl add">        while self.active_chain_head_idx != old_head {</div>
+<div class="cl add">            let Some(next) = self.next_toward(old_head) else {</div>
+<div class="cl add">                return self.stop_restore(offender);</div>
+<div class="cl add">            };</div>
+<div class="cl add">            match self.apply_stored_child(next, tail) {</div>
+<div class="cl add">                ChildStep::Applied { advance, value } =&gt; {</div>
+<div class="cl add">                    // Its effects are committed: promote it either way. The</div>
+<div class="cl add">                    // original chain fit the window, so an advance means an</div>
+<div class="cl add">                    // inconsistent window &#x2014; stop (the stop releases the excess).</div>
+<div class="cl add" data-tip="Review patch: its effects are committed, so promote before any stop.">                    self.promote_replayed(next, value);</div>
+<div class="cl add">                    if advance.is_some() {</div>
+<div class="cl add">                        return self.stop_restore(offender);</div>
+<div class="cl add">                    }</div>
+<div class="cl add">                }</div>
+<div class="cl add">                _ =&gt; return self.stop_restore(offender),</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // FR64: a recomputed value differing from the recorded one is an</div>
+<div class="cl add">        // invariant breach to log; the recorded value stands. Deferred &#x2014; see</div>
+<div class="cl add">        // deferred-work.md.</div>
+<div class="cl add">        self.active_branch_value = old_value;</div>
+<div class="cl add">        self.chain_heads.recompute_all_caches(&amp;self.blocks);</div>
+<div class="cl add">        match offender {</div>
+<div class="cl add">            Some((block, parent_value)) =&gt; {</div>
+<div class="cl add">                self.delete_offender(block, Some(parent_value));</div>
+<div class="cl add">                SwitchOutcome::Deleted</div>
+<div class="cl add">            }</div>
+<div class="cl add">            None =&gt; SwitchOutcome::Kept,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:5188</div><div class="code"><div class="cl add">    /// Whether the active head lies on the path from the root to `target`.</div>
+<div class="cl add">    fn on_path_to(&amp;self, target: u32) -&gt; bool {</div>
+<div class="cl add">        let head = self.active_chain_head_idx;</div>
+<div class="cl add">        self.blocks.get(head).is_some_and(|entry| {</div>
+<div class="cl add">            matches!(self.ancestor_at(target, entry.sequence()), Ok(Some(idx)) if idx == head)</div>
+<div class="cl add">        })</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:5196</div><div class="code"><div class="cl add">    /// AC6 restore failure: the walk stops where the restore reached &#x2014; on</div>
+<div class="cl add">    /// the original chain, or on a prefix of the new one when an undo failed.</div>
+<div class="cl el">5 doc-comment lines</div>
+<div class="cl add" data-tip="DEC-205: only the offender&#x27;s deletion is left; the re-entry rebuilds everything else.">    fn stop_restore(&amp;mut self, offender: Option&lt;(u32, u64)&gt;) -&gt; SwitchOutcome {</div>
+<div class="cl add">        if let Some((block, parent_value)) = offender {</div>
+<div class="cl add">            self.delete_offender(block, Some(parent_value));</div>
+<div class="cl add">        }</div>
+<div class="cl add">        SwitchOutcome::RestoreFailed</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:5210</div><div class="code"><div class="cl add">    /// Deletes an offending new-branch block with its descendants (exact</div>
+<div class="cl add">    /// evidence, FR9; no FR5 in Ready, DEC-019) and gives the entry the</div>
+<div class="cl el">5 doc-comment lines</div>
+<div class="cl add">    fn delete_offender(&amp;mut self, block: u32, parent_value: Option&lt;u64&gt;) {</div>
+<div class="cl add">        let parent = self</div>
+<div class="cl add">            .blocks</div>
+<div class="cl add">            .get(block)</div>
+<div class="cl add">            .map_or(NONE_REF, |entry| entry.parent_ref());</div>
+<div class="cl add">        self.delete_subtree_with_followup(block);</div>
+<div class="cl add">        if let Some(value) = parent_value</div>
+<div class="cl add">            &amp;&amp; self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(parent)</div>
+<div class="cl add">                .is_some_and(|entry| entry.status() == BlockStatus::Connected)</div>
+<div class="cl add">        {</div>
+<div class="cl add">            self.chain_heads.set_branch_value(parent, value);</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-reenter">
+  <header><p class="kicker">added</p><h4><code>compare_and_switch</code> and <code>reenter_collecting</code></h4><div class="tags"><span class="tag add" data-tip="DEC-205, amends DEC-168">restore failure re-enters collecting</span><span class="tag fr" data-tip="OPS 2 T9">the only exit from Ready</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>FR22&#x2019;s comparison and its switch move into one helper. A <code>RestoreFailed</code> re-enters collecting over the retained tree: the derived state is discarded, every block becomes Stored, <code>chain_heads</code> is rebuilt as the FR59 restart rebuilds it, and the FR2/FR3/FR6 spine runs. A re-entry that reaches Ready values its side branches and runs one more comparison.</p>
+    <p><span class="lab">Why it matters</span>A stopped restore leaves a chain shorter than the window and horizon every ready-state rule assumes &#x2014; the FR48 binding and the replay triggers key on the tail, a head extension would refuse a valid below-tail UTXO reference as evidence, maturity and the gate are misjudged. Re-entering removes the state instead of teaching every rule about it. Nothing durable changed, so the tree is the node&#x2019;s durable footprint and a window-anchored segment qualifies at <code>W + H</code>.</p>
+    <ul class="notes"><li>The FR8 lock is irrevocable and stays; the FR8 lock-time cleanups already ran, so the re-entry skips the restart&#x2019;s step 6.</li><li>No storage re-read: the switch wrote no block bytes and its releases were deferred, so the RAM tree equals what a restart would rebuild (minus released bytes a restart can resurrect, which FR2 ignores).</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> Check that <code>reenter_collecting</code> leaves the state a restart would build from the same blocks: every flag and status reset, block #0 re-marked if retained, <code>chain_heads</code> rebuilt with missing-parent hashes, <code>C</code> and the window cleared. Both tests compare the result with a fresh node.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4650</div><div class="code"><div class="cl add">    /// FR22&#x27;s one comparison and the FR23 switch it may run. A switch whose</div>
+<div class="cl add">    /// restore failed leaves a chain shorter than the window and horizon that</div>
+<div class="cl add">    /// every ready-state rule assumes, so the node re-enters collecting</div>
+<div class="cl add">    /// (DEC-205); a re-entry that reaches `Ready` again runs the restart&#x27;s one</div>
+<div class="cl add">    /// comparison, and a second restore failure re-enters without a further</div>
+<div class="cl add">    /// one (the next FR22 trigger compares). At most two switches per call.</div>
+<div class="cl add">    fn compare_and_switch(&amp;mut self, candidates: [Option&lt;u32&gt;; 2], now: u64) {</div>
+<div class="cl add">        let mut candidates = candidates;</div>
+<div class="cl add">        for comparisons_left in [true, false] {</div>
+<div class="cl add">            let Some(head) = self.switch_target(candidates) else {</div>
+<div class="cl add">                return;</div>
+<div class="cl add">            };</div>
+<div class="cl add" data-tip="Only a restore failure re-enters; every other outcome leaves a valid Ready state.">            if !matches!(self.switch_toward(head), SwitchOutcome::RestoreFailed) {</div>
+<div class="cl add">                return;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let Some(driver_best) = self.reenter_collecting(now) else {</div>
+<div class="cl add">                return;</div>
+<div class="cl add">            };</div>
+<div class="cl add" data-tip="At most two switches per call: a second restore failure re-enters without another comparison.">            if !comparisons_left {</div>
+<div class="cl add">                return;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            candidates = [None, driver_best];</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:4675</div><div class="code"><div class="cl add">    /// DEC-205: `Ready &#x2192; Collecting` over the retained tree, then the</div>
+<div class="cl add">    /// acquisition spine a restart drives (FR59 steps 2&#x2013;5). Nothing durable</div>
+<div class="cl el">8 doc-comment lines</div>
+<div class="cl add">    fn reenter_collecting(&amp;mut self, now: u64) -&gt; Option&lt;Option&lt;u32&gt;&gt; {</div>
+<div class="cl add">        self.node_info.reset();</div>
+<div class="cl add">        self.reset_vote_engine();</div>
+<div class="cl add">        for idx in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl add">            self.blocks.clear_available_utxo(idx);</div>
+<div class="cl add">            self.blocks.set_on_active_chain(idx, false);</div>
+<div class="cl add">            self.blocks.set_status(idx, BlockStatus::Stored);</div>
+<div class="cl add">        }</div>
+<div class="cl add">        self.active_chain_head_idx = NONE_REF;</div>
+<div class="cl add">        self.snake_chain_tail_idx = NONE_REF;</div>
+<div class="cl add">        self.active_branch_value = 0;</div>
+<div class="cl add">        self.complete_from_sequence = 0;</div>
+<div class="cl add">        for idx in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl add">            if self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(idx)</div>
+<div class="cl add">                .is_some_and(|entry| entry.sequence() == 0)</div>
+<div class="cl add">            {</div>
+<div class="cl add">                self.blocks.set_on_active_chain(idx, true);</div>
+<div class="cl add">                self.active_chain_head_idx = idx;</div>
+<div class="cl add">                break; // the single-genesis guard admits at most one block #0</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="Rebuilt from the tree exactly as the FR59 restart does (pass 4 and 5).">        self.chain_heads.clear();</div>
+<div class="cl add">        self.chain_heads</div>
+<div class="cl add">            .rebuild_from_blocks(&amp;mut self.blocks, now, self.active_chain_head_idx);</div>
+<div class="cl add">        self.seed_missing_parent_hashes();</div>
+<div class="cl add" data-tip="The new Ready to Collecting edge.">        self.set_lifecycle_phase(LifecyclePhase::Collecting);</div>
+<div class="cl add">        if self.chain_config.active_configuration().is_some() {</div>
+<div class="cl add" data-tip="The same spine a join and a restart drive; a local failure in its pass leaves the node collecting.">            self.drive_dominant_chain_acquisition();</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // Story 6.1 AC3: side branches are valued after the Ready entry.</div>
+<div class="cl add">        self.is_ready().then(|| self.connect_side_branches())</div>
+<div class="cl add">    }</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1798</div><div class="code"><div class="cl add">            let driver_best = self.connect_side_branches();</div>
+<div class="cl add">            self.compare_and_switch([None, driver_best], now);</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2510</div><div class="code"><div class="cl add">        if outcome == ReceiveBlockOutcome::AcceptedSilently &amp;&amp; self.is_ready() {</div>
+<div class="cl add">            driver_best = self.connect_side_branches();</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // Story 6.2 D1 (DEC-152): FR22 &#x2014; one comparison at the end of the</div>
+<div class="cl add">        // admission, after the continuation and the driver, between the active</div>
+<div class="cl add">        // branch and the higher-ranked admissible of the block judged at intake</div>
+<div class="cl add">        // and the driver&#x27;s best. Never inside the loops: a switch (6.3) rewrites</div>
+<div class="cl add">        // `chain_heads` and the active chain under them.</div>
+<div class="cl add">        if outcome == ReceiveBlockOutcome::AcceptedSilently &amp;&amp; self.is_ready() {</div>
+<div class="cl add">            self.compare_and_switch([admitted, driver_best], now);</div></div></div>
+</article>
+<article class="card" id="a-docs">
+  <header><p class="kicker">modified</p><h4>Comments the switch made stale</h4><div class="tags"><span class="tag mod" data-tip="Task 9.4">docs</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The work-on-a-copy notes give way to the in-place inverses; the stack note names 24 KB; <code>invert_transactions</code> points at its committed-block caller; the chain-info note no longer waits for Story 7.2.</p>
+    <p><span class="lab">Why it matters</span>The old comments described a ready-state re-derivation that no longer exists (DEC-159).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2954</div><div class="code"><div class="cl add">    /// **Reuse constraint** (inherited from [`Self::run_processing_pass`]): this</div>
+<div class="cl add">    /// rollback is self-consistent only for a re-derivation over a candidate</div>
+<div class="cl el">5 doc-comment lines</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3969</div><div class="code"><div class="cl add">    /// [`Self::derive_block`]&#x27;s transaction effects. Undoing a *committed*</div>
+<div class="cl add">    /// block also needs the inverse of [`Self::commit_block`]&#x27;s effects, which</div>
+<div class="cl add">    /// [`Self::undo_committed_block`] adds around this call (Story 6.3):</div>
+<div class="cl add">    /// `VoteEngine::undo_block`, the block&#x27;s own output bits, the seed-source</div>
+<div class="cl add">    /// restore by backward scan, and the creator credit. Each inverse is computed</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:6532</div><div class="code"><div class="cl add">    /// The head extension (Story 6.0) and the chain switch (Story 6.3) keep</div>
+<div class="cl add">    /// `node_info` &#x2014; the watermark included &#x2014; at the active head&#x27;s state;</div>
+<div class="cl add">    /// Story 7.2 completes the per-block update set (FR35).</div></div></div>
+</article>
+</section>
+<section class="filesec" id="f-moonblokz-blockchain-src-reconciliation-rs"><header class="fh"><h3>moonblokz-blockchain/src/reconciliation.rs</h3><span class="badge">+61 / &#x2212;12</span><p>The admission rule as a pure function, with a unit test.</p></header>
+<article class="card" id="r-gate">
+  <header><p class="kicker">added</p><h4><code>switch_admitted</code> &#x2014; the admission rule</h4><div class="tags"><span class="tag add" data-tip="AC1; DEC-159, DEC-167, DEC-204">switch admission</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A pure function of six sequences: the ancestor is retained, within <code>H</code> of the head, at or above <code>C</code>, and every block the replay or a restore drops or references is retained.</p>
+    <p><span class="lab">Why it matters</span>With the horizon retained (Story 6.14) the last condition coincides with FR58&#x2019;s bound; before that it refuses every switch on a chain whose tail has advanced &#x2014; liveness, never trust.</p>
+    <p class="scrutiny info"><span class="glyph">i</span><span><b>Verify:</b> With <code>R = 0</code> the condition admits a switch only on a chain whose tail has never advanced (the root is block #0). That is the intended interim; check the unit test pins both sides.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/reconciliation.rs:1</div><div class="code"><div class="cl add">//! `reconciliation.rs` &#x2014; FR23, FR58.</div>
+<div class="cl add">//!</div>
+<div class="cl el">10 doc-comment lines</div>
+<div class="cl add"></div>
+<div class="cl add">/// Whether a chain switch whose common ancestor is at sequence `ancestor` may</div>
+<div class="cl add">/// run in place (Story 6.3 AC1; DEC-159, DEC-167, DEC-204), given the</div>
+<div class="cl el">10 doc-comment lines</div>
+<div class="cl add">pub(crate) fn switch_admitted(</div>
+<div class="cl add">    ancestor: u32,</div>
+<div class="cl add">    root: u32,</div>
+<div class="cl add">    head: u32,</div>
+<div class="cl add">    w: u32,</div>
+<div class="cl add">    h: u32,</div>
+<div class="cl add">    complete_from: u32,</div>
+<div class="cl add">) -&gt; bool {</div>
+<div class="cl add">    ancestor &gt;= root</div>
+<div class="cl add">        &amp;&amp; ancestor.saturating_add(h) &gt;= head</div>
+<div class="cl add">        &amp;&amp; ancestor &gt;= complete_from</div>
+<div class="cl add" data-tip="max(A + 1 - W, 0) &gt;= root: the first block the replay drops is retained (DEC-204).">        &amp;&amp; ancestor.saturating_add(1).saturating_sub(w) &gt;= root</div></div></div>
+</article>
+</section>
+<section class="filesec" id="f-lifecycle-rs-chain-heads-rs-staged-validation-rs-blocks-rs-snake-chain-rs"><header class="fh"><h3>lifecycle.rs, chain_heads.rs, staged_validation.rs, blocks.rs, snake_chain.rs</h3><span class="badge">+48 / &#x2212;37</span><p>The <code>Ready &#x2192; Collecting</code> edge, <code>ChainHeadsTable::clear</code>, and comments.</p></header>
+<article class="card" id="o-lifecycle">
+  <header><p class="kicker">modified</p><h4><code>is_legal_transition</code> &#x2014; <code>Ready &#x2192; Collecting</code></h4><div class="tags"><span class="tag mod" data-tip="DEC-205; OPS 2 T9">lifecycle edge</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One new legal edge, for the re-entry after a restore failure; <code>Ready &#x2192; Processing</code> stays illegal.</p>
+    <p><span class="lab">Why it matters</span>The guarded setter debug-asserts every runtime transition, so the edge has to be declared.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/lifecycle.rs:72</div><div class="code"><div class="cl ctx">/// Legal lifecycle transitions (FR1/FR4). The only runtime edges are</div>
+<div class="cl ctx">/// `Collecting &#x2192; Processing` (FR2 stopping condition met, Story 5.2),</div>
+<div class="cl del">/// `Processing &#x2192; Ready` (FR6 validation passed, FR4, Story 5.4), and</div>
+<div class="cl del">/// `Processing &#x2192; Collecting` (FR5 atomic recovery, Story 5.5). There is **no**</div>
+<div class="cl del">/// direct `Collecting &#x2192; Ready` edge, no `Ready &#x2192; *` edge, and no self-loop.</div>
+<div class="cl add">/// `Processing &#x2192; Ready` (FR6 validation passed, FR4, Story 5.4),</div>
+<div class="cl add">/// `Processing &#x2192; Collecting` (FR5 atomic recovery, Story 5.5), and</div>
+<div class="cl add">/// `Ready &#x2192; Collecting` (a chain switch whose restore failed re-enters</div>
+<div class="cl add">/// collecting, FR23, DEC-205). There is **no** direct `Collecting &#x2192; Ready`</div>
+<div class="cl add">/// edge, no `Ready &#x2192; Processing` edge, and no self-loop.</div>
+<div class="cl ctx">///</div>
+<div class="cl ctx">/// Genesis (`Blockchain::process_genesis`) establishes the *initial* phase</div>
+<div class="cl ctx">/// `Ready` directly at bootstrap &#x2014; that is initialization, not a runtime</div>
+<div class="cl el">8 unchanged lines</div>
+<div class="cl ctx">        (LifecyclePhase::Collecting, LifecyclePhase::Processing)</div>
+<div class="cl ctx">            | (LifecyclePhase::Processing, LifecyclePhase::Ready)</div>
+<div class="cl ctx">            | (LifecyclePhase::Processing, LifecyclePhase::Collecting)</div>
+<div class="cl add">            | (LifecyclePhase::Ready, LifecyclePhase::Collecting)</div>
+<div class="cl ctx">    )</div>
+<div class="cl ctx">}</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/lifecycle.rs:115</div><div class="code"><div class="cl add">        // A chain switch whose restore failed (FR23, DEC-205).</div>
+<div class="cl add">        assert!(is_legal_transition(</div>
+<div class="cl add">            &amp;LifecyclePhase::Ready,</div>
+<div class="cl add">            &amp;LifecyclePhase::Collecting</div>
+<div class="cl add">        ));</div>
+<div class="cl add">    }</div>
+<div class="cl add"></div>
+<div class="cl add">    #[test]</div>
+<div class="cl add">    fn illegal_edges_rejected() {</div>
+<div class="cl add">        // No direct Collecting -&gt; Ready edge (the whole point of FR1/FR4).</div>
+<div class="cl add">        assert!(!is_legal_transition(</div>
+<div class="cl add">            &amp;LifecyclePhase::Collecting,</div>
+<div class="cl add">            &amp;LifecyclePhase::Ready</div>
+<div class="cl add">        ));</div>
+<div class="cl add">        // Ready leaves only to Collecting (DEC-205), never to Processing.</div></div></div>
+</article>
+<article class="card" id="o-chainheads">
+  <header><p class="kicker">modified</p><h4><code>chain_heads.rs</code> &#x2014; event (iii) is driven; <code>clear</code></h4><div class="tags"><span class="tag mod" data-tip="FR19 (iii)">chain_heads switch event</span><span class="tag add" data-tip="DEC-205">clear</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The module doc, <code>recompute_caches</code>&#x2019; direction note and the event (iii) comment say the switch&#x2019;s commit drives the recomputation, which moves connection points but demotes no head. <code>clear</code> empties the table for the re-entry&#x2019;s rebuild.</p>
+    <p><span class="lab">Why it matters</span>The switch calls the existing <code>recompute_all_caches</code>; <code>rebuild_from_blocks</code> expects an empty table, which only construction gave until now.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:15</div><div class="code"><div class="cl add">//! (iv) and needs no pass of its own. Event (iii), the FR23 chain switch, is</div>
+<div class="cl add">//! driven by the Story 6.3 walk&#x27;s commit through</div>
+<div class="cl add">//! [`ChainHeadsTable::recompute_all_caches`].</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:299</div><div class="code"><div class="cl add">    /// (event (iv)), so the only status transition it performs is</div>
+<div class="cl add">    /// Stored&#x2192;Connected; on an FR23 chain switch (event (iii)) it also moves a</div>
+<div class="cl add">    /// Connected head&#x27;s connection point, down to the common ancestor or up the</div>
+<div class="cl add">    /// new active branch, without demoting it. The</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:831</div><div class="code"><div class="cl add">    // -- Event (iii): FR23 chain switch (driven by Story 6.3) ------------------</div>
+<div class="cl add">    //</div>
+<div class="cl add">    // (iii) On an active-chain switch the walk&#x27;s commit recomputes every</div>
+<div class="cl add">    //       Connected/Active head&#x27;s `connected` flag and connection point</div>
+<div class="cl add">    //       (`recompute_all_caches`); `head_ref_count` is unaffected</div>
+<div class="cl add">    //       (structural). The switch walks back to the common ancestor, which</div>
+<div class="cl add">    //       stays on the active chain, so a switch alone demotes no head.</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:203</div><div class="code"><div class="cl add">    /// Empties every entry in place, for a rebuild over a retained tree:</div>
+<div class="cl add">    /// a chain switch whose restore failed re-enters collecting (FR23,</div>
+<div class="cl add">    /// DEC-205) and rebuilds the table the way the FR59 restart does.</div>
+<div class="cl add">    pub(crate) fn clear(&amp;mut self) {</div>
+<div class="cl add">        for head in self.heads.iter_mut() {</div>
+<div class="cl add">            *head = ChainHeadEntry::new_empty();</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="o-status">
+  <header><p class="kicker">modified</p><h4><code>staged_validation.rs</code>, <code>blocks.rs</code>, <code>snake_chain.rs</code> &#x2014; status docs</h4><div class="tags"><span class="tag mod" data-tip="FR9">block status model</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>BlockStatus</code> loses its dead-code allowance and documents both switch edges; the transition map is called a reference map; <code>BlockEntry::set_status</code> and the tail classification name the switch.</p>
+    <p><span class="lab">Why it matters</span>Statuses change only through the narrow table setter; the switch uses Connected &#x2192; Active and Active &#x2192; Connected.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/staged_validation.rs:58</div><div class="code"><div class="cl el">6 unchanged lines</div>
+<div class="cl ctx">    /// driver or at intake when its parent is Connected or Active</div>
+<div class="cl ctx">    /// (`Blockchain::tier2_check`, `api.rs`).</div>
+<div class="cl ctx">    Connected,</div>
+<div class="cl del">    /// A Connected block (or a Stored block promoted in one FR3 step) that is</div>
+<div class="cl del">    /// on the selected active chain, Tier 3-verified. *Driver tagged forward</div>
+<div class="cl del">    /// (Epic 5/6/7).*</div>
+<div class="cl add">    /// A block on the selected active chain, Tier 3-verified: promoted by the</div>
+<div class="cl add">    /// FR3 pass or a Ready head extension (from Stored), or by an FR23 chain</div>
+<div class="cl add">    /// switch&#x27;s replay (from Connected); a switch demotes the abandoned branch</div>
+<div class="cl add">    /// back to Connected (Story 6.3).</div>
+<div class="cl ctx">    Active,</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/staged_validation.rs:75</div><div class="code"><div class="cl add">/// declared legal promotion/demotion edges. **A reference map, not an</div>
+<div class="cl add">/// enforcement point:** the drivers set statuses through the narrow</div>
+<div class="cl el">8 doc-comment lines</div>
+<div class="cl add">#[allow(dead_code)] // a reference map exercised by tests (see above).</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/blocks.rs:286</div><div class="code"><div class="cl add">    /// Stamps the status onto a `BlockEntry` value; an inserted entry changes</div>
+<div class="cl add">    /// status through the narrow [`BlockTable::set_status`] (no `get_mut`),</div>
+<div class="cl add">    /// which the promotion drivers and the FR23 chain switch use.</div></div></div><div class="codewrap"><div class="cap">moonblokz-blockchain/src/snake_chain.rs:69</div><div class="code"><div class="cl add">/// The shared per-block step keeps both inputs current &#x2014; `seed_source_idx`</div>
+<div class="cl add">/// and the available-UTXO bits &#x2014; in the FR3 pass and on every Ready head</div>
+<div class="cl add">/// extension (Story 6.0), and the chain switch restores them through its exact</div>
+<div class="cl add">/// inverses (Story 6.3).</div></div></div>
+</article>
+</section>
+<section class="filesec" id="f-moonblokz-vote-src-lib-rs"><header class="fh"><h3>moonblokz-vote/src/lib.rs</h3><span class="badge">+3 / &#x2212;2</span><p>A doc comment (draft PR #5).</p></header>
+<article class="card" id="v-seed">
+  <header><p class="kicker">modified</p><h4><code>seed_from_balance_block</code> doc</h4><div class="tags"><span class="tag mod" data-tip="D2">completeness horizon</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Seeding has no inverse; only the processing pass seeds, and the blockchain&#x2019;s switch never walks back across a seeding block.</p>
+    <p><span class="lab">Why it matters</span>Replaces a stale claim that the switch replay re-forwards interest on top of a seeded baseline.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:552</div><div class="code"><div class="cl add">    /// Un-listed nodes are left untouched. Seeding has no inverse: only the FR3</div>
+<div class="cl add">    /// pass seeds, and the blockchain&#x27;s chain switch never walks back across a</div>
+<div class="cl add">    /// seeding block (Story 6.3 D2, DEC-167).</div></div></div>
+</article>
+</section>
+</section>
+<section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">Fifteen new blockchain tests and fifteen rebased (326 &#x2192; 341, debug). Negative checks, each
+      restored: releasing the tail during the replay fails the deferred-release test; skipping the seed-source restore fails
+      three tests; leaving the undone block&#x2019;s bits set fails two; dropping the retention condition from the gate fails
+      the no-switch test; disabling DEC-205&#x2019;s re-entry fails both restore-failure tests.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>Covers</th><th>What it asserts</th></tr></thead>
+      <tbody><tr><td class="mono">fr23_switch_matches_a_fresh_node_on_the_new_chain</td><td>a switch lands on the new chain&#x2019;s exact state (AC10, AC1)</td><td>Depth 1 (a heavier sibling) and depth 2: the state, the block statuses and bits, and <code>chain_heads</code> equal a fresh node fed the new chain alone; the old head keeps the old value; replayed blocks are marked verified.</td></tr><tr><td class="mono">fr23_undo_inverts_every_block_kind</td><td>the committed-block undo is exact (AC2)</td><td>Apply then undo equals a twin for a registration, a fee-crediting transfer, a balance block, a deviation, a UTXO spend and a fee-paying UTXO spend; genesis #1 undone and re-applied equals itself.</td></tr><tr><td class="mono">fr23_replay_resolves_utxo_against_the_new_chain</td><td>UTXO references on the new chain (AC4, FR39)</td><td>A shared output the abandoned branch spent is spendable; abandoned outputs leave no bit; a reference to an abandoned-only output is refused, restored and deleted.</td></tr><tr><td class="mono">fr23_seed_sources_are_restored_by_the_backward_scan</td><td>seed-source restore (AC2, D4)</td><td>Switching back over a balance block restores node 0 to its registration and node 1 to its registration block; an unknown node gets the released sentinel.</td></tr><tr><td class="mono">fr23_replay_checks_key_uniqueness_on_the_new_branch</td><td>key uniqueness on the branch&#x2019;s own roster (AC4)</td><td>A key the shared chain registered is refused at replay; a key only the abandoned branch registered is free.</td></tr><tr><td class="mono">fr23_evidence_restores_and_deletes_the_offender</td><td>evidence at each position (AC6)</td><td>A forged block at the first, middle or last new position: original chain exact, the offender and descendants gone, the retarget valued.</td></tr><tr><td class="mono">fr23_local_failures_keep_the_candidate</td><td>local faults and no durable write (AC6, AC7)</td><td>Read faults in the backward walk, the replay and the seed scan keep the candidate with nothing deleted; the switch succeeds later; a switch with every save failing still succeeds.</td></tr><tr><td class="mono">fr23_restore_failure_reenters_collecting</td><td>a second fault while re-applying (AC6, DEC-205)</td><td>The offender is deleted and the node re-enters collecting. A transient fault: ready again in the same call on <code>a3</code>, equal to a node that never saw the forgery. A persistent one: collecting with every block kept, then ready on <code>a4</code> after the next admission, again equal to a fresh node.</td></tr><tr><td class="mono">fr23_restore_failure_on_the_new_branch_reenters_collecting</td><td>a second fault while undoing (AC6, DEC-205)</td><td>The walk stops on the new branch; the offender is deleted; the re-entry and its comparison leave the node equal to one fed the same blocks without the offender, whichever tip FR2 picked.</td></tr><tr><td class="mono">fr23_tail_advances_wait_for_the_commit</td><td>virtual tail, deferred releases, preservation as evidence (AC4, AC5, D3, DEC-204)</td><td>On W4 a skipped chain-config replay after a virtual advance restores the original branch exactly; the valid branch commits, releasing the common ancestor and the abandoned branch.</td></tr><tr><td class="mono">fr23_no_switch_once_the_tail_has_advanced</td><td>the retention gate (AC1, DEC-204)</td><td>With the tail advanced, a heavier admissible fork is not switched to and nothing changes.</td></tr><tr><td class="mono">fr23_signature_prepass</td><td>the pre-pass (D5)</td><td>A bad signature by a creator registered at or below the fork is deleted with only the valuation&#x2019;s read of the old head; one by a creator registered above it is refused by the replay.</td></tr><tr><td class="mono">fr23_admission_order_does_not_change_the_outcome</td><td>order independence (AC10, review)</td><td>Three admission orders, through zero, one or two switches, end on the same head and state.</td></tr><tr><td class="mono">fr23_switch_survives_a_restart</td><td>switch then restart (AC10)</td><td>FR2 picks the lighter tip by hash; the restart&#x2019;s comparison switches back to the heavier one.</td></tr><tr><td class="mono">reconciliation::tests::the_admission_rule_follows_bound_completeness_and_retention</td><td>the admission rule (AC1)</td><td>Each condition pinned on both sides.</td></tr><tr><td class="mono">15 rebased fr22 / fr28 / Tier 2 / intake tests</td><td>the 6.2 seam observation replaced (AC11)</td><td>The comparison is observed through the switch (a forged winner is attempted and deleted) or <code>switch_target</code> directly; fr28 asserts the real switch; two fixtures changed so Tier 2 tests&#x2019; free side values no longer win.</td></tr></tbody></table></div>
+  </section>
+<section class="b prose" id="open">
+    <h2>Handed on</h2>
+    <ul><li><b>Verification-horizon retention (Story&#xA0;6.14)</b>: retain <code>H</code> blocks below the tail, read <code>H</code> from the configuration, the <code>W + H</code> join, the processing pass&#x2019;s preservation check; a chain whose tail has advanced switches again; test the window-anchored switch case.</li><li><b>Stale-branch reclamation and switch retry (Story&#xA0;9.7)</b>: reclamation at the commit, the next-ranked head after a failed switch (it reads <code>SwitchOutcome</code>), the joiner residual below C.</li><li><b>Inverse extensions</b>: the per-target credit cap and liveness credit (7.2), the equivocation exclusion (6.13), the late-node resets (6.6 / 6.7 / 7.2), the circulating currency (7.6) &#x2014; each inside <code>undo_committed_block</code>.</li><li><b>Mempool (Story&#xA0;7.4)</b>: the three hook points in the walk and the restore.</li><li><b>Deferred</b>: an inconsistent table retries without repair; no vote-refusal undo test.</li><li><b>Merge order:</b> moonblokz-vote&#xA0;#5 (independent), moonblokz-blockchain&#xA0;#30 with moonblokz-info&#xA0;#67.</li></ul>
+  </section>
+<section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span>Every return in <code>switch_toward</code> after the first <code>undo_active_head</code> goes through <code>restore_original</code> or <code>commit_switch</code>.</span></label></li><li><label><input type="checkbox" id="ck1"><span><code>undo_committed_block</code>: every fallible operation precedes the first effect, and the creator-debit gate mirrors <code>commit_block</code>&#x2019;s credit gate.</span></label></li><li><label><input type="checkbox" id="ck2"><span><code>fees_and_utxo_outputs</code> computes exactly what <code>apply_transaction</code> / <code>apply_complex</code> credited.</span></label></li><li><label><input type="checkbox" id="ck3"><span>The virtual tail walks the same flagged chain the commit&#x2019;s releases walk; <code>releases_will_succeed</code> makes a <code>false</code> release unreachable.</span></label></li><li><label><input type="checkbox" id="ck4"><span>The commit order: caches, then the hand-over, then the releases; a release deleting the old branch cannot leave an entry with a stale value.</span></label></li><li><label><input type="checkbox" id="ck5"><span>The binding at every <code>s &#x2265; W</code> cannot fire on an honest head extension with a short window (it would stall as a local failure).</span></label></li><li><label><input type="checkbox" id="ck6"><span><code>switch_admitted</code>: with no horizon retained, a chain whose tail has advanced admits no switch &#x2014; the intended interim, not a trust path.</span></label></li><li><label><input type="checkbox" id="ck7"><span>Every <code>stop_restore</code> path returns <code>RestoreFailed</code>, the only outcome that triggers the re-entry; no restore that stopped early returns <code>Kept</code> or <code>Deleted</code>.</span></label></li><li><label><input type="checkbox" id="ck8"><span><code>reenter_collecting</code> leaves what a restart would build from the same blocks: flags, statuses, <code>C</code> and the window cleared, block #0 re-marked if retained, <code>chain_heads</code> rebuilt with its missing-parent hashes; the FR8 lock stays.</span></label></li><li><label><input type="checkbox" id="ck9"><span><code>compare_and_switch</code> is bounded: at most two switches per call, and a second restore failure re-enters without a further comparison.</span></label></li><li><label><input type="checkbox" id="ck10"><span>The completeness horizon is set at every processing-pass promotion and cleared wherever the active chain is cleared.</span></label></li></ol>
+  </section>
+</main></div>
+<div id="tip"></div>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+let gen = 0;
+function renderDiagrams(){
+  const my = ++gen;
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    flowchart:{htmlLabels:true, useMaxWidth:true},
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+my, src);
+      if (my !== gen) return;
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>
+</body>
+</html>

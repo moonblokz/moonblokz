@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FR6 – Forward re-execution invariants</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-soft: #1e293b;
+    --bg-card: #ffffff;
+    --bg-page: #f8fafc;
+    --primary: #4338ca;
+    --primary-dark: #3730a3;
+    --accent: #6366f1;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #6366f1;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+    --code-bg: #f1f5f9;
+
+    --cat-block: #4338ca;
+    --cat-tx: #0891b2;
+    --cat-vote: #ca8a04;
+    --cat-config: #7c3aed;
+    --cat-snake: #059669;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 30px rgba(67, 56, 202, 0.2);
+  }
+
+  header .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-size: 36px;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  header p {
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 800px;
+  }
+
+  .tldr {
+    background: var(--bg-card);
+    border-left: 4px solid var(--primary);
+    padding: 24px 28px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .tldr h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .tldr p {
+    font-size: 16px;
+    color: var(--text-soft);
+  }
+
+  section {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  section h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  section h2 .step {
+    background: var(--primary);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  section h3 {
+    font-size: 19px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    color: var(--text);
+    padding-left: 14px;
+    border-left: 4px solid var(--primary);
+  }
+
+  section .lead {
+    color: var(--text-soft);
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+
+  .mermaid-wrapper {
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .mermaid {
+    text-align: center;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  code {
+    background: var(--code-bg);
+    color: var(--primary-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Monaco, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  .quote {
+    background: var(--code-bg);
+    border-left: 3px solid var(--text-muted);
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: var(--text-soft);
+    font-size: 14px;
+    border-radius: 4px;
+  }
+
+  .key-points {
+    background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .key-points h3 {
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+    font-size: 17px;
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .key-points ul {
+    list-style: none;
+  }
+
+  .key-points li {
+    padding: 8px 0;
+    padding-left: 28px;
+    position: relative;
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+
+  .key-points li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .info-box {
+    background: linear-gradient(to right, #eef2ff, #e0e7ff);
+    border: 1px solid #c7d2fe;
+    border-left: 4px solid var(--info);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .info-box h4 {
+    color: #4338ca;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .info-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .danger-box {
+    background: linear-gradient(to right, #fef2f2, #fee2e2);
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--danger);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .danger-box h4 {
+    color: #b91c1c;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .danger-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .warning-box {
+    background: linear-gradient(to right, #fffbeb, #fef3c7);
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--warning);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .warning-box h4 {
+    color: #b45309;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .warning-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .success-box {
+    background: linear-gradient(to right, #ecfdf5, #d1fae5);
+    border: 1px solid #6ee7b7;
+    border-left: 4px solid var(--success);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .success-box h4 {
+    color: #047857;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .success-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .invariant-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .invariant-table th {
+    background: var(--bg-soft);
+    color: white;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .invariant-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-soft);
+    vertical-align: top;
+  }
+
+  .invariant-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .invariant-table .num {
+    font-weight: 700;
+    color: var(--primary);
+    width: 40px;
+  }
+
+  .invariant-table code {
+    font-size: 12px;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .category-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    .category-grid { grid-template-columns: 1fr; }
+  }
+
+  .category-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    border-top-width: 4px;
+  }
+
+  .category-card.cat-block { border-top-color: var(--cat-block); background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%); }
+  .category-card.cat-tx { border-top-color: var(--cat-tx); background: linear-gradient(180deg, #ecfeff 0%, #ffffff 100%); }
+  .category-card.cat-vote { border-top-color: var(--cat-vote); background: linear-gradient(180deg, #fef9c3 0%, #ffffff 100%); }
+  .category-card.cat-config { border-top-color: var(--cat-config); background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%); }
+  .category-card.cat-snake { border-top-color: var(--cat-snake); background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); }
+
+  .category-card .cat-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .category-card h4 {
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .category-card p {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+
+  .tx-type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 1024px) {
+    .tx-type-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    .tx-type-grid { grid-template-columns: 1fr; }
+  }
+
+  .tx-type {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .tx-type.transfer { border-color: #06b6d4; background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%); }
+  .tx-type.registration { border-color: #8b5cf6; background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); }
+  .tx-type.complex { border-color: #f59e0b; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
+  .tx-type.approval { border-color: #10b981; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); }
+
+  .tx-type .tx-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    color: white;
+  }
+
+  .tx-type.transfer .tx-tag { background: #0891b2; }
+  .tx-type.registration .tx-tag { background: #7c3aed; }
+  .tx-type.complex .tx-tag { background: #d97706; }
+  .tx-type.approval .tx-tag { background: #059669; }
+
+  .tx-type h4 {
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .tx-type ul {
+    list-style: none;
+    margin-top: 8px;
+  }
+
+  .tx-type ul li {
+    padding: 4px 0;
+    padding-left: 18px;
+    position: relative;
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+
+  .tx-type ul li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--primary);
+  }
+
+  .compare-card {
+    border-radius: 10px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+
+  .compare-card.valid {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #6ee7b7;
+  }
+
+  .compare-card.invalid {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #fca5a5;
+  }
+
+  .compare-card h3 {
+    margin-bottom: 12px;
+    font-size: 17px;
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .compare-card.valid h3 { color: var(--success); }
+  .compare-card.invalid h3 { color: var(--danger); }
+
+  .compare-card .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .compare-card.valid .tag { background: var(--success); color: white; }
+  .compare-card.invalid .tag { background: var(--danger); color: white; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+  }
+
+  .pill.danger { background: var(--danger); color: white; }
+  .pill.success { background: var(--success); color: white; }
+  .pill.warning { background: var(--warning); color: white; }
+  .pill.info { background: var(--info); color: white; }
+
+  .snake-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--cat-snake);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 12px 0;
+    background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+  }
+
+  .snake-card .snake-num {
+    display: inline-block;
+    background: var(--cat-snake);
+    color: white;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-right: 10px;
+  }
+
+  .snake-card h4 {
+    display: inline-block;
+    font-size: 16px;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .snake-card p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-top: 8px;
+    margin-left: 36px;
+  }
+
+  .exception-card {
+    background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%);
+    border: 2px solid #facc15;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-top: 16px;
+  }
+
+  .exception-card .exception-tag {
+    display: inline-block;
+    background: #ca8a04;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .exception-card h4 {
+    color: #854d0e;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .exception-card p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 40px;
+    padding: 20px;
+  }
+
+  .self-vote-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .self-vote-grid { grid-template-columns: 1fr; }
+  }
+
+  .self-vote-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .self-vote-card.applies {
+    border-color: var(--danger);
+    background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
+  }
+
+  .self-vote-card.exempt {
+    background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+    border-color: var(--success);
+  }
+
+  .self-vote-card h4 {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .self-vote-card .rule {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    padding: 6px 10px;
+    border-radius: 4px;
+    margin: 8px 0;
+    color: var(--primary-dark);
+  }
+
+  .self-vote-card p {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="badge">Functional Requirement</span>
+  <h1>FR6 – Forward re-execution invariants</h1>
+  <p>A processing → ready átmenet előtt elvégzendő teljes újraellenőrzés invariáns katalógusa: 4 kategória, több tucat ellenőrzés minden blokkra és tranzakcióra. Bármely sérülés FR5 rollback-et vált ki.</p>
+</header>
+
+<div class="tldr">
+  <h2>Egy mondatban</h2>
+  <p>Az FR6 a candidate active chain forward újraellenőrzésének teljes invariáns-katalógusa: <strong>block-level</strong>, <strong>transaction-level</strong>, <strong>vote / creator</strong> és <strong>chain-config compliance</strong> kategóriákban. Minden blokkra és minden tranzakcióra alkalmazandó a candidate chain legkorábbi blokkjától a tip-ig. Bármely invariáns sérülése = exact evidence az FR5 alapján.</p>
+  <p style="margin-top: 10px; font-size: 14px;"><strong>Ami NEM ide tartozik:</strong> a <code>snake_chain</code> preservation invariánsok (FR49/FR50/FR51/FR56/FR27) — a candidate chain pont <code>snake_chain_length</code> hosszú, így a tail-drop / replay viselkedés itt nem értelmezett. Ezek csak ready state-ben, új tip beérkezésekor (FR9 Tier 2 + Tier 3) ellenőrzöttek. A <em>header version</em> sem itt — már intake-time (FR9 Tier 1 / FR16) ellenőrzött formai gating.</p>
+</div>
+
+<section>
+  <h2><span class="step">1</span>Mikor és hogyan fut az FR6?</h2>
+  <p class="lead">Az FR6 nem önálló folyamat — az FR3 forward traversal alatt fut, blokkonként és tranzakciónként. Az FR4 csak akkor engedi a ready-be lépést, ha minden invariáns teljesült.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart LR
+    Start([FR3 Fázis 3<br/>Forward traversal]) --> Block[Következő blokk<br/>a candidate chain-en]
+    Block --> Cat1[Block-level<br/>invariánsok]:::c1
+    Cat1 --> Cat2[Transaction-level<br/>invariánsok]:::c2
+    Cat2 --> Cat3[Vote / creator<br/>invariánsok]:::c3
+    Cat3 --> Cat4[Chain-config<br/>compliance]:::c4
+    Cat4 --> Q{Tip elérve?}
+    Q -->|nem| Block
+    Q -->|igen| FR4([FR4: ready transition]):::ok
+    Cat1 -.violation.-> FR5([FR5 rollback]):::danger
+    Cat2 -.violation.-> FR5
+    Cat3 -.violation.-> FR5
+    Cat4 -.violation.-> FR5
+
+    classDef c1 fill:#e0e7ff,stroke:#4338ca,stroke-width:2px
+    classDef c2 fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef c3 fill:#fef9c3,stroke:#ca8a04,stroke-width:2px
+    classDef c4 fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+    classDef ok fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef danger fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="category-grid">
+    <div class="category-card cat-block">
+      <div class="cat-num">Kategória 1</div>
+      <h4>Block-level</h4>
+      <p>Header, prev_hash, signature, vote state, size, payload, mutex, mining</p>
+    </div>
+    <div class="category-card cat-tx">
+      <div class="cat-num">Kategória 2</div>
+      <h4>Transaction-level</h4>
+      <p>Algorithm 13: transfer, registration, complex, approval evidence</p>
+    </div>
+    <div class="category-card cat-vote">
+      <div class="cat-num">Kategória 3</div>
+      <h4>Vote / Creator</h4>
+      <p>Vote target validity, no-self-vote rule, node #0 kivételek, Algorithm 3</p>
+    </div>
+    <div class="category-card cat-config">
+      <div class="cat-num">Kategória 4</div>
+      <h4>Chain-config</h4>
+      <p>Byte-identical compliance, FR49 replay konzisztencia</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">2</span>Block-level invariánsok</h2>
+  <p class="lead">Minden blokkra alkalmazott szerkezeti és integritási ellenőrzések, amelyek nem függnek a tranzakciók belső tartalmától.</p>
+
+  <table class="invariant-table">
+    <thead>
+      <tr>
+        <th class="num">#</th>
+        <th>Invariáns</th>
+        <th>Cél / hivatkozás</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1</td><td><code>previous_hash</code> az <strong>azonnali előd</strong> blokkra mutat a candidate chain-en</td><td>Lánc-folytonosság</td></tr>
+      <tr><td class="num">2</td><td>Block creator signature <strong>érvényes</strong> a creator candidate-chain-ből származtatott public key-vel</td><td>Aláírás-ellenőrzés</td></tr>
+      <tr><td class="num">3</td><td><code>consumed_votes</code>, <code>first_voted_node</code>, <code>consumed_votes_from_first_voted_node</code> konzisztens az előző láncból származtatott vote state-tel</td><td>Vote-state integritás</td></tr>
+      <tr><td class="num">4</td><td>Blokk-méret ≤ <code>MAX_BLOCK_SIZE</code></td><td>Méret-korlátozás</td></tr>
+      <tr><td class="num">5</td><td>Payload struktúra megfelel a deklarált <code>payload_type</code>-nak</td><td>Strukturális konformitás</td></tr>
+      <tr><td class="num">6</td><td><strong>Registration / complex-tx mutex</strong> (lásd lent külön)</td><td>FR45–56 invariánsok védelme</td></tr>
+      <tr><td class="num">7</td><td><code>mined_amount</code> konzisztens a sequence-en hatályos chain-config reward szabállyal</td><td>Reward integritás</td></tr>
+      <tr><td class="num">8</td><td>Block creator egyenlege tükrözi a mining reward + transaction-fee credit-et (FR36)</td><td>Egyenleg-konzisztencia</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box" style="margin-top: 16px;">
+    <h4>Mi NEM ide tartozik: Header version</h4>
+    <p>A header <code>version</code> támogatottsága szigorúan formai gating, amit az <strong>intake-time</strong> Tier 1 ellenőrzés (FR9 / FR16) végez minden lifecycle-állapotban (collecting, processing, ready). Ha egy blokk header verziója nem támogatott, már durable storage-ba sem kerül be — így az FR6 forward traversal során nem szükséges újraellenőrizni.</p>
+  </div>
+
+  <h3>A registration / complex-tx mutex szabály</h3>
+  <p style="color: var(--text-soft); font-size: 14px;">A <code>payload_type=1</code> tranzakció-blokkok nem tartalmazhatnak <em>egyszerre</em> legalább egy registration tranzakciót (<code>type=2</code>) és legalább egy complex tranzakciót (<code>type=3</code>, beleértve a zero-input UTXO carry-forward complex tranzakciókat per FR51).</p>
+
+  <div class="warning-box">
+    <h4>Miért szükséges ez a mutex?</h4>
+    <p>Ha egy blokk mindkét típust tartalmazná, és tail-blokkként kiesne az aktív ablakból, az <strong>egyetlen</strong> dropping tail blokk egyszerre triggerelné:</p>
+    <p>• az UTXO carry-forward-ot (FR51) a complex tx-ek miatt</p>
+    <p>• a balance replay-t (FR50) a registration tx-ek miatt</p>
+    <p style="margin-top: 8px;">Ez törné a <strong>per-payload-type single-replay invariáns</strong>-ot, amelyre az FR45 / FR48 / FR49 / FR50 / FR51 ütemezési szabályai mind támaszkodnak.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">3</span>Transaction-level invariánsok (Algorithm 13)</h2>
+  <p class="lead">A blokkon belüli minden tranzakcióra alkalmazandó ellenőrzések. Az invariáns-készlet a tranzakció <strong>típusától</strong> függ.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart TD
+    Tx[Tranzakció a blokkban] --> Type{type =}
+    Type -->|type=1| T1[Node Transfer]:::transfer
+    Type -->|type=2| T2[Registration]:::registration
+    Type -->|type=3| T3[Complex Transaction]:::complex
+    Block[Approval Evidence Block<br/>payload_type=4] --> T4[Approval invariánsok]:::approval
+
+    T1 --> R1[balance, sequence,<br/>signature, no-duplicate]
+    T2 --> R2[balance, public_key uniqueness,<br/>new_node_id watermark, signatures,<br/>registration_price absorption]
+    T3 --> R3{Inputs ≥ 1?}
+    R3 -->|igen| R3a[UTXO + balance<br/>input rules]
+    R3 -->|nem| R3b[Zero-input:<br/>csak carry-forward<br/>per FR51]
+    T4 --> R4[supporter membership,<br/>signature, support count,<br/>aggregate capacity]
+
+    classDef transfer fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef registration fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+    classDef complex fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    classDef approval fill:#d1fae5,stroke:#059669,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="tx-type-grid">
+    <div class="tx-type transfer">
+      <span class="tx-tag">type=1</span>
+      <h4>Node Transfer</h4>
+      <ul>
+        <li>Initializer balance ≥ amount + fee</li>
+        <li>Block sequence &gt; <code>anchor_sequence</code></li>
+        <li>Signature érvényes</li>
+        <li>Nincs duplikátum: identikus <code>(initializer, receiver, amount, anchor_sequence, comment)</code></li>
+      </ul>
+    </div>
+
+    <div class="tx-type registration">
+      <span class="tx-tag">type=2</span>
+      <h4>Registration</h4>
+      <ul>
+        <li>Initializer létező node, balance ≥ <code>registration_price</code> + fee</li>
+        <li><code>new_public_key</code> globálisan unique a candidate chain-en</li>
+        <li><code>new_key_signature</code> + initializer signature érvényes</li>
+        <li><code>new_node_id == max_known_node_id + 1</code> az inclusion point-ban</li>
+        <li>Blokkon belül stride 1 monoton növekvő <code>new_node_id</code> sorozat</li>
+        <li><code>registration_price</code> abszorbeálódik a hálózat által</li>
+      </ul>
+    </div>
+
+    <div class="tx-type complex">
+      <span class="tx-tag">type=3 (≥1 input)</span>
+      <h4>Complex Transaction</h4>
+      <ul>
+        <li>Minden UTXO input resolved + spent-bit = 0</li>
+        <li>Minden balance input érvényes a derived balance state-en</li>
+        <li>Minden input signature érvényes</li>
+        <li>Total inputs ≥ total outputs</li>
+        <li>Nincs negatív balance kimenet</li>
+        <li>Nincs duplikátum: identikus full input set</li>
+      </ul>
+    </div>
+
+    <div class="tx-type approval">
+      <span class="tx-tag">payload_type=4</span>
+      <h4>Approval Evidence Block</h4>
+      <ul>
+        <li>Minden supporter a determinisztikus subgroup-ban</li>
+        <li>Minden support signature érvényes</li>
+        <li>Aggregated count ≥ <code>required_support</code></li>
+        <li>Nem haladja meg az aggregated-signature kapacitást</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Registration: a max_known_node_id watermark szabály</h3>
+  <p style="color: var(--text-soft); font-size: 14px;">A registration tx-ek <strong>blokkon belül is</strong> tranzakciónként, sorrendben növelik a watermarkot. Egy blokk több registration-t tartalmazhat — ezek <code>new_node_id</code> értékei stride 1 monoton sorozatot kell hogy alkossanak.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph LR
+    Pre[max_known_node_id<br/>before block = 7]:::pre
+    Tx1[reg #1<br/>new_node_id = 8]:::tx
+    Tx2[reg #2<br/>new_node_id = 9]:::tx
+    Tx3[reg #3<br/>new_node_id = 10]:::tx
+    Post[max_known_node_id<br/>after block = 10]:::post
+
+    Pre --> Tx1 --> Tx2 --> Tx3 --> Post
+
+    BadTx[reg #2 BAD<br/>new_node_id = 11<br/>SKIP!]:::bad
+    Tx1 -.invalid.-> BadTx
+
+    classDef pre fill:#dbeafe,stroke:#3b82f6,stroke-width:2px
+    classDef tx fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef post fill:#dbeafe,stroke:#3b82f6,stroke-width:2px
+    classDef bad fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h4>registration_price abszorpciója</h4>
+    <p>A <code>registration_price</code>-t a hálózat <em>elnyeli</em>: levonódik az initializer egyenlegéből, és <strong>nem</strong> jóváíródik egyetlen node egyenlegére sem. A hálózat teljes valutamennyisége pontosan <code>registration_price</code>-szal csökken a blokk aktiválódásakor.</p>
+    <p style="margin-top: 8px;">A <strong>transaction fee</strong> ettől <em>külön</em> összeg, és NEM esik az abszorpció alá — az FR36 creator-credit szabálya szerint a block creator-nak jóváíródik.</p>
+  </div>
+
+  <h3>Complex tx: zero-input speciális eset</h3>
+  <div class="info-box">
+    <h4>Mit ellenőriz az FR6 zero-input complex tx esetén?</h4>
+    <p>A zero-input complex tx <strong>kizárólag</strong> snake_chain UTXO carry-forward-ként megengedett (FR51 + Algorithm 12), és a normál complex tx szabályok (total inputs ≥ outputs, stb.) nem alkalmazandóak rá. Az FR6 fázisban azonban a <strong>carry-forward érvényessége önmagában nem ellenőrizhető</strong>: a candidate chain pont <code>snake_chain_length</code> hosszú, így a dropping-block kontextus, amit a carry-forward validációhoz kellene, már nincs a vizsgált szegmensen belül.</p>
+    <p style="margin-top: 8px;">Az FR6 fázisban futó node ezért <strong>megbízik</strong> a ready state-ben működő node-okban: ha a lánc tip-jeként valaha elfogadták ezt a blokkot, akkor az FR9 Tier 2 / Tier 3 gating-en (FR51 carry-forward acceptance-time validation + state-side validity) már átesett. Itt egyetlen carry-forward-tal kapcsolatos szerkezeti szabály érvényesül: a fenti <strong>registration / complex-tx mutex</strong> — egy blokk nem tartalmazhat egyszerre zero-input complex tx-et és registration tx-et.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">4</span>Vote és creator invariánsok</h2>
+  <p class="lead">A vote target validity, no-self-vote és creator selection szabályok együttesen biztosítják az anti-capture és bootstrap-prevention garanciákat.</p>
+
+  <h3>Vote target validity</h3>
+  <p style="color: var(--text-soft); font-size: 14px;">Minden tranzakció <code>vote: u32</code> mezője olyan <code>node_id</code>-ra hivatkozzon, amely <strong>létezik</strong> a candidate chain-en a tranzakció felvétele pillanatában (a forward traversal során származtatott candidate-projected node roster szerint).</p>
+
+  <div class="grid-2">
+    <div class="compare-card valid">
+      <span class="tag">Érvényes</span>
+      <h3>Vote → létező node</h3>
+      <p style="color: var(--text-soft); font-size: 14px;">A <code>vote</code> egy korábban már regisztrált node azonosítója a candidate chain-en (vagy ugyanazon blokkon belül, korábbi pozícióban regisztrált node-ra mutat).</p>
+    </div>
+    <div class="compare-card invalid">
+      <span class="tag">Érvénytelen</span>
+      <h3>Vote → soha nem regisztrált / később regisztrált node</h3>
+      <p style="color: var(--text-soft); font-size: 14px;">A <code>vote</code> sosem regisztrált <code>node_id</code>-ra hivatkozik, vagy egy olyan registration-re, amely a candidate chain-en csak később következik be → exact evidence FR5 alatt.</p>
+    </div>
+  </div>
+
+  <div class="exception-card">
+    <span class="exception-tag">Genesis kivétel — FR54 (i)</span>
+    <h4>Block #0 vote-target szabály alól mentes</h4>
+    <p>A vote-target validity szabály <strong>nem</strong> alkalmazandó a #0 blokk tranzakcióira. Ezek <code>vote == 0</code>-t hordoznak, ami valid vote target, mivel a node #0-t maga a #0 blokk registration-je hozza létre, és ez az egyetlen létező node a genesis pillanatban.</p>
+  </div>
+
+  <h3>No-self-vote rule</h3>
+  <p style="color: var(--text-soft); font-size: 14px;">A tranzakció <code>vote: u32</code> mezője <strong>nem</strong> egyezhet a tranzakció struktúrájában jelenlévő <em>egyetlen</em> initializer <code>node_id</code>-jával sem (a permanens node-#0 self-vote kivétel mellett).</p>
+
+  <div class="self-vote-grid">
+    <div class="self-vote-card applies">
+      <h4>type=1 Node transfer</h4>
+      <div class="rule">tx.initializer != tx.vote</div>
+      <p>Tranzakció-szintű <code>initializer</code> mező összevetve a <code>vote</code> mezővel.</p>
+    </div>
+    <div class="self-vote-card applies">
+      <h4>type=2 Registration</h4>
+      <div class="rule">tx.initializer != tx.vote</div>
+      <p>Tranzakció-szintű <code>initializer</code> mező összevetve a <code>vote</code> mezővel.</p>
+    </div>
+    <div class="self-vote-card applies">
+      <h4>type=3 Complex (balance inputs)</h4>
+      <div class="rule">∀ balance_input:<br/>balance_input.initializer != tx.vote</div>
+      <p>MINDEN balance input-ra ellenőrzendő. Egyetlen sértés is invalidálja a tranzakciót.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="compare-card valid">
+      <span class="tag">Strukturálisan mentes</span>
+      <h3>type=3 csak UTXO inputs</h3>
+      <p style="color: var(--text-soft); font-size: 14px;">Ha a complex tranzakció <em>kizárólag</em> UTXO input-okat tartalmaz (semmi balance input-ot), akkor strukturálisan nincs <code>initializer</code> mező sem tranzakció-szinten, sem balance-input-szinten — így a no-self-vote rule rá nem alkalmazható.</p>
+    </div>
+    <div class="exception-card" style="margin-top: 0;">
+      <span class="exception-tag">Permanens node-#0 önszavazat</span>
+      <h4>initializer = #0, vote = 0 mindig megengedett</h4>
+      <p>Ez a kivétel <strong>minden blokkban</strong> érvényes (#0-tól kezdve), nem korlátozódik genesis-re. Az FR37 permanens vote-target kivételével együtt biztosítja, hogy node #0-nak <em>mindig</em> legyen legalább egy érvényes vote választása (önmaga).</p>
+      <p style="margin-top: 8px;"><strong>Mechanizmus:</strong> ez akadályozza meg az early-chain bootstrap deadlockot a #2 blokk és az első nem-genesis node registration-je között. A #2 blokktól a no-self-vote szabály <em>változatlanul</em> alkalmazandó minden initializer-re #0-on kívül.</p>
+    </div>
+  </div>
+
+  <h3>Creator selection (Algorithm 3)</h3>
+  <p style="color: var(--text-soft); font-size: 14px;">Minden blokk creator-választása konzisztens kell legyen a felhalmozott vote state-tel és az Algorithm 3-mal. Ez a deterministic creator-order projection, amelyre az FR38 hivatkozik.</p>
+</section>
+
+<section>
+  <h2><span class="step">5</span>Chain-config compliance</h2>
+  <p class="lead">Minden blokk megfelel a sequence-en hatályos active chain-config szabályainak. Az összes chain-config blokk pedig byte-szinten azonos konfigurációs tartalmat hordoz.</p>
+
+  <div class="grid-2">
+    <div class="tx-type" style="border-color: #7c3aed; background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);">
+      <span class="tx-tag" style="background: #7c3aed;">Tartalmi compliance</span>
+      <h4>Minden blokk megfelel a chain-config-nak</h4>
+      <ul>
+        <li>Fee policy</li>
+        <li>Registration policy</li>
+        <li>Custodian-fee rate</li>
+        <li>Approval majority threshold (≤ aggregated-signature kapacitás)</li>
+        <li>Minden további konfigurációs limit</li>
+      </ul>
+    </div>
+
+    <div class="tx-type" style="border-color: #7c3aed; background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);">
+      <span class="tx-tag" style="background: #7c3aed;">Byte-identical replay</span>
+      <h4>Minden chain-config blokk byte-azonos</h4>
+      <ul>
+        <li>Eredeti #1 blokk</li>
+        <li>Minden FR49 replay chain-config blokk</li>
+        <li>Tartalom byte-identical a durable-locked configurációval</li>
+        <li>Vagy a candidate segmensen belül byte-azonos egymással (a durable-lock-ot előállító processing pass alatt)</li>
+        <li>Eltérés = exact evidence FR5 alatt</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph LR
+    B1[Block #1<br/>chain-config<br/>HASH = abc123]:::ok
+    B500[Block #500<br/>FR49 replay<br/>HASH = abc123]:::ok
+    B1000[Block #1000<br/>FR49 replay<br/>HASH = abc123]:::ok
+    Lock[Durable-locked config<br/>HASH = abc123]:::lock
+
+    B1 -.byte-identical.-> Lock
+    B500 -.byte-identical.-> Lock
+    B1000 -.byte-identical.-> Lock
+
+    Bad[Block #1500<br/>FR49 replay<br/>HASH = xyz999]:::bad
+    Bad -.MISMATCH.-> Lock
+
+    classDef ok fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef lock fill:#e0e7ff,stroke:#4338ca,stroke-width:2px
+    classDef bad fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">6</span>Mi NEM része az FR6-nak: snake_chain preservation</h2>
+  <p class="lead">A snake_chain preservation invariánsok (essential-state replay presence, UTXO carry-forward correctness, custodian-fee reduction, carry-forward acceptance-time validation, replay-precedence ordering) <strong>NEM</strong> a FR6 forward traversal során ellenőrzöttek. Ezek a tail-drop / replay viselkedést írják le, amely az FR6 fázisban értelmezhetetlen.</p>
+
+  <div class="warning-box">
+    <h4>Miért nem ellenőrizhető itt?</h4>
+    <p>Az FR2 stopping condition által kiválasztott candidate chain pont <code>snake_chain_length</code> hosszú (vagy genezis-anchored, ami legfeljebb akkora). A snake_chain preservation invariánsai azt írják le, hogy <strong>új blokk hozzáadásakor</strong>, amikor a tail-blokk kiesik az aktív ablakból, hogyan kell a kieső essential state-et (chain-config, balance, UTXO) replay-elni. Az FR6 azonban csak a meglévő szegmenst validálja — itt nincs <em>"új tip"</em>, így nincs drop pont sem.</p>
+  </div>
+
+  <div class="info-box">
+    <h4>Hol ellenőrzöttek ezek?</h4>
+    <p><strong>Csak ready state-ben</strong>, amikor egy új blokk az aktív lánchoz csatlakozik mint új tip — ekkor az addig retainelt szegmens valódi tail-drop-ot szenved, és a replay invariánsok érvénybe lépnek. A formális ellenőrzések:</p>
+    <ul style="margin-top: 8px; padding-left: 20px; color: var(--text-soft); font-size: 14px;">
+      <li><strong>FR9 Tier 2 (strukturális)</strong>: chain-config replay blokk presence (FR49) minden drop ponton, balance replay coverage of per-node seed-source invariant (FR50), replay-precedence ordering (FR29), carry-forward acceptance-time validation (FR51 — 1:1 tail-drop mapping, no money creation).</li>
+      <li><strong>FR9 Tier 3 (állapot-vezérelt)</strong>: carry-forward transaction state-side validity (FR51) — unspent outputs helyes azonosítása a dropping blokkban, custodian-fee deduction, below-fee discard.</li>
+    </ul>
+    <p style="margin-top: 8px;">Az FR6 fázisban futó node ezért <em>megbízik</em> a candidate chain történetében szereplő ready state-validátorokban — ők a candidate láncot tip-jeként már átvalidálták az FR9 Tier 2 + Tier 3 gating szerint.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">7</span>Bukás esetén — FR5 deletion-and-reversion</h2>
+  <p class="lead">Bármely fenti invariáns sérülése azonnal triggereli az FR5 deletion-and-reversion politikát.</p>
+
+  <div class="quote">
+    "A failure of any of the above shall trigger the deletion-and-reversion policy defined in FR5 and return the chain to collecting state."
+  </div>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart LR
+    Inv[FR6 invariáns ellenőrzés] --> Q{Minden<br/>kategória OK?}
+    Q -->|igen| Continue[Folytatás<br/>következő blokkra]:::ok
+    Q -->|nem| FR5[FR5 atomic recovery]:::danger
+    FR5 --> Coll([Collecting state]):::warn
+    Continue --> Tip{Tip elérve?}
+    Tip -->|igen| FR4([FR4: ready transition]):::success
+    Tip -->|nem| Inv
+
+    classDef ok fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef success fill:#d1fae5,stroke:#059669,stroke-width:2px
+    classDef danger fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef warn fill:#fef9c3,stroke:#eab308,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="success-box">
+    <h4>Ready entry feltétele</h4>
+    <p>"The chain shall enter ready state only after <strong>all</strong> of these invariants have been verified against the <strong>full</strong> candidate active chain."</p>
+    <p style="margin-top: 8px;">→ Az FR4 normatív erejének (<code>shall</code>) konkrét tartalma: minden invariáns + minden blokk sikeres ellenőrzése.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">8</span>Összefoglaló — FR6 invariáns hierarchia</h2>
+
+  <p class="lead">Az FR6 teljes invariáns-katalógusa egyetlen áttekintő ábrában:</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph TB
+    FR6[FR6: Forward re-execution<br/>invariants]:::root
+
+    FR6 --> C1[Block-level<br/>8 invariáns]:::cat1
+    FR6 --> C2[Transaction-level<br/>4 tx-típus szerint]:::cat2
+    FR6 --> C3[Vote / Creator]:::cat3
+    FR6 --> C4[Chain-config<br/>compliance]:::cat4
+
+    Excl[snake_chain preservation:<br/>NEM része az FR6-nak<br/>FR9 Tier 2 + Tier 3 ready state-ben]:::excl
+    HdrExcl[Header version:<br/>NEM része az FR6-nak<br/>FR9 Tier 1 / FR16 intake-time]:::excl
+    FR6 -.kizárt.-> Excl
+    FR6 -.kizárt.-> HdrExcl
+
+    C1 --> C1a[prev_hash,<br/>signature, vote-state,<br/>size, payload, mutex,<br/>mined_amount, balance]
+
+    C2 --> C2a[Node Transfer<br/>type=1]
+    C2 --> C2b[Registration<br/>type=2]
+    C2 --> C2c[Complex<br/>type=3]
+    C2 --> C2d[Approval Evidence<br/>payload_type=4]
+
+    C3 --> C3a[Vote target validity<br/>+ FR54 genesis exception]
+    C3 --> C3b[No-self-vote rule<br/>+ permanens node-#0 exception]
+    C3 --> C3c[Creator selection<br/>Algorithm 3]
+
+    C4 --> C4a[Tartalmi compliance<br/>per sequence]
+    C4 --> C4b[Byte-identical chain-config<br/>blokkok és replay-ek]
+
+    classDef root fill:#e0e7ff,stroke:#4338ca,stroke-width:3px
+    classDef cat1 fill:#e0e7ff,stroke:#4338ca,stroke-width:2px
+    classDef cat2 fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef cat3 fill:#fef9c3,stroke:#ca8a04,stroke-width:2px
+    classDef cat4 fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+    classDef excl fill:#fef3c7,stroke:#d97706,stroke-width:2px,stroke-dasharray:5
+    </div>
+  </div>
+
+  <div class="key-points">
+    <h3>FR6 lényege egy oldalban</h3>
+    <ul>
+      <li><strong>4 invariáns kategória</strong>: block-level, transaction-level, vote/creator, chain-config compliance.</li>
+      <li><strong>Forward re-execution</strong>: candidate active chain legkorábbi blokkjától a tip-ig minden blokkra és minden tranzakcióra.</li>
+      <li><strong>Block-level mutex</strong>: registration és complex tx ugyanabban a blokkban tilos — különben a snake_chain replay schedule sérülne (read-only invariáns: itt csak ennek ellenőrzése).</li>
+      <li><strong>Algorithm 13 transaction invariánsok</strong>: 4 tx-típus szerint (transfer, registration, complex, approval evidence).</li>
+      <li><strong>max_known_node_id watermark</strong> blokkon belül is tranzakciónként növekszik (stride 1 monoton).</li>
+      <li><strong>Zero-input complex tx carry-forward érvényessége</strong>: itt NEM ellenőrzött — a node bízik abban, hogy a ready state-validátorok már elfogadták (FR9 Tier 2 + Tier 3 / FR51).</li>
+      <li><strong>No-self-vote rule + permanens node-#0 kivétel</strong>: bootstrap-deadlock megelőzése.</li>
+      <li><strong>Chain-config byte-identical</strong>: minden chain-config blokk + FR49 replay azonos tartalmat hordoz.</li>
+      <li><strong>Header version</strong>: NEM része az FR6-nak — intake-time Tier 1 / FR16 ellenőrzés minden lifecycle-állapotban.</li>
+      <li><strong>snake_chain preservation invariánsok</strong>: NEM részei az FR6-nak — csak ready state-ben, új tip beérkezésekor (FR9 Tier 2 + Tier 3) értelmezettek.</li>
+      <li><strong>Bukás → FR5 atomic recovery → collecting</strong>; siker → FR4 ready transition.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Forrás: <code>_bmad-output/planning-artifacts/prd.md</code> · Functional Requirement FR6 · MoonBlokz Blockchain Module
+</footer>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#e0e7ff',
+      primaryTextColor: '#1e293b',
+      primaryBorderColor: '#4338ca',
+      lineColor: '#64748b',
+      secondaryColor: '#fef3c7',
+      tertiaryColor: '#f1f5f9',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    },
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { useMaxWidth: true, mirrorActors: false },
+    state: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

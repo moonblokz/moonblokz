@@ -1,0 +1,86 @@
+== 2026-12-20 Story 9.2 Task 10 (AC14) mutation run on blockchain 3ea3c38; script: backup, one replacement, cargo test --lib (not -q), restore by copy (fresh mtime) + cmp
+M1: KILLED by 7: window_extension_past_w_advances_and_binds, a_due_replay_goes_before_a_due_fact_block, an_unreadable_dropping_block_refuses_the_replay, an_overflowing_credit_refuses_the_replay, a_silent_tops_replay_is_made_by_rank_one_in_deviation_form, the_top_makes_the_replay_at_once_and_a_peer_admits_it
+M2: KILLED by 1: a_due_replay_goes_before_a_due_fact_block
+M3a: KILLED by 1: the_direct_runs_replays_are_paced_by_fr29_and_the_evidence_is_not
+M3b: KILLED by 1: a_silent_tops_replay_is_made_by_rank_one_in_deviation_form
+M3c: SURVIVED (test result: ok. 951 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.86s)
+M4: KILLED by 1: the_direct_runs_replays_are_paced_by_fr29_and_the_evidence_is_not
+M5: KILLED by 1: a_silent_proposer_past_its_opener_gets_a_sibling_that_converges
+M6a: KILLED by 2: a_silent_tops_replay_is_made_by_rank_one_in_deviation_form, one_twin_scan_per_root
+M6b: KILLED by 1: a_silent_proposer_past_its_opener_gets_a_sibling_that_converges
+M7a: KILLED by 1: the_rewind_restores_or_reenters_collecting
+M7b: SURVIVED (test result: ok. 951 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.83s)
+M8: KILLED by 2: a_side_block_at_a_config_drop_must_be_a_config_block_at_intake, a_side_block_at_a_config_drop_is_refused_in_the_connect_walk
+M9: KILLED by 2: a_stored_own_tip_arms_no_evidence_until_it_is_judged, the_sibling_run_tip_is_the_own_block_at_a_tied_height
+M10a: KILLED by 34: a_failed_restore_in_the_evidence_check_reenters_at_the_root, a_replay_block_inside_a_run_credits_the_proposer, a_failed_restore_in_the_pass_marks_no_reentry, a_window_read_fault_in_the_pass_is_local, an_aborted_switch_restores_an_open_run, an_unreadable_rewind_leaves_the_evidence_stored
+M10b: KILLED by 1: a_deviation_run_refuses_padding_at_a_non_obligated_position
+M10c: KILLED by 2: a_window_anchored_pass_trusts_the_top_before_every_vote_is_known, fr23_restore_failure_reenters_collecting
+M10d: SURVIVED (test result: ok. 951 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.85s)
+M11: KILLED by 1: one_twin_scan_per_root
+M12a: KILLED by 1: an_overflowing_credit_refuses_the_replay
+M12b: SURVIVED (test result: ok. 951 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.81s)
+mutation run done
+== 2026-12-20 14:59:46 re-run after 71973bc (killers for M3c, M10d, M12b)
+M3c: KILLED by 1: a_silent_proposer_past_its_opener_gets_a_sibling_that_converges
+M10d: KILLED by 1: the_fr3_pass_refuses_padding_at_a_non_obligated_run_position
+M12b: KILLED by 1: an_off_chain_runs_replay_counts_its_own_branch_credit
+M7b: SURVIVES — DEC-514's evidence-side watermark; its divergence from max_known_node_id is unreachable under the lower-id tie rule (Task 6 finding, Project Lead decision: keep or revert DEC-514)
+== 2026-12-20 16:42:15 Story 9.2 review, DEC-536 (keep DEC-514): M7a/M7b re-run on bcb3f0d
+M7a: KILLED by 1: the_rewind_restores_or_reenters_collecting
+M7b: KILLED by 1: a_late_entry_registered_inside_d_names_no_node_at_p_minus_one
+
+== Mutant definitions (one textual replacement each; the run script `mutation.py`, code review P20)
+M1 [src/api/creation.rs] the creation gate refuses a due ChainConfig obligation (DEC-448 un-narrowed): `Some(TailObligation::None | TailObligation::ChainConfig)` → `Some(TailObligation::None)`
+M2 [src/api/proposer.rs] a due fact block goes before a due replay: `if self.next_obligation == Some(TailObligation::ChainConfig) { ⏎ return self.emit_replay(head, s, rank, now); ⏎ } ⏎ if let Some(due) = self.due_twin_fact(head, s) { ⏎ return self.emit_twin_fact(head, s, due, rank, now); ⏎ }` → `if let Some(due) = self.due_twin_fact(head, s) { ⏎ return self.emit_twin_fact(head, s, due, rank, now); ⏎ } ⏎ if self.next_obligation == Some(TailObligation::ChainConfig) { ⏎ return self.emit_replay(head, s, rank, now); ⏎ }`
+M3a [src/api/replay.rs] a run replay does not stamp the FR29 origin: `self.last_emit_ms = now;` → `(deleted)`
+M3b [src/api/creation.rs] a lower rank's own deviation does not stamp the FR29 origin: `self.last_emit_ms = now;` → `(deleted)`
+M3c [src/api/sibling.rs] the DEC-200 sibling does not stamp the FR29 origin: `self.last_emit_ms = now;` → `(deleted)`
+M4 [src/api/schedule.rs] a paced run step returns `now` instead of its instant: `ApprovalStep::WaitUntil(at) => at,` → `ApprovalStep::WaitUntil(_) => now,`
+M5 [src/api/sibling.rs] the as-built DEC-200 precondition (no sibling past the opener, `d1` must be the head): `if self.blocks.get(head)?.sequence() < p {` → `if self.blocks.get(head)?.sequence() != p {`
+M6a [src/api/grace.rs] no grace arming by a due replay in the direct case (DEC-535): `return self.next_obligation == Some(TailObligation::ChainConfig);` → `return false;`
+M6b [src/api/grace.rs] no grace arming inside an open run (DEC-535): `.is_some_and(|entry| entry.payload_type() == PAYLOAD_TYPE_CHAIN_CONFIG)` → `.is_some_and(|_| false)`
+M7a [src/api/proposer.rs] the evidence builder reads the watermark at the head (DEC-514 reverted): `let last_node = self.watermark_below(p)?.min(MAX_NODES as u32 - 1);` → `let last_node = self.node_info.max_known_node_id().min(MAX_NODES as u32 - 1);`
+M7b [src/api/evidence.rs] the evidence validator reads the watermark at the parent (DEC-514 reverted): `let last_node = watermark.min(MAX_NODES as u32 - 1);` → `let last_node = self.node_info.max_known_node_id().min(MAX_NODES as u32 - 1); let _ = watermark;`
+M8 [src/api/forward.rs] no Tier 2 ChainConfig kind check (DEC-515): `&& tail_drop_binding(TailObligation::ChainConfig, view) == TailBinding::Invalid` → `&& tail_drop_binding(TailObligation::ChainConfig, view) == TailBinding::Invalid && false`
+M9 [src/api/proposer.rs] no RD-B wait at a Stored own off-chain tip: `if tip != d_idx && self.blocks.get(tip)?.status() == BlockStatus::Stored {` → `if tip != d_idx && false {`
+M10a [src/api/forward.rs] the head step classifies every run position as non-obligated: `run_obligated = Some(obligation != TailObligation::None);` → `run_obligated = Some(false);`
+M10b [src/api/forward.rs] the head step classifies every run position as obligated: `run_obligated = Some(obligation != TailObligation::None);` → `run_obligated = Some(true);`
+M10c [src/api/acquisition.rs] the FR3 pass classifies every run position as non-obligated: `projection.run_obligated = Some(obligation != TailObligation::None);` → `projection.run_obligated = Some(false);`
+M10d [src/api/acquisition.rs] the FR3 pass classifies every run position as obligated: `projection.run_obligated = Some(obligation != TailObligation::None);` → `projection.run_obligated = Some(true);`
+M11 [src/api/proposer.rs] the tick hands no twin scan to the settle (DEC-532): `*scan = Some(TwinScan::none_due(self.head_mark()));` → `(deleted)`
+M12a [src/api/replay.rs] no FR36 pre-sign check on the chain-config replay: `self.own_credit_fits(extra, header.mined_amount, 0, reward)?;` → `(deleted)`
+M12b [src/api/sibling.rs] the off-chain run's own-branch credit is not counted: `.checked_add(extra)?;` → `.checked_add(0)?;`
+== 2026-12-20 18:23:25 code review final run on 9c152b6: all 22 mutants (M13 RD2's guard, M14 P2's stamp order added)
+M1: KILLED by 8: window_extension_past_w_advances_and_binds, a_due_replay_goes_before_a_due_fact_block, a_direct_runs_first_replay_is_paced_from_the_deviations_emission, an_unreadable_dropping_block_refuses_the_replay, an_overflowing_credit_refuses_the_replay, a_silent_tops_replay_is_made_by_rank_one_in_deviation_form
+M2: KILLED by 1: a_due_replay_goes_before_a_due_fact_block
+M3a: KILLED by 1: the_direct_runs_replays_are_paced_by_fr29_and_the_evidence_is_not
+M3b: KILLED by 2: a_direct_runs_first_replay_is_paced_from_the_deviations_emission, a_silent_tops_replay_is_made_by_rank_one_in_deviation_form
+M3c: KILLED by 1: a_silent_proposer_past_its_opener_gets_a_sibling_that_converges
+M4: KILLED by 2: a_direct_runs_first_replay_is_paced_from_the_deviations_emission, the_direct_runs_replays_are_paced_by_fr29_and_the_evidence_is_not
+M5: KILLED by 1: a_silent_proposer_past_its_opener_gets_a_sibling_that_converges
+M6a: KILLED by 3: a_direct_runs_first_replay_is_paced_from_the_deviations_emission, a_silent_tops_replay_is_made_by_rank_one_in_deviation_form, one_twin_scan_per_root
+M6b: KILLED by 1: a_silent_proposer_past_its_opener_gets_a_sibling_that_converges
+M7a: KILLED by 1: the_rewind_restores_or_reenters_collecting
+M7b: KILLED by 1: a_late_entry_registered_inside_d_names_no_node_at_p_minus_one
+M8: KILLED by 2: a_side_block_at_a_config_drop_is_refused_in_the_connect_walk, a_side_block_at_a_config_drop_must_be_a_config_block_at_intake
+M9: KILLED by 2: a_stored_own_tip_arms_no_evidence_until_it_is_judged, the_sibling_run_tip_is_the_own_block_at_a_tied_height
+M10a: KILLED by 36: a_replay_block_inside_a_run_credits_the_proposer, a_failed_restore_in_the_pass_marks_no_reentry, a_failed_restore_in_the_evidence_check_reenters_at_the_root, a_window_read_fault_in_the_pass_is_local, an_aborted_switch_restores_an_open_run, an_unreadable_rewind_leaves_the_evidence_stored
+M10b: KILLED by 1: a_deviation_run_refuses_padding_at_a_non_obligated_position
+M10c: KILLED by 3: a_window_anchored_pass_trusts_the_top_before_every_vote_is_known, the_fr3_pass_refuses_padding_at_a_non_obligated_run_position, fr23_restore_failure_reenters_collecting
+M10d: KILLED by 1: the_fr3_pass_refuses_padding_at_a_non_obligated_run_position
+M11: KILLED by 1: one_twin_scan_per_root
+M12a: KILLED by 2: an_overflowing_credit_refuses_the_replay, an_off_chain_runs_replay_counts_its_own_branch_credit
+M12b: KILLED by 1: an_off_chain_runs_replay_counts_its_own_branch_credit
+M13: KILLED by 1: a_stored_own_run_replay_is_not_rebuilt
+M14: KILLED by 1: a_stored_own_run_replay_is_not_rebuilt
+mutation run done
+== 2026-12-20 19:25 P18 follow-up (option b, Project Lead): run_step's direct-case exit, on the 0b5e551 content (pre-commit tree); backup, one replacement, cargo test --lib (not -q), restore by copy (fresh mtime) + cmp
+M15a [src/api/proposer.rs] the direct-case exit removed (the cost returns, the answer is unchanged): the whole `if d.is_on_active_chain() && !self.approval.is_complete() && self.next_obligation != Some(TailObligation::ChainConfig) { return None; }` → ``
+M15b [src/api/proposer.rs] the exit also off the active chain: `d.is_on_active_chain() && ` → ``
+M15c [src/api/proposer.rs] the exit also for a complete package: `!self.approval.is_complete() && ` → ``
+M15d [src/api/proposer.rs] the exit also when a chain-config replay is due: `&& self.next_obligation != Some(TailObligation::ChainConfig)` → ``
+M15a: KILLED by 1: an_incomplete_direct_run_owing_nothing_reads_nothing
+M15b: SURVIVED the first run (no test held an off-chain run owing a replay while the active head owes nothing); KILLED by 1 after the added test: an_off_chain_runs_replay_is_due_while_the_active_head_owes_nothing
+M15c: KILLED by 7: a_late_entry_registered_inside_d_names_no_node_at_p_minus_one, a_silent_tops_fallback_runs_end_to_end, a_replay_run_is_deterministic, an_incomplete_direct_run_owing_nothing_reads_nothing, the_direct_runs_replays_are_paced_by_fr29_and_the_evidence_is_not, a_completing_support_emits_the_evidence_on_the_tick, an_accumulator_the_reads_kill_arms_no_evidence_call
+M15d: KILLED by 5: a_direct_runs_first_replay_is_paced_from_the_deviations_emission, an_incomplete_direct_run_owing_nothing_reads_nothing, a_stored_own_run_replay_is_not_rebuilt, a_replay_run_is_deterministic, the_direct_runs_replays_are_paced_by_fr29_and_the_evidence_is_not
+restored: cmp equal after each mutant

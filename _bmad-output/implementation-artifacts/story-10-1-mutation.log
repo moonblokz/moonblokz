@@ -1,0 +1,114 @@
+# Story 10.1 mutation run, 2026-12-24, blockchain 069afff (schnorr), full library suite per mutant, four scratch copies; the working copy was not touched.
+# 47 mutants, 47 killed. "in consistent" counts the failures raised by the shared consistency check.
+# The first run was on the tests before the last additions. It had one survivor, candidate-any-parent; a_block_on_another_parent_is_no_twin now kills it. The eight mutants marked (rerun) ran on 069afff's tests.
+# idx-corrupt-root hangs: settle_call returns only when no slot is noted, so without the release its loop does not end and no state reaches the check.
+# idx-corrupt-admission fails a_refilled_slot_is_not_released, not the check: the state it leaves is consistent, but a good block is lost.
+pool-always-scanned: killed 1, 0 in consistent ['query::a_mempool_entry_answers_unless_its_scan_is_pending'] 37s
+floor-high: killed 12, 0 in consistent ['head_mark::a_query_leaves_the_release_to_the_next_call', 'query::a_late_twin_is_verified_at_intake', 'query::a_mempool_entry_answers_unless_its_scan_is_pending', 'query::a_transaction_below_the_tail_is_unknown'] 37s
+pending-answered-at-once: killed 1, 0 in consistent ['query::a_mempool_entry_answers_unless_its_scan_is_pending'] 37s
+pool-ignored: killed 1, 0 in consistent ['query::a_mempool_entry_answers_unless_its_scan_is_pending'] 37s
+match-by-key: killed 1, 0 in consistent ['query::an_old_reference_is_found_near_the_head'] 20s
+floor-low: killed 3, 0 in consistent ['query::a_mempool_entry_answers_unless_its_scan_is_pending', 'query::an_unreadable_block_matters_only_without_a_match', 'query::the_walk_reads_down_to_the_floor'] 20s
+floor-not-tail: killed 1, 0 in consistent ['query::a_transaction_below_the_tail_is_unknown'] 20s
+floor-above-tail: killed 4, 0 in consistent ['query::a_transaction_below_the_tail_is_unknown', 'query::an_old_reference_is_found_near_the_head', 'query::depth_and_finality_follow_the_head', 'query::the_walk_reads_down_to_the_floor'] 20s
+fault-ends-walk: killed 5, 0 in consistent ['head_mark::a_query_leaves_the_release_to_the_next_call', 'query::a_duplicate_below_an_unreadable_block_is_found', 'query::a_mempool_entry_answers_unless_its_scan_is_pending', 'query::an_unreadable_block_matters_only_without_a_match'] 20s
+final-H-1: killed 1, 0 in consistent ['query::depth_and_finality_follow_the_head'] 20s
+fault-forgotten: killed 6, 0 in consistent ['head_mark::a_query_leaves_the_release_to_the_next_call', 'intake::a_scan_read_fault_defers_only_what_the_dry_run_accepts', 'mempool_drive::a_scan_fault_admission_is_rescanned', 'query::a_duplicate_below_an_unreadable_block_is_found'] 20s
+walk-from-the-floor: killed 1, 0 in consistent ['query::an_old_reference_is_found_near_the_head'] 20s
+final-W-1: killed 1, 0 in consistent ['query::depth_and_finality_follow_the_head'] 20s
+final-W+1: killed 1, 0 in consistent ['query::depth_and_finality_follow_the_head'] 20s
+final-H+1: killed 1, 0 in consistent ['query::depth_and_finality_follow_the_head'] 20s
+final-no-W: killed 3, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up', 'query::an_unreadable_twin_leaves_the_answer_open', 'query::depth_and_finality_follow_the_head'] 20s
+twin-low-1: killed 1, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up'] 19s
+twin-high+1: killed 1, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up'] 19s
+twin-high-1: killed 2, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up', 'query::an_unreadable_twin_leaves_the_answer_open'] 19s
+twin-low+1: killed 2, 0 in consistent ['query::a_late_twin_is_verified_at_intake', 'query::a_twin_disputes_the_blocks_from_its_own_up'] 19s
+unreadable-twin-ignored: killed 1, 0 in consistent ['query::an_unreadable_twin_leaves_the_answer_open'] 19s
+unverified-counted: killed 2, 0 in consistent ['query::an_unreadable_twin_leaves_the_answer_open', 'query::only_a_verified_twin_disputes'] 19s
+twin-any-depth: killed 1, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up'] 19s
+other-creator-counted: killed 2, 0 in consistent ['query::an_unreadable_twin_leaves_the_answer_open', 'query::only_a_verified_twin_disputes'] 19s
+candidate-active: killed 117, 0 in consistent ['balance::an_off_chain_balance_run_is_deterministic', 'balance::an_off_chain_runs_balance_replay_lists_its_own_branch', 'branch::a_failed_restore_re_enters_collecting', 'branch::a_refilled_slot_does_not_keep_the_classification'] 19s
+unreadable-twin-first: killed 1, 0 in consistent ['query::an_unreadable_twin_leaves_the_answer_open'] 20s
+no-ready-gate: killed 3, 0 in consistent ['admission::collecting_gates_ready_only_queries', 'head_mark::a_query_leaves_the_release_to_the_next_call', 'query::the_query_answers_only_in_ready'] 20s
+intake-no-creator: killed 9, 0 in consistent ['proposer::an_unverified_u_block_does_not_stop_the_accumulator', 'query::a_late_fork_by_another_creator_is_not_judged', 'support::an_unverified_sibling_gets_no_support', 'support::an_unverified_u_block_stops_neither_emission_nor_relay'] 20s
+intake-read-first: killed 4, 0 in consistent ['query::a_covered_key_costs_no_read', 'switch::fr23_local_failures_keep_the_candidate', 'switch::fr23_restore_failure_reenters_collecting', 'twin::a_failed_read_deletes_nothing'] 20s
+intake-check-missing: killed 1, 0 in consistent ['query::a_late_twin_is_verified_at_intake'] 20s
+intake-fault-verifies: killed 1, 0 in consistent ['query::a_late_twin_of_an_unreadable_block_is_not_judged'] 20s
+intake-not-marked: killed 28, 0 in consistent ['balance::a_sibling_without_the_owed_balance_replay_gets_no_support', 'balance::an_unowed_balance_sibling_gets_no_support', 'carry_forward::support_refuses_a_carry_forward_where_nothing_is_owed', 'carry_forward::support_refuses_a_carry_forward_where_y_carries_none'] 20s
+idx-parent-release: killed 10, 10 in consistent ['head_mark::a_corrupt_slot_no_longer_blocks_an_extension', 'head_mark::a_gap_leaves_the_comparison_to_what_is_held', 'head_mark::a_lost_head_slot_lowers_the_marked_top', 'head_mark::a_lost_inner_slot_waits_for_its_block'] 20s
+idx-heads-release: killed 9, 7 in consistent ['creation::a_refusal_does_not_outlive_the_corrupt_slot', 'eviction::a_release_among_own_branches_evicts_one', 'head_mark::a_bad_slot_never_spins_the_tick', 'head_mark::a_joiner_loses_its_configuration_or_its_anchor'] 20s
+idx-parent-reclaim: killed 32, 1 in consistent ['balance::every_window_around_a_cut_registration_is_covered', 'balance::the_canonical_check_starts_exactly_at_a_plus_w', 'carry_forward::a_switch_refuses_an_unowed_carry_forward', 'carry_forward::a_switch_restores_a_horizon_blocks_bit'] 20s
+idx-config-durable: killed 73, 73 in consistent ['branch::a_slot_refilled_by_another_node_is_not_the_runs_tip', 'eviction::a_block_that_is_not_stored_costs_no_entry', 'eviction::a_decision_reads_only_blocks_off_the_active_chain', 'eviction::a_foreign_active_head_stays_under_its_evicted_child'] 19s
+idx-config-reload: killed 1, 1 in consistent ['head_mark::a_joiner_loses_its_configuration_or_its_anchor'] 20s
+idx-config-reload-evict: killed 2, 0 in consistent ['eviction::a_restart_follows_the_pick_of_a_reloaded_configuration', 'eviction::an_evicted_tentative_configuration_is_replaced'] 20s
+idx-run-tip: killed 2, 1 in consistent ['branch::a_refilled_slot_does_not_keep_the_classification', 'branch::a_slot_refilled_by_another_node_is_not_the_runs_tip'] 16s
+candidate-any-parent (rerun): killed 1, 0 in consistent ['query::a_block_on_another_parent_is_no_twin'] 52s
+assert-unreadable (rerun): killed 1, 0 in consistent ['chain_config::an_unreadable_config_block_survives_the_lock'] 55s
+assert-nothing (rerun): killed 3, 0 in consistent ['chain_config::a_differing_config_on_the_active_chain_is_a_defect', 'chain_config::an_unreadable_config_block_survives_the_lock', 'head_mark::a_restart_answers_for_the_state_it_leaves'] 54s
+idx-active-head (rerun): killed 1, 1 in consistent ['window::snake_reset_sites_clear_the_tail'] 54s
+idx-tail (rerun): killed 1, 1 in consistent ['window::snake_reset_sites_clear_the_tail'] 41s
+idx-seed-source (rerun): killed 1, 1 in consistent ['window::snake_released_seed_source_does_not_follow_the_slot'] 43s
+idx-corrupt-admission (rerun): killed 1, 0 in consistent ['eviction::a_refilled_slot_is_not_released'] 44s
+idx-corrupt-root (rerun): killed (timeout) 240s
+
+# Code review run, 2026-12-24, 59 mutants, 59 killed. settle-any-phase (a Ready check in settle_twin) survived the first round; the check had no effect and was removed.
+# After that the mutants of settle_twin, twin-low-1 and reset-seed-sources ran again on the final code; the others ran before that one-line change.
+pending-answered-at-once: killed 1, 0 in consistent ['query::a_mempool_entry_answers_unless_its_scan_is_pending'] 31s
+pool-ignored: killed 1, 0 in consistent ['query::a_mempool_entry_answers_unless_its_scan_is_pending'] 31s
+floor-high: killed 17, 0 in consistent ['head_mark::a_query_leaves_the_release_to_the_next_call', 'query::a_block_on_another_parent_is_no_twin', 'query::a_late_forged_twin_is_refused_before_the_write', 'query::a_late_twin_is_verified'] 31s
+pool-always-scanned: killed 1, 0 in consistent ['query::a_mempool_entry_answers_unless_its_scan_is_pending'] 31s
+floor-not-tail: killed 1, 0 in consistent ['query::a_transaction_below_the_tail_is_unknown'] 48s
+match-by-key: killed 1, 0 in consistent ['query::an_old_reference_is_found_near_the_head'] 65s
+floor-low: killed 3, 0 in consistent ['query::a_mempool_entry_answers_unless_its_scan_is_pending', 'query::an_unreadable_block_matters_only_without_a_match', 'query::the_walk_reads_down_to_the_floor'] 67s
+floor-above-tail: killed 4, 0 in consistent ['query::a_transaction_below_the_tail_is_unknown', 'query::an_old_reference_is_found_near_the_head', 'query::depth_and_finality_follow_the_head', 'query::the_walk_reads_down_to_the_floor'] 69s
+walk-from-the-floor: killed 2, 0 in consistent ['query::an_old_reference_is_found_near_the_head', 'query::the_higher_of_two_copies_counts'] 29s
+fault-ends-walk: killed 6, 0 in consistent ['head_mark::a_query_leaves_the_release_to_the_next_call', 'mempool_drive::a_rescan_past_an_unreadable_block_removes_a_confirmed_entry', 'query::a_duplicate_below_an_unreadable_block_is_found', 'query::a_mempool_entry_answers_unless_its_scan_is_pending'] 48s
+final-H-1: killed 1, 0 in consistent ['query::depth_and_finality_follow_the_head'] 36s
+fault-forgotten: killed 7, 0 in consistent ['head_mark::a_query_leaves_the_release_to_the_next_call', 'intake::a_scan_read_fault_defers_only_what_the_dry_run_accepts', 'mempool_drive::a_rescan_past_an_unreadable_block_removes_a_confirmed_entry', 'mempool_drive::a_scan_fault_admission_is_rescanned'] 44s
+final-no-W: killed 3, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up', 'query::an_unreadable_twin_leaves_the_answer_open', 'query::depth_and_finality_follow_the_head'] 21s
+final-H+1: killed 1, 0 in consistent ['query::depth_and_finality_follow_the_head'] 21s
+final-W-1: killed 1, 0 in consistent ['query::depth_and_finality_follow_the_head'] 20s
+final-W+1: killed 1, 0 in consistent ['query::depth_and_finality_follow_the_head'] 19s
+twin-low+1: killed 12, 0 in consistent ['fallback::a_lower_rank_makes_the_penalty_only_fact_block', 'fallback::a_silent_penalty_only_proposer_gets_a_sibling', 'query::a_late_twin_is_verified', 'query::a_twin_disputes_the_blocks_from_its_own_up'] 22s
+twin-high-1: killed 3, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up', 'query::a_twin_pair_ahead_of_its_parent_is_settled', 'query::an_unreadable_twin_leaves_the_answer_open'] 31s
+twin-high+1: killed 2, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up', 'query::the_answers_are_deterministic'] 27s
+unverified-counted: killed 2, 0 in consistent ['query::an_unreadable_twin_leaves_the_answer_open', 'query::only_a_verified_twin_disputes'] 26s
+twin-any-depth: killed 1, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up'] 26s
+other-creator-counted: killed 3, 0 in consistent ['query::a_block_on_another_parent_is_no_twin', 'query::an_unreadable_twin_leaves_the_answer_open', 'query::only_a_verified_twin_disputes'] 28s
+unreadable-twin-ignored: killed 1, 0 in consistent ['query::an_unreadable_twin_leaves_the_answer_open'] 28s
+unreadable-twin-first: killed 1, 0 in consistent ['query::an_unreadable_twin_leaves_the_answer_open'] 51s
+candidate-any-parent: killed 2, 0 in consistent ['query::a_block_on_another_parent_is_no_twin', 'query::a_twin_pair_on_a_side_branch_is_settled_by_the_switch'] 65s
+candidate-active: killed 124, 0 in consistent ['balance::an_off_chain_balance_run_is_deterministic', 'balance::an_off_chain_runs_balance_replay_lists_its_own_branch', 'branch::a_failed_restore_re_enters_collecting', 'branch::a_refilled_slot_does_not_keep_the_classification'] 58s
+no-ready-gate: killed 3, 0 in consistent ['admission::collecting_gates_ready_only_queries', 'head_mark::a_query_leaves_the_release_to_the_next_call', 'query::the_query_answers_only_in_ready'] 73s
+intake-check-missing: killed 1, 0 in consistent ['query::a_late_forged_twin_is_refused_before_the_write'] 59s
+intake-no-creator: killed 9, 0 in consistent ['proposer::an_unverified_u_block_does_not_stop_the_accumulator', 'query::a_late_fork_by_another_creator_is_not_judged', 'support::an_unverified_sibling_gets_no_support', 'support::an_unverified_u_block_stops_neither_emission_nor_relay'] 46s
+intake-fault-verifies: killed 1, 0 in consistent ['query::a_late_twin_of_an_unreadable_block_is_not_judged'] 35s
+intake-read-first: killed 4, 0 in consistent ['query::a_covered_key_costs_no_read', 'switch::fr23_local_failures_keep_the_candidate', 'switch::fr23_restore_failure_reenters_collecting', 'twin::a_failed_read_deletes_nothing'] 26s
+assert-nothing: killed 3, 0 in consistent ['chain_config::a_differing_config_on_the_active_chain_is_a_defect', 'chain_config::an_unreadable_config_block_survives_the_lock', 'head_mark::a_restart_answers_for_the_state_it_leaves'] 21s
+assert-unreadable: killed 1, 0 in consistent ['chain_config::an_unreadable_config_block_survives_the_lock'] 22s
+intake-not-marked: killed 24, 0 in consistent ['balance::a_sibling_without_the_owed_balance_replay_gets_no_support', 'balance::an_unowed_balance_sibling_gets_no_support', 'carry_forward::support_refuses_a_carry_forward_where_nothing_is_owed', 'carry_forward::support_refuses_a_carry_forward_where_y_carries_none'] 22s
+fr15-fault-first: killed 1, 0 in consistent ['mempool_drive::a_rescan_past_an_unreadable_block_removes_a_confirmed_entry'] 24s
+idx-active-head: killed 1, 1 in consistent ['window::snake_reset_sites_clear_the_tail'] 24s
+idx-tail: killed 1, 1 in consistent ['window::snake_reset_sites_clear_the_tail'] 14s
+idx-parent-release: killed 11, 11 in consistent ['head_mark::a_corrupt_slot_no_longer_blocks_an_extension', 'head_mark::a_gap_leaves_the_comparison_to_what_is_held', 'head_mark::a_lost_head_slot_lowers_the_marked_top', 'head_mark::a_lost_inner_slot_waits_for_its_block'] 17s
+idx-heads-release: killed 9, 7 in consistent ['creation::a_refusal_does_not_outlive_the_corrupt_slot', 'eviction::a_release_among_own_branches_evicts_one', 'head_mark::a_bad_slot_never_spins_the_tick', 'head_mark::a_joiner_loses_its_configuration_or_its_anchor'] 19s
+idx-parent-reclaim: killed 32, 2 in consistent ['balance::every_window_around_a_cut_registration_is_covered', 'balance::the_canonical_check_starts_exactly_at_a_plus_w', 'carry_forward::a_switch_refuses_an_unowed_carry_forward', 'carry_forward::a_switch_restores_a_horizon_blocks_bit'] 22s
+idx-config-durable: killed 74, 74 in consistent ['branch::a_slot_refilled_by_another_node_is_not_the_runs_tip', 'eviction::a_block_that_is_not_stored_costs_no_entry', 'eviction::a_decision_reads_only_blocks_off_the_active_chain', 'eviction::a_foreign_active_head_stays_under_its_evicted_child'] 18s
+idx-config-reload: killed 1, 1 in consistent ['head_mark::a_joiner_loses_its_configuration_or_its_anchor'] 19s
+idx-seed-source: killed 1, 1 in consistent ['window::snake_released_seed_source_does_not_follow_the_slot'] 19s
+idx-config-reload-evict: killed 2, 0 in consistent ['eviction::a_restart_follows_the_pick_of_a_reloaded_configuration', 'eviction::an_evicted_tentative_configuration_is_replaced'] 19s
+idx-run-tip: killed 2, 1 in consistent ['branch::a_refilled_slot_does_not_keep_the_classification', 'branch::a_slot_refilled_by_another_node_is_not_the_runs_tip'] 20s
+idx-corrupt-admission: killed 1, 0 in consistent ['eviction::a_refilled_slot_is_not_released'] 20s
+idx-corrupt-root: killed (timeout) 240s
+twin-low-1: killed 3, 0 in consistent ['query::a_twin_disputes_the_blocks_from_its_own_up', 'query::an_unjudged_sibling_asks_for_no_call', 'twin_producer::the_scan_reaches_from_f_minus_h_to_f_minus_one'] 43s
+settle-missing: killed 6, 0 in consistent ['query::a_twin_from_before_ready_is_settled', 'query::a_twin_pair_ahead_of_its_parent_is_settled', 'query::a_twin_pair_on_a_side_branch_is_settled_by_the_switch', 'query::an_unjudged_sibling_asks_for_no_call'] 45s
+settle-asks-never: killed 1, 0 in consistent ['query::one_twin_is_settled_per_call'] 45s
+settle-in-reentry: killed 1, 0 in consistent ['query::an_unjudged_sibling_asks_for_no_call'] 46s
+reset-seed-sources: killed 10, 10 in consistent ['head_mark::a_corrupt_slot_no_longer_blocks_an_extension', 'head_mark::a_gap_leaves_the_comparison_to_what_is_held', 'head_mark::a_lost_head_slot_lowers_the_marked_top', 'head_mark::a_lost_inner_slot_waits_for_its_block'] 33s
+settle-not-marked: killed 5, 0 in consistent ['query::a_twin_from_before_ready_is_settled', 'query::a_twin_pair_ahead_of_its_parent_is_settled', 'query::an_unjudged_sibling_asks_for_no_call', 'query::one_twin_is_settled_per_call'] 32s
+settle-stops-at-unjudged: killed 1, 0 in consistent ['query::an_unjudged_sibling_asks_for_no_call'] 41s
+settle-forgery-stays: killed 3, 0 in consistent ['query::a_twin_from_before_ready_is_settled', 'query::a_twin_pair_ahead_of_its_parent_is_settled', 'query::a_twin_pair_on_a_side_branch_is_settled_by_the_switch'] 42s
+settle-always-asks: killed 2, 0 in consistent ['query::an_unjudged_sibling_asks_for_no_call', 'query::one_twin_is_settled_per_call'] 39s
+settle-unjudged-counts: killed 1, 0 in consistent ['query::an_unjudged_sibling_asks_for_no_call'] 44s
+settle-all-in-one-call: killed 1, 0 in consistent ['query::one_twin_is_settled_per_call'] 42s
+settle-verified-too: killed 8, 0 in consistent ['query::a_twin_pair_on_a_side_branch_is_settled_by_the_switch', 'query::an_unjudged_sibling_asks_for_no_call', 'query::one_twin_is_settled_per_call', 'switch::fr22_non_triggers_compare_nothing'] 42s

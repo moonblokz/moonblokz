@@ -1,0 +1,38 @@
+# Story 12.3 review gates — 2026-12-02 23:11:24
+head moonblokz-blockchain f30fc0a (story-12-3-bench-inputs)
+head moonblokz-node-rp2040 709603b (story-12-3-timing-bench)
+head moonblokz-info 3087e7c (story-12-3-timing-bench)
+== blockchain cargo test --lib schnorr
+test result: ok. 740 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.28s
+== blockchain bench_inputs generator schnorr
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 0.28s
+== blockchain clippy schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+== blockchain cargo test --lib bls-min-sig
+test result: ok. 740 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 8.23s
+== blockchain bench_inputs generator bls-min-sig
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 3.29s
+== blockchain clippy bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+== blockchain cargo test --lib bls-min-pk
+test result: ok. 740 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.72s
+== blockchain bench_inputs generator bls-min-pk
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 3.54s
+== blockchain clippy bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+== blockchain fmt
+fmt ok
+== node clippy schnorr (stack-report)
+    Finished `release` profile [optimized + debuginfo] target(s) in 22.45s
+== bench clippy schnorr
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.72s
+== node clippy bls-min-sig (stack-report)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.45s
+== bench clippy bls-min-sig
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.80s
+== node clippy bls-min-pk (stack-report)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.25s
+== bench clippy bls-min-pk
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.65s
+== node fmt
+fmt ok

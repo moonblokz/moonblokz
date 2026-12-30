@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR26 – Support message validation, relay és LRU dedupe</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #4d7c0f 0%, #84cc16 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(77, 124, 15, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #4d7c0f;
+    border-bottom: 2px solid #d9f99d;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #65a30d;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #f7fee7;
+    color: #4d7c0f;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #d9f99d;
+  }
+  .quote {
+    background: #f7fee7;
+    border-left: 4px solid #84cc16;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #4d7c0f;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .role-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+    position: relative;
+  }
+  .role-card.transport {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+  .role-card.authority {
+    background: #f0fdf4;
+    border-color: #22c55e;
+  }
+  .role-card .badge {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .role-card.transport .badge {
+    background: #475569;
+    color: white;
+  }
+  .role-card.authority .badge {
+    background: #15803d;
+    color: white;
+  }
+  .role-card h4 {
+    margin: 6px 0 12px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .role-card.transport h4 { color: #334155; }
+  .role-card.authority h4 { color: #14532d; }
+  .role-card p {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .role-card ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .role-card li { margin-bottom: 4px; }
+  .layer-box {
+    background: linear-gradient(180deg, #f7fee7 0%, white 100%);
+    border: 2px solid #bef264;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .layer-box h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #4d7c0f;
+    font-weight: 700;
+  }
+  .layer-box p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .layer-box code { background: white; }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #4d7c0f 0%, #84cc16 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(77, 124, 15, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #f7fee7;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #84cc16;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #65a30d;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #4d7c0f;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #4d7c0f;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.indigo { background: #312e81; }
+  .principle-banner {
+    background: #1e293b;
+    color: #bef264;
+    border: 2px solid #84cc16;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+  }
+</style>
+</head>
+<example>
+</example>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 26</div>
+  <h1>Support message validation, relay és LRU dedupe</h1>
+  <p>A blockchain modul <strong>aktív résztvevője</strong> a support-üzenetek terjesztésének — nem csak radio-feladat. Mandatory format-ellenőrzés, plusz active-chain-on-deviation esetén subgroup-tagság és no-evidence-yet ellenőrzés; ha mind átmegy, a modul jelzi a relay-t a radio-rétegnek. Fix méretű LRU cache dedupe-ol; minden lifecycle state-ben működik (collecting is). Cél: deviance-feloldás <strong>leggyorsabb konvergenciája</strong>.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR26 szöveg -->
+<section>
+  <h2>1. Az FR26 követelmény szövege (kivonat)</h2>
+  <div class="quote">
+    A blockchain modul közvetlenül részt vesz a support-message terjesztésében — nem csak radio-feladat. A deviance ritka, de időkritikus hálózati esemény, ezért minden lifecycle state-ben (collecting, processing, ready) feldolgozza a beérkező support üzeneteket, és a leggyorsabb konvergencia a cél. <strong>Mandatory format-ellenőrzés</strong>: message-type és message-length check, plusz a kanonikus formátum (normál block-header prefix + payload: <code>supporter_node_id</code>, <code>deviation_sequence</code>, <code>deviation_block_hash</code>, <code>signature_over_deviation_block_sequence_by_supporter</code>). <strong>Active-chain-on-deviation kiegészítő ellenőrzés</strong>: ha a referált deviation block a lokális active chain-en feloldható, a modul ellenőrzi (a) hogy a supporter tagja a determinisztikus ADR-015 subgroupnak, és (b) hogy nem érkezett-e már érvényes approval evidence block erre a proposalra. Ha mindkettő teljesül és a formátum is jó, a modul <strong>jelzi a relay-t</strong> a radio-rétegnek. <strong>Fix méretű LRU cache</strong> kulcsolva (<code>deviation_sequence</code>, <code>crc32(deviation_block_hash || signature)</code>, <code>supporter_node_id</code>) tuple-re — kompakt kompozit kulcs, amely a teljes hash és signature tárolása nélkül azonosítja az üzenetet; cache-elt üzenetet nem relay-elünk újra; eviction esetén ritka duplikáció előfordulhat, ez elfogadható trade-off a gyors propagation-round die-off érdekében. <strong>Proposer-kivétel</strong>: ha a node maga a proposer, az FR28 szerint accumulál is a relay logika mellett.
+  </div>
+  <div class="banner">
+    <span class="icon">📨</span> Az FR26 a <strong>support-message ingest + relay pipeline</strong>: format-check → (active-chain-on-deviation → subgroup + no-evidence-yet check) → LRU dedupe → relay signal a radio felé.
+  </div>
+</section>
+
+<!-- 2. Háttér: mi a support message -->
+<section>
+  <h2>2. Háttér — mi a support message?</h2>
+  <p>A MoonBlokz hálózatban deviation block-ot egy node akkor proponál, ha az eredeti top creator nem produkálta a normál winning blokkot az adott sequence-en. Ehhez a deviation block-hoz a <strong>több node által közösen aláírt approval evidence</strong>-re van szükség, amelyet az érintett node-ok támogatás-üzenetekkel hoznak létre — a proposer pedig ezt aggregálja.</p>
+  <div class="grid-3">
+    <div class="layer-box">
+      <h4>📤 Proposer node</h4>
+      <p>Egy node, amely deviation blokkot javasol, és <code>support_request</code>-et küld a hálózatra, kérve a többi node támogatását az approval evidence elkészítéséhez.</p>
+    </div>
+    <div class="layer-box">
+      <h4>📨 Support message</h4>
+      <p>Egy másik node válasza: aláírt struktúra <code>{supporter_node_id, deviation_sequence, deviation_block_hash, signature_over_deviation_block_sequence}</code> formában, normál block-header prefix-szel. Protocol-üzenet, nem chain-blokk.</p>
+    </div>
+    <div class="layer-box">
+      <h4>📜 Approval evidence</h4>
+      <p>A proposer aggregálja a support üzeneteket, létrehoz egy approval evidence blokkot, amely már része a chain-nek (FR12, FR21).</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Miért rare-but-time-critical?</strong> Deviance csak akkor történik, amikor az eredeti top creator nem dolgozik (ritka), de amikor megtörténik, a hálózat addig "akadozik", amíg a deviation block + approval evidence be nem kerül a chainbe. Ezért a support üzenetek terjesztése kritikus a gyors feloldás szempontjából — és ezért nem tisztán radio-feladat, hanem a blockchain modul aktív részvétele kell hozzá.
+  </div>
+</section>
+
+<!-- 3. Validáció és relay döntési pipeline -->
+<section>
+  <h2>3. Validáció és relay döntési pipeline</h2>
+  <p>Egy beérkező support üzenet az alábbi pipeline-on megy keresztül. Minden lifecycle state-ben fut (collecting / processing / ready):</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart TD
+    Msg([Inbound support message]):::msg
+    Msg --> F1{Mandatory format-check<br/>message-type, length,<br/>kanonikus payload struktúra}
+    F1 -->|fail| Drop1[DROP]:::drop
+    F1 -->|ok| LRU{LRU cache hit?<br/>tuple seq, crc32 hash+sig,<br/>supporter}
+    LRU -->|hit| Drop2[DROP - már relay-elve]:::drop
+    LRU -->|miss| ChainQ{Deviation block<br/>a lokális active chain-en?}
+    ChainQ -->|nem - vagy collecting| RelayOnly[Format passed<br/>relay signal radio felé<br/>+ LRU cache update]:::relay
+    ChainQ -->|igen| Sub{Supporter ∈<br/>ADR-015 subgroup?}
+    Sub -->|nem| Drop3[DROP - subgroup violation]:::drop
+    Sub -->|igen| Ev{Már érkezett<br/>érvényes evidence block<br/>erre a proposalra?}
+    Ev -->|igen| Drop4[DROP - evidence already done]:::drop
+    Ev -->|nem| Relay[All checks passed<br/>relay signal radio felé<br/>+ LRU cache update<br/>+ proposer accumulation FR28<br/>ha self=proposer]:::relay
+
+    classDef msg fill:#4d7c0f,stroke:#bef264,color:#ecfccb
+    classDef drop fill:#7f1d1d,stroke:#fca5a5,color:#fee2e2
+    classDef relay fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Collecting state speciális:</strong> nincs active chain, ezért az "active-chain-on-deviation" kiegészítő ellenőrzések (subgroup, no-evidence-yet) nem értékelhetők. Ilyenkor csak a format-check + LRU dedupe fut, és minden formátumilag érvényes üzenetet relay-elünk. Ez biztosítja, hogy a hálózati support-message disszemináció a collecting-konvergencia idején is működik.
+  </div>
+</section>
+
+<!-- 4. Format check részletei -->
+<section>
+  <h2>4. Format check — mandatory validation</h2>
+  <p>Minden beérkező support üzenetnek pass-olnia kell a kötelező format-check-eket, lifecycle state-től függetlenül. Ez a pipeline első lépése.</p>
+  <div class="grid-2">
+    <div class="role-card transport">
+      <span class="badge">FORMAT</span>
+      <h4>📐 Strukturális ellenőrzések</h4>
+      <ul>
+        <li><strong>Message-type</strong>: a típusmező a support-message kódját kell viselje.</li>
+        <li><strong>Message-length</strong>: a deklarált hossz konzisztens a kanonikus formátum elvárt bájthosszával.</li>
+        <li><strong>Header prefix</strong>: parseolható normál block-header struktúra (FR45 szerint).</li>
+        <li><strong>Payload</strong>: parseolható a négy mező sorrendben — a parsing maga a struktúra-helyességet validálja.</li>
+      </ul>
+    </div>
+    <div class="role-card authority">
+      <span class="badge">PAYLOAD</span>
+      <h4>📦 A payload kanonikus szerkezete</h4>
+      <ul>
+        <li><code>supporter_node_id</code> — a support-ot adó node identifier-e.</li>
+        <li><code>deviation_sequence</code> — a támogatott deviation block sequence-e.</li>
+        <li><code>deviation_block_hash</code> — a támogatott deviation block hash-e.</li>
+        <li><code>signature_over_deviation_block_sequence_by_supporter</code> — a supporter privát-kulcsával aláírt sequence (igazolja, hogy a supporter ténylegesen támogatja a deviation-t).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="principle-banner">
+    Format-check FAIL → DROP. A node sem nem relay-eli, sem nem dolgozza fel.
+  </div>
+</section>
+
+<!-- 5. Active-chain-on-deviation kiegészítő ellenőrzés -->
+<section>
+  <h2>5. Active-chain-on-deviation kiegészítő ellenőrzés</h2>
+  <p>Ha a referált deviation block (a <code>deviation_sequence</code> + <code>deviation_block_hash</code> alapján) feloldható a node lokális active chain-jén, két további szabály lép működésbe:</p>
+  <table>
+    <tr>
+      <th style="width: 28%;">Ellenőrzés</th>
+      <th>Részlet</th>
+      <th style="width: 12%;">Drop?</th>
+    </tr>
+    <tr>
+      <td><strong>(a) Subgroup tagság</strong></td>
+      <td>A <code>supporter_node_id</code> tagja a determinisztikus ADR-015 subgroupnak a (<code>proposer</code>, <code>deviation_sequence</code>) tuple-re. A subgroup deterministikus, replay-szempontból minden node ugyanúgy számolja.</td>
+      <td>FAIL → drop</td>
+    </tr>
+    <tr>
+      <td><strong>(b) Nincs még evidence</strong></td>
+      <td>Nem érkezett még érvényes approval evidence block erre a deviation proposalra a lokális active chain-en. Ha már van, a support-üzenet feleslegessé válik (a feloldás megtörtént) — drop.</td>
+      <td>FAIL → drop</td>
+    </tr>
+  </table>
+  <div class="info-box">
+    <strong>Mikor nem fut ez az ellenőrzés?</strong>
+    <ul>
+      <li><strong>Collecting state</strong> — nincs active chain, ezért semmi nem oldható fel rajta.</li>
+      <li><strong>Deviation block nincs a lokális active chain-en</strong> — vagy nem ismert lokálisan, vagy retained side-branch-en, vagy a snake_chain ablakon kívül. Ilyenkor a node nem tudja eldönteni a subgroupot autoritatívan.</li>
+    </ul>
+    Mindkét esetben csak a format-check + LRU dedupe fut, és a formátumilag érvényes üzenet relay-elve lesz. Ez azért fontos, mert egy deviation feloldása a hálózat más részein is folyhat — a saját ablakából kihagyott üzenetet a node továbbra is propagálja, így a deviance-feloldás konvergenciája nem akad meg lokális ismeret-hiányon.
+  </div>
+  <div class="warning-box">
+    <strong>Miért épp ez a két ellenőrzés?</strong> Subgroup-ellenőrzés a Sybil-szerű spam ellen szűr: csak a determinisztikusan kijelölt subgroup tagjainak van legitim support-szerepe — a kívülálló aláírások relay-elése felesleges hálózati teher. A no-evidence-yet ellenőrzés a deviance-feloldás befejezettsége utáni "echo"-üzeneteket vágja vissza: ha az evidence block már a chain-en van, a támogatás-üzenet munkája lezárult.
+  </div>
+</section>
+
+<!-- 6. LRU dedupe cache -->
+<section>
+  <h2>6. LRU dedupe — fix méretű cache</h2>
+  <p>A relay-multiplikációk korlátozása érdekében a modul fix méretű, LRU-eviction policy-vel működő cache-t tart. Egy üzenet relay-elése előtt a cache-be nézünk; ha a kulcs ott van, ez a node már jelezte korábban a relay-t — most nem ismétli.</p>
+  <table>
+    <tr>
+      <th style="width: 26%;">Aspektus</th>
+      <th>Részlet</th>
+    </tr>
+    <tr>
+      <td><strong>Cache kulcs</strong></td>
+      <td>Háromelemű kompakt tuple: (<code>deviation_sequence</code>, <code>crc32(deviation_block_hash || signature_over_deviation_block_sequence_by_supporter)</code>, <code>supporter_node_id</code>). A CRC32 a teljes hash és signature tárolása nélkül azonosítja az üzenetet — kis memóriaigény. A proposer nem szerepel külön a kulcsban: a (<code>deviation_sequence</code>, hash-fragment) páros már egyértelműen kötődik egy konkrét deviation block-hoz, ami implicit a proposer-t is kijelöli.</td>
+    </tr>
+    <tr>
+      <td><strong>Méret</strong></td>
+      <td>Fix, konfigurációból. Memóriaköltség előre kiszámítható és bounded — embedded / radio környezetben kritikus.</td>
+    </tr>
+    <tr>
+      <td><strong>Eviction policy</strong></td>
+      <td>LRU (Least Recently Used). A legrégebben használt entry esik ki, amikor új üzenet kerül be és a cache tele van.</td>
+    </tr>
+    <tr>
+      <td><strong>Mit jelent egy hit?</strong></td>
+      <td>A node már egyszer relay-elte ezt az üzenetet → nem relay-eli újra ebben a propagation körben.</td>
+    </tr>
+    <tr>
+      <td><strong>Mit jelent egy miss?</strong></td>
+      <td>Az üzenet vagy új, vagy régen volt és kiesett az LRU-ból. Ha minden további ellenőrzés is OK, relay + cache-be helyezés.</td>
+    </tr>
+  </table>
+  <div class="warning-box">
+    <strong>Trade-off — duplikáció eviction után:</strong> mivel a cache fix méretű, egy régen relay-elt üzenet kulcsa kieshet az LRU-ból. Ha ugyanaz az üzenet ismét beérkezik, a node újra relay-eli — duplikáció keletkezik a hálózaton. Ez <em>elfogadott trade-off</em>: a fix memória-bound (embedded device-on kritikus) értékesebb, mint a tökéletes egyszeri-relay garancia. Mivel a deviance ritka, és a propagation rounds gyorsan lecsengnek (a hálózat többi node-ja közben relay-eli az evidence block-ot, ami a no-evidence-yet ellenőrzést érvénybe lépteti és levágja a további support-relay-eket), a duplikáció gyakorlatilag minimális hálózati többletköltséggel jár.
+  </div>
+  <div class="info-box">
+    <strong>Miért éppen LRU és miért fix méret?</strong> Az LRU lokális, indexelhető struktúra (általában hash + doubly-linked-list), így <em>O(1)</em> hit/miss + O(1) update. A fix méret pedig garantálja, hogy a cache memóriafogyasztása korlátozott — radio-network környezetben (mobile node, mikrokontroller) ez kötelező. Egy "ideális" unbounded cache memóriafogyasztása nem korlátozott; egy timestamp-based aging cache pedig óraszinkronizálási problémákat hozna be a determinizmus szempontjából.
+  </div>
+</section>
+
+<!-- 7. Proposer kivétel és kapcsolódó FR-ek -->
+<section>
+  <h2>7. Proposer-kivétel és kapcsolódó FR-ek</h2>
+  <p>Ha a node maga a proposer-je egy deviation blocknak, a relay-pipeline nem helyettesíti az accumulation-t — kiegészül vele. A relay-jelzés mellé a node az FR28 szerint aggregálja is az aláírást:</p>
+  <div class="success-box">
+    <strong>Proposer = relay + accumulation:</strong> a node amikor saját deviation block-jára érkezik támogatás, a fenti pipeline-on (format, subgroup, no-evidence-yet, LRU) átengedi (relay), <em>és</em> az FR28 in-progress evidence-block accumulator-jába is beilleszti. Amikor a 50%+1 majority összegyűlt, FR28 generálja az approval evidence block-ot, az pedig a normál block-intake útvonalon kerül be a chainbe.
+  </div>
+  <table>
+    <tr>
+      <th style="width: 22%;">Kapcsolódó FR</th>
+      <th>Mit fed le</th>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR28</span></td>
+      <td>Az Accepted/Rejected response-konvenció a support-message intake event-re — ugyanazt az eredményt jelenti, mint a fenti pipeline relay vagy drop kimenetele.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR28</span></td>
+      <td>Proposer-side accumulation: in-progress evidence-block storage, aggregated-signature, supporter-identity list, evidence-block kibocsátás.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR12</span></td>
+      <td>Approval evidence block <code>supporter_vote_sum</code> closed-form képlete — a proposer az evidence block payload elejére helyezi.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag indigo">FR21</span></td>
+      <td>Az approval evidence block megjelenése után a deviation-bearing branch branch-value-jában szerepel — versenyképessé teheti a normál branch-csel szemben.</td>
+    </tr>
+    <tr>
+      <td><strong>ADR-015</strong></td>
+      <td>Determinisztikus subgroup definíciója — a (a) ellenőrzés ezt használja.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 8. Összefoglaló -->
+<section>
+  <h2>8. Összefoglaló — az FR26 kulcspontjai</h2>
+  <ul class="summary">
+    <li>A blockchain modul <strong>aktívan részt vesz</strong> a support-message terjesztésében: format-validation + relay-decision a saját feladata, nem csak radio-rétegé.</li>
+    <li><strong>Minden lifecycle state-ben fut</strong> (collecting / processing / ready) — a deviance ritka, de időkritikus, ezért a rapid propagation érdekében collecting-ben is működik.</li>
+    <li><strong>Mandatory format-check:</strong> message-type, message-length, normál block-header prefix + payload (<code>supporter_node_id</code>, <code>deviation_sequence</code>, <code>deviation_block_hash</code>, <code>signature_over_deviation_block_sequence_by_supporter</code>). Format fail → drop.</li>
+    <li><strong>Active-chain-on-deviation kiegészítő ellenőrzés:</strong> ha a referált deviation block a lokális active chain-en van, (a) supporter ∈ ADR-015 subgroup, (b) nincs még érvényes evidence block. Bármelyik fail → drop.</li>
+    <li><strong>Collecting / off-active-chain:</strong> csak format-check + LRU dedupe — minden formátumilag jó üzenet relay-elve.</li>
+    <li><strong>Fix méretű LRU dedupe cache</strong> kulcsolva háromelemű kompakt tuple-re: (<code>deviation_sequence</code>, <code>crc32(deviation_block_hash || signature)</code>, <code>supporter_node_id</code>) — egy cache-elt üzenet nem relay-elt újra. CRC32 a teljes hash és signature tárolása nélkül azonosítja az üzenetet. Eviction után ritka duplikáció előfordulhat — elfogadott trade-off a fix memória-bound mellett.</li>
+    <li><strong>Proposer-kivétel:</strong> ha a node maga a proposer, az FR28 szerint accumulál is a relay logika mellett.</li>
+    <li><strong>Cél:</strong> a deviance-feloldás <em>leggyorsabb</em> hálózati konvergenciája — a fix-bound LRU + format gating + active-chain check a propagation rounds gyors lecsengését biztosítja.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#4d7c0f',
+      primaryBorderColor: '#bef264',
+      primaryTextColor: '#ecfccb',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

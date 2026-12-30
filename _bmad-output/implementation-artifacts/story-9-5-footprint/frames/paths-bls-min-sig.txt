@@ -1,0 +1,71 @@
+{
+  "node": {
+    "flash": 256600,
+    "ram_static": 114632,
+    "core1_stack": 8192,
+    "links_blockchain": true,
+    "chain_pool": 98408,
+    "peak": 47432,
+    "poll_frame": 4272,
+    "vm_mnemonics": []
+  },
+  "blockchain": {
+    "flash": 174064,
+    "ram": 93872,
+    "stack": {
+      "receive_block": 39048,
+      "initialize_from_storage": 42488,
+      "process_genesis": 31032,
+      "on_tick": 43328,
+      "receive_support": 23176
+    }
+  },
+  "budget": {
+    "limit": 270336,
+    "total": 249698,
+    "margin": 20638,
+    "estimated_rows": {
+      "radio-lib memory-config-medium": 61440,
+      "crypto-lib scratch": 4096,
+      "Core 1 radio tasks (not linked yet)": 10240
+    },
+    "chain_pool": 98408,
+    "pool_overhead": 4536,
+    "task_poll_frame": 4272,
+    "main_stack_available": 79928,
+    "stack_required": 59290,
+    "stack_ok": true,
+    "slot_per_node": 114,
+    "max_nodes_fit": 439
+  },
+  "estimate": {
+    "flash": 256600,
+    "ram_other": 106440,
+    "stack_reserved": 8192,
+    "stack_peak": 47432,
+    "blockchain_added": false
+  },
+  "scheme": "bls-min-sig"
+}
+== node ELF deepest task-poll path (frame B, function)
+     4272  embassy_executor::raw::TaskStorage$LT$F$GT$::poll  [indirect call]
+      592  moonblokz_node_runtime::tick
+     2120  moonblokz_blockchain::api::proposer::emit_evidence
+     2408  moonblokz_blockchain::api::proposer::build_evidence_into
+       32  moonblokz_blockchain::api::proposer::reenter_after_failed_restore
+      360  moonblokz_blockchain::api::switch::compare_and_switch
+       80  moonblokz_blockchain::api::switch::reenter_collecting
+      104  moonblokz_blockchain::api::acquisition::drive_dominant_chain_acquisition
+     5048  moonblokz_blockchain::api::acquisition::run_processing_pass
+       48  moonblokz_blockchain::api::evidence::judge_evidence_step
+     1000  moonblokz_blockchain::api::evidence::judge_evidence
+     8840  moonblokz_blockchain::api::evidence::verify_evidence_aggregate
+      336  new
+      432  parse_key
+    18024  bls12_381::g2::G2Affine::from_compressed
+     3144  bls12_381::g2::G2Projective::add
+      240  bls12_381::fp2::Fp2::mul
+      200  bls12_381::fp::Fp::sum_of_products
+       36  __aeabi_lmul
+        8  __aeabi_memmove4
+      108  compiler_builtins::mem::memmove

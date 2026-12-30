@@ -1,0 +1,59 @@
+--- a/src/api/head_mark.rs
++++ b/src/api/head_mark.rs
+@@ -258,7 +258,14 @@
+                 self.blocks.set_status(side, BlockStatus::Stored);
+             }
+         }
+-        self.rebuild_chain_heads();
++        // Trial 11.6: the restart's rule (DEC-647) for a tail that cannot be read;
++        // a corrupt one is noted and the caller's loop releases it.
++        while let Some((tail, _)) = self.rebuild_chain_heads() {
++            if self.slot_faults.corrupt.get() == tail {
++                break;
++            }
++            self.delete_alone(tail);
++        }
+         true
+     }
+ 
+--- a/src/api/tests/head_mark.rs
++++ b/src/api/tests/head_mark.rs
+@@ -1615,3 +1615,38 @@
+     }
+     assert!(decided >= 40, "{decided} cases show the marks at work");
+ }
++
++/// Trial 11.6: a tail that cannot be read while the heads are rebuilt in Ready.
++#[test]
++fn trial_zero_parent_at_runtime() {
++    let request = |bc: &mut Node, now| match bc.on_tick(now).0 {
++        TickOutcome::SendParentRecoveryRequest(r) => {
++            std::format!("{:02x?} at {}", &r.missing_parent_hash()[..4], r.claimed_parent_sequence())
++        }
++        _ => "none".into(),
++    };
++    for io in [false, true] {
++        let (mut bc, a, r) = world();
++        // The active chain ends at #5; #6 is missing, #7 waits for it.
++        let six = balance_snapshot(&bc, 6, hash(&a[5]));
++        let seven = transfer(7, hash(&six), 0, 12);
++        take(&mut bc, &seven);
++        std::println!("TRIAL io={io} want {:02x?}", &hash(&six)[..4]);
++        std::println!("TRIAL   before: {}", request(&mut bc, 10_000_000));
++        let slot = slot_in(&bc.storage, &seven);
++        if io {
++            bc.storage.unreadable.push(slot);
++        }
++        // Another slot is lost: its release rebuilds the heads.
++        corrupt(&mut bc, &r[1]);
++        meet(&mut bc, &r[1]);
++        std::println!("TRIAL   released: ready={} held={}", bc.is_ready(), holds(&bc, &r[1]));
++        bc.storage.unreadable.clear();
++        std::println!("TRIAL   after: {}", request(&mut bc, 900_000_000));
++        std::println!("TRIAL   later: {}", request(&mut bc, 1_900_000_000));
++        let got = receive(&mut bc, &six);
++        let linked = bc.blocks.get(slot).map(|e| e.parent_ref() != NONE_REF);
++        let head = bc.blocks.get(bc.active_chain_head_idx).map(|e| e.sequence());
++        std::println!("TRIAL   #6 arrives: {got:?} linked={linked:?} head={head:?}");
++    }
++}

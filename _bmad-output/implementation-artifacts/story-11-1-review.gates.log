@@ -1,0 +1,210 @@
+# Story 11.1 gates after the review page (DEC-641, DEC-642), 2026-12-26
+moonblokz-blockchain 13c1672
+rp-usb-console 3afe3d2 (the firmware builds of `rerun` use it; the first ones ran before it)
+blockchain test --lib bls-min-pk logging=off exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 145.81s warnings=0
+blockchain clippy bls-min-pk logging=off exit=0  warnings=0
+node-runtime test bls-min-pk logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s warnings=0
+node-runtime clippy bls-min-pk logging=off exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=off exit=0  warnings=0
+blockchain test --lib bls-min-pk logging=on exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 151.05s warnings=0
+blockchain clippy bls-min-pk logging=on exit=0  warnings=0
+node-runtime test bls-min-pk logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s warnings=0
+node-runtime clippy bls-min-pk logging=on exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=on exit=0  warnings=0
+blockchain test --lib bls-min-sig logging=off exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 111.92s warnings=0
+blockchain clippy bls-min-sig logging=off exit=0  warnings=0
+node-runtime test bls-min-sig logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-runtime clippy bls-min-sig logging=off exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=off exit=0  warnings=0
+blockchain test --lib bls-min-sig logging=on exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 115.26s warnings=0
+blockchain clippy bls-min-sig logging=on exit=0  warnings=0
+node-runtime test bls-min-sig logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-runtime clippy bls-min-sig logging=on exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=on exit=0  warnings=0
+blockchain miri init_ logging=off exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1247 filtered out; finished in 15.15s warnings=0
+blockchain miri init_ logging=on exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1247 filtered out; finished in 15.13s warnings=0
+blockchain test --lib schnorr logging=off exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.23s warnings=0
+blockchain clippy schnorr logging=off exit=0  warnings=0
+node-runtime test schnorr logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+node-runtime clippy schnorr logging=off exit=0  warnings=0
+node-rp2040 build schnorr logging=off exit=0  warnings=0
+blockchain test --lib schnorr logging=on exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 16.08s warnings=0
+blockchain clippy schnorr logging=on exit=0  warnings=0
+node-runtime test schnorr logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+node-runtime clippy schnorr logging=on exit=0  warnings=0
+node-rp2040 build schnorr logging=on exit=0  warnings=0
+== rerun of the firmware builds
+node-rp2040 build bls-min-pk logging=off exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=on exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=off exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=on exit=0  warnings=0
+node-rp2040 build schnorr logging=off exit=0  warnings=0
+node-rp2040 build schnorr logging=on exit=0  warnings=0
+== footprint, same path as the run below, whose `main` it is compared with
+bls-min-pk side node {'flash': 256332, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080} off {'flash': 256332, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080, 'vm_mnemonics': []} probe 182132 83624 {"receive_block": 46480, "initialize_from_storage": 49520, "process_genesis": 49896, "on_tick": 50736, "receive_support": 37264, "receive_transaction": 37248, "submit_local_transaction": 37240, "receive_replenishment_request": 39192, "query_transaction_state": 2472, "query_balance": 48, "query_address_utxos": 2448, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17664 stack_ok True
+bls-min-pk branch node {'flash': 260452, 'ram_static': 105728, 'chain_pool': 88072, 'peak': 58168} off {'flash': 256172, 'ram_static': 105720, 'chain_pool': 88064, 'peak': 58080, 'vm_mnemonics': []} probe 182132 83624 {"receive_block": 46480, "initialize_from_storage": 49520, "process_genesis": 49896, "on_tick": 50736, "receive_support": 37264, "receive_transaction": 37248, "submit_local_transaction": 37240, "receive_replenishment_request": 39192, "query_transaction_state": 2472, "query_balance": 48, "query_address_utxos": 2448, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 16122 stack_ok True
+bls-min-sig side node {'flash': 260944, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680} off {'flash': 260944, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680, 'vm_mnemonics': []} probe 182848 96904 {"receive_block": 39296, "initialize_from_storage": 42712, "process_genesis": 31032, "on_tick": 43568, "receive_support": 26192, "receive_transaction": 26680, "submit_local_transaction": 26672, "receive_replenishment_request": 28856, "query_transaction_state": 2520, "query_balance": 48, "query_address_utxos": 2496, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17288 stack_ok True
+bls-min-sig branch node {'flash': 265004, 'ram_static': 119104, 'chain_pool': 101448, 'peak': 47936} off {'flash': 260800, 'ram_static': 119096, 'chain_pool': 101440, 'peak': 47672, 'vm_mnemonics': []} probe 182848 96904 {"receive_block": 39296, "initialize_from_storage": 42712, "process_genesis": 31032, "on_tick": 43568, "receive_support": 26192, "receive_transaction": 26680, "submit_local_transaction": 26672, "receive_replenishment_request": 28856, "query_transaction_state": 2520, "query_balance": 48, "query_address_utxos": 2496, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 15536 stack_ok True
+schnorr side node {'flash': 186712, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680} off {'flash': 186712, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680, 'vm_mnemonics': []} probe 139440 118976 {"receive_block": 19820, "initialize_from_storage": 23164, "process_genesis": 17444, "on_tick": 24068, "receive_support": 13660, "receive_transaction": 13652, "submit_local_transaction": 13644, "receive_replenishment_request": 15244, "query_transaction_state": 2456, "query_balance": 48, "query_address_utxos": 2432, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17772 stack_ok True
+schnorr branch node {'flash': 190816, 'ram_static': 141120, 'chain_pool': 123464, 'peak': 29752} off {'flash': 186604, 'ram_static': 141112, 'chain_pool': 123456, 'peak': 29672, 'vm_mnemonics': []} probe 139440 118976 {"receive_block": 19820, "initialize_from_storage": 23164, "process_genesis": 17444, "on_tick": 24068, "receive_support": 13660, "receive_transaction": 13652, "submit_local_transaction": 13644, "receive_replenishment_request": 15244, "query_transaction_state": 2456, "query_balance": 48, "query_address_utxos": 2432, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 16250 stack_ok True
+
+# Story 11.1 gates of the code review, 2026-12-26
+rp-usb-console 8210ca6 dirty=0
+moonblokz-radio-lib b1acdd8 dirty=0
+moonblokz-radio-simulator 3221188 dirty=0
+moonblokz-mempool 6e05de0 dirty=0
+moonblokz-vote 9efe643 dirty=0
+moonblokz-blockchain e949ccb dirty=0
+moonblokz-node-runtime 0d16a7c dirty=0
+moonblokz-node-rp2040 9884817 dirty=0
+blockchain test --lib bls-min-pk logging=off exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 145.68s warnings=0
+blockchain clippy bls-min-pk logging=off exit=0  warnings=0
+node-runtime test bls-min-pk logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s warnings=0
+node-runtime clippy bls-min-pk logging=off exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=off exit=0  warnings=0
+blockchain test --lib bls-min-pk logging=on exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 145.49s warnings=0
+blockchain clippy bls-min-pk logging=on exit=0  warnings=0
+node-runtime test bls-min-pk logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s warnings=0
+node-runtime clippy bls-min-pk logging=on exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=on exit=0  warnings=0
+blockchain test --lib bls-min-sig logging=off exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 111.46s warnings=0
+blockchain clippy bls-min-sig logging=off exit=0  warnings=0
+node-runtime test bls-min-sig logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-runtime clippy bls-min-sig logging=off exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=off exit=0  warnings=0
+blockchain test --lib bls-min-sig logging=on exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 111.70s warnings=0
+blockchain clippy bls-min-sig logging=on exit=0  warnings=0
+node-runtime test bls-min-sig logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-runtime clippy bls-min-sig logging=on exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=on exit=0  warnings=0
+blockchain miri init_ logging=off exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1247 filtered out; finished in 15.15s warnings=0
+blockchain miri init_ logging=on exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1247 filtered out; finished in 15.13s warnings=0
+radio example embedded exit=0  warnings=0
+radio example std exit=101  warnings=0
+fmt --check rp-usb-console exit=0  warnings=0
+fmt --check moonblokz-radio-lib exit=0  warnings=0
+fmt --check moonblokz-radio-simulator exit=0  warnings=0
+fmt --check moonblokz-mempool exit=0  warnings=0
+fmt --check moonblokz-vote exit=0  warnings=0
+fmt --check moonblokz-blockchain exit=0  warnings=0
+fmt --check moonblokz-node-runtime exit=0  warnings=0
+fmt --check moonblokz-node-rp2040 exit=0  warnings=0
+mempool test logging=on exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+mempool clippy logging=on exit=0  warnings=0
+mempool test logging=off exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote test logging=on exit=0 test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+vote clippy logging=on exit=0  warnings=0
+vote test logging=off exit=0 test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+radio-lib test exit=0 test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s warnings=0
+radio-lib test simulator exit=0 test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s warnings=0
+radio-lib clippy exit=0  warnings=15
+simulator test exit=0 test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s warnings=20
+simulator clippy exit=0  warnings=76
+rp-usb-console line tests exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s warnings=0
+rp-usb-console clippy exit=0  warnings=3
+blockchain test --lib schnorr logging=off exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.32s warnings=0
+blockchain clippy schnorr logging=off exit=0  warnings=0
+node-runtime test schnorr logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+node-runtime clippy schnorr logging=off exit=0  warnings=0
+node-rp2040 build schnorr logging=off exit=0  warnings=0
+blockchain test --lib schnorr logging=on exit=0 test result: ok. 1252 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.42s warnings=0
+blockchain clippy schnorr logging=on exit=0  warnings=0
+node-runtime test schnorr logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+node-runtime clippy schnorr logging=on exit=0  warnings=0
+node-rp2040 build schnorr logging=on exit=0  warnings=0
+== footprint, one path per scheme: main; side = main with the branch's blockchain, mempool and vote, logging off; branch = everything, 'node' with logging, 'off' without
+bls-min-pk main node {'flash': 256336, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080} off {'flash': 256336, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080, 'vm_mnemonics': []} probe 182132 83624 {"receive_block": 46480, "initialize_from_storage": 49520, "process_genesis": 49896, "on_tick": 50736, "receive_support": 37264, "receive_transaction": 37248, "submit_local_transaction": 37240, "receive_replenishment_request": 39192, "query_transaction_state": 2472, "query_balance": 48, "query_address_utxos": 2448, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17664 stack_ok True
+bls-min-pk side node {'flash': 256332, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080} off {'flash': 256332, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080, 'vm_mnemonics': []} probe 182132 83624 {"receive_block": 46480, "initialize_from_storage": 49520, "process_genesis": 49896, "on_tick": 50736, "receive_support": 37264, "receive_transaction": 37248, "submit_local_transaction": 37240, "receive_replenishment_request": 39192, "query_transaction_state": 2472, "query_balance": 48, "query_address_utxos": 2448, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17664 stack_ok True
+bls-min-pk branch node {'flash': 260108, 'ram_static': 105728, 'chain_pool': 88072, 'peak': 58168} off {'flash': 256168, 'ram_static': 105720, 'chain_pool': 88064, 'peak': 58080, 'vm_mnemonics': []} probe 182132 83624 {"receive_block": 46480, "initialize_from_storage": 49520, "process_genesis": 49896, "on_tick": 50736, "receive_support": 37264, "receive_transaction": 37248, "submit_local_transaction": 37240, "receive_replenishment_request": 39192, "query_transaction_state": 2472, "query_balance": 48, "query_address_utxos": 2448, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 16122 stack_ok True
+bls-min-sig main node {'flash': 260940, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680} off {'flash': 260940, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680, 'vm_mnemonics': []} probe 182848 96904 {"receive_block": 39296, "initialize_from_storage": 42712, "process_genesis": 31032, "on_tick": 43568, "receive_support": 26192, "receive_transaction": 26680, "submit_local_transaction": 26672, "receive_replenishment_request": 28856, "query_transaction_state": 2520, "query_balance": 48, "query_address_utxos": 2496, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17288 stack_ok True
+bls-min-sig side node {'flash': 260944, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680} off {'flash': 260944, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680, 'vm_mnemonics': []} probe 182848 96904 {"receive_block": 39296, "initialize_from_storage": 42712, "process_genesis": 31032, "on_tick": 43568, "receive_support": 26192, "receive_transaction": 26680, "submit_local_transaction": 26672, "receive_replenishment_request": 28856, "query_transaction_state": 2520, "query_balance": 48, "query_address_utxos": 2496, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17288 stack_ok True
+bls-min-sig branch node {'flash': 264652, 'ram_static': 119104, 'chain_pool': 101448, 'peak': 47864} off {'flash': 260796, 'ram_static': 119096, 'chain_pool': 101440, 'peak': 47672, 'vm_mnemonics': []} probe 182848 96904 {"receive_block": 39296, "initialize_from_storage": 42712, "process_genesis": 31032, "on_tick": 43568, "receive_support": 26192, "receive_transaction": 26680, "submit_local_transaction": 26672, "receive_replenishment_request": 28856, "query_transaction_state": 2520, "query_balance": 48, "query_address_utxos": 2496, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 15626 stack_ok True
+schnorr main node {'flash': 186712, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680} off {'flash': 186712, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680, 'vm_mnemonics': []} probe 139444 118976 {"receive_block": 19820, "initialize_from_storage": 23164, "process_genesis": 17444, "on_tick": 24068, "receive_support": 13660, "receive_transaction": 13652, "submit_local_transaction": 13644, "receive_replenishment_request": 15244, "query_transaction_state": 2456, "query_balance": 48, "query_address_utxos": 2432, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17772 stack_ok True
+schnorr side node {'flash': 186712, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680} off {'flash': 186712, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680, 'vm_mnemonics': []} probe 139440 118976 {"receive_block": 19820, "initialize_from_storage": 23164, "process_genesis": 17444, "on_tick": 24068, "receive_support": 13660, "receive_transaction": 13652, "submit_local_transaction": 13644, "receive_replenishment_request": 15244, "query_transaction_state": 2456, "query_balance": 48, "query_address_utxos": 2432, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17772 stack_ok True
+schnorr branch node {'flash': 190468, 'ram_static': 141120, 'chain_pool': 123464, 'peak': 29752} off {'flash': 186600, 'ram_static': 141112, 'chain_pool': 123456, 'peak': 29672, 'vm_mnemonics': []} probe 139440 118976 {"receive_block": 19820, "initialize_from_storage": 23164, "process_genesis": 17444, "on_tick": 24068, "receive_support": 13660, "receive_transaction": 13652, "submit_local_transaction": 13644, "receive_replenishment_request": 15244, "query_transaction_state": 2456, "query_balance": 48, "query_address_utxos": 2432, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 16250 stack_ok True
+== The stack tool refuses an ELF it cannot follow (AC8.2, code review P5; Schnorr node ELFs)
+with logging, --logger --records exit=0:       2  __aeabi_memset
+without logging, --logger exit=0:       2  __aeabi_memset
+without logging, --logger --records exit=1: a build with records, and no function that writes one
+logger symbols removed, --logger exit=1: no logger found
+
+# Before the review:
+# Story 11.1 gates, 2026-12-25
+rp-usb-console 6e1b61c dirty=0
+moonblokz-radio-lib a4d1bbc dirty=0
+moonblokz-radio-simulator 3221188 dirty=0
+moonblokz-mempool 6e05de0 dirty=0
+moonblokz-vote 9efe643 dirty=0
+moonblokz-blockchain 0e55878 dirty=0
+moonblokz-node-runtime 0d16a7c dirty=0
+moonblokz-node-rp2040 c2f8860 dirty=0
+
+blockchain clippy bls-min-pk logging=off exit=0  warnings=0
+blockchain clippy bls-min-pk logging=on exit=0  warnings=0
+blockchain clippy bls-min-sig logging=off exit=0  warnings=0
+blockchain clippy bls-min-sig logging=on exit=0  warnings=0
+blockchain clippy schnorr logging=off exit=0  warnings=0
+blockchain clippy schnorr logging=on exit=0  warnings=0
+blockchain miri init_ logging=off exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1246 filtered out; finished in 15.18s warnings=0
+blockchain miri init_ logging=on exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1246 filtered out; finished in 15.16s warnings=0
+blockchain test --lib bls-min-pk logging=off exit=0 test result: ok. 1251 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 453.61s warnings=0
+blockchain test --lib bls-min-pk logging=on exit=0 test result: ok. 1251 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 136.56s warnings=0
+blockchain test --lib bls-min-sig logging=off exit=0 test result: ok. 1251 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 422.02s warnings=0
+blockchain test --lib bls-min-sig logging=on exit=0 test result: ok. 1251 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 104.78s warnings=0
+blockchain test --lib schnorr logging=off exit=0 test result: ok. 1251 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 109.09s warnings=0
+blockchain test --lib schnorr logging=on exit=0 test result: ok. 1251 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.37s warnings=0
+mempool clippy logging=on exit=0  warnings=0
+mempool test logging=off exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+mempool test logging=on exit=0 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-rp2040 build bls-min-pk logging=off exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=on exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=off exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=on exit=0  warnings=0
+node-rp2040 build schnorr logging=off exit=0  warnings=0
+node-rp2040 build schnorr logging=on exit=0  warnings=0
+node-runtime clippy bls-min-pk logging=off exit=0  warnings=0
+node-runtime clippy bls-min-pk logging=on exit=0  warnings=0
+node-runtime clippy bls-min-sig logging=off exit=0  warnings=0
+node-runtime clippy bls-min-sig logging=on exit=0  warnings=0
+node-runtime clippy schnorr logging=off exit=0  warnings=0
+node-runtime clippy schnorr logging=on exit=0  warnings=0
+node-runtime test bls-min-pk logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s warnings=0
+node-runtime test bls-min-pk logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s warnings=0
+node-runtime test bls-min-sig logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-runtime test bls-min-sig logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-runtime test schnorr logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s warnings=0
+node-runtime test schnorr logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+radio-lib clippy exit=0  warnings=15
+radio-lib test exit=0 test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s warnings=0
+radio-lib test simulator exit=0 test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s warnings=0
+rp-usb-console clippy exit=0  warnings=3
+rp-usb-console line tests exit=0 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s warnings=0
+simulator clippy exit=0  warnings=76
+simulator test exit=0 test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s warnings=20
+vote clippy logging=on exit=0  warnings=0
+vote test logging=off exit=0 test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote test logging=on exit=0 test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+radio example embedded exit=0  warnings=0
+radio example std exit=101  warnings=0
+fmt --check rp-usb-console exit=0  warnings=0
+fmt --check moonblokz-radio-lib exit=0  warnings=0
+fmt --check moonblokz-radio-simulator exit=0  warnings=0
+fmt --check moonblokz-mempool exit=0  warnings=0
+fmt --check moonblokz-vote exit=0  warnings=0
+fmt --check moonblokz-blockchain exit=0  warnings=0
+fmt --check moonblokz-node-runtime exit=0  warnings=0
+fmt --check moonblokz-node-rp2040 exit=0  warnings=0
+bench generator schnorr exit=0, 1 passed; bench ELF through footprint.py --bench-inputs exit=0, flash 234124 B
+radio example std fails on main as well: chore-radio-lib-fresh-clone-build
+clippy warnings, main against branch: radio-lib 13 / 13, simulator 74 / 73, rp-usb-console 2 / 2
+
+== footprint, one path per scheme: main; side = main with the branch's blockchain, mempool and vote, logging off; branch = everything, 'node' with logging, 'off' without
+schnorr main node {'flash': 186716, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680} off {'flash': 186716, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680, 'vm_mnemonics': []} probe 139440 118976 {"receive_block": 19820, "initialize_from_storage": 23164, "process_genesis": 17444, "on_tick": 24068, "receive_support": 13660, "receive_transaction": 13652, "submit_local_transaction": 13644, "receive_replenishment_request": 15244, "query_transaction_state": 2456, "query_balance": 48, "query_address_utxos": 2432, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17772 stack_ok True
+schnorr side node {'flash': 186716, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680} off {'flash': 186716, 'ram_static': 139688, 'chain_pool': 123464, 'peak': 29680, 'vm_mnemonics': []} probe 139440 118976 {"receive_block": 19820, "initialize_from_storage": 23164, "process_genesis": 17444, "on_tick": 24068, "receive_support": 13660, "receive_transaction": 13652, "submit_local_transaction": 13644, "receive_replenishment_request": 15244, "query_transaction_state": 2456, "query_balance": 48, "query_address_utxos": 2432, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17772 stack_ok True
+schnorr branch node {'flash': 190368, 'ram_static': 141120, 'chain_pool': 123464, 'peak': 29752} off {'flash': 186544, 'ram_static': 141112, 'chain_pool': 123456, 'peak': 29672, 'vm_mnemonics': []} probe 139440 118976 {"receive_block": 19820, "initialize_from_storage": 23164, "process_genesis": 17444, "on_tick": 24068, "receive_support": 13660, "receive_transaction": 13652, "submit_local_transaction": 13644, "receive_replenishment_request": 15244, "query_transaction_state": 2456, "query_balance": 48, "query_address_utxos": 2432, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 16250 stack_ok True
+bls-min-sig main node {'flash': 260940, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680} off {'flash': 260940, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680, 'vm_mnemonics': []} probe 182848 96904 {"receive_block": 39296, "initialize_from_storage": 42712, "process_genesis": 31032, "on_tick": 43568, "receive_support": 26192, "receive_transaction": 26680, "submit_local_transaction": 26672, "receive_replenishment_request": 28856, "query_transaction_state": 2520, "query_balance": 48, "query_address_utxos": 2496, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17288 stack_ok True
+bls-min-sig side node {'flash': 260940, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680} off {'flash': 260940, 'ram_static': 117672, 'chain_pool': 101448, 'peak': 47680, 'vm_mnemonics': []} probe 182848 96904 {"receive_block": 39296, "initialize_from_storage": 42712, "process_genesis": 31032, "on_tick": 43568, "receive_support": 26192, "receive_transaction": 26680, "submit_local_transaction": 26672, "receive_replenishment_request": 28856, "query_transaction_state": 2520, "query_balance": 48, "query_address_utxos": 2496, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17288 stack_ok True
+bls-min-sig branch node {'flash': 264540, 'ram_static': 119104, 'chain_pool': 101448, 'peak': 47760} off {'flash': 260736, 'ram_static': 119096, 'chain_pool': 101440, 'peak': 47672, 'vm_mnemonics': []} probe 182848 96904 {"receive_block": 39296, "initialize_from_storage": 42712, "process_genesis": 31032, "on_tick": 43568, "receive_support": 26192, "receive_transaction": 26680, "submit_local_transaction": 26672, "receive_replenishment_request": 28856, "query_transaction_state": 2520, "query_balance": 48, "query_address_utxos": 2496, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 15756 stack_ok True
+bls-min-pk main node {'flash': 256332, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080} off {'flash': 256332, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080, 'vm_mnemonics': []} probe 182136 83624 {"receive_block": 46480, "initialize_from_storage": 49520, "process_genesis": 49896, "on_tick": 50736, "receive_support": 37264, "receive_transaction": 37248, "submit_local_transaction": 37240, "receive_replenishment_request": 39192, "query_transaction_state": 2472, "query_balance": 48, "query_address_utxos": 2448, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17664 stack_ok True
+bls-min-pk side node {'flash': 256332, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080} off {'flash': 256332, 'ram_static': 104296, 'chain_pool': 88072, 'peak': 58080, 'vm_mnemonics': []} probe 182136 83624 {"receive_block": 46480, "initialize_from_storage": 49520, "process_genesis": 49896, "on_tick": 50736, "receive_support": 37264, "receive_transaction": 37248, "submit_local_transaction": 37240, "receive_replenishment_request": 39192, "query_transaction_state": 2472, "query_balance": 48, "query_address_utxos": 2448, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 17664 stack_ok True
+bls-min-pk branch node {'flash': 259992, 'ram_static': 105728, 'chain_pool': 88072, 'peak': 58168} off {'flash': 256108, 'ram_static': 105720, 'chain_pool': 88064, 'peak': 58080, 'vm_mnemonics': []} probe 182136 83624 {"receive_block": 46480, "initialize_from_storage": 49520, "process_genesis": 49896, "on_tick": 50736, "receive_support": 37264, "receive_transaction": 37248, "submit_local_transaction": 37240, "receive_replenishment_request": 39192, "query_transaction_state": 2472, "query_balance": 48, "query_address_utxos": 2448, "query_block_by_hash": 288, "query_block_by_sequence": 256, "stored_block": 320, "mempool_transaction": 648, "replenishment_snapshot": 680, "getters": 32} margin 16122 stack_ok True

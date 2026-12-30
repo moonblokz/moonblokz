@@ -1,0 +1,246 @@
+# Story 9.6 mutation run, blockchain ad3fdc3 (schnorr), full library suite per mutant, in scratch copies
+# 72 of 73 killed; the survivor (phase set after the rebuild) is equivalent: at a re-entry the tips are Ready's own, each had an entry, so the rebuild never evicts there.
+# Two mutants of the first run named code that had no effect and was removed instead: the connected test in waits_for, the vote-engine reset in evict.
+
+ 1. count fix removed | KILLED 1: a_restart_keeps_shared_ancestors
+ 2. Stored/Connected swapped | KILLED 5: a_trimmed_fragment_keeps_its_recovery_state, a_waiting_branch_stays_while_another_can_go, equally_far_unconnected_branches_go_by_hash, one_eviction_frees_the_slot_and_the_entry
+ 3. nearest instead of farthest | KILLED 3: a_waiting_branch_gives_its_tip_as_a_last_resort, one_eviction_frees_the_slot_and_the_entry, the_farthest_unconnected_branch_goes_first
+ 4. distance above the head only | KILLED 2: equally_far_unconnected_branches_go_by_hash, the_farthest_unconnected_branch_goes_first
+ 5. value key dropped | KILLED 9: a_decision_reads_only_blocks_off_the_active_chain, a_held_child_ranks_with_the_active_value, an_own_branch_never_gives_its_entry, an_unreadable_block_counts_as_own
+ 6. sequence key dropped (Ready) | KILLED 1: connected_branches_go_by_value_sequence_creator_and_hash
+ 7. sequence decides for unconnected too | KILLED 1: equally_far_unconnected_branches_go_by_hash
+ 8. sequence key dropped (Collecting) | KILLED 6: a_restart_keeps_shared_ancestors, a_restart_keeps_the_pick_and_then_the_own_branches, a_tentative_restart_knows_its_pick, an_evicted_tentative_configuration_is_replaced
+ 9. sequence order reversed | KILLED 8: a_restart_keeps_shared_ancestors, a_restart_keeps_the_pick_and_then_the_own_branches, a_tentative_restart_knows_its_pick, an_evicted_tentative_configuration_is_replaced
+10. creator key dropped | KILLED 1: connected_branches_go_by_value_sequence_creator_and_hash
+11. creator order reversed | KILLED 1: connected_branches_go_by_value_sequence_creator_and_hash
+12. hash order reversed | KILLED 7: a_waiting_branch_gives_its_tip_as_a_last_resort, an_unreadable_creator_leaves_the_tie_to_the_hash, connected_branches_go_by_value_sequence_creator_and_hash, equally_far_unconnected_branches_go_by_hash
+13. creator read for unconnected ties | KILLED 1: equally_far_unconnected_branches_go_by_hash
+14. DEC-562 value | KILLED 1: a_held_child_ranks_with_the_active_value
+15. own check off at both tables | KILLED 21: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+16. own check off at chain_heads | KILLED 12: a_decision_reads_only_blocks_off_the_active_chain, a_head_left_childless_takes_its_entry_back, a_restart_keeps_the_pick_and_then_the_own_branches, an_own_block_below_the_window_may_go
+17. own check off at the block table | KILLED 13: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+18. own check off in Ready | KILLED 18: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+19. own check off in Collecting | KILLED 3: a_restart_keeps_the_pick_and_then_the_own_branches, in_collecting_own_branches_go_last_for_a_slot, in_collecting_the_lowest_tip_goes_and_the_pick_stays
+20. own check ignores the slot walk stop | KILLED 5: a_decision_reads_only_blocks_off_the_active_chain, an_unvalued_tip_is_judged_again, for_a_slot_a_branch_goes_down_to_its_own_block, in_collecting_own_branches_go_last_for_a_slot
+21. failed read counts as foreign | KILLED 1: an_unreadable_block_counts_as_own
+22. S_tail bound removed | KILLED 1: an_own_block_below_the_window_may_go
+23. S_tail bound off by one | KILLED 1: an_own_block_below_the_window_may_go
+24. parent exclusion removed | KILLED 3: in_collecting_own_branches_go_last_for_a_slot, the_parent_of_the_arriving_block_stays, the_same_blocks_leave_the_same_tables
+25. parent exclusion: slot walk stops instead | KILLED 1: the_parent_of_the_arriving_block_stays
+26. waiting exclusion removed | KILLED 2: a_waiting_branch_stays_while_another_can_go, in_collecting_own_branches_go_last_for_a_slot
+27. waiting resort takes any | KILLED 1: a_decision_reads_only_blocks_off_the_active_chain
+28. whole Stored branch for a slot | KILLED 3: a_rival_requested_backwards_connects_and_wins, a_trimmed_fragment_keeps_its_recovery_state, a_waiting_branch_gives_its_tip_as_a_last_resort
+29. tip only at chain_heads too | KILLED 2: one_eviction_frees_the_slot_and_the_entry, the_same_blocks_leave_the_same_tables
+30. tip only in Collecting too | KILLED 1: in_collecting_own_branches_go_last_for_a_slot
+31. OwnYields gives a tip only | KILLED 1: own_branches_of_one_fork_yield_by_tip_and_hash
+32. no waiting-tip resort | KILLED 1: a_waiting_branch_gives_its_tip_as_a_last_resort
+33. no own yield | KILLED 3: own_branches_of_one_fork_yield_by_tip_and_hash, the_lowest_own_branch_yields_to_the_active_chain, the_slot_victim_serves_when_it_frees_the_entry_too
+34. last resorts swapped | KILLED 1: a_waiting_branch_gives_its_tip_as_a_last_resort
+35. yield to a non-extension | KILLED 2: a_decision_reads_only_blocks_off_the_active_chain, the_lowest_own_branch_yields_to_the_active_chain
+36. no waiting tip for other blocks | KILLED 1: a_rival_requested_backwards_connects_and_wins
+37. own yield ignores the fork | KILLED 1: the_lowest_own_branch_yields_to_the_active_chain
+38. own yield ignores waiting | KILLED 1: own_branches_of_one_fork_yield_by_tip_and_hash
+39. Collecting takes an own branch for an entry | KILLED 1: in_collecting_the_lowest_tip_goes_and_the_pick_stays
+40. restart never takes an own branch | KILLED 1: a_restart_keeps_the_pick_and_then_the_own_branches
+41. own branches first | KILLED 2: a_restart_keeps_the_pick_and_then_the_own_branches, in_collecting_own_branches_go_last_for_a_slot
+42. active head not excluded | KILLED 1: a_decision_reads_only_blocks_off_the_active_chain
+43. pick not kept | KILLED 2: a_tentative_restart_knows_its_pick, in_collecting_own_branches_go_last_for_a_slot
+44. pick not computed in Collecting | KILLED 1: in_collecting_own_branches_go_last_for_a_slot
+45. pick not computed at the restart | KILLED 1: a_tentative_restart_knows_its_pick
+46. D1: entry freed not required | KILLED 4: a_decision_reads_only_blocks_off_the_active_chain, a_head_left_childless_takes_its_entry_back, the_same_blocks_leave_the_same_tables, the_slot_victim_serves_when_it_frees_the_entry_too
+47. D1: slot victim first | KILLED 3: a_decision_reads_only_blocks_off_the_active_chain, one_eviction_frees_the_slot_and_the_entry, the_same_blocks_leave_the_same_tables
+48. D1: no fallback | KILLED 1: the_slot_victim_serves_when_it_frees_the_entry_too
+49. D3: the head's only child goes to any block | KILLED 2: a_head_left_childless_takes_its_entry_back, the_only_child_of_the_head_goes_only_to_another_child
+50. D3: not even to a child | KILLED 2: the_only_child_of_the_head_goes_only_to_another_child, the_parent_of_the_arriving_block_stays
+51. entry evicted before the judgement | KILLED 2: a_block_that_is_not_stored_costs_no_entry, an_own_block_below_the_window_may_go
+52. shared block not kept | KILLED 3: a_restart_keeps_shared_ancestors, of_several_forks_on_an_own_block_the_last_stays, the_same_blocks_leave_the_same_tables
+53. active block not kept | KILLED 1: a_foreign_active_head_stays_under_its_evicted_child
+54. value not subtracted | KILLED 1: for_a_slot_a_branch_goes_down_to_its_own_block
+55. unvalued tip keeps its status | KILLED 1: an_unvalued_tip_is_judged_again
+56. tentative configuration not dropped | KILLED 1: an_evicted_tentative_configuration_is_replaced
+57. tentative configuration not reloaded | KILLED 1: an_evicted_tentative_configuration_is_replaced
+58. merge asks for an entry | KILLED 1: a_reverse_arrival_needs_no_entry_in_a_full_table
+59. parent's entry ignored | KILLED 11: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_trimmed_fragment_keeps_its_recovery_state
+60. waiting ignores the sequence | KILLED 2: waiting_names_the_hash_and_the_sequence, a_reverse_arrival_needs_no_entry_in_a_full_table
+61. waiting ignores the hash | KILLED 39: fr2_pick_does_not_depend_on_the_slot_order, a_block_that_is_not_stored_costs_no_entry, a_decision_reads_only_blocks_off_the_active_chain, a_head_left_childless_takes_its_entry_back
+62. joined fragment keeps the lower entry | KILLED 3: a_waiting_branch_stays_while_another_can_go, forward_extension_continues_over_a_stored_orphan, a_reverse_arrival_that_joins_two_fragments_keeps_the_missing_parent
+63. counts not recomputed at admission | KILLED 46: a_block_that_is_not_stored_costs_no_entry, a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back
+64. no retarget to the new tip | KILLED 17: fr5_non_invalid_error_deletes_only_the_candidate_head, fr5_restores_active_chain_marking_and_keeps_the_genesis_bootstrap, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back
+65. D4: compared above the root's child | KILLED 1: fr2_selection_in_one_tree_follows_the_fr21_order
+66. D4: loser kept | KILLED 2: fr2_restart_resumes_on_the_heavier_branch, fr2_selection_in_one_tree_follows_the_fr21_order
+67. D4: winner reversed | KILLED 7: fr2_pick_does_not_depend_on_the_slot_order, fr2_restart_resumes_on_the_heavier_branch, fr2_selection_in_one_tree_follows_the_fr21_order, fr8_commitment_ignores_now
+68. D4: lowest tip across trees | KILLED 1: fr2_anchored_genesis_does_not_preempt_higher_branch
+69. D4: horizon not required | KILLED 15: fr2_active_length_is_the_configured_w_not_the_capacity, fr2_active_length_triggers_at_w, a_non_canonical_listing_is_refused_in_ready_and_in_the_pass, a_restart_refuses_a_junk_aggregate_in_its_vote_trusted_zone
+70. D4: configuration not required | KILLED 2: fr2_without_a_configuration_no_segment_qualifies, snake_ready_entry_reclaims_a_genesis_island
+71. slot evicted after the slot peek | KILLED 16: a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value, a_rival_requested_backwards_connects_and_wins
+72. entry eviction dropped | KILLED 14: a_block_that_is_not_stored_costs_no_entry, a_held_child_ranks_with_the_active_value, an_evicted_tentative_configuration_is_replaced, an_own_branch_never_gives_its_entry
+73. phase set after the rebuild | SURVIVED
+
+# Review run 2026-12-23, blockchain c1a428a (0b63f79 reflows a comment only)
+Stored/Connected swapped | KILLED 5: a_trimmed_fragment_keeps_its_recovery_state, a_waiting_branch_stays_while_another_can_go, equally_far_unconnected_branches_go_by_hash, one_eviction_frees_the_slot_and_the_entry
+nearest instead of farthest | KILLED 3: a_waiting_branch_gives_its_tip_as_a_last_resort, one_eviction_frees_the_slot_and_the_entry, the_farthest_unconnected_branch_goes_first
+count fix removed | KILLED 1: a_restart_keeps_shared_ancestors
+distance above the head only | KILLED 2: equally_far_unconnected_branches_go_by_hash, the_farthest_unconnected_branch_goes_first
+value key dropped | KILLED 10: a_decision_reads_only_blocks_off_the_active_chain, a_held_child_ranks_with_the_active_value, an_own_branch_never_gives_its_entry, an_unjudged_side_branch_ranks_with_its_entry
+sequence key dropped (Ready) | KILLED 1: connected_branches_go_by_value_sequence_creator_and_hash
+sequence decides for unconnected too | KILLED 1: equally_far_unconnected_branches_go_by_hash
+sequence key dropped (Collecting) | KILLED 8: a_restart_follows_the_pick_of_a_reloaded_configuration, a_restart_keeps_shared_ancestors, a_restart_keeps_the_pick_and_then_the_own_branches, a_tentative_restart_knows_its_pick
+creator key dropped | KILLED 1: connected_branches_go_by_value_sequence_creator_and_hash
+hash order reversed | KILLED 7: a_waiting_branch_gives_its_tip_as_a_last_resort, an_unreadable_creator_leaves_the_tie_to_the_hash, connected_branches_go_by_value_sequence_creator_and_hash, equally_far_unconnected_branches_go_by_hash
+sequence order reversed | KILLED 10: a_restart_follows_the_pick_of_a_reloaded_configuration, a_restart_keeps_shared_ancestors, a_restart_keeps_the_pick_and_then_the_own_branches, a_tentative_restart_knows_its_pick
+creator order reversed | KILLED 1: connected_branches_go_by_value_sequence_creator_and_hash
+own check off at both tables | KILLED 21: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+own check off at chain_heads | KILLED 12: a_decision_reads_only_blocks_off_the_active_chain, a_head_left_childless_takes_its_entry_back, a_restart_keeps_the_pick_and_then_the_own_branches, an_own_block_below_the_window_may_go
+creator read for unconnected ties | KILLED 1: equally_far_unconnected_branches_go_by_hash
+DEC-562 value | KILLED 1: a_held_child_ranks_with_the_active_value
+own check off at the block table | KILLED 13: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+own check off in Ready | KILLED 18: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+own check off in Collecting | KILLED 3: a_restart_keeps_the_pick_and_then_the_own_branches, in_collecting_own_branches_go_last_for_a_slot, in_collecting_the_lowest_tip_goes_and_the_pick_stays
+own check ignores the slot walk stop | KILLED 5: a_decision_reads_only_blocks_off_the_active_chain, an_unvalued_tip_is_judged_again, for_a_slot_a_branch_goes_down_to_its_own_block, in_collecting_own_branches_go_last_for_a_slot
+failed read counts as foreign | KILLED 1: an_unreadable_block_counts_as_own
+parent exclusion removed | KILLED 3: in_collecting_own_branches_go_last_for_a_slot, the_parent_of_the_arriving_block_stays, the_same_blocks_leave_the_same_tables
+S_tail bound off by one | KILLED 1: an_own_block_below_the_window_may_go
+S_tail bound removed | KILLED 1: an_own_block_below_the_window_may_go
+parent exclusion: slot walk stops instead | KILLED 1: the_parent_of_the_arriving_block_stays
+waiting exclusion removed | KILLED 3: a_waiting_branch_stays_while_another_can_go, in_collecting_own_branches_go_last_for_a_slot, in_collecting_the_awaited_block_may_be_refused
+whole Stored branch for a slot | KILLED 3: a_rival_requested_backwards_connects_and_wins, a_trimmed_fragment_keeps_its_recovery_state, a_waiting_branch_gives_its_tip_as_a_last_resort
+waiting resort takes any | KILLED 1: a_decision_reads_only_blocks_off_the_active_chain
+tip only in Collecting too | KILLED 2: in_collecting_own_branches_go_last_for_a_slot, in_collecting_the_awaited_block_may_be_refused
+OwnYields gives a tip only | KILLED 1: own_branches_of_one_fork_yield_by_tip_and_hash
+no waiting-tip resort | KILLED 1: a_waiting_branch_gives_its_tip_as_a_last_resort
+tip only at chain_heads too | KILLED 2: one_eviction_frees_the_slot_and_the_entry, the_same_blocks_leave_the_same_tables
+yield to a non-extension | KILLED 2: a_decision_reads_only_blocks_off_the_active_chain, the_lowest_own_branch_yields_to_the_active_chain
+no own yield | KILLED 3: own_branches_of_one_fork_yield_by_tip_and_hash, the_lowest_own_branch_yields_to_the_active_chain, the_slot_victim_serves_when_it_frees_the_entry_too
+last resorts swapped | KILLED 1: a_waiting_branch_gives_its_tip_as_a_last_resort
+no waiting tip for other blocks | KILLED 1: a_rival_requested_backwards_connects_and_wins
+Collecting takes an own branch for an entry | KILLED 1: in_collecting_the_lowest_tip_goes_and_the_pick_stays
+own yield ignores the fork | KILLED 1: the_lowest_own_branch_yields_to_the_active_chain
+own yield ignores waiting | KILLED 1: own_branches_of_one_fork_yield_by_tip_and_hash
+restart never takes an own branch | KILLED 1: a_restart_keeps_the_pick_and_then_the_own_branches
+own branches first | KILLED 2: a_restart_keeps_the_pick_and_then_the_own_branches, in_collecting_own_branches_go_last_for_a_slot
+pick not computed in Collecting | KILLED 1: in_collecting_own_branches_go_last_for_a_slot
+active head not excluded | KILLED 1: a_decision_reads_only_blocks_off_the_active_chain
+pick not kept | KILLED 3: a_restart_follows_the_pick_of_a_reloaded_configuration, a_tentative_restart_knows_its_pick, in_collecting_own_branches_go_last_for_a_slot
+D1: slot victim first | KILLED 3: a_decision_reads_only_blocks_off_the_active_chain, one_eviction_frees_the_slot_and_the_entry, the_same_blocks_leave_the_same_tables
+pick not computed at the restart | KILLED 2: a_restart_follows_the_pick_of_a_reloaded_configuration, a_tentative_restart_knows_its_pick
+D1: entry freed not required | KILLED 4: a_decision_reads_only_blocks_off_the_active_chain, a_head_left_childless_takes_its_entry_back, the_same_blocks_leave_the_same_tables, the_slot_victim_serves_when_it_frees_the_entry_too
+D1: no fallback | KILLED 1: the_slot_victim_serves_when_it_frees_the_entry_too
+shared block not kept | KILLED 3: a_restart_keeps_shared_ancestors, of_several_forks_on_an_own_block_the_last_stays, the_same_blocks_leave_the_same_tables
+D3: the head's only child goes to any block | KILLED 2: a_head_left_childless_takes_its_entry_back, the_only_child_of_the_head_goes_only_to_another_child
+D3: not even to a child | KILLED 2: the_only_child_of_the_head_goes_only_to_another_child, the_parent_of_the_arriving_block_stays
+entry evicted before the judgement | KILLED 2: a_block_that_is_not_stored_costs_no_entry, an_own_block_below_the_window_may_go
+unvalued tip keeps its status | KILLED 1: an_unvalued_tip_is_judged_again
+active block not kept | KILLED 1: a_foreign_active_head_stays_under_its_evicted_child
+tentative configuration not dropped | KILLED 2: a_restart_follows_the_pick_of_a_reloaded_configuration, an_evicted_tentative_configuration_is_replaced
+value not subtracted | KILLED 1: for_a_slot_a_branch_goes_down_to_its_own_block
+tentative configuration not reloaded | KILLED 2: a_restart_follows_the_pick_of_a_reloaded_configuration, an_evicted_tentative_configuration_is_replaced
+waiting ignores the sequence | KILLED 2: waiting_names_the_hash_and_the_sequence, a_reverse_arrival_needs_no_entry_in_a_full_table
+parent's entry ignored | KILLED 13: fr2_pick_does_not_depend_on_the_slot_order, a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back
+merge asks for an entry | KILLED 1: a_reverse_arrival_needs_no_entry_in_a_full_table
+counts not recomputed at admission | KILLED 49: a_block_that_is_not_stored_costs_no_entry, a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back
+no retarget to the new tip | KILLED 17: fr5_non_invalid_error_deletes_only_the_candidate_head, fr5_restores_active_chain_marking_and_keeps_the_genesis_bootstrap, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back
+joined fragment keeps the lower entry | KILLED 3: a_waiting_branch_stays_while_another_can_go, forward_extension_continues_over_a_stored_orphan, a_reverse_arrival_that_joins_two_fragments_keeps_the_missing_parent
+waiting ignores the hash | KILLED 39: fr2_pick_does_not_depend_on_the_slot_order, a_block_that_is_not_stored_costs_no_entry, a_decision_reads_only_blocks_off_the_active_chain, a_head_left_childless_takes_its_entry_back
+D4: compared above the root's child | KILLED 1: fr2_selection_in_one_tree_follows_the_fr21_order
+D4: loser kept | KILLED 2: fr2_restart_resumes_on_the_heavier_branch, fr2_selection_in_one_tree_follows_the_fr21_order
+D4: winner reversed | KILLED 7: fr2_pick_does_not_depend_on_the_slot_order, fr2_restart_resumes_on_the_heavier_branch, fr2_selection_in_one_tree_follows_the_fr21_order, fr8_commitment_ignores_now
+D4: lowest tip across trees | KILLED 1: fr2_anchored_genesis_does_not_preempt_higher_branch
+D4: horizon not required | KILLED 16: fr2_active_length_is_the_configured_w_not_the_capacity, fr2_active_length_triggers_at_w, a_non_canonical_listing_is_refused_in_ready_and_in_the_pass, in_collecting_the_awaited_block_may_be_refused
+D4: configuration not required | KILLED 2: fr2_without_a_configuration_no_segment_qualifies, snake_ready_entry_reclaims_a_genesis_island
+slot evicted after the slot peek | KILLED 18: a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value, a_rival_requested_backwards_connects_and_wins
+entry eviction dropped | KILLED 15: a_block_that_is_not_stored_costs_no_entry, a_held_child_ranks_with_the_active_value, an_evicted_tentative_configuration_is_replaced, an_own_branch_never_gives_its_entry
+joined hash read after the write | KILLED 1: a_reverse_arrival_that_joins_two_fragments_keeps_the_missing_parent
+unjudged branch ranks as unconnected | KILLED 2: a_held_child_ranks_with_the_active_value, an_unjudged_side_branch_ranks_with_its_entry
+unknown value kept | KILLED 1: an_unvalued_tip_is_judged_again
+arriving configuration not loaded after an eviction | KILLED 1: an_arriving_configuration_replaces_the_evicted_one
+pick computed once at the restart | KILLED 1: a_restart_follows_the_pick_of_a_reloaded_configuration
+phase set after the rebuild | SURVIVED
+waiting tip in Collecting too | KILLED 1: in_collecting_the_awaited_block_may_be_refused
+== 79 mutants; survived: 1 no build: 0
+
+[exited with code 0]
+
+# Review run, DEC-573, blockchain 7c0c891
+distance above the head only | KILLED 2: equally_far_unconnected_branches_go_by_hash, the_farthest_unconnected_branch_goes_first
+Stored/Connected swapped | KILLED 5: a_trimmed_fragment_keeps_its_recovery_state, a_waiting_branch_stays_while_another_can_go, equally_far_unconnected_branches_go_by_hash, one_eviction_frees_the_slot_and_the_entry
+count fix removed | KILLED 10: a_genesis_anchored_pass_refuses_a_non_top_normal_form_block, a_restart_keeps_shared_ancestors, a_restart_keeps_the_pick_and_then_the_own_branches, a_genesis_anchored_pass_refuses_an_invalid_evidence
+nearest instead of farthest | KILLED 3: a_waiting_branch_gives_its_tip_as_a_last_resort, one_eviction_frees_the_slot_and_the_entry, the_farthest_unconnected_branch_goes_first
+sequence key dropped (Ready) | KILLED 1: connected_branches_go_by_value_sequence_creator_and_hash
+value key dropped | KILLED 10: a_decision_reads_only_blocks_off_the_active_chain, a_held_child_ranks_with_the_active_value, an_own_branch_never_gives_its_entry, an_unjudged_side_branch_ranks_with_its_entry
+sequence key dropped (Collecting) | KILLED 8: a_restart_follows_the_pick_of_a_reloaded_configuration, a_restart_keeps_shared_ancestors, a_restart_keeps_the_pick_and_then_the_own_branches, a_tentative_restart_knows_its_pick
+sequence decides for unconnected too | KILLED 1: equally_far_unconnected_branches_go_by_hash
+hash order reversed | KILLED 7: a_waiting_branch_gives_its_tip_as_a_last_resort, an_unreadable_creator_leaves_the_tie_to_the_hash, connected_branches_go_by_value_sequence_creator_and_hash, equally_far_unconnected_branches_go_by_hash
+sequence order reversed | KILLED 10: a_restart_follows_the_pick_of_a_reloaded_configuration, a_restart_keeps_shared_ancestors, a_restart_keeps_the_pick_and_then_the_own_branches, a_tentative_restart_knows_its_pick
+creator order reversed | KILLED 1: connected_branches_go_by_value_sequence_creator_and_hash
+creator key dropped | KILLED 1: connected_branches_go_by_value_sequence_creator_and_hash
+own check off at chain_heads | KILLED 12: a_decision_reads_only_blocks_off_the_active_chain, a_head_left_childless_takes_its_entry_back, a_restart_keeps_the_pick_and_then_the_own_branches, an_own_block_below_the_window_may_go
+creator read for unconnected ties | KILLED 1: equally_far_unconnected_branches_go_by_hash
+DEC-562 value | KILLED 1: a_held_child_ranks_with_the_active_value
+own check off at both tables | KILLED 21: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+own check off at the block table | KILLED 13: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+own check off in Ready | KILLED 18: a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+own check off in Collecting | KILLED 3: a_restart_keeps_the_pick_and_then_the_own_branches, in_collecting_own_branches_go_last_for_a_slot, in_collecting_the_lowest_tip_goes_and_the_pick_stays
+own check ignores the slot walk stop | KILLED 5: a_decision_reads_only_blocks_off_the_active_chain, an_unvalued_tip_is_judged_again, for_a_slot_a_branch_goes_down_to_its_own_block, in_collecting_own_branches_go_last_for_a_slot
+S_tail bound off by one | KILLED 1: an_own_block_below_the_window_may_go
+failed read counts as foreign | KILLED 1: an_unreadable_block_counts_as_own
+S_tail bound removed | KILLED 1: an_own_block_below_the_window_may_go
+parent exclusion removed | KILLED 3: in_collecting_own_branches_go_last_for_a_slot, the_parent_of_the_arriving_block_stays, the_same_blocks_leave_the_same_tables
+waiting exclusion removed | KILLED 3: a_waiting_branch_stays_while_another_can_go, in_collecting_own_branches_go_last_for_a_slot, in_collecting_the_awaited_block_may_be_refused
+waiting resort takes any | KILLED 1: a_decision_reads_only_blocks_off_the_active_chain
+parent exclusion: slot walk stops instead | KILLED 1: the_parent_of_the_arriving_block_stays
+whole Stored branch for a slot | KILLED 3: a_rival_requested_backwards_connects_and_wins, a_trimmed_fragment_keeps_its_recovery_state, a_waiting_branch_gives_its_tip_as_a_last_resort
+tip only at chain_heads too | KILLED 2: one_eviction_frees_the_slot_and_the_entry, the_same_blocks_leave_the_same_tables
+tip only in Collecting too | KILLED 2: in_collecting_own_branches_go_last_for_a_slot, in_collecting_the_awaited_block_may_be_refused
+OwnYields gives a tip only | KILLED 1: own_branches_of_one_fork_yield_by_tip_and_hash
+no waiting-tip resort | KILLED 1: a_waiting_branch_gives_its_tip_as_a_last_resort
+last resorts swapped | KILLED 1: a_waiting_branch_gives_its_tip_as_a_last_resort
+yield to a non-extension | KILLED 2: a_decision_reads_only_blocks_off_the_active_chain, the_lowest_own_branch_yields_to_the_active_chain
+no own yield | KILLED 3: own_branches_of_one_fork_yield_by_tip_and_hash, the_lowest_own_branch_yields_to_the_active_chain, the_slot_victim_serves_when_it_frees_the_entry_too
+no waiting tip for other blocks | KILLED 1: a_rival_requested_backwards_connects_and_wins
+own yield ignores waiting | KILLED 1: own_branches_of_one_fork_yield_by_tip_and_hash
+own yield ignores the fork | KILLED 1: the_lowest_own_branch_yields_to_the_active_chain
+Collecting takes an own branch for an entry | KILLED 1: in_collecting_the_lowest_tip_goes_and_the_pick_stays
+restart never takes an own branch | KILLED 1: a_restart_keeps_the_pick_and_then_the_own_branches
+active head not excluded | KILLED 1: a_decision_reads_only_blocks_off_the_active_chain
+pick not kept | KILLED 3: a_restart_follows_the_pick_of_a_reloaded_configuration, a_tentative_restart_knows_its_pick, in_collecting_own_branches_go_last_for_a_slot
+own branches first | KILLED 2: a_restart_keeps_the_pick_and_then_the_own_branches, in_collecting_own_branches_go_last_for_a_slot
+pick not computed in Collecting | KILLED 1: in_collecting_own_branches_go_last_for_a_slot
+pick not computed at the restart | KILLED 2: a_restart_follows_the_pick_of_a_reloaded_configuration, a_tentative_restart_knows_its_pick
+D1: entry freed not required | KILLED 4: a_decision_reads_only_blocks_off_the_active_chain, a_head_left_childless_takes_its_entry_back, the_same_blocks_leave_the_same_tables, the_slot_victim_serves_when_it_frees_the_entry_too
+D1: slot victim first | KILLED 3: a_decision_reads_only_blocks_off_the_active_chain, one_eviction_frees_the_slot_and_the_entry, the_same_blocks_leave_the_same_tables
+D1: no fallback | KILLED 1: the_slot_victim_serves_when_it_frees_the_entry_too
+D3: the head's only child goes to any block | KILLED 2: a_head_left_childless_takes_its_entry_back, the_only_child_of_the_head_goes_only_to_another_child
+D3: not even to a child | KILLED 2: the_only_child_of_the_head_goes_only_to_another_child, the_parent_of_the_arriving_block_stays
+entry evicted before the judgement | KILLED 2: a_block_that_is_not_stored_costs_no_entry, an_own_block_below_the_window_may_go
+shared block not kept | KILLED 3: a_restart_keeps_shared_ancestors, of_several_forks_on_an_own_block_the_last_stays, the_same_blocks_leave_the_same_tables
+value not subtracted | KILLED 1: for_a_slot_a_branch_goes_down_to_its_own_block
+unvalued tip keeps its status | KILLED 1: an_unvalued_tip_is_judged_again
+active block not kept | KILLED 1: a_foreign_active_head_stays_under_its_evicted_child
+tentative configuration not dropped | KILLED 2: a_restart_follows_the_pick_of_a_reloaded_configuration, an_evicted_tentative_configuration_is_replaced
+tentative configuration not reloaded | KILLED 2: a_restart_follows_the_pick_of_a_reloaded_configuration, an_evicted_tentative_configuration_is_replaced
+merge asks for an entry | KILLED 1: a_reverse_arrival_needs_no_entry_in_a_full_table
+parent's entry ignored | KILLED 13: fr2_pick_does_not_depend_on_the_slot_order, a_decision_reads_only_blocks_off_the_active_chain, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back
+waiting ignores the sequence | KILLED 2: waiting_names_the_hash_and_the_sequence, a_reverse_arrival_needs_no_entry_in_a_full_table
+joined fragment keeps the lower entry | KILLED 3: a_waiting_branch_stays_while_another_can_go, forward_extension_continues_over_a_stored_orphan, a_reverse_arrival_that_joins_two_fragments_keeps_the_missing_parent
+no retarget to the new tip | KILLED 17: fr5_non_invalid_error_deletes_only_the_candidate_head, fr5_restores_active_chain_marking_and_keeps_the_genesis_bootstrap, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back
+waiting ignores the hash | KILLED 40: fr2_pick_does_not_depend_on_the_slot_order, a_block_that_is_not_stored_costs_no_entry, a_decision_reads_only_blocks_off_the_active_chain, a_head_left_childless_takes_its_entry_back
+D4: compared above the root's child | KILLED 1: fr2_selection_in_one_tree_follows_the_fr21_order
+D4: loser kept | KILLED 2: fr2_restart_resumes_on_the_heavier_branch, fr2_selection_in_one_tree_follows_the_fr21_order
+D4: winner reversed | KILLED 7: fr2_pick_does_not_depend_on_the_slot_order, fr2_restart_resumes_on_the_heavier_branch, fr2_selection_in_one_tree_follows_the_fr21_order, fr8_commitment_ignores_now
+D4: lowest tip across trees | KILLED 1: fr2_anchored_genesis_does_not_preempt_higher_branch
+D4: horizon not required | KILLED 16: fr2_active_length_is_the_configured_w_not_the_capacity, fr2_active_length_triggers_at_w, a_non_canonical_listing_is_refused_in_ready_and_in_the_pass, in_collecting_the_awaited_block_may_be_refused
+D4: configuration not required | KILLED 2: fr2_without_a_configuration_no_segment_qualifies, snake_ready_entry_reclaims_a_genesis_island
+slot evicted after the slot peek | KILLED 18: a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value, a_rival_requested_backwards_connects_and_wins
+entry eviction dropped | KILLED 15: a_block_that_is_not_stored_costs_no_entry, a_held_child_ranks_with_the_active_value, an_evicted_tentative_configuration_is_replaced, an_own_branch_never_gives_its_entry
+joined hash read after the write | KILLED 1: a_reverse_arrival_that_joins_two_fragments_keeps_the_missing_parent
+unknown value kept | KILLED 1: an_unvalued_tip_is_judged_again
+unjudged branch ranks as unconnected | KILLED 2: a_held_child_ranks_with_the_active_value, an_unjudged_side_branch_ranks_with_its_entry
+arriving configuration not loaded after an eviction | KILLED 1: an_arriving_configuration_replaces_the_evicted_one
+waiting tip in Collecting too | KILLED 1: in_collecting_the_awaited_block_may_be_refused
+count: parent edge not added | KILLED 102: fr5_deletes_offender_subtree_and_spares_sibling, fr5_non_invalid_error_deletes_only_the_candidate_head, fr5_restores_active_chain_marking_and_keeps_the_genesis_bootstrap, fr5_working_set_is_clean_after_recovery
+pick computed once at the restart | KILLED 1: a_restart_follows_the_pick_of_a_reloaded_configuration
+count: linked child not added | KILLED 43: fr5_recovery_ignores_now, fr5_seam_recovers_and_retries_invalid_candidate_in_one_call, a_balance_block_below_w_is_refused, a_non_canonical_listing_is_refused_in_ready_and_in_the_pass
+count: cut edge not taken | KILLED 30: a_block_that_is_not_stored_costs_no_entry, a_foreign_active_head_stays_under_its_evicted_child, a_head_left_childless_takes_its_entry_back, a_held_child_ranks_with_the_active_value
+count: full recount at a deletion | KILLED 13: a_block_that_is_not_stored_costs_no_entry, a_held_child_ranks_with_the_active_value, an_own_branch_never_gives_its_entry, an_unjudged_side_branch_ranks_with_its_entry
+phase set after the rebuild | SURVIVED
+== 82 mutants; survived: 1 no build: 0

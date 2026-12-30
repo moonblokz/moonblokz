@@ -1,0 +1,30 @@
+# Story 8.1 mutation run — 2026-12-04 00:51:45, blockchain 97087dd, cargo test --lib --no-default-features --features schnorr,block-size-2015 (no -q)
+== M1 the rule's ceiling filter removed
+   src/snake_chain.rs: `tip.checked_add(1).filter(|&next| next != SEQUENCE_CEILING)` → `tip.checked_add(1)`
+   exit 101; test result: FAILED. 752 passed; 6 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.28s
+   killed by api::tests::proposer::the_post_deviation_header_stops_below_the_sequence_ceiling
+   killed by api::tests::window::fr13_chooses_nothing_at_the_sequence_ceiling
+   killed by api::tests::window::fr14_rejects_every_transaction_at_the_sequence_ceiling
+   killed by api::tests::window::fr15_judges_nothing_at_the_sequence_ceiling
+   killed by api::tests::window::the_ceiling_chain_reaches_the_last_sequence
+   killed by snake_chain::tests::next_sequence_stops_below_the_ceiling
+   restored: byte-identical True; mtime refreshed True
+== M2 post_deviation_header reverted
+   src/api/proposer.rs: `sequence: crate::snake_chain::next_sequence(tip_seq)?,` → `sequence: tip_seq.checked_add(1)?,`
+   exit 101; test result: FAILED. 756 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.27s
+   killed by api::tests::proposer::the_post_deviation_header_stops_below_the_sequence_ceiling
+   killed by api::tests::window::the_ceiling_chain_reaches_the_last_sequence
+   restored: byte-identical True; mtime refreshed True
+== M3 next_block bypasses the rule
+   src/api/transaction_intake.rs: `match crate::snake_chain::next_sequence(h) {` → `match Some(h.saturating_add(1)) {`
+   exit 101; test result: FAILED. 755 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.25s
+   killed by api::tests::window::fr13_chooses_nothing_at_the_sequence_ceiling
+   killed by api::tests::window::fr14_rejects_every_transaction_at_the_sequence_ceiling
+   killed by api::tests::window::fr15_judges_nothing_at_the_sequence_ceiling
+   restored: byte-identical True; mtime refreshed True
+== M4 Tier 1 SequenceCeiling check removed
+   src/staged_validation.rs: `if block.sequence() == SEQUENCE_CEILING {` → `if false {`
+   exit 101; test result: FAILED. 756 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.24s
+   killed by api::tests::window::a_linked_block_at_the_sequence_ceiling_is_refused_unstored
+   killed by staged_validation::tests::tier1_rejects_sequence_ceiling
+   restored: byte-identical True; mtime refreshed True

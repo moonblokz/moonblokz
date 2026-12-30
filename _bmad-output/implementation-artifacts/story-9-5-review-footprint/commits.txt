@@ -1,0 +1,15 @@
+before moonblokz-blockchain b266839
+before moonblokz-configuration a0df7d2
+before moonblokz-chain-types 22213cc
+before moonblokz-node-rp2040 d45006c
+before schnorr exit=0
+before bls-min-sig exit=0
+before bls-min-pk exit=0
+after moonblokz-blockchain c6e2efc
+after moonblokz-configuration 9439455
+after moonblokz-chain-types 46af37b
+after moonblokz-node-rp2040 a598691
+after schnorr exit=0
+after bls-min-sig exit=0
+after bls-min-pk exit=0
+done

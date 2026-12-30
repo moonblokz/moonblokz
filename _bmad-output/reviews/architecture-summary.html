@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoonBlokz Blockchain Architecture — Vizuális összefoglaló</title>
+<style>
+  :root {
+    --fg: #1a1a1a;
+    --fg-soft: #4a4a4a;
+    --bg: #ffffff;
+    --bg-soft: #f5f5f7;
+    --accent: #0066cc;
+    --accent-soft: #e8f0fa;
+    --warn: #b76e00;
+    --warn-soft: #fff3cd;
+    --ok: #1a5e1a;
+    --ok-soft: #d1f0d1;
+    --bad: #a02020;
+    --bad-soft: #f9d6d6;
+    --border: #d9d9d9;
+    --code-bg: #f5f5f7;
+    --purple: #5d2a8a;
+    --purple-soft: #e8d6f5;
+    --pink: #c2185b;
+    --pink-soft: #fce4ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1.5rem 4rem 1.5rem;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  h1 {
+    font-size: 2.2rem;
+    margin-top: 0;
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 0.6rem;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  h2 {
+    font-size: 1.6rem;
+    margin-top: 3.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+    color: var(--accent);
+  }
+  h3 { font-size: 1.2rem; margin-top: 2rem; color: var(--fg); }
+  h4 { font-size: 1.05rem; margin-top: 1.4rem; color: var(--fg-soft); }
+  p { margin: 0.6rem 0; }
+  pre, code { font-family: "SF Mono", "Menlo", "Consolas", monospace; font-size: 0.88rem; }
+  pre {
+    background: var(--code-bg);
+    padding: 1rem 1.2rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    line-height: 1.5;
+  }
+  code { background: var(--code-bg); padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.9em; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+  th { background: var(--bg-soft); font-weight: 600; }
+  tr:nth-child(even) { background: #fafafa; }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin: 0.3rem 0; }
+  .mermaid {
+    text-align: center;
+    margin: 1.5rem 0;
+    background: var(--bg-soft);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .header-meta { color: var(--fg-soft); font-size: 0.9rem; margin: 0.3rem 0 1.5rem 0; }
+  .hero {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, var(--purple-soft) 100%);
+    padding: 2rem 2.5rem;
+    border-radius: 12px;
+    margin: 1.5rem 0 2.5rem 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .hero h2 {
+    margin-top: 0;
+    border: none;
+    color: var(--purple);
+    font-size: 1.4rem;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .stat-card {
+    background: var(--bg-soft);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    border-left: 4px solid var(--accent);
+  }
+  .stat-card.ok { border-left-color: var(--ok); }
+  .stat-card.warn { border-left-color: var(--warn); }
+  .stat-card.purple { border-left-color: var(--purple); }
+  .stat-card.pink { border-left-color: var(--pink); }
+  .stat-card .number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .stat-card .label {
+    color: var(--fg-soft);
+    font-size: 0.88rem;
+    margin-top: 0.4rem;
+  }
+  .stat-card .sublabel {
+    color: var(--fg-soft);
+    font-size: 0.78rem;
+    margin-top: 0.2rem;
+    font-style: italic;
+  }
+  .badge { display: inline-block; padding: 0.15rem 0.65rem; border-radius: 14px; font-size: 0.78rem; font-weight: 600; }
+  .badge-ok { background: var(--ok-soft); color: var(--ok); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-purple { background: var(--purple-soft); color: var(--purple); }
+  .badge-info { background: var(--accent-soft); color: var(--accent); }
+  .nav {
+    background: var(--bg-soft);
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.5rem 1.5rem;
+  }
+  .nav a { color: var(--accent); text-decoration: none; padding: 0.2rem 0; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .nav-num { color: var(--fg-soft); font-size: 0.85rem; margin-right: 0.4rem; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin: 1rem 0;
+  }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+  .info-block {
+    background: var(--accent-soft);
+    padding: 1rem 1.4rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+    margin: 1rem 0;
+  }
+  .ok-block {
+    background: var(--ok-soft);
+    padding: 0.9rem 1.3rem;
+    border-radius: 6px;
+    border-left: 4px solid var(--ok);
+    margin: 1rem 0;
+  }
+  .warn-block {
+    background: var(--warn-soft);
+    padding: 0.9rem 1.3rem;
+    border-radius: 6px;
+    border-left: 4px solid var(--warn);
+    margin: 1rem 0;
+  }
+  .module-card {
+    background: var(--bg-soft);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 0.5rem 0;
+    border-left: 3px solid var(--accent);
+  }
+  .module-card .module-name {
+    font-family: "SF Mono", monospace;
+    font-weight: 600;
+    color: var(--purple);
+  }
+  .module-card .module-fr {
+    color: var(--fg-soft);
+    font-size: 0.82rem;
+  }
+  .size-cell { font-variant-numeric: tabular-nums; text-align: right; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+  .footer-meta {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--fg-soft);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+</style>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    themeVariables: {
+      primaryColor: '#e8f0fa',
+      primaryTextColor: '#1a1a1a',
+      primaryBorderColor: '#0066cc',
+      lineColor: '#4a4a4a',
+      fontSize: '14px',
+    },
+    flowchart: { curve: 'basis', padding: 16 },
+    pie: { textPosition: 0.65 },
+  });
+</script>
+</head>
+<body>
+
+<h1>MoonBlokz Blockchain Architecture</h1>
+<p class="header-meta">
+  Vizuális összefoglaló · Készült: 2026-06-17<br>
+  Forrás: <a href="_bmad-output/planning-artifacts/architecture.md">_bmad-output/planning-artifacts/architecture.md</a> (914 sor, Steps 1-8 complete)<br>
+  Részletek: <a href="step5-architecture.html">step5</a> · <a href="step6-architecture.html">step6</a> · <a href="step7-architecture.html">step7</a>
+</p>
+
+<div class="hero">
+  <h2>A teljes architektúra egy mondatban</h2>
+  <p style="font-size: 1.05rem; margin: 0.5rem 0;">
+    A <strong><code>moonblokz-blockchain</code></strong> egy <strong>no_std + no_alloc + synchronous</strong> Rust crate, ami egy
+    <strong>RP2040-LoRa</strong> mesh node-on legfeljebb <strong>~600 blokkot</strong> és <strong>~1000 node</strong>-ot tárol RAM-ban,
+    egyetlen outcome-ot bocsát ki hívásonként, és <strong>15 belső modulra</strong> tagolódik plusz
+    <strong>3 új sub-crate</strong>-re (<code>mempool</code>, <code>vote</code>, <code>node-runtime</code>).
+  </p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="number">15+1</div>
+    <div class="label">belső modul</div>
+    <div class="sublabel">+ <code>api.rs</code> publikus felület</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="number">4</div>
+    <div class="label">új crate</div>
+    <div class="sublabel">blockchain + mempool + vote + node-runtime</div>
+  </div>
+  <div class="stat-card ok">
+    <div class="number">69/69</div>
+    <div class="label">FR címezve</div>
+    <div class="sublabel">63 hard · 5 delegated · 1 MVP-skip</div>
+  </div>
+  <div class="stat-card ok">
+    <div class="number">~121 KB</div>
+    <div class="label">Schnorr RAM</div>
+    <div class="sublabel">~25-29% margin a 264 KB-ből</div>
+  </div>
+  <div class="stat-card warn">
+    <div class="number">~185 KB</div>
+    <div class="label">BLS RAM</div>
+    <div class="sublabel">~3-6% margin · tuning ajánlott</div>
+  </div>
+  <div class="stat-card pink">
+    <div class="number">20</div>
+    <div class="label">publikus method</div>
+    <div class="sublabel">3 init + 4 intake + 1 tick + 12 read-only</div>
+  </div>
+</div>
+
+<div class="nav">
+  <a href="#story"><span class="nav-num">1.</span>A nagy kép</a>
+  <a href="#crates"><span class="nav-num">2.</span>Crate-struktúra</a>
+  <a href="#api"><span class="nav-num">3.</span>Publikus API</a>
+  <a href="#modules"><span class="nav-num">4.</span>15 modul</a>
+  <a href="#data"><span class="nav-num">5.</span>Adatszerkezetek</a>
+  <a href="#ram"><span class="nav-num">6.</span>RAM budget</a>
+  <a href="#fr-coverage"><span class="nav-num">7.</span>FR coverage</a>
+  <a href="#decisions"><span class="nav-num">8.</span>Kulcs döntések</a>
+  <a href="#roadmap"><span class="nav-num">9.</span>Roadmap</a>
+</div>
+
+<h2 id="story">1. A nagy kép — egy node-on belül</h2>
+
+<p>A blockchain logikája az RP2040 <strong>Core 1</strong>-en fut egy embassy task-ban. A <strong>Core 0</strong> a real-time radio + helyi UI / API feladatokat futtatja. A két core közötti kommunikáció embassy channel-eken keresztül.</p>
+
+<div class="mermaid">
+graph TB
+    subgraph Core0["Core 0 — Real-time tasks"]
+        Radio["📡 radio task<br/>moonblokz-radio-lib<br/>(async, embassy)"]
+        LocalApi["🔌 local-UI / API task<br/>(async)"]
+    end
+
+    subgraph Core1["Core 1 — Blockchain task"]
+        Bridge["🌉 node-runtime bridge<br/>embassy::select loop<br/>+ Timer::at(NextCall)"]
+        ChainLib["⛓️ blockchain<br/>(sync, no_alloc)<br/>15 modules"]
+        Mempool["💧 mempool<br/>(sub-crate, sync)"]
+        Vote["🗳️ vote engine<br/>(sub-crate, sync)"]
+        ChainConfig["⚙️ chain-config<br/>(sub-crate, sync)<br/>FR7/FR8/FR17/FR49/FR56"]
+    end
+
+    subgraph Hardware["Hardware / external"]
+        Storage["💾 storage<br/>(flash pages)"]
+        Crypto["🔐 crypto<br/>(Schnorr/BLS)"]
+    end
+
+    Radio <-->|"channel:<br/>RadioMessage"| Bridge
+    LocalApi <-->|"channel:<br/>LocalEvent"| Bridge
+    Bridge -->|"receive_block /<br/>on_tick / ..."| ChainLib
+    ChainLib --> Mempool
+    ChainLib --> Vote
+    ChainLib -.trait.-> ChainConfig
+    ChainLib -.trait.-> Storage
+    ChainLib -.trait.-> Crypto
+
+    style Bridge fill:#fff3cd,stroke:#b76e00,stroke-width:2px
+    style ChainLib fill:#e8f0fa,stroke:#0066cc,stroke-width:2px
+    style ChainConfig fill:#e8d6f5,stroke:#5d2a8a,stroke-width:2px
+</div>
+
+<div class="info-block">
+  <strong>Single-outcome scheduling-pull pattern:</strong> minden state-changing chain-lib hívás
+  legfeljebb <strong>egy outcome</strong>-ot ad vissza (egy block-relay vagy egy classification vagy egy phase-transition)
+  plusz egy <code>NextCall</code> deadline-t. A bridge layer <code>embassy::select</code> loop-ja egyetlen
+  <code>Timer::at</code> arm-ot tart, és visszahívja a chain-lib-et a megadott időben.
+  Ez természetes módon megakadályozza a radio outgoing queue túlcsordulását.
+</div>
+
+<h2 id="crates">2. Crate-struktúra</h2>
+
+<div class="mermaid">
+graph TB
+    subgraph Layer1["🆕 Új crate-ek (4)"]
+        BC["<b>moonblokz-blockchain</b><br/>~95 KB Schnorr / ~159 KB BLS<br/>15 internal modules"]
+        MP["<b>moonblokz-mempool</b><br/>~21.5 KB · 128 entries · 20 KB buffer"]
+        VE["<b>moonblokz-vote</b><br/>~4 KB · MAX_NODES × u32 vote_score"]
+        NR["<b>moonblokz-node-runtime</b><br/>embassy bridge · 6 KB task stack"]
+    end
+
+    subgraph Layer2["📝 Bővítendő crate-ek (2)"]
+        CT["<b>moonblokz-chain-types</b><br/>+ Block/BlockView/BlockBuilder<br/>3-type model (FR61)"]
+        RL["<b>moonblokz-radio-lib</b><br/>+ score-input getter API<br/>(ADR-007)"]
+    end
+
+    subgraph Layer3["✅ Meglévő (változatlan)"]
+        CR["moonblokz-crypto-lib<br/>Schnorr 32B / BLS 96B PK"]
+        ST["moonblokz-storage<br/>RP2040 flash pages"]
+    end
+
+    subgraph Layer4["🔮 Jövőbeli külön BMAD"]
+        CF["<b>moonblokz-configuration</b><br/>FR7/FR8/FR17/FR49/FR56<br/>(mini-VM capability)"]
+    end
+
+    BC --> MP
+    BC --> VE
+    BC --> CT
+    BC -.trait.-> CR
+    BC -.trait.-> ST
+    BC -.trait.-> CF
+    NR --> BC
+    NR --> RL
+    NR --> CT
+
+    style BC fill:#e8f0fa,stroke:#0066cc,stroke-width:3px
+    style CF fill:#e8d6f5,stroke:#5d2a8a,stroke-width:2px,stroke-dasharray:5
+</div>
+
+<h3>2.1 PRNG sub-seed hierarchia (FR43 random eviction + FR50 seed source)</h3>
+
+<div class="mermaid">
+graph LR
+    Root["🎲 Blockchain root PRNG<br/>WyRand u64<br/>seeded from node_id + restart_ts"]
+    MP_seed["💧 Mempool sub-seed<br/>FR43 random eviction"]
+    Vote_seed["🗳️ Vote sub-seed<br/>FR38 next-creator order"]
+    Replay_seed["🐍 Snake_chain replay sub-seed<br/>FR50 seed-source select"]
+
+    Root -->|"derive_subseed('mempool')"| MP_seed
+    Root -->|"derive_subseed('vote')"| Vote_seed
+    Root -->|"derive_subseed('replay')"| Replay_seed
+</div>
+
+<h2 id="api">3. Publikus API (20 method)</h2>
+
+<div class="two-col">
+  <div>
+    <h4 style="color: var(--accent);">State-changing (8)</h4>
+    <ul>
+      <li><code>initialize_genesis(...)</code> — FR54 első node (Block #0)</li>
+      <li><code>initialize_join(...)</code> — új node csatlakozás (collecting)</li>
+      <li><code>initialize_from_storage(...)</code> — FR59 restart power-cycle után</li>
+      <li><code>receive_block(view, now)</code> — radio block intake</li>
+      <li><code>receive_transaction(view, now)</code> — radio tx intake</li>
+      <li><code>receive_support(view, now)</code> — radio support intake</li>
+      <li><code>submit_local_transaction(view, now)</code> — local API</li>
+      <li><code>on_tick(now)</code> — scheduler trigger<br/><em>(FR54 Block #1 a következő tick-en — <code>GenesisChainConfigCreated</code>)</em></li>
+    </ul>
+    <p><span class="badge badge-info">CallResult&lt;OutcomeEnum&gt;</span> <span class="badge badge-info">+NextCall</span></p>
+  </div>
+  <div>
+    <h4 style="color: var(--purple);">Read-only (12)</h4>
+    <ul>
+      <li><code>serve_block_by_hash(hash)</code></li>
+      <li><code>serve_block_by_sequence(seq)</code></li>
+      <li><code>serve_transaction_by_hash(hash)</code></li>
+      <li><code>query_balance(node_id)</code></li>
+      <li><code>query_top_mempool_items()</code></li>
+      <li><code>is_block_known(hash)</code></li>
+      <li><code>is_transaction_known(hash)</code></li>
+      <li><code>current_phase()</code></li>
+      <li><code>current_active_head()</code></li>
+      <li><code>snake_chain_tail_sequence()</code></li>
+      <li>+ 2 introspection getter (feature gate)</li>
+    </ul>
+    <p><span class="badge badge-purple">No NextCall</span> <span class="badge badge-purple">Borrow views</span></p>
+  </div>
+</div>
+
+<h3>3.1 Three-type model — Block / BlockView / BlockBuilder</h3>
+
+<table>
+  <tr><th>Típus</th><th>Cél</th><th>Lifetime</th><th>Méret</th></tr>
+  <tr><td><code>Block</code> (Owned)</td><td>storage read return; NRVO-friendly</td><td><code>'static</code></td><td>~2 KB on stack</td></tr>
+  <tr><td><code>BlockView&lt;'_&gt;</code></td><td>borrow into bytes (radio/scratch/storage)</td><td>bound to source</td><td>~16 B (pointer + len)</td></tr>
+  <tr><td><code>BlockBuilder</code></td><td>mutation for block creation (FR45)</td><td>scope of construction</td><td>~2 KB internal</td></tr>
+</table>
+
+<p>Az outcome enum-ok <code>BlockView&lt;'_&gt;</code>-t használnak → outcome variant ~16 B, nem 2 KB. Az <code>emit_scratch.block_buffer</code> chain-lib state-ben tárolja a byte-okat; a view borrow-olja.</p>
+
+<h2 id="modules">4. A 15 belső modul</h2>
+
+<div class="mermaid">
+graph TB
+    PublicAPI["🌐 api.rs<br/>Blockchain&lt;C, S, X, ...&gt;"]
+
+    subgraph Core["⚙️ Core orchestration"]
+        Lifecycle["lifecycle.rs<br/>FR1-FR8, FR54, FR59"]
+        Scheduler["scheduler.rs<br/>FR46 NextCall"]
+    end
+
+    subgraph Chain["⛓️ Blocks & chain"]
+        Blocks["blocks.rs<br/>FR18 BlockTable"]
+        ChainHeads["chain_heads.rs<br/>FR19"]
+        SnakeChain["snake_chain.rs<br/>FR48-FR53"]
+        BranchValue["branch_value.rs<br/>FR21"]
+    end
+
+    subgraph Valid["✅ Validation & intake"]
+        Intake["intake.rs<br/>FR10/14/16/26"]
+        StagedV["staged_validation.rs<br/>FR9 Tier 1/2/3"]
+        Reconciliation["reconciliation.rs<br/>FR23, FR58"]
+    end
+
+    subgraph Derived["📊 Derived state"]
+        NodeInfo["node_info.rs<br/>SoA: PK + balance<br/>+ seed_source"]
+        SpentBits["spent_bits.rs<br/>ADR-016"]
+    end
+
+    subgraph CreateQ["✏️ Create & query"]
+        Creator["creator.rs<br/>FR44/FR45/FR47"]
+        Approval["approval.rs<br/>FR12/FR15/FR27"]
+        Queries["queries.rs<br/>FR40-FR43"]
+    end
+
+    EmitScratch["💾 emit_scratch.rs<br/>BlockView source"]
+
+    PublicAPI --> Lifecycle
+    PublicAPI --> Intake
+    PublicAPI --> Queries
+    PublicAPI --> Creator
+    PublicAPI --> Scheduler
+    Intake --> StagedV
+    Intake --> Blocks
+    StagedV --> Blocks
+    StagedV --> NodeInfo
+    StagedV --> SpentBits
+    Reconciliation --> Blocks
+    Reconciliation --> SnakeChain
+    Reconciliation --> SpentBits
+    Reconciliation --> NodeInfo
+    Creator --> Blocks
+    Creator --> EmitScratch
+    Approval --> Blocks
+    Approval --> EmitScratch
+    Queries --> Blocks
+    Queries --> NodeInfo
+
+    style PublicAPI fill:#e8d6f5,stroke:#5d2a8a,stroke-width:3px
+    style EmitScratch fill:#fff3cd,stroke:#b76e00
+</div>
+
+<h3>4.1 Modul-felelősség gyors-tábla</h3>
+
+<div class="two-col">
+  <div>
+    <div class="module-card">
+      <span class="module-name">lifecycle</span><br>
+      <span class="module-fr">FR1-FR8, FR54, FR59 · phase transitions</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">scheduler</span><br>
+      <span class="module-fr">FR46 · 4 conditional deadline + NextCall</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">blocks</span><br>
+      <span class="module-fr">FR18 · BlockTable [600 entries × 76 B]</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">chain_heads</span><br>
+      <span class="module-fr">FR19 · 40 head × 32 B padded</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">snake_chain</span><br>
+      <span class="module-fr">FR48-FR53 · 2 u32 fields on Blockchain</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">branch_value</span><br>
+      <span class="module-fr">FR21 · stateless ops on heads</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">intake</span><br>
+      <span class="module-fr">FR10/FR14/FR16/FR26 · classify + accept</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">staged_validation</span><br>
+      <span class="module-fr">FR9 · Tier 1/2/3 stateless checks</span>
+    </div>
+  </div>
+  <div>
+    <div class="module-card">
+      <span class="module-name">reconciliation</span><br>
+      <span class="module-fr">FR23, FR58 · chain-switch + deep-zone</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">node_info</span><br>
+      <span class="module-fr">FR6, FR50, FR67/FR69 · SoA per-node</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">spent_bits</span><br>
+      <span class="module-fr">ADR-016, FR3, FR51 · co-located in BlockEntry</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">creator</span><br>
+      <span class="module-fr">FR44/FR45/FR47 · bc.crypto.sign inside</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">approval</span><br>
+      <span class="module-fr">FR12/FR15/FR27 · ApprovalAccumulator ~2KB / ~6KB</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">queries</span><br>
+      <span class="module-fr">FR40-FR43 · read-only, no NextCall</span>
+    </div>
+    <div class="module-card">
+      <span class="module-name">emit_scratch</span><br>
+      <span class="module-fr">FR45/FR27 · BlockView outcome source</span>
+    </div>
+  </div>
+</div>
+
+<h2 id="data">5. Adatszerkezetek — méretes katalógus</h2>
+
+<h3>5.1 Kulcs-struct-ok</h3>
+
+<table>
+  <tr><th>Struct</th><th>Méret</th><th>Hol</th><th>Layout</th></tr>
+  <tr><td><code>NodeInfo</code></td><td>~44 KB Schnorr / ~108 KB BLS</td><td>chain-lib főstate</td><td>SoA (4 parallel arrays)</td></tr>
+  <tr><td><code>BlockTable</code></td><td>~44.5 KB</td><td>chain-lib főstate</td><td>AoS (600 × 76 B padded)</td></tr>
+  <tr><td><code>ChainHeadsTable</code></td><td>1.28 KB</td><td>chain-lib főstate</td><td>AoS (40 × 32 B padded)</td></tr>
+  <tr><td>snake_chain fields</td><td>8 B</td><td>közvetlen Blockchain</td><td>2 × u32</td></tr>
+  <tr><td><code>ApprovalAccumulator</code></td><td>~2 KB (crypto-agnostic)</td><td>chain-lib főstate</td><td>MAX_BLOCK_SIZE buffer — BLS aggregation hatékonyabb supporter-szám-ban</td></tr>
+  <tr><td><code>EmitScratch</code></td><td>~2 KB</td><td>chain-lib főstate</td><td>byte buffer + len</td></tr>
+  <tr><td><code>SchedulerState</code></td><td>~72 B</td><td>chain-lib főstate</td><td>4 × Option&lt;u64&gt; + u64</td></tr>
+  <tr><td><code>Mempool</code></td><td>~21.5 KB</td><td>sub-crate</td><td>compact_buffer + index + PRNG</td></tr>
+  <tr><td><code>VoteEngine</code></td><td>~4 KB</td><td>sub-crate</td><td>[u32; MAX_NODES] vote_score</td></tr>
+</table>
+
+<h3>5.2 BlockEntry layout — a hot spot</h3>
+
+<pre><code>pub struct BlockEntry {
+    hash:           [u8; 32],                            // 32 B   FR11 duplicate detection key
+    parent_ref:     u32,                                 //  4 B   blocks-array idx (u32::MAX = no parent)
+    sequence:       u32,                                 //  4 B   FR21 tie-break (u32::MAX = empty slot)
+    spent_bits:     [u8; MAX_BLOCK_UTXO_OUTPUT / 8],     // 32 B   ADR-016 co-located UTXO vector
+    head_ref_count: u8,                                  //  1 B   FR19 eviction priority
+    flags:          u8,                                  //  1 B   status + is_on_active_chain
+}                                                        // 74 B → padded 76 B → 600 × 76 B = 45 600 B</code></pre>
+
+<div class="info-block">
+  <strong>Két kulcs-döntés:</strong>
+  <ul style="margin: 0.4rem 0;">
+    <li>NINCS <code>storage_index</code> mező — <code>blocks[i] ⟷ storage_index = i</code> 1:1 megfeleltetés</li>
+    <li>Spent-bits <strong>co-located</strong> (ADR-016 alignment, lifecycle-coupled, egyszerűbb indexing)</li>
+  </ul>
+</div>
+
+<h3>5.3 Const generic katalógus</h3>
+
+<table>
+  <tr><th>Const</th><th>Default</th><th>Tunable for BLS?</th></tr>
+  <tr><td><code>MAX_NODES</code></td><td>1000</td><td><span class="badge badge-warn">Igen (1000→500 = −56 KB)</span></td></tr>
+  <tr><td><code>SNAKE_CHAIN_LENGTH</code></td><td>500</td><td>Igen (500→300 = −6 KB)</td></tr>
+  <tr><td><code>VERIFICATION_HORIZON</code></td><td>20</td><td>Nem ajánlott (FR58)</td></tr>
+  <tr><td><code>MAX_BLOCKS</code></td><td>600</td><td>Flash-coupled, ne</td></tr>
+  <tr><td><code>MAX_BRANCH_COUNT</code></td><td>40</td><td>Igen (40→20 = −0.6 KB)</td></tr>
+  <tr><td><code>MAX_AGGREGATED_SIGNATURES</code></td><td>50 (ADR-015)</td><td>Igen (50→30 = −2 KB BLS)</td></tr>
+  <tr><td><code>MEMPOOL_COMPACT_BYTES</code></td><td>20160</td><td>Igen (−8 KB)</td></tr>
+  <tr><td><code>PUBLIC_KEY_SIZE</code></td><td>32 (Schnorr) / 96 (BLS)</td><td>Feature flag</td></tr>
+</table>
+
+<h2 id="ram">6. RAM budget — 264 KB SRAM</h2>
+
+<h3>6.1 Schnorr build (default) — komfortos margin</h3>
+
+<div class="mermaid">
+pie title "Schnorr build — 264 KB allocation"
+    "chain-lib (95 KB)" : 95
+    "mempool (21.5 KB)" : 21
+    "vote (4 KB)" : 4
+    "radio (35 KB)" : 35
+    "crypto+storage (8 KB)" : 8
+    "embassy stacks (24 KB)" : 24
+    "executor (4 KB)" : 4
+    "MARGIN (~73 KB)" : 73
+</div>
+
+<h3>6.2 BLS build — kritikusan szoros</h3>
+
+<div class="mermaid">
+pie title "BLS build — 264 KB allocation"
+    "chain-lib (159 KB)" : 159
+    "mempool (21.5 KB)" : 21
+    "vote (4 KB)" : 4
+    "radio (35 KB)" : 35
+    "crypto+storage (8 KB)" : 8
+    "embassy stacks (24 KB)" : 24
+    "executor (4 KB)" : 4
+    "MARGIN (~9 KB)" : 9
+</div>
+
+<div class="warn-block">
+  <strong>BLS deployment-tuning recipe (architecture.md §12):</strong>
+  <table style="margin-top: 0.5rem; background: white;">
+    <tr><th>Profil</th><th>MAX_NODES</th><th>SNAKE_LEN</th><th>BLS margin</th></tr>
+    <tr><td>BLS-large</td><td>1000</td><td>500</td><td>~7-17 KB (default — feasible)</td></tr>
+    <tr><td><strong>BLS-medium</strong> (recommended)</td><td>500</td><td>500</td><td>~63-73 KB ✅</td></tr>
+    <tr><td>BLS-small</td><td>250</td><td>300</td><td>~89-99 KB ✅</td></tr>
+  </table>
+</div>
+
+<h3>6.3 Stack frame analízis</h3>
+
+<table>
+  <tr><th>Scenárió</th><th class="size-cell">Stack peak</th><th>Megjegyzés</th></tr>
+  <tr><td>receive_block (fast path)</td><td class="size-cell">~250 B</td><td>Tier 1 hash duplicate check</td></tr>
+  <tr><td>receive_block (Tier 3)</td><td class="size-cell">~1.5 KB</td><td>UTXO + balance check</td></tr>
+  <tr><td><strong>FR45 block creation</strong></td><td class="size-cell"><strong>~4 KB</strong></td><td>BlockBuilder ~2 KB + sign + emit</td></tr>
+  <tr><td>FR23 chain-switch</td><td class="size-cell">~2.2 KB</td><td>egy Block stack-en per iter</td></tr>
+  <tr><td>FR59 restart</td><td class="size-cell">~3 KB</td><td>azonos iter pattern</td></tr>
+</table>
+
+<div class="ok-block">
+  <strong>Stack ajánlás:</strong> a <code>moonblokz-node-runtime</code> bridge layer-ben a chain-lib hosting embassy task <strong>6 KB-os stack</strong>-kel deklarálódjon (nem a 4 KB default-tal). A többi task marad 4 KB-on.
+</div>
+
+<h2 id="fr-coverage">7. FR coverage — 69 / 69 címezve</h2>
+
+<div class="mermaid">
+pie title "FR coverage status (69 db)"
+    "Hard-fedett (63)" : 63
+    "Delegált — chain-config (5)" : 5
+    "MVP-skip (1)" : 1
+</div>
+
+<table>
+  <tr><th>Status</th><th>Count</th><th>FR-ek</th></tr>
+  <tr>
+    <td><span class="badge badge-ok">✓ Hard-fedett</span></td>
+    <td>63</td>
+    <td>FR1-FR6, FR9-FR16, FR18-FR48, FR50, FR51, FR53-FR55, FR57-FR67, <strong>FR68</strong>, FR69</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-warn">→ moonblokz-configuration</span></td>
+    <td>5</td>
+    <td>FR7 (config signature), FR8 (tentative/durable), FR17 (lock/discard), FR49 (replay), FR56 (mini-VM)</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-purple">MVP skip</span></td>
+    <td>1</td>
+    <td>FR52 (no UTXO saturation — design decision, post-MVP)</td>
+  </tr>
+</table>
+
+<div class="info-block">
+  <strong>FR68 fontos:</strong> a chain-lib <strong>nem tárol</strong> raw signing-key byte-ot, de a <code>Blockchain&lt;C, S, X, ...&gt;</code> generic param-on át tárol egy <code>CryptoTrait</code> implementor handle-t. Az aláírás <strong>a chain-lib-en belül</strong> történik (<code>creator</code>: FR45 block-creation; <code>approval</code>: FR27 evidence-block). A kulcs custody-ja a crypto implementor címterében marad.
+</div>
+
+<h2 id="decisions">8. 17 kulcs döntés (consolidated)</h2>
+
+<table>
+  <tr><th>#</th><th>Döntés</th><th>Indok</th></tr>
+  <tr><td>1</td><td>Single-outcome scheduling-pull API</td><td>Radio queue overflow prevention</td></tr>
+  <tr><td>2</td><td><code>moonblokz-node-runtime</code> mint külön bridge crate</td><td>Embassy runtime ownership separation</td></tr>
+  <tr><td>3</td><td>3-type model (Owned + View + Builder)</td><td>Outcome enum ~16 B (borrow), nem 2 KB (owned)</td></tr>
+  <tr><td>4</td><td>Mempool + vote külön sub-crate-ekbe</td><td>FR30 + ADR-007 concern separation</td></tr>
+  <tr><td>5</td><td>Const-generic Blockchain&lt;...&gt;</td><td>Compile-time config alloc nélkül</td></tr>
+  <tr><td>6</td><td>Crypto handle a Blockchain-en, sign chain-lib-en belül</td><td>FR68 — trait handle, soha nem raw byte</td></tr>
+  <tr><td>7</td><td>BlockEntry AoS + co-located spent_bits</td><td>ADR-016 alignment, lifecycle coupling</td></tr>
+  <tr><td>8</td><td>Nincs storage_index field</td><td><code>blocks[i] ⟷ storage_index = i</code> 1:1</td></tr>
+  <tr><td>9</td><td><code>u32::MAX</code> sentinel-ek</td><td>Saves count field; FR53 amúgy rejects</td></tr>
+  <tr><td>10</td><td>ChainHeadEntry overlaid tail/connection idx</td><td>Saves 480 B / 40 entry</td></tr>
+  <tr><td>11</td><td>NodeInfo SoA layout</td><td>−4 KB padding vs. AoS; vote crate-tel konzisztens</td></tr>
+  <tr><td>12</td><td>Lifecycle phase 1 byte közvetlenül a Blockchain-en</td><td>Nincs külön struct egy field-hez</td></tr>
+  <tr><td>13</td><td>SchedulerState <code>Option&lt;u64&gt;</code> deadlines</td><td>FR46 "not scheduled" states; <code>filter_map(min)</code></td></tr>
+  <tr><td>14</td><td>Block-creation + grace-period <strong>network-wide consistent</strong> computation</td><td>Kritikus konszenzus invariáns</td></tr>
+  <tr><td>15</td><td><code>moonblokz-configuration</code> mint külön jövőbeli crate</td><td>FR56 mini-VM capability nem tartozik a core chain-lib-be</td></tr>
+  <tr><td>16</td><td>Chain-lib task 6 KB stack</td><td>FR45 peak ~4 KB, margin szükséges</td></tr>
+  <tr><td>17</td><td>Feature-gated introspection getters</td><td>FR65 production binary minimal; sim/CLI enable</td></tr>
+</table>
+
+<h2 id="roadmap">9. Implementation roadmap (post-Step 8)</h2>
+
+<div class="mermaid">
+graph LR
+    A["1️⃣ Crate scaffold<br/>(refactor task #1-4, #9)"] --> B["2️⃣ Types extension<br/>(refactor task #5-6)"]
+    B --> C["3️⃣ Data layer<br/>blocks.rs +<br/>chain_heads.rs"]
+    C --> D["4️⃣ Orchestration<br/>lifecycle +<br/>scheduler"]
+    D --> E["5️⃣ Intake<br/>Tier 1 → 2 → 3"]
+    E --> F["6️⃣ Reconciliation<br/>(legkomplexebb)"]
+    F --> G["7️⃣ Creation +<br/>Queries"]
+    G --> H["8️⃣ Wire-up<br/>node-runtime +<br/>moonblokz-node"]
+
+    style F fill:#fff3cd,stroke:#b76e00,stroke-width:2px
+</div>
+
+<h3>9.1 Refactor task lista (10 item)</h3>
+
+<table>
+  <tr><th>#</th><th>Task</th><th>Hol</th></tr>
+  <tr><td>1</td><td>Rename empty <code>moonblokz-chain-lib/</code> → <code>moonblokz-blockchain/</code></td><td>filesystem</td></tr>
+  <tr><td>2</td><td>Scaffold <code>moonblokz-mempool/</code></td><td>new crate</td></tr>
+  <tr><td>3</td><td>Scaffold <code>moonblokz-vote/</code></td><td>new crate</td></tr>
+  <tr><td>4</td><td>Scaffold <code>moonblokz-node-runtime/</code></td><td>new bridge crate</td></tr>
+  <tr><td>5</td><td>3-type model a <code>moonblokz-chain-types</code>-ba</td><td>existing crate ext</td></tr>
+  <tr><td>6</td><td>Rename <code>Block</code> → <code>BlockView</code> chain-types-ban</td><td>chain-types refactor</td></tr>
+  <tr><td>7</td><td>Radio-lib getter API additions</td><td><code>moonblokz-radio-lib</code></td></tr>
+  <tr><td>8</td><td>Chain-lib task <strong>6 KB stack</strong></td><td><code>node-runtime/src/main.rs</code></td></tr>
+  <tr><td>9</td><td>Initial <code>moonblokz-configuration</code> placeholder</td><td>filesystem stub</td></tr>
+  <tr><td>10</td><td>Wire 4 új crate a <code>moonblokz-node/Cargo.toml</code>-ba</td><td>existing</td></tr>
+</table>
+
+<h3>9.2 Külön workstream-ek</h3>
+
+<ul>
+  <li><strong>moonblokz-configuration</strong> önálló BMAD (FR7, FR8, FR17, FR49, FR56) — mini-VM capability tervezése</li>
+  <li><strong>Simulator integration</strong> — a <code>moonblokz-radio-simulator</code> chain-lib hosting-ja a node firmware stabilizálása után (FR62 architektúrálisan támogatja)</li>
+</ul>
+
+<hr>
+
+<h2 id="risks">10. Maradék kockázatok</h2>
+
+<table>
+  <tr><th>Kockázat</th><th>Severity</th><th>Mitigation</th></tr>
+  <tr><td>BLS build margin ~7-17 KB 1000-node default-on</td><td><span class="badge badge-info">Low-Medium</span></td><td>§6.2 BLS tuning recipe; default feasible, tuning headroom-ért</td></tr>
+  <tr><td><code>moonblokz-configuration</code> még nem scaffolded</td><td><span class="badge badge-warn">Medium</span></td><td>ChainConfigTrait stub §11; külön BMAD follow-up</td></tr>
+  <tr><td>FR45 stack peak közel a 4 KB default-hoz</td><td><span class="badge badge-info">Low</span></td><td>Refactor task #8: 6 KB stack</td></tr>
+  <tr><td>MAX_AGGREGATED_SIGNATURES még nem ratified beyond ADR-015 default 50</td><td><span class="badge badge-info">Low</span></td><td>Implementation kickoff confirms crypto-lib test vectors</td></tr>
+  <tr><td>Simulator chain-lib integration még nem implementálva</td><td><span class="badge badge-purple">Post-MVP</span></td><td>§10 architektúrálisan kompatibilis</td></tr>
+</table>
+
+<div class="footer-meta">
+  <p>Ez egy vizuális összefoglaló — a teljes, normatív architektúra-dokumentum az <a href="_bmad-output/planning-artifacts/architecture.md"><code>architecture.md</code></a> (914 sor).</p>
+  <p>Munka-artefaktok (iteration history): <a href="step5-architecture.html">step5</a> · <a href="step6-architecture.html">step6</a> · <a href="step7-architecture.html">step7</a></p>
+  <p>BMAD workflow: <code>bmad-create-architecture</code> · Steps 1-8 complete · 2026-05-19 → 2026-06-17</p>
+</div>
+
+</body>
+</html>

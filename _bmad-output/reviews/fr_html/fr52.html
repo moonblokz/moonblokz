@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR52 – UTXO saturation: emergent viselkedés, nincs explicit kezelés</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#e0e7ff', primaryTextColor:'#1e1b4b', primaryBorderColor:'#4f46e5', lineColor:'#1e1b4b', secondaryColor:'#c7d2fe', tertiaryColor:'#eef2ff'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(30,27,75,0.28);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.1em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #1e1b4b;
+    border-bottom: 3px solid #4f46e5;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #3730a3; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #1e1b4b, #4f46e5);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR52)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #c7d2fe;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #eef2ff; color: #1e1b4b; font-weight: 700; }
+  tr:nth-child(even) td { background: #f5f3ff; }
+  code {
+    background: #eef2ff;
+    color: #1e1b4b;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #4f46e5;
+    background: #eef2ff;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #1e1b4b; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #c7d2fe;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.no { background: #fee2e2; color: #991b1b; }
+  .badge.yes { background: #d1fae5; color: #065f46; }
+  .badge.invariant { background: #dbeafe; color: #1e40af; }
+  .badge.cond { background: #e0e7ff; color: #3730a3; }
+  .strike { text-decoration: line-through; opacity: 0.7; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #eef2ff 0%, white 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #1e1b4b; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #c7d2fe, transparent); margin: 22px 0; }
+  .neg-list { list-style: none; padding-left: 0; }
+  .neg-list li {
+    background: #fef2f2;
+    border-left: 4px solid #dc2626;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 4px;
+  }
+  .neg-list li strong { color: #991b1b; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR52 – UTXO saturation: emergent viselkedés, nincs explicit kezelés</h1>
+  <div class="subtitle">A chain magas UTXO-terhelés alatt nem alkalmaz külön „saturated” módot; a viselkedés természetesen következik az FR45/FR49/FR50/FR51 mechanizmusok kombinációjából, és az FR51 self-clearing tulajdonsága révén magától feloldódik.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A blockchain modul nem végez semmilyen explicit UTXO-saturation detektálást, státusz-jelentést, strukturált log emissziót, mempool admisszió-backpressure-t, vagy replay-deferral mechanizmust. Tartós magas UTXO-terhelés alatt — azaz amikor az aktív ablak elköltetlen UTXO-i a <code>snake_chain</code> replay-kötelezettségekkel együtt sok egymást követő head blokkban a <code>MAX_BLOCK_SIZE</code> nagy részét vagy egészét elfoglalják — a chain folytatja a rendes blokk-létrehozást az FR45 szerint a fennálló replay-kötelezettségekre, replay-tartalmú blokkok sorát termelve (FR49 chain-config replay, FR50 balance replay és/vagy FR51 zero-input UTXO carry-forward), amelyek esetleg nem fogadnak be rendes mempool tranzakciót. Ez a chain természetes emergent viselkedése saturation alatt; nincs FR-szintű megkülönböztetés „saturated” és „non-saturated” head blokkok között, semmilyen hívó nem észlel saturation-specifikus eredményt, és az FR14 / FR55 admissziós szabályait sem módosítja a saturation feltétel. A feltétel önmagát tisztítja sok tail-advance ciklus alatt, mert az FR56 szerint konfigurált fix <code>custodian fee</code> minden túlélő carry-forward-olt UTXO-t csökkent az FR51 carry-forward lépésében, végül eldobva azokat az UTXO-kat, amelyek fee-előtti összege a custodian fee alá esik az FR51 below-fee discard szabálya szerint, amíg a blokk-kapacitás a rendes mempool tranzakciók számára helyreáll. A mempool végig elfogadja az új tranzakciókat az FR14 szerint — beleértve a komplex tranzakciókat is, amelyek további UTXO outputokat termelnének —, és bármely ilyen befogadott tranzakció a mempoolban marad, amíg újra rendelkezésre nem áll blokk-kapacitás. A saturation nem jelent long-disconnect-et (FR60), nem tér el az FR63 replay determinizmusától, és nem változtatja meg az FR21 / FR22 / FR45 / FR51 / FR57 mechanikáját.
+  </div>
+</div>
+
+<h2>1. Központi tézis: tervezett tétlenség</h2>
+<div class="section">
+  <p>Az FR52 lényegét egyetlen mondatba sűrítve: <strong>a saturation kezelése = nem-kezelése</strong>. A chain a magas UTXO-terhelést egyszerűen az alapvető szabályok természetes kombinációjával dolgozza fel, anélkül hogy bármilyen különálló detekciós vagy védekező mechanizmus aktiválódna.</p>
+
+  <div class="callout danger">
+    <strong>A blockchain modul NEM végzi az alábbiakat:</strong>
+    <ul class="neg-list">
+      <li><strong>NEM</strong> végez explicit UTXO-saturation <strong>detektálást</strong> – nincs „saturated” állapotjelző belső változó vagy logika.</li>
+      <li><strong>NEM</strong> emittál <strong>strukturált logot</strong> vagy státusz-jelentést saturation-specifikus eseményről.</li>
+      <li><strong>NEM</strong> alkalmaz <strong>mempool admisszió backpressure</strong>-t – az FR14 admissziós szabály változatlan marad terhelés alatt.</li>
+      <li><strong>NEM</strong> végez <strong>replay-deferral</strong>-t – a replay-kötelezettségek nem halaszthatók akkor sem, ha emiatt mempool tx nem fér be a blokkba.</li>
+      <li><strong>NEM</strong> tesz „saturated” vs „non-saturated” head blokkok között FR-szintű <strong>megkülönböztetést</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="callout info">
+    <strong>Tervezési filozófia:</strong> A „magasabb réteg ne foglalkozzon vele” megközelítés egyszerűbb, audítlható és determinisztikus rendszert eredményez. A saturation egy spontán állapot, nem egy „hiba” – és az FR51 self-clearing matematikai garanciája miatt nem is igényel külön kezelést.
+  </div>
+</div>
+
+<h2>2. Saturation feltételek és kialakulás</h2>
+<div class="section">
+  <p>A saturation állapot pontos definíciója a PRD-ben (parafrázis):</p>
+  <table>
+    <thead><tr><th>Komponens</th><th>Leírás</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="badge cond">forrás</span> Aktív ablak elköltetlen UTXO-i</td>
+        <td>A <code>W</code> ablakon belüli blokkokban lévő, spent-bit=0 outputok mennyisége — ezek tail-imminent állapotban FR51 carry-forward kötelezettséget generálnak.</td>
+      </tr>
+      <tr>
+        <td><span class="badge cond">forrás</span> Snake_chain replay kötelezettségek</td>
+        <td>FR49 chain-config replay + FR50 balance replay + FR51 UTXO carry-forward — együttesen.</td>
+      </tr>
+      <tr>
+        <td><span class="badge cond">korlát</span> MAX_BLOCK_SIZE</td>
+        <td>Minden head blokk maximális mérete fix; ha a replay-tartalom telíti, nem marad hely mempool tx-nek.</td>
+      </tr>
+      <tr>
+        <td><span class="badge cond">időtartam</span> Sok egymást követő head blokk</td>
+        <td>A saturation több head blokkon keresztül kitartó állapot – nem egy-két blokkos átmenet.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Saturation feltétel összegezve:</strong> <em>aktív_ablak_UTXO + snake_chain_replay_obligation ≈ MAX_BLOCK_SIZE</em> sok egymást követő head blokkban → a mempool tx-ek számára nem marad hely.
+  </div>
+</div>
+
+<h2>3. Mit tesz a chain saturation alatt?</h2>
+<div class="section">
+  <p>A chain a normál FR45 content-assembly szabály szerint folytatja a blokk-létrehozást. Az emergent eredmény:</p>
+  <ul>
+    <li>A head blokkok sora <strong>kvázi kizárólag replay-tartalmú</strong> – minden szabad helyét FR49/FR50/FR51 töltheti.</li>
+    <li>A blokkok lehetnek olyanok, amelyek <strong>egyetlen ordinary mempool tx-et sem fogadnak be</strong>.</li>
+    <li>A működés a normál block-creation cycle szerint folytatódik (nincs külön „saturation mód”).</li>
+  </ul>
+
+  <h3>3.1 Normál vs saturated blokk-tartalom</h3>
+  <div class="mermaid">
+graph TB
+    subgraph NORMAL ["Normál head blokk"]
+        N1[Mempool tx-ek<br/>FR45 prioritás]
+        N2[Esetenként<br/>replay tartalom]
+    end
+    subgraph SATURATED ["Saturated head blokk (egyik a sok közül)"]
+        S1[FR49 chain-config replay]
+        S2[FR50 balance replay]
+        S3[FR51 UTXO carry-forward]
+        S4[Mempool tx: 0 db<br/>nem fér be]
+    end
+  </div>
+
+  <div class="callout warn">
+    <strong>FR45 content-assembly prioritás:</strong> A replay-tartalom (FR49/50/51) magasabb prioritású, mint a mempool tx-ek – ezért saturation alatt szigorúan az előbbi tölti a blokkokat, és a mempool tx-ek csak akkor kerülnek be, ha még hely marad <code>MAX_BLOCK_SIZE</code>-ig.
+  </div>
+</div>
+
+<h2>4. Self-clearing: FR51 mechanizmusa oldja fel</h2>
+<div class="section">
+  <div class="callout ok">
+    <strong>A saturation magától megszűnik FR52-specifikus akció nélkül.</strong> A feloldási mechanizmus teljes egészében az <span class="ref-tag">FR51</span> self-clearing custodian-fee tulajdonságában van — minden carry-forward lépésnél minden túlélő residue UTXO összege a fix <code>custodian_fee</code>-vel csökken, így véges sok lépés alatt minden residue UTXO az eldobási küszöb alá esik (FR51 below-fee discard), és a blokk-kapacitás fokozatosan visszaáll a mempool tx-ek számára. <strong>Részletek és matematikai garancia: lásd FR51.</strong>
+  </div>
+  <div class="callout info">
+    💡 Az FR52 mindössze annyit állít, hogy a feloldási mechanizmusnak <em>nincs szüksége</em> külön saturation-handling kódra — az FR51 normál működése megoldja.
+  </div>
+</div>
+
+<h2>5. Non-deviation: mit NEM módosít a saturation?</h2>
+<div class="section">
+  <p>Az FR52 explicit listát ad arról, hogy mely más FR-mechanikák <strong>nem változnak</strong> saturation feltétel hatására:</p>
+
+  <h3>6.1 Non-deviation állapotdiagram</h3>
+  <div class="mermaid">
+stateDiagram-v2
+    state "Saturation condition" as S
+    state "FR14 mempool admission" as A1
+    state "FR55 admission rule" as A2
+    state "FR21/22 chain mechanics" as A3
+    state "FR45 content-assembly" as A4
+    state "FR51 carry-forward" as A5
+    state "FR57 UTXO standard" as A6
+    state "FR60 long-disconnect" as A7
+    state "FR63 replay determinism" as A8
+    S --> A1: NEM modositja
+    S --> A2: NEM modositja
+    S --> A3: NEM modositja
+    S --> A4: NEM modositja
+    S --> A5: NEM modositja
+    S --> A6: NEM modositja
+    S --> A7: NEM jelent disconnect-et
+    S --> A8: NEM ter el
+  </div>
+
+  <h3>6.2 Részletes non-deviation tábla</h3>
+  <table>
+    <thead><tr><th>FR</th><th>Mit NEM módosít a saturation?</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="badge invariant">FR14</span></td>
+        <td>Mempool admisszió szabály – a saturation alatt is változatlanul fogad új tx-eket.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">FR21</span></td>
+        <td>Snake_chain ablak admisszió-mechanika – a tail/head és anchor szabályok változatlanok.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">FR22</span></td>
+        <td>Blokk-struktúra és link-szabályok – nem változnak saturation hatására.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">FR45</span></td>
+        <td>Content-assembly prioritás – pontosan ez termeli az emergent viselkedést, nem módosul saturation alatt.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">FR51</span></td>
+        <td>UTXO carry-forward mechanika (spent-bit olvasás, custodian fee, coalescing, vote-neutrality) – mind változatlan.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">FR55</span></td>
+        <td>Mempool feed-oldali admisszió – változatlan.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">FR57</span></td>
+        <td>UTXO standard kezelés (input-referencia, kibocsátás) – változatlan.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">FR60</span></td>
+        <td>Long-disconnect detekció – a saturation <strong>nem jelent disconnect-et</strong>, mert minden node helyileg ugyanazt a saturated állapotot látja.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">FR63</span></td>
+        <td>Replay determinizmus – minden node bit-azonos eredményt termel saturation alatt is.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout danger">
+    <strong>Kritikus pont – FR60:</strong> A saturation nem long-disconnect. Egy node, amelyik órák óta csak replay-tartalmú head blokkokat fogad, <strong>nem</strong> kapcsol át disconnect-recovery módba. A chain a saját ütemében dolgozza fel a replay-kötelezettségeket, és minden résztvevő ugyanazt látja.
+  </div>
+</div>
+
+<h2>6. Megfigyelhetőség és diagnosztika</h2>
+<div class="section">
+  <p>Mivel az FR52 explicit kizárja a strukturált log emissziót és státusz-jelentést, a saturation állapot <strong>nem közvetlenül megfigyelhető</strong> az FR-szintű API-kból. Diagnosztikai szempontból:</p>
+
+  <table>
+    <thead><tr><th>Indikátor</th><th>Tartalom</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Head blokk-tartalom megoszlás</td>
+        <td>Külső megfigyelő (pl. log-collector) láthatja, hogy sok egymást követő blokkban a tartalom túlnyomórészt FR49/50/51 replay-tartalmú, kevés vagy zéró mempool tx-szel. Ez azonban nem FR-szintű jelzés.</td>
+      </tr>
+      <tr>
+        <td>Mempool méret</td>
+        <td>A befogadott, de még be nem épült tx-ek száma nőhet saturation alatt. Ez is csak külső megfigyelés.</td>
+      </tr>
+      <tr>
+        <td>FR-szintű jelzés</td>
+        <td><strong>NINCS</strong> – a chain modul nem emittál külön saturation eseményt vagy log entry-t.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Telemetria értelmezés:</strong> Ha az operátor monitoring rendszer (telemetry-hub, log-collector) statisztikákat számol head blokkok tartalmáról, levezetheti a saturation gyanúját – de az FR-réteg ezt nem jelzi. A saturation diagnosztikája opcionális magasabb-szintű réteg felelőssége.
+  </div>
+</div>
+
+<h2>7. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR14</strong></td><td>Mempool admisszió – nem módosul saturation alatt, a tx-ek várnak a mempoolban.</td></tr>
+      <tr><td><strong>FR21 / FR22</strong></td><td>Snake_chain ablak és blokk-struktúra – változatlanok.</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Content-assembly prioritás – ez termeli az emergent viselkedést (replay > mempool prioritás).</td></tr>
+      <tr><td><strong>FR49</strong></td><td>Chain-config replay – egyik forrása a replay-tartalomnak.</td></tr>
+      <tr><td><strong>FR50</strong></td><td>Balance replay – egyik forrása a replay-tartalomnak.</td></tr>
+      <tr><td><strong>FR51</strong></td><td>UTXO carry-forward – a fő saturation-keltő forrás <em>és</em> az önmagát kitisztító mechanizmus alapja.</td></tr>
+      <tr><td><strong>FR55</strong></td><td>Feed-oldali mempool admisszió – változatlan.</td></tr>
+      <tr><td><strong>FR56</strong></td><td>Fixált <code>custodian_fee</code> – ez biztosítja a self-clearing matematikai garanciáját.</td></tr>
+      <tr><td><strong>FR57</strong></td><td>UTXO standard kezelés – változatlan.</td></tr>
+      <tr><td><strong>FR60</strong></td><td>Long-disconnect detekció – a saturation explicit <strong>nem</strong> ütközik bele.</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Replay determinizmus – minden node bit-azonosan dolgozza fel a saturated állapotot.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>8. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🚫 Nincs explicit kezelés</h4>
+      <p>A blockchain modul nem detektál saturation-t, nem emittál logot, nem alkalmaz backpressure-t, nem halaszt replay-kötelezettséget.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🌊 Emergent viselkedés</h4>
+      <p>Sok egymást követő head blokk replay-tartalommal telik (FR49+FR50+FR51), a mempool tx-ek várnak a sorukra. Ez az FR45 prioritás természetes következménye.</p>
+    </div>
+    <div class="summary-card">
+      <h4>♻️ Self-clearing FR51-en át</h4>
+      <p>A feloldási mechanizmus teljes egészében FR51 felelőssége (custodian-fee + below-fee discard). FR52 csak utal rá — nem duplikálja a részleteket.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔒 Determinizmus</h4>
+      <p>FR63 replay determinizmus saturation alatt is teljes – minden node bit-azonos blokkokat produkál.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔗 Nem disconnect</h4>
+      <p>FR60 long-disconnect-tel <strong>nem</strong> ütközik – a saturation egy normál, globálisan szinkron állapot, nem hálózati izoláció.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧮 Mechanika érintetlen</h4>
+      <p>FR14 admisszió, FR21, FR22, FR45, FR51, FR57 mechanikáit a saturation feltétel <strong>nem módosítja</strong>.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR52 = „tervezett tétlenség”:</strong> Ahelyett, hogy egy reaktív rendszerrel kezelné a saturation állapotot, az FR52 egyszerűen kijelenti, hogy a meglévő FR-mechanikák kombinációja (FR45 prioritás + FR51 self-clearing) elegendő a magas UTXO-terhelés természetes feldolgozásához. Ez radikálisan egyszerűsíti a chain modul implementációját és a determinisztikus viselkedés garantálását. A saturation a chain emergent állapota – nem hiba, nem alarm, nem külön eseménytípus.</p>
+</div>
+
+</body>
+</html>

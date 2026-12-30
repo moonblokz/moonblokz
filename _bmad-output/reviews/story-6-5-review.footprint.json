@@ -1,0 +1,91 @@
+{
+  "before": {
+    "node": {
+      "flash": 29472,
+      "ram_static": 36296,
+      "core1_stack": 24576,
+      "links_blockchain": false
+    },
+    "blockchain": {
+      "flash": 53248,
+      "ram": 103432,
+      "stack": {
+        "receive_block": 12120,
+        "initialize_from_storage": 15920,
+        "process_genesis": 19264,
+        "on_tick": 1008
+      }
+    },
+    "estimate": {
+      "flash": 82720,
+      "ram_other": 115152,
+      "stack_reserved": 24576,
+      "stack_peak": 19264,
+      "blockchain_added": true
+    }
+  },
+  "after": {
+    "node": {
+      "flash": 29416,
+      "ram_static": 36296,
+      "core1_stack": 24576,
+      "links_blockchain": false
+    },
+    "blockchain": {
+      "flash": 53412,
+      "ram": 104976,
+      "stack": {
+        "receive_block": 12120,
+        "initialize_from_storage": 15920,
+        "process_genesis": 19264,
+        "on_tick": 1008
+      }
+    },
+    "estimate": {
+      "flash": 82828,
+      "ram_other": 116696,
+      "stack_reserved": 24576,
+      "stack_peak": 19264,
+      "blockchain_added": true
+    }
+  },
+  "after_with_support_probe": {
+    "node": {
+      "flash": 29416,
+      "ram_static": 36296,
+      "core1_stack": 24576,
+      "links_blockchain": false
+    },
+    "blockchain": {
+      "flash": 56688,
+      "ram": 104976,
+      "stack": {
+        "receive_block": 12008,
+        "initialize_from_storage": 15808,
+        "process_genesis": 19152,
+        "on_tick": 1008,
+        "receive_support": 4016
+      }
+    },
+    "estimate": {
+      "flash": 86104,
+      "ram_other": 116696,
+      "stack_reserved": 24576,
+      "stack_peak": 19152,
+      "blockchain_added": true
+    }
+  },
+  "note": "before/after: re-measured 2026-11-13 after the code review with `footprint.py --base moonblokz-blockchain=main,moonblokz-radio-lib=main` and the pre-story probe (no receive_support root; main has none), so receive_support's code is dead-stripped there. after_with_support_probe: the live workspace with the probe_support root added in this story, which links and measures receive_support.",
+  "code_review_2026_11_13": {
+    "note": "After the code-review patches (per-node dedupe salt +8 B). after_with_support_probe re-measured.",
+    "receive_support_worst_path": "signature verification (support_signature_holds -> crypto verify_common ...), 4016 B",
+    "dedupe_key_frames": {
+      "calculate_hash": 400,
+      "sha256_compress": 304,
+      "sha256_digest_round_x2": 72,
+      "preimage_buffer_in_intake_frame": 112,
+      "probe_support_frame_total": 304
+    },
+    "emission_support_body_tail": "104 B buffer inside the receive_block frames; receive_block peak 12008 B live vs 12120 B on main (not raised)"
+  }
+}

@@ -1,0 +1,1127 @@
+<meta charset="utf-8">
+<title>Story 5.8 &#x2014; review companion</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.pill.removed{color:var(--risk);border-color:var(--del-edge)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.high{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.mermaid svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#rulings">Rulings</a></li>
+<li><a href="#shape">Shape of the change</a></li>
+<li><a href="#api">API surface</a></li>
+<li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+<li><a href="#findings">Review findings</a></li>
+</ul>
+<p class="side-h">src/api.rs</p><ul>
+<li><a href="#u-reject"><code>GenesisRejectReason</code></a></li>
+<li><a href="#u-limits"><code>Blockchain::BUILD_LIMITS</code></a></li>
+<li><a href="#u-init"><code>Blockchain::init</code> &#x2014; the const assert, and no configuration read</a></li>
+<li><a href="#u-reset"><code>Blockchain::reset_vote_engine</code></a></li>
+<li><a href="#u-blocksize"><code>Blockchain::block_size_limit</code></a></li>
+<li><a href="#u-recovery"><code>Blockchain::parent_recovery_intervals</code></a></li>
+<li><a href="#u-ontick"><code>Blockchain::on_tick</code></a></li>
+<li><a href="#u-nextcall"><code>Blockchain::next_parent_recovery_call</code></a></li>
+<li><a href="#u-guard"><code>process_genesis</code> &#x2014; the re-genesis guard</a></li>
+<li><a href="#u-preflight"><code>process_genesis</code> &#x2014; the control-plane probe</a></li>
+<li><a href="#u-genesis"><code>Blockchain::process_genesis</code> &#x2014; framing and acceptance</a></li>
+<li><a href="#u-sizecheck"><code>process_genesis</code> &#x2014; the blocks must fit the chain's own limit</a></li>
+<li><a href="#u-promote"><code>process_genesis</code> &#x2014; the durable seam and the lock</a></li>
+<li><a href="#u-fr2"><code>receive_block</code> &#x2014; the FR2 driver gate</a></li>
+<li><a href="#u-tier1"><code>Blockchain::tier1_admit</code></a></li>
+<li><a href="#u-fr6"><code>validate_block</code> &#x2014; the chain-config arm</a></li>
+<li><a href="#u-accessor">the crate-internal configuration accessor</a></li>
+</ul>
+<p class="side-h">moonblokz-vote/src/lib.rs</p><ul>
+<li><a href="#v-error"><code>VoteEngineError</code></a></li>
+<li><a href="#v-state"><code>VoteParams</code> and the engine's fields</a></li>
+<li><a href="#v-init"><code>init</code>, <code>reset</code>, <code>clear</code>, <code>params</code></a></li>
+</ul>
+<p class="side-h">src/intake.rs</p><ul>
+<li><a href="#u-matches"><code>chain_config_content_matches</code></a></li>
+<li><a href="#u-fr17"><code>classify_block</code> &#x2014; step 3, the FR17 gate</a></li>
+</ul>
+<p class="side-h">src/lib.rs</p><ul>
+<li><a href="#u-lib">crate root</a></li>
+</ul>
+<p class="side-h">src/blocks.rs</p><ul>
+<li><a href="#u-spent"><code>SPENT_BITS_BYTES</code> visibility</a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#tests">Tests</a></li><li><a href="#open">Open for 5.9</a></li><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+  <section id="overview">
+    <p class="kicker">Story 5.8 &#xB7; blockchain configuration integration</p>
+    <h1>Retiring the AR14 fixed-value stub</h1>
+    <p class="prose">The blockchain stops answering its own chain-configuration questions and starts asking
+      <code>moonblokz-configuration</code>. The story's bar is behaviour neutrality, and the diff meets it everywhere
+      a configuration exists &#x2014; so the review is really about the places where one does not.</p>
+    <div class="stats"><div class="stat"><span class="k">files</span><span class="v">6</span><span class="n">+ 1 each in vote and configuration</span></div><div class="stat"><span class="k">lines</span><span class="v">+743 / -522</span><span class="n">296 of the removals are the deleted stub</span></div><div class="stat"><span class="k">tests</span><span class="v">172 &#x2192; 173</span><span class="n">the stub took its 5 own tests; vote 49 &#x2192; 51</span></div><div class="stat"><span class="k">clippy</span><span class="v">1 &#x2192; 0</span><span class="n">the stub's warning left with it</span></div><div class="stat"><span class="k">new unsafe</span><span class="v">0</span><span class="n">no raw-pointer code touched</span></div><div class="stat"><span class="k">public API</span><span class="v">1 break</span><span class="n">GenesisRejectReason: 1 variant swapped, 2 added</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:13.19%" title="logic: 98"></span><span class="seg doc" style="width:15.07%" title="doc: 112"></span><span class="seg test" style="width:58.01%" title="tests: 431"></span><span class="seg misc" style="width:13.73%" title="comments / blank / attrs: 102"></span></div><div class="legend"><span class="lg"><i class="add"></i>logic <b>98</b></span><span class="lg"><i class="doc"></i>doc <b>112</b></span><span class="lg"><i class="test"></i>tests <b>431</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>102</b></span></div><p class="note">Only the <b>logic</b> slice is rendered as diffs below. Doc-comments are elided behind an ellipsis marker where they run long, and test code is tabulated rather than shown.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the four rulings first (they explain every odd-looking
+      branch), then the AC table, then <code>src/api.rs</code> top to bottom &#x2014; the cards are ordered
+      construction &#x2192; readers &#x2192; genesis &#x2192; gates. The findings panel says what the self-review changed
+      after all of that was written.</div>
+    <p class="prose dim" style="margin-top:14px">Base <code>main</code> &#x2192; head <code>HEAD</code>
+      (<code>8c4b58b</code>, <code>d8f1525</code>, <code>2432ba3</code>).
+      Blockchain PR&#xA0;#15; the naming carry-over is <code>moonblokz-configuration</code> PR&#xA0;#2.</p>
+  </section>
+
+  <section class="b" id="rulings">
+    <h2>Rulings on the record</h2>
+    <p class="prose">The story did not resolve what a call site does when the module holds no configuration. These
+      four answers shape the diff &#x2014; R4 arrived last, after the first self-review, and removed the placeholder the
+      other three had to work around.</p>
+    <section class="ruling"><header><span class="rid">R1</span><h3>The block-size check falls back to the framing bound; the timers do not.</h3></header><p>Specification &#xA7;5.2 (&#x201C;the step that needs the configuration does not run&#x201D;) is circular at intake: a node holding no configuration could admit no block &#x2014; including the chain-config block that would end the window. <b>Ruled:</b> block size falls back to <code>MAX_BLOCK_SIZE</code>, which is structural rather than chain-governed and so cannot make two builds diverge; the parent-recovery intervals get no fallback.</p></section><section class="ruling"><header><span class="rid">R2</span><h3>The unconfigured scheduler stays idle, and that is final.</h3></header><p>The self-review sharpened R1: while unconfigured both <code>on_tick</code> and <code>receive_block</code> answer <code>NextCall::Idle</code>, so nothing re-arms the bridge and recovery resumes at the first admission after a configuration lands. <b>Ruled:</b> accepted &#x2014; a configuration must arrive for the node to move forward at all, and that same arrival tips the scheduler back on.</p></section><section class="ruling"><header><span class="rid">R4</span><h3>No inert placeholder: the vote engine is constructed unparameterized.</h3></header><p>The first shape gave <code>VoteEngine</code> an arithmetically inert <code>(1,&#xA0;1)</code> baseline, because the engine is a field and the FR37 values are chain configuration a node need not hold yet. <b>Ruled out:</b> a value nobody chose, kept off the read path by a gate, is a weaker guarantee than one that cannot exist. Also considered and dropped: a data-carrying <code>LifecyclePhase</code> (an enum is sized by its largest variant, so it saves no RAM, and filling a variant payload in place needs unspecified enum layout) and a field-level <code>Option&lt;VoteEngine&gt;</code> (the <code>None&#xA0;&#x2192;&#xA0;Some</code> transition has no safe in-place form, so it would resurrect the by-value constructor the crate removed). <b>Adopted:</b> <code>moonblokz-vote</code> builds the engine unparameterized and refuses every vote effect with <code>NotParameterized</code> until <code>reset</code> supplies the values (PR&#xA0;#3).</p></section><section class="ruling"><header><span class="rid">R3</span><h3>The naming carry-over lands in the configuration crate, not on a doomed file.</h3></header><p>The never-merged <code>c8ccdff</code> clarified <code>max_utxo_outputs</code> on the trait this story deletes. <b>Ruled:</b> carry it into <code>moonblokz-configuration</code>, where the parameter identifier gives the name a third meaning (PR&#xA0;#2).</p></section>
+  </section>
+
+  <section class="b" id="shape">
+    <h2>Shape of the change</h2>
+    <figure class="dia" id="d-none"><figcaption class="dia-h">Where a chain-config value is read, and what happens when there is none</figcaption><pre class="mermaid">flowchart TD
+  R["A call site needs a chain-config value"] --&gt; H["active_configuration()"]
+  H --&gt;|"Some(handle)"| V["Read the chain's value"]
+  H --&gt;|None| K["No configuration yet"]
+  K --&gt;|"block size"| F["Fall back to MAX_BLOCK_SIZE (R1)"]
+  K --&gt;|"recovery cadence"| I["Answer NextCall::Idle (R1, R2)"]
+  K --&gt;|"vote parameters"| B["Engine stays unparameterized (R4)"]
+  B --&gt; G["Vote effects answer NotParameterized"]
+  K --&gt; P["FR2 driver does not enter Processing (F1)"]</pre><figcaption class="dia-c">The three <code>None</code> answers this story had to choose. The third is R4's: nothing stands in for the FR37 values, so a vote effect refuses rather than computing &#x2014; and finding F1's gate keeps the derivation from starting at all.</figcaption></figure>
+<figure class="dia" id="d-genesis"><figcaption class="dia-h">FR54 genesis, in the order that survives a storage failure</figcaption><pre class="mermaid">flowchart TD
+  A["process_genesis(content)"] --&gt; B["Guards: local node 0, not durably locked"]
+  B --&gt;|refused| R1["LocalNodeIdNotZero / StorageNotEmpty"]
+  B --&gt;|ok| P["Probe the storage control plane (F4)"]
+  P --&gt;|refused| R4["StorageNotInitialized, nothing written"]
+  P --&gt;|ok| C["Frame: content + node-0 content signature"]
+  C --&gt; D["load_tentative: FR8 acceptance"]
+  D --&gt;|refused| R2["InitialChainConfigRejected, nothing written"]
+  D --&gt;|accepted| E["Build Block 0 and Block 1"]
+  E --&gt; S["Do they fit the declared block_size_limit? (F5)"]
+  S --&gt;|no| R3["GenesisBlockExceedsBlockSizeLimit, nothing written"]
+  S --&gt;|yes| W["Save Block 0, then Block 1"]
+  W --&gt; F["set_chain_configuration(Block 1)"]
+  F --&gt; G["promote_durable: the set-once FR8 lock"]
+  G --&gt; H["reset_vote_engine, phase Ready"]</pre><figcaption class="dia-c">Every refusal above the save line leaves nothing behind: acceptance, the control-plane probe and the size check all run before the first write, and the set-once lock after the last one.</figcaption></figure>
+  </section>
+
+  <section class="b" id="api">
+    <h2>API surface</h2>
+    <p class="prose">One breaking change on the public surface, plus the private readers that hold the
+      <code>None</code> policy. <code>Cargo.toml</code> adds the path-dep and forwards the crypto backend on all three
+      feature rows.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Kind</th><th>What this story built</th><th>Story</th></tr></thead>
+      <tbody><tr><td><code>Blockchain::BUILD_LIMITS</code></td><td class="mono"><code>BuildLimits</code></td><td><span class="pill added">added</span></td><td>this build's two &#xA7;6 capacities, stated once for the module</td><td class="mono">5.8</td></tr><tr><td><code>Blockchain::init</code></td><td class="mono"><code>&amp;mut Self</code></td><td><span class="pill modified">modified</span></td><td>const-asserts <code>limits_are_expressible</code>; vote parameters via the handle</td><td class="mono">5.8</td></tr><tr><td><code>Blockchain::process_genesis</code></td><td class="mono"><code>Result&lt;GenesisBlocks, _&gt;</code></td><td><span class="pill modified">modified</span></td><td>frames + signs Block&#xA0;#1, loads the module, writes the durable seam</td><td class="mono">5.8</td></tr><tr><td><code>GenesisRejectReason::InitialChainConfigRejected</code></td><td class="mono">&#x2014;</td><td><span class="pill added">added</span></td><td>FR8 acceptance refusal; replaces <code>InitialChainConfigAlreadyStored</code></td><td class="mono">5.8</td></tr><tr><td><code>GenesisRejectReason::StorageNotInitialized</code></td><td class="mono">&#x2014;</td><td><span class="pill added">added</span></td><td>the control-plane precondition, checked before any write (F4)</td><td class="mono">5.8</td></tr><tr><td><code>GenesisRejectReason::GenesisBlockExceedsBlockSizeLimit</code></td><td class="mono">&#x2014;</td><td><span class="pill added">added</span></td><td>a genesis block above the configuration's own limit (F5)</td><td class="mono">5.8</td></tr><tr><td><code>ChainConfigTrait</code>, <code>ChainConfigError</code>, <code>FixedChainConfig</code></td><td class="mono">&#x2014;</td><td><span class="pill removed">removed</span></td><td>re-exports dropped; the trait now comes from <code>moonblokz-configuration</code></td><td class="mono">5.8</td></tr><tr><td><code>Blockchain::block_size_limit</code></td><td class="mono"><code>u16</code></td><td><span class="pill added">added (private)</span></td><td>the R1 fallback, in one place</td><td class="mono">5.8</td></tr><tr><td><code>Blockchain::parent_recovery_intervals</code></td><td class="mono"><code>Option&lt;(u64, u64)&gt;</code></td><td><span class="pill added">added (private)</span></td><td>no cadence without a configuration (R1/R2)</td><td class="mono">5.8</td></tr><tr><td><code>Blockchain::durable_chain_config_content</code></td><td class="mono"><code>Option&lt;&amp;[u8]&gt;</code></td><td><span class="pill added">added (crate)</span></td><td>one read replaces the lock flag + retained bytes pair</td><td class="mono">5.8</td></tr><tr><td><code>VoteEngine::init</code> <span class="dim">(moonblokz-vote)</span></td><td class="mono"><code>&amp;mut Self</code></td><td><span class="pill modified">modified</span></td><td>loses its two parameters: the engine starts unparameterized</td><td class="mono">5.8 / R4</td></tr><tr><td><code>VoteEngine::clear</code> <span class="dim">(moonblokz-vote)</span></td><td class="mono"><code>()</code></td><td><span class="pill added">added</span></td><td>empty the working set with no parameters (FR3 / FR5)</td><td class="mono">5.8 / R4</td></tr><tr><td><code>VoteEngineError::NotParameterized</code> <span class="dim">(moonblokz-vote)</span></td><td class="mono">&#x2014;</td><td><span class="pill added">added</span></td><td>what every vote effect answers before <code>reset</code></td><td class="mono">5.8 / R4</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="acs">
+    <h2>Acceptance criteria &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>AC</th><th>What it requires</th><th>Where it lives</th><th>What covers it</th></tr></thead>
+      <tbody><tr><th scope="row">AC1</th><td>Dependency wiring; <code>chain_config.rs</code> deleted; still generic over the trait.</td><td><code>Cargo.toml</code>, <code>lib.rs</code></td><td>the suite compiles and runs against the real crate</td></tr><tr><th scope="row">AC2</th><td><code>FixedChainConfig</code> retired; code-baked defaults reproduce its constants.</td><td>every construction site</td><td><code>code_baked_defaults_reproduce_the_retired_stub</code></td></tr><tr><th scope="row">AC3</th><td>Every read through <code>active_configuration()</code>, inside the invocation that needs it.</td><td><code>block_size_limit</code>, <code>parent_recovery_intervals</code>, <code>vote_parameters</code></td><td><code>unconfigured_node_falls_back_to_the_framing_bound_and_idles</code></td></tr><tr><th scope="row">AC4</th><td>FR54 genesis: frame, sign, tentative-load, write, lock.</td><td><code>process_genesis</code></td><td><code>walking_skeleton_genesis_success</code>, <code>&#x2026;_refuses_storage_save_failure</code></td></tr><tr><th scope="row">AC5</th><td>FR17 re-keyed onto content equality.</td><td><code>intake::classify_block</code> step&#xA0;3</td><td><code>chain_config_matching_replay_proceeds</code>, <code>&#x2026;_mismatch_is_discarded</code>, <code>&#x2026;_gate_stands_down_without_configuration</code></td></tr><tr><th scope="row">AC6</th><td>Capacities supplied, not duplicated; one compile-time relation asserted.</td><td><code>BUILD_LIMITS</code> + <code>init</code></td><td>verified to fire: <code>SNAKE_CHAIN_LENGTH&#xA0;=&#xA0;65535</code> &#x2192; <code>E0080</code></td></tr><tr><th scope="row">AC7</th><td>Behaviour neutrality and gates.</td><td>&#x2014;</td><td>170 passed, clippy 0, dep-graph clean, miri 6</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">One <code>code-review</code> pass at high effort over the story diff, before this page.</p>
+    <article class="finding high"><header><span class="fid">F1</span><h4>The FR3 derivation could run on the inert vote baseline</h4><span class="state">fixed</span></header><p><code>run_processing_pass</code> resets the vote engine unconditionally and <code>evaluate_stopping_condition</code> reads no configuration, so an unconfigured joining node completing FR2 would derive its whole projection with <code>cap_threshold&#xA0;=&#xA0;1</code> instead of the chain's <code>200&#xA0;001</code>, then go <code>Ready</code> on it.</p><p class="res"><span class="lab">Resolution</span>The FR2 driver now also requires a loaded configuration &#x2014; gated in <code>receive_block</code>, not inside <code>run_processing_pass</code>, because a refusal there is a <code>ProcessingError</code> and would trigger FR5's block deletion. Pinned by <code>fr2_stays_collecting_without_configuration</code>.</p></article><article class="finding warn"><header><span class="fid">F2</span><h4>Genesis engaged the set-once durable lock before any storage write</h4><span class="state">fixed</span></header><p><code>load_durable</code> ran before <code>save_block(0)</code>, so a storage failure left the module locked and every retry was refused with <code>StorageNotEmpty</code> for the life of the process &#x2014; contradicting the method's own &#x201C;refusal leaves <code>self</code> unchanged&#x201D;.</p><p class="res"><span class="lab">Resolution</span><code>load_tentative</code> first (acceptance still refuses bad content before anything is retained), <code>promote_durable</code> after the last durable write &#x2014; which is what AC4's prose described all along.</p></article><article class="finding warn"><header><span class="fid">F4</span><h4>An uninitialized storage control plane bricked the bootstrap</h4><span class="state">fixed</span></header><p><code>set_chain_configuration</code> reads the control plane; <code>save_block</code> does not. On a backend that was never <code>init</code>ed both genesis blocks persisted, the configuration commit then failed, and the non-empty-chain guard turned away every retry for the life of the process &#x2014; two orphan blocks in storage and no configuration. Round&#xA0;1's tentative-then-promote fix keeps the <i>module</i> retryable, not the chain.</p><p class="res"><span class="lab">Resolution</span>The precondition is probed with the other pre-write guards (<code>StorageNotInitialized</code>), so the systematic case refuses before anything is written. The contract said &#x201C;a refusal never leaves a half-written chain&#x201D;; that was false for a mid-sequence I/O failure even before this story, and the doc now says so and points at Story&#xA0;5.10.</p></article><article class="finding warn"><header><span class="fid">F5</span><h4>Genesis could create a chain that rejects its own blocks</h4><span class="state">fixed</span></header><p>The registry admits any <code>block_size_limit</code> above <code>HEADER_SIZE</code>, so a founder may declare one smaller than the blocks this bootstrap frames. Nothing measured them against it: <code>process_genesis</code> returned <code>Ok</code>, every peer then refused Block&#xA0;#1 at Tier&#xA0;1 (<code>BlockTooLarge</code>) and the founder's own restart refused it at FR6. An exposure this story created &#x2014; while the stub answered, the limit <i>was</i> the framing constant.</p><p class="res"><span class="lab">Resolution</span>Both blocks are measured against the limit the just-loaded configuration declares, before any write (<code>GenesisBlockExceedsBlockSizeLimit</code>).</p></article><article class="finding info"><header><span class="fid">F6</span><h4>A test harness lent its capacities to a different chain</h4><span class="state">fixed</span></header><p>The <code>W&#xA0;=&#xA0;4</code> chain was handed a module built from <code>TestChain::BUILD_LIMITS</code>, whose window capacity is 16 &#x2014; precisely the drift <code>BUILD_LIMITS</code> exists to make unrepresentable.</p><p class="res"><span class="lab">Resolution</span>The fixtures take the receiving chain's own limits, and the harness has a <code>W4Chain</code> alias to name them.</p></article><article class="finding info"><header><span class="fid">F3</span><h4>Parent recovery is inert while a node holds no configuration</h4><span class="state">closed by R2</span></header><p>Nothing re-arms the bridge timer while unconfigured; recovery resumes only at the next admission.</p><p class="res"><span class="lab">Resolution</span>Ruled acceptable. The rationale and an explicit &#x201C;do not fix this into a pre-configuration cadence&#x201D; note now sit on <code>parent_recovery_intervals</code>.</p></article>
+  </section>
+
+  <section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Each card shows the whole changed item as a diff against <code>main</code>. Lines carrying a
+      <span style="color:var(--accent)">&#x25CF;</span> have a hover note.</p>
+    <section class="filesec" id="f-src-api-rs"><header class="fh"><h3>src/api.rs</h3><span class="badge">+556 / &#x2212;</span><p>the seam itself: capacities, the shared readers, genesis, the FR2 gate</p></header><article class="card" id="u-reject">
+  <header><p class="kicker">modified</p><h4><code>GenesisRejectReason</code></h4><div class="tags"><span class="tag mod">AC4</span><span class="tag fr">FR54</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>InitialChainConfigAlreadyStored</code> is replaced by <code>InitialChainConfigRejected</code>.</p>
+    <p><span class="lab">Why it matters</span>The old variant's cause is now the durable-lock guard, which answers <code>StorageNotEmpty</code>. The new one carries a failure the stub could not produce: FR8 acceptance refusing the content.</p>
+    <ul class="notes"><li>Five distinct module errors (malformed framing, unknown identifier, width mismatch, bytecode under a literal-only parameter, bound violation) collapse into this one variant.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> this is the story's one public API break; confirm the collapse of five acceptance failures into one variant is enough for a founder-facing diagnosis.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:77</div><div class="code"><div class="cl ctx">pub enum GenesisRejectReason {</div>
+<div class="cl ctx">    /// `local_node_id` was not `0`. Genesis is a node-zero-only operation</div>
+<div class="cl ctx">    /// (FR54).</div>
+<div class="cl ctx">    LocalNodeIdNotZero,</div>
+<div class="cl ctx">    /// The chain is not empty: this instance has already been bootstrapped</div>
+<div class="cl ctx">    /// (Block #0 present, or the initial chain-config already retained), so</div>
+<div class="cl ctx">    /// genesis must not run again and overwrite it. Walking-skeleton scope</div>
+<div class="cl ctx">    /// checks the in-memory chain state; detecting a non-empty *persisted*</div>
+<div class="cl ctx">    /// store on reboot is Story 5.6.</div>
+<div class="cl ctx">    StorageNotEmpty,</div>
+<div class="cl del">    /// `initial_chain_config_bytes` would not fit in the Block #1</div>
+<div class="cl del">    /// chain-config payload.</div>
+<div class="cl add">    /// `initial_chain_config_bytes` plus its content-signature trailer would</div>
+<div class="cl add">    /// not fit in the Block #1 chain-config payload.</div>
+<div class="cl ctx">    InitialChainConfigTooLarge,</div>
+<div class="cl del">    /// The initial chain-config payload has already been retained and must</div>
+<div class="cl del">    /// not be overwritten.</div>
+<div class="cl del" data-tip="Removed: retention is gone; a second genesis is now caught by the FR8 lock guard.">    InitialChainConfigAlreadyStored,</div>
+<div class="cl add">    /// The configuration module refused the genesis content (FR8 acceptance:</div>
+<div class="cl add">    /// malformed framing, an unknown identifier, a width mismatch, a bytecode</div>
+<div class="cl add">    /// value under a literal-only parameter, or a bound violation). The chain</div>
+<div class="cl add">    /// is not bootstrapped; nothing is written.</div>
+<div class="cl add" data-tip="New: the configuration module refused the genesis content (FR8 acceptance).">    InitialChainConfigRejected,</div>
+<div class="cl ctx">    /// Block #0 or Block #1 could not be persisted through the storage seam,</div>
+<div class="cl ctx">    /// so genesis must not report success.</div>
+<div class="cl ctx">    StorageSaveFailed,</div>
+<div class="cl add">    /// The storage control plane is not initialized, so the FR54 durable</div>
+<div class="cl add">    /// configuration could not be committed. Checked **before** any write,</div>
+<div class="cl add">    /// because `save_block` does not need the control plane and</div>
+<div class="cl add">    /// `set_chain_configuration` does: without the check the two genesis</div>
+<div class="cl add">    /// blocks would persist and the configuration would not, leaving a chain</div>
+<div class="cl add">    /// no retry can complete.</div>
+<div class="cl add">    StorageNotInitialized,</div>
+<div class="cl add">    /// A genesis block is larger than the block-size limit the genesis</div>
+<div class="cl add">    /// configuration itself declares, so every peer would reject it at Tier 1</div>
+<div class="cl add">    /// and the chain would be unusable from its first block.</div>
+<div class="cl add">    GenesisBlockExceedsBlockSizeLimit,</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="u-limits">
+  <header><p class="kicker">added</p><h4><code>Blockchain::BUILD_LIMITS</code></h4><div class="tags"><span class="tag add">AC6</span><span class="tag fr">FR56</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One associated constant states this build's two &#xA7;6 capacities: the per-block spent-bit width and the active-chain capacity.</p>
+    <p><span class="lab">Why it matters</span>The module keeps no copy of these numbers &#x2014; its two acceptance checks read exactly what the caller handed <code>ChainConfiguration::new</code>. Publishing them here is what makes drift between the blockchain's arrays and the module's bounds unrepresentable rather than asserted.</p>
+    <ul class="notes"><li><code>SNAKE_CHAIN_LENGTH</code> is a <code>u32</code> const generic and the module's field is a <code>u16</code>: the inline <code>assert!</code> refuses a build where the cast would truncate.</li><li>Story&#xA0;5.11 changes the value passed here, not this seam.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:595</div><div class="code"><div class="cl add">    /// This build&#x27;s capacities, stated for the configuration module&#x27;s &#xA7;6</div>
+<div class="cl add">    /// acceptance checks &#x2014; the two bounds that crate cannot derive because the</div>
+<div class="cl add">    /// capacities live here (specification &#xA7;6, `BuildLimits`).</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Hand this to `ChainConfiguration::new` rather than restating the numbers</div>
+<div class="cl add">    /// at the construction site: the module keeps no copy of them, so the two &#xA7;6</div>
+<div class="cl add">    /// checks read exactly what this constant says, and drift between the</div>
+<div class="cl add">    /// blockchain&#x27;s arrays and the module&#x27;s bounds stays unrepresentable.</div>
+<div class="cl add">    ///</div>
+<div class="cl add" data-tip="SPENT_BITS_BYTES * 8 = 256 bits: the capacity a chain&#x27;s max_block_utxo_output must fit inside.">    /// - `utxo_unspent_bits` &#x2014; `SPENT_BITS_BYTES * 8`, the per-block spent-bit</div>
+<div class="cl add">    ///   width of `BlockEntry` (Story 4.1 fixes the field at 32 bytes).</div>
+<div class="cl add" data-tip="Before Story 5.11 the window length is the capacity.">    /// - `snake_chain_length_max` &#x2014; `SNAKE_CHAIN_LENGTH`. Before Story 5.11 the</div>
+<div class="cl add">    ///   window length *is* the capacity; 5.11 changes the value passed here,</div>
+<div class="cl add">    ///   not this seam.</div>
+<div class="cl add">    pub const BUILD_LIMITS: BuildLimits = BuildLimits {</div>
+<div class="cl add" data-tip="SPENT_BITS_BYTES * 8 = 256 bits: the capacity a chain&#x27;s max_block_utxo_output must fit inside.">        utxo_unspent_bits: (SPENT_BITS_BYTES * 8) as u16,</div>
+<div class="cl add" data-tip="Before Story 5.11 the window length is the capacity.">        snake_chain_length_max: {</div>
+<div class="cl add">            assert!(</div>
+<div class="cl add">                SNAKE_CHAIN_LENGTH &lt;= u16::MAX as u32,</div>
+<div class="cl add" data-tip="Monomorphization-time refusal of a truncating cast.">                &quot;SNAKE_CHAIN_LENGTH must fit the configuration module&#x27;s u16 capacity&quot;</div>
+<div class="cl add">            );</div>
+<div class="cl add">            SNAKE_CHAIN_LENGTH as u16</div>
+<div class="cl add">        },</div>
+<div class="cl add">    };</div></div></div>
+</article>
+<article class="card" id="u-init">
+  <header><p class="kicker">modified</p><h4><code>Blockchain::init</code> &#x2014; the const assert, and no configuration read</h4><div class="tags"><span class="tag mod">AC6</span><span class="tag mod">R4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>init</code> gains the compile-time check on <code>BUILD_LIMITS</code> and stops reading the configuration altogether: the vote engine is constructed unparameterized.</p>
+    <p><span class="lab">Why it matters</span><code>limits_are_expressible</code> is the relation the module cannot check for itself: it owns the parameter widths, this crate owns the capacities. If a capacity is ever raised to the top of its parameter's declared width, a bound violation stops being representable and the module's check goes quiet &#x2014; this refuses the build instead.</p>
+    <ul class="notes"><li>Monomorphization-time, like <code>ChainHeadsTable::init</code>'s own const assert: invisible to <code>cargo check</code> while it passes, which is why it was verified by deliberately breaking it.</li></ul><p class="scrutiny info"><span class="glyph">i</span><span><b>Verify:</b> verified to fire &#x2014; a <code>SNAKE_CHAIN_LENGTH&#xA0;=&#xA0;65535</code> instantiation fails with <code>E0080: evaluation panicked</code>. The probe was removed afterwards.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:692</div><div class="code"><div class="cl del">        // Read the FR37 vote parameters from the config before it is moved into</div>
+<div class="cl del">        // the slot (the config is still owned here; no field is read before write).</div>
+<div class="cl del" data-tip="Removed: construction no longer needs the FR37 values.">        let vote_scale = chain_config.vote_scale();</div>
+<div class="cl del">        let vote_interest = chain_config.vote_interest();</div>
+<div class="cl add">        // The two &#xA7;6 capacities this build states to the configuration module</div>
+<div class="cl add">        // must leave a bound violation expressible in each parameter&#x27;s declared</div>
+<div class="cl add">        // width, or the module&#x27;s acceptance check goes quiet (see</div>
+<div class="cl add">        // [`Self::BUILD_LIMITS`]). Monomorphization-time, like</div>
+<div class="cl add">        // `ChainHeadsTable::init`&#x27;s own const assert: invisible to `cargo check`</div>
+<div class="cl add">        // while it passes.</div>
+<div class="cl add" data-tip="AC6&#x27;s compile-time relation; fires at monomorphization, not at cargo check.">        const { assert!(limits_are_expressible(Self::BUILD_LIMITS)) };</div>
+<div class="cl add"> </div>
+<div class="cl ctx">        let p = slot.as_mut_ptr();</div>
+<div class="cl ctx">        // SAFETY: `p` is derived from a live `&amp;mut MaybeUninit&lt;Self&gt;`, so it</div>
+<div class="cl ctx">        // is non-null, aligned, valid for writes of `Self` and not aliased.</div>
+<div class="cl ctx">        // Every field is written exactly once below and none is read before</div>
+<div class="cl ctx">        // its write; the nested tables are initialized through their own safe</div>
+<div class="cl ctx">        // `init`, each handed a `&amp;mut MaybeUninit&lt;_&gt;` view of its field.</div>
+<div class="cl ctx">        unsafe {</div>
+<div class="cl ctx">            (&amp;raw mut (*p).crypto).write(crypto);</div>
+<div class="cl ctx">            (&amp;raw mut (*p).storage).write(storage);</div>
+<div class="cl ctx">            (&amp;raw mut (*p).chain_config).write(chain_config);</div>
+<div class="cl ctx">            (&amp;raw mut (*p).local_node_id).write(local_node_id);</div>
+<div class="cl ctx">            (&amp;raw mut (*p).node_zero_public_key).write(node_zero_public_key);</div>
+<div class="cl ctx">            (&amp;raw mut (*p).prng).write(Prng::new(prng_seed));</div>
+<div class="cl ctx">            (&amp;raw mut (*p).lifecycle_phase).write(LifecyclePhase::Collecting);</div>
+<div class="cl ctx">            BlockTable::init(field_slot(&amp;raw mut (*p).blocks));</div>
+<div class="cl ctx">            ChainHeadsTable::init(field_slot(&amp;raw mut (*p).chain_heads));</div>
+<div class="cl ctx">            // SoA + vote registry init in place (never a MAX_NODES-scaled stack</div>
+<div class="cl ctx">            // temporary &#x2014; Epic-4-retro &#xA7;8 RAM watch-item).</div>
+<div class="cl ctx">            NodeInfoState::init(field_slot(&amp;raw mut (*p).node_info));</div>
+<div class="cl del">            VoteEngine::init(</div>
+<div class="cl del">                field_slot(&amp;raw mut (*p).vote_engine),</div>
+<div class="cl del">                vote_scale,</div>
+<div class="cl del">                vote_interest,</div>
+<div class="cl del">            );</div>
+<div class="cl add">            // Unparameterized: the FR37 values are chain configuration, which a</div>
+<div class="cl add">            // node need not hold yet. `reset_vote_engine` supplies them the</div>
+<div class="cl add">            // moment one is loaded; until then every vote effect refuses with</div>
+<div class="cl add">            // `VoteEngineError::NotParameterized`.</div>
+<div class="cl add" data-tip="Unparameterized (R4): reset_vote_engine supplies the FR37 values once a configuration exists.">            VoteEngine::init(field_slot(&amp;raw mut (*p).vote_engine));</div></div></div>
+</article>
+<article class="card" id="u-reset">
+  <header><p class="kicker">modified</p><h4><code>Blockchain::reset_vote_engine</code></h4><div class="tags"><span class="tag mod">R4</span><span class="tag fr">FR3 / FR5 / FR37</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The one seam that parameterizes the vote engine &#x2014; and the one that has to answer for a node holding no configuration.</p>
+    <p><span class="lab">Why it matters</span>With a configuration it parameterizes and empties in one call. Without one it still empties, because FR3/FR5 demand a clean working set either way, but leaves the engine <b>unparameterized</b>: a vote effect reached from here then refuses instead of computing on a value nobody chose (R4).</p>
+    <ul class="notes"><li>Three callers today: <code>process_genesis</code> after the durable load, the FR5 recovery, and the entry of <code>run_processing_pass</code>. <b>Story&#xA0;5.9 must add a fourth</b> after its tentative load.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:1438</div><div class="code"><div class="cl ctx">    fn reset_vote_engine(&amp;mut self) {</div>
+<div class="cl del">        let vote_scale = self.chain_config.vote_scale();</div>
+<div class="cl del">        let vote_interest = self.chain_config.vote_interest();</div>
+<div class="cl del">        self.vote_engine.reset(vote_scale, vote_interest);</div>
+<div class="cl add">        match self.chain_config.active_configuration() {</div>
+<div class="cl add">            // FR37 parameters from the chain, and an empty working set.</div>
+<div class="cl add" data-tip="The chain&#x27;s FR37 values, read through the handle at the moment they are needed.">            Some(config) =&gt; self</div>
+<div class="cl add">                .vote_engine</div>
+<div class="cl add">                .reset(config.vote_scale(), config.vote_interest()),</div>
+<div class="cl add">            // No configuration to parameterize with &#x2014; but the working set must</div>
+<div class="cl add">            // still be clean (FR3 / FR5), and the engine stays unparameterized,</div>
+<div class="cl add">            // so a vote effect reached from here refuses rather than computing</div>
+<div class="cl add">            // on a value nobody chose.</div>
+<div class="cl add" data-tip="Clean working set without parameters; the engine stays unusable until one arrives.">            None =&gt; self.vote_engine.clear(),</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="u-blocksize">
+  <header><p class="kicker">added</p><h4><code>Blockchain::block_size_limit</code></h4><div class="tags"><span class="tag add">AC3</span><span class="tag fr">FR6 / FR9</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Ruling R1 in code: the chain's limit once a configuration is loaded, the framing bound until then.</p>
+    <p><span class="lab">Why it matters</span>Both readers of this value &#x2014; the Tier&#xA0;1 intake gate and the FR6 full-chain check &#x2014; go through it, so the fallback is decided once. A larger block cannot be framed at all, so the fallback is a structural ceiling every build shares, not a per-build value standing in for a chain-governed one.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:2621</div><div class="code"><div class="cl add">    /// The block-size limit in force: the chain&#x27;s value once a configuration is</div>
+<div class="cl add">    /// loaded, and the framing bound `MAX_BLOCK_SIZE` until then.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// The fallback is not a policy choice standing in for a chain value &#x2014; it is</div>
+<div class="cl add">    /// the structural ceiling every node shares (a larger block cannot be framed</div>
+<div class="cl add">    /// at all), so no two builds can diverge on it, which is what specification</div>
+<div class="cl add">    /// &#xA7;6 forbids of per-build fallbacks. It keeps intake alive in the window</div>
+<div class="cl add">    /// before a node holds a configuration; without it a joining node could</div>
+<div class="cl add">    /// admit no block, including the very chain-config block that would end the</div>
+<div class="cl add">    /// window. (Ruled by the Project Lead, 2026-09-19.)</div>
+<div class="cl add">    fn block_size_limit(&amp;self) -&gt; u16 {</div>
+<div class="cl add">        self.chain_config</div>
+<div class="cl add">            .active_configuration()</div>
+<div class="cl add" data-tip="The R1 fallback: structural, identical on every node, so no two builds can diverge on it.">            .map_or(MAX_BLOCK_SIZE as u16, |config| config.block_size_limit())</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-recovery">
+  <header><p class="kicker">added</p><h4><code>Blockchain::parent_recovery_intervals</code></h4><div class="tags"><span class="tag add">AC3</span><span class="tag fr">FR19 / FR46</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The scheduler's two intervals, or <code>None</code> &#x2014; which makes <code>on_tick</code> and <code>next_parent_recovery_call</code> answer <code>Idle</code>.</p>
+    <p><span class="lab">Why it matters</span>A cadence is chain-governed through and through, so there is no structural value to fall back on. The doc-comment carries ruling R2 and an explicit instruction not to invent one later.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> this is the ruling's whole surface: while unconfigured, a node with a Stored head asks no one for the missing parent, and nothing wakes it on a timer.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:2637</div><div class="code"><div class="cl add">    /// The FR19/FR46 parent-recovery intervals as `(min_emit, per_head_retry)`,</div>
+<div class="cl add">    /// or `None` while no configuration is loaded.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// Unlike the block-size limit there is no structural value to fall back on:</div>
+<div class="cl add">    /// a cadence is chain-governed through and through, so specification &#xA7;5.2</div>
+<div class="cl add">    /// applies unchanged &#x2014; the step that needs the configuration does not run,</div>
+<div class="cl add">    /// and the scheduler stays idle until one is loaded.</div>
+<div class="cl add">    ///</div>
+<div class="cl add" data-tip="R2 recorded at the seam so a later reader does not reintroduce a per-build cadence.">    /// **Do not &quot;fix&quot; this into a pre-configuration cadence.** The consequence</div>
+<div class="cl add">    /// is understood and accepted (Project Lead, 2026-09-19): while unconfigured</div>
+<div class="cl add">    /// both [`Self::on_tick`] and [`Self::receive_block`] answer</div>
+<div class="cl add">    /// `NextCall::Idle`, so the bridge holds no deadline and recovery resumes</div>
+<div class="cl add">    /// not on a timer but at the first admission after a configuration lands &#x2014;</div>
+<div class="cl add">    /// and a configuration must eventually arrive to move the node forward at</div>
+<div class="cl add">    /// all, which is the same event that tips this. Inventing a cadence here</div>
+<div class="cl add">    /// would be a per-build value standing in for a chain-governed one, which is</div>
+<div class="cl add">    /// exactly what the configuration specification &#xA7;6 forbids.</div>
+<div class="cl add" data-tip="Both scheduler entry points read this one Option.">    fn parent_recovery_intervals(&amp;self) -&gt; Option&lt;(u64, u64)&gt; {</div>
+<div class="cl add">        self.chain_config.active_configuration().map(|config| {</div>
+<div class="cl add">            (</div>
+<div class="cl add">                config.parent_recovery_min_emit_interval_ms() as u64,</div>
+<div class="cl add">                config.parent_recovery_per_head_retry_interval_ms() as u64,</div>
+<div class="cl add">            )</div>
+<div class="cl add">        })</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="u-ontick">
+  <header><p class="kicker">modified</p><h4><code>Blockchain::on_tick</code></h4><div class="tags"><span class="tag mod">AC3</span><span class="tag fr">FR19 / FR46</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The two direct accessor reads become one <code>let&#x2011;else</code> over the shared helper.</p>
+    <p><span class="lab">Why it matters</span>With no configuration the tick emits nothing and schedules nothing &#x2014; the visible half of R2.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:2419</div><div class="code"><div class="cl ctx">    pub fn on_tick(&amp;mut self, now: u64) -&gt; CallResult&lt;TickOutcome&gt; {</div>
+<div class="cl del">        let min_emit = self.chain_config.parent_recovery_min_emit_interval_ms();</div>
+<div class="cl del">        let per_head_retry = self</div>
+<div class="cl del">            .chain_config</div>
+<div class="cl del">            .parent_recovery_per_head_retry_interval_ms();</div>
+<div class="cl add" data-tip="No configuration -&gt; no cadence -&gt; the tick is a no-op.">        let Some((min_emit, per_head_retry)) = self.parent_recovery_intervals() else {</div>
+<div class="cl add" data-tip="Nothing emitted and no deadline handed to the bridge.">            return (TickOutcome::Idle, NextCall::Idle);</div>
+<div class="cl add">        };</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">        let cooldown_cleared = self</div>
+<div class="cl ctx">            .last_parent_request_emit_timestamp</div>
+<div class="cl ctx">            .saturating_add(min_emit)</div>
+<div class="cl ctx">            &lt;= now;</div>
+<div class="cl ctx">        let outcome = if cooldown_cleared {</div>
+<div class="cl ctx">            match self</div>
+<div class="cl ctx">                .chain_heads</div>
+<div class="cl ctx">                .select_parent_recovery(&amp;self.blocks, now, per_head_retry)</div>
+<div class="cl ctx">            {</div>
+<div class="cl ctx">                Some((slot, request)) =&gt; {</div>
+<div class="cl ctx">                    self.chain_heads.mark_requested(slot, now);</div>
+<div class="cl ctx">                    self.last_parent_request_emit_timestamp = now;</div>
+<div class="cl ctx">                    TickOutcome::SendParentRecoveryRequest(request)</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">                None =&gt; TickOutcome::Idle,</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        } else {</div>
+<div class="cl ctx">            TickOutcome::Idle</div>
+<div class="cl ctx">        };</div>
+<div class="cl ctx">        (outcome, self.next_parent_recovery_call())</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="u-nextcall">
+  <header><p class="kicker">modified</p><h4><code>Blockchain::next_parent_recovery_call</code></h4><div class="tags"><span class="tag mod">AC3</span><span class="tag fr">FR46</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Same helper, same early return: no configuration, no deadline.</p>
+    <p><span class="lab">Why it matters</span>This is the function <code>receive_block</code> also returns through, so an unconfigured node hands the bridge <code>Idle</code> on every path &#x2014; the sharpened consequence behind finding F3.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:2492</div><div class="code"><div class="cl ctx">    fn next_parent_recovery_call(&amp;self) -&gt; NextCall {</div>
+<div class="cl del">        let per_head_retry = self</div>
+<div class="cl del">            .chain_config</div>
+<div class="cl del">            .parent_recovery_per_head_retry_interval_ms();</div>
+<div class="cl add" data-tip="The same gate as on_tick, so both AR4 answers agree.">        let Some((min_emit, per_head_retry)) = self.parent_recovery_intervals() else {</div>
+<div class="cl add" data-tip="F3: nothing re-arms the bridge until a configuration loads.">            return NextCall::Idle;</div>
+<div class="cl add">        };</div>
+<div class="cl ctx">        match self.chain_heads.earliest_recovery_deadline(per_head_retry) {</div>
+<div class="cl ctx">            Some(head_ready) =&gt; {</div>
+<div class="cl del">                let min_emit = self.chain_config.parent_recovery_min_emit_interval_ms();</div>
+<div class="cl ctx">                let cooldown_clear = self</div>
+<div class="cl ctx">                    .last_parent_request_emit_timestamp</div>
+<div class="cl ctx">                    .saturating_add(min_emit);</div>
+<div class="cl ctx">                NextCall::At(head_ready.max(cooldown_clear))</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">            None =&gt; NextCall::Idle,</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="u-guard">
+  <header><p class="kicker">modified</p><h4><code>process_genesis</code> &#x2014; the re-genesis guard</h4><div class="tags"><span class="tag mod">AC4</span><span class="tag fr">FR8 / FR54</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The guard reads the FR8 durable lock instead of a retention flag.</p>
+    <p><span class="lab">Why it matters</span>&#x201C;Already bootstrapped&#x201D; is now a real state the module owns, and it is set-once: the module itself would refuse the second load.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:834</div><div class="code"><div class="cl ctx">        // Genesis is only valid on a fresh chain. Re-running it would overwrite</div>
+<div class="cl del">        // an existing Block #0 / retained chain-config.</div>
+<div class="cl del" data-tip="Removed: the stub&#x27;s retention flag.">        if self.blocks.len() != 0 || self.chain_config.initial_chain_config_bytes().is_some() {</div>
+<div class="cl add">        // an existing Block #0, and FR54&#x27;s lock is set-once &#x2014; the module itself</div>
+<div class="cl add">        // would refuse the second load, so the guard reads the lock rather than</div>
+<div class="cl add">        // a retention flag.</div>
+<div class="cl add" data-tip="The FR8 lock is the authoritative &#x27;already bootstrapped&#x27; signal.">        if self.blocks.len() != 0 || self.chain_config.is_durable_locked() {</div>
+<div class="cl ctx">            return Err(GenesisRejectReason::StorageNotEmpty);</div>
+<div class="cl ctx">        }</div></div></div>
+</article>
+<article class="card" id="u-preflight">
+  <header><p class="kicker">added</p><h4><code>process_genesis</code> &#x2014; the control-plane probe</h4><div class="tags"><span class="tag add">F4</span><span class="tag fr">FR54</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A read of the storage control plane, with the other pre-write guards.</p>
+    <p><span class="lab">Why it matters</span><code>set_chain_configuration</code> needs the control plane and <code>save_block</code> does not, so an uninitialized backend used to persist both blocks and then refuse the configuration &#x2014; after which the non-empty-chain guard turned away every retry. The probe puts that failure back where the method's contract says failures happen: before anything is written.</p>
+    <p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> this closes the <i>systematic</i> case only. A backend that accepts Block&#xA0;#0 and then fails on Block&#xA0;#1 still leaves a partial chain, and the retry is still refused &#x2014; named in the contract and handed to Story&#xA0;5.10.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:842</div><div class="code"><div class="cl add">        // The durable configuration commit below needs the storage control</div>
+<div class="cl add">        // plane; `save_block` does not. Probing it here keeps the method&#x27;s</div>
+<div class="cl add">        // contract (&quot;all non-persistence checks run before any storage write&quot;):</div>
+<div class="cl add">        // without the probe an uninitialized backend persists both blocks, then</div>
+<div class="cl add">        // refuses the configuration, and every retry is turned away by the</div>
+<div class="cl add">        // non-empty-chain guard above &#x2014; a node that can never bootstrap.</div>
+<div class="cl add" data-tip="The cheapest read that proves the durable seam below can succeed.">        if self.storage.load_control_data().is_err() {</div>
+<div class="cl add">            return Err(GenesisRejectReason::StorageNotInitialized);</div>
+<div class="cl add">        }</div></div></div>
+</article>
+<article class="card" id="u-genesis">
+  <header><p class="kicker">modified</p><h4><code>Blockchain::process_genesis</code> &#x2014; framing and acceptance</h4><div class="tags"><span class="tag mod">AC4</span><span class="tag fr">FR54 / FR7</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Retention becomes framing: the raw content is wrapped as content&#xA0;+&#xA0;node-#0 content signature, then loaded <b>tentatively</b> so acceptance runs before anything is retained.</p>
+    <p><span class="lab">Why it matters</span>At genesis the local key <i>is</i> node&#xA0;#0's key, so this is the one place the signature can be produced. Every peer reads that trailer as the FR7 Tier&#xA0;1 trust-anchor check (Story&#xA0;5.9), and the module's acceptance walk reads the content region.</p>
+    <ul class="notes"><li>The capacity check is now the framing's own: content plus <code>SIGNATURE_SIZE</code> must fit <code>MAX_PAYLOAD_SIZE</code>.</li><li>Tentative, not durable: see the next card and finding F2.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:854</div><div class="code"><div class="cl del">        let node_zero_public_key = *self.crypto.public_key().serialize();</div>
+<div class="cl add">        // FR54 framing: Block #1&#x27;s payload is the content region followed by the</div>
+<div class="cl add">        // node-#0 content signature (the Story 5.7 envelope). Framed here rather</div>
+<div class="cl add">        // than taken framed, because the signature is node #0&#x27;s and this is the</div>
+<div class="cl add">        // one place that key is the local one.</div>
+<div class="cl add">        let content_len = initial_chain_config_bytes.len();</div>
+<div class="cl add" data-tip="The framing&#x27;s capacity check replaces the stub&#x27;s retention bound.">        let Some(payload_len) = content_len</div>
+<div class="cl add">            .checked_add(SIGNATURE_SIZE)</div>
+<div class="cl add">            .filter(|len| *len &lt;= MAX_PAYLOAD_SIZE)</div>
+<div class="cl add">        else {</div>
+<div class="cl add">            return Err(GenesisRejectReason::InitialChainConfigTooLarge);</div>
+<div class="cl add">        };</div>
+<div class="cl add">        let mut payload = [0u8; MAX_PAYLOAD_SIZE];</div>
+<div class="cl add">        payload[..content_len].copy_from_slice(initial_chain_config_bytes);</div>
+<div class="cl add">        payload[content_len..payload_len]</div>
+<div class="cl add" data-tip="FR54: node #0 signs the content region; the trailer is what FR7 will verify.">            .copy_from_slice(self.crypto.sign(initial_chain_config_bytes).serialize());</div>
+<div class="cl add">        let chain_config_payload = &amp;payload[..payload_len];</div>
+<div class="cl add"> </div>
+<div class="cl add">        // Tentative first: acceptance runs inside the load and before anything</div>
+<div class="cl add">        // is retained, so a content refusal leaves the module exactly as it was</div>
+<div class="cl add">        // and this call writes nothing. The **durable** lock is engaged only</div>
+<div class="cl add">        // after the last storage write succeeds (below) &#x2014; FR54&#x27;s lock is</div>
+<div class="cl add">        // set-once, and a module locked by a call that then failed on storage</div>
+<div class="cl add">        // would refuse every retry, with `StorageNotEmpty`, for the life of the</div>
+<div class="cl add">        // process. A tentative left behind by a failed genesis is harmless: the</div>
+<div class="cl add">        // next attempt replaces it.</div>
+<div class="cl ctx">        self.chain_config</div>
+<div class="cl del" data-tip="Removed: the stub validated nothing and merely retained bytes.">            .store_initial_chain_config_bytes(initial_chain_config_bytes)</div>
+<div class="cl del">            .map_err(|err| match err {</div>
+<div class="cl del">                ChainConfigError::InitialChainConfigTooLarge =&gt; {</div>
+<div class="cl del">                    GenesisRejectReason::InitialChainConfigTooLarge</div>
+<div class="cl del">                }</div>
+<div class="cl del">                ChainConfigError::InitialChainConfigAlreadyStored =&gt; {</div>
+<div class="cl del">                    GenesisRejectReason::InitialChainConfigAlreadyStored</div>
+<div class="cl del">                }</div>
+<div class="cl del">            })?;</div>
+<div class="cl add" data-tip="F2&#x27;s fix: acceptance runs here, the set-once lock does not.">            .load_tentative(chain_config_payload)</div>
+<div class="cl add">            .map_err(|_| GenesisRejectReason::InitialChainConfigRejected)?;</div></div></div>
+</article>
+<article class="card" id="u-sizecheck">
+  <header><p class="kicker">added</p><h4><code>process_genesis</code> &#x2014; the blocks must fit the chain's own limit</h4><div class="tags"><span class="tag add">F5</span><span class="tag fr">FR6 / FR9</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Both genesis blocks are measured against the <code>block_size_limit</code> the configuration they carry declares.</p>
+    <p><span class="lab">Why it matters</span>The registry admits any limit above <code>HEADER_SIZE</code>, so a founder can legally declare one smaller than the blocks this bootstrap frames. Without the check the chain is created and then refused by every node that sees it &#x2014; including, after a restart, its author.</p>
+    <ul class="notes"><li>The limit is readable here because the configuration was loaded tentatively a few lines earlier; this is the first use of <code>block_size_limit()</code> on the genesis path.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:965</div><div class="code"><div class="cl add">        // Both blocks must fit the block-size limit **the genesis configuration</div>
+<div class="cl add">        // itself declares**, which is a chain value now rather than the framing</div>
+<div class="cl add">        // constant it was while the stub answered. The registry admits anything</div>
+<div class="cl add">        // above `HEADER_SIZE`, so a founder can legally declare a limit smaller</div>
+<div class="cl add">        // than the blocks this bootstrap produces &#x2014; and then every peer refuses</div>
+<div class="cl add">        // Block #1 at Tier 1 (`BlockTooLarge`) and the founder&#x27;s own restart</div>
+<div class="cl add">        // refuses it again at FR6. Checked before any write: a chain that cannot</div>
+<div class="cl add">        // carry its own genesis must not be created.</div>
+<div class="cl add" data-tip="The chain&#x27;s own value, not the framing bound: the configuration is loaded by now.">        let block_size_limit = self.block_size_limit() as usize;</div>
+<div class="cl add" data-tip="Block #0 is checked too: a small enough limit refuses the registration block as well.">        if block_0.len() &gt; block_size_limit || block_1.len() &gt; block_size_limit {</div>
+<div class="cl add">            return Err(GenesisRejectReason::GenesisBlockExceedsBlockSizeLimit);</div>
+<div class="cl add">        }</div></div></div>
+</article>
+<article class="card" id="u-promote">
+  <header><p class="kicker">added</p><h4><code>process_genesis</code> &#x2014; the durable seam and the lock</h4><div class="tags"><span class="tag add">AC4</span><span class="tag fr">FR54</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>After both blocks are persisted, Block&#xA0;#1 goes through <code>set_chain_configuration</code> and only then is the configuration promoted to the FR8 durable lock.</p>
+    <p><span class="lab">Why it matters</span>The blockchain owns the storage handle, so the durable commit belongs on this side of the seam (configuration specification &#xA7;8.2). Promoting last is finding F2's fix: a lock engaged before a failed write would refuse every retry for the life of the process.</p>
+    <ul class="notes"><li><code>promote_durable</code> can only fail with <code>NotLoaded</code> or <code>DurableLocked</code>, and the load above plus the guard at the top rule both out.</li><li><code>reset_vote_engine()</code> re-reads FR37 now that the module answers.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> a failure between the two <code>save_block</code> calls still leaves <code>blocks.len()&#xA0;!=&#xA0;0</code>, and the guard refuses a retry on that. Pre-existing, but this story is where the retry story became visible.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:1009</div><div class="code"><div class="cl add">        // The durable chain-configuration seam (FR54): the blockchain owns the</div>
+<div class="cl add">        // storage handle, so the durable commit is made here rather than by the</div>
+<div class="cl add">        // configuration module (configuration specification &#xA7;8.2).</div>
+<div class="cl add">        self.storage</div>
+<div class="cl add" data-tip="AC4&#x27;s durable seam; the blockchain calls storage, the module never does.">            .set_chain_configuration(&amp;block_1)</div>
+<div class="cl add">            .map_err(|_| GenesisRejectReason::StorageSaveFailed)?;</div>
+<div class="cl add">        // Every durable write has succeeded: promote the tentative to FR54&#x27;s</div>
+<div class="cl add">        // set-once lock. `promote_durable` can only fail with `NotLoaded` or</div>
+<div class="cl add">        // `DurableLocked`, and the load above plus the guard at the top of this</div>
+<div class="cl add">        // method rule both out.</div>
+<div class="cl add">        self.chain_config</div>
+<div class="cl add" data-tip="The set-once FR8 lock, engaged only after every durable write succeeded.">            .promote_durable()</div>
+<div class="cl add">            .map_err(|_| GenesisRejectReason::InitialChainConfigRejected)?;</div>
+<div class="cl add">        // The engine was constructed on the inert baseline while the module held</div>
+<div class="cl add">        // no configuration (see `vote_parameters`); it now has FR37 values.</div>
+<div class="cl add" data-tip="The engine leaves the inert baseline the moment a configuration exists.">        self.reset_vote_engine();</div></div></div>
+</article>
+<article class="card" id="u-fr2">
+  <header><p class="kicker">modified</p><h4><code>receive_block</code> &#x2014; the FR2 driver gate</h4><div class="tags"><span class="tag mod">F1</span><span class="tag fr">FR2 / FR3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Entering Processing now also requires a loaded configuration.</p>
+    <p><span class="lab">Why it matters</span>Self-review finding F1: the FR3 derivation reads the FR37 vote parameters, and <code>evaluate_stopping_condition</code> reads no configuration at all &#x2014; so without this an unconfigured node would derive its whole projection on the inert baseline and go <code>Ready</code> on it.</p>
+    <ul class="notes"><li>Gated here rather than inside <code>run_processing_pass</code>: a refusal there is a <code>ProcessingError</code>, which triggers FR5's block deletion &#x2014; punishing a block for the node's own missing configuration.</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> every other caller of <code>run_processing_pass</code> (Epic&#xA0;6 deep-zone re-derivation, Story&#xA0;5.10 restart) needs the same precondition; nothing enforces it structurally yet.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:1350</div><div class="code"><div class="cl add">        // The configuration is part of the gate (Story 5.8): the FR3 derivation</div>
+<div class="cl add">        // reads the FR37 vote parameters, so without a loaded configuration the</div>
+<div class="cl add">        // pass would run on `vote_parameters`&#x27; inert baseline and produce a</div>
+<div class="cl add">        // projection the node would then go `Ready` on. Specification &#xA7;5.2: the</div>
+<div class="cl add">        // block is simply not advanced past the last stage that needs no</div>
+<div class="cl add">        // configuration-derived parameter &#x2014; it stays admitted, the node stays</div>
+<div class="cl add">        // `Collecting`, and the next admission after a configuration loads</div>
+<div class="cl add">        // re-evaluates FR2 over the same tree. Gated here rather than inside</div>
+<div class="cl add">        // `run_processing_pass`, because a refusal there is a `ProcessingError`</div>
+<div class="cl add">        // and would trigger the FR5 recovery&#x27;s block deletion &#x2014; punishing a block</div>
+<div class="cl add">        // for the node&#x27;s own missing configuration.</div>
+<div class="cl ctx">        if outcome == ReceiveBlockOutcome::AcceptedSilently</div>
+<div class="cl ctx">            &amp;&amp; self.lifecycle_phase == LifecyclePhase::Collecting</div>
+<div class="cl add" data-tip="F1&#x27;s gate: no configuration, no FR3 derivation.">            &amp;&amp; self.chain_config.active_configuration().is_some()</div>
+<div class="cl ctx">        {</div></div></div>
+</article>
+<article class="card" id="u-tier1">
+  <header><p class="kicker">modified</p><h4><code>Blockchain::tier1_admit</code></h4><div class="tags"><span class="tag mod">AC3</span><span class="tag fr">FR9</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One line: the Tier&#xA0;1 size gate reads the shared helper.</p>
+    <p><span class="lab">Why it matters</span>This is the call site R1 was ruled for &#x2014; it runs on every admitted block, including the chain-config block that ends the unconfigured window.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:1245</div><div class="code"><div class="cl del">        let block_size_limit = self.chain_config.block_size_limit();</div>
+<div class="cl add" data-tip="The R1 fallback applies here, on every admission.">        let block_size_limit = self.block_size_limit();</div></div></div>
+</article>
+<article class="card" id="u-fr6">
+  <header><p class="kicker">modified</p><h4><code>validate_block</code> &#x2014; the chain-config arm</h4><div class="tags"><span class="tag mod">AC5</span><span class="tag fr">FR6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The FR6 comparison moves from the whole payload to the content region.</p>
+    <p><span class="lab">Why it matters</span>Block&#xA0;#1's payload now carries a signature trailer, so a whole-payload comparison against the locked content would reject a faithful replay.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:2187</div><div class="code"><div class="cl ctx">            PAYLOAD_TYPE_CHAIN_CONFIG =&gt; {</div>
+<div class="cl ctx">                // AC6: every chain-config block must carry config content</div>
+<div class="cl ctx">                // byte-identical to the durable-locked configuration, when one is</div>
+<div class="cl del">                // present. Establishing the lock from the candidate (no lock yet)</div>
+<div class="cl del">                // and the FR7 content-signature are Story 5.6.</div>
+<div class="cl del">                if let Some(locked) = self.chain_config.initial_chain_config_bytes()</div>
+<div class="cl del">                    &amp;&amp; view.payload() != locked</div>
+<div class="cl add">                // present. The comparison is over the **content region**, not the</div>
+<div class="cl add">                // whole payload: the payload also carries the node-#0 content</div>
+<div class="cl add">                // signature, which the FR7 Tier-1 check owns (Story 5.9).</div>
+<div class="cl add">                // Establishing the lock from the candidate (no lock yet) is</div>
+<div class="cl add">                // Story 5.9 too. A payload whose envelope does not frame cannot</div>
+<div class="cl add">                // carry the locked content, so it is a mismatch.</div>
+<div class="cl add" data-tip="The module&#x27;s durable content is the comparand.">                if let Some(locked) = self.chain_config.durable_content()</div>
+<div class="cl add" data-tip="Content region vs content region; an unframed payload yields None and so mismatches.">                    &amp;&amp; view.chain_config().map(|config| config.content()) != Some(locked)</div>
+<div class="cl ctx">                {</div>
+<div class="cl ctx">                    return Err(invalid(ValidationReason::ChainConfigMismatch));</div>
+<div class="cl ctx">                }</div>
+<div class="cl del">            }</div></div></div>
+</article>
+<article class="card" id="u-accessor">
+  <header><p class="kicker">modified</p><h4>the crate-internal configuration accessor</h4><div class="tags"><span class="tag mod">AC5</span><span class="tag fr">FR8 / FR17</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Two accessors become one: the lock flag and the retained bytes were the same predicate twice.</p>
+    <p><span class="lab">Why it matters</span>The module answers with durable content exactly when the lock is held, so the FR17 gate needs one read. AC5 asks for both accessors; keeping both would have been redundancy the embedded-minimalism rule forbids.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/api.rs:2611</div><div class="code"><div class="cl del">    /// FR8 durable-lock state of the chain-config (via the FR56 seam).</div>
+<div class="cl del" data-tip="Removed: the same predicate as durable_content().is_some().">    pub(crate) fn is_chain_config_durable_locked(&amp;self) -&gt; bool {</div>
+<div class="cl del">        self.chain_config.is_durable_locked()</div>
+<div class="cl add">    /// The durable-locked chain-config **content** &#x2014; the FR17 comparand &#x2014; or</div>
+<div class="cl add">    /// `None` until the configuration is durably locked.</div>
+<div class="cl add">    ///</div>
+<div class="cl add">    /// One accessor, not two: the module returns `Some` here exactly when</div>
+<div class="cl add">    /// `is_durable_locked()` is true, so reading both would be the same</div>
+<div class="cl add">    /// predicate twice.</div>
+<div class="cl add" data-tip="One read: Some exactly when the configuration is durably locked.">    pub(crate) fn durable_chain_config_content(&amp;self) -&gt; Option&lt;&amp;[u8]&gt; {</div>
+<div class="cl add">        self.chain_config.durable_content()</div>
+<div class="cl ctx">    }</div>
+<div class="cl del"> </div>
+<div class="cl del">    /// The durable-locked chain-config payload bytes, if any have been retained</div>
+<div class="cl del">    /// (the FR17 content-mismatch comparand). `None` before genesis retention.</div>
+<div class="cl del">    pub(crate) fn locked_chain_config_bytes(&amp;self) -&gt; Option&lt;&amp;[u8]&gt; {</div>
+<div class="cl del">        self.chain_config.initial_chain_config_bytes()</div>
+<div class="cl del">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-moonblokz-vote-src-lib-rs"><header class="fh"><h3>moonblokz-vote/src/lib.rs</h3><span class="badge">PR #3</span><p>the engine is constructed unparameterized (R4)</p></header><article class="card" id="v-error">
+  <header><p class="kicker">modified</p><h4><code>VoteEngineError</code></h4><div class="tags"><span class="tag mod">R4</span><span class="tag fr">FR37</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One new variant: the engine has no FR37 parameters yet.</p>
+    <p><span class="lab">Why it matters</span>This is the whole point of R4. The error is what a caller gets instead of a number computed from values nobody chose &#x2014; and unlike the three arithmetic variants, it is a *state* error, so reading it means a caller reached a vote effect before any chain configuration was loaded.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:51</div><div class="code"><div class="cl ctx">pub enum VoteEngineError {</div>
+<div class="cl ctx">    /// Applying interest or a vote credit would exceed `u32::MAX`.</div>
+<div class="cl ctx">    AccumulatedVoteOverflow,</div>
+<div class="cl ctx">    /// Reversing a vote credit would subtract below zero.</div>
+<div class="cl ctx">    AccumulatedVoteUnderflow,</div>
+<div class="cl ctx">    /// The post-interest value is not reachable from the configured growth function.</div>
+<div class="cl ctx">    UnreachableInterestState,</div>
+<div class="cl add">    /// The engine holds no FR37 parameters yet, so no vote effect can be</div>
+<div class="cl add">    /// computed. A node has none until a chain configuration is loaded</div>
+<div class="cl add">    /// (`moonblokz-blockchain` parameterizes the engine from the FR56</div>
+<div class="cl add">    /// configuration handle); reading this error means a caller reached a vote</div>
+<div class="cl add">    /// effect before that happened.</div>
+<div class="cl add" data-tip="New: no FR37 parameters yet. The three arithmetic variants are unchanged.">    NotParameterized,</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="v-state">
+  <header><p class="kicker">modified</p><h4><code>VoteParams</code> and the engine's fields</h4><div class="tags"><span class="tag mod">R4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The three parameter fields become one <code>Option&lt;VoteParams&gt;</code>.</p>
+    <p><span class="lab">Why it matters</span>&#x201C;Parameterized&#x201D; becomes a single state instead of an invariant spread over three fields that happen to be written together. The accumulated-vote array is meaningful on its own (all zero), which is why only the parameters are optional.</p>
+    <ul class="notes"><li>Free, not a 4-byte cost: the <code>NonZeroU16</code> gives <code>Option&lt;VoteParams&gt;</code> a niche.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:66</div><div class="code"><div class="cl add">/// The FR37 parameters, held together because they are set together and are</div>
+<div class="cl add">/// meaningless apart: `cap_threshold` is derived from the other two.</div>
+<div class="cl add">///</div>
+<div class="cl add">/// Bundled into one `Option` rather than three fields so that &quot;parameterized&quot;</div>
+<div class="cl add">/// is a single state rather than an invariant spread over three values. The</div>
+<div class="cl add">/// `NonZeroU16` gives `Option&lt;VoteParams&gt;` a niche, so the wrapper is free.</div>
+<div class="cl add">#[derive(Clone, Copy)]</div>
+<div class="cl add">#[cfg_attr(any(test, feature = &quot;test-oracle&quot;), derive(PartialEq, Eq))]</div>
+<div class="cl add">struct VoteParams {</div>
+<div class="cl add" data-tip="Moved into the bundle; also the niche that makes the Option free.">    vote_scale: NonZeroU16,</div>
+<div class="cl add">    vote_interest: u8,</div>
+<div class="cl add">    // Smallest `av` for which `floor(av * vote_interest / vote_scale) &gt;= vote_scale`.</div>
+<div class="cl add">    // Above this point the interest bump is capped at `vote_scale`, so growth is linear.</div>
+<div class="cl add" data-tip="Derived from the other two, so it cannot exist without them.">    cap_threshold: u32,</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div>
+<div class="cl ctx">/// Per-node accumulated-vote registry (FR37 forward accumulation).</div>
+<div class="cl add">///</div>
+<div class="cl add">/// The engine is constructed **unparameterized**: the accumulated-vote array is</div>
+<div class="cl add">/// meaningful on its own (all zero), while the FR37 parameters are chain</div>
+<div class="cl add">/// configuration the node may not hold yet. Every vote effect therefore</div>
+<div class="cl add">/// answers [`VoteEngineError::NotParameterized`] until [`Self::reset`] supplies</div>
+<div class="cl add">/// them; the queries need no parameters and stay infallible.</div>
+<div class="cl ctx">///</div>
+<div class="cl ctx">/// Const generic:</div>
+<div class="cl ctx">/// - `MAX_NODES`: workspace node-roster capacity (architecture &#xA7;5 default: 1000).</div>
+<div class="cl ctx">#[cfg_attr(any(test, feature = &quot;test-oracle&quot;), derive(PartialEq, Eq))]</div>
+<div class="cl ctx">pub struct VoteEngine&lt;const MAX_NODES: usize&gt; {</div>
+<div class="cl ctx">    accumulated_vote: [u32; MAX_NODES],</div>
+<div class="cl del" data-tip="Moved into the bundle; also the niche that makes the Option free.">    vote_scale: NonZeroU16,</div>
+<div class="cl del">    vote_interest: u8,</div>
+<div class="cl del">    // Smallest `av` for which `floor(av * vote_interest / vote_scale) &gt;= vote_scale`.</div>
+<div class="cl del">    // Above this point the interest bump is capped at `vote_scale`, so growth is linear.</div>
+<div class="cl del" data-tip="Derived from the other two, so it cannot exist without them.">    cap_threshold: u32,</div>
+<div class="cl add" data-tip="One state, not three fields to keep consistent.">    params: Option&lt;VoteParams&gt;,</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="v-init">
+  <header><p class="kicker">modified</p><h4><code>init</code>, <code>reset</code>, <code>clear</code>, <code>params</code></h4><div class="tags"><span class="tag mod">R4</span><span class="tag add">R4</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>init</code> loses its parameters and writes a real <code>None</code>; <code>reset</code> becomes the one transition that makes the engine usable; <code>clear</code> and the private <code>params()</code> are new.</p>
+    <p><span class="lab">Why it matters</span>The in-place discipline is untouched &#x2014; the array is still memset at its final address and no <code>MAX_NODES</code>-scaled value is ever materialized &#x2014; but the engine now leaves the constructor in a state that refuses work instead of one that quietly accepts it.</p>
+    <ul class="notes"><li><code>write_fields</code> is gone: with the parameters optional, <code>init</code> writes two fields and <code>reset</code> needs no raw pointers at all.</li><li><code>clear</code> uses <code>fill(0)</code>, which lowers to the same memset without unsafe.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the <code>None</code> is written as a value on purpose. <code>Option&lt;VoteParams&gt;</code> is niche-encoded, so memsetting the discriminant would happen to work &#x2014; and would be an assumption about an unspecified layout.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-vote/src/lib.rs:99</div><div class="code"><div class="cl el">30 doc-comment lines</div>
+<div class="cl del">    pub fn init(</div>
+<div class="cl del">        slot: &amp;mut core::mem::MaybeUninit&lt;Self&gt;,</div>
+<div class="cl del">        vote_scale: NonZeroU16,</div>
+<div class="cl del">        vote_interest: u8,</div>
+<div class="cl del">    ) -&gt; &amp;mut Self {</div>
+<div class="cl del">        // SAFETY: `slot.as_mut_ptr()` is derived from a live `&amp;mut</div>
+<div class="cl del">        // MaybeUninit&lt;Self&gt;`, so it is non-null, aligned, valid for writes of</div>
+<div class="cl del">        // `Self` and not aliased for the duration of this call.</div>
+<div class="cl del">        unsafe { Self::write_fields(slot.as_mut_ptr(), vote_scale, vote_interest) };</div>
+<div class="cl del">        // SAFETY: `write_fields` initialized every field of `Self`.</div>
+<div class="cl del">        unsafe { slot.assume_init_mut() }</div>
+<div class="cl del">    }</div>
+<div class="cl del"> </div>
+<div class="cl el">4 doc-comment lines</div>
+<div class="cl del">    pub fn reset(&amp;mut self, vote_scale: NonZeroU16, vote_interest: u8) {</div>
+<div class="cl del">        // SAFETY: `self` is a live, exclusively borrowed `Self`, so the</div>
+<div class="cl del">        // pointer is valid for writes. Every field is plain data with no</div>
+<div class="cl del">        // `Drop`, so overwriting without dropping leaks nothing, and</div>
+<div class="cl del">        // `write_fields` reads no prior value.</div>
+<div class="cl del">        unsafe { Self::write_fields(self, vote_scale, vote_interest) };</div>
+<div class="cl del">    }</div>
+<div class="cl del"> </div>
+<div class="cl el">8 doc-comment lines</div>
+<div class="cl del" data-tip="Removed: reset no longer needs raw-pointer writes.">    unsafe fn write_fields(p: *mut Self, vote_scale: NonZeroU16, vote_interest: u8) {</div>
+<div class="cl del">        let cap_threshold = Self::compute_cap_threshold(vote_scale, vote_interest);</div>
+<div class="cl add" data-tip="No parameters: the engine starts unparameterized.">    pub fn init(slot: &amp;mut core::mem::MaybeUninit&lt;Self&gt;) -&gt; &amp;mut Self {</div>
+<div class="cl add">        let p = slot.as_mut_ptr();</div>
+<div class="cl add">        // SAFETY: `p` is derived from a live `&amp;mut MaybeUninit&lt;Self&gt;`, so it is</div>
+<div class="cl add">        // non-null, aligned, valid for writes of `Self` and not aliased for the</div>
+<div class="cl add">        // duration of this call. Both fields are written below and neither is</div>
+<div class="cl add">        // read before its write.</div>
+<div class="cl ctx">        unsafe {</div>
+<div class="cl ctx">            // All-zero `u32` array: `write_bytes` (memset) is correct (no</div>
+<div class="cl ctx">            // representation ambiguity for a primitive integer) and never</div>
+<div class="cl ctx">            // materializes a `MAX_NODES * 4`-byte value anywhere, unlike a</div>
+<div class="cl ctx">            // bulk `.write([0u32; MAX_NODES])` would. `count` here is a</div>
+<div class="cl ctx">            // count of `u32` elements, not bytes.</div>
+<div class="cl ctx">            let accumulated_vote_ptr = (&amp;raw mut (*p).accumulated_vote).cast::&lt;u32&gt;();</div>
+<div class="cl ctx">            accumulated_vote_ptr.write_bytes(0u8, MAX_NODES);</div>
+<div class="cl ctx"> </div>
+<div class="cl del">            (&amp;raw mut (*p).vote_scale).write(vote_scale);</div>
+<div class="cl del">            (&amp;raw mut (*p).vote_interest).write(vote_interest);</div>
+<div class="cl del">            (&amp;raw mut (*p).cap_threshold).write(cap_threshold);</div>
+<div class="cl add">            // A real `None`, written as a value: `Option&lt;VoteParams&gt;` is</div>
+<div class="cl add">            // niche-encoded, but that layout is not something `unsafe` code may</div>
+<div class="cl add">            // assume, so the discriminant is never memset into place.</div>
+<div class="cl add" data-tip="A real None, not a memset: enum layout is not something unsafe code may assume.">            (&amp;raw mut (*p).params).write(None);</div>
+<div class="cl ctx">        }</div>
+<div class="cl add">        // SAFETY: every field of `Self` was written above.</div>
+<div class="cl add">        unsafe { slot.assume_init_mut() }</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl el">7 doc-comment lines</div>
+<div class="cl add">    pub fn reset(&amp;mut self, vote_scale: NonZeroU16, vote_interest: u8) {</div>
+<div class="cl add">        self.clear();</div>
+<div class="cl add">        self.params = Some(VoteParams {</div>
+<div class="cl add">            vote_scale,</div>
+<div class="cl add">            vote_interest,</div>
+<div class="cl add">            cap_threshold: Self::compute_cap_threshold(vote_scale, vote_interest),</div>
+<div class="cl add">        });</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-intake-rs"><header class="fh"><h3>src/intake.rs</h3><span class="badge">+201 / &#x2212;</span><p>FR17 re-keyed onto the content region</p></header><article class="card" id="u-matches">
+  <header><p class="kicker">modified</p><h4><code>chain_config_content_matches</code></h4><div class="tags"><span class="tag mod">AC5</span><span class="tag fr">FR17</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The comparison walks the envelope and compares content regions instead of raw payload bytes.</p>
+    <p><span class="lab">Why it matters</span>The locked value the module returns <i>is</i> the content region; the payload around it carries node #0's signature, which belongs to the FR7 Tier&#xA0;1 check, not to this gate.</p>
+    <ul class="notes"><li>A payload that does not frame carries no content region and therefore matches nothing &#x2014; stricter than before, where an empty payload matched empty locked bytes.</li></ul>
+  </div>
+  <div class="codewrap"><div class="cap">src/intake.rs:63</div><div class="code"><div class="cl del">/// FR17 content match: `true` iff the incoming chain-config block&#x27;s payload is</div>
+<div class="cl del">/// byte-for-byte identical to the durable-locked configuration.</div>
+<div class="cl add">/// FR17 content match: `true` iff the incoming chain-config block carries the</div>
+<div class="cl add">/// **content region** the durable-locked configuration holds.</div>
+<div class="cl ctx">///</div>
+<div class="cl del">/// The durable-locked configuration is `ChainConfigTrait::initial_chain_config_bytes()`,</div>
+<div class="cl del">/// which architecture &#xA7;3.6 defines as *the chain-config block&#x27;s payload*. A</div>
+<div class="cl del">/// block is `[header (HEADER_SIZE) | payload]`, so the comparison is a</div>
+<div class="cl del">/// whole-payload equality &#x2014; it needs no `payload_type=3` payload view (the</div>
+<div class="cl del">/// content/signature split that blocks the FR69(iii) content-*signature* check</div>
+<div class="cl del">/// is irrelevant to a whole-payload byte-equality) and is robust against a</div>
+<div class="cl del">/// truncated block (`payload()` is empty when `len == HEADER_SIZE`).</div>
+<div class="cl del">pub(crate) fn chain_config_content_matches(block: &amp;BlockView&lt;&#x27;_&gt;, locked: &amp;[u8]) -&gt; bool {</div>
+<div class="cl add">/// Content, not the whole payload: a chain-config payload is the content region</div>
+<div class="cl add">/// followed by node #0&#x27;s content signature (Story 5.7 envelope), and the module</div>
+<div class="cl add">/// retains and returns the content. Comparing whole payloads would make a</div>
+<div class="cl add">/// faithful replay of the locked configuration look like a mismatch as soon as</div>
+<div class="cl add">/// the signature trailer exists. The signature itself is not this gate&#x27;s</div>
+<div class="cl add">/// business &#x2014; it is the FR7 Tier-1 trust-anchor check (Story 5.9).</div>
+<div class="cl add">///</div>
+<div class="cl add">/// A payload whose envelope does not frame (truncated block, padding, a</div>
+<div class="cl add">/// malformed entry) carries no content region and therefore cannot match.</div>
+<div class="cl add">pub(crate) fn chain_config_content_matches(block: &amp;BlockView&lt;&#x27;_&gt;, locked_content: &amp;[u8]) -&gt; bool {</div>
+<div class="cl ctx">    // `HEADER_SIZE` is referenced to anchor the &quot;payload == bytes[HEADER_SIZE..]&quot;</div>
+<div class="cl del">    // contract this comparison depends on; `payload()` returns exactly that slice.</div>
+<div class="cl add">    // contract this comparison depends on; the envelope view walks exactly that</div>
+<div class="cl add">    // slice.</div>
+<div class="cl ctx">    debug_assert!(block.len() &gt;= HEADER_SIZE);</div>
+<div class="cl del" data-tip="Removed: a whole-payload comparison now fails on the signature trailer.">    block.payload() == locked</div>
+<div class="cl add" data-tip="The envelope view; None means the payload is not framed at all.">    match block.chain_config() {</div>
+<div class="cl add" data-tip="Content vs content, so a signed replay still matches.">        Some(view) =&gt; view.content() == locked_content,</div>
+<div class="cl add">        None =&gt; false,</div>
+<div class="cl add">    }</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="u-fr17">
+  <header><p class="kicker">modified</p><h4><code>classify_block</code> &#x2014; step 3, the FR17 gate</h4><div class="tags"><span class="tag mod">AC5</span><span class="tag fr">FR17</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The lock check and the comparand fetch collapse into one <code>let</code> chain.</p>
+    <p><span class="lab">Why it matters</span>Before genesis, and on a joining node that holds nothing, there is no lock and the gate stands down &#x2014; the behaviour the story had to preserve exactly, now resting on real state instead of a hard-coded <code>true</code> plus an absent retention.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/intake.rs:175</div><div class="code"><div class="cl ctx">    // 3. FR17 chain-config content-mismatch silent-discard. Only fires once the</div>
+<div class="cl del">    //    config is durable-locked *and* a locked payload exists to compare</div>
+<div class="cl del">    //    against; a matching replay falls through to Tier 1 and is stored.</div>
+<div class="cl del" data-tip="Removed: the stub answered true unconditionally.">    if block.payload_type() == PAYLOAD_TYPE_CHAIN_CONFIG &amp;&amp; bc.is_chain_config_durable_locked() {</div>
+<div class="cl del">        // Mismatch only when a locked payload exists AND differs; no locked</div>
+<div class="cl del">        // payload yet (pre-genesis) -&gt; not a mismatch, fall through to Tier 1.</div>
+<div class="cl del">        let mismatch = match bc.locked_chain_config_bytes() {</div>
+<div class="cl del">            Some(locked) =&gt; !chain_config_content_matches(block, locked),</div>
+<div class="cl del">            None =&gt; false,</div>
+<div class="cl del">        };</div>
+<div class="cl del">        if mismatch {</div>
+<div class="cl del">            // FR64 (Epic 11 `LogSink`): emit `chain-config-mismatch-discarded`</div>
+<div class="cl del">            // carrying the discarded block hash, block.sequence(), and</div>
+<div class="cl del">            // block.creator(). Deferred - see deferred-work.md.</div>
+<div class="cl del">            return ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence);</div>
+<div class="cl del">        }</div>
+<div class="cl add">    //    configuration is durably locked; a matching replay falls through to</div>
+<div class="cl add">    //    Tier 1 and is stored. The module answers with the locked content</div>
+<div class="cl add">    //    exactly when the lock is held, so the lock state and the comparand are</div>
+<div class="cl add">    //    one read, not two &#x2014; before genesis, and on a joining node that holds</div>
+<div class="cl add">    //    nothing, there is no lock and the gate stands down (unchanged</div>
+<div class="cl add">    //    behaviour).</div>
+<div class="cl add">    if block.payload_type() == PAYLOAD_TYPE_CHAIN_CONFIG</div>
+<div class="cl add" data-tip="One read for both the lock state and the comparand.">        &amp;&amp; let Some(locked_content) = bc.durable_chain_config_content()</div>
+<div class="cl add">        &amp;&amp; !chain_config_content_matches(block, locked_content)</div>
+<div class="cl add">    {</div>
+<div class="cl add">        // FR64 (Epic 11 `LogSink`): emit `chain-config-mismatch-discarded`</div>
+<div class="cl add">        // carrying the discarded block hash, block.sequence(), and</div>
+<div class="cl add">        // block.creator(). Deferred &#x2014; see deferred-work.md.</div>
+<div class="cl add">        return ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence);</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-lib-rs"><header class="fh"><h3>src/lib.rs</h3><span class="badge">12</span><p>the stub's module and re-exports leave the public surface</p></header><article class="card" id="u-lib">
+  <header><p class="kicker">modified</p><h4>crate root</h4><div class="tags"><span class="tag mod">AC1</span><span class="tag fr">FR56</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The <code>chain_config</code> module and its four re-exports leave the public surface.</p>
+    <p><span class="lab">Why it matters</span>Downstream code that wanted the trait now imports it from <code>moonblokz-configuration</code>. <code>moonblokz-node</code> is the only other dependant and never referenced them.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/lib.rs:22</div><div class="code"><div class="cl ctx">pub mod api;</div>
+<div class="cl del" data-tip="The stub module and its re-exports were the crate&#x27;s second public surface; only api:: remains.">pub mod chain_config;</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">// Internal modules &#x2014; crate-private; never `pub mod` (FR66 boundary).</div>
+<div class="cl ctx">pub(crate) mod approval;</div>
+<div class="cl ctx">pub(crate) mod blocks;</div>
+<div class="cl ctx">pub(crate) mod branch_value;</div>
+<div class="cl ctx">pub(crate) mod chain_heads;</div>
+<div class="cl ctx">pub(crate) mod creator;</div>
+<div class="cl ctx">pub(crate) mod emit_scratch;</div>
+<div class="cl ctx">pub(crate) mod intake;</div>
+<div class="cl ctx">pub(crate) mod lifecycle;</div>
+<div class="cl ctx">pub(crate) mod node_info;</div>
+<div class="cl ctx">pub(crate) mod prng;</div>
+<div class="cl ctx">pub(crate) mod queries;</div>
+<div class="cl ctx">pub(crate) mod reconciliation;</div>
+<div class="cl ctx">pub(crate) mod scheduler;</div>
+<div class="cl ctx">pub(crate) mod snake_chain;</div>
+<div class="cl ctx">pub(crate) mod spent_bits;</div>
+<div class="cl ctx">pub(crate) mod staged_validation;</div>
+<div class="cl ctx">pub(crate) mod uninit;</div>
+<div class="cl ctx"> </div>
+<div class="cl ctx">pub use api::{</div>
+<div class="cl ctx">    BalanceQueryError, BlockQueryError, Blockchain, CallResult, GenesisBlocks, GenesisRejectReason,</div>
+<div class="cl ctx">    InitOutcome, LifecyclePhase, LocalTransactionOutcome, NextCall, ParentRecoveryRequest,</div>
+<div class="cl ctx">    ReceiveBlockOutcome, ReceiveTransactionOutcome, RejectReason, TickOutcome, TransactionState,</div>
+<div class="cl ctx">    TxStateQueryError,</div>
+<div class="cl ctx">};</div>
+<div class="cl del">pub use chain_config::{</div>
+<div class="cl del">    ChainConfigError, ChainConfigTrait, FixedChainConfig, INITIAL_CHAIN_CONFIG_BYTES_CAPACITY,</div>
+<div class="cl del">};</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-blocks-rs"><header class="fh"><h3>src/blocks.rs</h3><span class="badge">2</span><p>one visibility change, read by BUILD_LIMITS</p></header><article class="card" id="u-spent">
+  <header><p class="kicker">modified</p><h4><code>SPENT_BITS_BYTES</code> visibility</h4><div class="tags"><span class="tag mod">AC6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The spent-bit width becomes crate-visible.</p>
+    <p><span class="lab">Why it matters</span><code>BUILD_LIMITS</code> derives the per-block UTXO capacity from it (<code>* 8</code>), so the number stays defined where the array is.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">src/blocks.rs:74</div><div class="code"><div class="cl del">const SPENT_BITS_BYTES: usize = 32;</div>
+<div class="cl add" data-tip="Read by api.rs&#x27;s BUILD_LIMITS; still private to the crate.">pub(crate) const SPENT_BITS_BYTES: usize = 32;</div></div></div>
+</article></section>
+  </section>
+
+  <section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">172 on <code>main</code>, 170 here: the deleted stub took its five own tests with it. No
+      assertion was weakened; two fixture facts changed (genesis content must now be accepted configuration content,
+      and the <code>MemoryBackend</code> fixtures are initialized because the durable seam writes the control plane).</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>File</th><th>AC</th><th>What it asserts</th></tr></thead>
+      <tbody><tr><td class="mono">code_baked_defaults_reproduce_the_retired_stub</td><td class="mono dim">api.rs</td><td class="mono">AC2</td><td>the nine constants the stub returned, resolved from an empty override set</td></tr><tr><td class="mono">unconfigured_node_falls_back_to_the_framing_bound_and_idles</td><td class="mono dim">api.rs</td><td class="mono">AC3</td><td>R1 in both halves: <code>MAX_BLOCK_SIZE</code>, and <code>Idle</code>/<code>Idle</code> from the tick</td></tr><tr><td class="mono">fr2_stays_collecting_without_configuration</td><td class="mono dim">api.rs</td><td class="mono">AC3</td><td>F1 regression: the block is admitted, the node stays <code>Collecting</code></td></tr><tr><td class="mono">walking_skeleton_genesis_success</td><td class="mono dim">api.rs</td><td class="mono">AC4</td><td>extended: Block&#xA0;#1's trailer verifies against node&#xA0;#0's key; the module is locked on the content</td></tr><tr><td class="mono">walking_skeleton_refuses_storage_save_failure</td><td class="mono dim">api.rs</td><td class="mono">AC4</td><td>F2, now through a purpose-built double: the module is left unlocked, content tentative</td></tr><tr><td class="mono">walking_skeleton_refuses_uninitialized_storage</td><td class="mono dim">api.rs</td><td class="mono">F4</td><td>nothing in the tree, nothing in storage, no lock &#x2014; the retry is still possible</td></tr><tr><td class="mono">walking_skeleton_refuses_genesis_blocks_above_the_declared_limit</td><td class="mono dim">api.rs</td><td class="mono">F5</td><td>a legal <code>block_size_limit</code> of 300 refuses the bootstrap instead of creating a dead chain</td></tr><tr><td class="mono">walking_skeleton_refuses_genesis_when_chain_config_already_locked</td><td class="mono dim">api.rs</td><td class="mono">AC4</td><td>renamed: the re-genesis guard reads the FR8 lock, not a retention flag</td></tr><tr><td class="mono">chain_config_matching_replay_proceeds</td><td class="mono dim">intake.rs</td><td class="mono">AC5</td><td>a faithful replay of the locked content is stored, signature trailer and all</td></tr><tr><td class="mono">chain_config_mismatch_is_discarded</td><td class="mono dim">intake.rs</td><td class="mono">AC5</td><td>different content &#x2192; silent discard, nothing stored</td></tr><tr><td class="mono">chain_config_gate_stands_down_without_configuration</td><td class="mono dim">intake.rs</td><td class="mono">AC5</td><td>renamed: the join path, now a module that genuinely holds nothing</td></tr><tr><td class="mono">chain_config_unframed_payload_never_matches</td><td class="mono dim">intake.rs</td><td class="mono">AC5</td><td>rewritten: an unframed payload carries no content region, so it matches nothing</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b prose" id="open">
+    <h2>Handed to Story 5.9</h2>
+    <ul><li>Call <code>reset_vote_engine()</code> after the tentative load, or the engine keeps the inert baseline while the node runs with a configuration present.</li><li>Decide the tentative/durable asymmetry: parameter reads accept a tentative, the FR17 gate and the FR6 check read <code>durable_content()</code> only.</li><li>FR7's content-signature Tier&#xA0;1 check is still a permissive <code>Ok(())</code>: this story signs Block&#xA0;#1 but verifies no one else's.</li></ul>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span>R1: is <code>MAX_BLOCK_SIZE</code> the right floor for Tier&#xA0;1 while unconfigured, or should intake refuse outright until 5.9?</span></label></li><li><label><input type="checkbox" id="ck1"><span>F1's gate sits in <code>receive_block</code>. Epic&#xA0;6's deep-zone re-derivation and Story&#xA0;5.10's restart also call <code>run_processing_pass</code> &#x2014; they must carry the same precondition.</span></label></li><li><label><input type="checkbox" id="ck2"><span>The inert vote baseline <code>(1,&#xA0;1)</code>: acceptable as a construction placeholder, or should <code>vote_engine</code> become an <code>Option</code>?</span></label></li><li><label><input type="checkbox" id="ck3"><span>F4 removed the <i>systematic</i> partial write; a mid-sequence I/O failure still leaves Block&#xA0;#0 persisted and the retry refused. The contract now names Story&#xA0;5.10 as the owner &#x2014; confirm that is where repair belongs, rather than a rollback here.</span></label></li><li><label><input type="checkbox" id="ck4"><span><code>InitialChainConfigRejected</code> collapses five acceptance failures into one variant. Enough for the founder-facing diagnosis?</span></label></li><li><label><input type="checkbox" id="ck5"><span>Fixtures now <code>init</code> the <code>MemoryBackend</code> because the durable seam writes the control plane. Faithful shape, or a workaround?</span></label></li><li><label><input type="checkbox" id="ck6"><span><code>active_configuration()</code> answers for a tentative commitment too. Story&#xA0;5.9 must decide that asymmetry deliberately.</span></label></li></ol>
+  </section>
+
+  <footer>Generated by <code>story-5-8-review.gen.py</code> from the working tree
+    (<code>main</code>..<code>HEAD</code>). Re-run it after any change to the branch: the code comes from the
+    source, the prose does not.</footer>
+</main>
+</div>
+<div id="tip"></div>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+function renderDiagrams(){
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+Date.now(), src);
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>

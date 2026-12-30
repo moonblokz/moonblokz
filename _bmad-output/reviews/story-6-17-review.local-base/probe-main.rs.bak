@@ -1,0 +1,150 @@
+//! Footprint probe (tools/footprint): the blockchain module as the firmware
+//! would link it, at the architecture 5 defaults, behind opaque storage and
+//! inputs. One `#[inline(never)]` root per API entry point, for the
+//! stack-depth analysis.
+#![no_std]
+#![no_main]
+
+use core::hint::black_box;
+use core::mem::MaybeUninit;
+use cortex_m_rt::entry;
+use embassy_rp as _;
+use moonblokz_chain_types::{Block, BlockView, MAX_BLOCK_SIZE};
+use moonblokz_configuration::{ChainConfiguration, NoopConfigChangeSink};
+use moonblokz_crypto::{Crypto, CryptoTrait, PRIVATE_KEY_SIZE};
+use moonblokz_storage::{ControlPlaneData, INIT_PARAMS_SIZE, StorageError, StorageTrait};
+
+#[panic_handler]
+fn panic(_: &core::panic::PanicInfo) -> ! {
+    loop {}
+}
+
+/// The bytes of one flash-mapped slot.
+static FLASH: [u8; MAX_BLOCK_SIZE] = [0u8; MAX_BLOCK_SIZE];
+
+/// Storage whose answers the optimizer cannot predict.
+struct Opaque;
+
+impl StorageTrait for Opaque {
+    fn init(&mut self, _k: [u8; PRIVATE_KEY_SIZE], _n: u32, _p: [u8; INIT_PARAMS_SIZE]) -> Result<(), StorageError> {
+        black_box(Ok(()))
+    }
+    fn save_block(&mut self, idx: u32, block: &Block) -> Result<(), StorageError> {
+        black_box((idx, block.serialized_bytes()));
+        black_box(Ok(()))
+    }
+    #[cfg(storage_read_into)]
+    fn read_block_into(&self, idx: u32, out: &mut [u8; MAX_BLOCK_SIZE]) -> Result<(), StorageError> {
+        // A flash-mapped slot copied into the caller's buffer.
+        black_box(idx);
+        out.copy_from_slice(black_box(&FLASH[..]));
+        black_box(Ok(()))
+    }
+    #[cfg(not(storage_read_into))]
+    fn read_block(&self, idx: u32) -> Result<Block, StorageError> {
+        // The pre-DEC-136 trait: a backend returns an owned block.
+        black_box(idx);
+        Block::from_bytes(black_box(&FLASH[..])).map_err(|_| StorageError::BackendIo { code: 1 })
+    }
+    fn capacity(&self) -> u32 {
+        black_box(600)
+    }
+    fn set_chain_configuration(&mut self, block: &Block) -> Result<(), StorageError> {
+        black_box(block.serialized_bytes());
+        black_box(Ok(()))
+    }
+    fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError> {
+        black_box(Err(StorageError::BackendIo { code: 2 }))
+    }
+}
+
+#[cfg(feature = "with-chain")]
+type Chain = moonblokz_blockchain::Blockchain<
+    Crypto,
+    Opaque,
+    ChainConfiguration<NoopConfigChangeSink>,
+    1000,
+    500,
+    600,
+    40,
+    256,
+>;
+
+#[cfg(feature = "with-chain")]
+static mut SLOT: MaybeUninit<Chain> = MaybeUninit::uninit();
+
+#[entry]
+fn main() -> ! {
+    let crypto = Crypto::new(black_box([1u8; PRIVATE_KEY_SIZE])).ok().unwrap();
+    #[cfg(feature = "with-chain")]
+    {
+        let limits = black_box(Chain::BUILD_LIMITS);
+        let config = ChainConfiguration::new(NoopConfigChangeSink, limits);
+        let key = black_box([0u8; 32]);
+        // SAFETY: single-threaded entry, the only reference to SLOT.
+        let slot = unsafe { &mut *core::ptr::addr_of_mut!(SLOT) };
+        let bc = Chain::init(slot, crypto, Opaque, config, black_box(5), key, black_box(7));
+        probe_restart(bc);
+        probe_genesis(bc);
+        loop {
+            probe_receive(bc);
+            probe_support(bc);
+            probe_tick(bc);
+        }
+    }
+    #[cfg(not(feature = "with-chain"))]
+    {
+        // The slot image is in both builds, so it cancels out of the delta.
+        black_box(&crypto);
+        black_box(&FLASH);
+        loop {}
+    }
+}
+
+#[cfg(feature = "with-chain")]
+#[unsafe(no_mangle)]
+#[inline(never)]
+fn probe_restart(bc: &mut Chain) {
+    black_box(bc.initialize_from_storage(black_box(0)));
+}
+
+#[cfg(feature = "with-chain")]
+#[unsafe(no_mangle)]
+#[inline(never)]
+fn probe_genesis(bc: &mut Chain) {
+    black_box(bc.process_genesis(black_box(1_000_000), black_box(&[0u8; 16][..])).is_ok());
+}
+
+#[cfg(feature = "with-chain")]
+#[unsafe(no_mangle)]
+#[inline(never)]
+fn probe_receive(bc: &mut Chain) {
+    // The bridge's receive buffer lives outside the blockchain task's frames.
+    static mut RX: [u8; MAX_BLOCK_SIZE] = [0u8; MAX_BLOCK_SIZE];
+    // SAFETY: single-threaded probe, the only reference to RX.
+    let rx = unsafe { &*core::ptr::addr_of!(RX) };
+    if let Ok(view) = BlockView::from_bytes(black_box(&rx[..])) {
+        black_box(bc.receive_block(view, black_box(1)));
+    }
+}
+
+#[cfg(feature = "with-chain")]
+#[unsafe(no_mangle)]
+#[inline(never)]
+fn probe_support(bc: &mut Chain) {
+    // The bridge's radio receive buffer lives outside the blockchain task's frames.
+    static mut RX: [u8; 128] = [0u8; 128];
+    // SAFETY: single-threaded probe, the only reference to RX.
+    let rx = unsafe { &*core::ptr::addr_of!(RX) };
+    let len = black_box(108usize);
+    if let Some(view) = moonblokz_blockchain::SupportView::from_bytes(black_box(&rx[..len])) {
+        black_box(bc.receive_support(view, black_box(1)));
+    }
+}
+
+#[cfg(feature = "with-chain")]
+#[unsafe(no_mangle)]
+#[inline(never)]
+fn probe_tick(bc: &mut Chain) {
+    black_box(bc.on_tick(black_box(1)));
+}

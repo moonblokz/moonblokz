@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR62 – Simulator parity: ugyanaz a moonblokz-blockchain crate, feature-flag customizáció a külső crateken</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#f3e8ff', primaryTextColor:'#3b0764', primaryBorderColor:'#c084fc', lineColor:'#3b0764', secondaryColor:'#e9d5ff', tertiaryColor:'#faf5ff'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #3b0764 0%, #c084fc 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(59,7,100,0.32);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.0em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #3b0764;
+    border-bottom: 3px solid #c084fc;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #6b21a8; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #3b0764, #c084fc);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR62)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #e9d5ff;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #faf5ff; color: #3b0764; font-weight: 700; }
+  tr:nth-child(even) td { background: #f5f3ff; }
+  code {
+    background: #faf5ff;
+    color: #3b0764;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #c084fc;
+    background: #faf5ff;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #3b0764; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #e9d5ff;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.allowed { background: #d1fae5; color: #065f46; }
+  .badge.forbidden { background: #fee2e2; color: #991b1b; }
+  .badge.contract { background: #dbeafe; color: #1e40af; }
+  .badge.rule { background: #ede9fe; color: #5b21b6; }
+  .rule-box {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .rule-box.allowed {
+    background: #ecfdf5;
+    border: 2px solid #10b981;
+  }
+  .rule-box.forbidden {
+    background: #fef2f2;
+    border: 2px solid #dc2626;
+  }
+  .rule-box h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.05em;
+  }
+  .rule-box.allowed h4 { color: #064e3b; }
+  .rule-box.forbidden h4 { color: #991b1b; }
+  .neg-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .neg-list li {
+    background: #fef2f2;
+    border-left: 4px solid #dc2626;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 4px;
+  }
+  .neg-list li strong { color: #991b1b; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #faf5ff 0%, white 100%);
+    border: 1px solid #e9d5ff;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #3b0764; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #e9d5ff, transparent); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR62 – Simulator parity: ugyanaz a <code>moonblokz-blockchain</code> crate, feature-flag customizáció a külső crateken</h1>
+  <div class="subtitle">A simulator environment ugyanazt a <code>moonblokz-blockchain</code> crate build-et embed-eli, mint az RP2040-LoRa runtime target. NEM lehet simulator-specifikus fork, NEM lehetnek a moduli logikát bypassoló conditional compilation utak. A külső crateket (storage, crypto, time) <strong>feature flag-ekkel</strong> lehet platformra specializálni – ezek a feature-flag különbségek megengedettek (a két build nem byte-identical a külső réteg szintjén), de NEM hozhatnak strukturális vagy hívási felületi különbséget a <code>moonblokz-blockchain</code> boundary-ján; csak platform-specifikus funkciók lefedésére használhatók.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A simulator environmentnek ugyanazt a <code>moonblokz-blockchain</code> crate build-et kell embed-elnie, amelyet az RP2040-LoRa runtime target használ, simulator-specifikus fork nélkül a <code>moonblokz-blockchain</code>-ből, és anélkül a <code>moonblokz-blockchain</code>-en belüli conditional compilation path-ok nélkül, amelyek bypassolják a validation-t, scheduling-et, vagy chain-switch reconciliation logikát. A külső crateket, amelyeken a <code>moonblokz-blockchain</code> múlik (nevezetesen a storage és crypto backend-eket, valamint a time driver-t) feature-flag selection-ökkel customizálják platformok között a külső crateken; a simulator és embedded build-ek tehát NEM kell hogy byte-identical legyenek a külső-crate rétegen, és feature-flag különbségek a két build között ezen a szinten megengedettek. Az ilyen feature-flag különbségeknek a platform-specifikus funkcionalitás lefedésére kell korlátozódniuk, és NEM vezethetnek be semmilyen lényegi strukturális vagy hívási felületi különbséget a <code>moonblokz-blockchain</code> által ezen külső crate-ektől fogyasztott boundary-n: a trait contract-ok, function signature-ok, type shape-ek, és semantic behavior-ok, amelyeket ezek a külső crate-ek a <code>moonblokz-blockchain</code> felé exposed-olnak, azonosaknak kell lenniük simulator és embedded build-ek között. A simulator NEM engedélyezhet olyan feature flag-eket vagy back-end implementációkat, amelyek lazítják a deterministic behavior-t, reorder-elik az event-eket, vagy gyengítik a validation-t.
+  </div>
+</div>
+
+<h2>1. Központi szabály: <code>moonblokz-blockchain</code> byte-identical, külső cratek feature-flag különbözőek</h2>
+<div class="section">
+  <div class="callout">
+    <strong>Két szintű parity:</strong>
+    <ul>
+      <li><strong>A <code>moonblokz-blockchain</code> crate build maga byte-identical</strong> a simulator és a RP2040-LoRa runtime között – ezen a szinten NINCS fork, NINCS bypass-elő conditional compilation.</li>
+      <li><strong>A külső cratek (storage, crypto, time) feature flag-ekkel customizálhatók platformra</strong> – ezen a szinten a build NEM byte-identical, de a <code>moonblokz-blockchain</code> felé exposed boundary (trait contracts, signatures, type shapes, semantic behavior) AZONOS marad.</li>
+    </ul>
+  </div>
+
+  <p>Ez a kettős szabály biztosítja, hogy minden szimulációs eredmény közvetlenül átvihető a hardware target-ra, miközben a külső cratek a platform-specifikus erőforrás-profilokhoz tudnak alkalmazkodni (pl. memóriakorlát, hardware abstraction).</p>
+</div>
+
+<h2>2. Architektúra: shared <code>moonblokz-blockchain</code> + feature-flag-customized external crates</h2>
+<div class="section">
+  <h3>2.1 Shared-core + feature-flag-customized externals</h3>
+  <div class="mermaid">
+graph TB
+    CRATE[moonblokz-blockchain crate<br/>BYTE-IDENTICAL build]
+    CRATE --> RP[RP2040-LoRa runtime]
+    CRATE --> SIM[Simulator environment]
+    subgraph EXTERN ["Kulso cratek - feature flag customizalhato"]
+        TD[Time driver]
+        SB[Storage backend]
+        CB[Crypto backend]
+    end
+    RP -->|embedded feature flags| TD
+    RP -->|embedded feature flags| SB
+    RP -->|embedded feature flags| CB
+    SIM -->|simulator feature flags| TD
+    SIM -->|simulator feature flags| SB
+    SIM -->|simulator feature flags| CB
+    BOUNDARY[Boundary: trait contracts<br/>signatures + type shapes<br/>+ semantic behavior<br/>AZONOS mindket buildben]
+    TD --> BOUNDARY
+    SB --> BOUNDARY
+    CB --> BOUNDARY
+    BOUNDARY --> CRATE
+  </div>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> A <code>moonblokz-blockchain</code> chain-szabályai és validation logikája <strong>egyetlen, byte-identical build-ben</strong> élnek. A platform-specifikus dolgok (idő, storage, kripto) a megfelelő külső crate-ekben élnek, és <strong>feature flag-ekkel selectálhatók</strong> a célplatform erőforrás-profilja szerint – de a felülük levő boundary mindig azonos. Így a verifikációs eredmények közvetlenül átvihetők, miközben a külső cratek a platform-specifikus funkciókat kezelni tudják.
+  </div>
+</div>
+
+<h2>3. TILTOTT konstrukciók a <code>moonblokz-blockchain</code> crate szintjén</h2>
+<div class="section">
+  <p>A <code>moonblokz-blockchain</code> magcrate szintjén az FR62 explicit listát ad a tiltott konstrukciókról:</p>
+
+  <div class="rule-box forbidden">
+    <h4>❌ Tiltott — a <code>moonblokz-blockchain</code> crate-ben</h4>
+    <ul class="neg-list">
+      <li><strong>NINCS</strong> simulator-specifikus fork a <code>moonblokz-blockchain</code> crate-ből.</li>
+      <li><strong>NINCSENEK</strong> a <code>moonblokz-blockchain</code>-en belüli conditional compilation path-ok, amelyek bypassolnak:
+        <ul>
+          <li>validation logikát</li>
+          <li>scheduling logikát</li>
+          <li>chain-switch reconciliation logikát</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <div class="callout danger">
+    <strong>Miért ennyire szigorú a magcrate szintjén?</strong> A <code>moonblokz-blockchain</code> a chain-szabályok és validation logika home-ja. Bármilyen szimulator-specifikus eltérés ezen a szinten magában hordozza a kockázatot, hogy a szimulációban valid viselkedés a production-on hibázik. A teljes semantic parity ezen a szinten az egyetlen módja annak, hogy a szimulátor eredményei <em>érvényesen átvihetők</em> legyenek a hardware-re.
+  </div>
+</div>
+
+<h2>4. MEGENGEDETT: feature-flag customizáció a külső crateken</h2>
+<div class="section">
+  <p>A külső cratek (notably storage, crypto, time driver) <strong>feature flag-ekkel</strong> customizálhatók a célplatformra. Ez a customizáció a megfelelő külső crate-ben él – nem a <code>moonblokz-blockchain</code>-ben:</p>
+
+  <div class="rule-box allowed">
+    <h4>✅ Megengedett feature-flag customizáció (külső crateken)</h4>
+    <ul>
+      <li><span class="badge allowed">feature flag</span> <strong>Storage backend</strong> – embedded flash-backed implementáció vs simulator-friendly memóriás implementáció.</li>
+      <li><span class="badge allowed">feature flag</span> <strong>Crypto backend</strong> – különböző hardware abstraction-ok vagy resource-tuned implementációk a célplatformhoz.</li>
+      <li><span class="badge allowed">feature flag</span> <strong>Time driver</strong> – hardware óra vs simulated time.</li>
+    </ul>
+  </div>
+
+  <div class="callout info">
+    <strong>Mit jelent ez a gyakorlatban?</strong> A simulator és az embedded build a külső crate-szinten <strong>NEM byte-identical</strong>. Ez megengedett és szándékos – a feature flag-ek explicit célja, hogy különböző platform-specifikus funkciókat fedjenek le (pl. különböző hardware abstraction-okat, eltérő memóriaprofilokat).
+  </div>
+
+  <div class="callout warn">
+    <strong>KÖVETELMÉNYEK a feature-flag customizációra:</strong>
+    <ul>
+      <li><span class="badge contract">platform-spec</span> A célja kizárólag platform-specifikus funkcionalitás lefedése lehet.</li>
+      <li><span class="badge contract">contract-preserve</span> NEM hozhat be semmilyen <strong>strukturális vagy hívási felületi különbséget</strong> a <code>moonblokz-blockchain</code> boundary-n.</li>
+      <li><span class="badge contract">semantic-preserve</span> A trait contract-ok, function signature-ok, type shape-ek, és semantic behavior-ok a <code>moonblokz-blockchain</code> felé exposed boundary-n AZONOSAK minden build-ben.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>5. TILTOTT feature-flag-ek és back-end implementációk</h2>
+<div class="section">
+  <p>A feature-flag-alapú customizáció lehetősége nem szabadít fel mindent. A simulator <strong>NEM engedélyezhet</strong> olyan feature flag-eket vagy back-end implementációkat, amelyek:</p>
+
+  <div class="rule-box forbidden">
+    <h4>❌ Tiltott a külső crate feature-flag / back-end szintjén</h4>
+    <ul class="neg-list">
+      <li><strong>NEM</strong> lazíthatják a <strong>deterministic behavior-t</strong>.</li>
+      <li><strong>NEM</strong> reorder-elhetik az <strong>event-eket</strong>.</li>
+      <li><strong>NEM</strong> gyengíthetik a <strong>validation-t</strong>.</li>
+      <li><strong>NEM</strong> hozhatnak be strukturális vagy hívási felületi különbséget a <code>moonblokz-blockchain</code> boundary-n.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <strong>Példák:</strong>
+    <ul>
+      <li>Egy simulated time driver NEM tehet ugrásokat, amelyek a chain-szabályok időfüggő logikáját megkerülnék.</li>
+      <li>Egy simulated storage backend NEM ad vissza más adatot read-on, mint amit write-on kapott.</li>
+      <li>Egy simulated crypto backend NEM válthat el a kanonikus szignatúra-verifikációtól (pl. mindig „accept” → tiltott).</li>
+      <li>Egy „simulator-only” feature flag NEM definiálhat eltérő method signature-t a storage backend trait-en (pl. extra paraméter), amit a <code>moonblokz-blockchain</code> lát.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>6. Allowed vs Forbidden összegezve</h2>
+<div class="section">
+  <div class="mermaid">
+graph LR
+    subgraph ALLOWED ["MEGENGEDETT"]
+        A1[Kulso cratek feature-flag<br/>platform customizacio<br/>storage / crypto / time]
+        ANOTE[A boundary trait contracts<br/>signatures + type shapes<br/>+ semantic behavior AZONOS]
+    end
+    subgraph FORBIDDEN ["TILTOTT"]
+        F1[moonblokz-blockchain fork]
+        F2[moonblokz-blockchain conditional compilation<br/>amelyek bypassolnak validation/scheduling/chain-switch]
+        F3[Feature flag amelyek strukturalis<br/>vagy hivasi felulet kulonbseg<br/>a boundary-n]
+        F4[Determinizmus lazitas]
+        F5[Esemenyek reorder-elese]
+        F6[Validation gyengites]
+    end
+  </div>
+
+  <table>
+    <thead><tr><th>Konstrukció</th><th>Státusz</th><th>Indoklás</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Külső crateken feature-flag (platform-specifikus funkciókhoz)</td>
+        <td><span class="badge allowed">MEGENGEDETT</span></td>
+        <td>A platform-specifikus dolgok különböző implementációkat igényelhetnek; a boundary contract megtartása kötelező.</td>
+      </tr>
+      <tr>
+        <td>Külső crateken NEM byte-identical build</td>
+        <td><span class="badge allowed">MEGENGEDETT</span></td>
+        <td>Feature-flag különbség természete; nem érinti a <code>moonblokz-blockchain</code> boundary-jét.</td>
+      </tr>
+      <tr>
+        <td>Simulator-specifikus <code>moonblokz-blockchain</code> crate fork</td>
+        <td><span class="badge forbidden">TILTOTT</span></td>
+        <td>Két különböző magcrate build → divergens chain-szabály-kockázat.</td>
+      </tr>
+      <tr>
+        <td>Feature flag amely strukturális/hívási felület különbséget hoz a boundary-n</td>
+        <td><span class="badge forbidden">TILTOTT</span></td>
+        <td>A <code>moonblokz-blockchain</code> nem láthat eltérő boundary-t platform-szerint.</td>
+      </tr>
+      <tr>
+        <td>Conditional compilation a <code>moonblokz-blockchain</code>-en belül bypassolva validation</td>
+        <td><span class="badge forbidden">TILTOTT</span></td>
+        <td>Validation gyengítése a simulator-ban → fals biztonságérzet.</td>
+      </tr>
+      <tr>
+        <td>Conditional compilation a <code>moonblokz-blockchain</code>-en belül bypassolva scheduling</td>
+        <td><span class="badge forbidden">TILTOTT</span></td>
+        <td>A scheduling logika modellezése kritikus a determinizmushoz.</td>
+      </tr>
+      <tr>
+        <td>Conditional compilation a <code>moonblokz-blockchain</code>-en belül bypassolva chain-switch reconciliation</td>
+        <td><span class="badge forbidden">TILTOTT</span></td>
+        <td>A chain-switch reconciliation a chain-modell egyik kulcskomponense.</td>
+      </tr>
+      <tr>
+        <td>Determinizmus lazító time-driver feature flag</td>
+        <td><span class="badge forbidden">TILTOTT</span></td>
+        <td>Boundary semantic contract megsértése.</td>
+      </tr>
+      <tr>
+        <td>Event reorder-elő back-end feature flag</td>
+        <td><span class="badge forbidden">TILTOTT</span></td>
+        <td>Boundary semantic contract megsértése; sorrend-determinizmus elvesztése.</td>
+      </tr>
+      <tr>
+        <td>Validation-gyengítő crypto-backend feature flag</td>
+        <td><span class="badge forbidden">TILTOTT</span></td>
+        <td>Boundary semantic contract megsértése; tesztek hamis biztonságot adnak.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>7. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR9</strong></td><td>Staged validation – TILOS bypassolni conditional compilation-nel.</td></tr>
+      <tr><td><strong>FR23</strong></td><td>Chain-switch reconciliation – TILOS bypassolni.</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Content-assembly scheduling – TILOS bypassolni.</td></tr>
+      <tr><td><strong>FR58</strong></td><td>Deep-zone full reconstruction – része a chain-switch reconciliation-nek; szintén védve.</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Replay determinism – a simulator FR62 alatt működve garantálja a replay-friendly determinizmust.</td></tr>
+      <tr><td><strong>FR56</strong></td><td>Chain-config paraméterek – a simulator ugyanazt a <code>configuration_module</code>-t használja semantic szempontból.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>8. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>📦 Magcrate byte-identical</h4>
+      <p>A <code>moonblokz-blockchain</code> crate build a simulator és RP2040-LoRa runtime között byte-identical. Egy kódbázis = egy chain-szabály.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔧 Külső cratek: feature flag</h4>
+      <p>Storage / crypto / time platform-customizáció a megfelelő külső crate feature flag-jein keresztül – nem a <code>moonblokz-blockchain</code>-ben.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Cél: platform-specifikus funkciók</h4>
+      <p>A feature flag-ek célja kizárólag a platform-specifikus funkciók lefedése (pl. különböző hardware abstraction, eltérő memóriaprofil).</p>
+    </div>
+    <div class="summary-card">
+      <h4>⚖ NEM byte-identical kívül</h4>
+      <p>A külső crate-szinten a simulator és embedded build NEM byte-identical – ez megengedett és szándékos.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📜 Boundary contract azonos</h4>
+      <p>A boundary trait contracts, signatures, type shapes és semantic behavior a <code>moonblokz-blockchain</code> felé AZONOS minden buildben.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Nincs fork</h4>
+      <p>NINCS simulator-specifikus fork a <code>moonblokz-blockchain</code>-ből.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Nincs bypass</h4>
+      <p>A <code>moonblokz-blockchain</code>-en belüli conditional compilation-vel TILOS bypassolni: validation / scheduling / chain-switch reconciliation.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Nincs strukturális eltérés</h4>
+      <p>Feature flag NEM hozhat be strukturális vagy hívási felületi különbséget a <code>moonblokz-blockchain</code> boundary-n.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Nincs determinizmus-lazítás</h4>
+      <p>Feature flag vagy back-end implementáció NEM lazíthatja a deterministic behavior-t és NEM reorder-elheti az event-eket.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Nincs validation-gyengítés</h4>
+      <p>Feature flag vagy back-end implementáció NEM gyengítheti a validation-t (pl. „always accept” signature).</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR62 a simulator parity FR-je két szinten:</strong> A <code>moonblokz-blockchain</code> magcrate szintjén byte-identical build a simulator és a RP2040-LoRa runtime között – nincs fork, nincs bypass-elő conditional compilation. A külső cratek szintjén (storage, crypto, time) feature-flag-alapú platform-specifikus customizáció megengedett – a két build itt NEM byte-identical, de a boundary contract (trait signatures, type shapes, semantic behavior) AZONOS marad. Így a feature flag-ek célzottan platform-specifikus funkciókat fedhetnek le (hardware abstraction-ok, eltérő memória- vagy CPU-profilok) anélkül, hogy a <code>moonblokz-blockchain</code> chain-szabályaira hatnának. A „nincs fork, nincs bypass, azonos boundary” triász az alapja a szimulátor-eredmények közvetlen átvihetőségének a production runtime-ra.</p>
+</div>
+
+</body>
+</html>

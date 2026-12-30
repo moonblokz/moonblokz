@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR20 – Multi-branch retention: párhuzamos jelölt-ágak megőrzése</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #c2410c 0%, #f97316 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(194, 65, 12, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #c2410c;
+    border-bottom: 2px solid #fed7aa;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #9a3412;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #fff7ed;
+    color: #9a3412;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #fed7aa;
+  }
+  .quote {
+    background: #fff7ed;
+    border-left: 4px solid #f97316;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #9a3412;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .ban-card {
+    background: #fef2f2;
+    border: 2px solid #ef4444;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+  }
+  .ban-card .ban-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+  }
+  .ban-card h4 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    color: #991b1b;
+    font-weight: 700;
+  }
+  .ban-card p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #7f1d1d;
+    line-height: 1.55;
+  }
+  .ban-tag {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    background: #ef4444;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    transform: rotate(8deg);
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+  }
+  .endpoint-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+  }
+  .endpoint-card.full {
+    background: #ecfdf5;
+    border-color: #22c55e;
+  }
+  .endpoint-card.partial {
+    background: #faf5ff;
+    border-color: #a855f7;
+  }
+  .endpoint-card h4 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .endpoint-card.full h4 { color: #14532d; }
+  .endpoint-card.partial h4 { color: #581c87; }
+  .endpoint-card .schema {
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+  }
+  .endpoint-card p {
+    margin: 0 0 6px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #c2410c 0%, #f97316 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(194, 65, 12, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #fff7ed;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #f97316;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ea580c;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #c2410c;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #c2410c;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .lifecycle-card {
+    background: linear-gradient(180deg, #fff7ed 0%, white 100%);
+    border: 2px solid #fdba74;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .lifecycle-card h4 {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    color: #9a3412;
+    font-weight: 700;
+  }
+  .lifecycle-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #475569;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 20</div>
+  <h1>Multi-branch retention — több jelölt-ág párhuzamos megőrzése</h1>
+  <p>A blockchain modul <strong>egyidejűleg több</strong> candidate branch-et reprezentál és megőriz a bounded block-tree-ben, és <strong>nem dönti el</strong> normál intake során, melyik a "jó" ág — a fork-okat nyitva tartja az FR21 értékelő-fázis számára.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR20 szöveg -->
+<section>
+  <h2>1. Az FR20 követelmény szövege</h2>
+  <div class="quote">
+    The blockchain module shall <strong>represent and retain multiple candidate branches simultaneously</strong> within the bounded block-tree, tracking each branch via the <span class="ref-tag">FR19</span> <code>chain_heads</code> table — every block-tree tip is indexed there with head metadata. <strong>Branch ancestry retention is bounded by the active <code>snake_chain</code> window per FR59</strong> and the verification horizon: a branch's chain_heads entry is <strong>not required to resolve back to the genesis block</strong>; for non-genesis-anchored branches it suffices that the head's tail-point lies within the retained block-tree (the tail-point may be a Stored head awaiting parent-recovery). Normál intake során a modul <strong>nem prefer, nem discard, nem collapse</strong> silently — silent removal csak az engedélyezett deletion-paths útján: FR19 chain_heads-eviction, FR5 atomic recovery, FR8 chain-config mismatch cleanup, FR16 intake-time refusal, FR17 chain-config silent-discard, FR57 capacity-pressure, FR59 out-of-snake_chain-window discard.
+  </div>
+  <div class="banner">
+    <span class="icon">🌿</span> Az FR20 a <strong>nem-prejudikatív retention</strong> követelménye: az intake fázis nem dönt fork-ügyekben — csak megőriz. A "ki nyer" kérdést az <span class="ref-tag">FR21</span> branch-value algoritmus dönti el; a tényleges branch-tracking adatszerkezet az <span class="ref-tag">FR19</span> chain_heads tábla.
+  </div>
+</section>
+
+<!-- 2. Mi a candidate branch? -->
+<section>
+  <h2>2. Mit jelent a "candidate branch"?</h2>
+  <p>A blockchain hálózatban természetes a fork: ugyanazon a sequence-en több creator is létrehozhat blokkot, vagy ugyanaz a creator equivocation-nel két különbözőt — a node ezeket nem tudja az érkezés pillanatában mérlegelni.</p>
+  <p>Egy <strong>candidate branch</strong> minden olyan ág, amelynek a tip-jét az <span class="ref-tag">FR19</span> chain_heads tábla nyilvántartja. <strong>Az ősi-lánc nem feltétlenül megy vissza a genezisig</strong>: a snake_chain ablakon (FR59) kívüli ősök <em>nincsenek retainelve</em>, és ez nem hiba — az ag akkor is candidate, ha az ágon levő legkorábbi blokk parent-je hiányzik (pl. tail-point parent még az FR19 parent-recovery folyamatban van, vagy az ős-blokk az aktív lánc S_tail-jénél is mélyebbre esett és nincs retainelve).</p>
+  <p>Egy node-ban egyidejűleg több candidate branch létezhet — eltérő head_block_id-jű chain_heads entry-kkel. Az FR9 háromállapotú gép szerint egy chain_heads entry lehet:</p>
+  <ul>
+    <li><strong>Active</strong>: a head_block_id == active_chain_head_id (az aktív lánc tip-je).</li>
+    <li><strong>Connected</strong>: az ősi lánc eléri az aktív láncot (connection-point cache populated).</li>
+    <li><strong>Stored</strong>: az ősi lánc nem éri el az aktív láncot — tail-pontja Stored állapotban várja a parent-recovery-t.</li>
+  </ul>
+  <div class="info-box">
+    <strong>Miért fontos a "candidate" szó?</strong> Ezek a branch-ek egyenrangúak intake szempontból; egyikük sem privilegizált. Az "active branch" cím (ki a fő-ág) az <span class="ref-tag">FR21</span> branch-value alapján számolódik — egy időpillanatban pontosan egy active van, de a többi candidate is megőrződik az FR19 chain_heads táblában.
+  </div>
+</section>
+
+<!-- 3. Multi-branch példa -->
+<section>
+  <h2>3. Multi-branch szerkezet — egy példa snake_chain ablakkal</h2>
+  <p>Az alábbi block-tree három párhuzamos chain_heads entry-t tart fenn a snake_chain ablakon belül. Az aktív lánc <code>S_tail</code> alatti blokkok már <strong>nem retainelt-ek</strong> — a candidate branch-eknek nem kell genezisig visszanyúlniuk:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph TD
+    Stail([S_tail<br/>seq=100<br/>active-chain tail]):::stail
+    A[Block A<br/>seq=101]:::active
+    B[Block B<br/>seq=102<br/>active head]:::activehead
+    D[Block D<br/>seq=102]:::connected
+    E[Block E<br/>seq=103<br/>Connected head]:::connectedhead
+    F[Block F<br/>seq=110<br/>tail-point<br/>parent missing]:::tailpoint
+    G[Block G<br/>seq=111<br/>Stored head]:::storedhead
+
+    Below((older blocks<br/>not retained)):::below
+    Below -.S_tail alatt.-> Stail
+
+    Missing((parent ?)):::missing
+    Missing -.parent missing.-> F
+
+    Stail --> A
+    A --> B
+    A --> D
+    D --> E
+    F --> G
+
+    classDef stail fill:#92400e,stroke:#fbbf24,color:#fef3c7
+    classDef active fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef activehead fill:#15803d,stroke:#fde047,color:#dcfce7,stroke-width:4px
+    classDef connected fill:#1d4ed8,stroke:#93c5fd,color:#dbeafe
+    classDef connectedhead fill:#1d4ed8,stroke:#fde047,color:#dbeafe,stroke-width:4px
+    classDef storedhead fill:#475569,stroke:#fde047,color:#f1f5f9,stroke-width:4px
+    classDef tailpoint fill:#7f1d1d,stroke:#fca5a5,color:#fee2e2,stroke-width:3px,stroke-dasharray:5
+    classDef below fill:#1f2937,stroke:#94a3b8,color:#cbd5e1,stroke-dasharray:8
+    classDef missing fill:#1f2937,stroke:#ef4444,color:#fecaca,stroke-dasharray:8
+    </div>
+  </div>
+  <p><strong>Mit látunk a tree-ben?</strong></p>
+  <ul>
+    <li><strong>Active head:</strong> chain_heads entry, head_block_id = B (sárga keret + zöld). Ősi lánca: B → A → S_tail (snake_chain ablak alja). A genezis NINCS retainelve, és ez nem hiba.</li>
+    <li><strong>Connected head:</strong> chain_heads entry, head_block_id = E (sárga keret + kék). Ősi lánca: E → D → A → S_tail. Connection-point: A (eléri az aktív láncot A-n keresztül).</li>
+    <li><strong>Stored head:</strong> chain_heads entry, head_block_id = G (sárga keret + szürke). Tail-point: F (piros szaggatott; F.parent_reference egy lokálisan nem retainelt blokkra mutat). Az FR19 parent-recovery ütemezőjében szerepel.</li>
+  </ul>
+  <p style="font-size: 14px; color: #475569;">A <code>chain_heads</code> tábla 3 entry-vel: B (Active), E (Connected), G (Stored). A <code>active_chain_head_id = B</code>. Az S_tail alatti blokkok az FR59 verification horizon szerint nem retainelt-ek.</p>
+</section>
+
+<!-- 4. Tip vs chain-part endpoints -->
+<section>
+  <h2>4. Branch tracking — FR19 chain_heads tábla</h2>
+  <p>A branch-tracking egységes mechanizmus: az <span class="ref-tag">FR19</span> <code>chain_heads</code> tábla. Minden block-tree tip ott van indexelve — Stored / Connected / Active státusz függetlenül.</p>
+
+  <h3>Per-head metaadat (FR19 alapján)</h3>
+  <div class="grid-2">
+    <div class="endpoint-card full">
+      <h4>✅ Connected / Active head</h4>
+      <div class="schema">connection_point cache populated<br/>tail_point = NULL<br/>last_request_timestamp = N/A</div>
+      <p>A head ősi lánca eléri az aktív láncot. <strong>NEM kell genezisig visszanyúlnia</strong> — elég, hogy egy aktív lánc-blokkot érintsen valahol az ágon. A snake_chain ablak alatti ősök nem retainelt-ek és ez OK.</p>
+    </div>
+    <div class="endpoint-card partial">
+      <h4>⏳ Stored head</h4>
+      <div class="schema">tail_point cache populated<br/>connection_point = NULL<br/>last_request_timestamp = parent-recovery ütemezéshez</div>
+      <p>A head ősi lánca NEM éri el az aktív láncot. Tail-pont = a head's ágjának legkorábbi blokkja, akinek a parent-je hiányzik. Az FR19 parent-recovery ütemezője periodikusan request-et küld a tail-pont parent-jére. <strong>Tail-pont parent-je lehet régen out-of-window blokk is</strong> — akkor sosem érkezik meg, de az FR19 chain_heads-eviction kezeli a kapacitás-szempontot.</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>head_ref_count per blokk.</strong> Minden blokkra a block-tree tárol egy strukturális ref-count mezőt (<span class="ref-tag">FR19</span>): hány chain_heads entry ősi lánca tartalmazza ezt a blokkot. Ez biztosítja, hogy az FR19 eviction-walk csak azokat a blokkokat törölje, amelyek nincsenek megosztva más head-del.
+  </div>
+</section>
+
+<!-- 5. A három "shall not" tilalom -->
+<section>
+  <h2>5. A három tilalom — "shall not silently"</h2>
+  <p>Az FR20 explicit megnevezi azt a három viselkedést, amelyet a normál intake-nek <strong>nem szabad</strong> elkövetnie a side branch-ekkel szemben:</p>
+  <div class="grid-3">
+    <div class="ban-card">
+      <span class="ban-tag">TILOS</span>
+      <div class="ban-icon">🚫</div>
+      <h4>Silent prefer</h4>
+      <p>Nem szabad csendben "kedvencet választani" — minden candidate branch egyenrangú a tree-ben. A preferencia (active branch) <em>külön</em>, számolt döntés: <span class="ref-tag">FR21</span> branch-value.</p>
+    </div>
+    <div class="ban-card">
+      <span class="ban-tag">TILOS</span>
+      <div class="ban-icon">🗑️</div>
+      <h4>Silent discard</h4>
+      <p>Nem szabad side branch-eket egyszerűen eldobni, csak mert "fork-szerűek". Side branch-ek megőrződnek; eltávolításuk csak az engedélyezett deletion-paths útján: <span class="ref-tag">FR19</span> chain_heads-eviction, <span class="ref-tag">FR59</span> snake_chain ablak-kiesés, <span class="ref-tag alt">FR9</span> Invalid-evidence, <span class="ref-tag">FR5</span> atomic recovery, <span class="ref-tag">FR57</span> capacity-pressure.</p>
+    </div>
+    <div class="ban-card">
+      <span class="ban-tag">TILOS</span>
+      <div class="ban-icon">🔻</div>
+      <h4>Silent collapse</h4>
+      <p>Nem szabad fork-okat "egybeolvasztani" vagy redukálni úgy, mintha nem lettek volna. A struktúra megmarad a block-tree-ben — a párhuzamos ágakat a modul belsőleg fenntartja a chain-switch reconciliation (FR23) és az FR21 branch-value összehasonlítás támogatására. A külső lekérdezés-felület (FR40-series) <em>csak az aktív láncra</em> ad választ; a side branch-ek nem közvetlenül lekérdezhetők, de strukturálisan jelen vannak.</p>
+    </div>
+  </div>
+  <div class="danger-box">
+    <strong>Miért fontos a "silently"?</strong> Az intake útvonalon ezek a műveletek nem hozhatók "rejtett heuristic" alapon. Bármely döntés, amely egy ág sorsát befolyásolja, <em>nyílt szabályon</em> kell alapuljon: explicit Invalid-evidence, FR3 ablak-kiesés, vagy FR21 active-választás — mind dokumentált, replay-determinisztikus pályák.
+  </div>
+</section>
+
+<!-- 6. Mi a "normal intake"? -->
+<section>
+  <h2>6. Mit jelent a "normal intake" — és mi NEM az?</h2>
+  <p>Az FR20 tilalmai a <strong>normál intake</strong> útvonalra szólnak: az új blokk-érkezések feldolgozása, FR9 staged validation, block-tree beillesztés. Vannak viszont olyan engedélyezett, <em>nyílt</em> útvonalak, amelyek branch-ek megszüntetését okozhatják — ezek nem "silently":</p>
+  <table>
+    <tr>
+      <th style="width: 25%;">Útvonal</th>
+      <th style="width: 18%;">Forrás-FR</th>
+      <th>Mi történik a branch-csel?</th>
+    </tr>
+    <tr>
+      <td><strong>Snake_chain ablak előrelépés (out-of-window discard)</strong></td>
+      <td><span class="ref-tag">FR59</span></td>
+      <td>Out-of-snake_chain-window blokkok már intake-time silently discarded; az aktív lánc S_tail-jénél régebbi blokkok nem retainelt-ek — ez nyílt, deterministic szabály.</td>
+    </tr>
+    <tr>
+      <td><strong>FR19 chain_heads-eviction</strong></td>
+      <td><span class="ref-tag">FR19</span></td>
+      <td>Ha a chain_heads tábla betelik (chain_heads_max_capacity), a legkisebb head_sequence-ű <em>nem-aktív</em> head törlődik; a hozzá tartozó (head_ref_count alapján nem-megosztott) blokkok visszamenőleg kerülnek törlésre. Nyílt, deterministic.</td>
+    </tr>
+    <tr>
+      <td><strong>Intake-time exact-evidence rejection</strong></td>
+      <td><span class="ref-tag">FR16</span></td>
+      <td>Ha a beérkező blokk exact-evidence rejection alá esik (parsing fail, signature, FR68 trust-anchor mismatch, stb.), nem kerül durable storage-ba — a branch nem is jön létre, vagy nem terjed tovább.</td>
+    </tr>
+    <tr>
+      <td><strong>Chain-config silent-discard</strong></td>
+      <td><span class="ref-tag">FR17</span></td>
+      <td>Egy chain-config blokk, amely tartalma nem egyezik a durable-locked configurációval, intake-time silently discarded (ez nyílt szabály, nem prejudikatív).</td>
+    </tr>
+    <tr>
+      <td><strong>Atomic recovery (<em>rare</em>)</strong></td>
+      <td><span class="ref-tag">FR5</span></td>
+      <td>FR6 invariáns-sérülés esetén transitive cleanup — nyílt szabály, az ártó blokkokat törli, hogy forward progress legyen.</td>
+    </tr>
+    <tr>
+      <td><strong>Capacity-pressure eviction</strong></td>
+      <td><span class="ref-tag">FR57</span></td>
+      <td>Storage-pressure esetén külön eviction policy az FR19 chain_heads-eviction mellett. Nyílt, deterministic.</td>
+    </tr>
+    <tr>
+      <td><strong>Active branch választás</strong></td>
+      <td><span class="ref-tag">FR21</span></td>
+      <td>Az "active" cím egy számolt érték (branch value); a többi candidate <em>nem szűnik meg</em>, csak nem aktív — pont ez az FR20 lényege.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 7. Branch lifecycle -->
+<section>
+  <h2>7. Egy candidate branch élete</h2>
+  <p>A branch-ek nem örökké élnek — több, jól definiált útvonalon szűnhetnek meg:</p>
+  <div class="grid-3">
+    <div class="lifecycle-card">
+      <h4>1️⃣ Beillesztés</h4>
+      <p>Új blokk érkezik, és vagy folytat egy meglévő branch-et (új tip), vagy új fork-pontot hoz létre (új side branch), vagy fragmentet kezd (chain-part endpoints).</p>
+    </div>
+    <div class="lifecycle-card">
+      <h4>2️⃣ Megőrzés</h4>
+      <p>Amíg a branch chain_heads entry-je megvan és nincs Invalid-evidence — minden candidate branch tovább él. Az FR21 számolja az active-jelöltséget, de a side branch nem tűnik el. Stored head-ek esetén az FR19 parent-recovery ütemező perodikusan request-et küld a tail-pont parent-jére.</p>
+    </div>
+    <div class="lifecycle-card">
+      <h4>3️⃣ Megszűnés</h4>
+      <p>Egy branch akkor és csak akkor tűnik el, ha valamelyik nyílt deletion-path triggerelődik: (a) FR59 snake_chain ablak-kiesés, (b) FR19 chain_heads-eviction (capacity), (c) FR16/FR17 intake-time refusal, (d) FR9 Invalid-evidence, (e) FR5 atomic recovery, (f) FR8 chain-config mismatch cleanup, (g) FR57 capacity-pressure eviction. Mind dokumentált, replay-determinisztikus.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Összefoglaló -->
+<section>
+  <h2>8. Összefoglaló — az FR20 kulcspontjai</h2>
+  <ul class="summary">
+    <li>A bounded block-tree (<span class="ref-tag">FR18</span>) <strong>több candidate branch-et</strong> tart fenn egyidejűleg — fork-okat nyitva tartja.</li>
+    <li>Branch-tracking egységes adatszerkezete: <span class="ref-tag">FR19</span> <strong>chain_heads tábla</strong> — minden tip itt nyilvántartva (Active / Connected / Stored).</li>
+    <li><strong>Snake_chain ablak figyelembe</strong>: a candidate branch-eknek <em>nem kell genezisig visszanyúlniuk</em>. Az aktív lánc S_tail alatti ősök nem retainelt-ek, és ez OK (FR59 verification horizon).</li>
+    <li>Normál intake során <strong>tilos</strong>: silent prefer, silent discard, silent collapse — egyik sem hozható meg rejtett heuristic alapján.</li>
+    <li>Branch-megszüntetés <em>csak</em> nyílt szabályok útján: <span class="ref-tag">FR59</span> ablak-kiesés, <span class="ref-tag">FR19</span> chain_heads-eviction, <span class="ref-tag">FR16</span>/<span class="ref-tag">FR17</span> intake-time refusal, <span class="ref-tag alt">FR9</span> Invalid-evidence, <span class="ref-tag">FR5</span> atomic recovery, <span class="ref-tag">FR8</span> chain-config cleanup, <span class="ref-tag">FR57</span> capacity-pressure.</li>
+    <li>Az "active branch" választás külön folyamat: <span class="ref-tag">FR21</span> branch-value algoritmus számolja — ettől még a side branch-ek megmaradnak.</li>
+    <li>Az FR20 egy <strong>retention-disciplina</strong>: a chain_heads tábla az igazságot reprezentálja a snake_chain ablakon belül, a döntések pedig a számolt szabályokra hárulnak.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#c2410c',
+      primaryBorderColor: '#fdba74',
+      primaryTextColor: '#fff7ed',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

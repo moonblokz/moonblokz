@@ -1,0 +1,57 @@
+[package]
+name = "moonblokz-mempool"
+version = "0.1.0"
+edition = "2024"
+description = "MoonBlokz no_std bounded mempool — compacted byte-buffer + index for pending transactions (FR30)."
+license = "MIT"
+repository = "https://github.com/moonblokz/moonblokz"
+keywords = ["embedded", "no-std", "blockchain", "moonblokz", "mempool"]
+categories = ["embedded", "no-std"]
+
+[features]
+default = ["schnorr", "block-size-2015"]
+# The crypto backend is the binary's choice, forwarded like the block-size tier.
+schnorr = ["moonblokz-chain-types/schnorr"]
+bls-min-sig = ["moonblokz-chain-types/bls-min-sig"]
+bls-min-pk = ["moonblokz-chain-types/bls-min-pk"]
+block-size-2015 = ["moonblokz-chain-types/block-size-2015"]
+block-size-65536 = ["moonblokz-chain-types/block-size-65536"]
+introspection = []
+# Test oracle: a `PartialEq` of the whole mempool, its random stream included,
+# for the replay tests of the blockchain (FR63, DEC-632). Never enabled in
+# production builds; a downstream crate turns it on from its
+# `[dev-dependencies]` only.
+test-oracle = []
+# The FR64 log records, through the `log` crate (DEC-625). Only
+# `src/logging.rs` and the tests know this feature (DEC-634).
+logging = ["dep:log"]
+
+[dependencies]
+moonblokz-chain-types = { path = "../moonblokz-chain-types", default-features = false }
+rand_xoshiro = { version = "0.7", default-features = false }
+log = { version = "0.4", default-features = false, optional = true }
+
+# Debug test runs build the curve code optimized (DEC-255): a BLS pairing in an
+# unoptimized build is very slow. Only takes effect when this crate is the Cargo root.
+[profile.dev.package.moonblokz-crypto]
+opt-level = 3
+[profile.dev.package.k256]
+opt-level = 3
+[profile.dev.package.primeorder]
+opt-level = 3
+[profile.dev.package.elliptic-curve]
+opt-level = 3
+[profile.dev.package.crypto-bigint]
+opt-level = 3
+[profile.dev.package.bls12_381]
+opt-level = 3
+[profile.dev.package.ff]
+opt-level = 3
+[profile.dev.package.group]
+opt-level = 3
+[profile.dev.package.pairing]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.subtle]
+opt-level = 3

@@ -1,0 +1,5 @@
+/* mps2-an385: code SSRAM at 0x0; RAM sized like RP2040 */
+MEMORY {
+    FLASH : ORIGIN = 0x00000000, LENGTH = 2048K
+    RAM   : ORIGIN = 0x20000000, LENGTH = 264K
+}

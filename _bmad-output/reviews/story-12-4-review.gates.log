@@ -1,0 +1,233 @@
+# Story 12.4 review gates — 2026-12-03 14:52:41
+head moonblokz-chain-types 5b909ff (story-12-4-tier-2015-slot-flag)
+head moonblokz-configuration b91bcad (story-12-4-tier-2015-slot-flag)
+head moonblokz-mempool 568f274 (story-12-4-tier-2015-slot-flag)
+head moonblokz-vote bdbd277 (story-12-4-tier-2015-slot-flag)
+head moonblokz-storage a33156e (story-12-4-tier-2015-slot-flag)
+head moonblokz-radio-lib e1b21a5 (story-12-4-tier-2015-slot-flag)
+head moonblokz-blockchain 75857fb (story-12-4-tier-2015-slot-flag)
+head moonblokz-node-runtime cbbb9dd (story-12-4-tier-2015-slot-flag)
+head moonblokz-node-rp2040 758c44d (story-12-4-tier-2015-slot-flag)
+head moonblokz-info 05b0048 (story-12-4-tier-2015-slot-flag) +uncommitted
+== chain-types test schnorr
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+== chain-types clippy schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+== configuration test schnorr
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== configuration clippy schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+== mempool test schnorr
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== mempool clippy schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+== vote test schnorr
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== vote clippy schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+== node-runtime test schnorr
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.30s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== node-runtime clippy schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.81s
+== config-encoder test schnorr
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== config-encoder clippy schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+== node-runtime thumbv6m build schnorr
+    Finished `release` profile [optimized] target(s) in 1.85s
+== blockchain test --lib schnorr
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.32s
+test result: ok. 751 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.30s
+== blockchain clippy schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.55s
+== blockchain bench_inputs generator schnorr
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 751 filtered out; finished in 0.28s
+== node clippy schnorr (plain)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.27s
+== node clippy schnorr (stack-report)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.30s
+== bench clippy schnorr
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.29s
+== chain-types test bls-min-sig
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== chain-types clippy bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+== configuration test bls-min-sig
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== configuration clippy bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+== mempool test bls-min-sig
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== mempool clippy bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+== vote test bls-min-sig
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== vote clippy bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+== node-runtime test bls-min-sig
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== node-runtime clippy bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+== config-encoder test bls-min-sig
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== config-encoder clippy bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+== node-runtime thumbv6m build bls-min-sig
+    Finished `release` profile [optimized] target(s) in 1.26s
+== blockchain test --lib bls-min-sig
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.09s
+test result: ok. 751 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 8.83s
+== blockchain clippy bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.77s
+== blockchain bench_inputs generator bls-min-sig
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 751 filtered out; finished in 3.13s
+== node clippy bls-min-sig (plain)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.51s
+== node clippy bls-min-sig (stack-report)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.35s
+== bench clippy bls-min-sig
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.35s
+== chain-types test bls-min-pk
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== chain-types clippy bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+== configuration test bls-min-pk
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== configuration clippy bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+== mempool test bls-min-pk
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== mempool clippy bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+== vote test bls-min-pk
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== vote clippy bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+== node-runtime test bls-min-pk
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.04s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== node-runtime clippy bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.04s
+== config-encoder test bls-min-pk
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== config-encoder clippy bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+== node-runtime thumbv6m build bls-min-pk
+    Finished `release` profile [optimized] target(s) in 1.55s
+== blockchain test --lib bls-min-pk
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.12s
+test result: ok. 751 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.11s
+== blockchain clippy bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.52s
+== blockchain bench_inputs generator bls-min-pk
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 751 filtered out; finished in 3.32s
+== node clippy bls-min-pk (plain)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.34s
+== node clippy bls-min-pk (stack-report)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.29s
+== bench clippy bls-min-pk
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.29s
+== storage run_tests.sh (2 backends x 3 schemes)
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+== storage clippy backend-memory schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+== storage clippy backend-memory bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+== storage clippy backend-memory bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+== storage clippy backend-rp2040 schnorr
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+== storage clippy backend-rp2040 bls-min-sig
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+== storage clippy backend-rp2040 bls-min-pk
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+== storage clippy no backend (lib)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+== storage backend feature checks
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+== radio-lib test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 12 ignored; 0 measured; 0 filtered out; finished in 0.96s
+== radio-simulator build (radio-lib story branch; simulator on chore/rustfmt-default f346d3f, the unmerged rustfmt-default PR, not main)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
+== chain-types fmt
+fmt ok
+== configuration fmt
+fmt ok
+== mempool fmt
+fmt ok
+== vote fmt
+fmt ok
+== storage fmt
+fmt ok
+== radio-lib fmt
+fmt ok
+== blockchain fmt
+fmt ok
+== node-runtime fmt
+fmt ok
+== node-rp2040 fmt
+fmt ok
+== blockchain miri init_
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 746 filtered out; finished in 8.08s
+== mempool miri init_
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.95s
+== vote miri init_
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 76 filtered out; finished in 0.84s
+# done 2026-12-03 14:54:38

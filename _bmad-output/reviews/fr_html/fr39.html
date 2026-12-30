@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR39 — Chain-switch correctness garanciák</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f5f3ff;
+    color: #2e1065;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(76,29,149,0.08);
+    border: 1px solid #ddd6fe;
+  }
+  section h2 {
+    color: #4c1d95;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #c4b5fd;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #6d28d9;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #f5f3ff;
+    border-left: 4px solid #7c3aed;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #2e1065;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #f5f3ff;
+    border: 1px solid #c4b5fd;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #2e1065;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #4c1d95, #7c3aed);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-6 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .guard-card {
+    background: #f5f3ff;
+    border: 2px solid #c4b5fd;
+    border-radius: 10px;
+    padding: 16px 14px;
+  }
+  .guard-card .num {
+    display: inline-block;
+    background: #7c3aed;
+    color: white;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .guard-card .title {
+    font-weight: 600;
+    color: #4c1d95;
+    margin: 0 0 6px 0;
+    font-size: 1em;
+  }
+  .guard-card .desc {
+    font-size: 0.88em;
+    color: #6d28d9;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .compare-card {
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .compare-card.valid {
+    background: #d1fae5;
+    border: 2px solid #10b981;
+  }
+  .compare-card.invalid {
+    background: #fee2e2;
+    border: 2px solid #dc2626;
+  }
+  .compare-card h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.05em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #ddd6fe;
+  }
+  th {
+    background: #f5f3ff;
+    color: #4c1d95;
+    font-weight: 600;
+  }
+  tr:hover { background: #faf5ff; }
+  code {
+    background: #f5f3ff;
+    border: 1px solid #c4b5fd;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #6d28d9;
+  }
+  .formula-box {
+    background: #2e1065;
+    color: #ddd6fe;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #ddd6fe;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.violet { background: #ddd6fe; color: #4c1d95; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR39 — Chain-switch correctness garanciák</h1>
+  <div class="subtitle">6 specifikus garancia az aktív branch változásakor: FR23 reconciliation workflow biztosítja a rollback-sensitive correctness-t</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR39?</h2>
+  <div class="quote-box">
+    Az aktív branch változásakor a blockchain modul az <strong>FR23 structured reconciliation workflow</strong>-jával biztosítja minden rollback-sensitive következmény helyességét. Ez 6 specifikus garanciát jelent: <em>(1) no partial-state leak, (2) atomic reconciliation scope, (3) previously-confirmed-tx survival, (4) UTXO reference resolution, (5) spent-bit recomputation, (6) vote-score honesty</em>. A chain-switch reconciliation <strong>first-class observable path</strong> — sosem error handler vagy exception branch.
+  </div>
+  <div class="banner">🔄 Chain-switch = first-class observable path (NEM exception handling); 6 garancia FR23 alatt</div>
+</section>
+
+<section>
+  <h2>2. A 6 correctness garancia áttekintése</h2>
+  <div class="mermaid">
+graph TD
+    Switch([Active branch changes]):::switch
+    Switch --> G[FR39 — 6 garancia<br/>FR23 reconciliation workflow-n]:::guard
+    G --> G1[1 - No partial-state leak<br/>FR24 coherence]:::g
+    G --> G2[2 - Atomic reconciliation scope<br/>5 művelet completed before exposure]:::g
+    G --> G3[3 - Previously-confirmed tx survival<br/>FR32 mempool reintroduction]:::g
+    G --> G4[4 - UTXO reference resolution<br/>against NEW active chain]:::g
+    G --> G5[5 - Spent-bit recomputation<br/>from all-zeros, no residue]:::g
+    G --> G6[6 - Vote-score honesty<br/>no residue from abandoned branch]:::g
+
+    classDef switch fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef guard fill:#4c1d95,stroke:#2e1065,color:#fff
+    classDef g fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+  </div>
+  <div class="grid-6">
+    <div class="guard-card">
+      <div class="num">1</div>
+      <div class="title">No partial-state leak</div>
+      <div class="desc">Sosem látszik FR34 derived projekciók pre/post-switch keverékben — FR24 coherence</div>
+    </div>
+    <div class="guard-card">
+      <div class="num">2</div>
+      <div class="title">Atomic reconciliation scope</div>
+      <div class="desc">5 művelet befejeződik az új branch exposálása előtt</div>
+    </div>
+    <div class="guard-card">
+      <div class="num">3</div>
+      <div class="title">Previously-confirmed tx survival</div>
+      <div class="desc">Abandoned branch confirmed tx → mempool reintroduction (FR32)</div>
+    </div>
+    <div class="guard-card">
+      <div class="num">4</div>
+      <div class="title">UTXO reference resolution</div>
+      <div class="desc"><code>(block_sequence, output_index)</code> resolved against NEW chain</div>
+    </div>
+    <div class="guard-card">
+      <div class="num">5</div>
+      <div class="title">Spent-bit recomputation</div>
+      <div class="desc">Rollback scope all-zeros + replay forward; no residue</div>
+    </div>
+    <div class="guard-card">
+      <div class="num">6</div>
+      <div class="title">Vote-score honesty</div>
+      <div class="desc">Új ág votes + anti-capture interest, no residue</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Garancia #1 — No partial-state leak</h2>
+  <div class="info-box">
+    🛡️ <strong>Szabály:</strong> Egyetlen caller sem láthatja az FR34 derived projekciókat <em>mixed</em> állapotban — ahol egyes projekciók a pre-switch, mások a post-switch chain-ből származnak. Ez az FR24 coherence requirement-jét reszpektálja.
+  </div>
+  <p>Tehát a 5 projekció (per-node balance, vote score, public-key map, block-navigation-and-UTXO cache, max-node-id watermark) <strong>egységes állapotban</strong> jelenik meg minden lekérdezésen — vagy mind a régi, vagy mind az új ág szerint.</p>
+</section>
+
+<section>
+  <h2>4. Garancia #2 — Atomic reconciliation scope</h2>
+  <p>A spent-bit vector recomputation, a mempool reconciliation és a creator-order refresh <strong>nem</strong> különálló post-walk lépések, hanem <strong>integrált részei az FR23 step-wise rollback / forward-replay walk-jának</strong>: minden walk-step (egy blokk undo / apply) egyszerre érinti a megfelelő projekciót.</p>
+  <div class="mermaid">
+flowchart TD
+    Trigger([Chain-switch triggered<br/>FR23 atomic step]):::trig
+    Trigger --> Walk[FR23 step-wise walk:<br/>backward half - per-block undo<br/>forward half - per-block apply]:::op
+    Walk --> Inline[Minden walk-step magában foglalja:<br/>- spent-bit bit-flip a blokk UTXO consumption-jeinek inverz/applyja<br/>- mempool add/remove a blokk tx-eire<br/>- creator-order ranking shift<br/>- minden FR34 projekció]:::inline
+    Inline --> Gate{Walk complete?}
+    Gate -->|igen| Expose[New active branch<br/>EXPOSED via query/event surface]:::expose
+    Gate -->|részben| Hidden[Branch HIDDEN<br/>FR24 invariáns - no caller observes]:::hidden
+
+    classDef trig fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef op fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef inline fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef expose fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef hidden fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+  <table>
+    <thead>
+      <tr><th>Műveletek</th><th>Mikor történnek</th><th>Forrás</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Backward walk (per-block undo)</td><td>FR23 walk első fele</td><td>FR23 step-wise model</td></tr>
+      <tr><td>Forward replay (per-block apply)</td><td>FR23 walk második fele</td><td>FR23 step-wise model</td></tr>
+      <tr><td>Spent-bit bit-flip</td><td><strong>integrálva</strong> minden walk-step-be</td><td>FR34 cache + ADR-016</td></tr>
+      <tr><td>Mempool reconciliation</td><td><strong>integrálva</strong> minden walk-step-be (backward: add, forward: remove)</td><td>FR32 (autoritatív szabály)</td></tr>
+      <tr><td>Creator-order refresh</td><td><strong>integrálva</strong> minden walk-step-be (per-block update set része)</td><td>FR38 / FR35</td></tr>
+    </tbody>
+  </table>
+  <div class="info-box">
+    💡 <strong>Mind együtt vannak:</strong> egyetlen walk lefut, és minden projekció szinkronban frissül. A walk vége előtt semmi nem expose-ódik a query/event surface-eken (FR24 boundary).
+  </div>
+</section>
+
+<section>
+  <h2>5. Garancia #3 — Previously-confirmed transaction survival</h2>
+  <div class="info-box">
+    🔄 <strong>Szabály:</strong> Minden olyan tranzakció, amely az <em>abandoned branch</em>-en confirmed volt, de az <em>új branch</em>-en nem confirmed, <strong>reintroduced</strong> a mempool-ba (FR32).
+  </div>
+  <div class="formula-box">
+∀ tx confirmed_on(abandoned_branch):<br/>
+&nbsp;&nbsp;ha NOT confirmed_on(new_branch):<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;mempool.reintroduce(tx)  // FR32
+  </div>
+  <div class="success-box">
+    ✅ <strong>Miért fontos?</strong> Ezzel biztosítva van, hogy a chain-switch ne „nyelje el" a felhasználói tranzakciókat — ezek visszakerülnek a mempool-ba és próbálnak újra confirm-álódni az új ágon.
+  </div>
+</section>
+
+<section>
+  <h2>6. Garancia #4 — UTXO reference resolution</h2>
+  <p>UTXO input reference-ek (<code>block_sequence, output_index</code>) az <strong>új active chain ellen resolválódnak</strong> a switch után. Maga a resolution sem külön post-walk lépés — <strong>implicit a forward replay-ben</strong>: a forward walk minden új-branch blokk UTXO inputjait re-evaluálja az addigra felépített spent-bit állapot ellen.</p>
+  <div class="mermaid">
+flowchart TD
+    Ref[UTXO input reference<br/>block_sequence, output_index]:::ref
+    Ref --> Q1{block_sequence<br/>az új active chain-en?}
+    Q1 -->|nem - csak abandoned branch-en| Inv1[INVALID]:::inv
+    Q1 -->|igen| Q2{output_index<br/>jelenleg unspent<br/>az új-branch spent-bit állapotban?}
+    Q2 -->|igen| Valid[VALID]:::valid
+    Q2 -->|nem - már spent vagy<br/>non-existent output| Inv2[INVALID]:::inv
+
+    Ref -.-> Note[NEM durable<br/>lifecycle identifier:<br/>snake_chain carry-forward<br/>új sequence, output_index-et generál]:::note
+
+    classDef ref fill:#4c1d95,stroke:#2e1065,color:#fff
+    classDef valid fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef inv fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef note fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+
+  <h3>Valid vs Invalid kritériumok</h3>
+  <div class="compare-grid">
+    <div class="compare-card valid">
+      <h4>✅ VALID reference</h4>
+      <ul class="tight">
+        <li><code>block_sequence</code> az új active chain-en van</li>
+        <li>Az adott <code>output_index</code> matching unspent output (a walk által felépített spent-bit állapot szerint)</li>
+      </ul>
+    </div>
+    <div class="compare-card invalid">
+      <h4>❌ INVALID reference</h4>
+      <ul class="tight">
+        <li><code>block_sequence</code> csak az abandoned branch-en létezett, VAGY</li>
+        <li><code>output_index</code> jelenleg spent, VAGY</li>
+        <li><code>output_index</code> non-existent output</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="info-box">
+    💡 <strong>Resolution = forward replay része:</strong> nincs külön „resolve all UTXO references" pass a walk után. Minden új-branch blokk UTXO inputjait a forward walk lépése ellen-ellenőrzi a spent-bit állapot ellen, amit a walk addigra már felépített.
+  </div>
+
+  <div class="warning-box">
+    ⚠️ <strong>Kritikus szabály:</strong> A <code>(block_sequence, output_index)</code> pár <strong>NEM</strong> durable lifecycle identifier. A <code>snake_chain</code> window-on átmenő <strong>carry-forward</strong> egy <em>új</em> <code>(sequence, output_index)</code>-et generál a carried-forward érték számára. Pre-switch vagy pre-carry-forward reference-eket tartó caller-eknek <strong>re-resolve</strong>-olni kell az aktuális active chain ellen.
+  </div>
+</section>
+
+<section>
+  <h2>7. Garancia #5 — Spent-bit recomputation</h2>
+  <div class="info-box">
+    🔁 <strong>Cheap-zone szabály:</strong> a chain-switch reconciliation cheap-zone path-ján <strong>NINCS zero-init full re-derivation</strong>. A forward replay walk inkrementálisan applikálja minden új-branch blokk bit-flip-jeit, a közös őstől előrefelé, így a végső spent-bit állapot a walk eredményeképpen áll elő, anélkül hogy bármikor materializálódna egy from-scratch zero-baseline. Ez az FR23 reverzibilitási alapelv közvetlen következménye.
+  </div>
+  <div class="formula-box">
+<span class="comment">// Cheap-zone path (FR23 step-wise walk):</span><br/>
+<span class="comment">// Backward walk - per-block undo:</span><br/>
+for block in (old_tip ... common_ancestor]:<br/>
+&nbsp;&nbsp;for each utxo_input consumed by block:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;clear_spent_bit(...)  <span class="comment">// undo</span><br/>
+<br/>
+<span class="comment">// Forward walk - per-block apply:</span><br/>
+for block in [common_ancestor ... new_tip]:<br/>
+&nbsp;&nbsp;for each utxo_input consumed by block:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;set_spent_bit(...)   <span class="comment">// apply</span><br/>
+<br/>
+<span class="comment">// NO from-scratch zero-init reset</span>
+  </div>
+  <div class="warning-box">
+    ⚠️ <strong>Deep-zone kivétel (FR58):</strong> ha az elágazási pont <em>kicsúszott a verification horizonból</em>, az in-place step-wise walk nem futtatható. Ekkor <strong>minden derivált view teljesen újraszámolódik</strong> (balance, vote, public-key map, spent-bit, max-node-id watermark, creator-order) az FR3 processing-pass forward traversal-jával az új ágon, ugyanúgy mint a kezdeti collecting → ready átmenetnél. Csak ezen a path-on van „zero-init full re-derivation".
+  </div>
+  <div class="info-box">
+    💡 <strong>Mindkét path-on:</strong> az abandoned branch spent-state residue-ja garantáltan eltűnik — cheap-zone-ban a backward walk undo-ja által, deep-zone-ban a teljes újraszámolás által.
+  </div>
+</section>
+
+<section>
+  <h2>8. Garancia #6 — Vote-score honesty</h2>
+  <div class="info-box">
+    🗳️ <strong>Szabály:</strong> A switch utáni accumulated vote scores pontosan azt tükrözik, mintha az új branch lett volna az active branch a common ancestor-tól előre — <em>új ág votes + anti-capture interest</em> kombinálva. <strong>Semmilyen residue</strong> nem maradhat az abandoned branch vote state-jéből.
+  </div>
+  <p>Ugyanúgy mint a spent-bit állapotnál: cheap-zone path-on az FR23 step-wise walk inkrementálisan undo-zza a régi ág hatásait és apply-olja az új ág hatásait (FR37 step (1)-(2)-(3) sorrend minden walk-step-en); deep-zone path-on (FR58) a teljes vote state újraszámolódik a forward traversal során.</p>
+</section>
+
+<section>
+  <h2>9. First-class observable path</h2>
+  <div class="mermaid">
+graph LR
+    A[Chain-switch<br/>= first-class<br/>observable path]:::first
+    B[NEM error handler]:::not
+    C[NEM exception branch]:::not
+
+    A -.-> X[Modul tervezés:<br/>tested, instrumented,<br/>maintained mint<br/>egy normál op]:::design
+
+    classDef first fill:#4c1d95,stroke:#2e1065,color:#fff
+    classDef not fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef design fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+  <div class="danger-box">
+    🚫 <strong>Tiltás:</strong> A chain-switch reconciliation <strong>NEM</strong> implementálható error handler-ként vagy exception branch-ként. Ez egy <em>elsődleges, megfigyelhető path</em> — a node normális operációjának része.
+  </div>
+  <div class="success-box">
+    ✅ <strong>Implementáció implikációk:</strong>
+    <ul class="tight">
+      <li>Saját kódútvonal, saját telemetria/metrics</li>
+      <li>Tesztelhető önálló unit-okkal és integration tests-szel</li>
+      <li>Megfigyelhető events / state transitions a query/event surface-en</li>
+      <li>Nem rejtett — observable side-effects clear deterministic ordering-gel</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>10. Garancia-mátrix — mit véd és milyen FR-ből származik</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Garancia</th><th>Mit véd</th><th>Forrás-FR / ADR</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>No partial-state leak</td><td>API-on tranziens mixed state</td><td>FR24, FR34</td></tr>
+      <tr><td>2</td><td>Atomic reconciliation scope</td><td>Spent-bit, mempool, creator-order mind <strong>integrálva a walk-stepekbe</strong> — nem külön post-walk pass</td><td>FR23, FR32, FR38, ADR-016</td></tr>
+      <tr><td>3</td><td>Previously-confirmed tx survival</td><td>Felhasználói tranzakciók elnyelése — backward walk add</td><td>FR32</td></tr>
+      <tr><td>4</td><td>UTXO reference resolution</td><td>Caller stale UTXO reference-ek — <strong>resolution = forward replay része</strong></td><td>FR51 (carry-forward semantics)</td></tr>
+      <tr><td>5</td><td>Spent-bit recomputation</td><td>Stale spent-bit residue — cheap-zone-ban inkrementális walk; <strong>nincs zero-init</strong>. Deep-zone (FR58): teljes újraszámolás.</td><td>ADR-016, FR23, FR58</td></tr>
+      <tr><td>6</td><td>Vote-score honesty</td><td>Stale vote score residue — cheap-zone walk vagy deep-zone teljes újraszámolás</td><td>FR37, FR58</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>11. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR / ADR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR23</strong></td><td>Structured reconciliation workflow — atomic step, melyen FR39 garanciák állnak</td></tr>
+      <tr><td><strong>FR24</strong></td><td>Coherence requirement — no partial-state leak forrása</td></tr>
+      <tr><td><strong>FR32</strong></td><td>Mempool reconciliation — confirmed tx survival mechanizmusa</td></tr>
+      <tr><td><strong>FR34</strong></td><td>5 derived projection, melyek pre/post-switch keveredését tiltjuk</td></tr>
+      <tr><td><strong>FR35</strong></td><td>Forward-replay rules</td></tr>
+      <tr><td><strong>FR37</strong></td><td>Vote state — vote-score honesty alapja</td></tr>
+      <tr><td><strong>FR38</strong></td><td>Creator-order refresh az atomic scope része</td></tr>
+      <tr><td><strong>FR51</strong></td><td>snake_chain carry-forward — UTXO reference NEM durable identifier</td></tr>
+      <tr><td><strong>ADR-016</strong></td><td>Spent-bit vector co-location + recomputation szabályai</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR39 = <strong>6 correctness garancia</strong> az aktív branch változásakor, FR23 reconciliation workflow alatt</li>
+      <li><strong>1) No partial-state leak</strong>: FR34 projekciók sosem látszanak mixed-ben (FR24)</li>
+      <li><strong>2) Atomic reconciliation scope</strong>: spent-bit, mempool reconciliation és creator-order refresh <strong>integrálva</strong> az FR23 step-wise walk-stepekbe — nem külön post-walk pass-ok. A walk vége előtt semmi nem expose-ódik (FR24 boundary).</li>
+      <li><strong>3) Previously-confirmed tx survival</strong>: abandoned-but-not-on-new tx-ek mempool-ba reintroduced — backward walk add (FR32)</li>
+      <li><strong>4) UTXO reference resolution</strong>: <code>(block_sequence, output_index)</code> resolved against NEW chain; <strong>resolution = forward replay része</strong>, nem külön pass; <strong>NOT durable lifecycle identifier</strong>; carry-forward új ID-t generál</li>
+      <li><strong>5) Spent-bit recomputation</strong>: <strong>NINCS zero-init</strong> a cheap-zone-ban — forward replay inkrementálisan applikálja a bit-flip-eket. Deep-zone (FR58): minden derivált view teljesen újraszámolódik FR3 traversal-jával.</li>
+      <li><strong>6) Vote-score honesty</strong>: új ág votes + anti-capture; no residue</li>
+      <li>Chain-switch reconciliation = <strong>first-class observable path</strong>; <em>nem</em> error handler vagy exception branch</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

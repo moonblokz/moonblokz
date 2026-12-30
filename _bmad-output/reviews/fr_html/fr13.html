@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FR13 – Mempool re-dissemination heuristic</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg-page: #f8fafc;
+    --bg-soft: #1e293b;
+    --primary: #0d9488;
+    --primary-dark: #0f766e;
+    --accent: #0284c7;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #6366f1;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+    --code-bg: #f1f5f9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 30px rgba(13, 148, 136, 0.2);
+  }
+
+  header .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  header h1 { font-size: 36px; margin-bottom: 8px; font-weight: 700; }
+  header p { font-size: 17px; opacity: 0.95; max-width: 800px; }
+
+  .tldr {
+    background: white;
+    border-left: 4px solid var(--primary);
+    padding: 24px 28px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .tldr h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .tldr p { font-size: 16px; color: var(--text-soft); }
+
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  section h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  section h2 .step {
+    background: var(--primary);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  section h3 {
+    font-size: 18px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    color: var(--text);
+    padding-left: 14px;
+    border-left: 4px solid var(--primary);
+  }
+
+  section .lead {
+    color: var(--text-soft);
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+
+  .mermaid-wrapper {
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .mermaid { text-align: center; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  code {
+    background: var(--code-bg);
+    color: var(--primary-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Monaco, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  .quote {
+    background: var(--code-bg);
+    border-left: 3px solid var(--text-muted);
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: var(--text-soft);
+    font-size: 14px;
+    border-radius: 4px;
+  }
+
+  .key-points {
+    background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%);
+    border: 1px solid #5eead4;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .key-points h3 {
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+    font-size: 17px;
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .key-points ul { list-style: none; }
+
+  .key-points li {
+    padding: 8px 0;
+    padding-left: 28px;
+    position: relative;
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+
+  .key-points li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .info-box, .danger-box, .warning-box, .success-box {
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 16px;
+    border-left-width: 4px;
+    border-left-style: solid;
+  }
+  .info-box { background: linear-gradient(to right, #eef2ff, #e0e7ff); border: 1px solid #c7d2fe; border-left-color: var(--info); }
+  .info-box h4 { color: #4338ca; font-size: 16px; margin-bottom: 10px; }
+  .danger-box { background: linear-gradient(to right, #fef2f2, #fee2e2); border: 1px solid #fecaca; border-left-color: var(--danger); }
+  .danger-box h4 { color: #b91c1c; font-size: 16px; margin-bottom: 10px; }
+  .warning-box { background: linear-gradient(to right, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-left-color: var(--warning); }
+  .warning-box h4 { color: #b45309; font-size: 16px; margin-bottom: 10px; }
+  .success-box { background: linear-gradient(to right, #ecfdf5, #d1fae5); border: 1px solid #6ee7b7; border-left-color: var(--success); }
+  .success-box h4 { color: #047857; font-size: 16px; margin-bottom: 10px; }
+  .info-box p, .danger-box p, .warning-box p, .success-box p { color: var(--text-soft); font-size: 14px; margin-bottom: 6px; }
+
+  .trigger-card {
+    background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%);
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .trigger-card .icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .trigger-card h4 {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .trigger-card p {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+
+  .compare-card {
+    border-radius: 10px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+
+  .compare-card.allowed {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #6ee7b7;
+  }
+
+  .compare-card.forbidden {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #fca5a5;
+  }
+
+  .compare-card h3 {
+    margin-bottom: 12px;
+    font-size: 17px;
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .compare-card.allowed h3 { color: var(--success); }
+  .compare-card.forbidden h3 { color: var(--danger); }
+
+  .compare-card .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .compare-card.allowed .tag { background: var(--success); color: white; }
+  .compare-card.forbidden .tag { background: var(--danger); color: white; }
+
+  .compare-card ul { list-style: none; margin-top: 8px; }
+
+  .compare-card ul li {
+    padding: 4px 0;
+    padding-left: 22px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .compare-card.allowed ul li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  .compare-card.forbidden ul li::before {
+    content: "✗";
+    position: absolute;
+    left: 0;
+    color: var(--danger);
+    font-weight: 700;
+  }
+
+  .payload-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .payload-table th {
+    background: var(--bg-soft);
+    color: white;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .payload-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-soft);
+    vertical-align: top;
+  }
+
+  .payload-table tr:last-child td { border-bottom: none; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+  }
+  .pill.danger { background: var(--danger); color: white; }
+  .pill.success { background: var(--success); color: white; }
+  .pill.warning { background: var(--warning); color: white; }
+  .pill.info { background: var(--info); color: white; }
+  .pill.primary { background: var(--primary); color: white; }
+
+  .formula-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    color: var(--primary-dark);
+    margin: 12px 0;
+    line-height: 1.7;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 40px;
+    padding: 20px;
+  }
+
+  .heuristic-banner {
+    background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+    color: white;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .heuristic-banner .icon {
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .heuristic-banner h4 { font-size: 18px; margin-bottom: 4px; }
+  .heuristic-banner p { font-size: 14px; opacity: 0.95; }
+
+  .caller-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .caller-card.does {
+    background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+    border-color: var(--success);
+  }
+
+  .caller-card.no-op {
+    background: linear-gradient(135deg, #f1f5f9 0%, #ffffff 100%);
+    border-color: var(--text-muted);
+  }
+
+  .caller-card h4 {
+    font-size: 15px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .caller-card p {
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="badge">Functional Requirement</span>
+  <h1>FR13 – Mempool re-dissemination heuristic</h1>
+  <p>Heurisztika a "rosszul disszeminált" mempool-tranzakciók azonosítására: ha egy elfogadott aktív-lánc-blokk ordinary tranzakciói között van olyan, amelynél a mempoolban (a) magasabb fee-per-byte-os tx létezik ÉS (b) az a tx befért volna a blokkba a <code>MAX_BLOCK_SIZE</code> alatt, akkor ez feltehetően nem ért el elég peer-t — egyet (non-deterministic random módon) visszaadunk re-disszeminációra a caller-nek.</p>
+</header>
+
+<div class="tldr">
+  <h2>Egy mondatban</h2>
+  <p>Az FR13 egy <strong>opcionális response addendum</strong>-ot képez, amikor egy <em>külső</em> caller (radio layer) által beadott, az aktív lánchoz csatlakozó blokk olyan ordinary tranzakciót tartalmaz, amelynél a mempoolban olyan tx létezik, amelyre <strong>egyszerre</strong> teljesül: (a) magasabb fee-per-byte-tal rendelkezik, és (b) befért volna a blokkba a <code>MAX_BLOCK_SIZE</code> alatt. Ez azt sugallja, hogy az adott tx nem disszeminálódott elég jól (a creator azért nem választotta, mert nem tudott róla). A modul egy ilyen tx-et választ ki <strong>non-deterministic random módon</strong> (FR45 ownership tie-break-kel) és visszaadja re-disszeminációhoz.</p>
+</div>
+
+<section>
+  <h2><span class="step">1</span>A heurisztika logikája</h2>
+  <p class="lead">A blokk creator-je egy fee-per-byte alapú prioritási sorrendet használt a tranzakciók kiválasztásához (FR45). Ha a saját mempooljában <em>magasabb</em> fee-per-byte-os tx van, mint amit a creator beletett a blokkba — <strong>és</strong> ez a magasabb-díjú tx mérete alapján <em>befért volna</em> a blokkba a <code>MAX_BLOCK_SIZE</code> alatt — akkor valószínűleg az nem érte el a creator-t. A size-fit feltétel főleg complex (<code>type=3</code>) tranzakcióknál releváns, mert azok mérete az input/output szám függvényében változó.</p>
+
+  <div class="heuristic-banner">
+    <span class="icon">📡</span>
+    <div>
+      <h4>Re-dissemination prompt</h4>
+      <p>"Ha mi tudjuk, ami a creator-nak nem érte el — küldjük szét, hogy mások is tudják."</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Mire jó ez?</h4>
+    <p>A radio-network környezetben minden tx broadcast flooding-gal terjed. Egyes tx-ek bizonyos node-okat <em>nem</em> érnek el (csomagvesztés, geographic isolation). Az FR13 felhasználja a "blokk-elfogadás" pillanatát, hogy egy <em>már ismert magas-díjú</em> tx-et az ismert peer-ek felé újra elindítson — bandwidth-hatékony, mert csak akkor küld, amikor van jele a hiányos disszeminációnak.</p>
+  </div>
+
+  <h3>A pontos check formula</h3>
+  <div class="formula-box">
+    let block_min_fee = MIN(fee_per_byte) for ordinary tx-ek a blokkban<br/>
+    let block_payload_size = az elfogadott blokk tényleges payload mérete<br/>
+    let candidates = mempool tx-ek WHERE<br/>
+    &nbsp;&nbsp;(a) fee_per_byte &gt; block_min_fee<br/>
+    &nbsp;&nbsp;ÉS<br/>
+    &nbsp;&nbsp;(b) tx.size + block_payload_size ≤ MAX_BLOCK_SIZE<br/>
+    <br/>
+    if candidates is non-empty:<br/>
+    &nbsp;&nbsp;select one via NON-DETERMINISTIC random + FR45 ownership tie-break<br/>
+    &nbsp;&nbsp;return as response addendum<br/>
+    else:<br/>
+    &nbsp;&nbsp;no addendum
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">2</span>Trigger feltételek (mind teljesül)</h2>
+  <p class="lead">Az FR13 csak akkor fut le, ha mindhárom alábbi feltétel egyszerre teljesül.</p>
+
+  <div class="grid-3">
+    <div class="trigger-card">
+      <span class="icon">✅</span>
+      <h4>1. Aktív lánchoz fogadott</h4>
+      <p>A blokk az FR10 szerint elfogadásra került <em>és</em> az aktív lánc részévé vált.</p>
+    </div>
+    <div class="trigger-card">
+      <span class="icon">📡</span>
+      <h4>2. Külső caller</h4>
+      <p>A block-intake felületen <em>külső</em> caller-től érkezett (radio layer FR61 szerint).</p>
+    </div>
+    <div class="trigger-card">
+      <span class="icon">💸</span>
+      <h4>3. Ordinary tx tartalom</h4>
+      <p>Tartalmaz legalább egy ordinary (nem-replay) tranzakciót: <code>type=1</code> / <code>type=2</code> / non-zero-input <code>type=3</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">3</span>Mi NEM trigger? — Replay-only blokkok</h2>
+  <p class="lead">A replay-only blokkok kifejezetten <strong>nem</strong> indítják az FR13 heurisztikát, mert tartalmuk nem a mempool fee-versenyéből került ki — a "lowest fee-per-byte" logika rájuk értelmetlen.</p>
+
+  <table class="payload-table">
+    <thead>
+      <tr>
+        <th>Payload type</th>
+        <th>Blokk típus</th>
+        <th>FR13 trigger?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>payload_type=1</code> — ordinary tx</td>
+        <td>Transaction block legalább egy <em>nem-zero-input</em> tx-szel</td>
+        <td><span class="pill success">IGEN</span></td>
+      </tr>
+      <tr>
+        <td><code>payload_type=1</code> — csak carry-forward</td>
+        <td>Transaction block <em>kizárólag</em> zero-input UTXO carry-forward (FR51)</td>
+        <td><span class="pill danger">NEM</span></td>
+      </tr>
+      <tr>
+        <td><code>payload_type=2</code></td>
+        <td>Balance block (FR50 replay)</td>
+        <td><span class="pill danger">NEM</span></td>
+      </tr>
+      <tr>
+        <td><code>payload_type=3</code></td>
+        <td>Chain-config block (FR49 replay)</td>
+        <td><span class="pill danger">NEM</span></td>
+      </tr>
+      <tr>
+        <td><code>payload_type=4</code></td>
+        <td>Approval evidence block (FR28)</td>
+        <td><span class="pill danger">NEM</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warning-box">
+    <h4>Miért nem trigger a replay-only blokk?</h4>
+    <p>A replay-blokkok tartalmát a snake_chain preservation szabályok határozzák meg (FR49 chain-config replay, FR50 balance replay, FR51 UTXO carry-forward), <strong>nem</strong> a mempool fee-prioritás. A creator nem versenyző tx-eket pakol be ide, hanem strukturálisan kötelező tartalmat. Az FR13 "valami magasabb fee-per-byte-ot kihagytak" rationale rájuk értelmezhetetlen.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">4</span>A teljes döntési folyamat</h2>
+  <p class="lead">A trigger-feltételek és a heurisztika együttes folyamata egyetlen ábrában:</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart TD
+    Recv([Block accepted to<br/>active chain per FR10]) --> Q1{External caller?<br/>radio layer per FR61}
+    Q1 -->|nem<br/>FR45 local creation| Skip[FR13 nem alkalmazandó]:::skip
+    Q1 -->|igen| Q2{Tartalmaz legalább egy<br/>ordinary tx-et?}
+    Q2 -->|nem<br/>replay-only| Skip
+    Q2 -->|igen| LowFee[Számoljuk a min<br/>fee-per-byte-ot az<br/>ordinary tx-ekben]:::calc
+    LowFee --> MQ{"Van mempool tx<br/>a. magasabb fee-per-byte-tal<br/>ÉS<br/>b. befért volna a blokkba?"}
+    MQ -->|nem| NoAdd[Nincs FR13 addendum]:::noop
+    MQ -->|igen| Sel[NON-DETERMINISTIC random select<br/>FR45 ownership tie-break<br/>NEM FR63 hatókör]:::sel
+    Sel --> Resp[Response addendum<br/>FR10 outcome mellé]:::resp
+
+    classDef skip fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px
+    classDef calc fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef noop fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef sel fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    classDef resp fill:#dcfce7,stroke:#10b981,stroke-width:3px
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">5</span>A tranzakció kiválasztása</h2>
+  <p class="lead">Ha vannak qualifying mempool tx-ek (magasabb fee-per-byte-tal a block-min-nél), a modul közülük <strong>egyet</strong> választ.</p>
+
+  <h3>Kiválasztási prioritás</h3>
+  <ol style="margin-top: 12px; padding-left: 24px; color: var(--text-soft);">
+    <li style="margin-bottom: 8px;"><strong>Lokális node saját tranzakciói</strong> elsőbbséget élveznek (FR45 ownership tie-break szerint), ha vannak qualifying lokális tx-ek.</li>
+    <li style="margin-bottom: 8px;"><strong>Non-deterministic random</strong> választja a végső jelöltet a megmaradt qualifying tx-ek közül — a per-call random forrás implementáció-függő, NEM kell, hogy seeded, replayable vagy node-ok között konzisztens legyen.</li>
+  </ol>
+
+  <div class="warning-box">
+    <h4>Miért NEM seeded és NEM determinisztikus?</h4>
+    <p>A re-disszemináció <strong>célja</strong>, hogy a hálózati lefedettség <em>szétterüljön</em>: ha több under-disseminated tx van a lokális mempoolban, két node, amelyik egyszerre fut be ugyanezen a path-on, <em>különböző</em> tx-eket válasszon, így a hálózat aggregát surface-e szélesebb tx-halmazt fed le.</p>
+    <p style="margin-top: 8px;">Ez <strong>pontosan az ellentéte</strong> a seeded-determinizmus garanciának. Két node ugyanarra a bemenetre <em>különböző</em> kimenettel kell, hogy reagáljon, hogy a tx-pool minél hatékonyabban disszeminálódjon.</p>
+  </div>
+
+  <div class="info-box">
+    <h4>FR63 hatókör — chain logic vs mempool</h4>
+    <p>Az FR63 replay-determinizmus szigorúan a <strong>chain-logic state transitions</strong>-re vonatkozik: blokk-validáció, branch-value computation, active-chain selection, replay determinism. Ezekben a node-ok globálisan <strong>konvergens</strong> állapotot kell elérjenek.</p>
+    <p style="margin-top: 8px;">A <strong>mempool re-disszeminációs választás</strong> azonban <em>kifejezetten kívül van</em> az FR63 hatókörén — itt a cél a mempool surface kiszélesítése, ami <strong>divergens</strong> lokális választásokat kíván. A két cél (konvergens chain logic vs. divergens mempool surface) inkompatibilis, és különböző mechanizmusok szolgálják.</p>
+  </div>
+
+  <div class="success-box">
+    <h4>Miért lokális tx prioritás?</h4>
+    <p>A lokális node saját tx-eit nyilván jól ismerheti — de hogy ezek elérik-e a többieket, az kétséges. Ha a mempool-jában magasabb fee-per-byte-os saját tx-e van, és a creator most <em>nem</em> ezt választotta, akkor ennek a tx-nek a re-disszeminációja a leghasznosabb.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">6</span>API uniformitás és caller-szerződés</h2>
+  <p class="lead">A block-intake API egységes minden külső caller felé. Az FR13 addendum azonos feltételekkel emittálódik, függetlenül attól, hogy ki a caller — de operatívan csak re-disszemináló caller-eknek van értelme.</p>
+
+  <div class="grid-2">
+    <div class="caller-card does">
+      <h4>📡 Radio layer (re-disszeminál)</h4>
+      <p>Az FR13 addendum-ot megkapja, és a benne lévő tx-et a hálózatra továbbítja. <strong>Az MoonBlokz jelenlegi architektúrában az egyetlen ilyen caller.</strong></p>
+    </div>
+    <div class="caller-card no-op">
+      <h4>💻 Local interface (NEM disszeminál)</h4>
+      <p>Ha valaha külső eredetű blokkot adna be, az FR13 addendum-ot megkapja, de figyelmen kívül hagyja — <strong>elvárt no-op, NEM defekt</strong> egyik oldalon sem.</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Tervezési filozófia: uniform API + caller-felelősség</h4>
+    <p>Ahelyett, hogy a modul "tudná" melyik caller mit csinál a választ, az API egységes — és a non-disseminating caller felelős a felesleges payload eldobásáért. Ez egyszerűsíti az API szerződést és lehetővé teszi, hogy a jövőben más re-disszemináló caller-ek (pl. proxy-k) zökkenőmentesen integrálhatók legyenek.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">7</span>Mit NEM csinál FR13?</h2>
+  <p class="lead">Két nevezetes kizárás explicit nincs FR13 hatálya alatt.</p>
+
+  <div class="grid-2">
+    <div class="compare-card forbidden">
+      <span class="tag">Kizárt: replay-only blokkok</span>
+      <h3>Replay-only blokkok</h3>
+      <ul>
+        <li>Balance block (payload_type=2)</li>
+        <li>Chain-config block (payload_type=3)</li>
+        <li>Approval evidence block (payload_type=4)</li>
+        <li>Csak carry-forward transaction block (zero-input UTXO)</li>
+      </ul>
+    </div>
+    <div class="compare-card forbidden">
+      <span class="tag">Kizárt: FR45 local creation</span>
+      <h3>Lokális creation path</h3>
+      <ul>
+        <li>FR45 local block creation NEM külső caller</li>
+        <li>Nincs FR10 response generálva</li>
+        <li>A blokk content már a lokális mempool prioritását tükrözi</li>
+        <li>Re-dissemination prompting értelmetlen lenne</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h4>FR45 local creation kizárása részletesen</h4>
+    <p>Amikor a lokális node saját maga hoz létre blokkot (FR45 alapján), <strong>nincs</strong> külső caller, akihez a választ visszaadhatnánk. A creator-t a saját mempoolja szolgálja ki, így nem áll fenn az "ismert magas-díjú tx-et nem küldte be" helyzet — pontosan azt választotta, amit ismert. Az FR13 ezért strukturálisan értelmetlen ebben az úton.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">8</span>Összefoglaló</h2>
+  <p class="lead">Az FR13 az egyik legfinomabb optimalizációs eszköz a hálózati propagáció megerősítésére:</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph TB
+    NetTx([Hálózati tranzakció<br/>flooding broadcast]):::input
+    NetTx -.partial loss.-> M1[Mempool A]:::mp
+    NetTx -.partial loss.-> M2[Mempool B<br/>creator]:::mp
+    NetTx -.lost.-> Lost[Mempool C<br/>nem érte el]:::lost
+
+    M2 --> Block[Creator block<br/>fee-per-byte priority]:::block
+    Block --> Active[Active chain]:::active
+    Active --> FR13[FR13 trigger A node-ban]:::fr13
+    FR13 --> Compare[Compare block min<br/>vs A mempool]:::calc
+    Compare --> Found[Magasabb fee-per-byte tx<br/>A mempool-ban!]:::found
+    Found --> Sel[FR13 select + addendum]:::sel
+    Sel --> Radio[Radio layer<br/>broadcast]:::radio
+    Radio -.now reaches.-> Lost
+
+    classDef input fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef mp fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef lost fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef block fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+    classDef active fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef fr13 fill:#ccfbf1,stroke:#0d9488,stroke-width:3px
+    classDef calc fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef found fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef sel fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    classDef radio fill:#dbeafe,stroke:#3b82f6,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="key-points">
+    <h3>FR13 lényege egy oldalban</h3>
+    <ul>
+      <li><strong>Trigger</strong>: 3 feltétel — aktív lánchoz fogadott + külső caller + ordinary tx tartalom.</li>
+      <li><strong>Heurisztika (BOTH feltétel)</strong>: a mempool-ban (a) magasabb fee-per-byte tx van a blokkban lévő ordinary tx-ek minimumánál, ÉS (b) az a tx mérete alapján befért volna a blokkba a <code>MAX_BLOCK_SIZE</code> alatt — különben nem disszeminálódott elég jól. A size-fit főleg complex tx-eknél (változó méret) jelentős.</li>
+      <li><strong>Replay-only blokkok kizárva</strong>: balance / chain-config / approval evidence / csak carry-forward — tartalmuk nem a mempool fee-versenyéből.</li>
+      <li><strong>FR45 local creation kizárva</strong>: nincs külső caller, nincs FR10 response, értelmetlen lenne.</li>
+      <li><strong>Kiválasztás</strong>: <strong>non-deterministic</strong> random + FR45 ownership tie-break (lokális saját tx prioritás).</li>
+      <li><strong>FR63 NEM alkalmazandó itt</strong>: a determinizmus követelmény csak chain logic-ra (blokk-validáció, branch-value, active-chain selection) érvényes; mempool re-disszeminációs választás kifejezetten <em>divergens</em> kell, hogy legyen, hogy a hálózati surface szétterüljön.</li>
+      <li><strong>API uniformitás</strong>: minden külső caller-nek azonos addendum, no-op a non-disseminating caller-eknél.</li>
+      <li><strong>Hálózati cél</strong>: bandwidth-hatékony re-broadcast trigger — csak akkor küld, amikor van jel, hogy lemaradt egy tx.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Forrás: <code>_bmad-output/planning-artifacts/prd.md</code> · Functional Requirement FR13 · MoonBlokz Blockchain Module
+</footer>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#ccfbf1',
+      primaryTextColor: '#1e293b',
+      primaryBorderColor: '#0d9488',
+      lineColor: '#64748b',
+      secondaryColor: '#fef3c7',
+      tertiaryColor: '#f1f5f9',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    },
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { useMaxWidth: true, mirrorActors: false },
+    state: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

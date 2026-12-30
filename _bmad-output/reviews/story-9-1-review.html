@@ -1,0 +1,1064 @@
+<meta charset="utf-8">
+<title>Story 9.1 &#x2014; review companion</title>
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa5b5;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a40;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b33636;
+  --warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#6b7889;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;font-size:15px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.98rem}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.87em}
+.mono{font-family:var(--mono);font-size:.84rem}
+.dim{color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  max-width:1360px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;
+  padding-block:22px;font-size:.84rem}
+aside .side-h{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin:16px 0 6px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+aside li{margin:0}
+aside a{display:block;padding:3px 10px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px;overflow-wrap:anywhere}
+aside a:hover{color:var(--ink)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+main{min-width:0;padding-block:22px}
+section.b{margin-top:38px}
+section.b>h2{padding-bottom:6px;border-bottom:2px solid var(--accent);display:inline-block;margin-bottom:12px}
+.prose{max-width:74ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-width:120px}
+.stat .k{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.stat .v{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .n{display:block;font-size:.75rem;color:var(--muted)}
+.budget{margin-top:14px;max-width:74ch}
+.budget .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.seg.add{background:var(--add-edge)}.seg.doc{background:var(--accent)}
+.seg.test{background:var(--muted)}.seg.misc{background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:.78rem;color:var(--muted)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg i.add{background:var(--add-edge)}.lg i.doc{background:var(--accent)}
+.lg i.test{background:var(--muted)}.lg i.misc{background:var(--border)}
+.budget .note{font-size:.8rem;color:var(--muted);margin-top:7px}
+.callout{background:var(--accent-soft);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 14px;margin-top:14px;max-width:74ch;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+.scroll{overflow-x:auto}
+/* Long unbroken identifiers in the last column were crushing the prose columns to
+   one word per line. Give the wide tables a floor and let the container scroll,
+   and allow the identifier lists themselves to wrap. */
+#acs table,#tests table{min-width:1020px}
+#acs td:nth-child(2){min-width:230px}
+#acs td:last-child code,#tests td:last-child code{overflow-wrap:anywhere}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--border)}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.7rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);z-index:2}
+tbody th{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+.pill{white-space:nowrap;font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+.pill.added{color:var(--ok);border-color:var(--add-edge)}
+.pill.modified{color:var(--warn);border-color:var(--warn)}
+.pill.removed{color:var(--risk);border-color:var(--del-edge)}
+.ruling{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.ruling header{display:flex;gap:9px;align-items:baseline;margin-bottom:5px}
+.rid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--warn)}
+.ruling p{margin:0}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted);
+  border-radius:4px;padding:12px 16px;margin-top:12px;max-width:80ch}
+.finding.high{border-left-color:var(--risk)}.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--accent)}
+.finding header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--muted)}
+.state{margin-left:auto;font-family:var(--mono);font-size:.72rem;border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;color:var(--ok)}
+.res{margin-bottom:0}
+.lab{display:inline-block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-right:8px}
+.filesec{margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--border);
+  padding-bottom:7px;margin-bottom:6px}
+.fh h3{font-family:var(--mono)}
+.fh p{margin:0;color:var(--muted);font-size:.85rem;flex-basis:100%}
+.badge{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-top:16px;overflow:hidden}
+.card>header{padding:12px 16px 0}
+.kicker{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px;font-weight:600}
+.card h4{font-family:var(--mono);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.7rem;border-radius:3px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.tag.add{color:var(--ok);border-color:var(--add-edge)}
+.tag.mod{color:var(--warn);border-color:var(--warn)}
+.tag.fr{color:var(--accent);border-color:var(--accent)}
+.expl{padding:10px 16px 12px;max-width:82ch}
+.expl p{margin:0 0 7px}
+.notes{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.notes li{margin-bottom:4px}
+.scrutiny{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:8px 11px;border-radius:4px;
+  font-size:.87rem;background:var(--surface2);border:1px solid var(--border)}
+.scrutiny .glyph{font-weight:700}
+.scrutiny.warn{border-color:var(--warn)}.scrutiny.warn .glyph{color:var(--warn)}
+.scrutiny.risk{border-color:var(--risk)}.scrutiny.risk .glyph{color:var(--risk)}
+.scrutiny.info{border-color:var(--accent)}.scrutiny.info .glyph{color:var(--accent)}
+.codewrap{border-top:1px solid var(--border);background:var(--surface2)}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--border)}
+.code{overflow-x:auto;padding:8px 0;background:var(--surface)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;
+  padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}
+.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.dia{margin:16px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:14px 16px}
+.dia-h{font-size:.92rem;font-weight:600;margin-bottom:8px}
+.dia-c{font-size:.82rem;color:var(--muted);margin-top:8px}
+.mermaid{margin:0;overflow-x:auto;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.mermaid svg{max-width:100%;height:auto}
+#tip{position:fixed;z-index:60;max-width:340px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:.82rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;display:none;line-height:1.45}
+ol.checklist{list-style:none;padding:0;margin:0;max-width:80ch}
+ol.checklist li{margin-bottom:8px}
+ol.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ol.checklist input{margin-top:5px}
+ol.checklist .done{text-decoration:line-through;color:var(--muted)}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.82rem;max-width:74ch}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--border)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="layout">
+<aside><p class="side-h">Orientation</p><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#rulings">Decisions</a></li>
+<li><a href="#shape">Shape of the change</a></li>
+<li><a href="#api">API surface</a></li>
+<li><a href="#acs">AC &#x2194; code &#x2194; test</a></li>
+<li><a href="#findings">Review findings</a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/snake_chain.rs</p><ul>
+<li><a href="#s-mod">module doc &#x2014; placeholder retired</a></li>
+<li><a href="#s-r"><code>BELOW_TAIL_RETENTION</code> &#x2014; R</a></li>
+<li><a href="#s-ob"><code>TailObligation</code>, <code>TailUnreadable</code></a></li>
+<li><a href="#s-cls"><code>classify_tail_drop</code></a></li>
+<li><a href="#s-bind"><code>TailBinding</code>, <code>tail_drop_binding</code></a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/api.rs</p><ul>
+<li><a href="#a-field"><code>snake_chain_tail_idx</code> &#x2014; the field</a></li>
+<li><a href="#a-ctor"><code>init</code> &#x2014; constructor write</a></li>
+<li><a href="#a-err"><code>SnakeChainWindowError</code></a></li>
+<li><a href="#a-win"><code>active_snake_chain_window</code></a></li>
+<li><a href="#a-gen"><code>process_genesis</code> &#x2014; tail established</a></li>
+<li><a href="#a-promote"><code>promote_candidate_active</code></a></li>
+<li><a href="#a-est"><code>establish_snake_chain_window</code></a></li>
+<li><a href="#a-recl"><code>reclaim_stale_fragments</code></a></li>
+<li><a href="#a-adv"><code>advance_snake_chain_tail</code> &#x2014; the release step</a></li>
+<li><a href="#a-rebuild">reset site &#x2014; restart rebuild</a></li>
+<li><a href="#a-t1">reset site &#x2014; Tier-1 genesis anchor</a></li>
+<li><a href="#a-rec">reset site &#x2014; FR5 recovery</a></li>
+<li><a href="#a-del">reset site &#x2014; <code>delete_subtree_with_followup</code></a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/chain_heads.rs</p><ul>
+<li><a href="#c-iii">event (iii) / (v) comment &#x2014; why no head demotes</a></li>
+<li><a href="#c-all"><code>recompute_all_caches</code></a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/node_info.rs</p><ul>
+<li><a href="#n-sent"><code>SEED_SOURCE_RELEASED</code></a></li>
+<li><a href="#n-is"><code>is_seed_source</code>, <code>release_seed_source</code></a></li>
+</ul>
+<p class="side-h">moonblokz-blockchain/src/blocks.rs</p><ul>
+<li><a href="#b-set"><code>BlockTable::set_parent_ref</code></a></li>
+</ul>
+<p class="side-h">Close</p><ul><li><a href="#tests">Tests</a></li><li><a href="#open">Handed on</a></li><li><a href="#checklist">Reviewer checklist</a></li></ul></aside>
+<main>
+  <section id="overview">
+    <p class="kicker">Story 9.1 &#xB7; FR48 / FR60 / FR19 (v): snake-chain window mechanics and the tail-drop preservation binding</p>
+    <h1>The active chain is bounded at <code>W</code>, and the tail can drop</h1>
+    <p class="prose">Until now the snake-chain window was two indices of which one was dead: the tail was written
+      <code>0</code> at construction and never again, FR60 was switched off in Ready, and nothing ever removed a block from
+      the bottom of the active chain. This story makes the window real. The tail is established wherever a node enters
+      Ready, a segment longer than <code>W</code> is trimmed on the spot by the same release step Story&#xA0;6.0 will call
+      on every head extension, the FR60 window goes live, and the two pure functions that decide <i>whether</i> a block
+      may drop &#x2014; its FR49&#x2013;FR51 classification and the binding on the extension &#x2014; exist for 6.0 and 8.3
+      to use. The release is the first deletion in the crate that frees a block while its children survive, which is
+      where most of the care went.</p>
+    <div class="stats"><div class="stat"><span class="k">story</span><span class="v">9.1</span><span class="n">runs ahead of Epic 6 (DEC-054)</span></div><div class="stat"><span class="k">files</span><span class="v">6</span><span class="n">one crate &#x2014; moonblokz-blockchain</span></div><div class="stat"><span class="k">lines</span><span class="v">+1300 / -91</span><span class="n">762 of the additions are test code</span></div><div class="stat"><span class="k">tests</span><span class="v">226 &#x2192; 246</span><span class="n">+20 (6 pure, 14 node-level)</span></div><div class="stat"><span class="k">clippy</span><span class="v">0 new</span><span class="n"><code>--all-targets</code>, baseline 0</span></div><div class="stat"><span class="k">new unsafe</span><span class="v">none</span><span class="n">constructor write changes value only; Miri 4 modules clean</span></div><div class="stat"><span class="k">RAM delta</span><span class="v">0 bytes</span><span class="n">the window is the two <code>u32</code>s that already existed</span></div></div>
+    <div class="budget"><div class="bar"><span class="seg add" style="width:17.38%" title="production logic: 226"></span><span class="seg doc" style="width:17.85%" title="doc-comments: 232"></span><span class="seg test" style="width:58.62%" title="test code: 762"></span><span class="seg misc" style="width:6.15%" title="comments / blank / attrs: 80"></span></div><div class="legend"><span class="lg"><i class="add"></i>production logic <b>226</b></span><span class="lg"><i class="doc"></i>doc-comments <b>232</b></span><span class="lg"><i class="test"></i>test code <b>762</b></span><span class="lg"><i class="misc"></i>comments / blank / attrs <b>80</b></span></div><p class="note">Only the <b>logic</b> slice is rendered as diffs below. Doc-comments are elided behind an ellipsis marker where they run long, and test code is tabulated rather than shown.</p></div>
+    <div class="callout"><b>Reading order that works:</b> the decisions (R1&#x2013;R3 and D4 fix the shape), then the
+      second diagram &#x2014; the release step in order &#x2014; then the <code>advance_snake_chain_tail</code> card, which carries the risk box. The classification and binding cards are pure
+      functions and read quickly after that.</div>
+    <p class="prose dim" style="margin-top:14px">Repository <code>moonblokz-blockchain</code>, base <code>main</code>
+      (<code>1496b76</code>), branch <code>story-9-1-snake-chain-window</code>: <code>fe49caa</code> (implementation),
+      <code>1f159b2</code> (review follow-ups), <code>930edd1</code> (FR58 fork reclamation, DEC-125), <code>dd114d7</code> (stale fragments, DEC-126), <code>49164f9</code> (review r2, DEC-127); PR #22. The knowledge-base changes (moonblokz-info PR #25: operating model,
+      architecture &#xA7;6.4, decision register DEC-122&#x2013;127) are not shown as diffs.</p>
+  </section>
+
+  <section class="b" id="rulings">
+    <h2>Decisions on the record</h2>
+    <p class="prose">R1&#x2013;R3 come from the Epic 6 reconciliation pass (2026-10-09), D4 was ratified the next day,
+      and the last row holds the three rulings made during this story&#x2019;s code review.</p>
+    <section class="ruling"><header><span class="rid">R1</span><h3>The Ready-state forward-extension driver is Story 6.0 (DEC-053)</h3></header><p>This story delivers the window state, the release step and the decision functions. Nothing here makes a Ready node extend its head: in Ready a child of the head is still stored as <i>Stored</i>, and <code>active_chain_head_idx</code> moves only at genesis, at the promotion and at the resets.</p></section><section class="ruling"><header><span class="rid">R2</span><h3>A dropped tail block is released, with retention <code>R = 0</code> (DEC-055)</h3></header><p>Clear the active bit, free the slot, unlink every surviving child, and give a side branch forked at the dropped block the dropped hash as its missing parent. Accepted consequence: Connected &#x2192; Stored demotion becomes reachable &#x2014; the premise the Story 5.5 review had closed.</p></section><section class="ruling"><header><span class="rid">R3</span><h3>Lazy release; durable resurrection accepted (DEC-056)</h3></header><p><code>StorageTrait</code> has no delete, so the bytes stay until the slot is reused. A restart re-admits them and the next Ready entry releases them again. No tombstones, no eager erase.</p></section><section class="ruling"><header><span class="rid">D4</span><h3>Ready entry releases obligated blocks too (DEC-060)</h3></header><p>The adopted segment passed FR3/FR6 as a whole; FR48&#x2019;s binding governs head <i>extensions</i>, not adoption. The release still runs the classification so the AR16 record is uniform.</p></section><section class="ruling"><header><span class="rid">Rv</span><h3>Three review rulings, 2026-10-13 (DEC-122 / 123 / 124)</h3></header><p>(a) Ready entry recomputes every <code>chain_heads</code> entry &#x2014; fixed here (resolved O-024). (b) An unreadable block at Ready entry is covered by D4 like an obligated one. (c) Stored heads whose missing parent lies below <code>S_tail</code> keep requesting it as specified; Stories 9.6 / 9.7 reclaim the airtime.</p></section><section class="ruling"><header><span class="rid">D5</span><h3>Branches forked at the dropped block are deleted, not demoted (DEC-125, 2026-10-17)</h3></header><p>FR58 stale reclamation, pulled forward from Story 9.7: the divergence point is below <code>S_tail</code> once the block drops, so neither chain-switch zone can reach the branch. It supersedes R2&#x2019;s demotion and narrows (c) to late tail siblings and restart-resurrected fragments.</p></section><section class="ruling"><header><span class="rid">D6</span><h3>Stored fragments that can never connect are reclaimed too (DEC-126, 2026-10-17)</h3></header><p>A fragment whose lowest block&#x2019;s missing parent is at or below <code>S_tail</code> is deleted whole by the tail advance that makes it so, or &#x2014; if it arrives later &#x2014; by the next one. DEC-124 is superseded: requests remain only between such a fragment&#x2019;s admission and that advance. Story 9.7 keeps only <code>H</code> and the zones.</p></section><section class="ruling"><header><span class="rid">D7</span><h3>Ready entry unmarks stale blocks and reclaims at once (DEC-127, review r2)</h3></header><p>The promotion clears every <code>is_on_active_chain</code> flag before marking the candidate, and Ready entry runs the fragment reclamation after the head recompute. A Collecting genesis anchor the adopted chain does not contain (only #0 arrived, a restart re-flag, or FR5 recovery) is reclaimed instead of staying Connected for good.</p></section>
+  </section>
+
+  <section class="b" id="shape">
+    <h2>Shape of the change</h2>
+    <figure class="dia" id="d-entry"><figcaption class="dia-h">Ready entry: establishing the window</figcaption><pre class="mermaid">flowchart TD
+  P["promote_candidate_active or process_genesis"] --&gt; U0["promotion: clear every stale is_on_active_chain flag, mark the candidate"]
+  U0 --&gt; R["tail = root of the active chain - pure parent_ref walk"]
+  R --&gt; RC["recompute every chain_heads entry"]
+  RC --&gt; RF["reclaim Stored fragments at or below root + 1 - incl. a genesis island; refined at every advance"]
+  RF --&gt; W["read W from the configuration"]
+  W --&gt;|"W missing - not reachable in Ready"| N["no trim - window is the whole chain"]
+  W --&gt;|"W present"| L["length = S_head - S_tail + 1"]
+  L --&gt;|"at most W"| H["done"]
+  L --&gt;|"above W"| C["classify the tail - result only for the AR16 log"]
+  C --&gt; A["advance_snake_chain_tail - the steady-state release step"]
+  A --&gt; L
+  N --&gt; H
+  H --&gt; D["Ready with S_tail = max of anchor_seq and S_head - W + 1"]</pre><figcaption class="dia-c">The trim reuses the steady-state release step literally, so the AC3 release and Story 6.0&#x2019;s advance are one code path. The recompute (O-024) must precede the reclamation: reversed, the adopted chain&#x2019;s own stale Stored head looks like a fragment and the active chain is deleted &#x2014; four tests catch that.</figcaption></figure>
+<figure class="dia" id="d-release"><figcaption class="dia-h">One release step, in order</figcaption><pre class="mermaid">flowchart TD
+  G["guard: tail is not the head, is on the active chain, is the root"] --&gt;|fails| F["return false - nothing changes"]
+  G --&gt;|holds| K["find the active child - the new tail"]
+  K --&gt;|none| F
+  K --&gt; R["FR58: delete every branch forked at the dropped block - delete_subtree_with_followup"]
+  R --&gt; X["clear is_on_active_chain, BlockTable::delete - lazy"]
+  X --&gt; Y["index hygiene: seed sources to SEED_SOURCE_RELEASED, tentative provenance"]
+  Y --&gt; U["unlink the new tail - parent_ref = NONE_REF"]
+  U --&gt; T["snake_chain_tail_idx = new tail"]
+  T --&gt; S["reclaim_stale_fragments: Stored fragments whose lowest block is at most S_tail + 1"]</pre><figcaption class="dia-c">The FR58 deletion runs first, while the dropped block is still in place: each fork is a child-closed subtree, so the ordinary event (iv) follow-up applies, and afterwards no surviving head walks through the slot being freed.</figcaption></figure>
+<figure class="dia" id="d-head"><figcaption class="dia-h">What happens to a head when the tail drops</figcaption><pre class="mermaid">flowchart TD
+  H["a head above the dropped block"] --&gt; Q["where does its branch meet the active chain?"]
+  Q --&gt;|"at the new tail or above"| K["kept - Connected, caches unchanged"]
+  Q --&gt;|"at the dropped block"| D["deleted with its whole branch - FR58, DEC-125"]
+  Q --&gt;|"nowhere - Stored fragment, a gap below it"| F["lowest block sequence t vs the new S_tail"]
+  F --&gt;|"t - 1 above S_tail"| M["kept - may still connect"]
+  F --&gt;|"t - 1 at or below S_tail"| X["can never connect - deleted whole in this same step - DEC-126"]</pre><figcaption class="dia-c">A Stored fragment is not touched by the fork deletion; the last action of the same advance deletes it, measured against the new tail, when the parent its lowest block misses sits at or below the new <code>S_tail</code>: it can never connect (at <code>S_tail</code> it cannot be the tail block, or it would already be linked). Only a fragment admitted <i>between</i> two advances waits &#x2014; until the next one (the ruling chose that over reclaiming at admission).</figcaption></figure>
+  </section>
+
+  <section class="b" id="api">
+    <h2>API surface</h2>
+    <p class="prose">No public API changed: everything below is <code>pub(crate)</code>. The only visible behaviour change
+      at the public surface is that <code>receive_block</code> can now answer <code>OutOfWindow</code> in Ready.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Kind</th><th>What it is</th><th>Crate</th></tr></thead>
+      <tbody><tr><td><code>Blockchain.snake_chain_tail_idx</code></td><td class="mono">u32</td><td><span class="pill modified">modified crate</span></td><td>Was the dead <code>_snake_chain_tail_idx</code> written <code>0</code>; now live, <code>NONE_REF</code> outside Ready.</td><td class="mono">api.rs</td></tr><tr><td><code>establish_snake_chain_window</code></td><td class="mono">fn(&amp;mut self)</td><td><span class="pill added">added crate</span></td><td>Tail at the root, trim to <code>W</code>, recompute heads.</td><td class="mono">api.rs</td></tr><tr><td><code>advance_snake_chain_tail</code></td><td class="mono">fn(&amp;mut self) -&gt; bool</td><td><span class="pill added">added crate</span></td><td>The release step; Story 6.0&#x2019;s steady-state caller.</td><td class="mono">api.rs</td></tr><tr><td><code>SnakeChainWindowError::NotYetDerived</code></td><td class="mono">enum variant</td><td><span class="pill removed">removed crate</span></td><td>FR60 is live; only <code>NotReady</code> remains.</td><td class="mono">api.rs</td></tr><tr><td><code>classify_tail_drop</code> / <code>TailObligation</code> / <code>TailUnreadable</code></td><td class="mono">fn / enum / struct</td><td><span class="pill added">added crate</span></td><td>Fixed-order FR49&#x2013;FR51 classification.</td><td class="mono">snake_chain.rs</td></tr><tr><td><code>tail_drop_binding</code> / <code>TailBinding</code></td><td class="mono">fn / enum</td><td><span class="pill added">added crate</span></td><td>Kind-only binding; first production caller 6.0.</td><td class="mono">snake_chain.rs</td></tr><tr><td><code>BELOW_TAIL_RETENTION</code></td><td class="mono">u32 = 0</td><td><span class="pill added">added crate</span></td><td><code>R</code>; 9.7 derives it from <code>H</code>.</td><td class="mono">snake_chain.rs</td></tr><tr><td><code>BlockTable::set_parent_ref</code></td><td class="mono">fn(idx, parent_ref) -&gt; bool</td><td><span class="pill added">added crate</span></td><td>Value setter; unlinks, never re-points.</td><td class="mono">blocks.rs</td></tr><tr><td><code>ChainHeadsTable::recompute_all_caches</code></td><td class="mono">fn</td><td><span class="pill added">added crate</span></td><td>Review fix, O-024.</td><td class="mono">chain_heads.rs</td></tr><tr><td><code>NodeInfoState::is_seed_source</code> / <code>release_seed_source</code></td><td class="mono">fn / fn</td><td><span class="pill added">added crate</span></td><td>The SeedSource test and its index hygiene.</td><td class="mono">node_info.rs</td></tr><tr><td><code>SEED_SOURCE_RELEASED</code></td><td class="mono">u32 = NONE_REF - 1</td><td><span class="pill added">added crate</span></td><td>Seeded, source released; retired by 9.3.</td><td class="mono">node_info.rs</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="acs">
+    <h2>Acceptance criteria &#x2194; code &#x2194; test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>AC</th><th>What it requires</th><th>Where it lives</th><th>What covers it</th></tr></thead>
+      <tbody><tr><th scope="row">AC1</th><td>Tail live; established wherever Ready begins with a head; cleared at every reset.</td><td>field, constructors, <code>establish_snake_chain_window</code>, four reset sites</td><td><code>snake_genesis_tail_is_block_zero</code>, <code>snake_reset_sites_clear_the_tail</code>, construction tests</td></tr><tr><th scope="row">AC2</th><td>Bootstrap growth: tail stays at #0 below <code>W</code>; <code>W = 2</code> tested; <code>W = 1</code> not special-cased.</td><td>the trim loop&#x2019;s length test</td><td><code>snake_genesis_at_w_two_releases_nothing</code>, <code>snake_genesis_at_w_one_releases_block_zero</code></td></tr><tr><th scope="row">AC3</th><td>A Ready entry longer than <code>W</code> releases the excess with the same step; obligated blocks too.</td><td>trim loop calling <code>advance_snake_chain_tail</code></td><td><code>snake_ready_entry_on_a_longer_genesis_segment_releases_the_excess</code>, <code>snake_ready_entry_on_exactly_w_releases_nothing</code>, <code>snake_restart_rereleases_a_resurrected_tail_block</code></td></tr><tr><th scope="row">AC4</th><td>FR60 live in Ready; <code>NotYetDerived</code> removed.</td><td><code>active_snake_chain_window</code>, <code>intake.rs</code> docs</td><td><code>snake_fr60_window_is_live_in_ready</code></td></tr><tr><th scope="row">AC5</th><td>Release step: clear, lazy delete, unlink; new root asks for nothing. Amended (DEC-125): forks at the dropped block are deleted.</td><td><code>advance_snake_chain_tail</code>, <code>set_parent_ref</code>, <code>delete_subtree_with_followup</code></td><td><code>snake_drive_past_w</code>, <code>snake_advance_refuses_a_tail_that_is_not_the_root</code></td></tr><tr><th scope="row">AC6</th><td>Side heads below the new tail handled; stale comment rewritten. Amended (DEC-125): deleted, not demoted.</td><td>the FR58 loop in <code>advance_snake_chain_tail</code>, chain_heads comments</td><td><code>snake_drive_past_w</code> (whole fork deleted, in-range fork kept, no request via <code>on_tick</code>)</td></tr><tr><th scope="row">AC7</th><td>Fixed-order classification; read failure is an error.</td><td><code>classify_tail_drop</code>, <code>is_seed_source</code></td><td>five <code>snake_chain::tests</code> classification tests</td></tr><tr><th scope="row">AC8</th><td>Pure binding decision; every row tested.</td><td><code>tail_drop_binding</code></td><td><code>binding_covers_every_row</code> (4 &#xD7; 5)</td></tr><tr><th scope="row">AC9</th><td><code>R</code> is a code constant 0, no buffer.</td><td><code>BELOW_TAIL_RETENTION</code> + const assert</td><td>compile-time</td></tr><tr><th scope="row">AC10</th><td>Nine named tests, AR16 replay, negative check.</td><td>&#x2014;</td><td>all present; <code>snake_drive_is_replay_deterministic</code>; negative checks in the story record</td></tr><tr><th scope="row">AC11</th><td>Gates and knowledge base.</td><td>moonblokz-info #25</td><td>test, release build, clippy, fmt, dep-tree, Miri; operating-model check 0 findings</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b" id="findings">
+    <h2>Review findings</h2>
+    <p class="prose">One BMAD <code>code-review</code> pass with three layers &#x2014; Blind Hunter (diff only), Edge
+      Case Hunter (diff plus repository), Acceptance Auditor (against the story and the PRD). Round 1: three decisions
+      (DEC-122/123/124), nine patches, one deferred, five dismissed. Round 2 (the FR58 commits): one decision (DEC-127),
+      seven patches, six dismissed. Only findings that
+      changed code or direction are listed.</p>
+    <article class="finding high"><header><span class="fid">R2-1</span><h4>A stale genesis anchor kept its branch Connected for good</h4><span class="state">fixed (DEC-127)</span></header><p>The promotion flagged only the candidate. A genesis block flagged as the Collecting bootstrap anchor kept its flag when FR2 adopted a window-anchored segment, so neither the fork deletion nor the fragment reclamation could ever reach its branch &#x2014; a permanent leak. Live path: only #0 arrived; also after a restart or FR5 recovery.</p><p class="res"><span class="lab">Resolution</span>Flags cleared at the promotion; reclamation at Ready entry after the recompute; <code>snake_ready_entry_reclaims_a_genesis_island</code>.</p></article><article class="finding high"><header><span class="fid">O-024</span><h4>An exactly-<code>W</code> Ready entry left the adopted head Stored</h4><span class="state">fixed (DEC-122)</span></header><p>The promotion flags the chain but never touched <code>chain_heads</code>, so the head kept requesting the anchor&#x2019;s parent. Pre-existing since 5.4; with live FR60 every answer is now refused, so the loop never ends.</p><p class="res"><span class="lab">Resolution</span><code>recompute_all_caches</code> at the end of <code>establish_snake_chain_window</code>.</p></article><article class="finding high"><header><span class="fid">P1</span><h4>A released seed source left <code>seed_source_idx</code> naming the freed slot</h4><span class="state">fixed</span></header><p>The next admission reuses the slot; the unrelated block there would classify as <code>SeedSource</code>, and 6.0&#x2019;s binding would demand a balance-block extension &#x2014; a false Invalid.</p><p class="res"><span class="lab">Resolution</span><code>SEED_SOURCE_RELEASED</code> sentinel: the node stays seeded, the slot is no one&#x2019;s source.</p></article><article class="finding warn"><header><span class="fid">P2</span><h4>The release step trusted its caller</h4><span class="state">fixed</span></header><p>A tail that is not the active root would leave its parent&#x2019;s <code>head_ref_count</code> stale and strand the chain below.</p><p class="res"><span class="lab">Resolution</span>Runtime guard: on the active chain and <code>parent_ref == NONE_REF</code>, else <code>false</code>.</p></article><article class="finding warn"><header><span class="fid">P3</span><h4>More UTXO outputs than spent bits read as &#x201C;no obligation&#x201D;</h4><span class="state">fixed</span></header><p><code>spent_bit</code> returns spent beyond the capacity, so an unknowable state failed open.</p><p class="res"><span class="lab">Resolution</span>Over-capacity classifies as <code>Utxo</code>.</p></article><article class="finding info"><header><span class="fid">D-b</span><h4>Ready entry discards an unreadable classification</h4><span class="state">accepted (DEC-123)</span></header><p>AC7 says a read failure must stop an advance; D4 covered obligated blocks only.</p><p class="res"><span class="lab">Resolution</span>Ruled: at adoption neither matters; documented in the helper.</p></article><article class="finding info"><header><span class="fid">D-c</span><h4>Heads keep requesting parents below <code>S_tail</code></h4><span class="state">accepted (DEC-124)</span></header><p>Demoted side roots, a late sibling of the new tail, restart-resurrected fragments: FR60 refuses every answer.</p><p class="res"><span class="lab">Resolution</span>As specified; then narrowed on 2026-10-17 (DEC-125): forks at the dropped block are deleted at once; the rest stays 9.7.</p></article>
+  </section>
+
+  <section class="b" id="files">
+    <h2>File by file</h2>
+    <p class="prose">Each card shows the whole changed item as a diff against <code>main</code>. Lines carrying a
+      <span style="color:var(--accent)">&#x25CF;</span> have a hover note. Doc-only edits (the
+      <code>intake.rs</code> dispatcher comments, the <code>recompute_caches</code> and <code>on_blocks_deleted</code> doc
+      rewrites, the <code>blocks.rs</code> module doc) are not carded.</p>
+    <section class="filesec" id="f-src-snake_chain-rs"><header class="fh"><h3>moonblokz-blockchain/src/snake_chain.rs</h3><span class="badge">+383 / -13</span><p>The pure parts of the tail drop: classification, binding, and <code>R</code>.</p></header><article class="card" id="s-mod">
+  <header><p class="kicker">modified</p><h4>module doc &#x2014; placeholder retired</h4><div class="tags"><span class="tag mod">Task 2.1</span><span class="tag fr">FR48-FR53</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The <code>SnakeChainState</code> placeholder is gone; the doc now says the state is two indices on <code>Blockchain</code> and that this module holds only the pure parts.</p>
+    <p><span class="lab">Why it matters</span>Fields of <code>Blockchain</code> are private to <code>api.rs</code>, so the stateful step lives there and this module takes components as arguments &#x2014; which also keeps the functions testable without a node.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/snake_chain.rs:1</div><div class="code"><div class="cl ctx">//! `snake_chain.rs` &#x2014; FR48&#x2013;FR53.</div>
+<div class="cl ctx">//!</div>
+<div class="cl del">//! Owns two `u32` fields on `Blockchain` (head/tail sequence) defining the</div>
+<div class="cl del">//! `snake_chain` window, plus the tail-drop classification and `sequence`</div>
+<div class="cl del">//! monotonicity bookkeeping (`u32::MAX` refusal ceiling).</div>
+<div class="cl add">//! The `snake_chain` window is two block-table indices on `Blockchain`: the</div>
+<div class="cl add">//! active head (`active_chain_head_idx`) and the tail (`snake_chain_tail_idx`,</div>
+<div class="cl add">//! `NONE_REF` = no window). `S_head` / `S_tail` are those blocks&#x27; sequences, and</div>
+<div class="cl add">//! `S_tail &#x2264; S_head` holds because the tail is an ancestor of the head. The</div>
+<div class="cl add">//! window length `W` is chain configuration, read through the configuration</div>
+<div class="cl add">//! handle where it is needed (FR56); `SNAKE_CHAIN_LENGTH_MAX` is only the</div>
+<div class="cl add">//! build&#x27;s capacity, which acceptance holds `W` within (FR8). The tail is</div>
+<div class="cl add">//! derived and advanced over `W`, never over the capacity.</div>
+<div class="cl ctx">//!</div>
+<div class="cl del">//! The window length `W` is chain configuration, read through the</div>
+<div class="cl del">//! configuration handle where it is needed (FR56); `SNAKE_CHAIN_LENGTH_MAX` is</div>
+<div class="cl del">//! only the build&#x27;s capacity, which acceptance holds `W` within (FR8). The</div>
+<div class="cl del">//! `S_tail` derivation and the tail advance are over `W`, never the capacity.</div>
+<div class="cl del">//!</div>
+<div class="cl del">//! Skeleton placeholder (Story 1.2). Window mechanics + tail-drop arrive in</div>
+<div class="cl del">//! Story 9.1; the `u32::MAX` refusal rule in Story 8.1; replay generators in</div>
+<div class="cl del">//! Stories 9.2&#x2013;9.5.</div>
+<div class="cl add">//! The window state and the release step live on `Blockchain` (Story 9.1):</div>
+<div class="cl add">//! establishing the tail wherever the node enters Ready, and the window-advance</div>
+<div class="cl add">//! step that releases the dropped tail block. This module holds the pure parts</div>
+<div class="cl add">//! of the FR48 tail drop: the classification of the dropping block and the</div>
+<div class="cl add">//! preservation-binding decision on a head extension. The `u32::MAX` refusal</div>
+<div class="cl add">//! rule is Story 8.1; the replay generators are Stories 9.2&#x2013;9.5.</div>
+<div class="cl ctx"> </div>
+<div class="cl del">#[allow(dead_code)]</div>
+<div class="cl del" data-tip="Story 1.2 skeleton placeholder; never used.">pub(crate) struct SnakeChainState;</div>
+<div class="cl add">use moonblokz_chain_types::{</div>
+<div class="cl add">    BlockView, PAYLOAD_TYPE_BALANCE, PAYLOAD_TYPE_CHAIN_CONFIG, PAYLOAD_TYPE_TRANSACTION,</div>
+<div class="cl add">};</div>
+<div class="cl add">use moonblokz_storage::StorageTrait;</div>
+<div class="cl add"> </div>
+<div class="cl add">use crate::blocks::{BlockTable, SPENT_BITS_BYTES};</div>
+<div class="cl add">use crate::node_info::NodeInfoState;</div></div></div>
+</article>
+<article class="card" id="s-r">
+  <header><p class="kicker">added</p><h4><code>BELOW_TAIL_RETENTION</code> &#x2014; R</h4><div class="tags"><span class="tag add">AC9</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>R = 0</code> as a plain constant, tied by a const assertion to the release freeing at once.</p>
+    <p><span class="lab">Why it matters</span>Not chain configuration and not a const generic (&#xA7;0: no speculative generic). Raising it without Story 9.7&#x2019;s retention would be a compile error, not a silent behaviour change.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/snake_chain.rs:27</div><div class="code"><div class="cl el">5 doc-comment lines</div>
+<div class="cl add" data-tip="The only use is the assertion below: there is no buffer.">pub(crate) const BELOW_TAIL_RETENTION: u32 = 0;</div>
+<div class="cl add">const _: () = assert!(</div>
+<div class="cl add">    BELOW_TAIL_RETENTION == 0,</div>
+<div class="cl add">    &quot;the tail release frees immediately; a non-zero R needs Story 9.7&#x27;s retention&quot;</div>
+<div class="cl add">);</div></div></div>
+</article>
+<article class="card" id="s-ob">
+  <header><p class="kicker">added</p><h4><code>TailObligation</code>, <code>TailUnreadable</code></h4><div class="tags"><span class="tag add">AC7</span><span class="tag fr">FR49-FR51</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The four outcomes of the classification, and a dedicated error for &#x201C;could not tell&#x201D;.</p>
+    <p><span class="lab">Why it matters</span>A typed error instead of a fourth &#x201C;unknown&#x201D; variant keeps the safe direction explicit: the caller has to handle it, it cannot fall through as <code>None</code>.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/snake_chain.rs:38</div><div class="code"><div class="cl el">4 doc-comment lines</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl add">#[derive(Clone, Copy, PartialEq, Eq)]</div>
+<div class="cl add">pub(crate) enum TailObligation {</div>
+<div class="cl add">    /// Nothing to preserve; the block may drop.</div>
+<div class="cl add">    None,</div>
+<div class="cl add">    /// FR49: a chain-config block &#x2014; its content must be replayed.</div>
+<div class="cl add">    ChainConfig,</div>
+<div class="cl add">    /// FR50: some node&#x27;s seed source &#x2014; a balance block must re-seed it.</div>
+<div class="cl add">    SeedSource,</div>
+<div class="cl add">    /// FR51: a block with an unspent UTXO output &#x2014; a zero-input complex</div>
+<div class="cl add">    /// transaction must carry it forward.</div>
+<div class="cl add">    Utxo,</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div>
+<div class="cl add">/// The tail block could not be classified: its slot is empty, or its bytes</div>
+<div class="cl add">/// could not be read back or framed. Never &quot;no obligation&quot; &#x2014; a node&#x27;s own I/O</div>
+<div class="cl add">/// trouble must not release a block whose state it could not check.</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl add">#[derive(Clone, Copy, PartialEq, Eq)]</div>
+<div class="cl add" data-tip="Empty slot, failed read or unframeable bytes.">pub(crate) struct TailUnreadable;</div></div></div>
+</article>
+<article class="card" id="s-cls">
+  <header><p class="kicker">added</p><h4><code>classify_tail_drop</code></h4><div class="tags"><span class="tag add">AC7</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>ChainConfig from the cached payload type, then SeedSource from <code>node_info</code>, then one storage read for the UTXO outputs &#x2014; transaction blocks only.</p>
+    <p><span class="lab">Why it matters</span>This is what decides whether a head extension must carry a replay (Story 6.0) and what a creator must emit (Story 8.3). Cheapest check first; the first match wins and no <code>debug_assert!</code> carries correctness.</p>
+    <ul class="notes"><li>Single-block conservation makes the categories exclusive; the order only matters for corrupt input.</li><li>Inputs are as current as the FR3 snapshot. Keeping seed sources and spent bits current after Ready is 7.2.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> the I/O path: every way the block cannot be read returns <code>Err(TailUnreadable)</code>, and an output beyond the spent-bit capacity counts as unspent (review P3).</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/snake_chain.rs:63</div><div class="code"><div class="cl el">11 doc-comment lines</div>
+<div class="cl add">pub(crate) fn classify_tail_drop&lt;</div>
+<div class="cl add">    S: StorageTrait,</div>
+<div class="cl add">    const MAX_BLOCKS: usize,</div>
+<div class="cl add">    const MAX_NODES: usize,</div>
+<div class="cl add">&gt;(</div>
+<div class="cl add">    blocks: &amp;BlockTable&lt;MAX_BLOCKS&gt;,</div>
+<div class="cl add">    node_info: &amp;NodeInfoState&lt;MAX_NODES&gt;,</div>
+<div class="cl add">    storage: &amp;S,</div>
+<div class="cl add">    tail_idx: u32,</div>
+<div class="cl add">) -&gt; Result&lt;TailObligation, TailUnreadable&gt; {</div>
+<div class="cl add">    let entry = blocks.get(tail_idx).ok_or(TailUnreadable)?;</div>
+<div class="cl add">    let payload_type = entry.payload_type();</div>
+<div class="cl add">    if payload_type == PAYLOAD_TYPE_CHAIN_CONFIG {</div>
+<div class="cl add">        return Ok(TailObligation::ChainConfig);</div>
+<div class="cl add">    }</div>
+<div class="cl add" data-tip="O(MAX_NODES) scan of seed_source_idx.">    if node_info.is_seed_source(tail_idx) {</div>
+<div class="cl add">        return Ok(TailObligation::SeedSource);</div>
+<div class="cl add">    }</div>
+<div class="cl add">    if payload_type != PAYLOAD_TYPE_TRANSACTION {</div>
+<div class="cl add">        return Ok(TailObligation::None);</div>
+<div class="cl add">    }</div>
+<div class="cl add" data-tip="Retro &amp;#xA7;3.5: a local I/O failure is never evidence that nothing needs preserving.">    let block = storage.read_block(tail_idx).map_err(|_| TailUnreadable)?;</div>
+<div class="cl add">    let view = block.view();</div>
+<div class="cl add">    let txs = view.transactions().ok_or(TailUnreadable)?;</div>
+<div class="cl add">    let utxo_outputs: usize = txs</div>
+<div class="cl add">        .iter()</div>
+<div class="cl add">        .filter_map(|tx| tx.as_complex())</div>
+<div class="cl add">        .map(|cx| cx.outputs().filter(|o| o.as_utxo().is_some()).count())</div>
+<div class="cl add">        .sum();</div>
+<div class="cl add">    // An output beyond the spent-bit capacity has no bit to say it is spent,</div>
+<div class="cl add">    // and an unknowable state must not count as &quot;no obligation&quot;.</div>
+<div class="cl add" data-tip="Review P3: no bit means unknowable, so obligated.">    if utxo_outputs &gt; SPENT_BITS_BYTES * 8</div>
+<div class="cl add">        || (0..utxo_outputs).any(|bit| blocks.spent_bit(tail_idx, bit) == Some(false))</div>
+<div class="cl add">    {</div>
+<div class="cl add">        return Ok(TailObligation::Utxo);</div>
+<div class="cl add">    }</div>
+<div class="cl add">    Ok(TailObligation::None)</div>
+<div class="cl add">}</div></div></div>
+</article>
+<article class="card" id="s-bind">
+  <header><p class="kicker">added</p><h4><code>TailBinding</code>, <code>tail_drop_binding</code></h4><div class="tags"><span class="tag add">AC8</span><span class="tag fr">FR16</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Matches the obligation to the extension&#x2019;s <i>kind</i>: chain-config, balance, or a block carrying a zero-input complex transaction.</p>
+    <p><span class="lab">Why it matters</span>Row (c) &#x2014; obligation not preserved &#x2014; is exact evidence of invalidity. Content equivalence is 9.2 / 9.3 / 9.5; this story only fixes the shape of the decision.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/snake_chain.rs:113</div><div class="code"><div class="cl add">/// FR48 preservation-binding decision on a prospective head extension.</div>
+<div class="cl add">#[cfg_attr(test, derive(Debug))]</div>
+<div class="cl add">#[derive(Clone, Copy, PartialEq, Eq)]</div>
+<div class="cl add">pub(crate) enum TailBinding {</div>
+<div class="cl add">    /// The window may advance: there is no obligation, or the extension is the</div>
+<div class="cl add">    /// matching replay kind.</div>
+<div class="cl add">    Advance,</div>
+<div class="cl add">    /// The extension would drop an obligated block without preserving it &#x2014;</div>
+<div class="cl add">    /// exact evidence of invalidity (FR16).</div>
+<div class="cl add">    Invalid,</div>
+<div class="cl add">}</div>
+<div class="cl add"> </div>
+<div class="cl el">7 doc-comment lines</div>
+<div class="cl add" data-tip="No production caller yet: 6.0 enforces it at Tier 3, 8.3 consults it when creating.">#[cfg_attr(not(test), allow(dead_code))] // first production caller: Story 6.0</div>
+<div class="cl add">pub(crate) fn tail_drop_binding(obligation: TailObligation, extension: &amp;BlockView) -&gt; TailBinding {</div>
+<div class="cl add">    let preserved = match obligation {</div>
+<div class="cl add">        TailObligation::None =&gt; true,</div>
+<div class="cl add">        TailObligation::ChainConfig =&gt; extension.payload_type() == PAYLOAD_TYPE_CHAIN_CONFIG,</div>
+<div class="cl add">        TailObligation::SeedSource =&gt; extension.payload_type() == PAYLOAD_TYPE_BALANCE,</div>
+<div class="cl add">        TailObligation::Utxo =&gt; extension.transactions().is_some_and(|txs| {</div>
+<div class="cl add">            txs.iter()</div>
+<div class="cl add">                .any(|tx| tx.as_complex().is_some_and(|cx| cx.input_count() == 0))</div>
+<div class="cl add">        }),</div>
+<div class="cl add">    };</div>
+<div class="cl add">    if preserved {</div>
+<div class="cl add">        TailBinding::Advance</div>
+<div class="cl add">    } else {</div>
+<div class="cl add">        TailBinding::Invalid</div>
+<div class="cl add">    }</div>
+<div class="cl add">}</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-api-rs"><header class="fh"><h3>moonblokz-blockchain/src/api.rs</h3><span class="badge">+798 / -38</span><p>The window state, its establishment, the release step, the live FR60 window and the reset sites. Most of the additions are the 12 new tests.</p></header><article class="card" id="a-field">
+  <header><p class="kicker">modified</p><h4><code>snake_chain_tail_idx</code> &#x2014; the field</h4><div class="tags"><span class="tag mod">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The dead field is live, renamed, and documented as the active chain&#x2019;s root.</p>
+    <p><span class="lab">Why it matters</span>Every other piece of this story reads or writes it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:655</div><div class="code"><div class="cl del">    // Real snake-chain state is two block-table indices, not a W-sized</div>
+<div class="cl del">    // window, so nothing is sized by `SNAKE_CHAIN_LENGTH_MAX` yet and no</div>
+<div class="cl del">    // structure has to restrict itself to its first `W` entries. The tail is</div>
+<div class="cl del">    // maintained relative to the active head over the chain-configured `W`</div>
+<div class="cl del">    // (Story 9.1), never over the capacity. The capacity stays a `u32` const</div>
+<div class="cl add">    // FR48 snake-chain tail as a block-table index (Story 9.1); `NONE_REF` =</div>
+<div class="cl add">    // no window, which is every phase but Ready. The window is this and</div>
+<div class="cl add">    // `active_chain_head_idx` &#x2014; two indices, not a W-sized structure, so</div>
+<div class="cl add">    // nothing is sized by `SNAKE_CHAIN_LENGTH_MAX` and nothing restricts itself</div>
+<div class="cl add">    // to its first `W` entries. The tail is established wherever the node</div>
+<div class="cl add">    // enters Ready and advanced by the release step, over the chain-configured</div>
+<div class="cl add">    // `W`, never over the capacity (`snake_chain.rs`). It is always the active</div>
+<div class="cl add">    // chain&#x27;s root (`parent_ref == NONE_REF`). The capacity stays a `u32` const</div>
+<div class="cl ctx">    // generic; `BUILD_LIMITS` asserts it fits the module&#x27;s `u16`.</div>
+<div class="cl del">    _snake_chain_tail_idx: u32,</div>
+<div class="cl add" data-tip="NONE_REF means no window; that is every phase but Ready.">    snake_chain_tail_idx: u32,</div></div></div>
+</article>
+<article class="card" id="a-ctor">
+  <header><p class="kicker">modified</p><h4><code>init</code> &#x2014; constructor write</h4><div class="tags"><span class="tag mod">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>0</code> became <code>NONE_REF</code>; the test-only <code>new()</code> literal changed the same way.</p>
+    <p><span class="lab">Why it matters</span><code>0</code> is a real slot index. This is the only <code>unsafe</code>-adjacent line touched: same write, different value.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:846</div><div class="code"><div class="cl ctx">            (&amp;raw mut (*p).tentative_config_block_idx).write(NONE_REF);</div>
+<div class="cl del">            (&amp;raw mut (*p)._snake_chain_tail_idx).write(0);</div>
+<div class="cl add" data-tip="Inside the existing unsafe block; Miri re-run clean.">            (&amp;raw mut (*p).snake_chain_tail_idx).write(NONE_REF);</div></div></div>
+</article>
+<article class="card" id="a-err">
+  <header><p class="kicker">modified</p><h4><code>SnakeChainWindowError</code></h4><div class="tags"><span class="tag mod">AC4</span><span class="tag fr">D6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span><code>NotYetDerived</code> is removed.</p>
+    <p><span class="lab">Why it matters</span>Its own doc said Story 9.1 removes it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:258</div><div class="code"><div class="cl ctx">pub(crate) enum SnakeChainWindowError {</div>
+<div class="cl ctx">    /// Not in `Ready` (Collecting / Processing): no active chain, so no window &#x2014;</div>
+<div class="cl ctx">    /// the FR60 check stays inactive and every admitted block is `Stored`.</div>
+<div class="cl ctx">    NotReady,</div>
+<div class="cl del">    /// `Ready`, but the `(S_tail, S_head)` derivation is Epic 9 (`snake_chain.rs`)</div>
+<div class="cl del">    /// and not yet available, so FR60 stays inactive even in `Ready`. Story 9.1</div>
+<div class="cl del">    /// removes this arm when it supplies the real window (Ready branch &#x2192; `Ok`),</div>
+<div class="cl del">    /// deriving `S_tail` from the chain-configured `W`, never from the</div>
+<div class="cl del">    /// `SNAKE_CHAIN_LENGTH_MAX` capacity.</div>
+<div class="cl del">    NotYetDerived,</div>
+<div class="cl ctx">}</div></div></div>
+</article>
+<article class="card" id="a-win">
+  <header><p class="kicker">modified</p><h4><code>active_snake_chain_window</code></h4><div class="tags"><span class="tag mod">AC4</span><span class="tag fr">FR60</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>In Ready, the sequences of the tail and head blocks.</p>
+    <p><span class="lab">Why it matters</span>This is the switch that turns FR60 on in production: <code>receive_block</code> passes the result to the intake dispatcher, which already had the verdict logic.</p>
+    <p class="scrutiny info"><span class="glyph">i</span><span><b>Verify:</b> the fallback: a Ready node missing either block fails open (<code>NotReady</code>) in release, and asserts in debug. Confirm fail-open is the intended direction for a broken invariant.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3823</div><div class="code"><div class="cl ctx">    fn active_snake_chain_window(&amp;self) -&gt; Result&lt;(u32, u32), SnakeChainWindowError&gt; {</div>
+<div class="cl ctx">        if !self.is_ready() {</div>
+<div class="cl ctx">            return Err(SnakeChainWindowError::NotReady);</div>
+<div class="cl ctx">        }</div>
+<div class="cl del">        // Epic 9 returns `Ok((s_tail, s_head))` here; until then the window is not</div>
+<div class="cl del">        // derivable, so FR60 stays inactive even in Ready.</div>
+<div class="cl del">        Err(SnakeChainWindowError::NotYetDerived)</div>
+<div class="cl add">        let window = (</div>
+<div class="cl add">            self.blocks.get(self.snake_chain_tail_idx),</div>
+<div class="cl add">            self.blocks.get(self.active_chain_head_idx),</div>
+<div class="cl add">        );</div>
+<div class="cl add">        debug_assert!(</div>
+<div class="cl add">            window.0.is_some() &amp;&amp; window.1.is_some(),</div>
+<div class="cl add">            &quot;a Ready node holds its tail and head blocks&quot;</div>
+<div class="cl add">        );</div>
+<div class="cl add">        match window {</div>
+<div class="cl add" data-tip="S_tail is at most S_head: the tail is the head&#x27;s ancestor.">            (Some(tail), Some(head)) =&gt; Ok((tail.sequence(), head.sequence())),</div>
+<div class="cl add">            _ =&gt; Err(SnakeChainWindowError::NotReady),</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-gen">
+  <header><p class="kicker">modified</p><h4><code>process_genesis</code> &#x2014; tail established</h4><div class="tags"><span class="tag mod">AC1</span><span class="tag mod">AC2</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>One call after block #1 joins the active chain.</p>
+    <p><span class="lab">Why it matters</span>Genesis is a Ready entry without a promotion. With <code>W &gt; 2</code> nothing is released; with <code>W = 1</code> block #0 is.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1154</div><div class="code"><div class="cl ctx">        self.active_chain_head_idx = 1;</div>
+<div class="cl ctx">        let active_head = self.active_chain_head_idx;</div>
+<div class="cl ctx">        self.chain_heads.on_block_admitted(</div>
+<div class="cl ctx">            &amp;mut self.blocks,</div>
+<div class="cl ctx">            1,</div>
+<div class="cl ctx">            Some(0),</div>
+<div class="cl ctx">            block_1_prev_hash,</div>
+<div class="cl ctx">            0,</div>
+<div class="cl ctx">            active_head,</div>
+<div class="cl ctx">        );</div>
+<div class="cl add" data-tip="Tail = block #0, then trimmed only if W is 1.">        self.establish_snake_chain_window();</div></div></div>
+</article>
+<article class="card" id="a-promote">
+  <header><p class="kicker">modified</p><h4><code>promote_candidate_active</code></h4><div class="tags"><span class="tag mod">AC1</span><span class="tag mod">AC3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The promotion ends by establishing the window.</p>
+    <p><span class="lab">Why it matters</span>Both Ready branches of the acquisition loop (fresh lock, already locked) call this, so one call site covers both. The FR8 cleanups that run afterwards skip active blocks, so they never touch the trimmed window.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3401</div><div class="code"><div class="cl ctx">    fn promote_candidate_active(&amp;mut self, candidate_tip_idx: u32) {</div>
+<div class="cl add">        // Only the candidate is the active chain. A Collecting genesis anchor</div>
+<div class="cl add">        // that the candidate does not contain (FR2 adopted a window-anchored</div>
+<div class="cl add">        // segment, or a restart re-flagged it) would otherwise keep its flag</div>
+<div class="cl add">        // and leave its branch looking Connected for good (review r2).</div>
+<div class="cl add">        for idx in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl add" data-tip="Review r2 / DEC-127: only the candidate stays marked; a stale genesis anchor loses its flag.">            self.blocks.set_on_active_chain(idx, false);</div>
+<div class="cl add">        }</div>
+<div class="cl ctx">        let mut cur = candidate_tip_idx;</div>
+<div class="cl ctx">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl ctx">            self.blocks.set_status(cur, BlockStatus::Active);</div>
+<div class="cl ctx">            self.blocks.set_on_active_chain(cur, true);</div>
+<div class="cl ctx">            match self.blocks.get(cur) {</div>
+<div class="cl ctx">                Some(entry) =&gt; {</div>
+<div class="cl ctx">                    let parent = entry.parent_ref();</div>
+<div class="cl ctx">                    if parent == NONE_REF {</div>
+<div class="cl ctx">                        break;</div>
+<div class="cl ctx">                    }</div>
+<div class="cl ctx">                    cur = parent;</div>
+<div class="cl ctx">                }</div>
+<div class="cl ctx">                None =&gt; break,</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        self.active_chain_head_idx = candidate_tip_idx;</div>
+<div class="cl add" data-tip="Where AC3&#x27;s release happens.">        self.establish_snake_chain_window();</div>
+<div class="cl ctx">    }</div></div></div>
+</article>
+<article class="card" id="a-est">
+  <header><p class="kicker">added</p><h4><code>establish_snake_chain_window</code></h4><div class="tags"><span class="tag add">AC1</span><span class="tag add">AC2</span><span class="tag add">AC3</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Tail at the root, then the release step until the chain is at most <code>W</code> long, then every head recomputed.</p>
+    <p><span class="lab">Why it matters</span>Walking to the root and releasing is the same result as the spec&#x2019;s &#x201C;walk <code>W &#x2212; 1</code> steps&#x201D;, but it makes the Ready-entry release literally the steady-state step.</p>
+    <ul class="notes"><li>Cost: per released block one storage read, two O(<code>MAX_BLOCKS</code>) scans and up to <code>MAX_BRANCH_COUNT</code> anchor walks. The excess is 0 on a live join, larger only after a restart (R3).</li><li><code>W</code> missing: no trim, and never the capacity in its place.</li></ul><p class="scrutiny warn"><span class="glyph">&#x25B2;</span><span><b>Verify:</b> <code>let _ = classify_tail_drop(...)</code> &#x2014; the result is discarded on purpose (D4, DEC-123). Confirm the per-block storage read is worth keeping until Epic 11&#x2019;s log.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3428</div><div class="code"><div class="cl el">46 doc-comment lines</div>
+<div class="cl add">    fn establish_snake_chain_window(&amp;mut self) {</div>
+<div class="cl add">        let mut root = self.active_chain_head_idx;</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            match self.blocks.get(root) {</div>
+<div class="cl add">                Some(entry) if entry.parent_ref() != NONE_REF =&gt; root = entry.parent_ref(),</div>
+<div class="cl add">                _ =&gt; break,</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        self.snake_chain_tail_idx = root;</div>
+<div class="cl add">        // Before any reclamation or release: the promotion re-marked the active</div>
+<div class="cl add">        // chain without touching `chain_heads`. Current caches keep the adopted</div>
+<div class="cl add">        // chain&#x27;s own head from looking like a Stored fragment, and make a</div>
+<div class="cl add">        // stale genesis island (now unflagged) look like one &#x2014; it is reclaimed</div>
+<div class="cl add">        // here, at once, rather than at the first advance (DEC-127).</div>
+<div class="cl add" data-tip="Review O-024, before the reclamation and the trim: load-bearing ordering.">        self.chain_heads.recompute_all_caches(&amp;self.blocks);</div>
+<div class="cl add">        if let Some(root_seq) = self.blocks.get(root).map(|entry| entry.sequence()) {</div>
+<div class="cl add" data-tip="DEC-127: reclaim at Ready entry, e.g. a genesis island.">            self.reclaim_stale_fragments(root_seq);</div>
+<div class="cl add">        }</div>
+<div class="cl add"> </div>
+<div class="cl add">        let Some(w) = self.active_chain_length() else {</div>
+<div class="cl add">            return;</div>
+<div class="cl add">        };</div>
+<div class="cl add">        for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add">            let (Some(tail), Some(head)) = (</div>
+<div class="cl add">                self.blocks.get(self.snake_chain_tail_idx),</div>
+<div class="cl add">                self.blocks.get(self.active_chain_head_idx),</div>
+<div class="cl add">            ) else {</div>
+<div class="cl add">                break;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            // Length `S_head &#x2212; S_tail + 1` is at most `W`.</div>
+<div class="cl add" data-tip="Length S_head - S_tail + 1 is at most W.">            if head.sequence().saturating_sub(tail.sequence()) &lt; w {</div>
+<div class="cl add">                break;</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Feeds only the AR16 log; neither an obligation nor an unreadable block stops the release.">            let _ = classify_tail_drop(</div>
+<div class="cl add">                &amp;self.blocks,</div>
+<div class="cl add">                &amp;self.node_info,</div>
+<div class="cl add">                &amp;self.storage,</div>
+<div class="cl add">                self.snake_chain_tail_idx,</div>
+<div class="cl add">            );</div>
+<div class="cl add">            if !self.advance_snake_chain_tail() {</div>
+<div class="cl add">                break;</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-recl">
+  <header><p class="kicker">added</p><h4><code>reclaim_stale_fragments</code></h4><div class="tags"><span class="tag add">DEC-126</span><span class="tag add">DEC-127</span><span class="tag fr">FR58</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Deletes, whole, every Stored fragment whose lowest block&#x2019;s missing parent is at or below <code>S_tail</code>.</p>
+    <p><span class="lab">Why it matters</span>Called at Ready entry and at the end of every tail advance. It trusts that a Stored tail-point is never an active block, which holds only on current caches &#x2014; hence the recompute before it at Ready entry.</p>
+    <p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> the cache precondition. Run before <code>recompute_all_caches</code> at Ready entry, it deletes the adopted chain through its own stale Stored head; four tests fail if the order is reversed.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3519</div><div class="code"><div class="cl el">11 doc-comment lines</div>
+<div class="cl add">    fn reclaim_stale_fragments(&amp;mut self, s_tail: u32) {</div>
+<div class="cl add">        for slot in 0..MAX_BRANCH_COUNT {</div>
+<div class="cl add">            let Some(tail_point) = self.chain_heads.stored_head_tail(slot) else {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            };</div>
+<div class="cl add">            if self</div>
+<div class="cl add">                .blocks</div>
+<div class="cl add">                .get(tail_point)</div>
+<div class="cl add" data-tip="DEC-126: missing parent at or below S_tail - can never connect.">                .is_some_and(|entry| entry.sequence() &lt;= s_tail.saturating_add(1))</div>
+<div class="cl add">            {</div>
+<div class="cl add">                self.delete_subtree_with_followup(tail_point);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-adv">
+  <header><p class="kicker">added</p><h4><code>advance_snake_chain_tail</code> &#x2014; the release step</h4><div class="tags"><span class="tag add">AC5</span><span class="tag fr">FR48</span><span class="tag fr">FR19</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Moves the tail one block up: deletes every branch forked at the dropped block (FR58), releases the block, unlinks the new tail, then deletes Stored fragments that can no longer connect &#x2014; the order the second diagram shows.</p>
+    <p><span class="lab">Why it matters</span>Story 6.0 calls it once per head extension past <code>W</code>; this story calls it from the Ready-entry trim.</p>
+    <ul class="notes"><li>Table scans instead of a child buffer; each fork reuses the FR5 deletion and its 2.4&#xA0;KB mark buffer.</li><li>The dropped block itself is not deleted through <code>delete_subtree_with_followup</code>: its child, the new tail, survives.</li><li>Story 6.1 adds the <code>branch_value</code> subtraction at the marked point.</li></ul><p class="scrutiny risk"><span class="glyph">&#x26A0;</span><span><b>Verify:</b> index hygiene on a slot freed while its child survives: the head (guarded), seed sources (sentinel), tentative provenance (compared), the new tail&#x2019;s <code>parent_ref</code> (unlinked), and every fork (deleted before the free). Any other field naming a slot would go stale here.</span></p>
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3545</div><div class="code"><div class="cl el">41 doc-comment lines</div>
+<div class="cl add">    pub(crate) fn advance_snake_chain_tail(&amp;mut self) -&gt; bool {</div>
+<div class="cl add">        let released = self.snake_chain_tail_idx;</div>
+<div class="cl add">        if released == self.active_chain_head_idx {</div>
+<div class="cl add">            return false;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        // Runtime, not debug-only: Story 6.0 drives this, and releasing a block</div>
+<div class="cl add">        // that is not the active chain&#x27;s root would leave its parent with a</div>
+<div class="cl add">        // stale `head_ref_count` and strand the chain below it.</div>
+<div class="cl add">        if !self</div>
+<div class="cl add">            .blocks</div>
+<div class="cl add">            .get(released)</div>
+<div class="cl add">            .is_some_and(|entry| entry.is_on_active_chain() &amp;&amp; entry.parent_ref() == NONE_REF)</div>
+<div class="cl add">        {</div>
+<div class="cl add">            return false;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let Some((new_tail, s_tail)) = (0..MAX_BLOCKS as u32).find_map(|idx| {</div>
+<div class="cl add">            self.blocks</div>
+<div class="cl add">                .get(idx)</div>
+<div class="cl add">                .filter(|child| child.parent_ref() == released &amp;&amp; child.is_on_active_chain())</div>
+<div class="cl add">                .map(|child| (idx, child.sequence()))</div>
+<div class="cl add">        }) else {</div>
+<div class="cl add">            return false;</div>
+<div class="cl add">        };</div>
+<div class="cl add"> </div>
+<div class="cl add">        for idx in 0..MAX_BLOCKS as u32 {</div>
+<div class="cl add">            if idx != new_tail</div>
+<div class="cl add">                &amp;&amp; self</div>
+<div class="cl add">                    .blocks</div>
+<div class="cl add">                    .get(idx)</div>
+<div class="cl add">                    .is_some_and(|child| child.parent_ref() == released)</div>
+<div class="cl add">            {</div>
+<div class="cl add" data-tip="FR58 / DEC-125: the fork can never reattach, so it goes whole.">                self.delete_subtree_with_followup(idx);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        self.blocks.set_on_active_chain(released, false);</div>
+<div class="cl add">        self.blocks.delete(released);</div>
+<div class="cl add">        // Index hygiene: no module state may name the freed slot. The head is a</div>
+<div class="cl add">        // descendant of the new tail (checked above). Nodes seeded from the</div>
+<div class="cl add">        // block stay seeded but stop naming the slot. The tentative provenance</div>
+<div class="cl add">        // never fires in practice &#x2014; a Ready node is durably locked &#x2014; and costs</div>
+<div class="cl add">        // one comparison.</div>
+<div class="cl add" data-tip="Review P1.">        self.node_info.release_seed_source(released);</div>
+<div class="cl add">        if self.tentative_config_block_idx == released {</div>
+<div class="cl add">            self.tentative_config_block_idx = NONE_REF;</div>
+<div class="cl add">            self.chain_config.discard_tentative();</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="D41: the one surviving child.">        self.blocks.set_parent_ref(new_tail, NONE_REF);</div>
+<div class="cl add">        self.snake_chain_tail_idx = new_tail;</div>
+<div class="cl add" data-tip="DEC-126: fragments measured against the new tail.">        self.reclaim_stale_fragments(s_tail);</div>
+<div class="cl add">        // Story 6.1 adds the FR21 `branch_value` tail-eviction subtraction</div>
+<div class="cl add">        // (event (iii)) here, once per released block.</div>
+<div class="cl add">        true</div>
+<div class="cl add">    }</div></div></div>
+</article>
+<article class="card" id="a-rebuild">
+  <header><p class="kicker">modified</p><h4>reset site &#x2014; restart rebuild</h4><div class="tags"><span class="tag mod">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Clears the tail with the head.</p>
+    <p><span class="lab">Why it matters</span>The rebuild ends Collecting; Ready re-entry re-establishes it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1666</div><div class="code"><div class="cl ctx">        // Pass 3 &#x2014; re-establish the genesis anchor, the same way the FR5</div>
+<div class="cl ctx">        // recovery re-establishes it after a deletion: the single surviving</div>
+<div class="cl ctx">        // sequence-0 block is the active-chain root. `chain_heads` needs this</div>
+<div class="cl ctx">        // before it classifies heads, because a head is Connected only if it</div>
+<div class="cl ctx">        // walks to a block flagged on-active-chain.</div>
+<div class="cl ctx">        self.active_chain_head_idx = NONE_REF;</div>
+<div class="cl add" data-tip="No window outside Ready.">        self.snake_chain_tail_idx = NONE_REF;</div></div></div>
+</article>
+<article class="card" id="a-t1">
+  <header><p class="kicker">modified</p><h4>reset site &#x2014; Tier-1 genesis anchor</h4><div class="tags"><span class="tag mod">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A Collecting anchor carries no window.</p>
+    <p><span class="lab">Why it matters</span>Only reachable while Collecting (the single-genesis guard), so the clear is defensive; the test enters it with a tail set.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:1934</div><div class="code"><div class="cl ctx">        entry.set_payload_type(block.payload_type()); // cached in flags for the FR3 floor scan (Story 5.4 review)</div>
+<div class="cl ctx">        if is_genesis {</div>
+<div class="cl ctx">            entry.set_on_active_chain(true);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        self.blocks.insert_at(idx, entry);</div>
+<div class="cl ctx">        if is_genesis {</div>
+<div class="cl ctx">            self.active_chain_head_idx = idx;</div>
+<div class="cl add">            // A Collecting anchor, not a Ready head: no window yet (FR48).</div>
+<div class="cl add" data-tip="No window outside Ready.">            self.snake_chain_tail_idx = NONE_REF;</div>
+<div class="cl ctx">        }</div></div></div>
+</article>
+<article class="card" id="a-rec">
+  <header><p class="kicker">modified</p><h4>reset site &#x2014; FR5 recovery</h4><div class="tags"><span class="tag mod">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Clears the tail where the marking is reset.</p>
+    <p><span class="lab">Why it matters</span>Recovery ends Collecting.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:2569</div><div class="code"><div class="cl ctx">            self.blocks.set_status(idx, BlockStatus::Stored);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        self.active_chain_head_idx = NONE_REF;</div>
+<div class="cl add">        // No window while Collecting (FR48): the tail exists only in Ready.</div>
+<div class="cl add" data-tip="No window outside Ready.">        self.snake_chain_tail_idx = NONE_REF;</div>
+<div class="cl ctx">        for idx in 0..MAX_BLOCKS {</div>
+<div class="cl ctx">            let idx = idx as u32;</div>
+<div class="cl ctx">            if self</div>
+<div class="cl ctx">                .blocks</div>
+<div class="cl ctx">                .get(idx)</div>
+<div class="cl ctx">                .is_some_and(|entry| entry.sequence() == 0)</div>
+<div class="cl ctx">            {</div>
+<div class="cl ctx">                self.blocks.set_on_active_chain(idx, true);</div>
+<div class="cl ctx">                self.active_chain_head_idx = idx;</div></div></div>
+</article>
+<article class="card" id="a-del">
+  <header><p class="kicker">modified</p><h4>reset site &#x2014; <code>delete_subtree_with_followup</code></h4><div class="tags"><span class="tag mod">AC1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The tail goes when the head goes.</p>
+    <p><span class="lab">Why it matters</span>The tail is the head&#x2019;s ancestor; a subtree that takes the head takes the tail&#x2019;s role with it.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/api.rs:3966</div><div class="code"><div class="cl ctx">    fn delete_subtree_with_followup(&amp;mut self, target: u32) -&gt; usize {</div>
+<div class="cl ctx">        // Collect before deleting, so every ancestry walk runs against the</div>
+<div class="cl ctx">        // pre-deletion tree. Stack: `[u32; MAX_BLOCKS]` is 2.4 KB at the default</div>
+<div class="cl del">        // `MAX_BLOCKS = 600`, taken at the `receive_block` seam where</div>
+<div class="cl del">        // `run_processing_pass`&#x27;s equally-sized `marked` buffer is already</div>
+<div class="cl del">        // released &#x2014; the same budget the FR5 recovery reasons about, and never</div>
+<div class="cl del">        // live at the same time as it.</div>
+<div class="cl add">        // `MAX_BLOCKS = 600`. Every caller runs outside `run_processing_pass` &#x2014;</div>
+<div class="cl add">        // the `receive_block` seam, the post-promotion FR8 cleanups, and the</div>
+<div class="cl add">        // snake-chain release step (reached from the promotion, from genesis and,</div>
+<div class="cl add">        // from Story 6.0, from the head extension) &#x2014; so its equally-sized</div>
+<div class="cl add">        // `marked` buffer is already released, the same budget the FR5 recovery</div>
+<div class="cl add">        // reasons about, and never live at the same time as it.</div>
+<div class="cl ctx">        let mut delete_set = [NONE_REF; MAX_BLOCKS];</div>
+<div class="cl ctx">        let deleted_count = self.blocks.mark_subtree(target, &amp;mut delete_set);</div>
+<div class="cl ctx">        if deleted_count == 0 {</div>
+<div class="cl ctx">            return 0;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        // The target&#x27;s parent survives (the delete-set is closed under the child</div>
+<div class="cl ctx">        // relation) and becomes a childless tip, which event (iv) re-tracks.</div>
+<div class="cl ctx">        let parent_of_target = self</div>
+<div class="cl ctx">            .blocks</div>
+<div class="cl ctx">            .get(target)</div>
+<div class="cl ctx">            .map_or(NONE_REF, |entry| entry.parent_ref());</div>
+<div class="cl ctx">        for idx in delete_set.iter().take(deleted_count) {</div>
+<div class="cl ctx">            self.blocks.delete(*idx);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        // Two pieces of module state name block indices, and a freed slot is</div>
+<div class="cl ctx">        // reused by the next admission. Both clears belong here rather than at the</div>
+<div class="cl ctx">        // call sites: every path that deletes owes them, and a helper that leaves</div>
+<div class="cl ctx">        // them to its callers is a helper that will eventually be called by one</div>
+<div class="cl ctx">        // that forgets.</div>
+<div class="cl ctx">        let deleted = &amp;delete_set[..deleted_count];</div>
+<div class="cl ctx">        if deleted.contains(&amp;self.active_chain_head_idx) {</div>
+<div class="cl ctx">            // A dangling head would name a freed slot that the next `save_block`</div>
+<div class="cl del">            // fills with an unrelated block.</div>
+<div class="cl add">            // fills with an unrelated block. The tail is the head&#x27;s ancestor, so</div>
+<div class="cl add">            // it went with it.</div>
+<div class="cl ctx">            self.active_chain_head_idx = NONE_REF;</div>
+<div class="cl add" data-tip="No window outside Ready.">            self.snake_chain_tail_idx = NONE_REF;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        if self.tentative_config_block_idx != NONE_REF</div>
+<div class="cl ctx">            &amp;&amp; deleted.contains(&amp;self.tentative_config_block_idx)</div>
+<div class="cl ctx">        {</div>
+<div class="cl ctx">            // FR8/AC8, in the general case: the tentative&#x27;s justification is the</div>
+<div class="cl ctx">            // block that carried it. `discard_tentative` is a no-op once durable,</div>
+<div class="cl ctx">            // so the irrevocable lock cannot be undone through here.</div>
+<div class="cl ctx">            self.tentative_config_block_idx = NONE_REF;</div>
+<div class="cl ctx">            self.chain_config.discard_tentative();</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        self.chain_heads</div>
+<div class="cl ctx">            .on_blocks_deleted(&amp;mut self.blocks, deleted, parent_of_target);</div>
+<div class="cl ctx">        deleted_count</div>
+<div class="cl ctx">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-chain_heads-rs"><header class="fh"><h3>moonblokz-blockchain/src/chain_heads.rs</h3><span class="badge">+54 / -32</span><p>The Ready-entry recompute, and the doc comments that say why no head demotes.</p></header><article class="card" id="c-iii">
+  <header><p class="kicker">modified</p><h4>event (iii) / (v) comment &#x2014; why no head demotes</h4><div class="tags"><span class="tag mod">AC6</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Adds event (v): the tail release deletes the branches forked at the dropped block, so it demotes no head.</p>
+    <p><span class="lab">Why it matters</span>The Story 5.5 review closed the zero-hash demotion as unreachable; DEC-125 keeps it that way, and the docs here, on <code>recompute_caches</code> and on <code>on_blocks_deleted</code> say why.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:756</div><div class="code"><div class="cl ctx">    // -- Event (iii): specified, not driven (Story 4.4 AC8) -------------------</div>
+<div class="cl ctx">    //</div>
+<div class="cl ctx">    // (iii) FR23 chain-switch reconciliation (Epic 6): on an active-chain switch</div>
+<div class="cl ctx">    //       every Connected/Active head&#x27;s `connected` flag + connection-point are</div>
+<div class="cl del">    //       recomputed (`recompute_caches`), a head that no longer reaches the</div>
+<div class="cl del">    //       active chain demotes to Stored (tail-point populated,</div>
+<div class="cl del">    //       `last_request_timestamp` reset to 0, `branch_value` cleared), and</div>
+<div class="cl del">    //       `head_ref_count` is unaffected (structural). Driver owned by Epic 6.</div>
+<div class="cl add">    //       recomputed (`recompute_caches`); `head_ref_count` is unaffected</div>
+<div class="cl add">    //       (structural). The switch walks back to the common ancestor, which</div>
+<div class="cl add">    //       stays on the active chain, so a switch alone demotes no head.</div>
+<div class="cl add">    //       Driver owned by Epic 6.</div>
+<div class="cl add">    //</div>
+<div class="cl add">    // (v) snake-chain tail release (Story 9.1): every branch forked at the</div>
+<div class="cl add">    //     dropped block is deleted as a child-closed subtree (event (iv)) before</div>
+<div class="cl add">    //     the block is freed &#x2014; FR58 stale reclamation, since its divergence point</div>
+<div class="cl add">    //     is then below `S_tail`. No surviving head&#x27;s walk passes through the</div>
+<div class="cl add">    //     freed slot, so no head demotes and no pass of its own is needed.</div></div></div>
+</article>
+<article class="card" id="c-all">
+  <header><p class="kicker">added</p><h4><code>recompute_all_caches</code></h4><div class="tags"><span class="tag add">review O-024</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>Recomputes every non-empty entry once.</p>
+    <p><span class="lab">Why it matters</span>Called at the end of Ready entry. A Stored head keeps its own missing hash through the <code>Anchor::Tail</code> arm, so it never zeroes one.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/chain_heads.rs:771</div><div class="code"><div class="cl el">7 doc-comment lines</div>
+<div class="cl add">    pub(crate) fn recompute_all_caches&lt;const MAX_BLOCKS: usize&gt;(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add">        blocks: &amp;BlockTable&lt;MAX_BLOCKS&gt;,</div>
+<div class="cl add">    ) {</div>
+<div class="cl add">        for slot in 0..MAX_BRANCH_COUNT {</div>
+<div class="cl add">            if !self.heads[slot].is_empty() {</div>
+<div class="cl add" data-tip="No just-admitted block anchors this; a Stored head keeps its own hash.">                self.recompute_caches(slot, blocks, NONE_REF, &amp;[0u8; 32]);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-node_info-rs"><header class="fh"><h3>moonblokz-blockchain/src/node_info.rs</h3><span class="badge">+30 / -1</span><p>The SeedSource query and its hygiene.</p></header><article class="card" id="n-sent">
+  <header><p class="kicker">added</p><h4><code>SEED_SOURCE_RELEASED</code></h4><div class="tags"><span class="tag add">review P1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A second sentinel: seeded, but the source block is gone.</p>
+    <p><span class="lab">Why it matters</span><code>NONE_REF</code> would have broken <code>is_seeded</code> and the registration-uniqueness check; a stale slot index would match whatever block reuses the slot.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/node_info.rs:22</div><div class="code"><div class="cl el">6 doc-comment lines</div>
+<div class="cl add" data-tip="Never a table slot: MAX_BLOCKS is far below it.">pub(crate) const SEED_SOURCE_RELEASED: u32 = NONE_REF - 1;</div></div></div>
+</article>
+<article class="card" id="n-is">
+  <header><p class="kicker">added</p><h4><code>is_seed_source</code>, <code>release_seed_source</code></h4><div class="tags"><span class="tag add">AC7</span><span class="tag add">review P1</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>The one query the classification needs, and its hygiene counterpart for the release.</p>
+    <p><span class="lab">Why it matters</span>The story asked for one minimal <code>pub(crate)</code> query, not a getter for the array. Both are O(<code>MAX_NODES</code>).</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/node_info.rs:135</div><div class="code"><div class="cl el">4 doc-comment lines</div>
+<div class="cl add">    pub(crate) fn is_seed_source(&amp;self, block_idx: u32) -&gt; bool {</div>
+<div class="cl add" data-tip="Neither sentinel can ever match.">        block_idx &lt; SEED_SOURCE_RELEASED &amp;&amp; self.seed_source_idx.contains(&amp;block_idx)</div>
+<div class="cl add">    }</div>
+<div class="cl add"> </div>
+<div class="cl el">4 doc-comment lines</div>
+<div class="cl add">    pub(crate) fn release_seed_source(&amp;mut self, block_idx: u32) {</div>
+<div class="cl add">        for seed in self.seed_source_idx.iter_mut() {</div>
+<div class="cl add">            if *seed == block_idx {</div>
+<div class="cl add">                *seed = SEED_SOURCE_RELEASED;</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+<section class="filesec" id="f-src-blocks-rs"><header class="fh"><h3>moonblokz-blockchain/src/blocks.rs</h3><span class="badge">+29 / -1</span><p>The unlink setter (and a module-doc line about <code>parent_ref</code>).</p></header><article class="card" id="b-set">
+  <header><p class="kicker">added</p><h4><code>BlockTable::set_parent_ref</code></h4><div class="tags"><span class="tag add">AC5</span><span class="tag fr">D41</span></div></header>
+  <div class="expl">
+    <p><span class="lab">What</span>A plain value setter for <code>parent_ref</code> on an inserted block.</p>
+    <p><span class="lab">Why it matters</span>The release is the first deletion that frees a block while its children survive; each child must stop naming the freed slot. <code>resolve_parent_ref</code> only goes <code>NONE_REF &#x2192; idx</code>, so the bidirectional-setter convention gives a value setter, not a second one-way op.</p>
+    
+  </div>
+  <div class="codewrap"><div class="cap">moonblokz-blockchain/src/blocks.rs:620</div><div class="code"><div class="cl el">11 doc-comment lines</div>
+<div class="cl add">    pub(crate) fn set_parent_ref(&amp;mut self, idx: u32, parent_ref: u32) -&gt; bool {</div>
+<div class="cl add">        match self.blocks.get_mut(idx as usize) {</div>
+<div class="cl add">            Some(entry) if !entry.is_empty_slot() =&gt; {</div>
+<div class="cl add">                debug_assert!(</div>
+<div class="cl add" data-tip="Review: unlink or resolve, never re-point to a different block.">                    parent_ref == NONE_REF || entry.parent_ref == NONE_REF,</div>
+<div class="cl add">                    &quot;set_parent_ref: a resolved parent is unlinked, never re-pointed&quot;</div>
+<div class="cl add">                );</div>
+<div class="cl add">                entry.parent_ref = parent_ref;</div>
+<div class="cl add">                true</div>
+<div class="cl add">            }</div>
+<div class="cl add">            _ =&gt; false,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div></div></div>
+</article></section>
+  </section>
+
+  <section class="b" id="tests">
+    <h2>Tests</h2>
+    <p class="prose">Twenty added (six pure-function tests in <code>snake_chain.rs</code>, fourteen node-level tests in
+      <code>api.rs</code>), one existing test re-pointed at the new Ready-entry behaviour, two construction tests renamed
+      for the field. Negative checks: skipping the child unlink fails three tests, skipping the FR58 fork deletion fails
+      <code>snake_drive_past_w</code>, and removing either review fix fails its own test.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>File</th><th>AC</th><th>What it asserts</th></tr></thead>
+      <tbody><tr><td class="mono">classifies_a_chain_config_block_without_a_storage_read</td><td class="mono dim">snake_chain.rs</td><td class="mono">AC7</td><td>Empty store: a read would fail. Also pins the order (config beats a seed-source entry).</td></tr><tr><td class="mono">classifies_a_seed_source</td><td class="mono dim">snake_chain.rs</td><td class="mono">AC7</td><td><code>None</code> until a node names the slot, then <code>SeedSource</code>.</td></tr><tr><td class="mono">classifies_an_unspent_utxo_output_and_clears_once_all_are_spent</td><td class="mono dim">snake_chain.rs</td><td class="mono">AC7</td><td>Two outputs; obligation until both bits are set.</td></tr><tr><td class="mono">classifies_a_plain_transfer_block_as_no_obligation</td><td class="mono dim">snake_chain.rs</td><td class="mono">AC7</td><td>Node transfer only.</td></tr><tr><td class="mono">an_unreadable_block_is_an_error_not_no_obligation</td><td class="mono dim">snake_chain.rs</td><td class="mono">AC7</td><td>Missing bytes and an empty slot both <code>Err</code>.</td></tr><tr><td class="mono">binding_covers_every_row</td><td class="mono dim">snake_chain.rs</td><td class="mono">AC8</td><td>4 obligations &#xD7; 5 extension kinds.</td></tr><tr><td class="mono">snake_genesis_tail_is_block_zero</td><td class="mono dim">api.rs</td><td class="mono">AC10.1</td><td><code>W = 16</code>: window (0, 1), two blocks.</td></tr><tr><td class="mono">snake_genesis_at_w_two_releases_nothing</td><td class="mono dim">api.rs</td><td class="mono">AC2</td><td>Already <code>W</code> long; nothing released.</td></tr><tr><td class="mono">snake_genesis_at_w_one_releases_block_zero</td><td class="mono dim">api.rs</td><td class="mono">AC2</td><td>Window (1, 1); #1 unlinked; no Stored head.</td></tr><tr><td class="mono">snake_ready_entry_on_a_longer_genesis_segment_releases_the_excess</td><td class="mono dim">api.rs</td><td class="mono">AC10.2 / AC3</td><td><code>W + 2</code> config replays: window (2, 5), exactly 4 blocks.</td></tr><tr><td class="mono">snake_ready_entry_on_exactly_w_releases_nothing</td><td class="mono dim">api.rs</td><td class="mono">AC10.3</td><td>Window (100, 103); <b>review:</b> no Stored head remains.</td></tr><tr><td class="mono">snake_drive_past_w</td><td class="mono dim">api.rs</td><td class="mono">AC10.4 / AC5 / AC6</td><td>Two advances; two forks at #100 (one two deep) and one at #101 deleted whole, the fork at #102 kept; no Stored head, no request.</td></tr><tr><td class="mono">snake_advance_reclaims_fragments_that_can_never_connect</td><td class="mono dim">api.rs</td><td class="mono">DEC-126</td><td>Fragment at <code>S_tail + 1</code> deleted with its child; one at <code>S_tail + 2</code> kept; active chain intact.</td></tr><tr><td class="mono">snake_ready_entry_reclaims_a_genesis_island</td><td class="mono dim">api.rs</td><td class="mono">DEC-127</td><td>Only #0 arrived, a window-anchored segment wins; the genesis is reclaimed, one head remains.</td></tr><tr><td class="mono">snake_drive_is_replay_deterministic</td><td class="mono dim">api.rs</td><td class="mono">AC10.8</td><td>Same trace at two clock bases.</td></tr><tr><td class="mono">snake_fr60_window_is_live_in_ready</td><td class="mono dim">api.rs</td><td class="mono">AC10.5 / AC4</td><td><code>S_head + W</code> and below <code>S_tail</code> refused; <code>S_head + W - 1</code> accepted.</td></tr><tr><td class="mono">snake_reset_sites_clear_the_tail</td><td class="mono dim">api.rs</td><td class="mono">AC10.9 / AC1</td><td>Four reset paths, each entered with a tail set.</td></tr><tr><td class="mono">snake_restart_rereleases_a_resurrected_tail_block</td><td class="mono dim">api.rs</td><td class="mono">AC3 / R3</td><td>Durable #100 comes back and is released again.</td></tr><tr><td class="mono">snake_released_seed_source_does_not_follow_the_slot</td><td class="mono dim">api.rs</td><td class="mono">review P1</td><td>Node stays seeded; the reused slot classifies <code>None</code>.</td></tr><tr><td class="mono">snake_advance_refuses_a_tail_that_is_not_the_root</td><td class="mono dim">api.rs</td><td class="mono">review P2</td><td>Nothing released, then the real tail advances.</td></tr><tr><td class="mono">fr2_segment_naming_no_configuration_is_not_a_candidate (changed)</td><td class="mono dim">api.rs</td><td class="mono">AC3</td><td>Now 4 blocks: #100 trimmed, #101&#x2013;#104 present.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="b prose" id="open">
+    <h2>Handed on</h2>
+    <ul><li><b>Story&#xA0;6.0</b> calls <code>advance_snake_chain_tail</code> on every head extension past <code>W</code> and enforces <code>TailBinding::Invalid</code> at Tier 3. Until then FR60 is live while a Ready head is frozen (DEC-059).</li><li><b>Story&#xA0;6.1</b> adds the <code>branch_value</code> subtraction at the marked point in the release step.</li><li><b>Story&#xA0;7.2</b> keeps the classification&#x2019;s inputs (seed sources, spent bits) current after Ready.</li><li><b>Stories&#xA0;9.2 / 9.3 / 9.5</b> check replay <i>content</i>; 9.3 replaces <code>seed_source_idx</code> and retires <code>SEED_SOURCE_RELEASED</code>.</li><li><b>Story&#xA0;9.7</b> keeps the rest of FR58: the horizon <code>H</code> and the cheap / deep zones (DEC-125, DEC-126).</li><li><b>Merge order:</b> moonblokz-blockchain&#xA0;#22, then moonblokz-info&#xA0;#25.</li></ul>
+  </section>
+
+  <section class="b" id="checklist">
+    <h2>Reviewer checklist</h2>
+    <p class="prose">The questions this change cannot answer for itself. Ticks are session-local.</p>
+    <ol class="checklist"><li><label><input type="checkbox" id="ck0"><span>The trim releases blocks inside <code>promote_candidate_active</code>, before the FR8 cleanups and before the phase becomes Ready. Confirm nothing after the promotion can still fail back to Collecting.</span></label></li><li><label><input type="checkbox" id="ck1"><span>The FR58 fork deletion runs before the dropped block is freed, so <code>delete_subtree_with_followup</code> sees the block in place and does not retarget a head onto it (it still has the new tail as a child). Confirm the ordering.</span></label></li><li><label><input type="checkbox" id="ck2"><span>Every field that can name a block slot is handled by the release: head, tail, tentative provenance, seed sources, the new tail&#x2019;s <code>parent_ref</code>, forks (deleted). Confirm there is no other.</span></label></li><li><label><input type="checkbox" id="ck3"><span>Deleting a fork at the tail advance discards blocks that FR57 might otherwise have kept longer. Confirm DEC-125&#x2019;s reading that a branch with <code>D &lt; S_tail</code> has no remaining use.</span></label></li><li><label><input type="checkbox" id="ck4"><span><code>active_snake_chain_window</code> fails open in release if Ready lacks a tail or head. Confirm that direction.</span></label></li><li><label><input type="checkbox" id="ck5"><span>The Ready-entry classification costs a storage read per released transaction block and is discarded (DEC-123). Confirm keeping it until Epic 11.</span></label></li><li><label><input type="checkbox" id="ck6"><span><code>W = 1</code> genesis releases block #0 at once; its chain-config replay is 9.2&#x2019;s. Confirm that is acceptable.</span></label></li></ol>
+  </section>
+
+  <footer>Generated by <code>story-9-1-review.gen.py</code> from the working trees (<code>main</code>..<code>HEAD</code>
+    per repo). Re-run it after any change to the branches: the code comes from the source, the prose does not.</footer>
+</main>
+</div>
+<div id="tip"></div>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const root = document.documentElement;
+const v = n => getComputedStyle(root).getPropertyValue(n).trim();
+function renderDiagrams(){
+  mermaid.initialize({startOnLoad:false, theme:"base", securityLevel:"loose",
+    themeVariables:{
+      background:v("--surface"), mainBkg:v("--surface2"), primaryColor:v("--surface2"),
+      primaryTextColor:v("--ink"), primaryBorderColor:v("--border"), nodeBorder:v("--border"),
+      lineColor:v("--muted"), textColor:v("--ink"), edgeLabelBackground:v("--surface"),
+      noteBkgColor:v("--accent-soft"), noteTextColor:v("--ink"), noteBorderColor:v("--accent"),
+      fontFamily:"ui-monospace, SF Mono, Menlo, Consolas, monospace", fontSize:"13px"
+    },
+    themeCSS:".arrowheadPath{fill:"+v("--muted")+";stroke:"+v("--muted")+"} .edgeLabel{color:"+v("--ink")+"}"
+  });
+  document.querySelectorAll("pre.mermaid").forEach(async (pre, i) => {
+    const src = pre.dataset.src || pre.textContent;
+    pre.dataset.src = src;
+    const holder = pre.nextElementSibling && pre.nextElementSibling.classList.contains("dia-svg")
+      ? pre.nextElementSibling
+      : pre.insertAdjacentElement("afterend", Object.assign(document.createElement("div"), {className:"dia-svg"}));
+    try {
+      const {svg} = await mermaid.render("m"+i+"-"+Date.now(), src);
+      holder.innerHTML = svg;
+      pre.style.display = "none";
+    } catch (e) {
+      holder.innerHTML = "";
+      pre.style.display = "";   /* leave the source visible rather than an empty box */
+    }
+  });
+}
+renderDiagrams();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", renderDiagrams);
+new MutationObserver(renderDiagrams).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+</script>
+<script>
+/* scrollspy */
+const links = [...document.querySelectorAll("aside a")];
+const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const a = byId.get(e.target.id);
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(x => x.classList.remove("active")); a.classList.add("active"); }
+  });
+}, {rootMargin:"-10% 0px -75% 0px"});
+document.querySelectorAll("section[id], article.card[id]").forEach(s => spy.observe(s));
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tip.textContent = el.getAttribute("data-tip");
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 16;
+  if (x + r.width > innerWidth - 12) x = innerWidth - r.width - 12;
+  if (y + r.height > innerHeight - 12) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) tip.style.display = "none";
+});
+
+/* checklist */
+document.querySelectorAll("ol.checklist input").forEach(cb => {
+  cb.addEventListener("change", () => cb.nextElementSibling.classList.toggle("done", cb.checked));
+});
+</script>

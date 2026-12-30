@@ -1,0 +1,268 @@
+== mod: 46 items, 806 lines
+       21-28               use  <- -
+       29-31               use  <- -
+       32-36               use  <- -
+       37-37               use  <- -
+       38-39               use  <- -
+       40-45               use  <- -
+       46-46               use  <- -
+       47-47               use  <- -
+       48-48               use  <- -
+       49-49               use  <- -
+       50-50               use  <- -
+       51-51               use  <- -
+       52-52               use  <- -
+       53-53               use  <- -
+       54-56               use  <- -
+       57-60               use  <- -
+       61-62               use  <- -
+       63-68    pub        use  <- -
+      268-278   pub(crate) SnakeChainWindowError  <- calls +tests
+      302-331   pub(crate) AdmitError  <- admission +tests
+      393-407              AboveP  <- proposer,support
+      408-420              APrime  <- evidence,proposer,support
+      421-434              impl APrime  <- -
+      507-510              UTXO_BITFIELD_WIDTH  <- chain_config,genesis +tests
+      511-512              _  <- acquisition,admission,calls,chain_config,evidence,forward,genesis,proposer,restart,step,support,switch,window +tests
+      513-542   pub(crate) ProcessingError  <- acquisition,evidence,forward,step +tests
+      543-557   pub(crate) UtxoSpendError  <- forward,step +tests
+      558-679   pub(crate) ValidationReason  <- acquisition,evidence,forward,step +tests
+      680-717              Projection  <- acquisition,evidence,forward,genesis,step +tests
+      718-731              impl Projection  <- -
+      732-740              TailStep  <- forward,window
+      741-755              Extension  <- admission,forward +tests
+      756-772              ChildStep  <- forward,switch +tests
+      773-794              SwitchOutcome  <- switch +tests
+      795-805              PrePass  <- switch
+      811-814              NO_OPEN_RUN  <- acquisition,evidence,genesis,switch +tests
+      878-890              is_evidence  <- admission,evidence,forward
+      921-929              Projected  <- evidence,proposer
+     1056-1063             BlockDerivation  <- step
+     1064-1075             ConfigPreload  <- acquisition,chain_config
+     1076-1264  pub        Blockchain  <- - +tests
+     4798-4804             header_at  <- proposer,support,switch
+     4805-4820             header_votes_at  <- evidence,proposer
+     8161-8181             ancestor_at  <- evidence,forward,proposer,step,support,switch,window +tests
+     8840-8859             view_retained  <- acquisition,chain_config,forward,proposer,step,support,switch,window +tests
+     8860-8936             delete_subtree_with_followup  <- chain_config,forward,switch,window +tests
+== outcomes: 18 items, 347 lines
+       69-85    pub        NextCall  <- admission,calls,restart,support +tests
+       86-88    pub        CallResult  <- admission,calls,restart,support
+       89-130   pub        GenesisRejectReason  <- genesis +tests
+      131-150   pub        GenesisBlocks  <- genesis +tests
+      151-183   pub        InitOutcome  <- restart +tests
+      192-214   pub        RestartRejectReason  <- restart +tests
+      215-228   pub        ReceiveTransactionOutcome  <- calls +tests
+      229-241   pub        LocalTransactionOutcome  <- calls +tests
+      242-254   pub        BalanceQueryError  <- calls +tests
+      255-267   pub        BlockQueryError  <- calls +tests
+      279-292   pub        TransactionState  <- calls
+      293-301   pub        TxStateQueryError  <- calls +tests
+      332-374   pub        ReceiveBlockOutcome  <- admission +tests
+      375-392   pub        ReceiveSupportOutcome  <- support +tests
+      435-455   pub        RejectReason  <- admission +tests
+      456-473   pub        ParentRecoveryRequest  <- -
+      474-492              impl ParentRecoveryRequest  <- -
+      493-506   pub        TickOutcome  <- calls +tests
+== restart: 10 items, 510 lines
+      184-191              RebuildStats  <- -
+     2000-2207  pub        initialize_from_storage  <- - +tests
+  S  2208-2222             exact_view  <- - +tests
+     2223-2233             durable_blocks_present  <- -
+     2234-2242             durable_scan_limit  <- -
+  S  2243-2399             rebuild_block_tree_from_storage  <- - +tests
+  S  2400-2415             seed_missing_parent_hashes  <- switch
+  S  2416-2443             unlink_dangling_parents  <- acquisition
+     2444-2452             previous_hash_of  <- -
+     2453-2501             reestablish_tentative_chain_config  <- -
+== switch: 26 items, 738 lines
+      806-810              MAX_BALANCE_ENTRIES  <- -
+     7226-7239             head_rank  <- -
+     7240-7250             active_rank  <- -
+     7251-7264             is_admissible_head  <- -
+  S  7265-7277             consider  <- forward
+  S  7278-7293             switch_target  <- - +tests
+  S  7294-7322             compare_and_switch  <- admission,proposer,restart
+  S  7323-7371             reenter_collecting  <- proposer +tests
+  S  7372-7499             switch_toward  <- - +tests
+     7500-7513             abort_switch  <- -
+     7514-7537             unwind_virtual_advances  <- -
+     7538-7557             releases_will_succeed  <- -
+     7558-7571             common_ancestor  <- -
+     7572-7594             in_place_switch_allowed  <- -
+     7595-7601             next_toward  <- -
+     7602-7649             switch_signature_prepass  <- -
+  S  7650-7681             undo_active_head  <- - +tests
+     7682-7695             balance_owners  <- -
+  S  7696-7752             previous_seed_sources  <- - +tests
+     7753-7803             undo_committed_block  <- -
+  S  7804-7815             promote_replayed  <- - +tests
+     7816-7857             commit_switch  <- -
+     7858-7913             restore_original  <- -
+     7914-7921             on_path_to  <- -
+     7922-7935             stop_restore  <- -
+     7936-7958             delete_offender  <- -
+== step: 17 items, 997 lines
+  S   815-863              fees_and_utxo_outputs  <- switch
+  S  5767-5789             validate_and_derive_block  <- genesis
+  S  5914-6177             derive_block  <- acquisition,forward +tests
+  S  6199-6240             commit_block  <- acquisition,admission,forward
+     6241-6408             apply_transaction  <- -
+     6409-6522             apply_complex  <- -
+  S  6523-6569             invert_transactions  <- admission,switch +tests
+     6570-6607             invert_complex  <- -
+     6608-6634             check_vote_target  <- -
+     6635-6651             check_node_id_in_range  <- -
+  S  6652-6684             verify_block_creator_signature  <- admission,switch
+  S  6685-6708             key_is_branch_independent  <- admission,support,switch +tests
+  S  6709-6718             signatures_accepted  <- evidence
+     6719-6752             verify_tx_signature  <- -
+     6753-6816  pub(crate) resolve_and_spend_utxo  <- - +tests
+  S  6817-6841             locate_utxo_source  <- forward
+  S  6842-6859             utxo_output_of  <- forward
+== forward: 15 items, 553 lines
+      864-877              SideWalk  <- -
+  S  6860-6931             tier2_check  <- admission
+  S  6932-7005             judge_head_extension  <- admission +tests
+     7006-7030             dropped_by_extension  <- -
+  S  7060-7096             promote_head_extension  <- admission
+  S  7097-7143             drive_forward_extension  <- admission
+  S  7144-7225             connect_side_branches  <- admission,restart,switch
+     7959-7977             is_pending_side_head  <- -
+     7978-8035             walk_side_branch  <- -
+     8036-8041             side_value  <- -
+     8042-8057             mark_connected  <- -
+  S  8058-8087             connect_judged_side_block  <- admission
+     8088-8117             best_stored_child  <- -
+     8118-8133             child_rank  <- -
+  S  8134-8160             apply_stored_child  <- switch +tests
+== evidence: 13 items, 602 lines
+  S   891-906              run_after  <- step
+  S   907-920              run_before  <- switch
+  S   930-965              deviation_sum  <- proposer
+  S   966-974              late_room  <- proposer
+  S   975-984              is_late  <- proposer
+  S   985-1022             run_rules  <- admission,forward +tests
+  S  1023-1055             slot_rule  <- admission,forward +tests
+  S  4345-4576             judge_evidence  <- - +tests
+     4577-4637             evidence_members  <- -
+     4638-4675             verify_evidence_aggregate  <- -
+  S  5820-5866             deviation_run_at  <- admission,forward +tests
+  S  5867-5913             check_run_rules  <- step +tests
+  S  6178-6198             judge_evidence_step  <- acquisition,forward
+== genesis: 8 items, 609 lines
+     1286-1358  pub        BUILD_LIMITS  <- admission +tests
+     1359-1481  pub        init  <- - +tests
+     1482-1528  pub(crate) new  <- admission,evidence,proposer,restart,support +tests
+     1529-1847  pub        process_genesis  <- - +tests
+     1848-1855             abandon_genesis  <- -
+     1856-1867  pub        current_phase  <- acquisition +tests
+     1868-1886  pub(crate) set_lifecycle_phase  <- acquisition,switch +tests
+     1887-1894  pub(crate) is_ready  <- admission,calls,chain_config,proposer,restart,support,switch +tests
+== acquisition: 7 items, 1073 lines
+     1895-1999  pub(crate) evaluate_stopping_condition  <- - +tests
+     4829-5114  pub(crate) drive_dominant_chain_acquisition  <- admission,restart,switch +tests
+  S  5115-5144             reset_vote_engine  <- chain_config,genesis,restart,switch
+     5145-5430  pub(crate) recover_from_failed_pass  <- - +tests
+     5431-5766  pub(crate) run_processing_pass  <- - +tests
+  S  5790-5805             vote_seeded  <- step
+  S  5806-5819             vote_seeded_below  <- evidence
+== calls: 13 items, 224 lines
+     2502-2506  pub        local_node_id  <- genesis,proposer,support +tests
+     8556-8599  pub        on_tick  <- - +tests
+     8600-8616  pub        receive_transaction  <- - +tests
+     8617-8631  pub        submit_local_transaction  <- - +tests
+  S  8632-8652             next_parent_recovery_call  <- admission,restart,support +tests
+     8653-8673  pub        current_active_head  <- - +tests
+     8674-8684  pub        query_balance  <- - +tests
+     8685-8695  pub        query_block_by_hash  <- - +tests
+     8696-8704  pub        query_block_by_sequence  <- - +tests
+     8705-8723  pub        query_transaction_state  <- - +tests
+  S  8724-8756             active_snake_chain_window  <- admission,proposer,support +tests
+     8757-8762  pub(crate) block_tree_contains  <- - +tests
+     8763-8774  pub(crate) block_tree_len  <- - +tests
+== admission: 3 items, 505 lines
+     2507-2875  pub(crate) tier1_admit  <- - +tests
+     2876-2885             persist  <- -
+     2886-3011  pub        receive_block  <- - +tests
+== support: 23 items, 834 lines
+     3012-3077  pub        receive_support  <- - +tests
+     3078-3114             support_is_acceptable  <- -
+     3115-3120             is_own_tuple  <- -
+     3121-3162             accumulate_support  <- -
+  S  3163-3171             registered_key  <- evidence,proposer
+  S  3172-3180             approval_live  <- proposer +tests
+  S  3181-3199             approval_live_ram  <- proposer
+     3200-3210             approval_live_reads  <- -
+  S  3211-3224             approval_live_reads_with  <- proposer
+     3225-3245             holds_own_evidence  <- -
+     3246-3275             holds_evidence_at  <- -
+     3276-3290             evidence_deviation  <- -
+     3291-3369             on_chain_support_holds  <- -
+     3370-3416             off_chain_u_block_stops  <- -
+     3417-3439             support_signature_holds  <- -
+     3440-3462             support_verifies  <- -
+  S  3463-3634             evaluate_support  <- admission +tests
+  S  3635-3651             extension_preserves  <- - +tests
+  S  3652-3689             active_above  <- proposer
+  S  3690-3732             creator_block_at  <- - +tests
+  S  3733-3797             in_subgroup_at  <- - +tests
+  S  3798-3837             parent_set_correction  <- evidence,proposer
+     4821-4828             sign_support  <- -
+== proposer: 14 items, 629 lines
+     3838-3860  pub(crate) open_approval  <- - +tests
+     3861-3942             ranked_subgroup  <- -
+  S  3943-3989             rank_subgroup  <- evidence
+  S  3990-3997             physical_counter_tail  <- support +tests
+  S  3998-4009             approval_parent_holds  <- support
+     4010-4166  pub(crate) build_evidence_block  <- - +tests
+     4167-4193             aggregate_supports  <- -
+     4194-4220             post_deviation_header  <- -
+  S  4221-4344             vote_projection  <- evidence
+  S  4676-4684             reenter_after_failed_restore  <- admission
+     4685-4711             vote_step  <- -
+     4712-4772  pub(crate) approval_step  <- - +tests
+  S  4773-4788             grace_admits  <- support
+  S  4789-4797             circulating_currency_at  <- support
+== window: 13 items, 403 lines
+  S  7031-7038             new_tail_step  <- forward
+  S  7039-7048             tail_successor  <- switch
+     7049-7059             tail_step_at  <- -
+  S  8182-8216             promote_candidate_active  <- acquisition
+  S  8217-8228             window_tail_sequence  <- acquisition
+  S  8229-8324             establish_snake_chain_window  <- genesis
+     8325-8337             build_active_set  <- -
+  S  8338-8364             build_active_set_over  <- evidence
+  S  8365-8436             reclaim_out_of_bound  <- forward,switch
+     8437-8450             delete_forks_at  <- -
+  S  8451-8464             horizon_root  <- switch +tests
+     8465-8507  pub(crate) advance_snake_chain_tail  <- forward,switch +tests
+     8508-8555             release_beyond_horizon  <- -
+== chain_config: 22 items, 556 lines
+  S  8775-8789             held_chain_config_content  <- acquisition,step
+  S  8790-8839             scan_candidate_chain_config  <- acquisition
+  S  8937-8974             candidate_block_exceeding_size_limit  <- acquisition
+  S  8975-8997             reevaluate_retained_blocks_against_lock  <- acquisition,restart
+  S  8998-9051             commit_durable_chain_config  <- acquisition +tests
+  S  9052-9107             delete_mismatching_chain_config_blocks  <- acquisition,restart
+  S  9108-9137             candidate_chain_config_readable_match  <- acquisition
+     9138-9154             chain_config_block_matches_lock  <- -
+     9155-9175             chain_config_block_content_verdict  <- -
+  S  9176-9236             adopt_candidate_chain_config  <- acquisition
+     9237-9246  pub(crate) durable_chain_config_content  <- -
+     9247-9259  pub(crate) active_chain_length  <- acquisition,evidence,forward,proposer,step,support,switch,window +tests
+     9260-9269  pub(crate) verification_horizon  <- acquisition,admission,evidence,forward,proposer,support,switch,window +tests
+  S  9270-9283             max_node_count  <- acquisition,step
+  S  9284-9298             held_max_utxo_outputs  <- step
+  S  9299-9309             enforceable_max_utxo_outputs  <- admission
+  S  9310-9332             block_size_limit  <- evidence,genesis,proposer +tests
+  S  9333-9362             enforceable_block_size_limit  <- admission,step
+  S  9363-9393             parent_recovery_intervals  <- calls +tests
+  S  9394-9411             chain_info_at_head  <- - +tests
+     9414-9420             ChainInfoAtHead  <- -
+     9421-9429             impl ChainInfoSource for ChainInfoAtHead  <- -
+methods in impl: 176  top-level items: 72
+pub(super) needed: 85  (prod cross-file: 73 , tests only: 12 )
+pub(crate) items moving to a child file: ['new', 'set_lifecycle_phase', 'is_ready', 'evaluate_stopping_condition', 'tier1_admit', 'open_approval', 'build_evidence_block', 'approval_step', 'drive_dominant_chain_acquisition', 'recover_from_failed_pass', 'run_processing_pass', 'resolve_and_spend_utxo', 'advance_snake_chain_tail', 'block_tree_contains', 'block_tree_len', 'durable_chain_config_content', 'active_chain_length', 'verification_horizon']
+pub items moving to a child file: ['NextCall', 'CallResult', 'GenesisRejectReason', 'GenesisBlocks', 'InitOutcome', 'RestartRejectReason', 'ReceiveTransactionOutcome', 'LocalTransactionOutcome', 'BalanceQueryError', 'BlockQueryError', 'TransactionState', 'TxStateQueryError', 'ReceiveBlockOutcome', 'ReceiveSupportOutcome', 'RejectReason', 'ParentRecoveryRequest', 'TickOutcome', 'BUILD_LIMITS', 'init', 'process_genesis', 'current_phase', 'initialize_from_storage', 'local_node_id', 'receive_block', 'receive_support', 'on_tick', 'receive_transaction', 'submit_local_transaction', 'current_active_head', 'query_balance', 'query_block_by_hash', 'query_block_by_sequence', 'query_transaction_state']
+TEST_START 9430 IMPL 1265 1286 9412

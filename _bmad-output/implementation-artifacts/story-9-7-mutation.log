@@ -1,0 +1,67 @@
+# Story 9.7 mutation run, blockchain 7ccb0a1 (schnorr), full library suite per mutant, in three scratch copies, sources restored and compared
+# 23 of 25 killed. Survivors:
+#  3: observable only on a build with more than 65 536 node ids (a failed FR72 confirm read, VoteRun::Faulted). Here a vote engine the
+#     evidence check could not restore also fails the walk's own restore, so the outcome is RestoreFailed. The check stays.
+#  5: equivalent: whatever sets reentry_due on the walk returns a local error, so the outcome is never Deleted.
+# 14 survived this run and is killed at 68ba11a by a new test (rerun of that mutant alone).
+
+ 1. no retry | KILLED 6: a_failed_switch_goes_on_to_the_next_ranked_head, a_forged_value_twin_is_attempted_and_deleted_on_the_replay, fr23_evidence_restores_and_deletes_the_offender, the_comparison_after_a_re_entry_retries_too
+ 2. retry after a local failure too | KILLED 7: a_failed_read_deletes_nothing, a_local_failure_ends_the_calls_comparison, a_read_fault_in_a_switch_over_evidence_leaves_a_sound_node, fr22_non_triggers_compare_nothing
+ 3. reentry_due not checked after a switch | SURVIVED
+ 4. RestoreFailed not checked | KILLED 5: a_switch_undoes_seed_points_as_identity, fr22_admissibility_follows_the_w6_window, fr23_restore_failure_on_the_new_branch_reenters_collecting, fr23_restore_failure_reenters_collecting
+ 5. Deleted retried before the reentry check | SURVIVED
+ 6. admissibility dropped | KILLED 5: a_due_replay_goes_before_a_due_fact_block, a_switch_refuses_an_unowed_carry_forward, a_switch_restores_a_horizon_blocks_bit, an_inadmissible_head_is_not_attempted_by_the_retry
+ 7. outranks the active head dropped | KILLED 154: a_block_that_is_not_stored_costs_no_entry, a_conflict_at_s_plus_h_minus_one_is_built_penalty_only, a_decision_reads_only_blocks_off_the_active_chain, a_due_carry_forward_goes_before_a_due_fact_block
+ 8. second round has no retry | KILLED 1: the_comparison_after_a_re_entry_retries_too
+ 9. no second comparison after a re-entry | KILLED 1: the_comparison_after_a_re_entry_retries_too
+10. retry skips the first entry | KILLED 1: the_retry_finds_a_head_in_the_first_entry
+11. retry sees one entry only | KILLED 5: a_failed_switch_goes_on_to_the_next_ranked_head, a_forged_value_twin_is_attempted_and_deleted_on_the_replay, fr23_evidence_restores_and_deletes_the_offender, the_comparison_after_a_re_entry_retries_too
+12. one retry only | KILLED 2: a_failed_switch_goes_on_to_the_next_ranked_head, the_comparison_after_a_re_entry_retries_too
+13. the rest keeps no value | KILLED 6: an_aborted_switch_restores_an_open_run, an_aborted_switch_restores_without_judging_again, fr23_evidence_restores_and_deletes_the_offender, fr23_signature_prepass
+14. continuation ignores reentry_due | KILLED 1: no_continuation_while_a_re_entry_is_due (68ba11a)
+15. coverage names the tip | KILLED 1: coverage_at_a_plus_w_refuses_an_uncovered_segment
+16. coverage names a + W | KILLED 1: coverage_at_a_plus_w_refuses_an_uncovered_segment
+17. coverage names a + W - 2 | KILLED 2: after_an_uncovered_branch_the_drive_takes_the_covered_fork, coverage_at_a_plus_w_refuses_an_uncovered_segment
+18. coverage not retried | KILLED 1: after_an_uncovered_branch_the_drive_takes_the_covered_fork
+19. everything retried | KILLED 1: a_pass_that_ends_in_a_read_fault_waits_for_the_next_admission
+20. N27: the physical tail on the walk | KILLED 1: a_switch_judges_evidence_against_its_virtual_tail
+21. N29b: evidence judged before the step | KILLED 1: the_pass_refuses_a_badly_signed_evidence_before_its_aggregate
+22. a failed evidence restore not escalated | KILLED 2: a_failed_restore_in_the_pass_marks_no_reentry, a_read_fault_under_a_continued_evidence_leaves_a_sound_node
+23. retention bound off by one | KILLED 1: reconciliation::tests::the_admission_rule_follows_bound_and_retention
+24. comparison runs while a re-entry is due | KILLED 1: no_comparison_while_a_re_entry_is_due
+25. tail unwind skipped | KILLED 1: fr23_tail_advances_wait_for_the_commit
+
+# Review run 2026-12-23, blockchain 8ad5af7 (28..31 on it, the others one commit earlier, which differs in the end of initialize_from_storage only), full library suite per mutant
+# 29 of 32 killed. Survivors: 3 as above (RD4); 5 equivalent, as above; 29 equivalent: the comparison checks reentry_due itself and the re-entry rebuilds what the pass over the side branches wrote.
+no retry | KILLED 9: a_failed_switch_goes_on_to_the_next_ranked_head, a_forged_value_twin_is_attempted_and_deleted_on_the_replay, a_release_that_ends_on_another_head_through_the_retry_is_not_relayed, a_replayed_sequence_around_the_bound_ends_equal
+retry after a local failure too | KILLED 7: a_failed_read_deletes_nothing, a_local_failure_ends_the_calls_comparison, a_read_fault_in_a_switch_over_evidence_leaves_a_sound_node, fr22_non_triggers_compare_nothing
+reentry_due not checked after a switch | SURVIVED
+RestoreFailed not checked | KILLED 5: a_switch_undoes_seed_points_as_identity, fr22_admissibility_follows_the_w6_window, fr23_restore_failure_on_the_new_branch_reenters_collecting, fr23_restore_failure_reenters_collecting
+Deleted retried before the reentry check | SURVIVED
+admissibility dropped | KILLED 6: a_due_replay_goes_before_a_due_fact_block, a_switch_refuses_an_unowed_carry_forward, a_switch_restores_a_horizon_blocks_bit, a_valid_rest_below_the_head_is_not_taken_on_a_matured_chain
+outranks the active head dropped | KILLED 156: a_block_that_is_not_stored_costs_no_entry, a_conflict_at_s_plus_h_minus_one_is_built_penalty_only, a_decision_reads_only_blocks_off_the_active_chain, a_due_carry_forward_goes_before_a_due_fact_block
+second round has no retry | KILLED 1: the_comparison_after_a_re_entry_retries_too
+no second comparison after a re-entry | KILLED 1: the_comparison_after_a_re_entry_retries_too
+retry skips the first entry | KILLED 2: the_comparison_after_a_ready_entry_retries, the_retry_finds_a_head_in_the_first_entry
+retry sees one entry only | KILLED 7: a_failed_switch_goes_on_to_the_next_ranked_head, a_forged_value_twin_is_attempted_and_deleted_on_the_replay, a_release_that_ends_on_another_head_through_the_retry_is_not_relayed, a_replayed_sequence_around_the_bound_ends_equal
+one retry only | KILLED 2: a_failed_switch_goes_on_to_the_next_ranked_head, the_comparison_after_a_re_entry_retries_too
+the rest keeps no value | KILLED 8: a_failed_switch_goes_on_to_the_next_ranked_head, a_replayed_sequence_around_the_bound_ends_equal, an_aborted_switch_restores_an_open_run, an_aborted_switch_restores_without_judging_again
+continuation ignores reentry_due | KILLED 1: no_continuation_while_a_re_entry_is_due
+coverage names the tip | KILLED 1: coverage_at_a_plus_w_refuses_an_uncovered_segment
+coverage names a + W | KILLED 1: coverage_at_a_plus_w_refuses_an_uncovered_segment
+coverage names a + W - 2 | KILLED 3: a_joiner_that_loses_its_configuration_takes_the_retained_one, after_an_uncovered_branch_the_drive_takes_the_covered_fork, coverage_at_a_plus_w_refuses_an_uncovered_segment
+coverage not retried | KILLED 2: a_joiner_that_loses_its_configuration_takes_the_retained_one, after_an_uncovered_branch_the_drive_takes_the_covered_fork
+everything retried | KILLED 1: a_pass_that_ends_in_a_read_fault_waits_for_the_next_admission
+N27: the physical tail on the walk | KILLED 1: a_switch_judges_evidence_against_its_virtual_tail
+N29b: evidence judged before the step | KILLED 1: the_pass_refuses_a_badly_signed_evidence_before_its_aggregate
+a failed evidence restore not escalated | KILLED 2: a_failed_restore_in_the_pass_marks_no_reentry, a_read_fault_under_a_continued_evidence_leaves_a_sound_node
+retention bound off by one | KILLED 1: reconciliation::tests::the_admission_rule_follows_bound_and_retention
+comparison runs while a re-entry is due | KILLED 1: no_comparison_while_a_re_entry_is_due
+tail unwind skipped | KILLED 1: fr23_tail_advances_wait_for_the_commit
+RD1: the retained configuration not loaded | KILLED 1: a_joiner_that_loses_its_configuration_takes_the_retained_one
+RD2: Ready kept after the second failed recount | KILLED 1: a_second_failed_recount_ends_the_call_in_collecting
+restart: the re-entry not consumed | KILLED 2: a_restart_consumes_a_pending_re_entry, a_second_failed_recount_ends_the_call_in_collecting
+restart: side branches connected while a re-entry is due | SURVIVED
+on_tick: the re-entry not consumed | KILLED 2: a_release_in_a_call_ending_in_a_re_entry_is_not_relayed, a_tick_consumes_a_pending_reentry_at_its_root
+receive_block: the re-entry not consumed | KILLED 2: a_read_fault_under_a_continued_evidence_leaves_a_sound_node, a_second_failed_recount_ends_the_call_in_collecting
+the retry in the first comparison only at the root of a join | KILLED 2: a_release_that_ends_on_another_head_through_the_retry_is_not_relayed, the_comparison_after_a_ready_entry_retries

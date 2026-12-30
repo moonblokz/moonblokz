@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR46 — External time driver contract</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #fffbeb;
+    color: #422006;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #422006 0%, #b45309 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(66,32,6,0.08);
+    border: 1px solid #fde68a;
+  }
+  section h2 {
+    color: #422006;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #fcd34d;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #b45309;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #fffbeb;
+    border-left: 4px solid #b45309;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #422006;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #422006;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #d97706;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #422006, #b45309);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .contract-card {
+    background: #fffbeb;
+    border: 2px solid #fcd34d;
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .contract-card h4 {
+    margin: 0 0 8px 0;
+    color: #422006;
+    font-size: 1.1em;
+  }
+  .grid-5 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .behavior-card {
+    background: #fffbeb;
+    border: 2px solid #fcd34d;
+    border-radius: 10px;
+    padding: 14px 14px;
+    text-align: center;
+  }
+  .behavior-card .num {
+    background: #b45309;
+    color: white;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    text-align: center;
+    font-weight: 700;
+    margin: 0 auto 8px auto;
+  }
+  .behavior-card .title {
+    font-weight: 600;
+    color: #422006;
+    margin: 4px 0 4px 0;
+    font-size: 0.96em;
+  }
+  .behavior-card .desc {
+    font-size: 0.82em;
+    color: #92400e;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #fde68a;
+  }
+  th {
+    background: #fffbeb;
+    color: #422006;
+    font-weight: 600;
+  }
+  tr:hover { background: #fef3c7; }
+  code {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #b45309;
+  }
+  .formula-box {
+    background: #1c1917;
+    color: #fde68a;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #422006 0%, #b45309 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #fde68a;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.gray { background: #e5e7eb; color: #374151; }
+  .pill.copper { background: #fde68a; color: #422006; }
+  .behavior-detail {
+    background: #fffbeb;
+    border-left: 4px solid #b45309;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  .behavior-detail h4 {
+    margin: 0 0 8px 0;
+    color: #422006;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR46 — External time driver contract</h1>
+  <div class="subtitle">"Wake me after N time units" minimal scheduler · two-part contract: next-wakeup query + tick callback · 4 internally tracked time-driven behaviors · monotonic time only</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR46?</h2>
+  <div class="quote-box">
+    Az <strong>external time driver</strong> egy <em>minimális "wake me after N time units"</em> scheduler. A blockchain modul minden time-driven scheduling-et belül birtokol, és a driver felé az alábbi <strong>two-part contract</strong>-ot exponálja: <em>(1) next-wakeup query</em> minden invocation után — visszaad egy delay-t a monotonic time base-hez képest VAGY egy <em>"no wakeup needed"</em> sentinel-t; <em>(2) tick callback</em> — a driver átadja a current monotonic time-ot, a modul kiértékeli minden internally tracked deadline-t, fire-eli az elértek-et (akár többet egyszerre), és recompute-olja a next-wakeup-ot return előtt. Tick processing <strong>single-threaded</strong>. A modul <strong>nem konzultál local wall clock-ot</strong>; a driver <strong>nem kell tudja</strong>, milyen time-driven behaviors léteznek.
+  </div>
+  <div class="banner">⏰ Time driver = "wake me after N units"; modul own scheduling; 5 behaviors; monotonic-only</div>
+</section>
+
+<section>
+  <h2>2. Two-part contract</h2>
+  <div class="mermaid">
+flowchart TD
+    Drv[External time driver]:::drv
+    Mod[Blockchain module]:::mod
+    Mod -->|next-wakeup query<br/>after every invocation| Drv
+    Drv -->|tick callback<br/>monotonic time| Mod
+    Mod -->|recompute<br/>next-wakeup<br/>before returning| Drv
+
+    classDef drv fill:#422006,stroke:#1c1917,color:#fff
+    classDef mod fill:#fde68a,stroke:#b45309,color:#422006
+  </div>
+  <div class="grid-2">
+    <div class="contract-card">
+      <h4>① Next-wakeup query</h4>
+      <p>Minden module invocation (event intake, query, vagy tick) után. Visszaadja:</p>
+      <ul class="tight">
+        <li>Earliest remaining deadline a tracked behaviors közül</li>
+        <li>Delay <em>relative to</em> the monotonic time base supplied by the caller</li>
+        <li>VAGY <code>no_wakeup_needed</code> sentinel ha nincs scheduled behavior</li>
+      </ul>
+      <p>Driver <strong>responsible</strong> a callback timing-ért: nem később, mint a deadline.</p>
+    </div>
+    <div class="contract-card">
+      <h4>② Tick callback</h4>
+      <p>Driver wake-eli a modult, és átadja a current monotonic time-ot. A modul:</p>
+      <ul class="tight">
+        <li>Kiértékel <em>minden</em> internally tracked deadline-t</li>
+        <li>Fire-eli minden <em>reached or passed</em> behaviort (akár többet egyszerre)</li>
+        <li>Recompute-olja next-wakeup-ot</li>
+      </ul>
+      <p><strong>Single-threaded</strong> tick processing.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Tick callback flow</h2>
+  <div class="mermaid">
+flowchart TD
+    Tick[Tick callback<br/>driver passes monotonic time]:::tick
+    Tick --> Eval[Evaluate every<br/>internally tracked deadline]:::eval
+    Eval --> M{Multiple deadlines<br/>reached or passed?}
+    M -->|igen| Multi[Fire all reached<br/>single tick - single thread]:::multi
+    M -->|csak 1| One[Fire that single one]:::one
+    Multi --> Recomp[Recompute next-wakeup]:::recomp
+    One --> Recomp
+    Recomp --> Ret[Return next-wakeup<br/>delay or sentinel]:::ret
+
+    classDef tick fill:#422006,stroke:#1c1917,color:#fff
+    classDef eval fill:#fde68a,stroke:#b45309,color:#422006
+    classDef multi fill:#fcd34d,stroke:#d97706,color:#78350f
+    classDef one fill:#fcd34d,stroke:#d97706,color:#78350f
+    classDef recomp fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef ret fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+</section>
+
+<section>
+  <h2>4. 4 internally tracked time-driven behaviors</h2>
+  <div class="mermaid">
+graph TD
+    Sched[FR46 internally tracked<br/>time-driven behaviors]:::sched
+    Sched --> B1[1 - Block-creation interval<br/>local-is-current-creator gating]:::b
+    Sched --> B2[2 - Grace-period expiry<br/>FR47 firing handler]:::b
+    Sched --> B3[3 - Missing-parent re-query<br/>1 parent request per tick<br/>chain_heads-driven]:::b
+    Sched --> B5[5 - Mempool replenishment<br/>ready state, below threshold]:::b
+
+    classDef sched fill:#422006,stroke:#1c1917,color:#fff
+    classDef b fill:#fde68a,stroke:#b45309,color:#422006
+  </div>
+  <div class="grid-5">
+    <div class="behavior-card">
+      <div class="num">1</div>
+      <div class="title">Block-creation interval</div>
+      <div class="desc">Local creator + below threshold; replay obligations bypass</div>
+    </div>
+    <div class="behavior-card">
+      <div class="num">2</div>
+      <div class="title">Grace-period expiry</div>
+      <div class="desc">Reset-and-recheck iteration trigger</div>
+    </div>
+    <div class="behavior-card">
+      <div class="num">3</div>
+      <div class="title">Missing-parent re-query</div>
+      <div class="desc">1 parent request per tick, chain_heads-driven</div>
+    </div>
+    <div class="behavior-card">
+      <div class="num">4</div>
+      <div class="title">Mempool replenishment</div>
+      <div class="desc">CRC32 list outbound, ready+below threshold</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>5. Behavior #1 — Block-creation interval</h2>
+  <div class="behavior-detail">
+    <h4>Mikor schedule-elt</h4>
+    <ul class="tight">
+      <li>Csak amíg <code>local-is-current-creator</code> tartja</li>
+      <li>Ordinary-transaction content <em>below</em> a transactional fill threshold (FR45)</li>
+    </ul>
+    <h4>Firing hatása</h4>
+    <p>Time-driven transactional block keletkezhet, ha legalább <strong>1 ordinary mempool tx</strong> beilleszthető.</p>
+    <h4>NEM scheduled, ha</h4>
+    <ul class="tight">
+      <li>Local node <em>nem</em> the current creator</li>
+      <li>Nincs includable ordinary mempool tx ÉS nincs pending replay obligation</li>
+    </ul>
+  </div>
+  <div class="info-box">
+    💡 <strong>Replay bypass:</strong> Pending tail-drop replay obligations <em>azonnal</em> emit-elődnek per FR45 — <em>nem várnak</em> erre a deadline-ra, ha a local node eligible a következő blokk készítésére.
+  </div>
+</section>
+
+<section>
+  <h2>6. Behavior #2 — Grace-period expiry</h2>
+  <div class="behavior-detail">
+    <h4>Mit jelez</h4>
+    <p>Marks <em>when the current grace-period window for the expected creator ends</em>.</p>
+    <h4>Firing hatása</h4>
+    <p>Triggereli az <strong>expansion-and-recheck iteration</strong>-t (FR47 handler → FR44 expansion rules; vote-score reset NEM itt, FR37 a deviation block acceptance-kor).</p>
+  </div>
+</section>
+
+<section>
+  <h2>7. Behavior #3 — Missing-parent re-query (chain_heads-driven, 1 üzenet/tick)</h2>
+  <div class="behavior-detail">
+    <h4>Mit csinál</h4>
+    <p>Periodic scheduler tick, amely <strong>parent-recovery request</strong>-et bocsát ki egy Stored chain_heads entry-re (FR19). Pontosan <strong>egy üzenet/tick</strong> — bound a radio outbound rate-en. Ezen felül egy <strong>global emit cooldown</strong> bound-olja a cross-tick rate-et is.</p>
+    <h4>Algoritmus</h4>
+    <ol class="tight">
+      <li>A module egy module-scope <code>last_parent_request_emit_timestamp</code>-et tart számon (a legutolsó parent-recovery request kibocsátásának wall-clock időpontját <strong>bármely head</strong>-en, init <code>0</code>).</li>
+      <li><strong>Global cooldown check (early-exit):</strong> ha <code>last_parent_request_emit_timestamp + parent_recovery_min_emit_interval &gt; now()</code>, a behavior <strong>nem csinál semmit</strong> ezen a tick-en — nincs enumeráció, nincs selection, nincs emission. Return.</li>
+      <li>Egyébként: minden Stored chain_heads entry tárolja a <code>last_request_timestamp</code>-et (a saját utolsó parent-recovery request kibocsátásának időpontját, vagy <code>0</code> ha még sosem kértünk).</li>
+      <li>Az enumerált eligible halmaz: minden Stored head, melyre <code>last_request_timestamp + parent_recovery_per_head_retry_interval ≤ now()</code> — beleértve a <code>last_request_timestamp == 0</code> (sosem-kértünk) esetet, ami azonnal eligible.</li>
+      <li>Selection: a legkisebb <code>last_request_timestamp</code>-tel rendelkező head (legrégebbe-overdue first).</li>
+      <li>Tie-break: legkisebb <code>head_sequence</code>, majd legkisebb <code>head_block_id</code> big-endian unsigned integer-ként (FR19 / FR2 / FR21 tie-break, FR63 replay determinism).</li>
+      <li>Kibocsátás: <strong>egyetlen</strong> parent-recovery request a kiválasztott head tail-point-jának missing parent-jére.</li>
+      <li>A kiválasztott head <code>last_request_timestamp</code>-je frissül: <code>now()</code>; és a module-scope <code>last_parent_request_emit_timestamp</code> is <code>now()</code>-ra frissül.</li>
+    </ol>
+  </div>
+  <div class="info-box">
+    💡 <strong>Két független rate-limit:</strong>
+    <ul class="tight">
+      <li><strong>1 üzenet/tick</strong> — egy ütemezési körben max. egy parent-recovery message megy ki, akkor is, ha több head retry-windowja lejárt.</li>
+      <li><strong>Global emit cooldown</strong> — <code>parent_recovery_min_emit_interval</code> globális minimum két parent-recovery request között (head-függetlenül). Ha a scheduler tick interval kisebb, mint ez a cooldown, akkor is csak <code>parent_recovery_min_emit_interval</code>-enként megy ki egy message.</li>
+    </ul>
+    Egy head akkor sem szolgálható ki, ha a per-head retry windowja lejárt, amíg a global cooldown nem clear-elt.
+  </div>
+  <div class="info-box">
+    💡 <strong>Mikor NEM scheduled:</strong> ha nincs Stored chain_heads entry a táblában (minden head Connected/Active vagy nincs head egyáltalán).
+  </div>
+</section>
+
+<section>
+  <h2>8. Behavior #4 — Mempool replenishment</h2>
+  <div class="mermaid">
+flowchart TD
+    Mempool[Mempool replenishment behavior]:::m
+    Mempool --> S{Module state?}
+    S -->|collecting| NS1[NEM scheduled]:::ns
+    S -->|processing| NS2[NEM scheduled]:::ns
+    S -->|ready| T{Mempool content<br/>below FR45<br/>fill threshold?}
+    T -->|igen below| Sched[SCHEDULED<br/>periodic outbound request<br/>CRC32 list FR30/FR45 ordering]:::sched
+    T -->|nem at/above| NS3[NEM scheduled<br/>resumes ha drop below]:::ns
+
+    Sched -.-> Note[NEM gated current creator-on:<br/>minden node fut ready-ben<br/>below threshold:<br/>előkészülve a creator role-ra]:::note
+
+    classDef m fill:#422006,stroke:#1c1917,color:#fff
+    classDef ns fill:#e5e7eb,stroke:#6b7280,color:#374151
+    classDef sched fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef note fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+  <div class="behavior-detail">
+    <h4>Schedule feltételek</h4>
+    <ul class="tight">
+      <li>Module <code>ready</code> state-ben van</li>
+      <li>Local mempool content <em>below</em> a transactional fill threshold (FR45)</li>
+    </ul>
+    <h4>Mit küld outbound</h4>
+    <p>Periodic outbound request additional mempool items-re a network-től, hordozva:</p>
+    <ul class="tight">
+      <li><strong>CRC32 values</strong> a local node's currently held top mempool tx-eitől</li>
+      <li><strong>FR45 selection ordering</strong>-ben (ugyanazok a CRC32 értékek, mint az FR30 mempool index-ben)</li>
+    </ul>
+    <h4>Responding nodes</h4>
+    <p>Az <strong>FR43</strong>-at alkalmazzák a CRC32 lista ellen, hogy kizárják az already-known tx-eket, és visszaadjanak <em>at most one missing transaction</em>-t.</p>
+  </div>
+  <div class="warning-box">
+    ⚠️ <strong>NEM gated current creator-on:</strong> ready state-ben minden node <em>folyamatosan</em> fut below threshold-en. Azért, hogy bármely node már <em>előkészülve</em> legyen block-fill content-tel, ha a creator role áthárul rá vote progression vagy grace-period expansion-on keresztül.
+  </div>
+  <table>
+    <thead>
+      <tr><th>State \ Mempool</th><th>below threshold</th><th>at/above threshold</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>collecting</td><td><span class="pill gray">NEM scheduled</span></td><td><span class="pill gray">NEM scheduled</span></td></tr>
+      <tr><td>processing</td><td><span class="pill gray">NEM scheduled</span></td><td><span class="pill gray">NEM scheduled</span></td></tr>
+      <tr><td>ready</td><td><span class="pill green">SCHEDULED</span></td><td><span class="pill gray">paused, resumes below</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>9. Time-source rules</h2>
+  <div class="danger-box">
+    🚫 <strong>Tiltva:</strong> A modul <em>nem konzultál local wall clock-ot</em> — kizárólag a driver által tick-enként átadott monotonic time értéket használja.
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért fontos?</strong>
+    <ul class="tight">
+      <li>Determinizmus: a wall clock különbözhet node-onként, monotonic time stable</li>
+      <li>Drift-mentes scheduling — a driver felel a callback timing-ért</li>
+      <li>Replayability — ugyanazon monotonic time-szekvencia ugyanazt eredményezi</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>10. Sole-owner principle</h2>
+  <div class="info-box">
+    🔒 <strong>Driver-side egyszerűség:</strong> A driver-nek <em>nem kell tudnia</em>, mely time-driven behaviors léteznek. A modul a <strong>sole owner</strong> of scheduling logic.
+  </div>
+  <div class="success-box">
+    ✅ <strong>Előnyök:</strong>
+    <ul class="tight">
+      <li>Driver minimális — csak "wake me after N" szolgáltatás</li>
+      <li>Modul belül szabadon hozzáadhat / eltávolíthat behaviors-eket</li>
+      <li>Encapsulation — scheduling logic a domain logic-kal együtt él</li>
+      <li>Tesztelhetőség — virtual time driver könnyen mockolható</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>11. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR1</strong></td><td>Module state lifecycle (collecting / processing / ready) — gate forrása</td></tr>
+      <tr><td><strong>FR14 / FR15</strong></td><td>Mempool intake / Deferred re-evaluation — aging érintheti</td></tr>
+      <tr><td><strong>FR30</strong></td><td>Mempool index — CRC32 forrása replenishment-hez</td></tr>
+      <tr><td><strong>FR43</strong></td><td>Top-mempool-items exchange — replenishment válasz oldala</td></tr>
+      <tr><td><strong>FR44</strong></td><td>Local-is-current-creator — block-creation interval gating</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Block assembly — fill threshold + selection ordering</td></tr>
+      <tr><td><strong>FR47</strong></td><td>Grace-period expiry firing handler — FR44 expansion + FR37 reset (deviation block acceptance-kor)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR46 = <strong>external time driver contract</strong> — minimális "wake me after N" scheduler</li>
+      <li><strong>Two-part contract:</strong> ① next-wakeup query (delay or sentinel), ② tick callback (monotonic time IN)</li>
+      <li>Tick processing <strong>single-threaded</strong>; akár <em>több deadline</em> egyszerre fire-elhet</li>
+      <li><strong>4 internally tracked behaviors:</strong> ① block-creation interval, ② grace-period expiry, ③ missing-parent re-query (1 üzenet/tick), ④ mempool replenishment</li>
+      <li><strong>Mempool aging eltávolítva</strong> — már <em>nem</em> time-driven; a window-expiry removal eseményvezérelten fut (FR32) minden active-chain extension vagy chain-switch befejezésekor</li>
+      <li>Replay obligations <strong>bypass</strong> a block-creation interval-t (FR45 azonnal emit-elés)</li>
+      <li>Replenishment <strong>nem gated</strong> current creator-on — minden ready node fut below threshold-en, hogy fel-előkészülve legyen creator role shift-re</li>
+      <li><strong>NO local wall clock</strong> — kizárólag driver monotonic time</li>
+      <li>Driver <strong>NEM tudja</strong>, mely behaviors léteznek — modul = sole owner of scheduling logic</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

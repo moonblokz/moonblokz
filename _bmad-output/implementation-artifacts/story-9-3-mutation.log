@@ -1,0 +1,153 @@
+# Story 9.3 Task 10 (AC14) — mutation run, moonblokz-blockchain
+# Method: each mutant applied to one source, `cargo test --lib` (default scheme), the source restored from a backup
+# and byte-compared (cmp) with a fresh mtime; git status clean after each run.
+# First sweep at 547cb55: 17 / 21 killed; M5a, M5b, M9a, M12 survived. Killers added (see the commit after 547cb55);
+# the four re-run: killed. Final: 21 / 21 killed.
+
+## Mutant definitions (file: original → mutant)
+M1  src/api/creation.rs
+    - TailObligation::None | TailObligation::ChainConfig | TailObligation::SeedSource
+    + TailObligation::None | TailObligation::ChainConfig
+M2a  src/api/balance.rs
+    - if after.is_some_and(|after| key <= after) {
+    + if after.is_some_and(|after| key < after) {
+M2b  src/api/balance.rs
+    - Some((self.blocks.get(idx)?.sequence(), node))
+    + Some((node, self.blocks.get(idx)?.sequence()))
+M3  src/api/balance.rs
+    - let count = (watermark as usize + 1).min(balance_k_max(config.block_size_limit()));
+    + let count = watermark as usize + 1;
+M4  src/api/balance.rs
+    - builder.set_max_node_id(watermark).ok()?;
+    + (deleted)
+M5a  src/api/balance.rs
+    - if payload.count() as usize != expected {
+    + if false && payload.count() as usize != expected {
+M5b  src/api/balance.rs
+    - if last.is_some_and(|last| key <= last) {
+    + if last.is_some_and(|last| key < last) {
+M5c  src/api/balance.rs
+    - Ok(at_or_below == expected)
+    + Ok(at_or_below >= expected || true)
+M6a  src/snake_chain.rs
+    - TailObligation::None => extension.payload_type() != PAYLOAD_TYPE_BALANCE,
+    + TailObligation::None => true,
+M6b  src/api/forward.rs
+    - if tail_drop_binding(TailObligation::None, view) == TailBinding::Invalid {
+    + if false && tail_drop_binding(TailObligation::None, view) == TailBinding::Invalid {
+M7a  src/api/acquisition.rs
+    - && w.is_some_and(|w| i + w == count - 1)
+    + && w.is_some_and(|w| i + w == count)
+M7b  src/api/balance.rs
+    - self.registered_nodes()
+            .all(|node| self.node_info.is_seeded(node))
+    + (0..self.node_info.max_known_node_id())
+            .all(|node| self.node_info.is_seeded(node))
+M8  src/api/branch.rs
+    - while undone > 0 {
+    + while undone > 1 {
+M9a  src/api/creation.rs
+    - self.last_emit_ms = now;
+                    self.record_run_obligation(idx);
+    + self.last_emit_ms = now;
+M9b  src/api/replay.rs
+    - self.last_emit_ms = now;
+        self.record_run_obligation(idx);
+    + self.last_emit_ms = now;
+M9c  src/api/sibling.rs
+    - self.last_emit_ms = now;
+        self.record_run_obligation(idx);
+    + self.last_emit_ms = now;
+M10  src/api/support.rs
+    - if x_balance != (self.blocks.get(d_idx)?.payload_type() == PAYLOAD_TYPE_BALANCE) {
+    + if false && x_balance != (self.blocks.get(d_idx)?.payload_type() == PAYLOAD_TYPE_BALANCE) {
+M11a  src/api/grace.rs
+    - Some(TailObligation::ChainConfig | TailObligation::SeedSource)
+    + Some(TailObligation::ChainConfig)
+M11b  src/api/grace.rs
+    - opener == Some(PAYLOAD_TYPE_BALANCE)
+    + false
+M12  src/api/balance.rs
+    - let key = self.seed_key(node).ok_or(())?;
+            if after
+    + let Some(key) = self.seed_key(node) else { continue };
+            if after
+M13  src/api/sibling.rs
+    - self.node_info.balance_of(local).checked_add(credit)?;
+    + let _ = self.node_info.balance_of(local).checked_add(credit);
+
+## First sweep (547cb55)
+M1 KILLED ['api::tests::balance::a_silent_tops_balance_replay_is_made_by_rank_one', 'api::tests::replay::a_due_balance_replay_goes_before_a_due_fact_block', 'api::tests::replay::no_replay_is_made_before_its_drop', 'api::tests::window::creation_makes_each_owed_replay_at_once']
+M2a KILLED ['api::tests::balance::a_balance_block_where_nothing_is_owed_is_refused', 'api::tests::balance::an_off_chain_runs_balance_replay_lists_its_own_branch', 'api::tests::balance::an_unowed_balance_sibling_gets_no_support', 'api::tests::balance::an_unowed_balance_block_is_refused_on_the_switch_replay']
+M2b KILLED ['api::tests::balance::a_replay_with_an_unkeyed_node_is_refused', 'api::tests::balance::an_off_chain_runs_balance_replay_lists_its_own_branch', 'api::tests::balance::a_balance_block_where_nothing_is_owed_is_refused', 'api::tests::balance::an_off_chain_balance_run_is_deterministic']
+M3 KILLED ['api::tests::balance::a_balance_block_where_nothing_is_owed_is_refused', 'api::tests::balance::an_off_chain_balance_run_is_deterministic', 'api::tests::balance::an_off_chain_runs_balance_replay_lists_its_own_branch', 'api::tests::balance::an_unowed_balance_block_is_refused_on_the_switch_replay']
+M4 KILLED ['api::tests::balance::an_off_chain_runs_balance_replay_lists_its_own_branch', 'api::tests::balance::a_balance_block_where_nothing_is_owed_is_refused', 'api::tests::balance::an_unowed_balance_block_is_refused_on_the_switch_replay', 'api::tests::balance::an_off_chain_balance_run_is_deterministic']
+M5a SURVIVED []
+M5b SURVIVED []
+M5c KILLED ['api::tests::balance::a_non_canonical_listing_is_refused_in_ready_and_in_the_pass']
+M6a KILLED ['api::tests::balance::a_balance_block_below_w_is_refused', 'api::tests::balance::a_balance_block_where_nothing_is_owed_is_refused', 'api::tests::balance::an_unowed_balance_block_is_refused_on_the_switch_replay', 'snake_chain::tests::binding_covers_every_row']
+M6b KILLED ['api::tests::balance::a_balance_block_below_w_is_refused']
+M7a KILLED ['api::tests::acquisition::fr2_active_length_is_the_configured_w_not_the_capacity', 'api::tests::acquisition::fr2_active_length_triggers_at_w', 'api::tests::balance::coverage_at_a_plus_w_refuses_an_uncovered_segment', 'api::tests::balance::the_window_anchored_pass_checks_the_set_from_a_plus_w']
+M7b KILLED ['api::tests::balance::coverage_at_a_plus_w_refuses_an_uncovered_segment']
+M8 KILLED ['api::tests::balance::an_off_chain_runs_balance_replay_lists_its_own_branch', 'api::tests::branch::a_run_keeps_its_classification_off_the_active_chain_and_back', 'api::tests::balance::an_off_chain_balance_run_is_deterministic', 'api::tests::branch::the_projection_restores_every_live_projection']
+M9a SURVIVED []
+M9b KILLED ['api::tests::balance::an_off_chain_runs_balance_replay_lists_its_own_branch', 'api::tests::branch::a_run_keeps_its_classification_off_the_active_chain_and_back', 'api::tests::branch::a_tip_the_classification_does_not_name_holds', 'api::tests::branch::no_root_projects_the_branch']
+M9c KILLED ['api::tests::fallback::a_failed_round_is_followed_by_rank_twos_sibling', 'api::tests::replay::a_silent_proposer_past_its_opener_gets_a_sibling_that_converges']
+M10 KILLED ['api::tests::balance::a_sibling_without_the_owed_balance_replay_gets_no_support', 'api::tests::balance::an_unowed_balance_sibling_gets_no_support']
+M11a KILLED ['api::tests::balance::a_silent_tops_balance_replay_is_made_by_rank_one']
+M11b KILLED ['api::tests::balance::an_unarmed_node_in_a_quiet_balance_run_makes_the_sibling']
+M12 SURVIVED []
+M13 KILLED ['api::tests::balance::a_replay_whose_reward_overflows_is_refused', 'api::tests::replay::an_overflowing_credit_refuses_the_replay', 'api::tests::replay::an_off_chain_runs_replay_checks_the_credit_on_its_own_branch']
+
+## Survivors re-run after the killers
+M5a KILLED a_non_canonical_listing_is_refused_in_ready_and_in_the_pass ("gap": node #0 left out; only the count fails)
+M5b KILLED a_non_canonical_listing_is_refused_in_ready_and_in_the_pass ("doubled": node #0 replaced by a second node #1; only the ascent fails)
+# The first killer form (a middle node) needed K_max >= 3 and failed under bls-min-sig (K_max = 2); reshaped at 0199028 and M5a / M5b re-run: killed.
+M9a KILLED a_silent_tops_balance_replay_is_made_by_rank_one (the own deviation records (run_obligation, run_obligation_tip); the `accumulate` fixture records it too, which masked the production record)
+M12 KILLED a_replay_with_an_unkeyed_node_is_refused (the cut world, N_active = K_max + 1: skipping the unkeyed node would still fill K_max entries; on W6 the mutant was equivalent)
+
+## Review decisions (0aac8e5)
+M14 src/staged_validation.rs
+    - if info.public_key().iter().all(|&byte| byte == 0) {
+    + if false && info.public_key().iter().all(|&byte| byte == 0) {
+M14 KILLED a_balance_entry_with_an_all_zero_key_is_refused_at_intake, tier1_rejects_a_balance_entry_with_an_all_zero_key
+# (the intake test first used a Ready W6 peer, where Tier 3's snapshot check also refuses the entry: M14 was killed by the unit test only; reworked to a Collecting node, Tier 1 only)
+M15 src/api/balance.rs (DEC-542's removed gate restored)
+    + if self.chain_config.durable_content().is_none() { return Ok(true); }
+M15 KILLED a_non_canonical_listing_is_refused_in_ready_and_in_the_pass
+# Final: 23 / 23 killed.
+
+# Story 9.3 code-review re-run (2026-12-21, review batch before commit, same tree as the review commit): M1–M15 re-run, new MP1 (admission clear of the run tip removed), M16 (`seq >= anchor + w` → `>`), M17a (the pass's below-W presence branch disabled), M17b (the checker's `.min(K_max)` removed).
+M1 KILLED balance::a_silent_tops_balance_replay_is_made_by_rank_one
+M2a KILLED balance::an_off_chain_balance_run_is_deterministic
+M2b KILLED balance::a_balance_block_where_nothing_is_owed_is_refused
+M3 KILLED balance::a_siblings_run_owes_its_own_branchs_balance_replay
+M4 KILLED balance::an_off_chain_balance_run_is_deterministic
+M5a KILLED balance::a_non_canonical_listing_is_refused_in_ready_and_in_the_pass
+M5b KILLED balance::a_non_canonical_listing_is_refused_in_ready_and_in_the_pass
+M5c KILLED balance::a_non_canonical_listing_is_refused_in_ready_and_in_the_pass
+M6a KILLED balance::a_balance_block_below_w_is_refused
+M6b KILLED balance::a_balance_block_below_w_is_refused
+M7a KILLED acquisition::fr2_active_length_triggers_at_w
+M7b KILLED balance::coverage_at_a_plus_w_refuses_an_uncovered_segment
+M8 KILLED balance::a_siblings_run_owes_its_own_branchs_balance_replay
+M9a KILLED balance::a_silent_tops_balance_replay_is_made_by_rank_one
+M9b KILLED balance::a_siblings_run_owes_its_own_branchs_balance_replay
+M9c KILLED balance::a_siblings_run_owes_its_own_branchs_balance_replay
+M10 KILLED balance::a_sibling_without_the_owed_balance_replay_gets_no_support
+M11a KILLED balance::a_silent_tops_balance_replay_is_made_by_rank_one
+M11b KILLED balance::an_unarmed_node_in_a_quiet_balance_run_makes_the_sibling
+M12 KILLED balance::a_replay_with_an_unkeyed_node_is_refused
+M13 KILLED balance::a_replay_whose_reward_overflows_is_refused
+M14 KILLED balance::a_balance_entry_with_an_all_zero_key_is_refused_at_intake
+M15 KILLED balance::a_non_canonical_listing_is_refused_in_ready_and_in_the_pass
+MP1 KILLED branch::a_refilled_slot_does_not_keep_the_classification
+M16 KILLED balance::the_canonical_check_starts_exactly_at_a_plus_w
+M17a KILLED balance::a_balance_block_below_w_is_refused
+M17b KILLED balance::a_balance_block_where_nothing_is_owed_is_refused
+# Final: 27 / 27 killed.
+
+# 2026-12-21 post-review (Project Lead: own variant for the canonical check's missing seed key), blockchain bf26e9e
+# M18: step.rs derive_block balance arm, map_err(|()| ProcessingError::MissingSeedKey) -> MissingBlock (the old mapping)
+M18 KILLED balance::a_missing_seed_key_is_its_own_local_failure
+# Final: 28 / 28 killed.

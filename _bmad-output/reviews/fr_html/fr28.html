@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR28 – Deviation block azonnali active state, evidence-függő branch-value</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(146, 64, 14, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #92400e;
+    border-bottom: 2px solid #fde68a;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #b45309;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #fde68a;
+  }
+  .quote {
+    background: #fef3c7;
+    border-left: 4px solid #d97706;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #92400e;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .facet-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+    position: relative;
+  }
+  .facet-card.immediate {
+    background: #f0fdf4;
+    border-color: #22c55e;
+  }
+  .facet-card.deferred {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+  .facet-card .stamp {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .facet-card.immediate .stamp { background: #15803d; color: white; }
+  .facet-card.deferred .stamp { background: #b91c1c; color: white; }
+  .facet-card h4 {
+    margin: 6px 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .facet-card.immediate h4 { color: #14532d; }
+  .facet-card.deferred h4 { color: #991b1b; }
+  .facet-card p {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .facet-card ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .facet-card li { margin-bottom: 4px; }
+  .state-card {
+    background: linear-gradient(180deg, #fef3c7 0%, white 100%);
+    border: 2px solid #fcd34d;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .state-card .icon {
+    font-size: 26px;
+    margin-bottom: 4px;
+  }
+  .state-card h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: #92400e;
+    font-weight: 700;
+  }
+  .state-card p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .formula-box {
+    background: #1f1611;
+    color: #fde68a;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: auto;
+    border: 1px solid #d97706;
+  }
+  .formula-box .label { color: #fcd34d; font-weight: 700; margin-right: 8px; }
+  .formula-box .var { color: #f9a8d4; }
+  .formula-box .lt { color: #fca5a5; font-weight: 700; }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #92400e 0%, #d97706 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(146, 64, 14, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #fef3c7;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #d97706;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #b45309;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #92400e;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #92400e;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.indigo { background: #312e81; }
+  .ref-tag.cyan { background: #155e75; }
+  .ref-tag.red { background: #9f1239; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 28</div>
+  <h1>Deviation block — azonnali active state, evidence-függő branch-value</h1>
+  <p>A deviating block, ha az active-chain extension path-on lett elfogadva, <strong>azonnal</strong> része az authoritative active chain-nek (balance/vote/mempool/tail update normál mechanizmussal), de approval evidence nélkül a deviation-bearing branch <strong>branch-value-gyengébb</strong> marad — nem előzheti meg a megfelelő normal branch-et.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR28 szöveg -->
+<section>
+  <h2>1. Az FR28 követelmény szövege</h2>
+  <div class="quote">
+    A deviating block accepted on the current active-chain extension path is <strong>part of the authoritative active chain immediately</strong> and therefore updates balance, vote, mempool, and tail-advance state through the same FR35 / FR36 / FR45 mechanisms as an ordinary active-chain extension. <strong>Approval evidence is still required for branch-comparison competitiveness</strong>: because the deviation block's own <code>consumed_votes</code> is lower than the ordinary top-creator branch contribution at that same sequence, an approval-less deviation-bearing branch remains branch-value-weaker.
+  </div>
+  <div class="banner">
+    <span class="icon">⚖️</span> Az FR28 a deviation block <strong>kettős természetét</strong> mondja ki: <em>azonnali state-update</em> az active chain-en, de <em>halasztott versenyképesség</em> a branch-value comparison-ben — amíg az approval evidence megérkezik.
+  </div>
+</section>
+
+<!-- 2. Két fél -->
+<section>
+  <h2>2. A két oldal — azonnali active state vs branch-value</h2>
+  <p>Az FR28 explicit elválasztja a deviation block kétféle hatását:</p>
+  <div class="grid-2">
+    <div class="facet-card immediate">
+      <span class="stamp">AZONNALI</span>
+      <h4>✅ Active chain state-update</h4>
+      <p>A deviation block, ha az active-chain extension path-on érkezik, <strong>haladéktalanul</strong> beépül az authoritative chain state-jébe.</p>
+      <ul>
+        <li><strong>balance</strong> frissül</li>
+        <li><strong>vote</strong> állapot frissül</li>
+        <li><strong>mempool</strong> reconcile</li>
+        <li><strong>tail-advance</strong> a tip-en</li>
+      </ul>
+    </div>
+    <div class="facet-card deferred">
+      <span class="stamp">HALASZTOTT</span>
+      <h4>⏳ Branch-value competitiveness</h4>
+      <p>Approval evidence <strong>nélkül</strong> a deviation-bearing branch <strong>nem versenyképes</strong> — branch-value-gyengébb a megfelelő normal branch-nél.</p>
+      <ul>
+        <li>A <code>consumed_votes</code> alacsonyabb</li>
+        <li>FR21/FR22 alatt nem overtake</li>
+        <li>Csak az evidence emeli versenyképesre</li>
+      </ul>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Konceptuális kontraszt:</strong> az "immediate state" a node-on belüli állapotról szól (mit hisz a node a current truth-ról), míg a "branch-value" a multi-branch ranking-ről (melyik retained branch a "legerősebb"). A kettő külön döntési felület.
+  </div>
+</section>
+
+<!-- 3. Azonnali state update — 4 kategória -->
+<section>
+  <h2>3. Azonnali state-update — a 4 érintett kategória</h2>
+  <p>A deviation block <strong>ugyanazt</strong> a 4 derived state kategóriát frissíti, mint egy ordinary active-chain extension:</p>
+  <div class="grid-4">
+    <div class="state-card">
+      <div class="icon">💰</div>
+      <h4>Balance</h4>
+      <p>Account-egyenlegek frissülnek a deviation block tranzakciói alapján.</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">🗳️</div>
+      <h4>Vote</h4>
+      <p>Per-node vote-score állapot frissül (creator vote-score reset, supporter vote-score elfogyasztás).</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">📥</div>
+      <h4>Mempool</h4>
+      <p>A blokkban konfirmált tranzakciók kikerülnek a mempool-ból (FR36 / FR45 mechanizmus).</p>
+    </div>
+    <div class="state-card">
+      <div class="icon">📍</div>
+      <h4>Tail-advance</h4>
+      <p>A tail (leglassabban előrehaladó pont) előrelép a deviation block-ig.</p>
+    </div>
+  </div>
+  <h3>Mechanizmus-újrahasznosítás</h3>
+  <div class="info-box">
+    <strong>Nincs külön deviation-codepath:</strong> a frissítések ugyanazokon a központi mechanizmusokon futnak, mint a normal extensionhez tartozó:
+    <ul style="margin: 8px 0 0; padding-left: 22px;">
+      <li><span class="ref-tag">FR35</span> — vote-score management (reset + consumption)</li>
+      <li><span class="ref-tag">FR36</span> — mempool maintenance + tail advance</li>
+      <li><span class="ref-tag">FR45</span> — block creation/extension state mutation</li>
+    </ul>
+  </div>
+  <div class="success-box">
+    <strong>Konzekvens FR25-tel:</strong> az FR25 elve, hogy a "ritka" útvonalak is first-class path-ek — itt is teljesül: nincs külön exception-handler a deviation block elfogadására, ugyanazok a state-mutation API-k kezelik.
+  </div>
+</section>
+
+<!-- 4. Branch-value gyengeség -->
+<section>
+  <h2>4. Miért gyengébb evidence nélkül? — a számszerű ok</h2>
+  <p>A deviation block azért jön létre, mert az eredeti top creator <em>elmulasztotta</em> a normál winning blokkot az adott sequence-en. Ennek matematikai következménye:</p>
+  <div class="formula-box">
+    <span class="label">// FR28 fundamental inequality:</span><br/>
+    <span class="var">deviation_block.consumed_votes</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="lt">&lt; (strictly lower)</span><br/>
+    <span class="var">ordinary_top_creator.consumed_votes</span> (same sequence)<br/><br/>
+    <span class="label">// Tehát:</span><br/>
+    <span class="var">deviation_branch.cumulative_value</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="lt">&lt;</span><br/>
+    <span class="var">normal_branch.cumulative_value</span> (without evidence)
+  </div>
+  <p>Ez azt jelenti, hogy az <span class="ref-tag indigo">FR21</span> Algorithm 8 alatti branch-value összehasonlítás során az evidence-mentes deviation-bearing branch <strong>nem előzheti meg</strong> a megfelelő normal branch-et — még akkor sem, ha mindkettő retained candidate-ként él a block-tree-ben (<span class="ref-tag">FR20</span>).</p>
+  <div class="warning-box">
+    <strong>FR22 trigger-szempontból:</strong> egy ilyen approval-less deviation block érkezése trigger-nek számít az FR22 számára (új blokk non-active branch-en), de a re-evaluation eredménye <strong>nem switch</strong> — az aktív marad ugyanaz, mert a deviation-branch még mindig gyengébb.
+  </div>
+</section>
+
+<!-- 5. Evidence mint elevator -->
+<section>
+  <h2>5. Evidence block — a versenyképesség elevátora</h2>
+  <p>Az approval evidence block (<span class="ref-tag cyan">FR27</span> + <span class="ref-tag">FR29</span> mechanism) az a <strong>kizárólagos eszköz</strong>, amely a deviation-bearing branch-et versenyképesre emelheti:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart LR
+    D1[1. Deviation block elfogadva<br/>active state azonnal frissül<br/>de branch-value gyengébb]:::weak
+    D1 --> D2[2. Approval evidence<br/>begyűjtve és emitálva<br/>FR27]:::middle
+    D2 --> D3[3. Branch-value<br/>versenyképesre emelkedik<br/>FR21 / FR22 alatt]:::strong
+
+    classDef weak fill:#92400e,stroke:#fcd34d,color:#fef3c7
+    classDef middle fill:#0f766e,stroke:#5eead4,color:#ccfbf1
+    classDef strong fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+  <h3>A teljes folyamat áttekintése</h3>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph TD
+    DevBlock([Deviation block accepted<br/>on active-chain extension path]):::dev
+    DevBlock --> Imm[IMMEDIATE EFFECT<br/>active chain frissül<br/>balance / vote / mempool / tail]:::imm
+    DevBlock --> Bc[BRANCH-VALUE COMPARISON<br/>FR21 / FR22 ranking]:::bc
+    Imm --> ImmDetail[FR35 / FR36 / FR45 mechanism<br/>ugyanaz mint normal extension]:::detail
+    Bc --> BcDetail[Approval-less branch<br/>GYENGÉBB mint normal branch<br/>nem overtake]:::weak
+    BcDetail -->|"evidence megérkezik"| Evid[Evidence block emeli<br/>FR27 / FR29 mechanism<br/>versenyképes lesz]:::strong
+
+    classDef dev fill:#92400e,stroke:#fcd34d,color:#fef3c7
+    classDef imm fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef bc fill:#3730a3,stroke:#a5b4fc,color:#e0e7ff
+    classDef detail fill:#0f766e,stroke:#5eead4,color:#ccfbf1
+    classDef weak fill:#991b1b,stroke:#fca5a5,color:#fee2e2
+    classDef strong fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Miért kell ez a kettős pontozás (deviation + evidence)?</strong> Az approval workflow időt vesz igénybe (subgroup support gyűjtés, FR27 accumulator → 50%+1 majority → evidence block emit). Ezalatt az időablak alatt az <em>eredeti top creator</em> még megalkothatja és kibocsáthatja a saját normal blokkját ugyanarra a sequence-re. Amíg az evidence block nincs kibocsátva a deviation-bearing branch-en, a megfelelő normal branch — ahogy beérkezik a hálózatra — branch-value-ban erősebb az <span class="ref-tag indigo">FR21</span> / <span class="ref-tag">FR22</span> alatt, és a hálózat azt választja active branch-nek. A kettős pontozás (deviation block önmagában gyengébb; csak deviation+evidence pár versenyképes) tehát azt biztosítja, hogy ha az approval folyamat közben az eredeti blokk még megérkezik, a hálózat <strong>visszavált</strong> az eredeti normal branch-re. Csak akkor válik a deviation-bearing branch versenyképessé az evidence block útján, ha az eredeti top creator <em>bizonyíthatóan elmulasztotta</em> a blokk-kibocsátást és a determinisztikus ADR-015 subgroup 50%+1 többsége megadta a támogatást.
+  </div>
+</section>
+
+<!-- 6. Kapcsolódó FR-ek -->
+<section>
+  <h2>6. Kapcsolat más FR-ekkel</h2>
+  <table>
+    <tr>
+      <th style="width: 16%;">FR</th>
+      <th>Kapcsolat</th>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR21</span></td>
+      <td>Algorithm 8: a branch-value összehasonlítás logikája — itt mutatkozik meg, hogy a deviation-only branch nem nyerhet evidence nélkül.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR22</span></td>
+      <td>Re-evaluation trigger: a deviation block non-active branch-en érkezése trigger lehet, de az eredmény nem switch — a branch gyengébb marad.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag cyan">FR27</span></td>
+      <td>Proposer accumulator + evidence block construction — ez biztosítja az evidence megépítését a branch versenyképességéhez.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR29</span></td>
+      <td>Snake_chain replay precedence — közbenső essential-state replay blokkok a deviation és evidence blokk között.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR35</span> / <span class="ref-tag">FR36</span> / <span class="ref-tag">FR45</span></td>
+      <td>Reused mechanizmus: ugyanazon kódbázis-rétegek kezelik a deviation block state-update-jét, mint a normal extensionét.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 7. Példa szcenárió -->
+<section>
+  <h2>7. Példa szcenárió</h2>
+  <p>Egy deviation block életciklusa egyetlen node-ról nézve:</p>
+  <ol>
+    <li><strong>T0</strong>: Az eredeti top creator nem produkálja a normal winning blokkot a sequence-N-en.</li>
+    <li><strong>T1</strong>: Egy másik node deviation blokkot proponál sequence-N-re, és az active-chain extension path-on érkezik a lokális node-hoz.</li>
+    <li><strong>T2</strong>: Az FR28 alapján a node <strong>azonnal</strong> frissíti: balance, vote, mempool, tail. A deviation block a chain része. A node által közölt observable state ezt tükrözi.</li>
+    <li><strong>T3</strong>: Egy alternatív retained branch (normal branch sequence-N-en) is ott van a tree-ben (<span class="ref-tag">FR20</span>). Az FR21 ranking szerint még a normal branch a stronger candidate — de nem az active.</li>
+    <li><strong>T4</strong>: Az approval evidence megérkezik a deviation-bearing branch-re. Az FR21 újraszámolja a branch-value-t — az evidence supporter_vote_sum-mal a deviation branch <strong>versenyképesebb</strong>.</li>
+    <li><strong>T5</strong>: FR22 → FR21 → FR23 sorozat: a deviation-bearing branch véglegesen authoritative-rá válik (vagy marad), mert a cumulative branch-value most már elegendő.</li>
+  </ol>
+  <div class="info-box">
+    <strong>Tanulság:</strong> a deviation block "azonnali active" státusza nem ellentmondás a "branch-value gyengeségével" — a két dimenzió független. Az active branch identifies a current truth, a branch-value pedig a longer-term competitive standing.
+  </div>
+</section>
+
+<!-- 8. Összefoglaló -->
+<section>
+  <h2>8. Összefoglaló — az FR28 kulcspontjai</h2>
+  <ul class="summary">
+    <li>A deviation block, ha az <strong>active-chain extension path-on</strong> elfogadásra kerül, <strong>azonnal</strong> az authoritative active chain része.</li>
+    <li>4 derived state kategória frissül azonnal: <strong>balance, vote, mempool, tail-advance</strong>.</li>
+    <li>Mechanizmus-újrahasznosítás: <span class="ref-tag">FR35</span> / <span class="ref-tag">FR36</span> / <span class="ref-tag">FR45</span> ugyanazon szabályok érvényesek, mint normal extensionnél.</li>
+    <li>De: a deviation block <code>consumed_votes</code>-ja <strong>szigorúan kisebb</strong>, mint az ordinary top-creator hozzájárulása ugyanazon sequence-en.</li>
+    <li>Approval-less deviation-bearing branch <strong>branch-value-gyengébb</strong> a normal branch-nél — <span class="ref-tag indigo">FR21</span> / <span class="ref-tag">FR22</span> alatt nem overtake.</li>
+    <li>Az approval evidence block (<span class="ref-tag cyan">FR27</span>–<span class="ref-tag">FR29</span>) az <strong>egyetlen mechanizmus</strong>, amely emelni tudja a deviation-bearing branch cumulative value-ját versenyképességre.</li>
+    <li>Konceptuális elválasztás: <em>active state</em> ≠ <em>branch-value comparison</em> — két különböző döntési felület.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#92400e',
+      primaryBorderColor: '#fcd34d',
+      primaryTextColor: '#fef3c7',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

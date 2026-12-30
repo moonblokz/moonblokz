@@ -1,0 +1,88 @@
+# Story 8.2 gates (after the code review and the DEC-442 follow-up; every check prints its command after $) — 2026-12-05 14:16:25
+head moonblokz-blockchain 92a9e1f (story-8-2-creator-entitlement), working tree: 0 changed files
+head moonblokz-vote eb80952 (story-8-2-creator-entitlement), working tree: 0 changed files
+head moonblokz-info 0d0bc24 (story-8-2-creator-entitlement), working tree: 0 changed files
+head moonblokz-node-rp2040 1d0993c (main), working tree: 0 changed files
+== blockchain test schnorr
+$ cargo test --lib --no-default-features --features schnorr,block-size-2015
+test result: ok. 773 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.43s
+exit 0
+== blockchain clippy schnorr
+$ cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.28s
+exit 0
+== blockchain test bls-min-sig
+$ cargo test --lib --no-default-features --features bls-min-sig,block-size-2015
+test result: ok. 773 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.26s
+exit 0
+== blockchain clippy bls-min-sig
+$ cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.13s
+exit 0
+== blockchain test bls-min-pk
+$ cargo test --lib --no-default-features --features bls-min-pk,block-size-2015
+test result: ok. 773 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 12.19s
+exit 0
+== blockchain clippy bls-min-pk
+$ cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.81s
+exit 0
+== blockchain fmt --check
+$ cargo fmt --check
+exit 0
+== blockchain miri init_
+$ cargo +nightly miri test init_
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 768 filtered out; finished in 8.23s
+exit 0
+== blockchain block-size-65536 (pre-existing: mempool COMPACT_BYTES >= MAX_BLOCK_SIZE assertion, mempool main clean)
+$ cargo test --lib --no-default-features --features schnorr,block-size-65536
+error[E0080]: evaluation panicked: assertion failed: COMPACT_BYTES >= MAX_BLOCK_SIZE
+error: could not compile `moonblokz-blockchain` (lib test) due to 1 previous error
+exit 101
+$ RUSTDOCFLAGS="" cargo doc --no-deps --document-private-items --no-default-features --features schnorr,block-size-2015 | grep -c ^warning
+== blockchain rustdoc --document-private-items (schnorr): warnings main 11, branch 11
+== vote test schnorr
+$ cargo test --no-default-features --features schnorr,block-size-2015
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== vote clippy schnorr
+$ cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.46s
+exit 0
+== vote test bls-min-sig
+$ cargo test --no-default-features --features bls-min-sig,block-size-2015
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== vote clippy bls-min-sig
+$ cargo clippy --all-targets --no-default-features --features bls-min-sig,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.80s
+exit 0
+== vote test bls-min-pk
+$ cargo test --no-default-features --features bls-min-pk,block-size-2015
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== vote clippy bls-min-pk
+$ cargo clippy --all-targets --no-default-features --features bls-min-pk,block-size-2015 -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.66s
+exit 0
+== vote fmt --check
+$ cargo fmt --check
+exit 0
+== vote miri init_
+$ cargo +nightly miri test init_
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 77 filtered out; finished in 0.77s
+exit 0
+== footprint (same path; before = blockchain/vote main (2026-12-04 21:48), after = the committed branches with DEC-442)
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme schnorr --json
+after schnorr exit 0
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme bls-min-sig --json
+after bls-min-sig exit 0
+$ python3 moonblokz-node-rp2040/tools/footprint/footprint.py --scheme bls-min-pk --json
+after bls-min-pk exit 0
+schnorr: flash 148104 static 136736 pool 120512 peak 29664; node deltas {'flash': 188, 'ram_static': 0, 'chain_pool': 0, 'peak': 0, 'poll_frame': 0}; blockchain flash +308 ram +0 stack {'receive_block': -16, 'initialize_from_storage': -16, 'process_genesis': -8, 'on_tick': 0, 'receive_support': 0}; max_nodes_fit 1406 (was 1406); stack_ok True; margin 20744
+bls-min-sig: flash 221272 static 114712 pool 98488 peak 46792; node deltas {'flash': -56, 'ram_static': 0, 'chain_pool': 0, 'peak': -16, 'poll_frame': 0}; blockchain flash +96 ram +0 stack {'receive_block': -24, 'initialize_from_storage': -24, 'process_genesis': -8, 'on_tick': 0, 'receive_support': 0}; max_nodes_fit 445 (was 445); stack_ok True; margin 21358
+bls-min-pk: flash 217252 static 101336 pool 85112 peak 58016; node deltas {'flash': 124, 'ram_static': 0, 'chain_pool': 0, 'peak': 0, 'poll_frame': 0}; blockchain flash +80 ram +0 stack {'receive_block': -16, 'initialize_from_storage': -16, 'process_genesis': 0, 'on_tick': 0, 'receive_support': 0}; max_nodes_fit 524 (was 524); stack_ok True; margin 20704
+# done 14:21:42

@@ -1,0 +1,203 @@
+# Story 11.2 gates after the code review, 2026-12-26
+moonblokz-blockchain e8ee608
+moonblokz-node-runtime fb8e9e3
+moonblokz-node-rp2040 fb98bee
+moonblokz-storage a41b204
+moonblokz-vote 2fd4c27
+moonblokz-mempool fc0fb5c
+moonblokz-chain-types 04d4e08
+moonblokz-configuration f6dfb18
+moonblokz-crypto-lib 9f6a3d3
+blockchain test --lib schnorr logging=off exit=0 test result: ok. 1288 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.05s warnings=0
+blockchain clippy schnorr logging=off exit=0  warnings=0
+node-runtime test schnorr logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+node-runtime clippy schnorr logging=off exit=0  warnings=0
+blockchain test --lib schnorr logging=on exit=0 test result: ok. 1288 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.00s warnings=0
+blockchain clippy schnorr logging=on exit=0  warnings=0
+node-runtime test schnorr logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-runtime clippy schnorr logging=on exit=0  warnings=0
+blockchain test --lib bls-min-sig logging=off exit=0 test result: ok. 1288 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 86.53s warnings=0
+blockchain clippy bls-min-sig logging=off exit=0  warnings=0
+node-runtime test bls-min-sig logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+node-runtime clippy bls-min-sig logging=off exit=0  warnings=0
+blockchain test --lib bls-min-sig logging=on exit=0 test result: ok. 1288 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 88.58s warnings=0
+blockchain clippy bls-min-sig logging=on exit=0  warnings=0
+node-runtime test bls-min-sig logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+node-runtime clippy bls-min-sig logging=on exit=0  warnings=0
+blockchain test --lib bls-min-pk logging=off exit=0 test result: ok. 1288 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 105.21s warnings=0
+blockchain clippy bls-min-pk logging=off exit=0  warnings=0
+node-runtime test bls-min-pk logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+node-runtime clippy bls-min-pk logging=off exit=0  warnings=0
+blockchain test --lib bls-min-pk logging=on exit=0 test result: ok. 1288 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 107.43s warnings=0
+blockchain clippy bls-min-pk logging=on exit=0  warnings=0
+node-runtime test bls-min-pk logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s warnings=0
+node-runtime clippy bls-min-pk logging=on exit=0  warnings=0
+moonblokz-blockchain fmt --check exit=0  warnings=0
+blockchain miri init_ logging=off exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1283 filtered out; finished in 15.44s warnings=0
+blockchain miri init_ logging=on exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1283 filtered out; finished in 15.51s warnings=0
+node-rp2040 build schnorr logging=off exit=0  warnings=0
+node-rp2040 build schnorr logging=on exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=off exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=on exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=off exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=on exit=0  warnings=0
+== footprint, main -> branch, same path (`node` with logging, `node_without_logging`, `blockchain.stack`: the public calls without logging)
+== schnorr
+  node.flash                                     190760 -> 217864  +27104
+  node.ram_static                                141120 -> 141176  +56
+  node.core1_stack                               8192 -> 8192  +0
+   node.links_blockchain True
+  node.chain_pool                                123464 -> 123520  +56
+  node.peak                                      29752 -> 29800  +48
+  node.poll_frame                                4136 -> 4120  -16
+   node.deepest_path ['     4120  _ZN16embassy_executor3raw20TaskStorage$LT$F$GT$4poll17h82a32c2508809a8cE  [indirect cal
+   node.vm_mnemonics []
+  node_without_logging.flash                     186580 -> 188080  +1500
+  node_without_logging.ram_static                141112 -> 141112  +0
+  node_without_logging.chain_pool                123456 -> 123456  +0
+  node_without_logging.peak                      29672 -> 29600  -72
+   node_without_logging.vm_mnemonics []
+  blockchain.flash                               139444 -> 141008  +1564
+  blockchain.ram                                 118976 -> 118976  +0
+  blockchain.stack.receive_block                 19820 -> 19812  -8
+  blockchain.stack.initialize_from_storage       23164 -> 23324  +160
+  blockchain.stack.process_genesis               17444 -> 17436  -8
+  blockchain.stack.on_tick                       24068 -> 24060  -8
+  blockchain.stack.receive_support               13660 -> 13668  +8
+  blockchain.stack.receive_transaction           13652 -> 13660  +8
+  blockchain.stack.submit_local_transaction      13644 -> 13652  +8
+  blockchain.stack.receive_replenishment_request 15244 -> 15244  +0
+  blockchain.stack.query_transaction_state       2456 -> 2456  +0
+  blockchain.stack.query_balance                 48 -> 48  +0
+  blockchain.stack.query_address_utxos           2432 -> 2432  +0
+  blockchain.stack.query_block_by_hash           288 -> 288  +0
+  blockchain.stack.query_block_by_sequence       256 -> 256  +0
+  blockchain.stack.stored_block                  320 -> 320  +0
+  blockchain.stack.mempool_transaction           648 -> 648  +0
+  blockchain.stack.replenishment_snapshot        680 -> 680  +0
+  blockchain.stack.getters                       32 -> 32  +0
+  budget.limit                                   270336 -> 270336  +0
+  budget.total                                   254086 -> 254202  +116
+  budget.margin                                  16250 -> 16134  -116
+  budget.estimated_rows.radio-lib memory-config-medium 61440 -> 61440  +0
+  budget.estimated_rows.crypto-lib scratch       4096 -> 4096  +0
+  budget.estimated_rows.Core 1 radio tasks (not linked yet) 10240 -> 10240  +0
+  budget.chain_pool                              123464 -> 123520  +56
+  budget.pool_overhead                           4488 -> 4544  +56
+  budget.task_poll_frame                         4136 -> 4120  -16
+  budget.main_stack_available                    53440 -> 53384  -56
+  budget.stack_required                          37190 -> 37250  +60
+   budget.stack_ok True
+  budget.slot_per_node                           50 -> 50  +0
+  budget.max_nodes_fit                           1341 -> 1338  -3
+  estimate.flash                                 190760 -> 217864  +27104
+  estimate.ram_other                             132928 -> 132984  +56
+  estimate.stack_reserved                        8192 -> 8192  +0
+  estimate.stack_peak                            29752 -> 29800  +48
+   estimate.blockchain_added False
+== bls-min-sig
+  node.flash                                     264928 -> 291924  +26996
+  node.ram_static                                119104 -> 119160  +56
+  node.core1_stack                               8192 -> 8192  +0
+   node.links_blockchain True
+  node.chain_pool                                101448 -> 101504  +56
+  node.peak                                      47936 -> 48328  +392
+  node.poll_frame                                4272 -> 4112  -160
+   node.deepest_path ['     4112  _ZN16embassy_executor3raw20TaskStorage$LT$F$GT$4poll17hdac22b5e2af04752E  [indirect cal
+   node.vm_mnemonics []
+  node_without_logging.flash                     260768 -> 262256  +1488
+  node_without_logging.ram_static                119096 -> 119096  +0
+  node_without_logging.chain_pool                101440 -> 101440  +0
+  node_without_logging.peak                      47672 -> 47456  -216
+   node_without_logging.vm_mnemonics []
+  blockchain.flash                               182848 -> 184396  +1548
+  blockchain.ram                                 96904 -> 96904  +0
+  blockchain.stack.receive_block                 39296 -> 39296  +0
+  blockchain.stack.initialize_from_storage       42712 -> 42880  +168
+  blockchain.stack.process_genesis               31032 -> 31032  +0
+  blockchain.stack.on_tick                       43568 -> 43568  +0
+  blockchain.stack.receive_support               26192 -> 26200  +8
+  blockchain.stack.receive_transaction           26680 -> 26680  +0
+  blockchain.stack.submit_local_transaction      26672 -> 26672  +0
+  blockchain.stack.receive_replenishment_request 28856 -> 28856  +0
+  blockchain.stack.query_transaction_state       2520 -> 2520  +0
+  blockchain.stack.query_balance                 48 -> 48  +0
+  blockchain.stack.query_address_utxos           2496 -> 2496  +0
+  blockchain.stack.query_block_by_hash           288 -> 288  +0
+  blockchain.stack.query_block_by_sequence       256 -> 256  +0
+  blockchain.stack.stored_block                  320 -> 320  +0
+  blockchain.stack.mempool_transaction           648 -> 648  +0
+  blockchain.stack.replenishment_snapshot        680 -> 680  +0
+  blockchain.stack.getters                       32 -> 32  +0
+  budget.limit                                   270336 -> 270336  +0
+  budget.total                                   254800 -> 255346  +546
+  budget.margin                                  15536 -> 14990  -546
+  budget.estimated_rows.radio-lib memory-config-medium 61440 -> 61440  +0
+  budget.estimated_rows.crypto-lib scratch       4096 -> 4096  +0
+  budget.estimated_rows.Core 1 radio tasks (not linked yet) 10240 -> 10240  +0
+  budget.chain_pool                              101448 -> 101504  +56
+  budget.pool_overhead                           4544 -> 4600  +56
+  budget.task_poll_frame                         4272 -> 4112  -160
+  budget.main_stack_available                    75456 -> 75400  -56
+  budget.stack_required                          59920 -> 60410  +490
+   budget.stack_ok True
+  budget.slot_per_node                           115 -> 115  +0
+  budget.max_nodes_fit                           393 -> 388  -5
+  estimate.flash                                 264928 -> 291924  +26996
+  estimate.ram_other                             110912 -> 110968  +56
+  estimate.stack_reserved                        8192 -> 8192  +0
+  estimate.stack_peak                            47936 -> 48328  +392
+   estimate.blockchain_added False
+== bls-min-pk
+  node.flash                                     260384 -> 287316  +26932
+  node.ram_static                                105728 -> 105784  +56
+  node.core1_stack                               8192 -> 8192  +0
+   node.links_blockchain True
+  node.chain_pool                                88072 -> 88128  +56
+  node.peak                                      58168 -> 58096  -72
+  node.poll_frame                                4128 -> 4008  -120
+   node.deepest_path ['     4008  _ZN16embassy_executor3raw20TaskStorage$LT$F$GT$4poll17h1915f15f318ee9b9E  [indirect cal
+   node.vm_mnemonics []
+  node_without_logging.flash                     256140 -> 257676  +1536
+  node_without_logging.ram_static                105720 -> 105720  +0
+  node_without_logging.chain_pool                88064 -> 88064  +0
+  node_without_logging.peak                      58080 -> 57912  -168
+   node_without_logging.vm_mnemonics []
+  blockchain.flash                               182132 -> 183648  +1516
+  blockchain.ram                                 83624 -> 83624  +0
+  blockchain.stack.receive_block                 46480 -> 46488  +8
+  blockchain.stack.initialize_from_storage       49520 -> 49696  +176
+  blockchain.stack.process_genesis               49896 -> 49896  +0
+  blockchain.stack.on_tick                       50736 -> 50736  +0
+  blockchain.stack.receive_support               37264 -> 37272  +8
+  blockchain.stack.receive_transaction           37248 -> 37256  +8
+  blockchain.stack.submit_local_transaction      37240 -> 37248  +8
+  blockchain.stack.receive_replenishment_request 39192 -> 39192  +0
+  blockchain.stack.query_transaction_state       2472 -> 2472  +0
+  blockchain.stack.query_balance                 48 -> 48  +0
+  blockchain.stack.query_address_utxos           2448 -> 2448  +0
+  blockchain.stack.query_block_by_hash           288 -> 288  +0
+  blockchain.stack.query_block_by_sequence       256 -> 256  +0
+  blockchain.stack.stored_block                  320 -> 320  +0
+  blockchain.stack.mempool_transaction           648 -> 648  +0
+  blockchain.stack.replenishment_snapshot        680 -> 680  +0
+  blockchain.stack.getters                       32 -> 32  +0
+  budget.limit                                   270336 -> 270336  +0
+  budget.total                                   254214 -> 254180  -34
+  budget.margin                                  16122 -> 16156  +34
+  budget.estimated_rows.radio-lib memory-config-medium 61440 -> 61440  +0
+  budget.estimated_rows.crypto-lib scratch       4096 -> 4096  +0
+  budget.estimated_rows.Core 1 radio tasks (not linked yet) 10240 -> 10240  +0
+  budget.chain_pool                              88072 -> 88128  +56
+  budget.pool_overhead                           4448 -> 4504  +56
+  budget.task_poll_frame                         4128 -> 4008  -120
+  budget.main_stack_available                    88832 -> 88776  -56
+  budget.stack_required                          72710 -> 72620  -90
+   budget.stack_ok True
+  budget.slot_per_node                           67 -> 67  +0
+  budget.max_nodes_fit                           451 -> 452  +1
+  estimate.flash                                 260384 -> 287316  +26932
+  estimate.ram_other                             97536 -> 97592  +56
+  estimate.stack_reserved                        8192 -> 8192  +0
+  estimate.stack_peak                            58168 -> 58096  -72
+   estimate.blockchain_added False

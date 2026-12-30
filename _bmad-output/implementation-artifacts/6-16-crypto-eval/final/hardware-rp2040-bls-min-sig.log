@@ -1,0 +1,12 @@
+# D7 hardware run, Waveshare RP2040-LoRa, 125 MHz, crypto_timing-bls-min-sig.uf2 (built 2026-11-17 from main), us
+# (some repeated blocks arrived truncated: the console drops a message when its channel is full; complete blocks were identical)
+[INFO] crypto_timing: crypto_timing bls-min-sig (125 MHz, us)
+[INFO] crypto_timing: bls-min-sig keygen 2047997
+[INFO] crypto_timing: bls-min-sig sign 2019836
+[INFO] crypto_timing: bls-min-sig verify 11687041
+[INFO] crypto_timing: bls-min-sig prove_possession 2019211
+[INFO] crypto_timing: bls-min-sig verify_possession 11688282
+[INFO] crypto_timing: bls-min-sig multi_sign 2019000
+[INFO] crypto_timing: bls-min-sig aggregate_40 31437090
+[INFO] crypto_timing: bls-min-sig verify_aggregate_40 51252055
+[INFO] crypto_timing: bls-min-sig all_verified true

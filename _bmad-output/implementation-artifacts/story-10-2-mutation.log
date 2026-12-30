@@ -1,0 +1,55 @@
+# Story 10.2 mutation run, 2026-12-24, blockchain 391e1e2 (schnorr), full library suite per mutant, four scratch copies; the working copy was not touched.
+# 23 mutants, 23 killed.
+balance-no-ready: killed 2 ['admission::collecting_gates_ready_only_queries', 'query::value_state_is_answered_only_in_ready'] 25s
+utxo-no-ready: killed 3 ['admission::collecting_gates_ready_only_queries', 'query::a_corrupt_block_is_released_after_the_query', 'query::value_state_is_answered_only_in_ready'] 25s
+id-unchecked: killed 2 ['query::a_registered_node_has_a_balance_and_a_vote', 'query::an_empty_account_is_not_an_unknown_node'] 25s
+id-ge: killed 3 ['query::a_registered_node_has_a_balance_and_a_vote', 'query::an_empty_account_is_not_an_unknown_node', 'query::value_state_follows_the_active_branch'] 25s
+id-max-nodes: killed 2 ['query::a_registered_node_has_a_balance_and_a_vote', 'query::an_empty_account_is_not_an_unknown_node'] 20s
+balance-other-node: killed 1 ['query::a_registered_node_has_a_balance_and_a_vote'] 20s
+vote-other-node: killed 1 ['query::a_registered_node_has_a_balance_and_a_vote'] 20s
+no-tail-bound: killed 1 ['query::an_output_leaving_the_window_is_listed_once'] 25s
+tail-one-short: killed 1 ['query::an_output_leaving_the_window_is_listed_once'] 25s
+tail-one-long: killed 1 ['query::an_output_leaving_the_window_is_listed_once'] 16s
+head-left-out: killed 3 ['query::an_output_leaving_the_window_is_listed_once', 'query::the_outputs_of_an_address_are_listed_from_the_head_down', 'query::value_state_follows_the_active_branch'] 39s
+bit-ignored: killed 1 ['query::an_entry_can_be_spent_and_is_then_gone'] 25s
+address-ignored: killed 4 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::the_outputs_of_an_address_are_listed_from_the_head_down'] 23s
+index-over-matches: killed 4 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::the_outputs_of_an_address_are_listed_from_the_head_down'] 23s
+first-output-skipped: killed 85 ['carry_forward::a_carry_forward_is_deterministic', 'carry_forward::a_carry_forward_only_block_is_held_until_the_interval', 'carry_forward::a_direct_runs_carry_forwards_are_paced_by_fr29', 'carry_forward::a_due_carry_forward_goes_before_a_due_fact_block'] 42s
+fault-ends-walk: killed 2 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_unreadable_block_leaves_the_list_incomplete'] 17s
+fault-forgotten: killed 2 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_unreadable_block_leaves_the_list_incomplete'] 22s
+reads-every-block: killed 5 ['query::an_entry_can_be_spent_and_is_then_gone', 'query::an_output_leaving_the_window_is_listed_once', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::the_outputs_of_an_address_are_listed_from_the_head_down'] 19s
+first-transaction-only: killed 5 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::the_outputs_of_an_address_are_listed_from_the_head_down'] 27s
+amount-less-one: killed 6 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_output_leaving_the_window_is_listed_once', 'query::an_unreadable_block_leaves_the_list_incomplete'] 22s
+order-bottom-up-in-block: killed 5 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_output_leaving_the_window_is_listed_once', 'query::an_unreadable_block_leaves_the_list_incomplete'] 21s
+carry-bit-ignored: killed 3 ['carry_forward::a_switch_refuses_an_unowed_carry_forward', 'carry_forward::a_switch_restores_a_horizon_blocks_bit', 'carry_forward::an_off_chain_runs_carry_forward_carries_its_own_branch'] 21s
+index-per-transaction: killed 4 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::the_outputs_of_an_address_are_listed_from_the_head_down'] 15s
+
+# Code review: second run on f7e2ad0, 28 mutants (five new), 28 killed.
+balance-no-ready: killed 2 ['query::value_state_is_answered_only_in_ready', 'admission::collecting_gates_ready_only_queries'] 23s
+utxo-no-ready: killed 3 ['query::a_corrupt_block_is_released_after_the_query', 'query::value_state_is_answered_only_in_ready', 'admission::collecting_gates_ready_only_queries'] 23s
+id-unchecked: killed 2 ['query::a_registered_node_has_a_balance_and_a_vote', 'query::an_empty_account_is_not_an_unknown_node'] 23s
+id-ge: killed 4 ['query::a_registered_node_has_a_balance_and_a_vote', 'query::an_empty_account_is_not_an_unknown_node', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::value_state_follows_the_active_branch'] 23s
+id-max-nodes: killed 2 ['query::a_registered_node_has_a_balance_and_a_vote', 'query::an_empty_account_is_not_an_unknown_node'] 22s
+balance-other-node: killed 1 ['query::a_registered_node_has_a_balance_and_a_vote'] 22s
+vote-other-node: killed 1 ['query::a_registered_node_has_a_balance_and_a_vote'] 22s
+no-tail-bound: killed 1 ['query::an_output_leaving_the_window_is_listed_once'] 22s
+tail-one-short: killed 1 ['query::an_output_leaving_the_window_is_listed_once'] 21s
+tail-one-long: killed 1 ['query::an_output_leaving_the_window_is_listed_once'] 21s
+head-left-out: killed 3 ['query::an_output_leaving_the_window_is_listed_once', 'query::the_outputs_of_an_address_are_listed_from_the_head_down', 'query::value_state_follows_the_active_branch'] 21s
+bit-ignored: killed 1 ['query::an_entry_can_be_spent_and_is_then_gone'] 21s
+address-ignored: killed 4 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::the_outputs_of_an_address_are_listed_from_the_head_down'] 20s
+index-over-matches: killed 4 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::the_outputs_of_an_address_are_listed_from_the_head_down'] 20s
+first-output-skipped: killed 87 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_output_leaving_the_window_is_listed_once', 'query::an_output_of_a_side_branch_is_not_listed'] 20s
+fault-ends-walk: killed 2 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_unreadable_block_leaves_the_list_incomplete'] 20s
+fault-forgotten: killed 2 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_unreadable_block_leaves_the_list_incomplete'] 20s
+reads-every-block: killed 6 ['query::an_entry_can_be_spent_and_is_then_gone', 'query::an_output_leaving_the_window_is_listed_once', 'query::an_output_of_a_side_branch_is_not_listed', 'query::an_unreadable_block_leaves_the_list_incomplete'] 20s
+first-transaction-only: killed 5 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::the_outputs_of_an_address_are_listed_from_the_head_down'] 20s
+amount-less-one: killed 7 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_output_leaving_the_window_is_listed_once', 'query::an_output_of_a_side_branch_is_not_listed'] 20s
+order-bottom-up-in-block: killed 6 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_output_leaving_the_window_is_listed_once', 'query::an_output_of_a_side_branch_is_not_listed'] 21s
+carry-bit-ignored: killed 3 ['carry_forward::a_switch_refuses_an_unowed_carry_forward', 'carry_forward::a_switch_restores_a_horizon_blocks_bit', 'carry_forward::an_off_chain_runs_carry_forward_carries_its_own_branch'] 21s
+index-per-transaction: killed 4 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_unreadable_block_leaves_the_list_incomplete', 'query::the_outputs_of_an_address_are_listed_from_the_head_down'] 21s
+side-branch-leaks: killed 1 ['query::an_output_of_a_side_branch_is_not_listed'] 21s
+tail-output-spendable: killed 5 ['query::an_output_leaving_the_window_is_listed_once', 'intake::the_acceptance_window_starts_at_the_tail', 'mempool_drive::a_head_extension_expires_what_the_next_block_cannot_include', 'mempool_drive::the_expiry_rule_is_the_steps_window_rule'] 20s
+undo-keeps-watermark: killed 20 ['creation::a_created_block_is_accepted_as_a_peer_accepts_it', 'creation::a_first_ranked_kind_that_fails_does_not_fix_the_class', 'creation::one_key_is_registered_once_per_block', 'creation::the_first_included_kind_fixes_the_class'] 20s
+balance-reads-storage: killed 1 ['query::an_unreadable_block_leaves_the_list_incomplete'] 20s
+query-notes-a-good-slot: killed 6 ['query::a_corrupt_block_is_released_after_the_query', 'query::an_entry_can_be_spent_and_is_then_gone', 'query::an_output_leaving_the_window_is_listed_once', 'query::an_output_of_a_side_branch_is_not_listed'] 20s

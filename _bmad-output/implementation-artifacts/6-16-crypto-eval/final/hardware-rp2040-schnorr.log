@@ -1,0 +1,11 @@
+# D7 hardware run, Waveshare RP2040-LoRa, 125 MHz, crypto_timing-schnorr.uf2 (built 2026-11-17 from main), us
+[INFO] crypto_timing: crypto_timing schnorr (125 MHz, us)
+[INFO] crypto_timing: schnorr keygen 158029
+[INFO] crypto_timing: schnorr sign 162943
+[INFO] crypto_timing: schnorr verify 208824
+[INFO] crypto_timing: schnorr prove_possession 162901
+[INFO] crypto_timing: schnorr verify_possession 209156
+[INFO] crypto_timing: schnorr multi_sign 161952
+[INFO] crypto_timing: schnorr aggregate_40 38812
+[INFO] crypto_timing: schnorr verify_aggregate_40 13299759
+[INFO] crypto_timing: schnorr all_verified true

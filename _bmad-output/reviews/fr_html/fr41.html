@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR41 — Value state query (hybrid value model)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f7fee7;
+    color: #1a2e05;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #365314 0%, #65a30d 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(54,83,20,0.08);
+    border: 1px solid #d9f99d;
+  }
+  section h2 {
+    color: #365314;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #bef264;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #4d7c0f;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #f7fee7;
+    border-left: 4px solid #65a30d;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #1a2e05;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #f7fee7;
+    border: 1px solid #bef264;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #1a2e05;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #365314, #65a30d);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .shape-card {
+    background: #f7fee7;
+    border: 2px solid #bef264;
+    border-radius: 10px;
+    padding: 18px 18px;
+  }
+  .shape-card h4 {
+    margin: 0 0 8px 0;
+    color: #365314;
+    font-size: 1.1em;
+  }
+  .shape-card .input {
+    background: #ecfccb;
+    border: 1px solid #a3e635;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.9em;
+    color: #4d7c0f;
+  }
+  .shape-card .output {
+    background: #d9f99d;
+    border: 1px solid #65a30d;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.9em;
+    color: #365314;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #d9f99d;
+  }
+  th {
+    background: #f7fee7;
+    color: #365314;
+    font-weight: 600;
+  }
+  tr:hover { background: #ecfccb; }
+  code {
+    background: #f7fee7;
+    border: 1px solid #bef264;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #4d7c0f;
+  }
+  .formula-box {
+    background: #1a2e05;
+    color: #d9f99d;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #365314 0%, #65a30d 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #d9f99d;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.lime { background: #d9f99d; color: #365314; }
+  .utxo-row {
+    display: grid;
+    grid-template-columns: 100px 100px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 6px 0;
+    background: #ecfccb;
+    border: 1px solid #a3e635;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.88em;
+  }
+  .utxo-row .seq { color: #4d7c0f; font-weight: 600; }
+  .utxo-row .idx { color: #4d7c0f; }
+  .utxo-row .amt { color: #365314; font-weight: 700; text-align: right; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR41 — Value state query</h1>
+  <div class="subtitle">Hybrid value model 2 query shape: Node-balance (by node_id) + Address-UTXO (by public key) — csak active chain ellen</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR41?</h2>
+  <div class="quote-box">
+    A local interface a blockchain modulon keresztül lekérdezheti az aktuális value state-et <strong>2 különböző query shape-ben</strong>, a hybrid value model-nek megfelelően: <em>(1) Node-balance query</em> — node_id alapján kapja meg a node aktuális balance-ét és accumulated vote score-ját; <em>(2) Address-UTXO query</em> — public key alapján kapja meg a címhez tartozó unspent UTXO listát. Mindkét query <strong>kizárólag a current active chain</strong> ellen resolválódik — side-branch UTXO/balance visibility nem szivároghat ki.
+  </div>
+  <div class="banner">💰 2 query shape: Node-balance (by node_id) + Address-UTXO (by public_key); only against active chain</div>
+</section>
+
+<section>
+  <h2>2. A 2 query shape áttekintése</h2>
+  <div class="mermaid">
+graph TD
+    Hybrid[FR41 — Hybrid value model<br/>2 query shape]:::root
+    Hybrid --> Q1[Node-balance query<br/>by node_id]:::q
+    Hybrid --> Q2[Address-UTXO query<br/>by public_key]:::q
+    Q1 --> R1[balance + vote score<br/>+ optional depth<br/>FR34 proj]:::r
+    Q2 --> R2[list of unspent UTXO<br/>block_seq, output_idx, amount<br/>FR34 spent-bit, ADR-016]:::r
+
+    classDef root fill:#365314,stroke:#1a2e05,color:#fff
+    classDef q fill:#ecfccb,stroke:#65a30d,color:#365314
+    classDef r fill:#d9f99d,stroke:#65a30d,color:#365314
+  </div>
+  <div class="grid-2">
+    <div class="shape-card">
+      <h4>① Node-balance query</h4>
+      <div class="input">input: node_id</div>
+      <div class="output">output:<br/>{ balance, vote_score, depth? }</div>
+    </div>
+    <div class="shape-card">
+      <h4>② Address-UTXO query</h4>
+      <div class="input">input: address (public_key)</div>
+      <div class="output">output:<br/>[ (block_sequence, output_index, amount), ... ]</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. ① Node-balance query</h2>
+  <div class="mermaid">
+flowchart LR
+    In[node_id]:::in
+    In --> Q[Node-balance query]:::q
+    Q --> Out[balance: u64<br/>vote_score: u64<br/>+ depth optional]:::out
+
+    Q -.-> Src1[FR34 - per-node balance]:::src
+    Q -.-> Src2[FR34 - per-node vote score<br/>vote module ADR-007]:::src
+    Q -.-> Src3[FR53 modular distance<br/>H − affecting_block_seq  mod 2^32]:::src
+
+    classDef in fill:#365314,stroke:#1a2e05,color:#fff
+    classDef q fill:#a3e635,stroke:#65a30d,color:#365314
+    classDef out fill:#d9f99d,stroke:#65a30d,color:#365314
+    classDef src fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+
+  <h3>Mit ad vissza?</h3>
+  <table>
+    <thead>
+      <tr><th>Mező</th><th>Tartalom</th><th>Forrás</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>balance</code></td>
+        <td>Node aktuális money balance</td>
+        <td>FR34 per-node balance projekció</td>
+      </tr>
+      <tr>
+        <td><code>vote_score</code></td>
+        <td>Aktuálisan accumulated vote score</td>
+        <td>FR34 per-node vote score projekció (vote module ADR-007)</td>
+      </tr>
+      <tr>
+        <td><code>depth</code> <span class="pill amber">optional</span></td>
+        <td>A legutóbbi blokk active-chain depth-je, ami a balance-ot érintette</td>
+        <td>FR53 modular distance konvenció</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Depth számítása (opcionális)</h3>
+  <div class="formula-box">
+depth := (active_chain_head_sequence − affecting_block_sequence) mod 2^32<br/>
+<br/>
+// FR53 modular distance konvenció<br/>
+// 0 = head-en érintett (legfrissebb)<br/>
+// W − 1 = ablak alján érintett (közeli a tail-hez)
+  </div>
+  <div class="info-box">
+    💡 <strong>Mit jelent a depth?</strong> A caller használhatja, hogy megítélje, mennyire mélyen anchor-olt a balance az active-chain ablakon belül. Egy frissen módosított balance kis depth-tel rendelkezik (head közelében), egy régebben utoljára érintett balance nagy depth-tel (a tail közelében).
+  </div>
+</section>
+
+<section>
+  <h2>4. ② Address-UTXO query</h2>
+  <div class="mermaid">
+flowchart LR
+    In[address /<br/>public_key]:::in
+    In --> Q[Address-UTXO query]:::q
+    Q --> Out[List of unspent UTXOs<br/>each entry:<br/>block_sequence,<br/>output_index,<br/>amount]:::out
+
+    Q -.-> Src1[FR34 - per-block<br/>spent-bit vector]:::src
+    Q -.-> Src2[ADR-016 addressing<br/>block_sequence, output_index]:::src
+    Q -.-> Src3[FR51 carry-forward<br/>custodian-fee already<br/>applied to amount]:::src
+
+    classDef in fill:#365314,stroke:#1a2e05,color:#fff
+    classDef q fill:#a3e635,stroke:#65a30d,color:#365314
+    classDef out fill:#d9f99d,stroke:#65a30d,color:#365314
+    classDef src fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+
+  <h3>UTXO entry struktúra</h3>
+  <div class="formula-box">
+struct UTXOEntry {<br/>
+&nbsp;&nbsp;block_sequence: u32,&nbsp;&nbsp;// melyik blokkban produkálódott<br/>
+&nbsp;&nbsp;output_index: u16,&nbsp;&nbsp;&nbsp;// blokkon belül melyik output<br/>
+&nbsp;&nbsp;amount: u64,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// érték (carry-forward fee már alkalmazva)<br/>
+}
+  </div>
+
+  <h3>Példa eredmény</h3>
+  <div class="utxo-row"><div class="seq">block 4287</div><div class="idx">idx: 2</div><div class="amt">450,000</div></div>
+  <div class="utxo-row"><div class="seq">block 5104</div><div class="idx">idx: 0</div><div class="amt">1,200,000</div></div>
+  <div class="utxo-row"><div class="seq">block 5891</div><div class="idx">idx: 7</div><div class="amt">75,500</div></div>
+
+  <div class="info-box">
+    💡 <strong>Forrás:</strong> A spent-bit vektorok (FR34, ADR-016) határozzák meg implicit, hogy melyik output unspent. A query végigjárja a current active chain ablakot, és visszaadja az address-hez tartozó <code>spent_bit == 0</code> outputokat.
+  </div>
+
+  <div class="warning-box">
+    💸 <strong>Carry-forward fee already applied:</strong> Az <code>amount</code> mező már tükrözi a <code>snake_chain</code> carry-forward során alkalmazott custodian-fee reductions-t (FR51). A caller-nek nem kell ezt külön kalkulálnia.
+  </div>
+</section>
+
+<section>
+  <h2>5. UTXO reference NEM durable — re-resolve szükséges</h2>
+  <div class="danger-box">
+    ⚠️ <strong>Kritikus szabály:</strong> A <code>(block_sequence, output_index)</code> pár <strong>kizárólag a current active chain ellen valid</strong>. A caller-eknek <em>re-resolve</em>-olni kell a referenciákat, miután chain-switch vagy carry-forward eseményt figyeltek meg az FR64 értesítésein keresztül (lásd FR39, FR66).
+  </div>
+  <div class="mermaid">
+graph LR
+    Hold[Caller holding<br/>UTXO references]:::hold
+    Hold --> E{Event from FR64?}
+    E -->|chain-switch FR39| Resolve[Re-resolve UTXO refs<br/>against new active chain]:::resolve
+    E -->|carry-forward FR66| Resolve2[Re-resolve UTXO refs<br/>új sequence, output_index]:::resolve
+    E -->|nincs event| Cont[Refs valid<br/>continue]:::cont
+
+    classDef hold fill:#365314,stroke:#1a2e05,color:#fff
+    classDef resolve fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef cont fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+</section>
+
+<section>
+  <h2>6. Common rules — mindkét query-re</h2>
+  <table>
+    <thead>
+      <tr><th>Szabály</th><th>Részletek</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Active chain ONLY</strong></td>
+        <td>Mindkét query <em>kizárólag</em> a current active chain ellen resolválódik. Side-branch UTXO/balance visibility nem szivároghat ki.</td>
+      </tr>
+      <tr>
+        <td><strong>Side-branch leak prohibited</strong></td>
+        <td>A local interface-en keresztül soha nem látszik egy retained side-branch-en lévő balance vagy UTXO.</td>
+      </tr>
+      <tr>
+        <td><strong>FR34 projekciókból</strong></td>
+        <td>Balance és vote score: per-node projekciók. UTXO: spent-bit vector projekció. Mindegyik <em>derived</em>, recomputable.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>7. Memory-constrained profile — depth optional</h2>
+  <div class="info-box">
+    📦 <strong>API-szintű opcionalitás:</strong> A node-balance query <em>depth-carrying variant</em>-ja <strong>opcionális</strong>. A leg-konstreánsabb memory profile-on futó caller-ek <em>elhagyhatják</em> a depth field-et — csak <code>balance</code> és <code>vote_score</code> jön vissza.
+  </div>
+  <div class="info-box">
+    💡 <strong>Miért lehet ez fontos?</strong> Embedded vagy nagyon kis memóriájú node-okon a depth tracking pluszerőforrást igényelhet (legutóbbi affecting block tracking). A spec lehetővé teszi, hogy ezt elhagyják, ha nem szükséges a caller-nek.
+  </div>
+</section>
+
+<section>
+  <h2>8. FR40 vs FR41 — összehasonlítás</h2>
+  <table>
+    <thead>
+      <tr><th>Query típus</th><th>Input</th><th>Output</th><th>Forrás</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>FR40</strong> — tx state</td>
+        <td>tx canonical hash</td>
+        <td>UNKNOWN | IN-MEMPOOL | CONFIRMED + depth</td>
+        <td>active chain + mempool</td>
+      </tr>
+      <tr>
+        <td><strong>FR41</strong> — node-balance</td>
+        <td>node_id</td>
+        <td>balance, vote_score, depth?</td>
+        <td>active chain (FR34 proj)</td>
+      </tr>
+      <tr>
+        <td><strong>FR41</strong> — address-UTXO</td>
+        <td>public_key</td>
+        <td>list of (block_seq, idx, amount)</td>
+        <td>active chain (FR34 spent-bit)</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="info-box">
+    💡 Mindhárom query <strong>deterministic</strong>, <strong>active-chain-only</strong>, és <strong>side-branch-leak-tilt</strong> az alapelv.
+  </div>
+</section>
+
+<section>
+  <h2>9. Kapcsolódó FR-ek és ADR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR / ADR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR34</strong></td><td>5 derived projection — balance, vote score, spent-bit vector forrásai</td></tr>
+      <tr><td><strong>FR39</strong></td><td>Chain-switch correctness — UTXO reference re-resolve trigger</td></tr>
+      <tr><td><strong>FR40</strong></td><td>Tx state query — analóg API tranzakcióra</td></tr>
+      <tr><td><strong>FR51</strong></td><td>snake_chain zero-input UTXO carry-forward — custodian-fee reduction az amount-ban</td></tr>
+      <tr><td><strong>FR53</strong></td><td>Modular distance konvenció — depth számítás <code>(H − affecting_block_seq) mod 2^32</code></td></tr>
+      <tr><td><strong>FR64</strong></td><td>Event surface — chain-switch / carry-forward értesítések; re-resolve trigger</td></tr>
+      <tr><td><strong>FR66</strong></td><td>Carry-forward esemény szabály</td></tr>
+      <tr><td><strong>ADR-007</strong></td><td>Vote module ownership</td></tr>
+      <tr><td><strong>ADR-016</strong></td><td>UTXO spent-bit vector co-location, addressing <code>(block_sequence, output_index)</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR41 = <strong>2 query shape</strong> a hybrid value model-hez: <strong>Node-balance</strong> (by node_id) + <strong>Address-UTXO</strong> (by public_key)</li>
+      <li>Node-balance: <code>balance</code> + <code>vote_score</code> + opcionális <code>depth</code> (FR53 modular distance)</li>
+      <li>Address-UTXO: lista <code>(block_sequence, output_index, amount)</code> tuple-ekből; FR34 spent-bit vector + ADR-016 alapján</li>
+      <li>UTXO <code>amount</code> már tükrözi a <strong>carry-forward custodian-fee reduction</strong>-okat (FR51)</li>
+      <li><code>(block_sequence, output_index)</code> pár <strong>NEM durable</strong> — chain-switch vagy carry-forward után <strong>re-resolve</strong> szükséges (FR64 → FR39, FR66)</li>
+      <li>Mindkét query <strong>kizárólag</strong> a <strong>current active chain</strong> ellen resolválódik — side-branch leak <strong>tiltva</strong></li>
+      <li>Depth-carrying variant <strong>opcionális</strong> az API szintjén — memory-constrained profile elhagyhatja</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

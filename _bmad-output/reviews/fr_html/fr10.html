@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FR10 – Block intake classification</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg-page: #f8fafc;
+    --bg-soft: #1e293b;
+    --primary: #ea580c;
+    --primary-dark: #c2410c;
+    --accent: #ec4899;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #6366f1;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+    --code-bg: #f1f5f9;
+
+    --outcome-accepted: #10b981;
+    --outcome-known: #6366f1;
+    --outcome-invalid: #ef4444;
+    --outcome-oow: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #ea580c 0%, #ec4899 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 30px rgba(234, 88, 12, 0.2);
+  }
+
+  header .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  header h1 { font-size: 36px; margin-bottom: 8px; font-weight: 700; }
+  header p { font-size: 17px; opacity: 0.95; max-width: 800px; }
+
+  .tldr {
+    background: white;
+    border-left: 4px solid var(--primary);
+    padding: 24px 28px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .tldr h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .tldr p { font-size: 16px; color: var(--text-soft); }
+
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  section h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  section h2 .step {
+    background: var(--primary);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  section h3 {
+    font-size: 18px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    color: var(--text);
+    padding-left: 14px;
+    border-left: 4px solid var(--primary);
+  }
+
+  section .lead {
+    color: var(--text-soft);
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+
+  .mermaid-wrapper {
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .mermaid { text-align: center; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  code {
+    background: var(--code-bg);
+    color: var(--primary-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Monaco, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  .key-points {
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .key-points h3 {
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+    font-size: 17px;
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .key-points ul { list-style: none; }
+
+  .key-points li {
+    padding: 8px 0;
+    padding-left: 28px;
+    position: relative;
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+
+  .key-points li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .info-box, .danger-box, .warning-box, .success-box {
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 16px;
+    border-left-width: 4px;
+    border-left-style: solid;
+  }
+  .info-box { background: linear-gradient(to right, #eef2ff, #e0e7ff); border: 1px solid #c7d2fe; border-left-color: var(--info); }
+  .info-box h4 { color: #4338ca; font-size: 16px; margin-bottom: 10px; }
+  .danger-box { background: linear-gradient(to right, #fef2f2, #fee2e2); border: 1px solid #fecaca; border-left-color: var(--danger); }
+  .danger-box h4 { color: #b91c1c; font-size: 16px; margin-bottom: 10px; }
+  .warning-box { background: linear-gradient(to right, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-left-color: var(--warning); }
+  .warning-box h4 { color: #b45309; font-size: 16px; margin-bottom: 10px; }
+  .success-box { background: linear-gradient(to right, #ecfdf5, #d1fae5); border: 1px solid #6ee7b7; border-left-color: var(--success); }
+  .success-box h4 { color: #047857; font-size: 16px; margin-bottom: 10px; }
+  .info-box p, .danger-box p, .warning-box p, .success-box p { color: var(--text-soft); font-size: 14px; margin-bottom: 6px; }
+
+  .outcome-card {
+    border-radius: 12px;
+    padding: 22px;
+    border: 2px solid var(--border);
+    border-top-width: 6px;
+    position: relative;
+  }
+
+  .outcome-card.accepted { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); border-top-color: var(--outcome-accepted); }
+  .outcome-card.known { background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%); border-top-color: var(--outcome-known); }
+  .outcome-card.invalid { background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%); border-top-color: var(--outcome-invalid); }
+  .outcome-card.oow { background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); border-top-color: var(--outcome-oow); }
+
+  .outcome-card .outcome-num {
+    display: inline-block;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .outcome-card.accepted .outcome-num { background: var(--outcome-accepted); }
+  .outcome-card.known .outcome-num { background: var(--outcome-known); }
+  .outcome-card.invalid .outcome-num { background: var(--outcome-invalid); }
+  .outcome-card.oow .outcome-num { background: var(--outcome-oow); }
+
+  .outcome-card h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: var(--text);
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .outcome-card p {
+    color: var(--text-soft);
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .outcome-card .effects {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(0, 0, 0, 0.08);
+  }
+
+  .outcome-card .effects strong {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+  }
+
+  .outcome-card .effects ul {
+    list-style: none;
+    margin-top: 4px;
+  }
+
+  .outcome-card .effects ul li {
+    padding: 3px 0;
+    padding-left: 16px;
+    position: relative;
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+
+  .outcome-card .effects ul li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+  }
+
+  .closed-set-banner {
+    background: linear-gradient(135deg, #ea580c 0%, #ec4899 100%);
+    color: white;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .closed-set-banner .icon {
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .closed-set-banner h4 { font-size: 18px; margin-bottom: 4px; }
+  .closed-set-banner p { font-size: 14px; opacity: 0.95; }
+
+  .invalid-subkind {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--outcome-invalid);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 10px 0;
+  }
+
+  .invalid-subkind .subkind-tag {
+    display: inline-block;
+    background: var(--outcome-invalid);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-family: "SF Mono", Menlo, monospace;
+  }
+
+  .invalid-subkind h4 {
+    color: var(--text);
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .invalid-subkind p {
+    color: var(--text-soft);
+    font-size: 13px;
+  }
+
+  .formula-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    color: var(--primary-dark);
+    margin: 12px 0;
+  }
+
+  .determinism-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .determinism-grid { grid-template-columns: 1fr; }
+  }
+
+  .determinism-card {
+    background: white;
+    border: 2px solid var(--outcome-accepted);
+    border-radius: 10px;
+    padding: 20px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+  }
+
+  .determinism-card h4 {
+    color: var(--success);
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  .determinism-card p {
+    color: var(--text-soft);
+    font-size: 13px;
+  }
+
+  .response-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .response-table th {
+    background: var(--bg-soft);
+    color: white;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .response-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-soft);
+    vertical-align: top;
+  }
+
+  .response-table tr:last-child td { border-bottom: none; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+  }
+  .pill.accepted { background: var(--outcome-accepted); color: white; }
+  .pill.known { background: var(--outcome-known); color: white; }
+  .pill.invalid { background: var(--outcome-invalid); color: white; }
+  .pill.oow { background: var(--outcome-oow); color: white; }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 40px;
+    padding: 20px;
+  }
+
+  .compare-card {
+    border-radius: 10px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+
+  .compare-card.allowed {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #6ee7b7;
+  }
+
+  .compare-card.forbidden {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #fca5a5;
+  }
+
+  .compare-card h3 {
+    margin-bottom: 12px;
+    font-size: 17px;
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .compare-card.allowed h3 { color: var(--success); }
+  .compare-card.forbidden h3 { color: var(--danger); }
+
+  .compare-card .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .compare-card.allowed .tag { background: var(--success); color: white; }
+  .compare-card.forbidden .tag { background: var(--danger); color: white; }
+
+  .compare-card ul {
+    list-style: none;
+    margin-top: 8px;
+  }
+
+  .compare-card ul li {
+    padding: 4px 0;
+    padding-left: 20px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .compare-card.allowed ul li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  .compare-card.forbidden ul li::before {
+    content: "✗";
+    position: absolute;
+    left: 0;
+    color: var(--danger);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="badge">Functional Requirement</span>
+  <h1>FR10 – Block intake classification</h1>
+  <p>Az intake felület szerződése: minden bejövő blokkra <strong>pontosan egy</strong> determinisztikus klasszifikációs kimenet egy zárt halmazból. Transport-független, minimal-response — a hívók nem észlelhetnek halmazon kívüli kimenetet.</p>
+</header>
+
+<div class="tldr">
+  <h2>Egy mondatban</h2>
+  <p>Az FR10 az intake felület 4-es zárt klasszifikációs halmazát definiálja: <strong>Accepted-new</strong>, <strong>Already-known</strong>, <strong>Invalid-evidence</strong>, <strong>Out-of-Snake-Chain-Window</strong>. A klasszifikáció <em>determinisztikus</em>: azonos block bytes + azonos autoritatív állapot mindig azonos kimenetet ad. A response csak a klasszifikációs kimenetet hordozza (Accepted-new esetén kiegészülhet egy FR12 support üzenettel és egy FR13 re-disszemináció tx-szel).</p>
+</div>
+
+<div class="closed-set-banner">
+  <span class="icon">🎯</span>
+  <div>
+    <h4>Closed set classification</h4>
+    <p>Pontosan négy lehetséges kimenet — semmi több, semmi kevesebb. A hívók NEM észlelhetnek a halmazon kívüli outcome-t.</p>
+  </div>
+</div>
+
+<section>
+  <h2><span class="step">1</span>Az 5 klasszifikációs kimenet</h2>
+  <p class="lead">Minden intake-en érkező blokkra a modul <em>pontosan egyet</em> rendel az alábbi öt kimenet közül.</p>
+
+  <div class="grid-4">
+    <div class="outcome-card accepted">
+      <span class="outcome-num">1</span>
+      <h3>Accepted-new</h3>
+      <p>Strukturálisan parsolható, eddig ismeretlen, nem out-of-window és nem invalid-evidence.</p>
+      <div class="effects">
+        <strong>Hatás:</strong>
+        <ul>
+          <li>ADR-004 store</li>
+          <li>FR9 staged validation</li>
+          <li>Response opcionálisan FR12 + FR13 + FR45</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="outcome-card known">
+      <span class="outcome-num">2</span>
+      <h3>Already-known</h3>
+      <p><code>(sequence, block_hash)</code> identitása már jelen van a retained in-memory block-tree-ben (FR11).</p>
+      <div class="effects">
+        <strong>Hatás:</strong>
+        <ul>
+          <li>NEM re-stored</li>
+          <li>NEM re-advanced FR9-ben</li>
+          <li>NEM forward-olt</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="outcome-card invalid">
+      <span class="outcome-num">3</span>
+      <h3>Invalid-evidence</h3>
+      <p>Exact-evidence unacceptability FR16 alatt (parsing fail / signature / config / FR68 anchor).</p>
+      <div class="effects">
+        <strong>Hatás:</strong>
+        <ul>
+          <li>NEM stored</li>
+          <li>NEM kerül a block-tree-be</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="outcome-card oow">
+      <span class="outcome-num">4</span>
+      <h3>Out-of-Snake-Chain-Window</h3>
+      <p>FR60 ablakon kívül: <code>S_new ≥ S_head + W</code> vagy <code>S_new &lt; S_tail</code>.</p>
+      <div class="effects">
+        <strong>Hatás:</strong>
+        <ul>
+          <li>NEM stored</li>
+          <li>Forward case → long-disconnect log</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="outcome-card deferred" style="border-color: #f59e0b; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);">
+      <span class="outcome-num" style="background: #f59e0b;">5</span>
+      <h3>Deferred</h3>
+      <p>Tier 1 / Tier 2 átment, de Tier 3 soft-fail az FR9 block-creation pacing rule miatt (alulfilled blokk + parent→current arrival idő &lt; chain-config wait time). A mempool tartalma nem feltétel — a pacing akkor is alkalmazandó, ha a mempool üres.</p>
+      <div class="effects">
+        <strong>Hatás:</strong>
+        <ul>
+          <li>Stored / Connected (NEM Active)</li>
+          <li>NEM FR5 deletion</li>
+          <li>Response: <code>remaining_wait_time</code></li>
+          <li>Caller (radio) timer event-et szervez</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart TD
+    Recv([Blokk érkezik intake-en<br/>radio / local / egyéb caller]) --> Q1{Strukturálisan<br/>parsolható?}
+    Q1 -->|nem| Inv[Invalid-evidence a<br/>parsing failure]:::invalid
+    Q1 -->|igen| Q2{Már létezik<br/>durable / block-tree?}
+    Q2 -->|igen, FR11| AK[Already-known]:::known
+    Q2 -->|nem| Q3{Out-of-snake-chain-<br/>window? FR60}
+    Q3 -->|"S_new ≥ S_head + W"| OOWf[Out-of-window<br/>forward<br/>+ long-disconnect log]:::oow
+    Q3 -->|"S_new &lt; S_tail"| OOWb[Out-of-window<br/>backward]:::oow
+    Q3 -->|nem| Q4{FR16 exact-evidence<br/>refusal?}
+    Q4 -->|"b/c/d szerint"| InvO[Invalid-evidence<br/>b/c/d]:::invalid
+    Q4 -->|nem| Q5{FR9 Tier 3 pacing<br/>rule soft-fail?}
+    Q5 -->|igen| Def[Deferred<br/>+ remaining_wait_time<br/>caller timer event]:::deferred
+    Q5 -->|nem| AN[Accepted-new<br/>ADR-004 store + FR9 stage]:::accepted
+
+    classDef invalid fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef known fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+    classDef oow fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef accepted fill:#dcfce7,stroke:#10b981,stroke-width:3px
+    classDef deferred fill:#fef3c7,stroke:#d97706,stroke-width:2px,stroke-dasharray:5
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">2</span>Accepted-new — részletek</h2>
+  <p class="lead">Az új blokk strukturálisan parsolható, ismeretlen, nem out-of-window és nem invalid-evidence.</p>
+
+  <div class="success-box">
+    <h4>Accepted-new feltételek (mind teljesül)</h4>
+    <p>• <strong>Strukturálisan parsolható</strong> — a byte stream ismert blokk-payload struktúrának felel meg</p>
+    <p>• <strong>Még nem ismert</strong> — <code>(sequence, block_hash)</code> identitása nincs a retained in-memory block-tree-ben (FR11 ellen)</p>
+    <p>• <strong>Nincs out-of-window feltétel</strong> — FR60 szerint a sequence az aktív snake_chain ablakon belül</p>
+    <p>• <strong>Nincs FR16 exact-evidence</strong> — egyetlen exact-evidence unacceptability sem teljesül</p>
+  </div>
+
+  <h3>Mi történik Accepted-new esetén?</h3>
+  <p style="color: var(--text-soft); font-size: 14px;">A blokk elraktározásra kerül az ADR-004 szerint, és belép az FR9 staged validation-be:</p>
+  <ul style="font-size: 14px; color: var(--text-soft); padding-left: 20px;">
+    <li>Minimum <strong>Stored</strong> státusz (FR9 Tier 1 átment)</li>
+    <li>Vagy magasabb státusz, ha az ancestry, creator key és további szemantikai check-ek <strong>már intake-kor evaluálhatók</strong> a lokális tudás alapján — pl. azonnal Connected vagy Active is lehet</li>
+  </ul>
+
+  <h3>Opcionális response payload (FR12 + FR13 + FR45)</h3>
+  <p style="color: var(--text-soft); font-size: 14px;">Az Accepted-new response <em>opcionálisan</em> kiegészülhet legfeljebb három független plusz mezővel — bármely részhalmazuk együtt is jelen lehet egyetlen response-ban:</p>
+
+  <div class="grid-3">
+    <div class="info-box">
+      <h4>(i) FR12 support üzenet</h4>
+      <p>Egyetlen support message, ha az FR12 minden eligibility feltétele teljesül az elfogadott blokkra.</p>
+    </div>
+    <div class="info-box">
+      <h4>(ii) FR13 re-disszemináció tx</h4>
+      <p>Egyetlen re-disszeminációs tranzakció, ha az elfogadott blokk egyúttal az aktív lánchoz kerül promote-olásra ugyanabban az intake eseményben, ÉS az FR13 mempool feltétele teljesül.</p>
+    </div>
+    <div class="info-box">
+      <h4>(iii) FR45 új blokk</h4>
+      <p>Egyetlen újonnan létrehozott blokk, ha az elfogadott blokk aktív-lánchoz promotálása után a lokális node az FR44 szerint a következő blokk várt creator-ja (vagy FR44 grace-period szerinti fallback creator), ÉS az FR45 trigger feltételei <em>egyszerre</em> teljesülnek — vagy ordinary transactional blokk (mempool fill threshold, vagy timer + ≥1 mempool tx), vagy essential <code>snake_chain</code> replay blokk (FR49 chain-config replay / FR50 balance replay / FR51 zero-input UTXO carry-forward) tail-drop kötelezettség esetén, várakozás nélkül.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">3</span>Already-known — duplikátum-kezelés</h2>
+  <p class="lead">Ha a beadott blokk <code>(sequence, block_hash)</code> identitása már jelen van a retained in-memory block-tree-ben (FR11 egyetlen autoritatív duplikátum-indexe), akkor Already-known kimenet jár.</p>
+
+  <div class="info-box">
+    <h4>Mit jelent ez gyakorlatban?</h4>
+    <p>A radio layer ismételt forwardingjai (peer-ek által) természetes módon ismétlődő blokkokat juttatnak ugyanahhoz a node-hoz. Az FR10 ezt <em>silently and idempotently</em> kezeli — semmilyen mellékhatás nem keletkezik.</p>
+  </div>
+
+  <div class="compare-card forbidden" style="margin-top: 16px;">
+    <span class="tag">Already-known mellékhatások</span>
+    <h3>Mi NEM történik</h3>
+    <ul>
+      <li>NEM re-stored — durable storage érintetlen marad</li>
+      <li>NEM re-advanced az FR9 állapotgépen — már megfelelő státuszban van</li>
+      <li>NEM forward-olt további intake feldolgozásra — FR12, FR13, stb. nem fut</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">4</span>Invalid-evidence — 4 alkategória</h2>
+  <p class="lead">A blokk egzakt bizonyítékot hordoz az érvénytelenségre az FR16 alatt. A bizonyíték konkrét fajtája 4 alkategóriába sorolható.</p>
+
+  <div class="invalid-subkind">
+    <span class="subkind-tag">(a)</span>
+    <h4>Parsing failure</h4>
+    <p>A byte stream <strong>nem</strong> felel meg semmilyen ismert blokk payload struktúrának. Strukturális, formai hiba.</p>
+  </div>
+
+  <div class="invalid-subkind">
+    <span class="subkind-tag">(b)</span>
+    <h4>Ready-state direct-active-extension signature invalidity</h4>
+    <p>A blokk <code>previous_hash</code>-e az aktuális aktív lánc head hash-ével egyenlő, a creator pubkey ismert az aktív snake_chain-en keresztül, és a blokk-aláírás a kulcs ellen <strong>érvénytelen</strong>. Ez a egyetlen olyan eset, amikor a creator-signature failure intake-kor exact evidence (lásd FR9 Tier 1).</p>
+  </div>
+
+  <div class="invalid-subkind">
+    <span class="subkind-tag">(c)</span>
+    <h4>Ready-state chain-config content mismatch</h4>
+    <p>A blokk chain-config blokk, és a configuration content <strong>nem</strong> egyezik a durable-locked chain-konfigurációval (FR17 silent-discard).</p>
+  </div>
+
+  <div class="invalid-subkind">
+    <span class="subkind-tag">(d)</span>
+    <h4>Egyéb FR16 exact-evidence refusal</h4>
+    <p>Bármely további FR16 által definiált exact-evidence:</p>
+    <ul style="font-size: 13px; color: var(--text-soft); padding-left: 20px; margin-top: 6px;">
+      <li>Chain-config content-signature failure <code>node_zero_public_key</code> ellen (FR7)</li>
+      <li><code>configuration_module</code> elutasítja a chain-config content-et (FR56)</li>
+      <li>Deviation-branch creator-exclusivity violation</li>
+      <li>Bármely FR69 node-zero trust-anchor mismatch</li>
+    </ul>
+  </div>
+
+  <div class="danger-box">
+    <h4>Invalid-evidence következménye</h4>
+    <p>A blokk <strong>nem kerül</strong> elraktározásra, és <strong>nem kerül</strong> a block-tree-be. Sem a durable storage-on, sem a runtime block-tree-n nem hagy nyomot.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">5</span>Out-of-Snake-Chain-Window</h2>
+  <p class="lead">A blokk sequence-e nem fér el ugyanabban a snake_chain ablakban, mint a lokálisan retained aktív-lánc blokkok (FR60 szerint).</p>
+
+  <div class="formula-box">
+    Out-of-window feltétel:<br/>
+    &nbsp;&nbsp;S_new ≥ S_head + W &nbsp;&nbsp;(forward case) <br/>
+    &nbsp;&nbsp;S_new &lt; S_tail &nbsp;&nbsp;(backward case)<br/>
+    <br/>
+    W = snake_chain ablakméret<br/>
+    S_head = aktív-lánc head sequence<br/>
+    S_tail = aktív-lánc tail sequence<br/>
+    S_new = a fogadott blokk sequence
+  </div>
+
+  <div class="grid-2">
+    <div class="outcome-card oow">
+      <span class="outcome-num">+</span>
+      <h3>Forward case: <code>S_new ≥ S_head + W</code></h3>
+      <p>Az érkező blokk <em>jövőbeli</em> a lokális tudáshoz képest — túl távol van előre, hogy az aktuális ablakon belül elférjen.</p>
+      <div class="effects">
+        <strong>Mellékhatás:</strong>
+        <ul>
+          <li>NEM stored, NEM block-tree-ben</li>
+          <li><strong><code>long-disconnect-detected</code></strong> structured log record (FR60)</li>
+          <li>Egyéb módon nem észlelhető állapotváltozás</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="outcome-card oow">
+      <span class="outcome-num">−</span>
+      <h3>Backward case: <code>S_new &lt; S_tail</code></h3>
+      <p>Az érkező blokk a lokálisan retained tail-nél is régebbi — már kiesett az aktív ablakból, nincs miért tárolni.</p>
+      <div class="effects">
+        <strong>Mellékhatás:</strong>
+        <ul>
+          <li>NEM stored, NEM block-tree-ben</li>
+          <li>NINCS log record</li>
+          <li>NINCS egyéb állapotváltozás</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h4>Long-disconnect detection (csak forward case)</h4>
+    <p>A forward case (<code>S_new ≥ S_head + W</code>) azt jelzi, hogy a node valószínűleg hosszabb ideje le volt választva a hálózatról — annyi blokkot kihagyott, hogy a friss érkezőkkel sehogy sem tud egy ablakban összekapcsolódni. Ezt strukturált log record-ja jelzi az operatív monitoring számára (FR60).</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">6</span>Determinizmus</h2>
+  <p class="lead">A klasszifikáció determinisztikus: ugyanaz a bemenet ugyanazt a kimenetet adja. Két dimenzióban érvényes.</p>
+
+  <div class="determinism-grid">
+    <div class="determinism-card">
+      <h4>1. Identical bytes + identical state → identical outcome</h4>
+      <p>Két azonos block bytes-szal történő submission azonos current authoritative state mellett <strong>mindig</strong> ugyanazt a klasszifikációs kimenetet adja vissza.</p>
+    </div>
+    <div class="determinism-card">
+      <h4>2. Transport-független</h4>
+      <p>A kimenet <strong>nem függ</strong> a transport eredetétől — radio layer vagy local interface mindegy. Ugyanaz az eredmény minden caller-nek.</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Miért fontos a determinizmus?</h4>
+    <p>A MoonBlokz egyik fő garanciája az FR63 replay-determinizmus. Ha az intake klasszifikáció nem lenne determinisztikus, ugyanazt a block bytes-t más-más kimenetet kaphatna két különböző node — ez törne minden későbbi konzisztencia-állítást.</p>
+    <p style="margin-top: 8px;"><strong>Implikáció:</strong> a klasszifikáció nem függhet wall-clock időtől, random eseményektől, vagy bármi olyantól, ami node-ok között eltérhet.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">7</span>Response payload — minimal-response convention</h2>
+  <p class="lead">A response csak a klasszifikációs kimenetet hordozza. Az Accepted-new esetén opcionálisan kiegészülhet legfeljebb három független plusz mezővel — semmi más.</p>
+
+  <table class="response-table">
+    <thead>
+      <tr>
+        <th>Outcome</th>
+        <th>Response tartalma</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="pill accepted">Accepted-new</span></td>
+        <td>Klasszifikáció + opcionális (i) FR12 support üzenet + opcionális (ii) FR13 re-disszemináció tx + opcionális (iii) FR45 újonnan létrehozott blokk</td>
+      </tr>
+      <tr>
+        <td><span class="pill known">Already-known</span></td>
+        <td>Csak a klasszifikáció</td>
+      </tr>
+      <tr>
+        <td><span class="pill invalid">Invalid-evidence</span></td>
+        <td>Csak a klasszifikáció</td>
+      </tr>
+      <tr>
+        <td><span class="pill oow">Out-of-window</span></td>
+        <td>Csak a klasszifikáció (a long-disconnect log <em>nem</em> a response része)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 20px;">
+    <div class="compare-card forbidden">
+      <span class="tag">Tilos response payloadban</span>
+      <h3>Mit NEM tartalmaz</h3>
+      <ul>
+        <li>Parent-missing reason</li>
+        <li>Aktuális FR9 validation stage (Stored / Connected / Active)</li>
+        <li>Rejection reason</li>
+        <li>Log record reference</li>
+        <li>Bármilyen leíró diagnosztikai payload</li>
+      </ul>
+    </div>
+    <div class="compare-card allowed">
+      <span class="tag">Engedélyezett (csak Accepted-new)</span>
+      <h3>Mi szerepelhet maximum</h3>
+      <ul>
+        <li>FR12 single support üzenet (ha eligibility teljesül)</li>
+        <li>FR13 single re-disszemináció tx (ha mempool feltétel + active-promotion teljesül)</li>
+        <li>FR45 single újonnan létrehozott blokk (ha a node a következő creator FR44 szerint, és FR45 trigger feltételek teljesülnek)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h4>FR10 minimal-response convention</h4>
+    <p>Az FR10 a tágabb minimal-response konvenció (FR10) része: az API válaszok szigorúan annyi információt hordoznak, amennyi a hívó funkcionális szükséglete — sem többet, sem kevesebbet. Diagnosztika és hibakeresés <strong>strukturált logokon</strong> keresztül történik, nem a response payloadon át.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">8</span>Caller contract — closed set</h2>
+  <p class="lead">A hívók nem észlelhetnek a fenti zárt halmazon kívüli klasszifikációt. Ez egyszerűsíti a hívó-oldali kódot: nincs <code>UnknownOutcome</code> branch, nincs default case, nincs error path.</p>
+
+  <div class="closed-set-banner">
+    <span class="icon">🔒</span>
+    <div>
+      <h4>Closed enumeration</h4>
+      <p>Az 5 outcome kimerítő — a hívó-oldali state machine pontosan öt ágat tartalmaz (Accepted-new, Already-known, Invalid-evidence, Out-of-Snake-Chain-Window, Deferred), és az FR-szerződés szerint új outcome <strong>nem</strong> jelenhet meg verzió-frissítés nélkül.</p>
+    </div>
+  </div>
+
+  <div class="success-box">
+    <h4>Tervezési előnyök</h4>
+    <p>• <strong>Hívó-oldali egyszerűség</strong>: <code>match outcome</code> 4 ággal — nincs default branch.</p>
+    <p>• <strong>Kompatibilitási szerződés</strong>: új outcome bevezetése major version bump — a meglévő hívók nem törnek el észrevétlenül.</p>
+    <p>• <strong>Tesztelhetőség</strong>: minden outcome külön egységként tesztelhető.</p>
+    <p>• <strong>Replay-determinizmus</strong>: a zárt halmaz garantálja, hogy a klasszifikáció reprodukálható.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">9</span>Összefoglaló — FR10 a teljes intake folyamatban</h2>
+  <p class="lead">Az FR10 az első kapu az intake felületen: minden bejövő blokk klasszifikáció után más-más útvonalon halad tovább.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph TB
+    Sub([Caller submits block<br/>radio / local / egyéb]) --> FR10[FR10 classification]:::core
+
+    FR10 --> AN[Accepted-new]:::accepted
+    FR10 --> AK[Already-known]:::known
+    FR10 --> Inv[Invalid-evidence<br/>4 alkategória]:::invalid
+    FR10 --> OOW[Out-of-Window<br/>FR60]:::oow
+
+    AN --> Store[ADR-004 store]:::action
+    Store --> FR9[FR9 staged<br/>validation]:::action
+    AN -.opcionális.-> FR12[FR12 support<br/>üzenet]:::option
+    AN -.opcionális.-> FR13[FR13 re-disszemináció<br/>tx]:::option
+    AN -.opcionális.-> FR45[FR45 újonnan<br/>létrehozott blokk]:::option
+
+    AK --> NoOp[silent no-op]:::noop
+    Inv --> Reject[reject, NEM stored]:::reject
+    OOW --> Reject2[reject, NEM stored]:::reject
+    OOW -.forward case.-> Log[long-disconnect-detected<br/>structured log FR60]:::log
+
+    classDef core fill:#fff7ed,stroke:#ea580c,stroke-width:3px
+    classDef accepted fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef known fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+    classDef invalid fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef oow fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef action fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef option fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px,stroke-dasharray:5
+    classDef noop fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px
+    classDef reject fill:#fee2e2,stroke:#ef4444,stroke-width:1px,stroke-dasharray:5
+    classDef log fill:#fef3c7,stroke:#f59e0b,stroke-width:1px,stroke-dasharray:5
+    </div>
+  </div>
+
+  <div class="key-points">
+    <h3>FR10 lényege egy oldalban</h3>
+    <ul>
+      <li><strong>5-ös zárt halmaz</strong>: Accepted-new, Already-known, Invalid-evidence, Out-of-Snake-Chain-Window, Deferred — pontosan ennyi és nem több.</li>
+      <li><strong>Deferred</strong>: új outcome — Tier 1 / Tier 2 átment, de az FR9 block-creation pacing rule miatt Tier 3 soft-fail; a response <code>remaining_wait_time</code>-ot tartalmaz, a caller (radio layer) timer event-tel re-trigger-eli. NEM FR5 deletion.</li>
+      <li><strong>Determinisztikus</strong>: azonos block bytes + azonos autoritatív állapot = azonos kimenet.</li>
+      <li><strong>Transport-független</strong>: radio layer vagy local interface eredete nem befolyásolja a kimenetet.</li>
+      <li><strong>Accepted-new feltétele</strong>: parsolható, nem ismert (FR11), nem out-of-window (FR60), nincs FR16 exact-evidence.</li>
+      <li><strong>Already-known idempotens</strong>: nem re-stored, nem re-advanced, nem forward-olt.</li>
+      <li><strong>Invalid-evidence 4 alkategória</strong>: parsing fail, direct-extension signature, chain-config mismatch, FR16 egyéb (FR7/FR56/FR68).</li>
+      <li><strong>Out-of-window 2 set</strong>: forward (long-disconnect log) + backward (silent reject).</li>
+      <li><strong>Minimal response (FR10)</strong>: csak az outcome; Accepted-new esetén opcionálisan FR12 support + FR13 re-disszemináció + FR45 újonnan létrehozott blokk (ha a node a következő creator FR44 szerint, és FR45 trigger feltételei teljesülnek). Bármely részhalmazuk együtt is megjelenhet.</li>
+      <li><strong>Closed-set caller contract</strong>: hívó-oldali kód 4 ággal, nincs default branch.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Forrás: <code>_bmad-output/planning-artifacts/prd.md</code> · Functional Requirement FR10 · MoonBlokz Blockchain Module
+</footer>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#fff7ed',
+      primaryTextColor: '#1e293b',
+      primaryBorderColor: '#ea580c',
+      lineColor: '#64748b',
+      secondaryColor: '#fef3c7',
+      tertiaryColor: '#f1f5f9',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    },
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { useMaxWidth: true, mirrorActors: false },
+    state: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Story 8.6 mutation run — 2026-12-13 12:36:38
+# blockchain fcabc05, configuration d03ce86; each mutant applied by exact replacement, the full suite run (cargo test --lib --no-default-features --features schnorr,block-size-2015, without -q), the source restored from a backup with a fresh mtime and byte-compared
+
+M1 KILLED — open-run gate removed: api::tests::switch::fr23_local_failures_keep_the_candidate, api::tests::switch::fr23_restore_failure_on_the_new_branch_reenters_collecting, api::tests::switch::fr23_signature_prepass, api::tests::twin_producer::no_creation_inside_the_nodes_own_run
+M2 KILLED — fact term removed from creation_instant: api::tests::pacing::a_full_sibling_is_promoted_and_the_held_one_connected, api::tests::pacing::of_two_held_siblings_the_best_is_released_and_the_other_connected, api::tests::switch::fr22_non_triggers_compare_nothing, api::tests::twin::a_failed_read_holds_and_deletes_nothing, api::tests::twin_producer::a_held_twin_makes_the_fact_block_due_at_once, api::tests::twin_producer::the_intake_storing_the_twin_returns_at_now
+M3 KILLED — scan fact_unique check removed: api::tests::twin_producer::a_recorded_conflict_is_not_due_again, api::tests::twin_producer::the_producer_is_deterministic_and_the_gate_reopens, api::tests::twin_producer::the_producer_records_a_twin_fact_block
+M4 KILLED — round boundary off by one: api::tests::twin_producer::a_late_conflict_is_built_penalty_only_at_s_plus_h, api::tests::twin_producer::a_round_is_recorded_before_a_penalty_only_conflict
+M5 KILLED — self-support not stored: api::tests::twin_producer::a_twin_run_holds_its_replays_until_the_package_is_complete, api::tests::twin_producer::the_tick_builds_the_fact_block_then_self_supports_then_closes_the_run, api::tests::twin_producer::the_producer_records_a_twin_fact_block, api::tests::twin_producer::the_producer_is_deterministic_and_the_gate_reopens
+M5p KILLED — self-support signed before the send: api::tests::twin_producer::a_twin_run_holds_its_replays_until_the_package_is_complete, api::tests::twin_producer::the_producer_records_a_twin_fact_block, api::tests::twin_producer::the_tick_builds_the_fact_block_then_self_supports_then_closes_the_run, api::tests::twin_producer::the_producer_is_deterministic_and_the_gate_reopens
+M6 KILLED — top_allowed false in the builder: api::tests::twin_producer::the_tick_builds_the_fact_block_then_self_supports_then_closes_the_run, api::tests::twin_producer::the_producer_is_deterministic_and_the_gate_reopens, api::tests::twin_producer::the_producer_records_a_twin_fact_block
+M7 KILLED — twin Hold removed from approval_step: api::tests::twin_producer::a_twin_run_holds_its_replays_until_the_package_is_complete
+M8 KILLED — match ignores the payload hash: api::tests::twin_producer::a_near_miss_proof_is_verified_in_full_and_refused
+M8p KILLED — match ignores bit 5: api::tests::twin_producer::a_verified_twin_spares_the_proof_verification
+M9 KILLED — DEC-474 reverted (proof header vs the active twin): api::tests::twin_producer::an_approved_round_proving_a_third_twin_lifts_the_hold
+M10 KILLED — D5 order inverted (penalty-only first): api::tests::twin_producer::a_round_is_recorded_before_a_penalty_only_conflict, api::tests::twin_producer::a_late_conflict_is_built_penalty_only_at_s_plus_h, api::tests::twin_producer::of_two_rounds_the_lower_sequence_is_recorded_first
+M10p KILLED — highest s first among rounds: api::tests::twin_producer::a_round_is_recorded_before_a_penalty_only_conflict, api::tests::twin_producer::of_two_rounds_the_lower_sequence_is_recorded_first
+M11 KILLED — forged-sibling deletion skipped: api::tests::twin_producer::a_forged_twin_is_deleted_by_the_tick_and_arms_nothing_again
+M12 KILLED — D6 fact-block room check removed: tests::the_block_size_limit_holds_an_evidence_fixed_part_one_late_entry_and_a_fact_block
+M13 KILLED — Tier 1 proof bound back to 1..=4: api::tests::fact::tier1_refuses_a_malformed_proof_or_repeated_members, api::tests::twin_producer::the_producer_records_a_twin_fact_block
+M14 KILLED — scan filter back to 1..=4: api::tests::twin_producer::the_producer_records_a_twin_fact_block
+M15 KILLED — RunContent check removed: api::tests::twin_producer::a_deviation_run_refuses_padding_at_a_non_obligated_position, api::tests::twin_producer::a_twin_run_refuses_padding_at_a_non_obligated_position
+M16 KILLED — RunContent at an obligated position: api::tests::crediting::a_replay_block_inside_a_run_credits_the_proposer, api::tests::evidence::a_failed_restore_in_the_evidence_check_reenters_at_the_root, api::tests::evidence::a_failed_restore_in_the_pass_marks_no_reentry, api::tests::evidence::a_switch_to_an_evidence_below_the_old_head, api::tests::evidence::a_window_read_fault_in_the_pass_is_local, api::tests::evidence::an_aborted_switch_restores_an_open_run …
+restored-all
+
+19/19 killed
+
+=== Code-review fixes (2026-12-13) — sources backed up, byte-compared and restored with a fresh mtime after each run
+R1a  create_own_block: FactSkipped → Refused (no fall-through)          killed by a_memberless_round_falls_through_to_the_ordinary_block (twin_producer.rs:810)
+R1b  creation_instant: fact term re-armed after FactSkipped              killed by a_memberless_round_falls_through_to_the_ordinary_block (At(now) loop)
+P2   self_support_due: approval_live() check removed                      killed by an_active_evidence_at_the_own_position_ends_the_self_support_term
+F16a Tier 1 proof bound back to 1..=4 (staged_validation.rs)             killed by the_other_side_converges_on_the_fact_proving_fact_round
+F16b approved_against always false                                       killed by the_other_side_converges_on_the_fact_proving_fact_round
+5/5 killed

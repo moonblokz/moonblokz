@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR51 – UTXO carry-forward replay</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#d1fae5', primaryTextColor:'#064e3b', primaryBorderColor:'#10b981', lineColor:'#064e3b', secondaryColor:'#a7f3d0', tertiaryColor:'#ecfdf5'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(6,78,59,0.25);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.1em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #064e3b;
+    border-bottom: 3px solid #10b981;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #047857; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #064e3b, #10b981);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR51)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #d1fae5;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #ecfdf5; color: #064e3b; font-weight: 700; }
+  tr:nth-child(even) td { background: #f0fdf4; }
+  code {
+    background: #ecfdf5;
+    color: #064e3b;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #10b981;
+    background: #ecfdf5;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout strong { color: #064e3b; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #d1fae5;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.trigger { background: #d1fae5; color: #065f46; }
+  .badge.rule { background: #fef3c7; color: #92400e; }
+  .badge.invariant { background: #dbeafe; color: #1e40af; }
+  .badge.exception { background: #fce7f3; color: #9d174d; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #ecfdf5 0%, white 100%);
+    border: 1px solid #d1fae5;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #064e3b; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #d1fae5, transparent); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR51 – UTXO carry-forward replay</h1>
+  <div class="subtitle">A snake_chain ablakból kihulló blokk még el nem költött UTXO-jainak megőrzése zero-input komplex tranzakcióval, custodian-fee csökkentéssel, önmagát kitisztító mechanizmussal.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    Amikor egy UTXO outputokat tartalmazó tranzakciós blokk éppen kihullani készül az active-chain ablakból, a blockchain modul a blokk spent-bit vektorának olvasásával (ADR-016, Algorithm 12) azonosítja a még el nem költött outputokat: minden olyan output, amelynek bitje 0, egy carry-forward-ra kötelezett unspent UTXO. A modul a head-en egy zero-input komplex tranzakció kibocsátását ütemezi, amelynek outputjai megfelelnek ezeknek az UTXO-knak. Minden carry-forward-olt UTXO összege a konfigurált custodian fee-vel csökken; amelyik UTXO összege a custodian fee alá esne, azt nem visszük tovább, hanem eldobjuk. Az ismételt carry-forward emiatt önmagát tisztítja ki: minden megőrzési lépés szigorúan a custodian fee-vel csökkenti a túlélő carry-forward-olt UTXO-t, így a megmaradt carry-forward-only maradék végül eltűnik ahelyett, hogy örökké halmozódna. A pakolás optimalizálása érdekében a modul legfeljebb <code>n</code> egymást követő, hamarosan kihulló blokk túlélő UTXO-it egyetlen carry-forward tranzakcióba összevonhatja, ahol <code>n</code> egy konfigurált paraméter, a <code>MAX_BLOCK_SIZE</code> korlát mellett. Miután a carry-forward tranzakció bekerült egy head blokkba, a kihulló blokk spent-bit vektora a blokkal együtt felszabadul. A carry-forward tranzakciót tartalmazó blokk a <code>MAX_BLOCK_SIZE</code>-ig kitölthető rendes mempool tranzakciókkal az FR45 content-assembly prioritási szabálya szerint. Szavazat-kredit kivétel: a zero-input UTXO carry-forward tranzakciók szavazat-semlegesek — a <code>vote</code> mezőjük nem ad semmilyen <code>vote_scale</code> kreditet az FR37 (2)-es lépésében a node-onkénti vote-pontszámokhoz, a mező értékétől függetlenül. Ez megakadályozza, hogy ugyanaz az eredeti vote-szándék többször számolódjon, miközben ugyanazt az UTXO outputot újra és újra továbbvisszük a snake_chain ablakon át.
+  </div>
+</div>
+
+<h2>1. A trigger: tail-imminent kihullás</h2>
+<div class="section">
+  <p>Az FR51 carry-forward kötelezettség akkor lép életbe, amikor egy konkrét feltétel együttese teljesül egy aktív-ablakon belüli blokkra:</p>
+  <ul>
+    <li><span class="badge trigger">trigger</span> A blokk az active-chain ablakból <strong>éppen kihullani készül</strong> (tail-imminent: legközelebbi tail-advance ciklusban kívül kerül a <code>W</code> ablakon).</li>
+    <li><span class="badge trigger">trigger</span> A blokk <strong>UTXO outputokat tartalmaz</strong> – azaz olyan tranzakciók outputjait, amelyek a chain UTXO-modelljében nyilvántartott elköltetlen kimeneteket termeltek.</li>
+    <li><span class="badge trigger">trigger</span> Léteznek olyan outputok, amelyek <strong>spent-bit vektorában a megfelelő bit 0</strong> (még senki sem költötte el őket).</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>Kapcsolódás más replay-kötelezettségekhez (FR49, FR50):</strong> Az FR51 a snake_chain ablakból kihulló információ harmadik replay-osztálya. Az FR49 a chain-config állapotot, az FR50 a balance állapotot, az FR51 pedig az <em>elköltetlen UTXO-kat</em> menti át a head-re. Mindhárom közös strukturális motívuma: <em>az ablakból kihulló tartalom releváns része ütemezett head-tranzakcióvá válik</em>, hogy minden node ki tudja számolni a chain állapotát kizárólag az ablakban lévő blokkokból.
+  </div>
+
+  <h3>1.1 A trigger működési vázlata</h3>
+  <div class="mermaid">
+graph TD
+    A[Active-chain window<br/>tail-imminent block B] --> B{B contains<br/>UTXO outputs?}
+    B -->|nem| Z[Nincs carry-forward<br/>akció]
+    B -->|igen| C[Olvasd B<br/>spent-bit vektorát<br/>ADR-016, Algorithm 12]
+    C --> D{Minden output<br/>spent-bit ellenőrzés}
+    D -->|spent bit = 1| E[Elköltött UTXO<br/>kihagy]
+    D -->|spent bit = 0| F[Még el nem költött<br/>UTXO – carry-forward<br/>jelölt]
+    F --> G{amount > custodian_fee?}
+    G -->|nem| H[Eldob<br/>amount ≤ fee]
+    G -->|igen| I[Carry-forward<br/>amount := amount – fee]
+    I --> J[Ütemezd zero-input<br/>komplex tranzakció<br/>kibocsátását a head-en]
+  </div>
+</div>
+
+<h2>2. Spent-bit vektor olvasása (ADR-016, Algorithm 12)</h2>
+<div class="section">
+  <p>A blokk minden UTXO outputjához tartozik egy bit a blokk <strong>spent-bit vektorában</strong>. A bit jelentése:</p>
+  <table>
+    <thead>
+      <tr><th>Bit érték</th><th>Jelentés</th><th>FR51 kezelés</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>1</code></td><td>Az output már elköltött (egy későbbi blokkbeli tranzakció input-referenciájában szerepelt).</td><td>Kihagyjuk – <strong>nem</strong> kerül carry-forward outputba.</td></tr>
+      <tr><td><code>0</code></td><td>Az output még nem elköltött (élő UTXO).</td><td>Carry-forward jelölt – tovább kell vinni a custodian fee csökkentés és a min-küszöb után.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Forrás:</strong> A spent-bit vektor szerkezetét és karbantartását az <strong>ADR-016</strong> rögzíti, az aktualizálás algoritmusa az <strong>Algorithm 12</strong>. Az FR51 csak a vektor <em>olvasását</em> írja elő a tail-imminent fázisban – a vektor adott állapotát a megelőző blokkok beemelése (input-referenciáik feldolgozása) építette fel.
+  </div>
+
+  <div class="callout info">
+    <strong>Felszabadulás:</strong> „Miután a carry-forward tranzakció bekerült egy head blokkba, a kihulló blokk spent-bit vektora a blokkal együtt felszabadul.” Tehát a vektor élettartama pontosan addig tart, amíg a blokk maga az ablakban van – nincs külön perzisztens spent-bit tár az ablakon kívülre.
+  </div>
+</div>
+
+<h2>3. Custodian fee és a self-clearing tulajdonság</h2>
+<div class="section">
+  <p>Minden továbbvitt UTXO új <code>amount</code>-ja:</p>
+  <p style="text-align:center; font-size:1.1em; background:#ecfdf5; padding:12px; border-radius:8px; border:1px solid #d1fae5;"><strong><code>amount_új := amount_régi − custodian_fee</code></strong></p>
+
+  <h3>3.1 Eldobási küszöb</h3>
+  <ul>
+    <li>Ha <code>amount_régi ≤ custodian_fee</code> → az UTXO <strong>eldobódik</strong>, nem szerepel a carry-forward output-listájában.</li>
+    <li>Ha <code>amount_régi &gt; custodian_fee</code> → továbbvitelre kerül a redukált összeggel.</li>
+  </ul>
+
+  <h3>3.2 Miért „self-clearing”?</h3>
+  <p>Minden carry-forward lépés <strong>szigorúan csökkenti</strong> minden túlélő UTXO összegét egy fix, konfigurált <code>custodian_fee</code>-vel. Ha egy UTXO-t soha nem költenek el külső tranzakcióval, és csak a carry-forward mechanizmus tartja életben, akkor:</p>
+  <ol>
+    <li>Minden <code>W</code> ablakhossz alatti tail-advance-nél az összege <code>custodian_fee</code>-vel csökken.</li>
+    <li>Véges sok lépés után <code>amount ≤ custodian_fee</code> lesz.</li>
+    <li>Ekkor az eldobási küszöb miatt <strong>végleg eltűnik</strong> a chain-ből.</li>
+  </ol>
+  <p>Ezzel megakadályozzuk, hogy a soha el nem költött, de minden ablakváltáskor továbbcipelt „residue UTXO-k” örökké halmozódjanak és blokkhelyet fogyasszanak.</p>
+
+  <h3>3.3 Önmagát kitisztító ciklus (állapotdiagram)</h3>
+  <div class="mermaid">
+stateDiagram-v2
+    [*] --> UTXO_initial
+    UTXO_initial --> Carry1: tail-imminent<br/>amount := A0 - fee
+    Carry1 --> Carry2: tail-imminent<br/>amount := A1 - fee
+    Carry2 --> CarryK: tail-imminent<br/>amount := Ak - fee
+    CarryK --> Discarded: Ak le fee<br/>eldobas
+    Discarded --> [*]: onmagat kitisztitja
+    Carry1 --> Spent: kulso koltes
+    Carry2 --> Spent: kulso koltes
+    CarryK --> Spent: kulso koltes
+    Spent --> [*]: normal fogyasztas
+  </div>
+
+  <div class="callout warn">
+    <strong>Számszerű példa:</strong> Legyen <code>custodian_fee = 10</code> és egy UTXO induló összege <code>A₀ = 47</code>. Carry-forward sorozata külső költés nélkül:
+    <code>47 → 37 → 27 → 17 → 7</code> → <em>eldobás</em>, mert <code>7 ≤ 10</code>. Tehát 5 ablakváltás után a residue UTXO megszűnik. Akkor is megszűnik, ha közben más carry-forward forrásból merülne föl ugyanennek a logikai értéknek a „klónja” – a fee egységesen alkalmazódik.
+  </div>
+</div>
+
+<h2>4. Zero-input komplex tranzakció a head-en</h2>
+<div class="section">
+  <p>A carry-forward tranzakció szerkezete:</p>
+  <table>
+    <thead><tr><th>Mező</th><th>Tartalom</th><th>Megjegyzés</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>type</code></td>
+        <td>komplex (multi-output)</td>
+        <td>A komplex tranzakciós formátumot használja, hogy egyszerre több UTXO output kibocsátható legyen.</td>
+      </tr>
+      <tr>
+        <td><code>inputs</code></td>
+        <td><strong>üres</strong> (zero-input)</td>
+        <td>Nincs forrás-UTXO referencia – a kibocsátott UTXO-k jogalapja maga a carry-forward kötelezettség az ablakból kihulló blokk(ok)ra hivatkozva.</td>
+      </tr>
+      <tr>
+        <td><code>outputs</code></td>
+        <td>1 output minden túlélő UTXO-hoz</td>
+        <td>Címzett ugyanaz, mint az eredetiben; <code>amount</code> az eredeti mínusz custodian_fee.</td>
+      </tr>
+      <tr>
+        <td><code>vote</code></td>
+        <td>tetszőleges érték</td>
+        <td><strong>Vote-neutral</strong> – a mező értéke nem számít FR37 (2) szempontjából (lásd 7. szakasz).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Ütemezés:</strong> A tranzakciót a modul a <strong>head-re</strong> ütemezi – konkrétan a következő head blokkba, amely a tail-advance esemény körül készül. A pontos blokkba helyezést az FR45 content-assembly végzi.
+  </div>
+</div>
+
+<h2>5. Acceptance-time validation invariant — védelem a "pénz a semmiből" ellen</h2>
+<div class="section">
+  <div class="callout danger">
+    🚫 <strong>Kritikus invariáns:</strong> egy zero-input UTXO carry-forward tranzakció csak akkor fogadható el az aktív láncon, ha a hordozó head blokk acceptance-e <strong>egyidejűleg leejt egy konkrét tail blokkot</strong> az ablakból, és a carry-forward tranzakció <strong>minden outputja megfeleltethető</strong> az adott dropping tail blokk egy ténylegesen unspent UTXO-jának. Enélkül a mechanizmus alkalmas lenne arra, hogy "pénzt teremtsen a semmiből" — érvénytelen UTXO output-okat hozzon létre, amiknek nincs forrása.
+  </div>
+
+  <h3>5.1 Validation feltételek (mind teljesülnie kell)</h3>
+  <ol>
+    <li><span class="badge rule">(i)</span> A head blokk acceptance-e <strong>pontosan 1 blokkal</strong> léptetni a tailt.</li>
+    <li><span class="badge rule">(ii)</span> A kieső tail blokk maga is <strong>transaction block</strong> (<code>payload_type=1</code>), amely UTXO output-okat hordoz.</li>
+    <li><span class="badge rule">(iii)</span> A carry-forward tranzakció output-jai (<code>recipient_node_id</code>, <code>amount + custodian_fee</code> párokként) <strong>byte-azonosan</strong> egyeznek a dropping tail blokk unspent UTXO output-jaival (<code>recipient_node_id</code>, <code>amount</code> párok), ahogy az FR34 <code>utxo_unspent_bitfield</code>-ből kiolvasható.</li>
+    <li><span class="badge rule">(iv)</span> A discard-below-fee szabály <strong>szimmetrikusan</strong> alkalmazva: bármely unspent UTXO, amelynek <code>amount ≤ custodian_fee</code>, kihagyandó a carry-forward output-jaiból (sender és validator ugyanúgy).</li>
+    <li><span class="badge rule">(v)</span> A carry-forward tranzakció <strong>nem tartalmaz extra output-ot</strong> a dropping tail blokk unspent UTXO-in túl.</li>
+  </ol>
+
+  <div class="callout danger">
+    ⚠️ <strong>Sértés esetén:</strong> bármely (i)–(v) feltétel megsértése <strong>exact evidence of invalidity per FR5</strong> — a blokk elutasításra kerül az intake során. Ez a strukturális védelem a UTXO output szintetizálás (pénzteremtés) ellen.
+  </div>
+</div>
+
+<h2>6. Tartalom-összeállítás: a maradék tölthető rendes mempool tx-szel (de NEM registration tx-szel)</h2>
+<div class="section">
+  <p>A carry-forward tranzakciót tartalmazó head blokk <strong>nem kizárólag</strong> carry-forward tartalmú:</p>
+  <ul>
+    <li><span class="badge rule">szabály</span> A blokk a <code>MAX_BLOCK_SIZE</code>-ig <strong>kiegészíthető</strong> rendes mempool tranzakciókkal.</li>
+    <li><span class="badge rule">szabály</span> A kiegészítés sorrendje és prioritása az <strong>FR45 content-assembly szabálya</strong> szerint történik.</li>
+    <li><span class="badge rule danger">tiltás</span> A blokk <strong>NEM tartalmazhat registration tranzakciót</strong> (<code>type=2</code>). Ez az FR6 / FR9 Tier 1 <em>registration / complex-transaction mutual-exclusivity</em> invariáns következménye: a carry-forward tranzakció maga is komplex (<code>type=3</code>), és egy transaction block nem keverhet <code>type=2</code> + <code>type=3</code> tartalmat.</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>FR45 prioritási sor (emlékeztető):</strong> A replay-kötelezettségek (chain-config FR49, balance FR50, UTXO carry-forward FR51) magasabb prioritású blokk-tartalom, mint a rendes mempool tx-ek. Amennyiben még marad hely, a mempool tx-ek a kiválasztási rendjük szerint töltik a blokkot — de <strong>registration tx-eket kiszűrve</strong>.
+  </div>
+</div>
+
+<h2>7. Vote-credit kivétel: szavazat-semleges tranzakciók</h2>
+<div class="section">
+  <p>Az FR51 explicit megfogalmazza, hogy a zero-input UTXO carry-forward tranzakciók <strong>vote-neutrálisak</strong>:</p>
+
+  <table>
+    <thead><tr><th>Szempont</th><th>Carry-forward tx (FR51)</th><th>Rendes komplex tx</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>vote</code> mező értéke</td>
+        <td>Lehet bármi (akár 1 is)</td>
+        <td>Lehet bármi</td>
+      </tr>
+      <tr>
+        <td>FR37 (2): <code>vote_scale</code> kredit hozzáadása node-vote scoreshoz</td>
+        <td><strong>Nem ad</strong> kreditet</td>
+        <td>Hozzáad <code>vote × vote_scale</code> kreditet</td>
+      </tr>
+      <tr>
+        <td>Miért?</td>
+        <td>Ugyanaz az eredeti vote-szándék ne számolódjon többször, miközben ugyanaz az UTXO output ismételten továbbvitelre kerül a snake_chain ablakon át.</td>
+        <td>Friss vote-szándékot képvisel</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout danger">
+    <strong>Indoklás (PRD):</strong> „Ez megakadályozza, hogy ugyanaz az eredeti vote-szándék többször számolódjon, miközben ugyanazt az UTXO outputot újra és újra továbbvisszük a snake_chain ablakon át.” Más szóval: ha egy UTXO carry-forward-on keresztül <code>k</code>-szor regenerálódik, akkor a hozzá kapcsolt vote nem szorzódik fel <code>k</code>-szor – ami egy kritikus invariáns a vote-score becsléshez.
+  </div>
+
+  <div class="callout info">
+    <strong>Hivatkozás:</strong> A pontos vote-akkumulációs lépést az <strong>FR37 (2)</strong> rögzíti – az FR51 csak a <em>kivételt</em> hivatkozza, a teljes szabály ott van leírva.
+  </div>
+</div>
+
+<h2>8. Élettartam diagram: egy UTXO útja a chainben</h2>
+<div class="section">
+  <p>Időtengely mentén nézve, az UTXO „születéstől halálig”:</p>
+  <ol>
+    <li><strong>Születés</strong> – egy normál tranzakció outputjaként, ablakon belüli blokkban. Spent-bit = 0.</li>
+    <li><strong>Aktív életszakasz</strong> – elköltheti egy következő blokk input-referenciája. Ha igen, spent-bit → 1, ezzel a UTXO „fogyott”.</li>
+    <li><strong>Tail-imminent állapot</strong> – ha a szülő blokk éppen kihullik az ablakból és spent-bit még mindig 0:
+      <ul>
+        <li>Custodian fee levonása.</li>
+        <li>Ha az új <code>amount ≤ 0</code> az eldobási küszöb miatt → <strong>eldobás</strong>.</li>
+        <li>Egyébként <strong>carry-forward</strong> a head zero-input komplex tx output-listájába.</li>
+      </ul>
+    </li>
+    <li><strong>Felszabadulás</strong> – a kihulló blokk és spent-bit vektora együtt szabadul fel, miután a carry-forward tx beépült.</li>
+    <li><strong>Újra-aktív életszakasz</strong> – a head blokkban lévő carry-forward output ugyanúgy elkölthető bármely későbbi tranzakció által, mint a normál UTXO – csak <code>custodian_fee</code>-vel csökkentett értékkel.</li>
+    <li><strong>Végül</strong> – vagy elköltődik (normál fogyasztás), vagy „residue”-ként annyiszor halad át carry-forward-on, hogy az összege <code>custodian_fee</code> alá esik és eldobódik (self-clearing).</li>
+  </ol>
+
+  <h3>8.1 Élettartam-diagram</h3>
+  <div class="mermaid">
+flowchart TD
+    Birth[Születés<br/>normál tx output<br/>spent-bit = 0]:::birth
+    Birth --> Alive{Aktív életszakasz<br/>elköltődik?}
+    Alive -->|igen — input-ként<br/>egy későbbi tx-ben| Spent[Spent-bit = 1<br/>UTXO fogyott]:::spent
+    Spent --> End1([Vége])
+    Alive -->|nem — a szülő blokk<br/>tail-imminent lett| Eval{amount − custodian_fee<br/>≥ 0?}
+    Eval -->|nem — amount ≤ fee| Discard[Eldobás<br/>self-clearing]:::discard
+    Discard --> Release[Szülő blokk + spent-bit<br/>vector felszabadítva]:::release
+    Release --> End2([Vége])
+    Eval -->|igen| Carry[Carry-forward output<br/>head zero-input komplex tx-ben<br/>amount := amount − custodian_fee]:::carry
+    Carry --> Release
+    Release --> Alive2{Carry-forward output<br/>új aktív életszakasz<br/>elköltődik?}
+    Alive2 -->|igen — input-ként| Spent
+    Alive2 -->|nem — újra tail-imminent| Eval
+
+    classDef birth fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef spent fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef discard fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef release fill:#e5e7eb,stroke:#6b7280,color:#374151
+    classDef carry fill:#fef3c7,stroke:#d97706,color:#78350f
+  </div>
+  <div class="callout info">
+    💡 A diagram a két <em>kilépési útvonalat</em> mutatja: <strong>elköltés</strong> (spent-bit = 1, fogyasztás) vagy <strong>self-clearing</strong> (residue annyiszor megy carry-forward-on, hogy az amount a fee alá esik). Mindkettő végén a szülő blokk és spent-bit vector együtt szabadul fel.
+  </div>
+</div>
+
+<h2>9. Invariánsok és határfeltételek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>Invariáns</th><th>Tartalom</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="badge invariant">I-1</span> Konzervatív lefedés</td>
+        <td>Minden ablakon belüli, spent-bit=0 outputot, amelynek szülőblokkja éppen kihull, vagy a carry-forward tx tartalmaz, vagy az eldobási küszöb miatt törlünk – semmi nem marad „lebegve”.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">I-2</span> Szigorú monoton fee-csökkenés</td>
+        <td>Egy túlélő residue UTXO összege minden carry-forward lépésnél <code>custodian_fee</code>-vel csökken (sosem nő, sosem azonos).</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">I-3</span> Méretkorlát</td>
+        <td>A carry-forward tranzakció + bármilyen mempool feltöltés &le; <code>MAX_BLOCK_SIZE</code> a head blokkban.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">I-4</span> 1:1 tail-drop mapping</td>
+        <td>Egyetlen carry-forward tranzakció <strong>pontosan 1</strong> dropping tail blokk unspent UTXO-it tartalmazza (NINCS coalescing több blokkból).</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">I-5</span> Vote-semlegesség</td>
+        <td>FR37 (2): a carry-forward tx <code>vote</code> mezője nem ad <code>vote_scale</code> kreditet, függetlenül az értékétől.</td>
+      </tr>
+      <tr>
+        <td><span class="badge invariant">I-6</span> Felszabadítási sorrend</td>
+        <td>A kihulló blokk spent-bit vektora csak akkor szabadulhat fel, miután a carry-forward tx beemelődött egy head blokkba.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>10. Magas UTXO-terhelés és saturation viselkedés</h2>
+<div class="section">
+  <p>Az FR51 közvetlenül kapcsolódik az <strong>FR52</strong>-ben leírt saturation viselkedéshez. Az FR52 explicit kijelenti, hogy semmilyen különleges saturation-jelzést, mempool-backpressure-t, vagy replay-deferral mechanizmust <strong>nem</strong> alkalmaz a chain:</p>
+  <ul>
+    <li>Magas UTXO-terhelésnél a head blokkok sora <em>kvázi kizárólag</em> replay tartalommal teli lehet (FR49 + FR50 + FR51 kombinációja).</li>
+    <li>Ilyenkor a mempool tovább fogad új tx-eket (FR14), de azok lehet, hogy csak később kerülnek blokkba.</li>
+    <li><strong>A saturation állapotát az FR51 önmagát kitisztító mechanizmusa oldja fel:</strong> a residue UTXO-k a custodian_fee miatt fokozatosan eltűnnek, és újra felszabadul blokkkapacitás a mempool tx-ek számára.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Tervezési filozófia:</strong> Nincs külön „saturated” mód, nincs külön státusz-jelentés. A self-clearing matematikai garancia <em>az</em> a mechanizmus, ami biztosítja a terheléses állapotok feloldódását.
+  </div>
+</div>
+
+<h2>11. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR14</strong></td><td>Mempool admisszió – a carry-forward tx-eket nem a mempool állítja elő, hanem a blockchain modul ütemezi a head-re; a mempool admissziós szabály nem változik FR51 miatt.</td></tr>
+      <tr><td><strong>FR21 / FR22</strong></td><td>Snake_chain és blokk-struktúra – a spent-bit vektor a blokkkal együtt él és szűnik meg.</td></tr>
+      <tr><td><strong>FR37</strong></td><td>Vote-akkumuláció (step 2) – az FR51 kifejezetten kivételt képez a <code>vote × vote_scale</code> kreditre.</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Content-assembly prioritás – meghatározza a replay-tartalom (FR49/50/51) elsőbbségét és a mempool-tölés sorrendjét.</td></tr>
+      <tr><td><strong>FR49</strong></td><td>Chain-config replay – párhuzamos replay-családjáé az ablakból kihulló konfig-elemekre.</td></tr>
+      <tr><td><strong>FR50</strong></td><td>Balance replay – párhuzamos replay az ablakból kihulló balance állapotra; FR50 trigger-2 (spacing-driven smoothing) szintén tail-imminent jellegű.</td></tr>
+      <tr><td><strong>FR52</strong></td><td>Saturation viselkedés – FR51 self-clearing tulajdonsága az alapja az FR52 emergent saturation feloldódásának.</td></tr>
+      <tr><td><strong>FR55</strong></td><td>Mempool admisszió a feed-oldalon – nem módosul FR51 miatt.</td></tr>
+      <tr><td><strong>FR56</strong></td><td>Fixált <code>custodian_fee</code> érték – ezt a paramétert használja FR51 minden carry-forward kimenet csökkentésére.</td></tr>
+      <tr><td><strong>FR57</strong></td><td>UTXO szabványos kezelés – FR51 nem deviál; csak speciálisan zero-input-os kimenet-generálást ad hozzá.</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Replay determinizmus – FR51 működésének minden node-on bit-azonos eredményt kell adnia a determinisztikus szabályok alapján.</td></tr>
+      <tr><td><strong>ADR-016 / Algorithm 12</strong></td><td>Spent-bit vektor formátum és karbantartás; FR51 csak olvassa a vektort tail-imminent fázisban.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>12. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🎯 Cél</h4>
+      <p>Az ablakból kihulló blokk még el nem költött UTXO-it megőrizni a head-en, hogy ne tűnjenek el az aktív állapotból a window slidinggal együtt.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📥 Trigger</h4>
+      <p>Tail-imminent blokk, amely UTXO outputokat tartalmaz; a spent-bit vektorban legalább egy 0-bit.</p>
+    </div>
+    <div class="summary-card">
+      <h4>⚙️ Mechanizmus</h4>
+      <p>Zero-input komplex tranzakció a head-re, outputjai a túlélő UTXO-k, mindegyik <code>amount − custodian_fee</code> értékkel.</p>
+    </div>
+    <div class="summary-card">
+      <h4>♻️ Self-clearing</h4>
+      <p>A folyamatos fee-csökkentés véges sok lépés alatt eldobási küszöb alá viszi a residue UTXO-kat, így nem halmozódnak örökké.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Pénz a semmiből tilos</h4>
+      <p>Acceptance-time validation: carry-forward output-ok kizárólag dropping tail blokk unspent UTXO-iból származhatnak; (i)–(v) feltétel mind teljesül, vagy a blokk FR5 invalid.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🪶 Vote-neutral</h4>
+      <p>FR37 (2): a carry-forward tx <code>vote</code> mezője nem ad <code>vote_scale</code> kreditet — a redundáns vote-számolás elkerüléséhez.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧩 FR45 content-assembly</h4>
+      <p>A carry-forward tx-et tartalmazó head blokk a <code>MAX_BLOCK_SIZE</code>-ig kiegészíthető rendes mempool tx-szel az FR45 prioritás szerint — DE registration tx-eket kizárva (<code>type=2</code> + <code>type=3</code> mutex).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚿 Felszabadítás</h4>
+      <p>A kihulló blokk spent-bit vektora csak a carry-forward tx beemelődése után szabadul fel – együtt a blokkal.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR51 a snake_chain replay-családjának harmadik tagja:</strong> FR49 (chain-config), FR50 (balance), FR51 (UTXO). A három közös motívuma, hogy az aktív ablakból kihulló információ releváns részét a head-re mentik, így minden node kizárólag az ablakban lévő blokkokból tudja rekonstruálni a chain állapotát. Az FR51 egyedi sajátosságai: spent-bit vektor olvasása, zero-input komplex tranzakció, custodian-fee redukció + eldobási küszöb (self-clearing), acceptance-time validation a "pénz a semmiből" ellen (1:1 tail-drop mapping), no-registration-mixing tartalom-szabály, és a vote-semlegesség FR37 (2)-höz.</p>
+</div>
+
+</body>
+</html>

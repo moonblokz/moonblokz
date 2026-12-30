@@ -1,0 +1,705 @@
+# generated: 2026-06-24 12:14 CEST
+# project: moonblokz
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: "{project-root}/_bmad-output/implementation-artifacts"
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog -> in-progress: Automatically when first story is created (via create-story)
+#   - in-progress -> done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+
+generated: 2026-06-24 12:14 CEST
+last_updated: 2026-12-29
+project: moonblokz
+project_key: NOKEY
+tracking_system: file-system
+story_location: "{project-root}/_bmad-output/implementation-artifacts"
+
+development_status:
+  epic-1: done
+  1-1-chain-types-three-type-model: done
+  1-2-blockchain-crate-scaffold-and-memory-model: done
+  1-3-trait-seams-config-stub-init-params-replay-seam: done
+  1-4-walking-skeleton-boot-genesis-block-0-one-query: done
+  epic-1-retrospective: done
+
+  epic-2: done
+  2-1-mempool-crate-compacted-storage-contract: done
+  2-2-randomized-capacity-pressure-eviction: done
+  epic-2-retrospective: done
+
+  epic-3: done
+  3-1-vote-engine-crate-forward-vote-accumulation: done
+  3-2-reversible-vote-state-undo-balance-block-seeding: done
+  3-3-next-creator-selection-creator-order-projection: done
+  epic-3-retrospective: done
+
+  epic-4: done
+  4-1-bounded-block-tree-metadata-duplicate-detection-index: done
+  4-2-staged-validation-status-model-tier-1-intake-gating: done
+  4-3-block-intake-classification-out-of-window-chain-config-silent-discard: done
+  4-4-chain-heads-tip-tracking-parent-recovery-bounded-eviction: done
+  epic-4-retrospective: done
+
+  epic-5: done
+  5-1-lifecycle-state-machine-init-paths-collecting-not-ready-gating: done
+  5-2-dominant-chain-acquisition-stopping-conditions-candidate-selection: done
+  5-3-processing-pass-forward-state-reconstruction: done
+  5-4-full-chain-validation-invariants-ready-transition: done
+  5-5-atomic-recovery-working-set-rollback-bounded-deletion-and-reversion: done
+  5-6-moonblokz-vm-bytecode-engine-and-toolchain: done
+  5-7-configuration-crate-and-chain-config-payload-envelope: done
+  5-8-blockchain-configuration-integration-retire-fixed-stub: done
+  5-9-chain-config-commitment-content-signature-tentative-load-durable-lock: done
+  5-10-restart-equivalence-rebuild-from-durable-blocks: done
+  5-11-active-chain-window-capacity-split: done
+  5-12-chain-info-space-getchaininfo-chain-derived-program-inputs: done
+  5-13-config-bearing-fr2-candidates: done
+  epic-5-retrospective: done
+
+  # Story 9.1 runs ahead of Epic 6 (Epic 5 retro, 2026-10-09): 6.1 and 6.4 need its S_tail.
+  # Epic 6 reconciliation pass (2026-10-09): order 9.1 -> 6.0 -> 6.1 ...; 6.0 is the
+  # Ready-state forward-extension driver (Project Lead decision R1, epics.md Epic 6 header).
+  9-1-snake-chain-window-mechanics-tail-drop-preservation-binding: done
+
+  epic-6: done
+  # 6.8 runs before 6.0 (create-story 6.0, 2026-10-10): ADR-016 sequence-indexed UTXO input (D25).
+  6-8-adr-016-sequence-indexed-utxo-input-wire-format-resolution: done
+  # 6.11 runs right after 6.8 and before 6.0 (DEC-132, 2026-10-18): available-UTXO bits + Tier-1 UTXO-output cap.
+  6-11-available-utxo-bitfield-tier1-utxo-output-cap: done
+  6-0-ready-state-active-head-forward-extension: done
+  6-1-branch-value-computation-incremental-maintenance: done
+  6-2-active-branch-re-evaluation-trigger-two-stage-deviation-scoring: done
+  6-3-reversible-chain-switch-reconciliation-backward-rollback-forward-replay-state-coherence: done
+  # 6.14 runs right after 6.3 (DEC-204, 2026-10-29): horizon retention, H configuration, W + H readiness (moved from 9.7).
+  6-14-verification-horizon-retention-h-configuration-w-plus-h-readiness: done
+  # 6.15 runs next, before 6.4's dev-story (Project Lead, 2026-11-10): u32 W / H / block size, block size as chain parameter + build capacity.
+  6-15-protocol-sizing-u32-window-horizon-block-size-build-capacity: done
+  6-4-adr-015-deterministic-subgroup-selection-endorsement-eligibility-support-message-emission: done
+  6-5-support-message-intake-classification-relay-dissemination: done
+  # 6.16 runs next, before 6.6's dev-story (Project Lead, 2026-11-14): k256 Schnorr + DEC-194, zkcrypto BLS, allocating backends removed.
+  6-16-crypto-backends-for-the-node-k256-schnorr-dec-194-zkcrypto-bls: done
+  # 6.17 split off 6.16 (Project Lead, 2026-11-16): BLS on the chain. Runs before 6.6 (Project Lead, 2026-11-17), after
+  # the D7 hardware timing run: 6.6 then builds the evidence block on the derived layouts, BLS accumulation included.
+  6-17-bls-on-the-chain-backend-derived-wire-layouts-signature-scheme-parameter-bls-rp2040-profiles: done
+  6-6-proposer-side-support-accumulation-approval-evidence-replay-precedence-pacing: done
+  # 6.7 create-story (2026-11-17..19): D1–D8 ratified (clean slots K = H + config check 21, creator side 8.3 / 9.4 / 8.5). Dev-story starts with the KB ratification PR.
+  6-7-incoming-approval-evidence-validation: done
+  # 6.18 added 2026-11-19 (Project Lead, proposal-api-module-split.md D1–D4): api.rs split into child modules, no behaviour change; runs right after the 6.7 PRs merge.
+  # 6.18 create-story (2026-11-19): measured 85 pub(super), 102 shared test fixtures; D5 (a) one tests/fixtures.rs and D6 (a) //! headers ratified by the Project Lead the same day.
+  6-18-api-module-split-child-modules-no-behaviour-change: done
+  # 6.9 create-story (2026-11-19): D1–D4 ratified (a): backend-inherent load_private_key, crate-private ControlRecord,
+  # node boot handoff → new Epic 12 Story 12.1 (AR12 bridge), storage docs/prd.md mirror synced.
+  6-9-signing-key-boundary-storage-control-plane-split: done
+  # 6.10 create-story (2026-11-19): D1–D5 ratified (a): Tier-1 block #0 shape, amount free, seq 0/1 bound both ways;
+  # intake signature for #0; #1 keys on seq 1 + chain-config; #0 tx signatures verified. Dev-story starts with the KB PR.
+  6-10-received-genesis-shape-content-match-checks: done
+  # 6.12 / 6.13 added 2026-10-22 (DEC-162..165): twin-block (same-parent equivocation) handling.
+  # 6.12 create-story (2026-11-20): D1–D4 (a), D5 (b), D6 (a), D7 (a) ratified. Dev-story starts with the KB PR: 90 B preimage (header without
+  # signature ‖ SHA-256(payload)); twin derived at the FR22 site, no new state; hold in compare_and_switch's candidate loop;
+  # prevention → 8.3; intake detection → 6.13, FR57 guard → 9.6, FR40 disputed → 10.1.
+  6-12-twin-blocks-signature-preimage-prevention-detection-hold: done
+  # 6.13 create-story (2026-11-20): D1 (a) and D5 (e) ratified; D2–D4, D6–D9 under review. D1 splits the epic story:
+  # 6.13 = consumer (type 5, I-43/I-44, FR72, hold lift); new 6.19 = producer (detection, twin vote, 0x0A, accumulation, builder).
+  # D5 (e): FR72 = vote reset + H-long credit drop, no creation / A exclusion (amends DEC-165, DEC-175, DEC-185).
+  # proposal-twin-resolution.md ACCEPTED (2026-11-21): fact block on own branch opens a run + approval round, grace retries, shared per-round
+  # twin subgroup; no 6.19 (producer in 8.3 / 8.4 / 8.5). Story file rewritten 2026-11-21; D11 (fact block carries its ranked subgroup)
+  # and D12 (retries are ordinary deviations) ratified; D6 (d) (16-bit filter of c in BlockEntry padding, read-confirmed on wide-id builds; no cap)
+  # ratified 2026-11-22; D8 (a) ratified 2026-11-22. All decisions settled; dev-story starts with the KB PR (branch story-6-13-twin-evidence in info holds the AGENTS.md rule).
+  6-13-twin-verdict-evidence-block-equivocation-penalty: done
+  epic-6-retrospective: done
+
+  # Epic 6 retrospective (2026-11-23, DEC-285): Story 12.1 runs next, ahead of Epic 7, once the Project Lead has created the
+  # moonblokz-node-runtime + moonblokz-node-rp2040 GitHub repositories (DEC-288); then the Epic 7 epic-start reconciliation pass (DEC-119) before 7.1's create-story.
+
+  # Epic 7 reconciliation pass (2026-11-25): epics.md Epic 7 header "Epic-start reconciliation", E7-1..E7-16 + per-story notes;
+  # deferred-work.md "Owner triage — Epic 7 reconciliation pass". All E7-1..E7-16 ratified 2026-11-25 (DEC-303..317; DEC-318 AVAILABLE_UTXO_BYTES = 4 on 2026-11-26; KB: info PR #94,
+  # draft). 7.1 retitled (DEC-303): input signatures + FR34 audit. Order 7.1 → … → 7.6, 7.6 before 8.5. Next: create-story 7.1.
+  # Open items ratified 2026-11-26 (DEC-319..328). Chores now: restart count (O-048), forbid(unsafe_code), footprint VM gate; before Epic 8:
+  # 6.7 branch review; before the Epic 12 radio story: MBCFG tag, rp2040 storage repair, restart mitigation ruling.
+  # DEC-329 (FR26 relay narrowing: verify supporters at p − 1 when the deviation is held as a sibling) is placed at the Epic 8 pass, before 8.5.
+  # 7.1 create-story (2026-11-26): D1–D6 RATIFIED (DEC-330..335). D1 (b): DEC-308 stands for every complex tx; the FR51 obligation reads the
+  # dropping block (none when every unspent output ≤ custodian fee). D2 preimage in chain-types; D3 resolve→verify→spend; D4 trusted below-anchor
+  # signature; D5 bit-6 skips verify only; D6 invalid UTXO address = accepted burn. Dev-story starts with the KB PR (Task 0) after #94 merges.
+  epic-7: done
+  # 7.1 dev 2026-11-26: input signatures (DEC-196/331..334), DEC-308, DEC-330 tail read, DEC-318 4-byte bitfield (-16 800 B RAM; margins
+  # 20 469 / 21 309 / 19 677 B). Draft PRs: chain-types #13, configuration #12, blockchain #46, node-runtime #2, node-rp2040 #3; KB #94.
+  # 7.1 code review 2026-11-26: 2 decisions (custodian-fee binding deferred to 7.2; AC4b end-to-end tests built), 12 patches applied,
+  # 2 pre-existing deferred; tests 596 per scheme.
+  7-1-complex-transaction-input-signatures-fr34-projection-audit: done
+  # 7.2 create-story (2026-11-26..27): D1 RATIFIED (b) (DEC-336): DEC-184 split off into the new Story 7.7, right after 7.2, before 8.5.
+  # D2 RATIFIED (c′) (DEC-337): reset + hold at 0 for min(H, 255) blocks, no creator-order / A exclusion (a vote model showed the exclusion changes nothing
+  # outside zero-vote states; W diverges window-anchored joiners). D3 RATIFIED (a) (DEC-338): engine-owned u8 hold count (+MAX_NODES B).
+  # D4 RATIFIED (a) (DEC-339): one s − H header read. D5 RATIFIED (a) (DEC-340): a window-anchored pass serves no chain-info; a chain-info-bound
+  # parameter in the step is checks-only, never an applied amount. D6 RATIFIED (a) (DEC-341): ID 28 literal-only (APPLIED_AMOUNT_IDS).
+  # D7 RATIFIED (b) (DEC-342): the liveness credit skips u at its own deviation block (run interval → 7.7 note). All decisions settled;
+  # dev-story starts with the KB PR (Task 0).
+  # 7.2 dev 2026-11-27: KB #96, draft PRs configuration #13, vote #12, blockchain #47; 607 / 71 / 72+31 tests per scheme; no static RAM,
+  # flash +692..732 B, bls-min-sig peak +8 B (margins 20 469 / 21 299 / 19 677 B). Review page story-7-2-review.html.
+  # 7.2 code review 2026-11-27: decision 1 → the blockchain suite runs at the default vote_interest 50 (Project Lead); 669 closed by argument;
+  # 10 patches applied, 2 deferred (vote apply cost → Epic 12 radio timing; IntegrityFailure arm → O-026). Tests 607 / 71 / 72+32 per scheme.
+  # 2026-11-27 after the review: vote_interest sweep → default 100 (DEC-343), on the same 7.2 PRs (configuration #13, blockchain #47, KB #96).
+  7-2-incremental-projection-maintenance-creator-crediting: done
+  # 7.7 added 2026-11-26 (7.2 D1 (b), DEC-336); shape 7.2 D2 (c′) / D3 (a) (DEC-337 / DEC-338): late-node reset + hold at 0 for min(H, 255) blocks.
+  # 7.7 create-story (2026-11-27): D1 RATIFIED (d) (DEC-344): u is the late list's first entry, reset by e from its listed value and held
+  # with the others; only evidence blocks open a hold (the create-story's (a), hold u from d, reversed). D3 RATIFIED (DEC-345): config check 20
+  # reserves one late entry. D2 RATIFIED (a) (DEC-346): the exit block s − L reaches the engine as a second BlockView.
+  # D4 RATIFIED (c) (DEC-347): Tier 3 accepts exactly n = r_eff signers (closes O-049). All decisions settled; KB: info PR #97 (draft).
+  # Dev-story starts with Task 0 (the KB PR).
+  # 7.7 dev 2026-11-27: draft PRs configuration #14, vote #13, blockchain #48, KB #97; tests 616 / 78 / 72+32 per scheme; static RAM
+  # +1 000 / 264 / 216 B, peaks −8 / +32 / 0 B, margins 19 479 / 20 995 / 19 461 B; 17/17 mutants killed. Review page story-7-7-review.html.
+  # 7.7 code review 2026-11-27: decision 1 (a) → DEC-348 (HoldCountOutOfRange local); 10 patches applied, 2 deferred (listed() framing cost →
+  # Epic 12 timing; corrupt exit slot → O-026), 15 dismissed. Tests 616 / 78 / 72+32 per scheme.
+  # 7.7 merged 2026-11-27: configuration #14 (c661386), vote #13 (f03bf82), blockchain #48 (f8aa51c), KB #97 (bbb7014); story branches deleted.
+  7-7-late-node-penalty-reset-hold-at-zero: done
+  # 7.3 create-story (2026-11-27): D1–D7 RECOMMENDED, awaiting ratification. D1 (a) exact anchor-bounded window duplicate scan, no new state
+  # (amends DEC-307's filter); D2 (a) intake = the shared step dry-run for h + 1 + exact inverse, cheap-first precedence; D3 (a) the mempool
+  # link moves here from 7.4 (FR31 add, FR33 refusal, key search); D4 (a) registered key → Already-confirmed iff same new_node_id;
+  # D5 (a) spent UTXO → Deferred; D6 (a) complex key without input signatures; D7 (a) fee / price failure at intake → Rejected.
+  # 11 KB divergences listed for the Task 0 KB PR. D1 RATIFIED (a) → DEC-349; D2 RATIFIED (a) + signature-first refinement → DEC-350; D3 RATIFIED (a) → DEC-351
+  # (mempool as a Blockchain field, two capacity const generics); D4 RATIFIED (b) → DEC-352 (registered key → Already-confirmed).
+  # D5 RATIFIED (a) → DEC-353 (spent UTXO → Deferred, signature first, scan only when every UTXO bit is 0). Next register numbers DEC-355, O-050.
+  # D6 RATIFIED (c) → DEC-354: balance-only complex key = ordered balance inputs without signatures / outputs; UTXO-bearing = exact bytes.
+  # D7 RATIFIED (a) → DEC-355 (fee / price failure Rejected; watermark before price). D8 RATIFIED → DEC-356 (2026-11-28): a registration carries
+  # anchor_sequence (+4 B, wire change; every mempool entry expires within W). All decisions settled; dev-story starts with Task 0 (KB PR).
+  # Next register numbers DEC-357, O-050.
+  # CODE REVIEW 2026-11-28: RD1 (a)+addendum → DEC-357 (future refs judged in full, > h+W Rejected); RD2 (a) → DEC-358 (registration mempool key + sponsor);
+  # RD3 (a) → DEC-359 (node-cap reason, distinct UTXO inputs at Tier 1); RD4.1/4.2 → DEC-360; RD4.3 (c′) → DEC-361 (H-zone UTXO content Deferred). Next register numbers DEC-362, O-050.
+  # 7.3 merged 2026-11-28: KB #98 (b9784d3), blockchain #49 (a353036), with the configuration, chain-types, mempool, node-runtime and node-rp2040 PRs
+  # (line added at the Epic 7 retrospective; the dev / merge comment was missing).
+  7-3-ready-state-transaction-intake-classification: done
+  # 7.4 create-story (2026-11-28): D1–D7 RECOMMENDED, awaiting ratification. D1 (a) step (2) = the Already-confirmed relation (registration by key
+  # alone); D2 (a) step (3) = the block rule for h + 1 (not S_tail), blockchain predicate over a crate remove_where, stored expiry dropped (IndexEntry 24 B,
+  # −1 024 B); D3 (a) verified bit = intake dry-run Ok, consulted in every Ready Tier-3 derivation, cleared at each undo; D4 (a) hooks at commit_block /
+  # undo_committed_block, expiry at completion incl. the restore, no journal; D5 (a) competing UTXO variant stays (DEC-354); D6 (a) ordinary entries stay
+  # ordinary across a switch; D7 (a) TopNIter strict-successor iteration. Open PL question: DEC-361 as FR14's third named exception.
+  # D1 RATIFIED (a) → DEC-362; D2 RATIFIED (a) → DEC-363 (representation choice: S_tail = s − W in every reachable Ready state, DEC-209). 
+  # D3 RATIFIED (a) → DEC-364 (verified bit at Accepted, cleared at every undo, consulted in every Ready Tier-3 derivation). 
+  # D4 RATIFIED (a) → DEC-365 (hooks at commit_block / undo_committed_block, expiry at completion incl. the restore, no journal).
+  # D5 RATIFIED (c) → DEC-366 (the competing UTXO variant stays, marked Deferred at step (2)). 
+  # D6 RATIFIED (a) → DEC-367 (ordinary entries stay ordinary across a switch). 
+  # D7 RATIFIED (a) → DEC-368 (TopNIter strict-successor). All decisions settled; dev-story starts with Task 0 (KB PR). Next DEC-369, O-050.
+  # DEC-361 → FR14's third named exception RATIFIED → DEC-369 (wording only, Task 0 PR). Next DEC-370, O-050.
+  # 7.4 dev 2026-11-28: draft PRs mempool #7, blockchain #50, KB #99; tests 687 / 40 per scheme; static RAM −1 024 B (mempool 23 280 B),
+  # node peaks unchanged, margins 21 032 / 22 228 / 21 014 B; 21/24 mutants killed (3 equivalent). Review page story-7-4-review.html.
+  # 7.4 code review 2026-11-28..29: RD1 (a) → DEC-370 (re-add skips a held key); 10 patches applied, 2 deferred (7.5), 21 dismissed.
+  # Tests 689 / 40 per scheme. Next register numbers DEC-371, O-050.
+  # 7.4 merged 2026-11-29: mempool #7 (99ef88d), blockchain #50 (fd59398), KB #99 (046b659); story branches deleted.
+  7-4-mempool-drive-add-on-accept-chain-change-reconciliation: done
+  # 7.5 create-story (2026-11-29): D1–D8 RECOMMENDED, awaiting ratification. D1 (a) FR15 once per receive_block call at its root, flagged by
+  # step (3); D2 (a) intake's chain half without the window scan (step-(2) invariant); D3 (b) scan-pending bit (free in padding), rescan + late
+  # step-(2) removal; D4 (a) verified bit for Deferred entries whose signatures all verified, NONE_REF guard dropped; D5 (a) no time budget;
+  # D6 (a) FR13 strict fee-per-byte, whole-block size fit, own-first; D7 (a) the unused root prng field → redissemination stream (−8 B);
+  # D8 (a) support wins, FR13 skipped in that call.
+  # D1 RATIFIED (a) → DEC-371. D2 RATIFIED (a) → DEC-372. D3 RATIFIED (b) → DEC-373. D4 RATIFIED (a) → DEC-374. D5 RATIFIED (a) → DEC-375. D6 RATIFIED (a′) → DEC-376 (FR45 greedy-turn size test,
+  # references below the block, content class, replay never a comparison basis). D7 RATIFIED (S1–S7) → DEC-377 (one 32 B node seed,
+  # SHA-256 sub-seeds, key + RoscRng in production, replay in tests only; built in 7.5). D8 RATIFIED (a) → DEC-378.
+  # All decisions settled; dev-story starts with Task 0 (KB PR). Next register numbers DEC-379, O-050.
+  # 7.5 dev 2026-11-29: KB #100, draft PRs mempool #8, blockchain #51, node-runtime #4, node-rp2040 #5; tests 703 / 42 per scheme;
+  # 24/24 mutants killed; margins 20 938 / 22 082 / 20 898 B (peaks +56 / +104 / +80 B, the boot-path seed); blockchain Miri gate now
+  # needs RUSTFLAGS='--cfg sha2_backend="soft"' (init hashes, DEC-377; AGENTS.md updated). Review page story-7-5-review.html.
+  # 7.5 code review 2026-11-29: RD1 (a′) → DEC-379 (FR13 dry-runs the chosen candidate; invalid → no addendum, marked Deferred);
+  # RD2 (a) → DEC-380 (UTXO-output cap on the greedy turn); P1–P13 applied, 21 dismissed; 1 pre-existing deferred (UTXO-only
+  # complex vote target unchecked → PL). Tests 711 / 42 per scheme; 31/31 mutants killed; after the review RAM / peaks / margins
+  # unchanged, node flash +1 484 / +60 / +1 636 B (the FR15 pass linked through initialize_from_storage, P2).
+  # Post-review (PL): the UTXO-only complex vote-target check built → DEC-381 (blockchain e8fa444; 713 tests per scheme).
+  # Post-review (PL): a refused FR13 candidate gives way to another draw → DEC-382 (amends DEC-379; blockchain e0107de; 714 tests).
+  # Miri gate back to plain `cargo +nightly miri test init_` (blockchain .cargo/config.toml, cfg(miri) soft sha2; 44d31d2).
+  # Next register numbers DEC-383, O-050.
+  # 7.5 merged 2026-11-29: mempool #8 (b69f8fd), blockchain #51 (2c44778), node-runtime #4 (7d4ce4d), node-rp2040 #5 (d9128ba),
+  # KB #100 (9023f84); story branches deleted. Post-review extras merged with it: DEC-381 (UTXO-only vote target), DEC-382 (FR13 retry),
+  # node_seed in the runtime, the Miri cfg(miri) config, FR13's kept signature report. Next register numbers DEC-383 (reserved: 7.8), O-050.
+  7-5-deferred-transaction-re-evaluation-re-dissemination-addendum: done
+  # 7.6 create-story (2026-11-29): D1–D4 RECOMMENDED, awaiting ratification (→ DEC-384..387; DEC-383 stays reserved for 7.8).
+  # D1 (a) one byte-level per-block delta (mined + replay reward, genesis mint, carry-forward outputs − registration prices −
+  # unspent of block s − W, the logical window), shared by commit / undo / walk; D2 (a) maintained in complete projections only,
+  # every Ready entry recounts in build_active_set's walk, a window-anchored pass's exact seed checks recount at the tip, no flag;
+  # D3 (a) below-head = walk ≤ H deltas per evaluation, nothing carried (amends DEC-317), read failure local; D4 (a) wrapping u64.
+  # Chain-info ID 2 allocated + served together. 11 KB divergences for Task 0. Next register numbers after ratification DEC-388, O-050.
+  # D1 RATIFIED (a) → DEC-384 (2026-11-29).
+  # D5 added 2026-11-30, RECOMMENDED (a) → DEC-388: vote_seeded_below true for every node when p − W ≥ a + H (FR50), fixing DEC-262's "always" zone;
+  # next register numbers after ratification DEC-389, O-050.
+  # D5 RATIFIED (a) → DEC-388 (2026-11-30).
+  # D2 RATIFIED (a) → DEC-385 (2026-11-30).
+  # D3 RATIFIED (a) → DEC-386 (2026-11-30).
+  # D4 RATIFIED (f) → DEC-387 (2026-11-30): u128 internal total, checked; exposed min(total, u64::MAX); +8 B. All decisions settled;
+  # dev-story starts with Task 0 (KB PR). DEC-389 = Story 7.9's addition. Next register numbers DEC-390, O-050.
+  # 7.6 dev 2026-11-30: KB #101, draft PRs configuration #16, blockchain #52; tests 724 per scheme (73 / 33 configuration); mutation 24/25;
+  # Blockchain +16 B (u128), node flash +3 640 / +3 528 / +3 604 B, peaks 0 / +208 / +8 B (initialize_from_storage), margins 20 922 / 21 806 / 20 872 B.
+  # Dev finding (on DEC-384, raise at code review): the creator term follows the credit's seeded condition (node #0 unseeded on an
+  # FR50-incomplete segment made a byte-only undo underflow and block a switch). Review page story-7-6-review.html.
+  # 7.6 code review 2026-11-30: RD1 (a) → DEC-390 (ID 2 served like ID 1; a failed Ready-entry walk re-enters); RD2 (a) → DEC-391
+  # (the creator term is the whole FR36 credit, counted when it applies); RD3 → DEC-392 (no 8.5 precondition; 9.3 / 9.5 close the
+  # residuals); P1–P17 applied, 6 deferred, 9 dismissed. Tests 728 per scheme, mutation 29/31; bls-min-sig peak +408 B (re-entry path).
+  # Follow-up (PL): DEC-393 supersedes DEC-391 — FR50 covers node #0, the seeded condition served only an invalid fixture (reverted, fixtures fixed).
+  # 7.6 PRs marked ready for review 2026-11-30: configuration #16 (405bf3d), blockchain #52 (cca69c2), KB #101 (0f2e0f9).
+  # 7.6 merged 2026-11-30: configuration #16 (b2e04af), blockchain #52 (96399b9), KB #101 (40f6b7e); story branches deleted local + origin.
+  # Next register numbers DEC-394, O-050.
+  7-6-circulating-currency-chain-info: done
+  # 7.8 added 2026-11-29 (Project Lead, after the 7.5 code review): Deferred-first FR33 eviction — victim order non-own Deferred →
+  # non-own ordinary → own Deferred → own ordinary; a non-own Deferred arrival never displaces an ordinary entry. Rule ratified;
+  # register as DEC-383 at Task 0. After the 7.5 merge; independent of 7.6 / Epic 8.
+  # 7.8 create-story (2026-11-30): D1–D2 RECOMMENDED, awaiting ratification. D1 (a) → DEC-394: a Deferred arrival evicts as it goes,
+  # no feasibility pre-check (as DEC-082's drawn arrival); D2 (a): re-adds stay Deferred arrivals as ratified, with two consequences
+  # written into DEC-383 (walk order: a refused re-add while the forward walk later frees room; the initializer keeps its own copy,
+  # a UTXO-only complex tx may be lost network-wide); (b) would be DEC-395. Mempool crate only + blockchain tests (2 updated, 1 new).
+  # Next register numbers after ratification DEC-395 (or DEC-396 with D2 (b)), O-050.
+  # D1 RATIFIED (a) → DEC-394; D2 RATIFIED (a) → folded into DEC-383 (2026-11-30). All decisions settled;
+  # dev-story starts with Task 0 (KB PR). Next register numbers DEC-395, O-050.
+  # 7.8 dev 2026-11-30: KB #102, draft PRs mempool #9 (155b8d5), blockchain #53 (fce0a3a, tests only); tests 52 / 730 per scheme;
+  # 13/13 mutants killed; static RAM and peaks unchanged, node flash +20 B, margins 20 922 / 21 556 / 20 872 B. Review page story-7-8-review.html.
+  # 7.8 code review 2026-11-30: RD1 (c) → DEC-395 (a Deferred arrival is own only by a signer relation; settle_deferred restores the full DEC-081 class on
+  # promotion); 23 patches applied (mempool d27505d, blockchain 3e8b6b2, KB d071428), 0 deferred, 8 dismissed; 56 / 730 tests per scheme, mutation 21/21;
+  # node flash +108 / +108 / +100 B vs main, RAM / peaks unchanged. PRs marked ready for review 2026-11-30: KB #102 (d071428), mempool #9 (d27505d), blockchain #53 (3e8b6b2). Next register numbers DEC-396, O-050.
+  # 7.8 merged 2026-11-30: KB #102 (5a31994), mempool #9 (4539e85), blockchain #53 (e1c581d); story branches deleted local + origin.
+  7-8-deferred-first-fr33-capacity-eviction: done
+  # 7.9 added 2026-11-30 (Project Lead, from the 7.6 create-story discussion): at the end of a window-anchored FR3 pass, before Ready,
+  # re-check exactly the evidence / twin-fact blocks the pass trusted only for the vote / roster / key condition while p − W ≥ a (bit 6
+  # left unset as the pending mark, no new state). After 7.6 (currency walk + D2 recount); position relative to 8.5 open (PL).
+  # 7.9 create-story (2026-11-30): D1–D3 RECOMMENDED, awaiting ratification. F1: the epic's end-of-pass rewind from `top` makes only
+  # one vote verdict exact — an omitted, non-reset above-proposer node (stepping back is exact up to a node's first reset; listed
+  # values come from the evidence's own list); D1 (e) = (a) + that omission check, considered, not recommended (2026-12-01).
+  # F2: the vote-independent half (A', m, signers, keys, currency, aggregate; twin rule 6 under the carried j) is exact at the block's own
+  # step once p − W ≥ a. D1 (a) → DEC-396: split DEC-262 — window/roster gate the check, the vote condition only step 3 (supersedes
+  # DEC-389's shape); D2 (a) → DEC-397: per-node late-value check where the votes are unknown; D3 (a): now, before Epic 8.
+  # D4 (added 2026-12-01, PL request; a reset at or after a + H fixes a vote): RECOMMENDED (d) — DEC-177 unchanged, no deterministic gain
+  # (worst case and DEC-388's bound unchanged); its rejection joins DEC-396; (a) would be DEC-398 + AC10 / Task 2b.
+  # Blockchain only (api/evidence.rs, api/fact.rs) + tests + KB. Next register numbers after ratification DEC-398, O-050.
+  # 7.9 RATIFIED 2026-12-01 (PL): D1 (a) → DEC-396 (D3 (a), D4 (d) folded in), D2 (a) → DEC-397; dev-story started.
+  # 7.9 dev 2026-12-01: KB #103, blockchain #54 (75f7f4e), drafts; 737 tests per scheme; 15/15 mutants; node flash +180 / +172 / +164 B,
+  # RAM unchanged, peaks 0 / +24 / 0 B (judge_evidence frame), margins 20 922 / 21 526 / 20 872 B. Review page story-7-9-review.html.
+  # 7.9 code review 2026-12-01: RD1 (a) → DEC-398 (late-list structure + carried twin round bounds, without votes); 16 patches applied
+  # (blockchain d5b0f1c, KB 19f8baf), 1 deferred (FR50-incomplete segments → 9.3), 3 dismissed; 740 tests per scheme; mutation 25/27 (2 equivalent);
+  # node flash +344 / +356 / +348 B vs main, RAM unchanged, peaks 0 / +32 / 0 B, margins 20 922 / 21 516 / 20 872 B. PRs marked ready for review 2026-12-01: KB #103 (19f8baf), blockchain #54 (d5b0f1c).
+  # Next register numbers DEC-399, O-050.
+  # 7.9 merged 2026-12-01: KB #103 (80891dc), blockchain #54 (f00d8af); PR bodies updated to the final state; story branches deleted local + origin.
+  7-9-exact-recheck-of-pass-trusted-evidence-before-ready: done
+  # 7.10 added 2026-12-01 (Project Lead, terminology review): KB-only terminology and notation unification; D1–D7 RATIFIED 2026-12-01
+  # (fixed symbols W, H, S_head, S_tail, D, a; PRD notation legend, h removed, f, t_exp; DEC-n instead of story labels in KB prose; story-file
+  # conventions in project-context.md; Collecting / Processing / Ready phase; "approval evidence", "exact evidence of invalidity"; word list;
+  # terminology-check.py). Register on Task 0: DEC-399 (story + D1–D7; Story 6.1 D8 is already DEC-149). Next free after Task 0: DEC-400, O-050.
+  # 7.10 dev 2026-12-01: KB #104 (draft, 54 commits); terminology-check.py 1286 → 0 retired forms, self-test 47/47; anchor links 0 broken;
+  # two independent diff reviews applied (42 wording findings). DEC-400 not needed (Story 6.1 D8 = DEC-149). Review page story-7-10-review.html.
+  # Twin round index k aligned in the code: blockchain #55, chain-types #15 (drafts). Next register numbers DEC-400, O-050.
+  # 7.10 accepted by the PL 2026-12-01 ("mehet", undecided list included); KB #104 marked ready for review. Done after merge + cleanup.
+  # 7.10 code review 2026-12-01: three layers over KB #104, blockchain #55, chain-types #15; D8–D11 RATIFIED (VM stack effects in words; retired forms
+  # only in the glossary and DEC-399; AR-021 wording stays; code twin comments follow the notation), 12 patch groups applied, 9 dismissed;
+  # checker hardened (78/78), 1597 → 0 retired forms; all three PRs ready for review. Next register numbers DEC-400, O-050.
+  # 7.10 merged 2026-12-01: KB #104 (1eb35c5), blockchain #55 (b8aa168), chain-types #15 (f2b6a96); story branches deleted local + origin.
+  7-10-kb-terminology-and-notation-unification: done
+  # Epic 7 retrospective 2026-12-01 (epic-7-retro-2026-12-01.md): D1–D3 RATIFIED → DEC-400 (ratified chores get sprint-status keys),
+  # DEC-401 (Story 12.3 RP2040 timing bench before Epic 8; DEC-319 count + ruling move into it), DEC-402 (test ledger at dev-story completion).
+  # KB PR epic-7-retro (register). Next: chore round DEC-325/326/327 → Epic 8 epic-start pass → 12.3 → 8.1 create-story. Next register numbers DEC-403, O-050.
+  epic-7-retrospective: done
+
+  # Epic 8 epic-start reconciliation pass 2026-12-01 (DEC-119, Epic 7 retro action 1): epics.md Epic 8 section reconciled against PRD,
+  # register and main (blockchain abcf4e0 …); E8-1..E8-13 RECOMMENDED, awaiting Project Lead ratification; deferred-work owner triage appended.
+  # E8-1..E8-13 RATIFIED 2026-12-01 (Project Lead, "mind mehet") → DEC-403..413, O-050 (E8-11 no new decision); unowned 573 → 8.5, 858 → 8.3.
+  # KB PR #107 merged 2026-12-01 (bc0f07b); branch deleted local + origin. Next: 12.3 create-story (gains DEC-413's items), then 8.1. Next register numbers DEC-414, O-051.
+  epic-8: done
+  # 8.1 create-story 2026-12-03 (title per DEC-403: "Sequence Ceiling on Every Creation Path"; baselines blockchain 455fb70, info c427805):
+  # F1 `post_deviation_header` builds a u32::MAX header at tip u32::MAX − 1 (confirmed) and `next_block`'s ceiling branch has no test; F2 six unchecked
+  # `+ 1`s on stored entries, none reachable; F3 the ceiling has a trigger side (an FR46 busy loop if only builders refuse); F4 the W6 window-anchored
+  # join shifts to the ceiling (offset ≡ 0 mod 6). D1 RATIFIED (a) 2026-12-03 → DEC-433 (rule + shared constant in snake_chain.rs); D2 RATIFIED (a) → DEC-434 (keep the `+ 1`s, invariant on insert_at);
+  # D3 RATIFIED (a) → DEC-435 (trigger side → 8.3 / 8.4 AC notes); D4 RATIFIED (a) → DEC-436 (end-to-end ceiling chain). All decisions settled 2026-12-03;
+  # dev-story starts with Task 0 (KB PR). Next register numbers after Task 0 DEC-437, O-051.
+  # 8.1 dev 2026-12-03: blockchain #59 (b10ac23), KB #110 (34cd398), drafts. next_sequence + SEQUENCE_CEILING (snake_chain.rs); next_block and
+  # post_deviation_header take it (DEC-403 defect fixed); ceiling chain (W6 join at u32::MAX − 11 → head u32::MAX − 1): no overflow found;
+  # FR14 / FR15 / FR13 / Tier 1 paired tests; 3 mutants killed; 758 tests per scheme, clippy, fmt, Miri init_ green; footprint identical ×3.
+  # 8.1 code review 2026-12-04: 0 decision, 12 patch (all applied: blockchain 97087dd, KB 6949506, epics.md, logs), 7 dismissed. SEQUENCE_CEILING tied to
+  # NONE_REF by a const assert; DEC-434 lists eleven stored-entry `+ 1` sites; M4 (Tier 1 check) killed; gates green at 97087dd, footprint identical ×3.
+  8-1-sequence-monotonicity-u32-max-refusal-ceiling: done
+  # 8.1 merged 2026-12-04: blockchain #59 (625aff6), KB #110 (02cea73); story branches deleted local + origin. Next: 8.2 create-story. Next register numbers DEC-437, O-051.
+  # 8.2 create-story 2026-12-04 (baselines blockchain 625aff6, vote a970a39, info 02cea73): F1 I-10 built nowhere (`check_header` judges only a
+  # deviation's top); F2 probe: the check fails 262 / 758 tests (170 from `support_chain_with`) → fixtures (DEC-393); F3 DEC-404's "before a + H"
+  # diverges from the code (deviation top: complete only) and is wrong (the top is roster-wide: DEC-396's vote condition); F4 creator range only via
+  # `UnseededActor` in Ready, trusted in the pass; F5 admission must take the projection (8.5 judges at p − 1); F6 unregistered ids rank last.
+  # D1–D4 RECOMMENDED (I-10 at `check_run_rules`; pass gate = every vote known; range check under roster_bounded; pure `creator.rs` admission),
+  # awaiting ratification → DEC-437..440. Next register numbers after ratification DEC-441, O-051.
+  # D1 RATIFIED (a) 2026-12-04 → DEC-437 (I-10 at `check_run_rules`, before the signature, `CreatorNotTop`). F3 frequency corrected.
+  # D2 RATIFIED (a) 2026-12-04 → DEC-438 (pass judges a top once roster bounded + every vote known; lazy gate; vote `check_header` param). D3–D4 awaiting.
+  # D3 RATIFIED (a) 2026-12-04 → DEC-439 (creator range check under roster_bounded, before the signature; first_voted gate aligned).
+  # D4 RATIFIED (a) 2026-12-04 → DEC-440 (pure `creator.rs` admission, k → is_creator_within_rank(k + 1)). All decisions settled.
+  # Task 0 done 2026-12-04: KB draft PR #111 (39457e1; DEC-437..440, DEC-404 status, PRD FR3 + Provenance, op model I-09 / I-10); epics.md notes 8.2 / 8.3 / 8.5.
+  # Next: code review of 8.2 (blockchain #60, vote #15, info #111). Next register numbers DEC-441, O-051.
+  8-2-local-is-current-creator-determination: done
+  # 8.2 merged 2026-12-05: blockchain #60 (815a510), vote #15 (5870d5c), KB #111 (629123a); story branches deleted local + origin.
+  # 8.3 create-story 2026-12-05 (baselines blockchain 815a510, mempool a01e98e, configuration 3ac6ba0, node-runtime 7fc592a, info 629123a):
+  # F1 nothing creates yet (builders test-only); F2 an own block through receive_block runs FR13 + support + re-verifies (BLS 13.4 s);
+  # F3 local key never checked against its registration; F4 past W an obligation is due at most heads, no generator before Epic 9;
+  # F5 no resumable cursor, no cumulative dry-run; F6 static vs greedy content class; F7 DEC-405 UTXO bound vs DEC-196 (KB fix);
+  # F8 FR13 (f) not in code; F9 FR9 pacing is a half-contract without 8.4's release; F10 arrival_timestamp unread, lost when head not a tip;
+  # F11 twin creation spans 8.3/8.4/8.5, FR70 invariant broken by Extension::Local. Probe: owned Block in TickOutcome → on_tick +2 040 B.
+  # D1–D9 RECOMMENDED (pacing → 8.4; t_accept as arrival, slot stamp removed; new Story 8.6 for twin creation + twin run;
+  # creation admission via tier1_admit core + key check; stored-block reference + accessor; no creation while an obligation is due;
+  # dynamic content class; trigger (a) bound at intake + exact fill at pull; explicit FR70 own-child check), awaiting ratification → DEC-443..451.
+  # D1 RATIFIED (a) 2026-12-05 → DEC-443 (the whole FR9 pacing contract → 8.4).
+  # D2 RATIFIED (a) 2026-12-05 → DEC-444 (t_accept recorded at the roots; chain_heads arrival_timestamp removed; PRD FR9 / FR18 reworded).
+  # D3 RATIFIED (a) 2026-12-05 → DEC-445 (new Story 8.6: twin fact-block creation + twin run, after 8.4, before 8.5).
+  # D4 RATIFIED (a) 2026-12-05 → DEC-446 (creation admission via tier1_admit's shared core; no own-signature check, support, FR13; registered key == signing key).
+  # D5 RATIFIED (a) 2026-12-05 → DEC-447 (SendCreatedBlock { idx, hash } + caller-buffer read-only accessor).
+  # D6 RATIFIED (a) 2026-12-05 → DEC-448 (no creation while an obligation is due; carry-forward reservation + FR45 size bound → 9.5).
+  # D7 RATIFIED (a) 2026-12-05 → DEC-449 (dynamic content class: the first included registration / complex fixes the kind).
+  # D8 RATIFIED (a) 2026-12-05 → DEC-450; Project Lead raised: the trigger-(b) instant must come from every state-changing entry → AC2 one next_call rule at all six return sites.
+  # Also accepted 2026-12-05 (Project Lead): the next block's obligation kept per head as Option<TailObligation> (1 B), computed with t_accept at the roots; unreadable → recomputed at the next state-changing call.
+  # D9 RATIFIED (a) 2026-12-05 → DEC-451 (explicit own-stored-child check before every creation; read failure = own). All decisions settled;
+  # dev-story starts with Task 0 (KB PR: DEC-443..451, PRD FR45 / FR9 / FR18, DEC-405 / DEC-330 corrections, epics 8.4 / 8.6 / 9.5). Next register numbers after Task 0 DEC-452, O-051.
+  8-3-ordinary-transactional-block-creation: done
+  # 8.3 merged 2026-12-06 (git 0157f8b 10:35 +01:00): blockchain #61 (0157f8b), mempool #11 (a6420e0), chain-types #18 (72038de), configuration #19 (43bc0d8),
+  # node-runtime #6 (845bf27), KB #112 (18699e5; DEC-453 2026-12-06); story branches deleted local + origin. Next: 8.4 create-story.
+  # 8.4 create-story 2026-12-06 (baselines blockchain 0157f8b, mempool a6420e0, configuration 43bc0d8, node-runtime 845bf27, info 18699e5;
+  # retitled "The FR46 Deadline Registry, the FR9 Pacing Contract and the Tick-Outcome Precedence"): F1 next_call already computes two terms
+  # at all six returns; F2 a paced block's release = t_accept + ID 1, no stored time; F3 t_accept stale inside a root; F5 pacing before the step
+  # would store unjudged blocks up to ID 1; F6 a release inside receive_block is never relayed; F7 radio send vs relay differ; F8 the FR29
+  # term has nothing to wake before Epic 9, the evidence does; F9 radio-lib RequestNewMempoolItem (anchor, CRC32C) vs KB hash_crc32;
+  # F10 ID 9 / ID 22 = 0 busy-loop; F11 own evidence re-verifies its aggregate (15 s / 1.5 min / 1.2 min, DEC-423).
+  # D1–D10 RECOMMENDED (computed registry; step-first pacing verdict; tick-only release; RelayReleasedBlock + StoredBlock rename;
+  # precedence release → block → support → recovery → replenishment; evidence emission here, FR29 term → 9.2; own-evidence aggregate skip;
+  # payload-less replenishment + snapshot accessor; IDs 9 / 22 non-zero; Unstorable kept), awaiting ratification → DEC-454..463.
+  # D1 RATIFIED (a) 2026-12-06 → DEC-454 (computed registry, no SchedulerState, scheduler.rs removed; one due-function per behaviour
+  # shared by next_call and on_tick).
+  # D2 RATIFIED (a) + addendum 2026-12-06 → DEC-455 (step first, pacing last; Extension::Local under the pacing conditions → Deferred too,
+  # stored without bit 6, full step at release: no early propagation).
+  # D3 RATIFIED (a) 2026-12-06 → DEC-456 (tick-only release; continuation skips held children; relay only if still the active head;
+  # duplicate relay of an already-relayed small child accepted).
+  # D4 RATIFIED (a) 2026-12-06 → DEC-457 (RelayReleasedBlock(StoredBlock); CreatedBlock/created_block → StoredBlock/stored_block).
+  # D5 RATIFIED (a) 2026-12-06 → DEC-458 (release → created block → support → recovery → replenishment).
+  # D6 RATIFIED (a) 2026-12-06 → DEC-459 (evidence emission in 8.4; FR29 term + last_emit_ms + Replay arm → 9.2).
+  # D7 RATIFIED (a) 2026-12-06 → DEC-460 (own evidence skips only the aggregate check, steps 1–3 run).
+  # D8 RATIFIED (a) + PL jitter addendum 2026-12-06 → DEC-461 (first replenishment after a below-threshold drop waits seeded U[0, ID 22],
+  # then every ID 22; replenishment_at 8 B + SplitMix64 8 B = 16 B new RAM). Snapshot addendum: the includable set in FR45 order,
+  # capped at one block's worth (REPLENISHMENT_SNAPSHOT_MAX 19/22/14) and the packet; FR66 item: 4 B item format.
+  # D9 RATIFIED (a′) 2026-12-06 → DEC-462 (IDs 8, 9, 22, 27 non-zero; DEC-411 unchanged).
+  # D10 RATIFIED (a) 2026-12-06 → DEC-463 (Unstorable stays; radio reports nothing → no last_received_messages entry; FR66 item).
+  # All decisions settled 2026-12-06; dev-story starts with Task 0 (KB PR: DEC-454..463, branch story-8-4-scheduler).
+  8-4-internal-multi-deadline-scheduler-nextcall-contract: done
+  # 8.4 merged to main 2026-12-12 (blockchain 7a5e9c9 incl. the review fixes, KB: 8.4 review rows DEC-471..473 PR #113; formal-model twin rows DEC-470, DEC-474..476 (chore PR #117); 51c0b59).
+  8-5-grace-period-fallback-cycle-progression: done
+  # create-story 2026-12-13: F1–F12 (probe on main: a 0-byte type-1 deviation is refused at intake → no empty sibling (F7)).
+  # grace_admits a false seam without now or the p−1 order (F1); no event-time origin, mempool keeps no arrival time (F2);
+  # anchor computable per call (F3); a second evaluate_support re-signs (F4); no on_tick support arm / TickOutcome variant (F5);
+  # creation normal-form only (F6); sibling has no content path (F7) and is never handed out (F8); twin builders k=0 only (F9);
+  # DEC-329 not built (F10); clean slot already in fill_bound (F11); ID 31 has no accessor (F12).
+  # D1–D8 RECOMMENDED, awaiting ratification → DEC-488..495: D1 (a) origin = one folded instant (anchor+ID1, then t_exp) + armed flag (9 B); D2 (a) anchor rule (closes O-050);
+  # D3 (a) twin retry k at t_f + k·ID31 (amends DEC-276/282); D4 (a) 4 B step marker, one SendSupport per tick; D5 (a) clean slot = empty;
+  # D6 (a) sibling re-proposes d1's payload under its own p−1 header; D7 (a) hand out a side-block sibling (narrows 8.3/DEC-472 active-head-only); D8 (a) one story.
+  # D1 RATIFIED (a) 2026-12-13 → DEC-488 (one folded instant + armed flag, 9 B; never disarmed while the anchor holds; withholding consequence accepted).
+  # D2 RATIFIED (a) 2026-12-13 → DEC-489 (anchor rule: continues while the block at P_g−1 is the same; closes O-050).
+  # D3 RATIFIED (a) 2026-12-13 → DEC-490 (twin retry k at t_f + k·ID31, no mempool gate; anchor f−1, start re-based when round 0 begins).
+  # D4 RATIFIED (a) 2026-12-13 → DEC-491 (4 B rank marker g; tick evaluates (g, k(now)], ≤ 1 SendSupport per call, no SameBlock re-sign).
+  # D5 RATIFIED (a) 2026-12-13 → DEC-492 (at a clean slot only clean includable transactions arm the schedule).
+  # D6 RATIFIED (a) 2026-12-13 → DEC-493 (sibling re-proposes d1: payload + header, only creator/consumed_votes/signature replaced; FR36 overflow checked).
+  # D7 RATIFIED (a) 2026-12-13 → DEC-494 (own sibling / twin retry handed out as SendCreatedBlock even as a side block).
+  # D9 added 2026-12-13 (the returning top while another's run is its head); RATIFIED (a) 2026-12-13 → DEC-496 (top creates nothing at p once it holds another's approval-less run).
+  # D8 RATIFIED (a) 2026-12-13 → DEC-495 (one story). All decisions settled 2026-12-13 (DEC-488..496); dev-story starts with Task 0 (KB PR, branch story-8-5-grace).
+  # dev-story 2026-12-13: done → review. Draft PRs blockchain #65, configuration #22, node-runtime #8, info #120; 940 tests/scheme, M1–M15 killed, bls-min-sig peak +168 B.
+  # code review 2026-12-14: RD1–RD3 → DEC-497..499, 8 patches, 2 deferred; 947 tests/scheme → done.
+  # post-review addenda DEC-500..502 (2026-12-15); merged 2026-12-15: blockchain #65 (1bc322e), configuration #22 (509c9b6), node-runtime #8 (80ffc3b), info #120 (647219e, incl. DEC-503 / Story 8.7).
+  # 8-6: added 2026-12-05 by the 8.3 create-story (DEC-445); runs after 8.4, before 8.5; + DEC-474 hold lift by conflict key.
+  # create-story 2026-12-12: F1–F14 (probe on main: own round-0 fact block → creation_gate still open inside the run (F6),
+  # open_approval refuses it (F2), the opener is the round's only member (F4)). Producer side absent; build_evidence_into
+  # refuses k=0 (F3); approval_step has no twin hold (F5); no creation term without mempool content (F9); no config room
+  # for a round-opening fact block on small BLS chains (F13). Open-run gate fixed in the gate (AC2, no decision).
+  # D1 RATIFIED (a) 2026-12-12 → DEC-477 (a due fact block at once, At(now), whatever the mempool).
+  # D2 RATIFIED (a) 2026-12-12 → DEC-478 (computed registry term + build-time scan, no intake hook, no conflict state; closes 715).
+  # D3 RATIFIED (a)(ii) 2026-12-12 → DEC-479 (opener in its own subgroup self-supports after the send: ring (c,s,k), stored, not emitted).
+  # D4 RATIFIED (c) 2026-12-12 → DEC-480 (I-43 rule 3 skipped when a held bit-5 block matches the proof's header + payload hash; own case included).
+  # D5 RATIFIED (a) 2026-12-13 → DEC-481 (rounds first, lowest s; the one penalty-only at s = f−H only when no round is due).
+  # D6 RATIFIED (a) 2026-12-13 → DEC-482 (config check 20 + HEADER_SIZE + twin_fact_size(2·required_support − 1)).
+  # F16: Tier 1 (6.13 P9) refuses a type-5 proof, so an opener's twinned fact blocks are unprovable → permanent split
+  # with two concurrent conflicts. F17: run_rules don't bind run content to replays (padding, attacker-controlled DEC-476).
+  # D7 RATIFIED (a) 2026-12-13 → DEC-483 (a fact block may prove a fact block; P9 reverted). D8 RATIFIED (a) 2026-12-13 → DEC-484
+  # (inside a run only obligated replays and the evidence; owner 8.6, PL 2026-12-13). D7/D8 model-checked 2026-12-13
+  # (moonblokz-model story-8-6-twin-producer 9257f47: gaps reproduced as built, fixed instance resolves/refuses; 30k-trace sim clean).
+  # All decisions settled 2026-12-13 (DEC-477..484; DEC-485/486 are the 9.7 chore's); dev-story starts with Task 0 (KB PR, branch story-8-6-twin-producer).
+  # dev-story done 2026-12-13: 19/19 mutants killed, gates green; bls-min-sig node peak +120 B; 32 legacy run tests on the DEC-484 seam until 9.2.
+  # code review done 2026-12-13: RD1 → DEC-487, RD2 (a) tests, P1–P13; gates green; bls-min-sig peak +40 B.
+  8-6-twin-fact-block-creation-and-the-twin-run: done
+  # 8-7: added 2026-12-15 (DEC-503, Project Lead): twins decided by FR21 branch value; FR70 hold + FR71 rounds removed, penalty-only evidence kept.
+  # Runs after the 8.5 PRs merge, before Epic 9. Create-story decides: evidence carrier, DEC-502 fate, check 20, FR40 confirmation guidance, superseded list.
+  # Stronger twin penalty stays open (O-052, post-MVP).
+  8-7-twins-resolved-by-branch-value: done  # DEC-503..508
+  # 8.7 merged 2026-12-15: KB #121 (b2d5742, Task 0) and #122 (d9a8eba), chain-types #21, configuration #23, vote #17, blockchain #66 (d4c56be); review page story-8-7-review.html; branches deleted local + origin.
+  epic-8-retrospective: done  # 2026-12-15, epic-8-retro-2026-12-15.md: D1 → DEC-509 (model before build), D2 → DEC-510 (Story 12.5 bench before 9.2 dev-story), D3 → DEC-511 (unreachability enumerated, guards removed only by decision); KB PR epic-8-retro. Next: Epic 9 epic-start pass, Story 12.5, then 9.2 create-story. Next register numbers DEC-512, O-054.
+
+  # Epic 9 epic-start reconciliation pass 2026-12-16 (DEC-119, Epic 8 retro action 1 = the carried A4): epics.md Epic 9 section reconciled against PRD,
+  # register, model and main (blockchain d4c56be, configuration a0df7d2, chain-types 2a12d40, model 48f1f66, info cdcf33d); deferred-work owner triage appended (90 items).
+  # E9-1..E9-23 RATIFIED item by item by the Project Lead 2026-12-16..19 → DEC-512..DEC-530, O-054 (grace arming of a due obligation), O-055 (sibling
+  # precondition); amended by the PL: E9-1 (b) copy from the dropping block, E9-7 + release_seed_source rule, E9-10 trigger 2 mandatory + creation trigger,
+  # E9-12 reversed (carry-forward blocks paced), E9-17 no code, E9-22 RAM check in 12.5; Story 12.8 added (vote target from radio, O-015). Triage marked inline.
+  # Model first (DEC-509): 9.2 (O-054, O-055), 9.3 / 9.5 (DEC-513), 9.4 (DEC-519), 9.5 (DEC-521), 9.6 (after 9.8), 9.7 (DEC-193), 9.9 (DEC-525).
+  # KB PR: moonblokz-info #126 (draft, branch epic-9-reconciliation, 363f6e0). Order: 12.5 → 9.2 → 9.3 → 9.4 → 9.5 → 9.8 → 9.6 → 9.7 → 9.9. Next register numbers then DEC-534, O-056 (DEC-531 / DEC-532 = Story 12.5 D1 / D2).
+  epic-9: done
+  # 9.2 create-story 2026-12-20 (baselines blockchain e38f16a, info a9832f5, model 48f1f66): F1–F9; lifecycle.qnt increment = model PR #7 (draft, branch
+  # story-9-2-chain-config-replay) (SIB_RUN / QUIET / ARM_DUE; 6 scenario tests; random runs: as-built sibling freezes at H = 5, widened holds; quiet unarmed
+  # stalls, armed holds); D1 RATIFIED (a) 2026-12-20 → DEC-534 (O-055 widen the sibling); D2 RATIFIED (a) 2026-12-20 → DEC-535 (O-054 a due obligation arms grace, direct AND run case); KB #128 (ce72d3e) + model #7 (de0a44b) merged 2026-12-20, branches deleted;
+  # D55 closed (E9-20 verified). Next register numbers DEC-536, O-056.
+  9-2-chain-config-replay-on-window-drop: done  # 2026-12-20: code review done (RD1, RD2, 26 patches); merged 2026-12-20: blockchain #68 (5bf4945), info #129 (6e0384f), model #7 (de0a44b); branches deleted; O-056 → DEC-536 (DEC-514 kept); next register numbers DEC-537, O-057
+  # 9.3 create-story 2026-12-20 (baselines blockchain 5bf4945, info 6e0384f, model de0a44b, chain-types 2a12d40): F1–F10 incl. the fixture inventory
+  # (67 balance-block fixture calls + 35 snapshot sites; R1 growth-phase, R2 subsets, R3 unseeded at a + W); lifecycle.qnt increment OFF_SEED (model PR #8 draft, branch
+  # story-9-3-balance-seed-replay): the interim "no off-chain balance replay" freezes a DEC-200 sibling's branch, exact counterparts hold.
+  # D1–D4 RECOMMENDED (D1 in-place branch projection by the switch walk's undo/apply; D2 1-byte run_obligation set at each own run emission;
+  # D3 supporter classifies by the active block at p; D4 run-case arming by the opener's kind), awaiting ratification → DEC-537..540. Next numbers DEC-537, O-057.
+  # D1 RATIFIED (a) 2026-12-21 → DEC-537 (in-place branch projection; register row at Task 0).
+  # D2 RATIFIED (a) + tip-index guard 2026-12-21 → DEC-538 (run_obligation + run_obligation_tip, 5 B).
+  # D3 RATIFIED (a′) 2026-12-21 → DEC-539 (x balance ⇔ y balance, y shared with evaluate_support step 5).
+  # D4 RATIFIED (a) 2026-12-21 → DEC-540 (run-case arming by the opener's balance kind). All ratified.
+  # Task 0 done 2026-12-21: KB PR moonblokz-info #130 (checks 0/0). model #8 (aec5b18) + info #130 (c4c11ef) merged 2026-12-21, branches deleted. Next: dev-story (Task 2).
+  9-3-balance-seed-replay-seed-source-projection-tail-imminent-trigger-canonical-bonus-pack: done  # 2026-12-21: code-review done (RD1 (b) one joiner world, P1–P15, DEC-541/542; 27/27 mutants); dev-story done, draft PRs blockchain #69, chain-types #22, info #131; renamed 2026-12-19 (DEC-516: no seed_source_sequence conversion); D1–D4 ratified → DEC-537..540
+  # 9.4 create-story 2026-12-21: model first (DEC-509) — moonblokz-model #9 (draft, branch story-9-4-spacing-balance-smoothing): SPACING / QUIET_T2 /
+  # T2_FIRST / PENALTY / ARM_OWED; 8 scenario tests; random: armed instances hold 30 000 runs, the balance-opener-only arming (as built) stalls
+  # on a fact-block opener at a quiet trigger-2 position. Ratified 2026-12-21 (Project Lead): D1 (b) → DEC-543 (only the balance block at a
+  # trigger-2 position, a due fact block waits; first ratified (a), re-ruled), D2 (b2) → DEC-544 (existing kind, SeedSource renamed Balance);
+  # D3, D4 withdrawn (moot). T2_FIRST random instances added to model #9, all hold. Next: dev-story (Task 0 KB PR). Next free DEC-545, O-057.
+  # 9.4 dev-story 2026-12-21: blockchain #70 (38f765b, 4c17784), KB #132 (+ completion 50d883f, 02ff065), model #9 — all draft; dev-story decisions DS1 shared predicate in the FR3 pass, DS2 AC3 residual accepted, DS3 bench by the Epic 9 retro, DS4 one KB PR (RATIFIED 2026-12-21); no new DEC (next free still DEC-545 / O-057)
+  # 9.4 code-review 2026-12-21: RD1 (a) → DEC-545; P1–P17 applied (bc 655483f + 1df3236, KB c48376c, model b065c4a); 14/14 mutants killed; gates green; PRs bc #70, KB #132, model #9 draft (Project Lead merges)
+  9-4-spacing-driven-balance-block-smoothing-emission: done
+  # 9.5 create-story 2026-12-21 (baselines blockchain b266839, info 8827c3d, model bb573c0): F1–F14 (an unowed carry-forward is accepted today, incl. s < W;
+  # nothing binds the content, balance outputs mint; grace and runs exclude Utxo); model first (DEC-509) — moonblokz-model #10 (draft, branch
+  # story-9-5-zero-input-carry-forward, 60403f6): REPLAY_FIRST (as-built order) / SLOT_PAIR; dense carry-forwards lose the twin penalty with ONE run
+  # at the worst alignment (DEC-506's bound), uniform K = H/4 lands it after two runs; random armed instances hold 30 000 runs, the unarmed control stalls. D1 RATIFIED (a) 2026-12-22 (Tier 1 shape → DEC-546); D2 RATIFIED (a) (vote = 0 → DEC-547);
+  # D3 RATIFIED (a) (run carry-forward only + unpaced → DEC-548); D4 RATIFIED (a) (opener's carry-forward arms → DEC-549); D5 RATIFIED (a) (y-biconditional support → DEC-550).
+  # D6 RATIFIED (a) 2026-12-22: uniform clean slots K = ⌊H/4⌋ from H = 12, defaults W = 504 / H = 50, capacity 504 / 604 (→ DEC-551; residual 4 runs, O-057).
+  # D1–D6 → DEC-546..551 at Task 0. Next free DEC-546, O-057.
+  # 9.5 dev-story 2026-12-22: bc #71, ct #23, cf #24, rp #11, KB #133, model #10; 26/26 mutants; gates green.
+  # 9.5 code-review 2026-12-22: RD1 (a) → DEC-550 amended; RD2 (d) → DEC-552 (UTXO capacity ≤ 255); RD3 (a) → DEC-553 (trigger 2 waits under saturation,
+  # model lifecycleT2Saturated); RD4 (b) quarter.rs W=24/H=12 world; P1–P16 applied (bc c6e2efc, ct 46af37b, cf 9439455, model f7bd20f, KB adfb79d);
+  # 8/8 review mutants killed; gates green; PRs draft (Project Lead merges). Next free DEC-554, O-058.
+  9-5-zero-input-utxo-carry-forward: done
+  # 9-8: added 2026-12-13 by the Project Lead; runs after 9.5, before 9.6 (FR57 eviction in moonblokz-model; findings → DEC / 9.6 ACs).
+  # 9.8 create-story 2026-12-22: D1 RATIFIED (a) (model the chain_heads trigger too); D2 RATIFIED (a) (restart rebuild defect F1: first task of 9.6; F2 by Q6, 9.6 or 9.9); D3 (finalNeverDisputed is a
+  # tautology, restate over `finals`) RATIFIED (a); Q1-Q6 are decided on the model's results. Next free DEC-554, O-058.
+  # 9-8 dev-story done 2026-12-22: Q1-Q7 ratified (DEC-554..DEC-561), model PR #11, KB PR; next free DEC-562, O-058. Code-review done 2026-12-22: RD1-RD7 (DEC-562..DEC-565), model 914c210; next free DEC-566, O-058.
+  9-8-formal-model-capacity-pressure-eviction: done
+  # 9.6 create-story 2026-12-22 (baselines blockchain e4e8240, info 397f516, model a89f591, node-rp2040 29f1f9e, configuration b186b6f): F1-F11; model increment on moonblokz-model
+  # branch story-9-6-capacity-pressure-eviction (uncommitted). D1 RATIFIED (a) 2026-12-22 (one eviction for slot + head entry, amends DEC-564). D2 RATIFIED (a) 2026-12-22 (reload a retained chain-config block when
+  # the tentative one is evicted). D3 RATIFIED (a) 2026-12-23 (active head's only child goes for a head entry only to another child of it). D4 RATIFIED (a) 2026-12-23 (FR2 pick from the block tree). D5 RATIFIED (a) 2026-12-23 (unjudged side branch ranks Connected). -> DEC-566..570 at Task 0.
+  # 9-6 dev-story done 2026-12-23: blockchain #72, configuration #25, node-rp2040 #12, KB #135, model #12 (all draft); next free DEC-571, O-058.
+  # 9-6 code-review done 2026-12-23: RD1 → DEC-571, RD2 → DEC-572 (both (a)), P1-P15 applied (blockchain 0b63f79, KB be2e707); W1 deferred; head_ref_count stepped by edge → DEC-573 (blockchain 7c0c891); next free DEC-574, O-058.
+  9-6-capacity-pressure-side-branch-eviction: done
+  # 9.7 rescoped 2026-10-22 (DEC-159..161); split 2026-12-19 (DEC-524): 9.7 keeps DEC-193 + FR58 residuals, head marks / conformance / DEC-320 → 9.9.
+  # 9.7 create-story 2026-12-23 (baselines blockchain 6ccc79d, info f4ff788, model 7afcba4): F1-F8; model increment on moonblokz-model branch story-9-7-switch-retry (uncommitted).
+  # D1 RATIFIED (a) 2026-12-23 (after a failed switch compare every valued side head; amends DEC-193). D2 RATIFIED (a) 2026-12-23 (stop after a local failure). D3 RATIFIED (a) 2026-12-23 (no repair rule for a differing value, 535). D4 RATIFIED (d) 2026-12-23:
+  # a coverage gap names the block at a + W - 1 as Invalid, no new variant (395; amends DEC-518). -> DEC-574..577 at Task 0; next free DEC-574, O-058.
+  # 9-7 dev-story done 2026-12-23: blockchain #73, KB #136, model #13 (all draft); next free DEC-578, O-058.
+  # 9-7 code-review done 2026-12-23: RD1-RD3 -> DEC-578..580, RD4 AC7.4 reworded; blockchain 8ad5af7, KB 06dc3b1; PRs #73 / #136 / #13 merged 2026-12-23; next free DEC-581, O-058.
+  9-7-chain-switch-retry-fr58-residuals: done  # DEC-193 retry (model first), D50; closures DEC-526 / DEC-527 / 975 notes; DEC-188 moved to 9.6 (DEC-522)
+  # 9.9 create-story 2026-12-23 (baselines blockchain 277327a, storage 7270b6b, info 563acdf, model 42ac851, node-rp2040 547a5c9): F1-F9; model increment on moonblokz-model branch
+  # story-9-9-head-marks (PR #14). D1-D3 RATIFIED (a), D4 RATIFIED (b), D5, D6 RATIFIED (a) 2026-12-23 -> DEC-581..586 at Task 0: mark in the flag byte's seven spare bits (the slot has no free byte); one mark at the end of the call; marks rewritten
+  # only when a marked block is deleted; a corrupt slot released, the active chain by way of Collecting, the remaining marks kept (finality does not cover a local fault); random traces drive the restart's choice only; the FR21-best marked branch is kept, not the lowest hash (amends DEC-559). Next free DEC-581, O-058.
+  # 9-9 dev-story done 2026-12-23: storage #13 (merge first), blockchain #74, node-rp2040 #13, model #14, KB #137 (all draft); AC1.6 board check passed (chip reset and power-cycle); next free DEC-587, O-058.
+  # 9-9 code-review done, PRs #13 / #74 / #13 / #14 / #137 merged 2026-12-23; follow-up blockchain #75 (tests), info #138 merged 2026-12-23, branches deleted; next free DEC-591, O-058.
+  9-9-durable-head-marks-restart-model-conformance: done  # DEC-524: DEC-467/469/485/486 head marks (AR-030), DEC-320 release + re-fetch (DEC-525, model first), D40, conformance vs hold-free restart instances
+  epic-9-retrospective: done  # 2026-12-23, epic-9-retro-2026-12-23.md: D1 (b) → DEC-591 (the owed timing run goes to 12-6), D2 → DEC-592 (a test needs a mutant it kills), D3 → DEC-593 (a random model run needs a control), D4 → DEC-594 (stored slot indices), D5 → DEC-595 (labels D / DS / RD / P); KB PR #139 merged 2026-12-23. Next: Epic 10 epic-start pass (DEC-119), then 10.1 create-story. Next register numbers DEC-596, O-058.
+
+  # Epic 10 epic-start reconciliation pass 2026-12-23 (DEC-119, Epic 9 retro action 1): epics.md Epic 10 section checked against PRD, register and source
+  # (baselines blockchain 8c98b37, mempool 6eed51a, info 64d7f0b); stale citations corrected inline. E10-1..E10-10 all RATIFIED by the Project Lead 2026-12-23 -> DEC-596..605
+  # (KB PR #140 merged 2026-12-23); deferred-work owners set. 10.1 starts with a model increment (9.4's W1 / W2, DEC-605). Next: 10.1 create-story; next free DEC-606, O-058. Order 10.1 -> 10.5 unchanged.
+  epic-10: done
+  10-1-read-only-query-contract-transaction-state-query: done  # create-story 2026-12-23; D1 (a) → DEC-606 (one chain walk), D2 (a) → DEC-607 (unreadable twin); model increment without a finding; dev-story done 2026-12-24 (blockchain #76, model #15, KB #141, all merged 2026-12-24); code-review done 2026-12-24 (RD1 → DEC-608, RD2 → DEC-609; bc 8dd2fd7, KB 559de2d)
+  10-2-value-state-queries-node-balance-address-utxo: done  # create-story, dev-story, code-review 2026-12-24 (bc #77, KB #142, merged 2026-12-24); D1 (a) → DEC-610 (outputs of the tail block are listed); no model increment
+  10-3-block-retrieval-query-ready-state-gated-active-chain-only: done  # create-story, dev-story, code-review 2026-12-24 (bc #78, KB #144, merged 2026-12-24; follow-up DEC-616: bc #79, KB #145, merged); D1 (a) → DEC-611 (the H horizon blocks are served too, amends DEC-601); no model increment
+  10-4-top-mempool-items-replenishment-exchange: done  # create-story, dev-story 2026-12-24, code-review 2026-12-25 (mempool #13, bc #80, KB #146, all merged 2026-12-25; RD1 → DEC-618 the limit belongs to requester + snapshot, RD2 → DEC-603 clarified; next free DEC-619); D1 (f) RATIFIED → DEC-617 (request period 2 x ID 22, responder limit stays ID 22; amends DEC-461); two code PRs, mempool first; no model increment
+  10-5-local-transaction-creation-surface-created-held-rejected: done  # create-story, dev-story, code-review 2026-12-25; RD1 → DEC-620 (bc #81, KB #147, merged 2026-12-25); D1 (a) RATIFIED → DEC-619 (a node that left Ready inside the call answers not-ready, at both entrances); no model increment; next free DEC-620, O-065
+  epic-10-retrospective: done  # 2026-12-25, epic-10-retro-2026-12-25.md: D1 → DEC-621 (table of outside inputs in create-story), D2 → DEC-622 (footprint chore), D3 → DEC-623 (accepted, 14-3 checks again), D4 → DEC-624 (search for old wording), D5 → DEC-625 (FR64 through `log`, not defmt); KB PR #148 merged 2026-12-25; next free DEC-626, O-065. Next: Epic 11 epic-start pass
+
+  # Epic 11 epic-start reconciliation pass 2026-12-25 (DEC-119, Epic 10 retro action 1): epics.md Epic 11 section checked against PRD, register and source
+  # (baselines blockchain 265b822, mempool 1b615f1, info 387cbed); stale facts corrected inline. E11-1 RATIFIED (amended: all three crates log, the logger writes the node id) -> DEC-626; E11-2 RATIFIED (up to debug only what took effect, trace also the steps of trials) -> DEC-627; E11-3 RATIFIED (catalogue of 33 records, proposal-log-catalogue.md) -> DEC-628; E11-4 RATIFIED (11.2 split, new 11-6) -> DEC-629; E11-5 RATIFIED (11.3 closed, rest to 11.2 / 11.4) -> DEC-630; E11-6 RATIFIED (FR63 list completed) -> DEC-631; E11-7 RATIFIED (replay test module in the crate, every field) -> DEC-632; E11-8 RATIFIED (bench with digests, five new sessions) -> DEC-633; E11-9 RATIFIED (cfg guard as a test over five crates) -> DEC-634; All nine ratified 2026-12-25; KB #150 merged.
+  # 11.3 closed without a dev-story (DEC-630), 11-6 added (second half of 11.2, DEC-629); order 11.1 -> 11.2 -> 11.6 -> 11.4 -> 11.5. Next free DEC-635, O-065. Next: 11.1 create-story.
+  epic-11: in-progress
+  # 11.1 create-story (2026-12-25): D1 RATIFIED (384-byte console line, whole hashes) -> DEC-635; D2 RATIFIED (a) (one line per block after a completed switch) -> DEC-636; D3 RATIFIED (a) amended (logging on for now, later off on nodes without USB; both builds measured) -> DEC-637; D4 RATIFIED (a) (line end kept, no formatting when full, lost lines counted) -> DEC-638.
+  11-1-structured-log-sink-severity-taxonomy-zero-cost-feature-gate: done
+  # 11.2 create-story (2026-12-26): D1 RATIFIED (b) (typed errors in the verdict types in every build, amends FR64 / DEC-628) -> DEC-644; D2 RATIFIED (a) (a repeating fault is written when it differs from the last one written) -> DEC-645; D3 RATIFIED (e) (no readable control plane = not initialized, always refused) -> DEC-646; D4 RATIFIED (b) (a block whose later read fails at restart is left out, fixed here) -> DEC-647; D5 RATIFIED (a) (record 32 only for guards no input or storage fault reaches) -> DEC-648; D6 RATIFIED (a) (no start line for record 4, amends DEC-627) -> DEC-649. Next free DEC-650, O-065. Trial: story-11-2-trial.diff.
+  # 11.2 dev 2026-12-26: draft PRs blockchain #83, KB #153 (independent); 1277 tests per scheme, logging off and on; flash with logging 216 / 290 / 285 KB, margins 16 178 / 15 004 / 16 180 B; without logging +0.8 KB of flash, no RAM. Survivors and untested causes listed in the story.
+  # 11.2 code review 2026-12-26: RD1 (a) -> DEC-650 (a repeated own fault of the full check is debug), RD2 (a) -> DEC-651 (a tree that ends empty refuses the restart), 17 patches; 1288 tests per scheme; flash with logging 218 / 292 / 287 KB, margins 16 134 / 14 990 / 16 156 B; without logging +1.5 KB. Next free DEC-652, O-065.
+  # 11.2 merged 2026-12-26: blockchain #83 (57c65fe), KB #153 (6cdfb56); story branches deleted. Next: 11.6 create-story.
+  11-2-full-event-catalogue-instrumentation-coverage: done
+  11-3-seeded-prng-construction-input-replayable-randomization-contract: done  # closed without a dev-story, DEC-630: built in 7.5 / 8.4 / 10.4; fingerprint -> 11.2, seed tests -> 11.4
+  # 11.4 create-story (2026-12-27): ready-for-dev. D1 (a) RATIFIED; D2 (a) RATIFIED; D4 decided: NO second read before a slot is released; D3 (a) RATIFIED. Planned DEC-656..659. D1 (a) stored_block joins FR63's events; D2 (a) two seeds differ in the choices and what follows from them;
+  # D3 (a) one fixed digest per scheme. Trial in a scratch copy (story-11-4-trial.diff): equal runs in three schemes, logging off and on. Tests only. Baselines blockchain 5fbe657,
+  # mempool f57a91c, info bd5eae2. Merge order: mempool first. Next free after that DEC-660, O-065. Next: dev-story.
+  # 11.4 dev 2026-12-27: DEC-656..659; draft PRs mempool (merges first), blockchain, KB #155; 1347 tests per scheme, logging off and on; 94 of 94 mutants killed; no behavior change. Next free DEC-660, O-065. Next: code review.
+  # 11.4 code-review -> done 2026-12-27: RD1 (a) -> DEC-660 (a fault for every storage operation), P1-P10 applied, W1 deferred; 1349 tests per scheme, 109 of 109 mutants killed; blockchain 90f8eba, mempool a0454dc (merges first), KB 39e0af8, all draft. Next free DEC-661, O-065. Next: merge, then 11.5 create-story.
+  # 11.4 merged 2026-12-27: mempool #16 (da9680e), blockchain #85 (57c1135), KB #155 (f98940c); story branches deleted. Next: 11.5 create-story.
+  11-4-deterministic-replay-harness-byte-identical-reproduction-guarantee: done
+  # 11.5 create-story (2026-12-27): D1-D3 RATIFIED (a) -> DEC-661..663: Debug on the public answers for the digest on the board; an emulated 32-bit run (QEMU)
+  # as a gate next to the board; the cfg test reads chain-types and crypto-lib too. A board is needed for AC4.3 and AC5. Baselines blockchain 57c1135, node-rp2040 fb98bee, info f98940c.
+  # Code review closed 2026-12-29 (RD1 to RD3 (a); RD3 -> DEC-664). Next free DEC-665, O-065. Trial: story-11-5-trial.diff.
+  # dev-story (2026-12-27): everything but the board is built, gates green (blockchain 22b2027, node-rp2040 20a3ab4, info aecbf49; draft PRs). Board runs done 2026-12-28: 3230 answers, 0 differ; status review. Two min-sig runs broke off before the third passed (deferred-work.md).
+  11-5-single-crate-simulator-parity-validation-bypass-prohibition: done
+  # 11.6 create-story (2026-12-26): D1 RATIFIED (b) (mempool changes in a chain switch at debug, as statements about the pool) -> DEC-652;
+  # D2 RATIFIED (c) (a waiting branch's lowest block that cannot be read leaves the tree in a running node too, as DEC-647 at a restart; the all-zero parent request, tried) -> DEC-653;
+  # D3 RATIFIED (c) (vote steps beyond interest plus one closing sum line per block) -> DEC-654. The suspected creation loop is refuted. Baselines blockchain 57c65fe, mempool fc0fb5c,
+  # vote 2fd4c27, info 6cdfb56. Next free DEC-655, O-065. Trial: story-11-6-trial.diff.
+  # 11.6 dev-story (2026-12-27): draft PRs mempool #15, vote #19 (both first), blockchain #84, KB #154. AC8 open point: +48 B peak on bls-min-sig without logging.
+  # 11.6 code review 2026-12-27: RD1 (a) (residual of DEC-653), RD2 (a) (+48 B without logging accepted), RD3 (b) -> DEC-655 (at a restart with too many tips a branch FR2 cannot take goes first), 18 patches;
+  # 1337 tests per scheme, logging off and on; margins 16 002 / 14 148 / 16 014 B. Model draft PR #16. Next free DEC-656, O-065. Next: merge (mempool #15 + vote #19 first), then 11.4 create-story.
+  # 11.6 merged 2026-12-27: mempool #15 (f57a91c), vote #19 (d37be3b), blockchain #84 (5fbe657), KB #154 (bd5eae2), model #16 (0fed2c5); branches deleted. Next: 11.4 create-story.
+  11-6-log-records-block-creation-support-transactions: done
+  # 11.7 added 2026-12-25 (Project Lead), after the epic-start pass: order ... -> 11.5 -> chore-radio-lib-fresh-clone-build -> 11.7 -> retrospective; its decision is registered at its create-story.
+  # 11.7 create-story (2026-12-29): D1 RATIFIED (a) (history rewritten with full PR numbers). D2 RATIFIED (a) (no root workspace). D3 RATIFIED (a) (rp-usb-console by git until the first release). D4 RATIFIED (a) (full folder names). D5 RATIFIED (c) (GitHub checks every crate, AC11).
+  # D6 RATIFIED (a) 2026-12-29: the planning material goes into the root of the new repository, publicly. Registered DEC-665 (the move), DEC-666..671, DEC-672 (use as a library, 13-11), DEC-673 (telemetry repositories, 16-8); next free after that DEC-674, O-065. Extended 2026-12-29: moonblokz-info and moonblokz-model move in too; the clone stands in /Users/slp/moonblokz-project/moonblokz since 2026-12-29 (import done, not pushed); this copy of the file is the valid one. Trial done in a throwaway repository (story-11-7-trial/): trees equal, 1357 blockchain tests, 1960 emulated answers, .rodata +24 B. Next: dev-story.
+  11-7-one-repository-for-the-linked-crates: in-progress  # also the public front page: README, ROADMAP, CONTRIBUTING, SECURITY, docs/ (Project Lead, 2026-12-25)
+  # 11.8 added 2026-12-29 (Project Lead): after 11.7, before the retrospective; its decision is registered at its create-story.
+  11-8-capacity-profile-and-public-keys-from-flash: backlog  # first: which MAX_BLOCKS / MAX_NODES make sense per scheme (Project Lead decides); then removes the public_keys RAM array, no key cache; replaces the LRU idea of architecture 12.3
+  epic-11-retrospective: optional
+
+  # Epic 12 added 2026-11-19 (Project Lead, Story 6.9 D3): AR12 node runtime bridge, owned by no earlier epic.
+  # Placement (Epic 6 retrospective, DEC-285): 12.1 ahead of Epic 7; the radio mapping and NextCall-loop stories after 8.4.
+  epic-12: in-progress
+  # 12.1 create-story (2026-11-23): D1–D8 ratified. D1 core swap (flash erase/program only from Core 0): blockchain task on Core 0,
+  # USB (later radio) on Core 1; D2 slot in the runtime's task future; D7 no Cargo.lock/pins during development. Dev-story starts with the KB PR.
+  # 12.1 dev-story (2026-11-23): all code tasks done; AC8 (hardware run) waits for the Project Lead. Footprint stop signal resolved by
+  # the PL (DEC-297): storage stack diet + re-fit to MAX_NODES 800 / 240 / 95; Story 12.2 aims to restore 1000 / 258 / 211.
+  # 12.1 code review 2026-11-24 (DN1 erase guard, DN2 PRD) and AC8 hardware run 2026-11-25 passed on all three schemes.
+  12-1-node-boot-path-control-plane-signing-key-handoff-blockchain-on-core-1: done
+  # 12.2 added 2026-11-23 (DEC-297): stack diet on the paths 12.1 measured on the node; order relative to Epic 7 decided by the PL.
+  # 12.2 create-story (2026-11-25): D1-D5 ratified. BLS stays at opt-level "z" ("s" measured 30-36 % slower on hardware, opt 2 +468 KB);
+  # own-code diet: byte-level storage chain-config write, genesis-path split, evidence-frame split; restore exactly 1000/258/211.
+  # 12.2 dev 2026-11-25: 1000/258/211 fit (margins 3649/4499/2857 B). Code review 2026-11-25: DN1 accepted (DEC-301 reworded), 8 patches applied; AC5 hardware smoke passed on all three schemes (genesis peaks 27596/36464/57952 B).
+  12-2-node-stack-diet-genesis-path-storage-rmw-bls-hash-to-g2: done
+  # 12.3 added 2026-12-01 (Epic 7 retrospective, DEC-401): RP2040 per-block timing bench + DEC-319 restart count; after the Epic 8 epic-start pass, before 8.1.
+  # 12.3 create-story 2026-12-01: F1 no full-size store can be produced or loaded with existing tools; F2 most items are internal steps;
+  # F3 a full BLS restart takes hours and evaluate_support has no grace caller before 8.5. D1–D5 RECOMMENDED (unit times × count models
+  # over the existing fixtures' W8 / W16 stores; by-difference isolation; DEC-319 count by model; DEC-413 parts now; bench binary in node-rp2040),
+  # awaiting ratification → DEC-414..418. Next register numbers after ratification DEC-419, O-051.
+  # D1–D5 RATIFIED 2026-12-01 (Project Lead) → DEC-414..418; dev-story started (Task 0 KB PR first).
+  # 12.3 dev 2026-12-01: KB #108, blockchain #57 (86dab88, generator, tests only), node-rp2040 #7 (25e8cf6, bench + bench.py + footprint --bench-inputs), drafts.
+  # Bench static+peak 171 676 / 175 584 / 164 328 B; production unchanged (same path); AC8 explained (min-sig apply_transaction frame > 1 020 B SP reach).
+  # 2026-12-02: all three hardware runs done (328/328 each; schnorr ~2.5 min, bls-min-sig 1 h 49 min, bls-min-pk 1 h 44 min); summary.md (bee094a).
+  # Signature 236 ms / 13.4 s / 14.2 s; read 2.1–2.4 ms; restart 6 min / 2.2 h / 2.3 h at 1 sig/block.
+  # Closure RATIFIED 2026-12-02: DEC-419 (2015 B tier, radio 2028), DEC-420 (persisted signatures-accepted flag, write-time only), DEC-421
+  # (DEC-349 stays, no fallback); Story 12.4 added, before 8.1 (DEC-422). Fail-path test passed on the board (21:50). Story to review. Next numbers DEC-425, O-051.
+  # 12.3 code review 2026-12-02: D9 → DEC-423 (evidence check at 3 / 4 signers: BLS per-signer 1.5–2.0 s, r_eff = 40 check ~1.2–1.5 min),
+  # D10 → DEC-424 (schnorr ×4, spread < 1 %); 11 patch groups fixed (blockchain f30fc0a, node-rp2040 709603b / 68516de, KB 8db33f9 / 94109e4);
+  # production footprint identical (same path); gates log story-12-3-review.gates.log. Restart 9.2 min / 2.7 h / 2.7 h at 1 sig/block.
+  # PRs marked ready for review 2026-12-03: KB #108 (94109e4), blockchain #57 (f30fc0a), node-rp2040 #7 (68516de); review page story-12-3-review.html.
+  # 12.3 merged 2026-12-03: KB #108 (bf4a1ff), blockchain #57 (13ca69f), node-rp2040 #7 (35e481e); story branches deleted local + origin.
+  # Next register numbers DEC-425, O-051.
+  12-3-rp2040-per-block-timing-bench-restart-count: done
+  # 12.4 added 2026-12-02 (Story 12.3 closure, DEC-419 / DEC-420): 2015 B tier (radio 2028) and the persisted signatures-accepted slot flag;
+  # runs after 12.3, before 8.1 (DEC-422).
+  # 12.4 create-story 2026-12-03: F1 the write already rewrites the sector (flag = zero extra wear); F2 the storage API carries no slot metadata
+  # (+ 4 test doubles, the footprint probe stub); F3 verdict known only at tier1_admit Extension::Valid and genesis; F4 the FR3 pass clears bit 6 first,
+  # no free BlockEntry bit; F5 tier literals (config default, encoder, radio 2013). D1–D5 RECOMMENDED (rename block-size-2015; flag on save_block /
+  # read_block_into; flag under the slot hash; the pass reads the flag at its per-block read; radio test now, cross-crate assert in the radio story),
+  # awaiting ratification → DEC-425..429. Next register numbers after ratification DEC-430, O-051.
+  # D1–D5 RATIFIED 2026-12-03 (Project Lead) → DEC-425..429; D6 → DEC-430: CONTROL_PLANE_VERSION stays 1 (no version raised before a live chain;
+  # amends DEC-419). Next register numbers after Task 0 DEC-431, O-051.
+  # 12.4 dev 2026-12-03: 9 code repos + KB #109 on story-12-4-tier-2015-slot-flag (drafts); 750 tests per scheme (blockchain); upgrade / rollback
+  # smoke ×3 passed; bench per D11 (schnorr full, bls-min-sig to record 237): A 389.5 s → 67.5 s, M 818.8 s → 14.0 s (bls-min-sig); full-size
+  # steady-state Ready about 43 s / 62.5 s / 57.5 s. PL added DEC-322's watchdog (F6, D7–D10 → DEC-431; D11 bench scope): SysTick feeder +
+  # Core 1 heartbeat, resetting HardFault, scratch-2 boot-loop counter + safe mode; verified on the board with throwaway fault builds.
+  # After review 2026-12-03: D12 Core 0 stall bound (12 h Ready / 100 h otherwise) + D13 BLS restart floor = chain-config FR7 re-check, kept → DEC-432.
+  # Next register numbers DEC-433, O-051.
+  # 12.4 code review 2026-12-03: RD1 (a) accepted (a DEC-205 re-entry pass under the 12 h Ready bound costs one restart; DEC-432); P1–P8 applied
+  # (blockchain 75857fb, storage a33156e, node-rp2040 758c44d, KB 83913fe); W1 deferred (radio size ↔ tier, radio bridge story); gates 751 per scheme.
+  # 12.4 merged 2026-12-03: KB #109 (c427805), blockchain #58 (455fb70), chain-types #17 (d8d61c2), storage #12 (7270b6b), configuration #18 (3ac6ba0),
+  # radio-lib #6 (1377ed2), mempool #10 (a01e98e), vote #14 (a970a39), node-runtime #5 (7fc592a), node-rp2040 #8 (1d0993c); story branches deleted local + origin.
+  12-4-2015-b-block-tier-persisted-signatures-accepted-flag: done
+  12-5-creation-and-registry-timing-bench: done  # 2026-12-19/20: D1 → DEC-531; D2 → DEC-532 (re-ruled after code review: twin scan once per root, owner 9.2 — AC added to epics 9.2); RP2040 runs 3 schemes (NextCall 411/415/407); production footprint identical; PRs KB #126, blockchain #67, node-rp2040 #10; next DEC-534, O-056
+  # 2026-12-20, outside a story: DEC-533 (the block sequence never wraps; 64-bit via a format version change if ever needed; OG-010 removed), KB PR #127 merged 2026-12-20 (7cf2e9f), branch deleted. Next register numbers DEC-534, O-056.
+  # Epic 12 extended 2026-12-24 (Project Lead, DEC-612): it closes with the simulator and the four-node USB network. Order after Epic 11: the four open chores ->
+  # 12.16 -> 12.17 -> 12.6 -> 12.9 -> 12.10 -> 12.11 -> 12.7 -> 12.12 -> 12.13 -> 12.14 -> 12.8 -> 12.15.
+  # 12.16 and 12.17 added before 12.6 on 2026-12-26 (Project Lead): the radio library is reviewed and its interface settled before the blockchain is connected to it.
+  # Registered in the KB as DEC-643 (Story 11.1 took DEC-641 / 642); KB #152 merged + cleaned 2026-12-26 (KB main 8791fe4). Next free DEC-644, O-065.
+  12-16-full-code-review-of-the-radio-library: backlog  # after 11-7 and the chores; clippy (593, 625, 1018) and the payload panic (1024) from 12-6
+  12-17-external-interface-and-buffer-sizes-of-the-radio-library: backlog  # block request hash (E10-6) and AR-024 (587) from 12-6; form of the matrix read for 12-8
+  12-6-radio-and-nextcall-loop: backlog  # DEC-530: FR66 mapping, NextCall loop, SendSupport (1037, 1044, 1073); DEC-591: the timing run owed for Epic 9; after chore-dec-321 / chore-dec-324 / chore-dec-528
+  12-9-two-way-local-interface: backlog
+  12-10-introspection-of-the-node-state: backlog
+  12-11-simulator-base-node-runtime-in-the-radio-simulator: backlog  # takes simulator embedding, the time-driver item and the AR-007 / AR-023 airtime check from 11-5
+  12-7-genesis-recovery-and-key-hygiene: backlog  # DEC-530: DEC-323 partial genesis (761), key zeroisation (616, 759, 939)
+  12-12-usb-test-network-of-four-nodes: backlog
+  12-13-node-view-in-the-simulator: backlog
+  12-14-transaction-generator-in-the-simulator: backlog
+  12-8-vote-target-selection-from-radio: backlog  # DEC-530, PL 2026-12-19: vote target from radio observations in node-runtime; O-015; after 12-6 and 10-5
+  12-15-complex-transactions-and-the-closing-run: backlog
+  epic-12-retrospective: optional
+
+  # Epics 13-16 added 2026-12-24 (Project Lead, DEC-613..615): goal and story outline only; each epic-start pass settles its list.
+  # KB: DEC-612..615, O-058..O-064 (DEC-611 is Story 10.3's). Next free 2026-12-25: DEC-619, O-065.
+  epic-13: backlog
+  13-1-simulated-testing: backlog
+  13-2-firmware-set-up-after-the-build: backlog
+  13-3-radio-compliance: backlog
+  13-4-joining-a-network: backlog
+  13-5-setup-tool-for-the-pc: backlog
+  13-6-release-process: backlog
+  13-7-documentation: backlog
+  13-8-tutorials: backlog
+  13-9-website-reorganisation: backlog
+  13-10-external-trial-and-launch: backlog
+  13-11-the-node-as-a-library-in-ones-own-firmware: backlog  # added 2026-12-29 (Project Lead); before 13-7 and 13-8; 11-8 keeps a reserve for the user's code
+  epic-13-retrospective: optional
+
+  epic-14: backlog
+  14-1-board-choice-and-bring-up: backlog
+  14-2-radio-driver: backlog
+  14-3-storage-backend: backlog
+  14-4-node-firmware: backlog
+  14-5-sleep-on-both-chips: backlog
+  14-6-power-measurement: backlog
+  14-7-mixed-network-and-release: backlog
+  epic-14-retrospective: optional
+
+  epic-15: backlog
+  15-1-usage-model-and-design: backlog
+  15-2-mobile-node-flag: backlog
+  15-3-bluetooth-protocol: backlog
+  15-4-bluetooth-in-the-firmware: backlog
+  15-5-shared-mobile-core: backlog
+  15-6-the-application: backlog
+  15-7-app-stores-and-trial-with-users: backlog
+  epic-15-retrospective: optional
+
+  epic-16: backlog
+  16-1-wifi-connection: backlog
+  16-2-telemetry-directly-from-the-node: backlog
+  16-3-local-log-store: backlog
+  16-4-ota-update: backlog
+  16-5-battery-and-solar-panel: backlog
+  16-6-outdoor-unit: backlog
+  16-7-rehearsal: backlog
+  16-8-one-repository-for-the-telemetry-tools: backlog  # runs FIRST in the epic, before 16-2 and 16-4 (DEC-673, 2026-12-29)
+  epic-16-retrospective: optional
+
+  # Ratified chores (DEC-400, Epic 7 retrospective 2026-12-01): one key per chore, done when its PR merges. DEC-319's count runs in Story 12.3 (DEC-401).
+  # Chore round 2026-12-01: draft PRs blockchain #56 (DEC-325), chain-types #16 / configuration #17 / storage #11 (DEC-326), node-rp2040 #6 (DEC-327), KB #106; gates green. All seven PRs (incl. retro KB #105) marked ready for review 2026-12-01; done after merge + cleanup.
+  # Chore round merged 2026-12-01: blockchain #56 (abcf4e0), chain-types #16 (24eade6), configuration #17 (f9a14f9), storage #11 (812b8dc),
+  # node-rp2040 #6 (a800f2f), KB #105 + #106 (3a98d82); branches deleted local + origin. Next: Epic 8 epic-start reconciliation pass.
+  chore-dec-325-defensive-branch-review: done  # due: before Epic 8
+  chore-dec-326-forbid-unsafe-code: done  # due: before Epic 8 (bundled with DEC-325, retro action 2)
+  chore-dec-327-footprint-vm-mnemonic-gate: done  # due: before Epic 8 (bundled with DEC-325, retro action 2)
+  chore-dec-321-mbcfg-content-signature-tag: backlog  # due: before the Epic 12 radio story
+  chore-dec-324-rp2040-storage-repair-fixes: backlog  # due: before the Epic 12 radio story
+  chore-dec-622-footprint-probe-all-entrances: done  # node-rp2040 #14, KB #149, merged 2026-12-25; measurements in chore-dec-622-footprint/
+  chore-radio-lib-fresh-clone-build: done  # radio-lib #8, merged 2026-12-29 (13bfa83); DEC-605; due: before 11-7 (was 12-6, moved 2026-12-25); adapt rp_lora_sx1262.rs calculate_link_quality to lora-phy's Rssi / Snr types, no version pin (DEC-295)
+  chore-dec-528-approval-evidence-large-roster-tests: backlog  # due: before the Epic 12 radio story (12-6); ≥ 11 creators, rank ≥ 8 bitmap, late-list room from the configured limit (N17)
+  chore-dec-464-fr2-value-ranked-candidate: done  # FR2 ranks one tree by the FR21 order; restart convergence fix (AR-029)
+  chore-dec-466-quint-formal-model: done  # model #1 + #2 merged 2026-12-12 (blocktree: head marks DEC-467..469, twins DEC-470); next increments story-driven: 9.7 restart cases before its create-story (done: model #4, 2026-12-13 — Epic 9 pass 2026-12-16), next 9.8 (hold-free blocktree baseline first, E9-14), network model after Epic 9

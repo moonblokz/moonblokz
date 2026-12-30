@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR42 — Block retrieval query</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f1f5f9;
+    color: #0f172a;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(30,41,59,0.08);
+    border: 1px solid #cbd5e1;
+  }
+  section h2 {
+    color: #1e293b;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #94a3b8;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #334155;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #f1f5f9;
+    border-left: 4px solid #475569;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #0f172a;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #f1f5f9;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #0f172a;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #1e293b, #475569);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .state-card {
+    border-radius: 10px;
+    padding: 16px 18px;
+    border: 2px solid;
+  }
+  .state-card.collecting {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  .state-card.processing {
+    background: #fed7aa;
+    border-color: #ea580c;
+  }
+  .state-card.ready {
+    background: #d1fae5;
+    border-color: #10b981;
+  }
+  .state-card .label {
+    font-weight: 700;
+    font-size: 1.1em;
+    margin-bottom: 6px;
+  }
+  .state-card.collecting .label { color: #78350f; }
+  .state-card.processing .label { color: #7c2d12; }
+  .state-card.ready .label { color: #064e3b; }
+  .state-card .desc {
+    font-size: 0.92em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .key-card {
+    background: #f1f5f9;
+    border: 2px solid #94a3b8;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .key-card h4 {
+    margin: 0 0 8px 0;
+    color: #1e293b;
+    font-size: 1.05em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #cbd5e1;
+  }
+  th {
+    background: #f1f5f9;
+    color: #1e293b;
+    font-weight: 600;
+  }
+  tr:hover { background: #e2e8f0; }
+  code {
+    background: #f1f5f9;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #334155;
+  }
+  .formula-box {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #cbd5e1;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.slate { background: #cbd5e1; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR42 — Block retrieval query</h1>
+  <div class="subtitle">State-gated lekérdezés (csak ready); 2 lookup key (by sequence / by hash); active chain ONLY; <code>moonblokz-chain-types::Block</code> struct return (serialized bytes + typed accessors)</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR42?</h2>
+  <div class="quote-box">
+    A blockchain modul block-retrieval queries-t <strong>kizárólag ready state</strong>-ben szolgál ki. Collecting és processing állapotban <em>not-ready</em> outcome-ot ad. Ready-ben két lookup key egyikét fogadja: <em>by sequence</em> vagy <em>by block hash</em>. A query <strong>kizárólag a current active chain</strong> ellen resolválódik. A response a <code>moonblokz-chain-types::Block</code> struct-ot adja vissza, amely tartalmazza a <strong>serialized block bytes-okat pontosan úgy, ahogy tárolt</strong> (hash- és signature-verifikáció transport után tovább működik), <em>plusz</em> tipizált accessor metódusokat a parsed block content-en (header mezők, payload type, transaction iterator, payload-specifikus accessor-ok) — a caller-nek nem kell magának parse-olni a byte-okat. Side-branch tartalom és branch-struktúra <em>sosem</em> szivároghat ki.
+  </div>
+  <div class="banner">📦 Ready state ONLY · 2 lookup key · active chain ONLY · <code>Block</code> struct return (bytes + typed accessors)</div>
+</section>
+
+<section>
+  <h2>2. State gate</h2>
+  <div class="mermaid">
+flowchart TD
+    Q[Block retrieval query<br/>by sequence VAGY by hash]:::q
+    Q --> S{Module state?}
+    S -->|collecting| NR1[NOT-READY<br/>FR1 indication]:::nr
+    S -->|processing| NR2[NOT-READY<br/>active chain not yet finalized]:::nr
+    S -->|ready| Resolve[Resolve query<br/>against current active chain]:::resolve
+    Resolve --> R{Found on active chain?}
+    R -->|igen| Ret[Return Block struct<br/>moonblokz-chain-types crate<br/>serialized bytes + typed accessors]:::ret
+    R -->|csak side-branch| NA1[NOT-AVAILABLE]:::na
+    R -->|nem helyileg| NA2[NOT-AVAILABLE]:::na
+    R -->|snake_chain ablakon kívül| NA3[NOT-AVAILABLE]:::na
+
+    classDef q fill:#1e293b,stroke:#0f172a,color:#fff
+    classDef nr fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef resolve fill:#cbd5e1,stroke:#475569,color:#1e293b
+    classDef ret fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef na fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+
+  <div class="grid-3">
+    <div class="state-card collecting">
+      <div class="label"><span class="pill amber">collecting</span></div>
+      <div class="desc">NOT-READY — FR1 indication. Még nincs jelölt lánc.</div>
+    </div>
+    <div class="state-card processing">
+      <div class="label"><span class="pill amber">processing</span></div>
+      <div class="desc">NOT-READY — az active chain még nincs <em>finalized</em>, nincs mit visszaadni.</div>
+    </div>
+    <div class="state-card ready">
+      <div class="label"><span class="pill green">ready</span></div>
+      <div class="desc">Query KISZOLGÁLVA — az active chain-en resolválódik a lookup.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. A 2 lookup key</h2>
+  <div class="mermaid">
+graph LR
+    K1[Lookup key:<br/>by sequence]:::k1
+    K2[Lookup key:<br/>by block hash]:::k2
+
+    K1 --> R1[Block currently occupying<br/>that sequence on<br/>active chain, if any]:::r
+    K2 --> R2[Block with that hash<br/>IF AND ONLY IF<br/>part of current active chain]:::r
+
+    classDef k1 fill:#1e293b,stroke:#0f172a,color:#fff
+    classDef k2 fill:#475569,stroke:#1e293b,color:#fff
+    classDef r fill:#cbd5e1,stroke:#475569,color:#1e293b
+  </div>
+  <div class="grid-2">
+    <div class="key-card">
+      <h4>① By sequence</h4>
+      <p>Adott <code>block_sequence</code>-en az active chain-en jelenleg álló blokk — ha van. Ha az adott sequence-en üres / window-on kívül / side-branch only → <strong>NOT-AVAILABLE</strong>.</p>
+    </div>
+    <div class="key-card">
+      <h4>② By block hash</h4>
+      <p>Adott blokk-hash-ű blokk — <strong>akkor és csak akkor</strong>, ha része a current active chain-nek. Side-branch-en lévő hash → NOT-AVAILABLE; nincs branch struktúra leak.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>4. NOT-AVAILABLE kategóriák</h2>
+  <div class="mermaid">
+graph TD
+    Block[Requested block]:::b
+    Block --> Q1{Active chain?}
+    Q1 -->|igen, in window| OK[OK - return bytes]:::ok
+    Q1 -->|side-branch only| Hide[NOT-AVAILABLE<br/>nincs branch leak]:::hide
+    Q1 -->|nincs locally| Hide
+    Q1 -->|active chain de<br/>window-on kívül| Hide
+
+    classDef b fill:#1e293b,stroke:#0f172a,color:#fff
+    classDef ok fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef hide fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+  <table>
+    <thead>
+      <tr><th>Reason</th><th>Részletek</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>① Csak retained side-branch-en létezik</td>
+        <td>A blokk fel van tartva, de nincs az aktív ágon → <strong>NOT-AVAILABLE</strong>. Branch struktúra <em>sosem</em> leak-el.</td>
+      </tr>
+      <tr>
+        <td>② Helyileg nincs jelen</td>
+        <td>A node-nak nincs lokális kópiája → NOT-AVAILABLE.</td>
+      </tr>
+      <tr>
+        <td>③ <code>snake_chain</code> ablakon kívül</td>
+        <td>Még ha valamikor active chain-en is volt, ha kicsúszott a window-ból, a query NEM látja → NOT-AVAILABLE.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="danger-box">
+    🚫 <strong>Side-branch leak prohibition:</strong> A modul <em>sosem</em> ad vissza side-branch blokkot, és <em>nem</em> leak-el branch struktúrát a NOT-AVAILABLE válaszon keresztül sem (pl. nem mondja meg, hogy „másik branch-en lenne").
+  </div>
+</section>
+
+<section>
+  <h2>5. Response — <code>Block</code> struct (moonblokz-chain-types)</h2>
+  <div class="info-box">
+    📦 <strong>Canonical inter-component interface:</strong> a response a <code>moonblokz-chain-types</code> crate-ben definiált <code>Block</code> struct-ot adja vissza. Ez a struct a MoonBlokz codebase-en belül a <em>kanonikus</em> blokk-reprezentáció — minden komponens (blockchain modul, radio layer, simulator, telemetry) ugyanazt használja.
+  </div>
+  <div class="grid-2">
+    <div class="key-card">
+      <h4>📦 Serialized bytes</h4>
+      <p>A struct tartalmazza az <strong>exact serialized bytes</strong>-okat <em>byte-pontosan úgy, ahogy a storage-ban tárolt</em>. Hash verifikáció, signature verifikáció és byte-szintű replikáció tovább működik transport után — a modul nem re-szerializál, nem normalizál.</p>
+    </div>
+    <div class="key-card">
+      <h4>🔍 Typed accessors</h4>
+      <p>A struct sok tipizált accessor metódust expose-ol a parsed block content-en: header mezők (sequence, hash, previous_hash, creator, consumed_votes, mined_amount, ...), payload type, transaction iterator, payload-specifikus accessor-ok (chain-config tartalom, balance NodeInfo array, evidence supporter list, stb.). A caller nem kell magának parse-olja a byte-okat.</p>
+    </div>
+  </div>
+  <div class="success-box">
+    ✅ <strong>Use cases:</strong>
+    <ul class="tight">
+      <li><strong>Cryptographic verification</strong> — caller a serialized bytes-okat használja hash/signature ellenőrzéshez</li>
+      <li><strong>Onward radio re-dissemination</strong> — radio layer byte-pontosan tovább küldi (FR61 fragment-reassembly határon)</li>
+      <li><strong>Direct field reads</strong> — local interface (CLI, block-explorer, telemetry) typed accessor-okkal olvassa a mezőket parse-olás nélkül</li>
+      <li><strong>Constrained embedded</strong> — a caller választja, melyik felület kell neki; nincs duplikált parse-munka</li>
+    </ul>
+  </div>
+  <div class="warning-box">
+    ⚠️ Ha a modul re-szerializálta volna a byte-okat (pl. mező-átrendezéssel), a hashek <em>elveszhetnének</em> — emiatt a <code>Block</code> struct mindig az original storage-byte-okat hordozza, és a typed accessor-ok read-only view-k a parsed tartalomon.
+  </div>
+</section>
+
+<section>
+  <h2>6. Caller types — local + radio</h2>
+  <table>
+    <thead>
+      <tr><th>Caller</th><th>Use case</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Local interface</strong></td>
+        <td>Felhasználói query (CLI / API), block-explorer-szerű use case-ek</td>
+      </tr>
+      <tr>
+        <td><strong>Radio layer</strong></td>
+        <td>Peer szinkronizáció — egy másik node kérheti egy blokkot a saját ablakának kitöltéséhez</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="info-box">
+    💡 <strong>Egységes API:</strong> Mindkét caller ugyanazt a két lookup key-t használhatja és ugyanazokat a not-ready / not-available outcomes-et kapja. Nincs „radio-only" vagy „local-only" speciális szabály a query oldalán.
+  </div>
+</section>
+
+<section>
+  <h2>7. Outcome-mátrix</h2>
+  <table>
+    <thead>
+      <tr><th>State \ Helyzet</th><th>collecting</th><th>processing</th><th>ready, on chain</th><th>ready, off chain</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>By sequence</strong></td>
+        <td><span class="pill amber">NOT-READY</span></td>
+        <td><span class="pill amber">NOT-READY</span></td>
+        <td><span class="pill green">bytes</span></td>
+        <td><span class="pill red">NOT-AVAILABLE</span></td>
+      </tr>
+      <tr>
+        <td><strong>By hash</strong></td>
+        <td><span class="pill amber">NOT-READY</span></td>
+        <td><span class="pill amber">NOT-READY</span></td>
+        <td><span class="pill green">bytes</span></td>
+        <td><span class="pill red">NOT-AVAILABLE</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>8. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR1</strong></td><td>Modul state lifecycle (collecting / processing / ready) — gate forrása</td></tr>
+      <tr><td><strong>FR22 / FR23</strong></td><td>Active chain definíciója + chain-switch atomic step</td></tr>
+      <tr><td><strong>FR39</strong></td><td>Chain-switch correctness — visibility consistency az új active chain-en</td></tr>
+      <tr><td><strong>FR40 / FR41</strong></td><td>Query family — tx state / value state — analóg state-gating és active-chain-only szabályok</td></tr>
+      <tr><td><strong>FR43</strong></td><td>Top-mempool-items exchange — szintén ready-only, radio-szempontú surface</td></tr>
+      <tr><td><strong>FR55</strong></td><td><code>snake_chain</code> window size <code>W</code> — visibility bound</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR42 = <strong>block-retrieval query</strong>, kizárólag <strong>ready</strong> state-ben</li>
+      <li>Collecting / Processing → <strong>NOT-READY</strong> outcome</li>
+      <li>2 lookup key: <strong>by sequence</strong> + <strong>by block hash</strong> (utóbbi <em>iff</em> active chain-en)</li>
+      <li>Available <strong>local interface</strong> ÉS <strong>radio layer</strong> caller-eknek egyaránt</li>
+      <li>NOT-AVAILABLE: <em>side-branch only</em> / <em>nincs locally</em> / <em>snake_chain window-on kívül</em></li>
+      <li><strong>Side-branch tartalom és branch-struktúra sosem szivárog ki</strong></li>
+      <li>Response: <strong>serialized block bytes verbatim</strong> — hash- és signature-verifikáció működik transport után</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

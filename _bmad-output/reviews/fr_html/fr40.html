@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR40 — Transaction state query</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #ecfeff;
+    color: #083344;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #164e63 0%, #0e7490 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(22,78,99,0.08);
+    border: 1px solid #a5f3fc;
+  }
+  section h2 {
+    color: #164e63;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #67e8f9;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #0e7490;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #ecfeff;
+    border-left: 4px solid #0e7490;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #083344;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #ecfeff;
+    border: 1px solid #67e8f9;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #083344;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #164e63, #0e7490);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .state-card {
+    border-radius: 10px;
+    padding: 18px 18px;
+    border: 2px solid;
+  }
+  .state-card.unknown {
+    background: #f3f4f6;
+    border-color: #6b7280;
+  }
+  .state-card.mempool {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  .state-card.confirmed {
+    background: #d1fae5;
+    border-color: #10b981;
+  }
+  .state-card .label {
+    font-weight: 700;
+    font-size: 1.15em;
+    margin-bottom: 8px;
+  }
+  .state-card.unknown .label { color: #374151; }
+  .state-card.mempool .label { color: #78350f; }
+  .state-card.confirmed .label { color: #064e3b; }
+  .state-card .desc {
+    font-size: 0.92em;
+    color: #1f2937;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #a5f3fc;
+  }
+  th {
+    background: #ecfeff;
+    color: #164e63;
+    font-weight: 600;
+  }
+  tr:hover { background: #cffafe; }
+  code {
+    background: #ecfeff;
+    border: 1px solid #67e8f9;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #0e7490;
+  }
+  .formula-box {
+    background: #083344;
+    color: #a5f3fc;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #164e63 0%, #0e7490 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #a5f3fc;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.gray { background: #e5e7eb; color: #374151; }
+  .pill.cyan { background: #cffafe; color: #164e63; }
+  .example-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 200px;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 10px 0;
+    background: #ecfeff;
+    border: 1px solid #67e8f9;
+  }
+  .example-row .input {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.85em;
+    color: #0e7490;
+  }
+  .example-row .arrow {
+    text-align: center;
+    color: #0891b2;
+    font-weight: 600;
+  }
+  .example-row .output {
+    text-align: right;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR40 — Transaction state query</h1>
+  <div class="subtitle">Canonical tx hash → exactly 3 állapot egyike: Unknown / In-mempool / Confirmed (depth-tel) — deterministic, csak active chain + mempool</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR40?</h2>
+  <div class="quote-box">
+    A local interface a blockchain modulon keresztül lekérdezheti egy konkrét tranzakció állapotát canonical transaction hash alapján. A modul <strong>pontosan egyet</strong> ad vissza az alábbi 3 állapot közül: <em>Unknown, In-mempool, Confirmed</em> (utóbbi az active-chain depth-tel együtt). A query a <strong>current authoritative interpretation</strong> (active chain + mempool) ellen resolválódik — sosem expone-álja a retained side branch-ek tx-jeit. Az osztályozás <strong>deterministic</strong>.
+  </div>
+  <div class="banner">🔎 Query → exactly one of: UNKNOWN | IN-MEMPOOL | CONFIRMED (with depth)</div>
+</section>
+
+<section>
+  <h2>2. A 3 lehetséges állapot</h2>
+  <div class="mermaid">
+flowchart TD
+    Q[Query: transaction by canonical hash]:::q
+    Q --> R{State resolution}
+    R -->|Hash NOT in active chain<br/>AND NOT in mempool| Unk[UNKNOWN]:::unk
+    R -->|Hash in mempool<br/>NOT confirmed yet<br/>incl. internally Deferred| Mem[IN-MEMPOOL]:::mem
+    R -->|Hash in block<br/>on active chain| Conf[CONFIRMED<br/>+ active-chain depth<br/>FR53 modular distance]:::conf
+
+    Q -.-> Scope[Resolution scope:<br/>current active chain + current mempool<br/>NEM side-branches]:::scope
+
+    classDef q fill:#164e63,stroke:#083344,color:#fff
+    classDef unk fill:#e5e7eb,stroke:#6b7280,color:#374151
+    classDef mem fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef conf fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef scope fill:#cffafe,stroke:#06b6d4,color:#164e63
+  </div>
+  <div class="grid-3">
+    <div class="state-card unknown">
+      <div class="label"><span class="pill gray">UNKNOWN</span></div>
+      <div class="desc">A tx hash <strong>nincs</strong> a local active chain-en, és <strong>nincs</strong> a mempool-ban sem.</div>
+    </div>
+    <div class="state-card mempool">
+      <div class="label"><span class="pill amber">IN-MEMPOOL</span></div>
+      <div class="desc">A tx a mempool-ban van, még nem confirmed az active chain-en. <strong>Strukturálisan parseable de még nem fully evaluable</strong> tx-ek (awaiting missing context) is ide esnek — caller <em>nem látja</em> az internal Deferred sub-distinction-t.</div>
+    </div>
+    <div class="state-card confirmed">
+      <div class="label"><span class="pill green">CONFIRMED</span></div>
+      <div class="desc">A tx benne van egy blokkban az active chain-en. A response hordozza az <strong>active-chain depth</strong>-et — a confirming block távolsága a head-től, FR53 modular distance konvenciójával.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. CONFIRMED — depth számítása (FR53)</h2>
+  <p>A response active-chain depth-et ad, hogy a caller meg tudja ítélni, mennyire mélyen anchor-ozott a confirming blokk az active-chain ablakon belül:</p>
+  <div class="formula-box">
+depth := (active_chain_head_sequence − confirming_block_sequence) mod 2^32<br/>
+<br/>
+// FR53 modular distance konvenció<br/>
+// 0 = head-en confirmed, frissen accepted blokk<br/>
+// W − 1 = ablak alján confirmed, közeli a tail-hez
+  </div>
+  <div class="mermaid">
+graph LR
+    H[Active chain head<br/>sequence = H]:::head
+    C[Confirming block<br/>sequence = C]:::block
+    H -.-> Calc[depth :=<br/>H − C  mod 2^32<br/>FR53 modular distance]:::calc
+    C -.-> Calc
+    Calc --> Bound[depth ∈ 0, W − 1<br/>W = snake_chain window<br/>kívül NEM exposed]:::bound
+
+    classDef head fill:#164e63,stroke:#083344,color:#fff
+    classDef block fill:#cffafe,stroke:#06b6d4,color:#164e63
+    classDef calc fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef bound fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+  <div class="info-box">
+    📏 <strong>Depth bound:</strong> A depth <em>bounded</em> a configured <code>snake_chain</code> window size <code>W</code>-vel — mert az active window-on kívüli confirming blokkok <strong>nem exposed</strong> ezen a query surface-en.
+  </div>
+</section>
+
+<section>
+  <h2>4. IN-MEMPOOL — internal Deferred ELREJTVE a caller elől</h2>
+  <div class="mermaid">
+flowchart LR
+    Internal[Mempool internal classifications]:::int
+    Internal --> Park[Parsed but awaiting<br/>missing context]:::sub
+    Internal --> Eval[Fully evaluable]:::sub
+    Park --> Same[Both expose IN-MEMPOOL<br/>to the caller]:::same
+    Eval --> Same
+
+    classDef int fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef sub fill:#cffafe,stroke:#06b6d4,color:#164e63
+    classDef same fill:#164e63,stroke:#083344,color:#fff
+  </div>
+  <div class="info-box">
+    💡 <strong>Egyszerű kontrakt:</strong> A caller számára egyetlen IN-MEMPOOL állapot létezik. A modul belül (FR14/FR15) lehet <em>Deferred</em> egy tx, mert hiányzó context-re vár — de ezt a sub-distinction-t a query API <strong>nem</strong> mutatja meg. Ez tisztább, kevesebb állapotot kell a caller-nek kezelnie.
+  </div>
+</section>
+
+<section>
+  <h2>5. Resolution scope — csak active chain + mempool</h2>
+  <div class="warning-box">
+    🚫 <strong>Nem expone-álható:</strong> Tranzakciók, melyek <em>kizárólag</em> retained side branch-eken léteznek, NEM jelennek meg a query eredményében. Ha egy tx korábban a mostani aktív ágon volt, de most már csak side branch-en, az UNKNOWN állapotot ad (mempool-ba sem került vissza, vagy chain-switch során az FR32 reintroduce-olta — utóbbi esetben IN-MEMPOOL).
+  </div>
+  <table>
+    <thead>
+      <tr><th>Forrás</th><th>Query látja?</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Active chain blokkok</td><td><span class="pill green">IGEN</span> → CONFIRMED</td></tr>
+      <tr><td>Mempool (incl. internally Deferred)</td><td><span class="pill green">IGEN</span> → IN-MEMPOOL</td></tr>
+      <tr><td>Retained side-branch blokkok</td><td><span class="pill red">NEM</span> → mintha UNKNOWN lenne</td></tr>
+      <tr><td>snake_chain ablakon kívüli blokkok</td><td><span class="pill red">NEM</span> exposed</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>6. Determinism scope — split garancia</h2>
+  <div class="success-box">
+    ✅ <strong>Confirmed:</strong> a chain-derived rész <strong>determinisztikus</strong> minden node-on és replay-en keresztül ugyanarra a canonical transaction hash-re ugyanazon active chain ellen. A <code>(sequence, hash)</code>-alapú depth is reproducible. Authoritative válasz.
+  </div>
+  <div class="warning-box">
+    ⚠️ <strong>In-mempool / Unknown:</strong> ez a megkülönböztetés <strong>best-effort</strong>, NEM determinisztikus node-ok között. Ugyanaz a tx lehet <code>In-mempool</code> egyik node-on és <code>Unknown</code> egy másikon ugyanabban a wall-clock pillanatban — ez nem konzisztencia-hiba, hanem szándékos hálózati tulajdonság: az <span class="ref-tag">FR33</span> uniform-random eviction node-ról node-ra eltérő mempool tartalmat eredményez (network-level preservation property). A két outcome bármelyike később <code>Confirmed</code>-ra válthat, ha a tx blokkba kerül.
+  </div>
+  <div class="info-box">
+    💡 <strong>Caller-szempont:</strong> aki authoritative tx-státuszt akar tudni, a <code>Confirmed</code> kimenetelre támaszkodjon. Az <code>In-mempool</code> a node aktuális mempool snapshot-jának lokális hint-je — NEM hálózat-szintű garancia.
+  </div>
+</section>
+
+<section>
+  <h2>7. Példa eredmények</h2>
+  <div class="example-row">
+    <div class="input">tx_hash: 0xabc...</div>
+    <div class="arrow">→</div>
+    <div class="output"><span class="pill gray">UNKNOWN</span></div>
+  </div>
+  <div class="example-row">
+    <div class="input">tx_hash: 0xdef...</div>
+    <div class="arrow">→</div>
+    <div class="output"><span class="pill amber">IN-MEMPOOL</span></div>
+  </div>
+  <div class="example-row">
+    <div class="input">tx_hash: 0x123...</div>
+    <div class="arrow">→</div>
+    <div class="output"><span class="pill green">CONFIRMED</span> depth=12</div>
+  </div>
+  <div class="example-row">
+    <div class="input">tx_hash: 0x456...</div>
+    <div class="arrow">→</div>
+    <div class="output"><span class="pill green">CONFIRMED</span> depth=0 (head)</div>
+  </div>
+  <div class="example-row">
+    <div class="input">tx_hash: 0x789...</div>
+    <div class="arrow">→</div>
+    <div class="output"><span class="pill green">CONFIRMED</span> depth=W−1</div>
+  </div>
+</section>
+
+<section>
+  <h2>8. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR14 / FR15</strong></td><td>Mempool intake / Deferred re-evaluation — internal sub-state amit a caller nem lát</td></tr>
+      <tr><td><strong>FR30</strong></td><td>Mempool runtime state — IN-MEMPOOL forrása</td></tr>
+      <tr><td><strong>FR32</strong></td><td>Mempool reconciliation — chain-switch során reintroduce-olt tx-ek IN-MEMPOOL-ba</td></tr>
+      <tr><td><strong>FR39</strong></td><td>Chain-switch correctness — side-branch tx-ek nem szivárognak ki</td></tr>
+      <tr><td><strong>FR41</strong></td><td>Value state query — analóg API node-balance / address-UTXO-ra</td></tr>
+      <tr><td><strong>FR53</strong></td><td>Modular distance konvenció — depth számítás <code>(H − C) mod 2^32</code></td></tr>
+      <tr><td><strong>FR55</strong></td><td>snake_chain window size W — depth bound</td></tr>
+      <tr><td><strong>FR64 / FR66</strong></td><td>Notify chain-switch / carry-forward eseményekről — caller re-resolve trigger</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR40 = <strong>tx state query</strong> canonical tx hash alapján → <strong>exactly one of</strong>: UNKNOWN | IN-MEMPOOL | CONFIRMED</li>
+      <li>CONFIRMED hozza az <strong>active-chain depth</strong>-et: <code>(H − C) mod 2^32</code> (FR53 modular distance)</li>
+      <li>Depth <strong>bounded</strong> a <code>snake_chain</code> window size <code>W</code>-vel — kívüli blokkok nem exposed</li>
+      <li>IN-MEMPOOL fed-jébe esnek a <strong>structurally parseable but not fully evaluable</strong> tx-ek is — internal Deferred sub-distinction <em>nem</em> exposed</li>
+      <li>Resolution scope: <strong>current active chain + current mempool ONLY</strong> — retained side-branch tx-ek nem exposed</li>
+      <li><strong>Deterministic</strong> classification — ugyanazon snapshot-ra mindig ugyanaz a válasz</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

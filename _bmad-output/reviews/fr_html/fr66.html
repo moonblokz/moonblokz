@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR66 – Adjacent component consumption: exclusively API, no parallel state</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#fef3c7', primaryTextColor:'#451a03', primaryBorderColor:'#f59e0b', lineColor:'#451a03', secondaryColor:'#fde68a', tertiaryColor:'#fffbeb'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #451a03 0%, #f59e0b 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(69,26,3,0.32);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.0em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #451a03;
+    border-bottom: 3px solid #f59e0b;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #92400e; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #451a03, #f59e0b);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR66)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #fde68a;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #fffbeb; color: #451a03; font-weight: 700; }
+  tr:nth-child(even) td { background: #fffaf0; }
+  code {
+    background: #fffbeb;
+    color: #451a03;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #f59e0b;
+    background: #fffbeb;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fff7ed; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #451a03; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #fde68a;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.comp { background: #fef3c7; color: #92400e; }
+  .badge.api { background: #d1fae5; color: #065f46; }
+  .badge.no { background: #fee2e2; color: #991b1b; }
+  .badge.ok { background: #d1fae5; color: #065f46; }
+  .badge.cache { background: #dbeafe; color: #1e40af; }
+  .api-card {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    padding: 12px 16px;
+    margin: 8px 0;
+    border-radius: 6px;
+  }
+  .api-card .aname {
+    font-weight: 700;
+    color: #451a03;
+    font-size: 1em;
+  }
+  .api-card .adesc {
+    font-size: 0.92em;
+    color: #374151;
+    margin-top: 4px;
+  }
+  .forbidden-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .forbidden-list li {
+    background: #fef2f2;
+    border-left: 4px solid #dc2626;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 4px;
+  }
+  .forbidden-list li strong { color: #991b1b; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #fffbeb 0%, white 100%);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #451a03; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #fde68a, transparent); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR66 – Adjacent component consumption: exclusively API, no external caches</h1>
+  <div class="subtitle">A blockchain-facing state-et igénylő szomszédos MoonBlokz komponensek (<strong>radio layer</strong> és <strong>local interface</strong>) <strong>kizárólag</strong> a <code>moonblokz-blockchain</code> crate publikus API-felületén keresztül fogyasztják az állapotot. A storage layer a modul által hívott szolgáltatás (nem fogyasztó), és nincs telemetry modul mint adjacent state-consumer. A modul elegendő coverage-et biztosít (FR40/41/42/44/64) az adjacent komponensek igényeinek kiszolgálására. <strong>NINCS külső cache</strong> a modul API-ja fölött — minden state-olvasás friss API hívás.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    Minden olyan szomszédos MoonBlokz komponens, amelynek blockchain-facing state-re van szüksége — nevezetesen a radio layer és a local interface — ezt a state-et kizárólag a <code>moonblokz-blockchain</code> crate publikus API-felületén keresztül kell fogyasztania. A storage layer a blockchain modul által konsumált szolgáltatás, nem a blockchain-facing state fogyasztója, ezért nem tartozik ezen FR alá mint adjacent state-consumer. Nincs telemetry modul a MoonBlokz architektúrában mint adjacent state-consumer. A modulnak — ezen a publikus API-n keresztül — elegendő coverage-et kell biztosítania (block retrieval FR42 szerint, transaction-state query FR40 szerint, balance és UTXO queries FR41 szerint, creator-role state FR44 szerint, és observation surface FR64 szerint) ahhoz, hogy egyetlen szomszédos komponensnek se kelljen független projekciót tartania az authoritative blockchain state-ről. A szomszédos MoonBlokz komponensek NEM tarthatnak külső cache-eket a blockchain modul API-ja fölött (nincs caller-owned short-lived cache, nincs memoization layer, nincs projection mirror, nincs semmilyen FR40-series query result másolat); a blockchain-facing state minden olvasása friss hívás kell legyen a modul publikus API-ján át. Az FR34-ben definiált authoritative state projection-ok (per-node balance, per-node vote score, public-key mapping, per-block UTXO spent-bit vector, max-node-id watermark) tehát pontosan egy helyen léteznek — a blockchain modulon belül — és csak a modul típusos API-ján át hozzáférhetők on-demand. A komponensek NEM származtathatnak blockchain-facing truth-ot incidental forrásokból vagy side channel-ekből (raw radio traffic, a blockchain modul által birtokolt storage layer közvetlen vizsgálata, mempool snooping); minden ilyen származtatás a modul API-jának kell hogy átfusson.
+  </div>
+</div>
+
+<h2>1. Központi szabály: single source of truth = a modul API</h2>
+<div class="section">
+  <div class="callout">
+    <strong>Egyetlen mondatban:</strong> A blockchain-facing state-nek <em>egyetlen forrása</em> van — a <code>moonblokz-blockchain</code> crate publikus API. Minden szomszédos komponensnek ezen át kell olvasnia.
+  </div>
+
+  <p>Ez egy <em>strict single source of truth</em> elv: nincsenek párhuzamos „shadow" copyak, nincs incidental observation. Mindenki ugyanazt az adatot látja, ugyanazon a felületen át.</p>
+</div>
+
+<h2>2. Adjacent component-ek és az API-felület</h2>
+<div class="section">
+  <h3>2.1 Architektúra</h3>
+  <div class="mermaid">
+graph TB
+    subgraph ADJACENT ["Adjacent state-consumer MoonBlokz components"]
+        RADIO[Radio layer]
+        LOCAL[Local interface]
+    end
+    subgraph API ["moonblokz-blockchain public API surface"]
+        F42[Block retrieval FR42]
+        F40[Tx-state query FR40]
+        F41[Balance / UTXO queries FR41]
+        F44[Creator-role state FR44]
+        F64[Observation surface FR64]
+    end
+    subgraph SERVICE ["Modul altal hivott szolgaltatas - NEM consumer"]
+        STORAGE[Storage layer]
+    end
+    RADIO --> API
+    LOCAL --> API
+    API --> AUTH[Authoritative blockchain state]
+    API -.->|hivja| STORAGE
+    classDef adj fill:#fef3c7,color:#92400e,stroke:#f59e0b
+    classDef api fill:#dcfce7,color:#14532d,stroke:#16a34a
+    classDef svc fill:#dbeafe,color:#1e40af,stroke:#3b82f6
+    class RADIO,LOCAL adj
+    class F42,F40,F41,F44,F64 api
+    class STORAGE svc
+  </div>
+
+  <h3>2.2 Szomszédos state-consumer komponensek (két darab)</h3>
+  <table>
+    <thead><tr><th>Komponens</th><th>Tipikus blockchain-facing igények</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="badge comp">radio layer</span></td>
+        <td>Block-intake routing, peer-status, top-mempool-items exchange.</td>
+      </tr>
+      <tr>
+        <td><span class="badge comp">local interface</span></td>
+        <td>CLI / UI queries: balance, tx-status, creator role, block history.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.3 Mi NEM tartozik ide?</h3>
+  <div class="callout warn">
+    <strong>Storage layer:</strong> A storage layer a blockchain modul által <strong>hívott szolgáltatás</strong>, NEM a blockchain-facing state fogyasztója. A modul használja a storage trait-et persistálásra és block-retrieval-re, de a storage layer maga NEM kérdez le állapotot a moduláról — így nem tartozik ezen FR adjacent-consumer rule-ja alá.
+  </div>
+
+  <div class="callout warn">
+    <strong>Telemetry modul:</strong> Az architektúrában NINCS önálló telemetry modul mint adjacent state-consumer. (Az observability surface-et az FR64 strukturált log emission biztosítja, amelyhez ha bárki hozzáfér, az is a publikus API-n át teszi.)
+  </div>
+</div>
+
+<h2>3. A modul által biztosított coverage</h2>
+<div class="section">
+  <p>A <code>moonblokz-blockchain</code> publikus API <strong>elegendő coverage</strong>-et nyújt ahhoz, hogy egyetlen szomszédos komponensnek se kelljen <em>független projekciót</em> tartania:</p>
+
+  <div class="api-card">
+    <div class="aname"><span class="badge api">FR42</span> Block retrieval</div>
+    <div class="adesc">Konkrét blokkok lekérdezése hash / sequence alapján — minden szomszédos komponens, ami egy blokk tartalmát látni szeretné.</div>
+  </div>
+
+  <div class="api-card">
+    <div class="aname"><span class="badge api">FR40</span> Transaction-state query</div>
+    <div class="adesc">Tranzakció állapotának lekérdezése (In-mempool, In-block, ...) – local interface, CLI, mempool-figyelő kódok.</div>
+  </div>
+
+  <div class="api-card">
+    <div class="aname"><span class="badge api">FR41</span> Balance & UTXO queries</div>
+    <div class="adesc">Per-node balance és UTXO állapot — local interface „wallet"-szerű query-k.</div>
+  </div>
+
+  <div class="api-card">
+    <div class="aname"><span class="badge api">FR44</span> Creator-role state</div>
+    <div class="adesc">Aktuális creator-role: ki a következő várt blokk-létrehozó, ki van grace-period-ben — radio scheduling, telemetry.</div>
+  </div>
+
+  <div class="api-card">
+    <div class="aname"><span class="badge api">FR64</span> Observation surface (structured log emission)</div>
+    <div class="adesc">Strukturált log record-ok az összes belső eseményhez — telemetry, analyzer, test capture, és cache-invalidation triggerek forrása.</div>
+  </div>
+
+  <div class="callout info">
+    <strong>Lefedettségi garancia:</strong> Ha a komponensnek autentikus blockchain-state-re van szüksége, ezeknek a kategóriáknak <em>elégségesnek</em> kell lenniük — a modul felelős a coverage teljesítéséért.
+  </div>
+</div>
+
+<h2>4. TILOS: külső cache a modul API-ja fölött (semmilyen formában)</h2>
+<div class="section">
+  <p>A szomszédos komponensek <strong>NEM tarthatnak fenn semmilyen külső cache-t</strong> a blockchain modul API-ja fölött. Minden state-olvasás <strong>friss hívás</strong> kell legyen a modul publikus API-ján át.</p>
+
+  <div class="mermaid">
+graph TB
+    AUTH[FR34 authoritative state projections]
+    AUTH --> ITEMS[Per-node balance / per-node vote score /<br/>public-key mapping /<br/>per-block UTXO spent-bit vector /<br/>max-node-id watermark]
+    ITEMS --> ONE[Egyetlen helyen leteznek:<br/>a blockchain modulon belul]
+    ONE --> API[Modul publikus tipusos API-n at hozzaferheto<br/>on-demand minden hivashoz]
+    API --> NO[TILOS: kulso cache barmilyen formaban]
+    NO --> N1[NEM caller-owned short-lived cache]
+    NO --> N2[NEM memoization layer]
+    NO --> N3[NEM projection mirror]
+    NO --> N4[NEM FR40-series query result masolat]
+    classDef no fill:#fee2e2,color:#991b1b,stroke:#dc2626
+    classDef ok fill:#dcfce7,color:#14532d,stroke:#16a34a
+    class NO,N1,N2,N3,N4 no
+    class ONE,API ok
+  </div>
+
+  <h3>4.1 Tilos cache-formák</h3>
+  <ul class="forbidden-list">
+    <li><strong>NEM</strong> caller-owned short-lived cache (a korábbi „kivétel" most teljesen ki van zárva)</li>
+    <li><strong>NEM</strong> memoization layer a modul API hívásai fölött</li>
+    <li><strong>NEM</strong> projection mirror (saját másolata az FR34 állapotnak)</li>
+    <li><strong>NEM</strong> FR40-series query result lokális tárolása későbbi újrahasználatra</li>
+    <li><strong>NEM</strong> per-node balance, per-node vote score, public-key mapping, per-block UTXO spent-bit vector, max-node-id watermark saját másolat</li>
+  </ul>
+
+  <h3>4.2 Minden olvasás: friss API-hívás</h3>
+  <div class="callout danger">
+    <strong>Abszolút szabály:</strong> A blockchain-facing state minden olvasása <strong>friss</strong> hívás a modul publikus API-ján át. Az authoritative state projection-ok kizárólag a blockchain modulon belül léteznek, és csak on-demand kérhetők le. A korábbi „caller-owned short-lived cache" kivétel <strong>teljesen ki van zárva</strong>.
+  </div>
+
+  <div class="callout info">
+    <strong>Miért szigorúbb most?</strong> Egy külső cache mindig kockáztatja, hogy elavult állapotot szolgál ki (különösen chain-switch reconciliation után). A „cache + FR64 event-driven invalidate" megközelítés bonyolult invariáns-management-et igényel a hívóoldalon, és könnyen vezet inkonzisztens nézethez. A modul API-ja a típusos felület, és gyors lookupokra van optimalizálva — a hívó kód ne építsen rá saját cache-réteget.
+  </div>
+</div>
+
+<h2>5. TILOS: blockchain-facing truth derivation incidental forrásokból</h2>
+<div class="section">
+  <p>A szomszédos komponensek <strong>NEM származtathatnak</strong> blockchain-facing truth-ot „melléktermékekből":</p>
+
+  <div class="mermaid">
+graph LR
+    subgraph BAD ["TILOS - incidental derivation"]
+        B1[Raw radio traffic figyelese]
+        B2[Blockchain modul altal birtokolt<br/>storage layer kozvetlen vizsgalata]
+        B3[Mempool snooping]
+    end
+    subgraph GOOD ["KOTELEZO - modul API-n at"]
+        G[moonblokz-blockchain public API]
+    end
+    BAD -.->|NEM| TRUTH[Blockchain-facing truth]
+    GOOD --> TRUTH
+    classDef bad fill:#fee2e2,color:#991b1b,stroke:#dc2626
+    classDef good fill:#dcfce7,color:#14532d,stroke:#16a34a
+    class B1,B2,B3 bad
+    class G good
+  </div>
+
+  <h3>5.1 Tilos derivation-források</h3>
+  <ul class="forbidden-list">
+    <li><strong>NEM</strong> raw radio traffic figyelése (radio layer-ből inkonzisztens állapot szivároghat)</li>
+    <li><strong>NEM</strong> a blockchain modul által birtokolt storage layer közvetlen vizsgálata (a raw blokk-tárolásból, validáció nélkül — a storage a modul belső szolgáltatása)</li>
+    <li><strong>NEM</strong> mempool snooping (a mempool fizikai tartalmának közvetlen olvasása)</li>
+  </ul>
+
+  <div class="callout danger">
+    <strong>Miért tilos?</strong> Ezek a források:
+    <ul>
+      <li>Nem garantálják, hogy az adott blokk vagy tx <em>érvényesnek</em> bizonyult (lehet stored-but-invalid).</li>
+      <li>Nem garantálják, hogy az adott elem <em>az aktív chainen</em> van (lehet retained side branch).</li>
+      <li>Nem szinkronizáltak a chain-switch reconciliation eredményével.</li>
+    </ul>
+    Csak a modul API biztosítja a <em>filtered, validated, active-chain-aligned</em> nézetet.
+  </div>
+</div>
+
+<h2>6. Mit nyer a rendszer ezzel?</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>Előny</th><th>Magyarázat</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Egyetlen forrás → egyetlen igazság</td>
+        <td>Minden komponens ugyanazt az adatot látja, ugyanazon a felületen át — nincs „véleménykülönbség".</td>
+      </tr>
+      <tr>
+        <td>Konzisztencia chain-switch alatt</td>
+        <td>Reconciliation után a modul API automatikusan az új active chain alapján válaszol; nincs „elavult parallel copy" probléma.</td>
+      </tr>
+      <tr>
+        <td>Auditálhatóság</td>
+        <td>Minden state-fogyasztás a publikus API-n megy — könnyen tracelhető és tesztelhető.</td>
+      </tr>
+      <tr>
+        <td>Stale-state kockázat eliminálva</td>
+        <td>Nincs külső cache → nincs „elavult cache" lehetőség sem chain-switch után. Minden olvasás friss API-hívás → mindig az aktuális authoritative state.</td>
+      </tr>
+      <tr>
+        <td>Replay-determinizmus megőrzése</td>
+        <td>A komponensek nem szivároghatnak be non-deterministic source-okból (raw radio, ...) → FR63 replay garantia maradéktalan.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>7. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR34</strong></td><td>Authoritative state projection-ok – ezeket NEM másolhatják adjacent komponensek.</td></tr>
+      <tr><td><strong>FR40</strong></td><td>Transaction-state query – egyik kötelező coverage-elem.</td></tr>
+      <tr><td><strong>FR41</strong></td><td>Balance / UTXO queries – egyik kötelező coverage-elem.</td></tr>
+      <tr><td><strong>FR42</strong></td><td>Block retrieval – egyik kötelező coverage-elem.</td></tr>
+      <tr><td><strong>FR44</strong></td><td>Creator-role state – egyik kötelező coverage-elem.</td></tr>
+      <tr><td><strong>FR61</strong></td><td>Module boundary – csak teljes serialized blokkok keresztezhetik a határt, és csak az API-n át.</td></tr>
+      <tr><td><strong>FR63</strong></td><td>Replay determinism – az adjacent komponensek nem szivároghatnak nem-determinisztikus source-okból.</td></tr>
+      <tr><td><strong>FR64</strong></td><td>Structured log emission – observability surface + cache-invalidation triggerek forrása.</td></tr>
+      <tr><td><strong>FR65</strong></td><td>Public Rust API – ezen az API-n át történik minden state-fogyasztás.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>8. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🎯 Egyetlen forrás</h4>
+      <p>Minden blockchain-facing state-fogyasztás kizárólag a <code>moonblokz-blockchain</code> crate publikus API-felületén át.</p>
+    </div>
+    <div class="summary-card">
+      <h4>👥 Adjacent komponensek (2)</h4>
+      <p>Csak <strong>radio layer</strong> és <strong>local interface</strong>. A storage layer a modul által hívott szolgáltatás (nem consumer); nincs telemetry modul mint adjacent consumer.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📚 API coverage</h4>
+      <p>FR42 block retrieval, FR40 tx-state, FR41 balance/UTXO, FR44 creator-role, FR64 observation surface — elegendő coverage minden szomszédos komponensnek.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Nincs külső cache</h4>
+      <p>NINCS caller-owned short-lived cache, NINCS memoization layer, NINCS projection mirror, NINCS FR40-query másolat. Minden state-olvasás friss API-hívás.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Egyetlen helyen</h4>
+      <p>Az FR34 authoritative state projection-ok (balance, vote score, public-key mapping, spent-bit vector, max-node-id watermark) pontosan egy helyen léteznek: a blockchain modulon belül.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Nincs incidental derivation</h4>
+      <p>Tilos: raw radio traffic figyelése, a modul által birtokolt storage layer közvetlen vizsgálata, mempool snooping — csak a modul API-n keresztül szabad származtatni truth-ot.</p>
+    </div>
+    <div class="summary-card">
+      <h4>✅ Stale-state mentesség</h4>
+      <p>Nincs külső cache → nincs „elavult cache" lehetőség sem chain-switch után. Mindig az aktuális authoritative state.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔬 Replay determinizmus</h4>
+      <p>FR63 garancia maradéktalan: adjacent komponensek nem szivároghatnak non-deterministic source-okból.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR66 a single-source-of-truth architekturális szigor FR-je:</strong> A blockchain-facing state-et igénylő szomszédos MoonBlokz komponensek (<strong>radio layer</strong> és <strong>local interface</strong>) kizárólag a <code>moonblokz-blockchain</code> crate publikus API-felületén keresztül fogyaszthatják az authoritative blockchain state-et. A storage layer a blockchain modul által hívott szolgáltatás (nem consumer), és nincs telemetry modul mint adjacent state-consumer. Az FR34 projection-okból <strong>nincs külső cache semmilyen formában</strong> (sem caller-owned short-lived cache, sem memoization layer, sem projection mirror, sem FR40-query másolat); minden state-olvasás friss API-hívás. Incidental derivation tilos (raw radio, a modul által birtokolt storage layer közvetlen vizsgálata, mempool snooping). Ez biztosítja: konzisztens nézetet minden komponensnek, stale-state-mentes runtime view-t chain-switch után is, replay-determinizmus megőrzését (FR63), és tisztaszobás auditálhatóságot. A modul felelős a coverage teljességéért — FR42/FR40/FR41/FR44/FR64 együtt elegendő minden szomszédos komponens autentikus igényének kiszolgálására.</p>
+</div>
+
+</body>
+</html>

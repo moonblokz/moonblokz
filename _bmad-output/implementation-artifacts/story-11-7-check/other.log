@@ -1,0 +1,440 @@
+== crates/moonblokz-vm: cargo test --workspace
+   Compiling moonblokz-vm v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm)
+   Compiling moonblokz-vm-asm v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm/tools/vm-asm)
+   Compiling moonblokz-vm-dis v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm/tools/vm-dis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-pk/debug/deps/moonblokz_vm-10cbf866749d46f3)
+
+running 46 tests
+test tests::a_host_that_declines_one_key_still_serves_another ... ok
+test tests::a_declared_count_the_registry_disagrees_with_is_the_hosts_to_refuse ... ok
+test tests::a_cycle_between_parameters_terminates ... ok
+test tests::arguments_are_read_by_index ... ok
+test tests::a_jump_into_the_middle_of_an_instruction_decodes_deterministically ... ok
+test tests::addition_subtraction_and_multiplication_saturate ... ok
+test tests::arithmetic ... ok
+test tests::bitwise ... ok
+test tests::comparison_pushes_one_or_zero ... ok
+test tests::constants_are_zero_extended_little_endian ... ok
+test tests::control_and_return ... ok
+test tests::division_and_modulo_by_zero_yield_zero ... ok
+test tests::fuel_exhaustion_at_the_exact_boundary ... ok
+test tests::fuel_exhausted_mid_program_by_a_loop ... ok
+test tests::fuel_is_charged_once_per_instruction ... ok
+test tests::every_unallocated_opcode_traps ... ok
+test tests::getchaininfo_consumes_its_declared_operands ... ok
+test tests::getchaininfo_declined_traps_and_does_not_reach_config_resolution ... ok
+test tests::getchaininfo_reads_through_the_host_without_nesting ... ok
+test tests::getchaininfo_with_too_few_operands_underflows ... ok
+test tests::getconfig_arguments_are_passed_deepest_first ... ok
+test tests::getconfig_consumes_exactly_the_declared_arity ... ok
+test tests::getconfig_overflows_when_the_stack_is_full ... ok
+test tests::getconfig_underflows_when_the_stack_lacks_the_arity ... ok
+test tests::getconfig_with_arguments_fits_on_a_full_stack ... ok
+test tests::instruction_table_is_consistent ... ok
+test tests::locals_are_zero_initialised ... ok
+test tests::locals_round_trip ... ok
+test tests::nested_evaluation_draws_from_the_callers_budget ... ok
+test tests::opcode_groups_match_the_specified_partition ... ok
+test tests::ret_need_not_be_the_final_byte ... ok
+test tests::shifts_of_sixty_four_or_more_yield_zero ... ok
+test tests::specification_example_argument_taking_parameter ... ok
+test tests::specification_example_derived_parameter ... ok
+test tests::specification_example_loop ... ok
+test tests::stack_instructions ... ok
+test tests::trap_control_flow_out_of_range ... ok
+test tests::trap_host_call_unresolved ... ok
+test tests::trap_nesting_depth_exceeded ... ok
+test tests::no_operand_combination_traps_an_arithmetic_instruction ... ok
+test tests::trap_operand_index_out_of_range ... ok
+test tests::trap_stack_overflow ... ok
+test tests::trap_stack_underflow ... ok
+test tests::trap_truncated_instruction ... ok
+test tests::trap_undefined_opcode ... ok
+test tests::zero_filled_buffer_traps_at_offset_zero ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-pk/debug/deps/moonblokz_vm_asm-6e46e7ab14268e90)
+
+running 14 tests
+test tests::an_explicit_displacement_is_accepted ... ok
+test tests::comments_blank_lines_and_lone_labels_are_ignored ... ok
+test tests::a_jump_outside_the_program_is_refused ... ok
+test tests::getchaininfo_assembles_like_getconfig ... ok
+test tests::diagnostics_name_the_offending_line ... ok
+test tests::specification_example_derived_parameter ... ok
+test tests::mnemonics_are_case_insensitive_and_hex_operands_are_accepted ... ok
+test tests::explicit_widths_are_never_narrowed ... ok
+test tests::getconfig_declares_its_argument_count ... ok
+test tests::push_selects_the_narrowest_encoding ... ok
+test tests::specification_example_loop ... ok
+test tests::specification_example_parameter_reading_chain_info ... ok
+test tests::every_instruction_assembles ... ok
+test tests::the_program_length_limit_is_enforced ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-pk/debug/deps/vm_asm-12e4da2ca8fd2b57)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-pk/debug/deps/moonblokz_vm_dis-f3a7f6972094a00d)
+
+running 13 tests
+test tests::a_truncated_immediate_is_refused ... ok
+test tests::canonical_form_uses_explicit_push_widths_and_decimal_immediates ... ok
+test tests::an_unallocated_opcode_is_refused ... ok
+test tests::canonical_form_of_the_derived_parameter_example ... ok
+test tests::a_destination_inside_an_instruction_is_rendered_as_a_displacement ... ok
+test tests::hex_helpers_round_trip ... ok
+test tests::mnemonic_lookup_matches_the_instruction_table ... ok
+test tests::labels_are_numbered_by_ascending_target_offset ... ok
+test tests::getchaininfo_disassembles_and_round_trips ... ok
+test tests::displacements_round_trip_in_both_directions ... ok
+test tests::immediates_round_trip_at_their_boundaries ... ok
+test tests::the_specification_examples_round_trip ... ok
+test tests::every_opcode_round_trips ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-pk/debug/deps/vm_dis-16acf60caf638b36)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests moonblokz_vm
+
+running 1 test
+test src/lib.rs - (line 54) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests moonblokz_vm_asm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests moonblokz_vm_dis
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== crates/moonblokz-vm: cargo clippy --workspace --all-targets -- -D warnings
+    Checking moonblokz-vm v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm)
+    Checking moonblokz-vm-asm v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm/tools/vm-asm)
+    Checking moonblokz-vm-dis v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm/tools/vm-dis)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+== crates/moonblokz-radio-lib: cargo test-all
+    Updating crates.io index
+    Updating git repository `https://github.com/lora-rs/lora-rs.git`
+     Locking 154 packages to latest Rust 1.91.1 compatible versions
+      Adding embassy-executor v0.9.1 (available: v0.10.0)
+      Adding embassy-rp v0.8.0 (available: v0.10.0)
+      Adding embassy-sync v0.7.2 (available: v0.9.0)
+      Adding fixed v1.30.0 (available: v1.32.0, requires Rust 1.97)
+      Adding generic-array v0.14.7 (available: v0.14.9)
+      Adding rand_core v0.9.5 (available: v0.10.1)
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling futures-core v0.3.34
+   Compiling fnv v1.0.7
+   Compiling strsim v0.11.1
+   Compiling ident_case v1.0.1
+   Compiling futures-sink v0.3.34
+   Compiling slab v0.4.12
+   Compiling futures-channel v0.3.34
+   Compiling embassy-time-queue-utils v0.3.2
+   Compiling futures-task v0.3.34
+   Compiling memchr v2.8.4
+   Compiling futures-io v0.3.34
+   Compiling pin-project-lite v0.2.19
+   Compiling embassy-sync v0.7.2
+   Compiling embassy-executor v0.9.1
+   Compiling syn v2.0.119
+   Compiling syn v3.0.12
+   Compiling rand-wyrand v0.3.0
+   Compiling embassy-time v0.5.2
+   Compiling futures-macro v0.3.34
+   Compiling darling_core v0.20.11
+   Compiling futures-util v0.3.34
+   Compiling darling_macro v0.20.11
+   Compiling darling v0.20.11
+   Compiling embassy-executor-macros v0.7.0
+   Compiling futures-executor v0.3.34
+   Compiling futures v0.3.34
+   Compiling moonblokz-radio-lib v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-radio-lib)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.28s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-pk/debug/deps/moonblokz_radio_lib-7497703e43c9d86b)
+
+running 69 tests
+test messages::radio_message::tests::a_support_signature_beyond_one_packet_is_refused ... ok
+test messages::radio_message::tests::echo_fields_and_eq_ignore_sender ... ok
+test messages::radio_message::tests::add_transaction_get_data_and_reply_logic ... ok
+test messages::radio_message::tests::echo_result_iterator_and_eq_ignores_sender ... ok
+test messages::radio_message::tests::mempool_add_iter_and_capacity ... ok
+test messages::radio_message::tests::add_block_fragmentation_and_reassembly ... ok
+test messages::radio_message::tests::mask_filtering_and_index_mapping ... ok
+test messages::radio_message::tests::new_from_single_packet_roundtrip_simple ... ok
+test messages::radio_message::tests::request_block_part_fields_via_eq ... ok
+test messages::radio_message::tests::non_chunked_out_of_range_packet_request ... ok
+test messages::radio_message::tests::a_reference_tier_block_of_2015_bytes_round_trips ... ok
+test messages::radio_message::tests::request_block_part_iterator_zero_and_some ... ok
+test messages::radio_message::tests::request_echo_basics_and_eq ... ok
+test messages::radio_message::tests::chunk_boundary_counts_and_indices ... ok
+test messages::radio_message::tests::support_layout_round_trips_for_every_signature_size ... ok
+test messages::radio_message::tests::supports_relayed_by_different_senders_are_equal ... ok
+test messages::radio_message::tests::test_add_packet_bounds_checking ... ok
+test messages::radio_message::tests::test_add_packet_normal_operation ... ok
+test messages::radio_message::tests::test_echo_message_data_integrity ... ok
+test messages::radio_message::tests::test_echo_result_multiple_items ... ok
+test messages::radio_message::tests::test_maximum_quality_value ... ok
+test messages::radio_message::tests::test_message_sequence_numbers ... ok
+test messages::radio_message::tests::the_support_body_is_only_served_for_supports ... ok
+test messages::radio_message::tests::zero_length_chunked_payload_behaviour ... ok
+test node_scope::tests::a_nested_node_gives_the_outer_one_back ... ok
+test node_scope::tests::nodes_that_take_turns_keep_their_own_identifier ... ok
+test radio_devices::link_quality_calculations::tests::test_calculate_link_quality ... ok
+test radio_devices::link_quality_calculations::tests::test_normalize_rssi ... ok
+test radio_devices::link_quality_calculations::tests::test_normalize_snr ... ok
+test relay_manager::tests::echo_request_receives_and_queues_reply ... ok
+test relay_manager::tests::duplicate_in_wait_pool_returns_already_have_message ... ok
+test node_scope::tests::a_panic_in_a_node_gives_the_outer_one_back ... ok
+test relay_manager::tests::echo_result_updates_both_directions ... ok
+test relay_manager::tests::echo_updates_matrix_for_known_target ... ok
+test relay_manager::tests::sending_echo_request_increments_dirty_counters ... ok
+test relay_manager::tests::test_connection_matrix_quality_and_dirty_bits ... ok
+test relay_manager::tests::test_connection_matrix_full_size ... ok
+test relay_manager::tests::test_connection_matrix_initialization ... ok
+test relay_manager::tests::test_connection_matrix_row_type ... ok
+test rx_handler::tests::add_block_routes_to_incoming_when_not_duplicate ... ok
+test tests::manager_receive_message_not_inited ... ok
+test rx_handler::tests::duplicate_message_is_not_routed_to_incoming ... ok
+test tests::manager_send_message_not_inited ... ok
+test rx_handler::tests::request_echo_routes_only_to_outgoing ... ok
+test tests::radio_config_constructs ... ok
+test tests::reexports_are_usable ... ok
+test tests::scoring_matrix_new_from_encoded_decodes_limits ... ok
+test tests::test_connection_matrix_size_constant ... ok
+test tests::test_empty_message_payload ... ok
+test tests::test_error_types_are_debug_and_copy ... ok
+test tests::test_error_types_implement_std_error ... ok
+test tests::test_max_packet_count_fits_in_u8 ... ok
+test tests::test_message_clone ... ok
+test tests::test_message_types_are_distinct ... ok
+test tests::test_large_payload_handling ... ok
+test tests::test_node_id_zero ... ok
+test tests::test_payload_checksum_consistency ... ok
+test tests::test_payload_checksum_sensitivity ... ok
+test tests::test_radio_max_message_size_constant ... ok
+test tests::test_radio_max_packet_count_constant ... ok
+test tests::test_radio_packet_size_constant ... ok
+test tests::test_scoring_matrix_creation ... ok
+test tests::test_scoring_matrix_default_values_encoding ... ok
+test tests::test_scoring_matrix_symmetry ... ok
+test tests::test_sequence_number_wraparound ... ok
+test wait_pool::tests::a_support_matches_nothing_without_the_full_message ... ok
+test wait_pool::tests::a_support_update_credits_the_matching_item ... ok
+test wait_pool::tests::an_identical_support_from_another_relay_updates_its_item ... ok
+test wait_pool::tests::supports_from_different_supporters_for_one_sequence_are_pooled_apart ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== crates/moonblokz-storage: ./scripts/check_backend_features.sh
+    Checking subtle v2.6.1
+    Checking zeroize v1.9.2
+   Compiling autocfg v1.5.2
+    Checking const-oid v0.10.3
+    Checking cmov v0.5.4
+    Checking hybrid-array v0.4.16
+    Checking ff v0.14.0
+    Checking cpubits v0.1.1
+   Compiling num-traits v0.2.19
+    Checking ctutils v0.4.9
+    Checking group v0.14.0
+    Checking der v0.8.3
+    Checking base16ct v1.0.0
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.3
+    Checking sec1 v0.8.1
+    Checking digest v0.11.3
+    Checking crypto-bigint v0.7.12
+    Checking signature v3.0.0
+    Checking sha2 v0.11.3
+    Checking primefield v0.14.0
+    Checking elliptic-curve v0.14.3
+    Checking wnaf v0.14.1
+    Checking ecdsa v0.17.1
+    Checking primeorder v0.14.0
+    Checking k256 v0.14.0
+    Checking moonblokz-crypto v1.0.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-crypto-lib)
+    Checking moonblokz-chain-types v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-chain-types)
+    Checking moonblokz-storage v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-storage)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.21s
+skipping backend-rp2040 compile check on non-rust-arm host: aarch64
+backend feature exclusivity checks passed
+== firmware/moonblokz-node-rp2040: python3 tools/bench/test_bench.py
+......../Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp00bll4ym/x.log' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp00bll4ym/x.expected' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:453: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp00bll4ym/x.log' mode='r' encoding='UTF-8'>
+  for text in open(log_path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:487: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp00bll4ym/x.log' mode='r' encoding='UTF-8'>
+  digests = answers(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:504: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp00bll4ym/x.expected' mode='r' encoding='UTF-8'>
+  expected = answers(open(expected_path).read()) if os.path.exists(expected_path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:512: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp00bll4ym/x.log' mode='r' encoding='UTF-8'>
+  host_lines = re.findall(r'^# host: (.*)$', open(log_path).read(), re.M)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:526: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp00bll4ym/x.log' mode='r' encoding='UTF-8'>
+  console = console_report(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:544: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp00bll4ym/x.summary.md' mode='w' encoding='UTF-8'>
+  open(path, 'w').write('\n'.join(out))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp3q91d1_k/x.log' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:453: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp3q91d1_k/x.log' mode='r' encoding='UTF-8'>
+  for text in open(log_path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:487: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp3q91d1_k/x.log' mode='r' encoding='UTF-8'>
+  digests = answers(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:512: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp3q91d1_k/x.log' mode='r' encoding='UTF-8'>
+  host_lines = re.findall(r'^# host: (.*)$', open(log_path).read(), re.M)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:521: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp3q91d1_k/x.log' mode='r' encoding='UTF-8'>
+  elif 'BENCH done' not in open(log_path).read():
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:544: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp3q91d1_k/x.summary.md' mode='w' encoding='UTF-8'>
+  open(path, 'w').write('\n'.join(out))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp94ukqmm0/x.log' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp94ukqmm0/x.expected' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:453: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp94ukqmm0/x.log' mode='r' encoding='UTF-8'>
+  for text in open(log_path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:487: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp94ukqmm0/x.log' mode='r' encoding='UTF-8'>
+  digests = answers(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:504: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp94ukqmm0/x.expected' mode='r' encoding='UTF-8'>
+  expected = answers(open(expected_path).read()) if os.path.exists(expected_path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:512: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp94ukqmm0/x.log' mode='r' encoding='UTF-8'>
+  host_lines = re.findall(r'^# host: (.*)$', open(log_path).read(), re.M)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:526: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp94ukqmm0/x.log' mode='r' encoding='UTF-8'>
+  console = console_report(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:544: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp94ukqmm0/x.summary.md' mode='w' encoding='UTF-8'>
+  open(path, 'w').write('\n'.join(out))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpnkbt3b3w/x.log' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpnkbt3b3w/x.expected' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:453: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpnkbt3b3w/x.log' mode='r' encoding='UTF-8'>
+  for text in open(log_path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:487: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpnkbt3b3w/x.log' mode='r' encoding='UTF-8'>
+  digests = answers(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:504: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpnkbt3b3w/x.expected' mode='r' encoding='UTF-8'>
+  expected = answers(open(expected_path).read()) if os.path.exists(expected_path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:512: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpnkbt3b3w/x.log' mode='r' encoding='UTF-8'>
+  host_lines = re.findall(r'^# host: (.*)$', open(log_path).read(), re.M)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:526: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpnkbt3b3w/x.log' mode='r' encoding='UTF-8'>
+  console = console_report(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:544: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpnkbt3b3w/x.summary.md' mode='w' encoding='UTF-8'>
+  open(path, 'w').write('\n'.join(out))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp5miet798/x.log' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:453: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp5miet798/x.log' mode='r' encoding='UTF-8'>
+  for text in open(log_path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:487: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp5miet798/x.log' mode='r' encoding='UTF-8'>
+  digests = answers(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:512: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp5miet798/x.log' mode='r' encoding='UTF-8'>
+  host_lines = re.findall(r'^# host: (.*)$', open(log_path).read(), re.M)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:521: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp5miet798/x.log' mode='r' encoding='UTF-8'>
+  elif 'BENCH done' not in open(log_path).read():
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:544: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp5miet798/x.summary.md' mode='w' encoding='UTF-8'>
+  open(path, 'w').write('\n'.join(out))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpqay39xud/x.log' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpqay39xud/x.expected' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:453: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpqay39xud/x.log' mode='r' encoding='UTF-8'>
+  for text in open(log_path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:487: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpqay39xud/x.log' mode='r' encoding='UTF-8'>
+  digests = answers(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:504: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpqay39xud/x.expected' mode='r' encoding='UTF-8'>
+  expected = answers(open(expected_path).read()) if os.path.exists(expected_path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:512: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpqay39xud/x.log' mode='r' encoding='UTF-8'>
+  host_lines = re.findall(r'^# host: (.*)$', open(log_path).read(), re.M)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:521: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpqay39xud/x.log' mode='r' encoding='UTF-8'>
+  elif 'BENCH done' not in open(log_path).read():
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:544: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmpqay39xud/x.summary.md' mode='w' encoding='UTF-8'>
+  open(path, 'w').write('\n'.join(out))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp50vsu0qq/x.log' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/test_bench.py:85: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp50vsu0qq/x.expected' mode='w' encoding='UTF-8'>
+  open(os.path.join(folder, 'x.' + end), 'w').write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:453: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp50vsu0qq/x.log' mode='r' encoding='UTF-8'>
+  for text in open(log_path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:487: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp50vsu0qq/x.log' mode='r' encoding='UTF-8'>
+  digests = answers(open(log_path).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:504: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp50vsu0qq/x.expected' mode='r' encoding='UTF-8'>
+  expected = answers(open(expected_path).read()) if os.path.exists(expected_path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:512: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp50vsu0qq/x.log' mode='r' encoding='UTF-8'>
+  host_lines = re.findall(r'^# host: (.*)$', open(log_path).read(), re.M)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/slp/moonblokz-project/moonblokz/firmware/moonblokz-node-rp2040/tools/bench/bench.py:544: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/1g/c57079sj0tx1x_vqxzybn2z05xhmw0/T/tmp50vsu0qq/x.summary.md' mode='w' encoding='UTF-8'>
+  open(path, 'w').write('\n'.join(out))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 10 tests in 0.014s
+
+OK

@@ -1,0 +1,198 @@
+# Story 9.9 gates
+== 2026-12-23
+blockchain 2a6f0fa (story-9-9-head-marks) dirty=0
+storage de06d48 (story-9-9-head-marks) dirty=0
+node-rp2040 9cd1166 (story-9-9-head-marks) dirty=0
+model ceb771b (story-9-9-head-marks) dirty=0
+node-runtime 80ffc3b (main) dirty=0
+chain-types 04d4e08 (main) dirty=0
+configuration f6dfb18 (main) dirty=0
+fmt --check blockchain exit=0
+fmt --check node-runtime exit=0
+fmt --check storage exit=0
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1128 filtered out; finished in 12.79s
+miri test init_ exit=0
+== storage
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+run_tests.sh exit=0
+clippy memory exit=0
+clippy rp2040 exit=0
+clippy rp2040 thumbv6m exit=0
+== blockchain
+clippy schnorr exit=0
+test result: ok. 1133 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 8.55s
+test --lib schnorr exit=0
+== node-runtime
+clippy schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+build thumbv6m schnorr exit=0
+== blockchain
+clippy bls-min-sig exit=0
+test result: ok. 1133 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 55.48s
+test --lib bls-min-sig exit=0
+== node-runtime
+clippy bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+== blockchain
+clippy bls-min-pk exit=0
+test result: ok. 1133 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 76.86s
+test --lib bls-min-pk exit=0
+== node-runtime
+clippy bls-min-pk exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+== footprint.py, main (blockchain 277327a, storage 7270b6b) against 2a6f0fa / de06d48 in one path per scheme, six runs exit=0 (story-9-9-footprint)
+== model (moonblokz-model): 97 scenario tests pass; 18 instances, 2 x 3000 random runs each, exit 0, no violation; expected violations confirmed (markOwnWrite, slotReleased)
+blocktreeFallbackKeep 0x9921 exit 0 [ok] No violation found 
+blocktreeFallbackKeep 0x9922 exit 0 [ok] No violation found 
+blocktreeMarked 0x9921 exit 0 [ok] No violation found 
+blocktreeMarked 0x9922 exit 0 [ok] No violation found 
+blocktreeMarkedW6 0x9921 exit 0 [ok] No violation found 
+blocktreeMarkedW6 0x9922 exit 0 [ok] No violation found 
+evictBoth 0x9921 exit 0 [ok] No violation found 
+evictBoth 0x9922 exit 0 [ok] No violation found 
+evictBothCollect 0x9921 exit 0 [ok] No violation found 
+evictBothCollect 0x9922 exit 0 [ok] No violation found 
+evictHeads 0x9921 exit 0 [ok] No violation found 
+evictHeads 0x9922 exit 0 [ok] No violation found 
+evictHeadsCollect 0x9921 exit 0 [ok] No violation found 
+evictHeadsCollect 0x9922 exit 0 [ok] No violation found 
+evictHeadsFail 0x9921 exit 0 [ok] No violation found 
+evictHeadsFail 0x9922 exit 0 [ok] No violation found 
+evictSlots 0x9921 exit 0 [ok] No violation found 
+evictSlots 0x9922 exit 0 [ok] No violation found 
+markLate 0x9921 exit 0 [ok] No violation found 
+markLate 0x9922 exit 0 [ok] No violation found 
+markLateEvict 0x9921 exit 0 [ok] No violation found 
+markLateEvict 0x9922 exit 0 [ok] No violation found 
+markLateH3 0x9921 exit 0 [ok] No violation found 
+markLateH3 0x9922 exit 0 [ok] No violation found 
+markLateW6 0x9921 exit 0 [ok] No violation found 
+markLateW6 0x9922 exit 0 [ok] No violation found 
+retryAll 0x9921 exit 0 [ok] No violation found 
+retryAll 0x9922 exit 0 [ok] No violation found 
+retryAllH3 0x9921 exit 0 [ok] No violation found 
+retryAllH3 0x9922 exit 0 [ok] No violation found 
+slotLost 0x9921 exit 0 [ok] No violation found 
+slotLost 0x9922 exit 0 [ok] No violation found 
+slotLostH3 0x9921 exit 0 [ok] No violation found 
+slotLostH3 0x9922 exit 0 [ok] No violation found 
+slotLostW6 0x9921 exit 0 [ok] No violation found 
+slotLostW6 0x9922 exit 0 [ok] No violation found 
+
+# blockchain b1f3155 (test only: two bounded loops)
+test result: ok. 1133 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.10s
+clippy schnorr exit=0
+test --lib schnorr exit=0
+test result: ok. 1133 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 56.48s
+clippy bls-min-sig exit=0
+test --lib bls-min-sig exit=0
+test result: ok. 1133 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 76.94s
+clippy bls-min-pk exit=0
+test --lib bls-min-pk exit=0
+fmt --check blockchain exit=0
+== mutation: story-9-9-mutation.log, 36 of 36 killed
+== info 7aa6b85: terminology-check.py 0 findings, operating-model-built-check.py 0 findings
+bench_inputs self-check bls-min-pk exit=0
+bench_inputs self-check bls-min-sig exit=0
+bench_inputs self-check schnorr exit=0
+== board check AC1.6 (story-9-9-board-check/board-check.log): PASS after write, chip reset and power-cycle
+== info 66e92c6: terminology-check.py 0 findings, operating-model-built-check.py 0 findings
+
+
+# Code review, 2026-12-23: blockchain 66abd4e, storage 0dee542, node-runtime 80ffc3b, node-rp2040 9cd1166, model 1c34ad1, info 7f7547f
+# The sections above ran at blockchain 2a6f0fa where no head is named (Miri, node-runtime, storage matrix, footprint); clippy, tests and fmt ran again at b1f3155.
+== misc
+fmt --check blockchain exit=0
+fmt --check node-runtime exit=0
+fmt --check storage exit=0
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1137 filtered out; finished in 12.94s
+miri test init_ exit=0
+== storage
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+run_tests.sh exit=0
+clippy memory exit=0
+clippy rp2040 exit=0
+clippy rp2040 thumbv6m exit=0
+== blockchain
+clippy schnorr exit=0
+test result: ok. 1142 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.40s
+test --lib schnorr exit=0
+== blockchain
+clippy bls-min-sig exit=0
+test result: ok. 1142 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 54.98s
+test --lib bls-min-sig exit=0
+== blockchain
+clippy bls-min-pk exit=0
+test result: ok. 1142 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 75.10s
+test --lib bls-min-pk exit=0
+== node-runtime (a first run without the feature block-size-2015 did not build clippy and thumbv6m: the script's error)
+clippy schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+build thumbv6m schnorr exit=0
+bench_inputs self-check schnorr exit=0
+clippy bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+bench_inputs self-check bls-min-sig exit=0
+clippy bls-min-pk exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+bench_inputs self-check bls-min-pk exit=0
+== footprint: story-9-9-review-footprint/, before (main) and after, exit 0 per scheme (a first run ended with a full disk)
+== mutation: story-9-9-mutation.log, 52 of 54 killed, the other two change nothing
+== model: corpus/restart_corpus.py run on 5200 traces; blocktree.qnt unchanged since ceb771b, its tests not run again
+== info 7f7547f: terminology-check.py 0 findings, operating-model-built-check.py 0 findings
+== follow-up 2026-12-23 (blockchain #75, tests only; info #138)
+fmt exit=0
+clippy schnorr exit=0; test --lib schnorr exit=0; 1144 passed, 1 ignored
+clippy bls-min-sig exit=0; test --lib bls-min-sig exit=0; 1144 passed, 1 ignored
+clippy bls-min-pk exit=0; test --lib bls-min-pk exit=0; 1144 passed, 1 ignored
+info: terminology-check.py 0 findings, operating-model-built-check.py 0 findings

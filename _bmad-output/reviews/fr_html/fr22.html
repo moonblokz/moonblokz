@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR22 – Active branch re-evaluation triggers</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(15, 118, 110, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #0f766e;
+    border-bottom: 2px solid #99f6e4;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #115e59;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #f0fdfa;
+    color: #115e59;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #99f6e4;
+  }
+  .quote {
+    background: #f0fdfa;
+    border-left: 4px solid #14b8a6;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #115e59;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .trigger-card {
+    background: linear-gradient(180deg, #f0fdfa 0%, white 100%);
+    border: 2px solid #5eead4;
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+  }
+  .trigger-card .num-badge {
+    position: absolute;
+    top: -12px;
+    left: 14px;
+    background: #0d9488;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 2px 5px rgba(13, 148, 136, 0.3);
+  }
+  .trigger-card h4 {
+    margin: 4px 0 8px;
+    font-size: 15px;
+    color: #115e59;
+    font-weight: 700;
+  }
+  .trigger-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .non-trigger-card {
+    background: #fef2f2;
+    border: 2px solid #fca5a5;
+    border-radius: 10px;
+    padding: 18px;
+    position: relative;
+  }
+  .non-trigger-card .strike-banner {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: #ef4444;
+    color: white;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .non-trigger-card h4 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: #991b1b;
+    font-weight: 700;
+    padding-right: 90px;
+  }
+  .non-trigger-card p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #7f1d1d;
+    line-height: 1.55;
+  }
+  .scenario-card {
+    background: linear-gradient(180deg, #f0fdfa 0%, white 100%);
+    border: 2px solid #2dd4bf;
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .scenario-card h4 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: #115e59;
+    font-weight: 700;
+  }
+  .scenario-step {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .scenario-step:last-child { margin-bottom: 0; }
+  .scenario-step .step-num {
+    background: #0d9488;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .scenario-step .step-text {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #334155;
+  }
+  .scenario-step .step-text strong { color: #115e59; }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #0f766e 0%, #14b8a6 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #f0fdfa;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #14b8a6;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #0d9488;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #0f766e;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #0f766e;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.indigo { background: #312e81; }
+  .ref-tag.red { background: #991b1b; }
+  .principle-banner {
+    background: #1e293b;
+    color: #5eead4;
+    border: 1px solid #14b8a6;
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .principle-banner .label {
+    color: #94a3b8;
+    font-weight: 700;
+    margin-right: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 22</div>
+  <h1>Active branch re-evaluation — trigger gate az FR21 előtt</h1>
+  <p>A blockchain modul <strong>akkor és csak akkor</strong> futtat újra branch-value rangsort, ha egy esemény ténylegesen <em>megváltoztathatja</em> egy retained branch számolt értékét vagy operational admissibility-jét. Ez egy okos szűrő: nem minden új blokk indítja el az FR21 számolást.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR22 szöveg -->
+<section>
+  <h2>1. Az FR22 követelmény szövege (kivonat)</h2>
+  <div class="quote">
+    Active-branch re-evaluation is performed <strong>locally</strong> and only when an event raises the <code>branch_value</code> of a non-active Connected/Active chain_heads entry, or creates a new Connected/Active chain_heads entry. Two trigger event classes: (i) <strong>head extension on a non-active branch</strong> (new block as child of a non-active head, including fork-creating admission); (ii) <strong>Stored→Connected transition</strong> (tail-pointing parent admission). In both cases the comparison is local: only the affected head's <code>branch_value</code> against the active head's <code>branch_value</code> (FR21 tie-break: tip size → node ID → tip hash). If the affected head's value exceeds the active head's value, FR23 chain-switch reconciliation is triggered.
+  </div>
+  <div class="banner">
+    <span class="icon">🎚️</span> Az FR22 a <strong>lokális trigger gate</strong>: csak két esemény-osztály, és csak az érintett head vs aktív head összehasonlítás. Az új FR21 inkrementális branch_value modell mellett ez minimális számolást igényel.
+  </div>
+</section>
+
+<!-- 2. Az új FR21 modell konzekvenciái -->
+<section>
+  <h2>2. Miért elég lokális a re-evaluation?</h2>
+  <p>Az FR21 inkrementális branch_value modell három tulajdonsága miatt a re-evaluation lokális (csak az érintett head vs aktív head):</p>
+  <div class="grid-3">
+    <div class="scenario-card">
+      <h4>(1) Aktív head extension nem teszi non-active head-et nyertessé</h4>
+      <p style="margin: 0; font-size: 13.5px; color: #334155;">Új blokk az aktív head-en csak <code>active.branch_value += new_block.value</code> — egyetlen non-active head sem nőhet általa.</p>
+    </div>
+    <div class="scenario-card">
+      <h4>(2) S_tail eviction nem változtatja a sorrendet</h4>
+      <p style="margin: 0; font-size: 13.5px; color: #334155;">Minden Connected/Active head <code>branch_value</code>-ja ugyanannyit (= dropped_tail.value) csökken. Pairwise különbségek megmaradnak.</p>
+    </div>
+    <div class="scenario-card">
+      <h4>(3) Replay block per-block value = 0</h4>
+      <p style="margin: 0; font-size: 13.5px; color: #334155;">Snake_chain essential-state replay (FR49 / FR50 / FR51) FR28 header override szerint <code>consumed_votes = 0</code> — branch_value változatlan.</p>
+    </div>
+  </div>
+  <div class="principle-banner">
+    <span class="label">// Alapelv:</span><br/>
+    re-evaluation szükséges ⇔ ∃ non-active head H :<br/>
+    &nbsp;&nbsp;H.branch_value most nőtt<br/>
+    &nbsp;&nbsp;∨ H most jött létre Connected-ként
+  </div>
+</section>
+
+<!-- 3. A 2 explicit trigger -->
+<section>
+  <h2>3. A 2 explicit trigger esemény</h2>
+  <p>Az FR22 mindössze két eseménytípuson re-evaluáltja az aktív branch-választást:</p>
+  <div class="grid-2">
+    <div class="trigger-card">
+      <div class="num-badge">1</div>
+      <h4>Head extension non-active branch-en</h4>
+      <p>Egy retained Connected vagy Active (de nem aktív) chain_heads entry-re érkezik új blokk, amely meghosszabbítja: <code>head.branch_value += new_block.value</code>. <strong>Speciális eset</strong>: fork-creating admission (új chain_heads entry létrejön egy belső blokk gyermekeként) — az új entry branch_value-ja per FR21 számolódik.</p>
+    </div>
+    <div class="trigger-card">
+      <div class="num-badge">2</div>
+      <h4>Stored → Connected átmenet</h4>
+      <p>Egy tail-pointing parent admission (FR19 mutation event) okozza, hogy egy korábban Stored head ősi lánca elérje az aktív láncot. A head most kap branch_value-t (FR21 Stored→Connected walk szerint) és új jelölt lesz az aktív versenyben.</p>
+    </div>
+  </div>
+  <div class="success-box">
+    <strong>Mindkét esetben lokális:</strong> a modul csak az érintett head <code>branch_value</code>-ját hasonlítja össze az aktív head <code>branch_value</code>-jával — a többi non-active head érintetlen, nem kell újraértékelni.
+  </div>
+</section>
+
+<!-- 4. NON-trigger esetek -->
+<section>
+  <h2>4. NON-trigger események</h2>
+  <p>Az alábbi események <strong>NEM</strong> trigger-elnek active-branch re-evaluation-t:</p>
+  <div class="non-trigger-card" style="margin-bottom: 14px;">
+    <span class="strike-banner">NEM TRIGGER</span>
+    <h4>🚫 (a) Új blokk az aktív head-en</h4>
+    <p>Csak <code>active.branch_value</code> nő. Egyik non-active head sem nőhet, így a sorrend nem változhat. (Ha S_tail eviction is bekövetkezik, az minden head-et ugyanannyival csökkent — a különbségek megmaradnak.)</p>
+  </div>
+  <div class="non-trigger-card" style="margin-bottom: 14px;">
+    <span class="strike-banner">NEM TRIGGER</span>
+    <h4>🚫 (b) Snake_chain essential-state replay block érkezés</h4>
+    <p>FR49 chain-config replay / FR50 balance replay / FR51 zero-input UTXO carry-forward — per-block érték 0 (FR28 header override). Egyetlen branch_value sem változik.</p>
+  </div>
+  <div class="non-trigger-card" style="margin-bottom: 14px;">
+    <span class="strike-banner">NEM TRIGGER</span>
+    <h4>🚫 (c) S_tail eviction önállóan</h4>
+    <p>Aktív lánchoz új blokk → snake_chain ablak slide. Minden Connected/Active head <code>branch_value</code>-ja ugyanannyit csökken (dropped_tail.value). Pairwise különbségek megmaradnak; a sorrend változatlan.</p>
+  </div>
+  <div class="non-trigger-card" style="margin-bottom: 14px;">
+    <span class="strike-banner">NEM TRIGGER</span>
+    <h4>🚫 (d) FR23 chain-switch reconciliation maga</h4>
+    <p>S_tail és per-block value-k változatlanok; csak <code>active_chain_head_id</code> és <code>connected</code> flag-ek shift-elnek. Minden még-Connected/Active head branch_value változatlan, így nincs follow-on re-evaluation.</p>
+  </div>
+  <div class="non-trigger-card" style="margin-bottom: 14px;">
+    <span class="strike-banner">NEM TRIGGER</span>
+    <h4>🚫 (e) FR19 parent-recovery scheduler tickek / request emissions</h4>
+    <p>Hálózati request kibocsátás de nincs new block admission yet. branch_value változatlan, amíg parent ténylegesen meg nem érkezik (akkor (1) vagy (2) trigger).</p>
+  </div>
+  <div class="non-trigger-card">
+    <span class="strike-banner">TRIGGER, DE NO-OP</span>
+    <h4>⚠️ (f) Approval-less deviation block non-active branch-en</h4>
+    <p>Technikailag (1) trigger-eli (head extension), de a deviation block <code>consumed_votes</code>-a FR21 szerint szigorúan gyengébb mint a megfelelő normal branch top-creator hozzájárulása ugyanazon sequence-en. Tehát a lokális összehasonlítás eredménye: aktív marad ugyanaz. Switch nem történik. A re-evaluation futott, de no-op.</p>
+  </div>
+</section>
+
+<!-- 5. Re-evaluation flow -->
+<section>
+  <h2>5. Re-evaluation flow</h2>
+  <p>Az alábbi flowchart az FR22 trigger gate-jétől az esetleges chain-switch-ig követi az utat:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart TD
+    Event([Új esemény]):::event
+    Event --> Q1{FR22 trigger?<br/>1. Head extension non-active head-re<br/>2. Stored→Connected átmenet}
+    Q1 -->|nem<br/>(NON-trigger esetek)| Skip[NEM re-evaluate<br/>active marad]:::skip
+    Q1 -->|igen| LocalCmp[Lokális összehasonlítás:<br/>érintett head.branch_value<br/>vs active_head.branch_value<br/>FR21 tie-break]:::compute
+    LocalCmp --> Q2{Érintett head<br/>magasabb?}
+    Q2 -->|nem| Stay[Aktív marad<br/>ugyanaz]:::stay
+    Q2 -->|igen| Switch[FR23 chain-switch<br/>reconciliation]:::switch
+
+    classDef event fill:#0f766e,stroke:#5eead4,color:#ccfbf1
+    classDef skip fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    classDef compute fill:#0e7490,stroke:#67e8f9,color:#cffafe
+    classDef stay fill:#0369a1,stroke:#7dd3fc,color:#e0f2fe
+    classDef switch fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+</section>
+
+<!-- 6. Switch döntés -->
+<section>
+  <h2>6. Az átkapcsolás döntése — kapcsolat FR21 + FR23</h2>
+  <p>Az FR22 maga nem dönt — csak a <em>kérdést</em> teszi fel. A három követelmény tiszta felelősség-szétosztásban dolgozik:</p>
+  <table>
+    <tr>
+      <th style="width: 16%;">FR</th>
+      <th style="width: 28%;">Feladat</th>
+      <th>Felelősség</th>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR22</span></td>
+      <td><strong>Lokális trigger + összehasonlítás</strong></td>
+      <td>"Az érintett head magasabb-e az aktív head-nél?" Két explicit trigger esemény (head extension non-active branch-re; Stored→Connected átmenet); érintett head <code>branch_value</code> vs aktív head <code>branch_value</code> + FR21 tie-break.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag indigo">FR21</span></td>
+      <td><strong>Inkrementális branch_value model</strong></td>
+      <td>Per-block érték (consumed_votes / supporter_vote_sum / 0); chain_heads-ben tárolt <code>branch_value</code>; mutation update-ek (head extension / Stored→Connected / S_tail eviction); admissibility filter; tie-break sorrend (size → node ID → tip hash).</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag red">FR23</span></td>
+      <td><strong>Reconciliation</strong></td>
+      <td>"Ha switch történik, mit teszünk az állapottal?" Atomic chain-switch workflow ADR-011 alapján; deep-zone esetén FR58 fallback.</td>
+    </tr>
+  </table>
+  <div class="success-box">
+    <strong>Kompozíció:</strong> az FR22 lokális összehasonlítása az érintett head és az aktív head <code>branch_value</code>-jából áll (FR19 chain_heads-ben tárolt értékekre épít, FR21 inkrementális update-ekkel). Csak akkor trigger-eli az FR23 reconciliation-t, ha az érintett head ténylegesen meghaladja az aktív head-et. Az FR23 pedig a tényleges állapot-rollback és replay forward-ot intézi a common ancestor-tól.
+  </div>
+</section>
+
+<!-- 7. Példa scenario -->
+<section>
+  <h2>7. Példa szcenárió — egy approval evidence megérkezése</h2>
+  <div class="scenario-card">
+    <h4>🎬 Forgatókönyv: deviation-bearing branch versenyképessé válik</h4>
+    <div class="scenario-step">
+      <div class="step-num">1</div>
+      <div class="step-text"><strong>Kiindulás:</strong> Active head A: <code>branch_value = 100</code>. Side head B (Connected, deviation-bearing block-kal): <code>branch_value = 75</code> — gyengébb, mert evidence-less.</div>
+    </div>
+    <div class="scenario-step">
+      <div class="step-num">2</div>
+      <div class="step-text"><strong>Esemény:</strong> Approval evidence block érkezik B-re mint head extension. <strong>FR22 trigger #1</strong> (head extension non-active branch-en) — B head_block_id előrelép, <code>B.branch_value += supporter_vote_sum</code> (FR12 zárt képlet).</div>
+    </div>
+    <div class="scenario-step">
+      <div class="step-num">3</div>
+      <div class="step-text"><strong>Lokális összehasonlítás (FR22):</strong> új <code>B.branch_value</code> (pl. 75 + 30 = 105) vs <code>A.branch_value = 100</code>. B nyer.</div>
+    </div>
+    <div class="scenario-step">
+      <div class="step-num">4</div>
+      <div class="step-text"><strong>Switch döntés:</strong> Érintett head magasabb → <strong>FR23 chain-switch</strong> elindul: common ancestor identifikáció, derived state rollback, forward replay B-n. FR19 chain_heads update: <code>active_chain_head_id = B</code>.</div>
+    </div>
+    <div class="scenario-step">
+      <div class="step-num">5</div>
+      <div class="step-text"><strong>Eredmény:</strong> A blokkjai demoted (side-branch status, nem törölve, branch_value cleared mert demote-Stored). B mostantól Active head. <strong>Más Connected head-ek branch_value érintetlen</strong> (FR21 chain-switch invariáns).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Összefoglaló -->
+<section>
+  <h2>8. Összefoglaló — az FR22 kulcspontjai</h2>
+  <ul class="summary">
+    <li>Az FR22 egy <strong>lokális trigger gate</strong>: csak akkor re-evaluate, ha egy <em>non-active</em> Connected/Active chain_heads entry <code>branch_value</code>-ja nőtt, vagy új Connected/Active entry jött létre.</li>
+    <li><strong>Két explicit trigger</strong>: (1) head extension non-active branch-en, (2) Stored→Connected átmenet. Mindkét esetben csak az érintett head <code>branch_value</code>-ja vs aktív head — más head érintetlen.</li>
+    <li><strong>NON-trigger</strong> események: aktív head extension, replay block (érték 0), S_tail eviction önállóan (sorrend megőrzött), FR23 maga, FR19 scheduler tickek; approval-less deviation = trigger de no-op (FR21 még gyengébb).</li>
+    <li>Az FR22 csak engedélyez vagy elutasít; a value-számolás (FR21 inkrementális model) és az átkapcsolás (<span class="ref-tag red">FR23</span>) különálló felelősség.</li>
+    <li>Az átkapcsolás akkor és csak akkor történik, ha az érintett head <code>branch_value</code> (tie-break után) meghaladja az aktív head <code>branch_value</code>-ját.</li>
+    <li>FR5 atomic recovery saját re-compute path-jával rendelkezik (FR21 invalidate + recompute); FR22 nem trigger-el külön FR5 eseményekre.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#0f766e',
+      primaryBorderColor: '#5eead4',
+      primaryTextColor: '#ccfbf1',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "node": {
+    "flash": 255844,
+    "ram_static": 103864,
+    "core1_stack": 8192,
+    "links_blockchain": true,
+    "chain_pool": 87640,
+    "peak": 58080,
+    "poll_frame": 4128,
+    "vm_mnemonics": []
+  },
+  "blockchain": {
+    "flash": 176964,
+    "ram": 83192,
+    "stack": {
+      "receive_block": 46480,
+      "initialize_from_storage": 49520,
+      "process_genesis": 49896,
+      "on_tick": 50736,
+      "receive_support": 37264
+    }
+  },
+  "budget": {
+    "limit": 270336,
+    "total": 252240,
+    "margin": 18096,
+    "estimated_rows": {
+      "radio-lib memory-config-medium": 61440,
+      "crypto-lib scratch": 4096,
+      "Core 1 radio tasks (not linked yet)": 10240
+    },
+    "chain_pool": 87640,
+    "pool_overhead": 4448,
+    "task_poll_frame": 4128,
+    "main_stack_available": 90696,
+    "stack_required": 72600,
+    "stack_ok": true,
+    "slot_per_node": 67,
+    "max_nodes_fit": 481
+  },
+  "estimate": {
+    "flash": 255844,
+    "ram_other": 95672,
+    "stack_reserved": 8192,
+    "stack_peak": 58080,
+    "blockchain_added": false
+  },
+  "scheme": "bls-min-pk"
+}

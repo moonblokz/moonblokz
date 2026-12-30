@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR63 – Replay-friendly event sequence és deterministic replay</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#cffafe', primaryTextColor:'#083344', primaryBorderColor:'#22d3ee', lineColor:'#083344', secondaryColor:'#a5f3fc', tertiaryColor:'#ecfeff'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #083344 0%, #22d3ee 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(8,51,68,0.32);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.0em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #083344;
+    border-bottom: 3px solid #22d3ee;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #155e75; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #083344, #22d3ee);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR63)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #a5f3fc;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #ecfeff; color: #083344; font-weight: 700; }
+  tr:nth-child(even) td { background: #f0fdfe; }
+  code {
+    background: #ecfeff;
+    color: #083344;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #22d3ee;
+    background: #ecfeff;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #083344; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #a5f3fc;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.input { background: #cffafe; color: #155e75; }
+  .badge.output { background: #d1fae5; color: #065f46; }
+  .badge.det { background: #dbeafe; color: #1e40af; }
+  .badge.prng { background: #fef3c7; color: #92400e; }
+  .badge.no { background: #fee2e2; color: #991b1b; }
+  .event-card {
+    background: #ecfeff;
+    border-left: 5px solid #22d3ee;
+    padding: 12px 16px;
+    margin: 8px 0;
+    border-radius: 6px;
+  }
+  .event-card .ename {
+    font-weight: 700;
+    color: #083344;
+    font-size: 1em;
+  }
+  .event-card .edesc {
+    font-size: 0.92em;
+    color: #374151;
+    margin-top: 4px;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #ecfeff 0%, white 100%);
+    border: 1px solid #a5f3fc;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #083344; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #a5f3fc, transparent); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR63 – Replay-friendly event sequence és deterministic replay</h1>
+  <div class="subtitle">Pontosan <strong>7 külső esemény-típus</strong> alkotja a modul replay-friendly bemenetét. Ugyanaz a sorozat ugyanazzal a kezdő-állapottal és ugyanazzal a PRNG-seeddel <strong>bit-azonos</strong> state-evolúciót és kimeneti outcome-okat termel. Bármilyen randomizált viselkedés determinisztikusan seeded PRNG-vel működik – a seed a modulnak az <strong>inicializáláskor</strong> kerül átadásra (test/sim: fix érték = replay determinizmus; prod node: per-node entropy = cross-node divergencia megőrzése).</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    A blockchain modulnak el kell fogadnia egy replay-friendly event sorozatot, amely pontosan a modul externally-supplied esemény-típusaiból áll: block-intake events, transaction-submission events, top-mempool-items exchange events, support-message intake events, local transaction-creation events (a replayed payload a FR55 teljes caller-supplied signed tranzakciója; a vote-target érték kizárólag a tranzakció payload <code>vote</code> mezőjén keresztül van reprezentálva, mivel az FR55 szerint a blockchain modul soha nem oldja meg maga a vote target-et, és ezért semmilyen non-deterministic external read-et nem vezet be ezen a felületen), genesis-initiation events az FR54 szerint, és time-driver tick-ek az FR46 szerint. Az újrajátszásnak deterministicusnak kell lennie: ugyanaz a sorozat újra-végrehajtva ugyanaz initial state ellen <strong>azonos modul state-et és azonos outbound outcome-okat</strong> kell termeljen, beleértve block-intake outcome-okat az FR10 szerint, transaction-submission outcome-okat az FR10/FR16 szerint, local transaction-creation outcome-okat az FR55 szerint, creator-role átmeneteket az FR44 szerint, derived-state projection-okat az FR34 szerint (beleértve a per-block spent-bit vektorokat), és minden chain-switch reconciliation által trigger-elt spent-bit recomputation output-ját az FR35/FR39 szerint. Bármely randomizált viselkedés a modulon belül (beleértve a mempool eviction-t az FR31/FR33 szerint) seeded pseudo-random generator-rel kell hajtódjon. A PRNG seed-et a modulnak inicializáláskor kell átadni, mint külső construction paramétert, és a modul PRNG state-je determinisztikusan evolválódik ebből a seedből a modul-instance életciklusa alatt. Test és simulation környezetekben a seed-et fix, ismert értékre kell inicializálni, hogy azonos event sorozatok ugyanazon initial state és ugyanazon seed mellett byte-identical randomization outcome-okat eredményezzenek (replay determinizmus). Valós node deployment-ekben minden node-nak különböző seed forrásból kell inicializálnia a PRNG-t (pl. hardware-noise source, unique node-identity-derived érték, vagy más per-node entropy source); ez megőrzi a szándékolt cross-node randomization divergenciát, amelyre downstream algoritmusok (pl. FR31/FR33 mempool eviction tie-break) támaszkodnak. Az inicializáláskor átadott seed érték a modul replayable construction input-jainak része, és nem része a runtime event sorozatnak; semmilyen, az event set-en és az initialization-time construction input-okon kívüli external input nem befolyásolhatja a modul state-jét replay alatt.
+  </div>
+</div>
+
+<h2>1. Központi tézis: 7 esemény-típus, semmi más</h2>
+<div class="section">
+  <div class="callout">
+    <strong>Egyetlen mondatban:</strong> A modul state-jét pontosan <strong>7 külső esemény-típus</strong> határozza meg – semmilyen más external input nem befolyásolhatja a state-evolúciót replay alatt.
+  </div>
+
+  <p>Ez a <em>zárt event-set</em> egyértelműen meghatározza, mit kell logolni / rögzíteni egy replay-támogató szimulátornak, és mit nem szabad módosítania egy „simulator-injected” backend-nek.</p>
+</div>
+
+<h2>2. A 7 esemény-típus</h2>
+<div class="section">
+  <div class="event-card">
+    <div class="ename"><span class="badge input">1</span> Block-intake events</div>
+    <div class="edesc">Beérkező teljes serialized blokkok (FR61 boundary szerint). Klasszifikáció FR10 alapján.</div>
+  </div>
+
+  <div class="event-card">
+    <div class="ename"><span class="badge input">2</span> Transaction-submission events</div>
+    <div class="edesc">Hálózati (radio-layer) tx-érkezés. FR10 / FR14 / FR16 admisszió.</div>
+  </div>
+
+  <div class="event-card">
+    <div class="ename"><span class="badge input">3</span> Top-mempool-items exchange events</div>
+    <div class="edesc">Peer-ektől érkező mempool-csere üzenetek.</div>
+  </div>
+
+  <div class="event-card">
+    <div class="ename"><span class="badge input">4</span> Support-message intake events</div>
+    <div class="edesc">Approval / support üzenetek beérkezése.</div>
+  </div>
+
+  <div class="event-card">
+    <div class="ename"><span class="badge input">5</span> Local transaction-creation events (FR55)</div>
+    <div class="edesc">A replayed payload a <strong>teljes</strong> caller-supplied <em>signed</em> tx (FR55). A vote-target érték <strong>kizárólag</strong> a tx payload <code>vote</code> mezőjén keresztül van reprezentálva — a modul soha nem oldja meg maga a vote target-et, így nincs non-deterministic external read ezen a felületen.</div>
+  </div>
+
+  <div class="event-card">
+    <div class="ename"><span class="badge input">6</span> Genesis-initiation events (FR54)</div>
+    <div class="edesc"><code>initiateGenesis(initial_total_network_currency)</code> parancs.</div>
+  </div>
+
+  <div class="event-card">
+    <div class="ename"><span class="badge input">7</span> Time-driver ticks (FR46)</div>
+    <div class="edesc">Scheduler-tick események – az idő múlását injektáló esemény-típus.</div>
+  </div>
+
+  <h3>2.1 Event flow diagram</h3>
+  <div class="mermaid">
+graph LR
+    subgraph INPUTS ["Event sequence inputs (7 tipus)"]
+        E1[Block-intake events]
+        E2[Transaction-submission events]
+        E3[Top-mempool-items exchange]
+        E4[Support-message intake]
+        E5[Local tx-creation FR55]
+        E6[Genesis-initiation FR54]
+        E7[Time-driver ticks FR46]
+    end
+    INPUTS --> BC[Blockchain modul]
+    BC --> OUT[Determinisztikus<br/>state-evolucio +<br/>kimeneti outcomes]
+  </div>
+</div>
+
+<h2>3. Replay determinizmus: bit-azonos eredmények</h2>
+<div class="section">
+  <p>Ugyanaz az event-sorozat ugyanazzal a kezdő-állapottal <strong>bit-azonos</strong> eredményt termel:</p>
+
+  <h3>3.1 Replay determinism diagram</h3>
+  <div class="mermaid">
+graph TB
+    subgraph RUN1 ["Run 1"]
+        A1[Initial state S0] --> B1[Event sequence applied<br/>E1, E2, ..., En]
+        B1 --> C1[Final state Sf<br/>+ outbound outcomes Of]
+    end
+    subgraph RUN2 ["Run 2 - identical sequence + state"]
+        A2[Initical state S0] --> B2[Event sequence applied<br/>E1, E2, ..., En]
+        B2 --> C2[Final state Sf<br/>+ outbound outcomes Of]
+    end
+    C1 -.->|byte-identical| C2
+    classDef equal fill:#dcfce7,color:#14532d,stroke:#16a34a
+    class C1,C2 equal
+  </div>
+
+  <h3>3.2 Determinisztikus outcome-ok – részletes lista</h3>
+  <table>
+    <thead><tr><th>Outcome típus</th><th>FR forrás</th></tr></thead>
+    <tbody>
+      <tr><td>Block-intake outcomes</td><td><span class="badge output">FR10</span></td></tr>
+      <tr><td>Transaction-submission outcomes</td><td><span class="badge output">FR10 / FR16</span></td></tr>
+      <tr><td>Local transaction-creation outcomes (Created / Held / Rejected)</td><td><span class="badge output">FR55</span></td></tr>
+      <tr><td>Creator-role transitions</td><td><span class="badge output">FR44</span></td></tr>
+      <tr><td>Derived-state projections (registered nodes, balances, vote scores, <code>seed_source_sequence</code>, scheduling state, ...)</td><td><span class="badge output">FR34</span></td></tr>
+      <tr><td>Per-block spent-bit vektorok</td><td><span class="badge output">FR34</span></td></tr>
+      <tr><td>Spent-bit recomputation output minden chain-switch reconciliation alatt</td><td><span class="badge output">FR35 / FR39</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout ok">
+    <strong>Determinizmus garancia:</strong> Az összes <em>kimeneti</em> outcome (nem csak a state) bit-azonos kell legyen replay alatt. Ez kritikus a szimulátor-runtime parity (FR62) szempontjából.
+  </div>
+</div>
+
+<h2>4. Randomized behavior: seeded PRNG inicializálásnál átadott seeddel</h2>
+<div class="section">
+  <p>A modul belsejében bármilyen randomizált viselkedés <strong>seeded pseudo-random generator</strong>-rel hajtódik. A PRNG seed a modul <strong>inicializálásakor</strong> kerül átadásra mint külső construction paraméter, és a PRNG state determinisztikusan evolválódik ebből a seedből a modul-instance életciklusa alatt.</p>
+
+  <ul>
+    <li><span class="badge prng">PRNG</span> A seed inicializáláskor átadott construction paraméter (NEM derválódik replayable module state-ből).</li>
+    <li><span class="badge prng">PRNG</span> Azonos seed + azonos event-sorozat + azonos initial state → azonos randomization outcome-ok (replay determinizmus).</li>
+    <li><span class="badge prng">érintettek</span> Pl. <strong>mempool eviction</strong> (FR31 / FR33) és más randomized utak.</li>
+  </ul>
+
+  <h3>4.1 Seed forrásának kettős célja: teszt vs prod</h3>
+  <table>
+    <thead><tr><th>Környezet</th><th>Seed forrás</th><th>Cél</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Test / simulation</strong></td>
+        <td>Fix, ismert érték (pl. hardcoded konstans)</td>
+        <td>Replay determinizmus: ugyanazon scenarióhoz ugyanaz a randomization outcome.</td>
+      </tr>
+      <tr>
+        <td><strong>Real-world node deployment</strong></td>
+        <td>Per-node entropy forrás (hardware-noise, node-identity-derived érték, vagy más per-node entropy source)</td>
+        <td>Cross-node randomization divergencia megőrzése – algoritmusok, amelyek node-ok közötti randomizálást feltételeznek (pl. mempool eviction tie-break), épségben maradnak.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 Seed-átadás flow</h3>
+  <div class="mermaid">
+graph LR
+    SRC{Kornyezet?}
+    SRC -->|test/sim| FIX[Fix konstans seed]
+    SRC -->|prod node| ENTROPY[Per-node entropy<br/>hardware-noise / node-id / stb]
+    FIX -->|init parameter| INIT[Module inicializacio]
+    ENTROPY -->|init parameter| INIT
+    INIT -->|deterministic evolution| PRNG[Seeded PRNG state]
+    PRNG --> RAND[Random behaviors:<br/>FR31/FR33 mempool eviction<br/>egyeb randomized utak]
+    classDef src fill:#fef3c7,color:#92400e
+    classDef init fill:#dbeafe,color:#1e40af
+    classDef prng fill:#dcfce7,color:#14532d
+    classDef random fill:#fce7f3,color:#9d174d
+    class FIX,ENTROPY src
+    class INIT init
+    class PRNG prng
+    class RAND random
+  </div>
+
+  <div class="callout info">
+    <strong>Tervezési motívum:</strong> A seed-et inicializáláskor átvenni dual-use modellt biztosít:
+    <ul>
+      <li><strong>Tesztben</strong> fix seed = teljes replay determinizmus, simulator-runtime parity (FR62), reprodukálható unit teszt.</li>
+      <li><strong>Production-ben</strong> per-node entropy = cross-node randomization divergencia → mempool-eviction-szerű algoritmusok, amelyek node-ok közötti randomizálást igényelnek, nem szenvednek el „minden node ugyanazt csinálja” kollapszust.</li>
+    </ul>
+  </div>
+
+  <div class="callout warn">
+    <strong>Replay megfelelőség:</strong> A seed az init-time construction input-ok része. Replay során a replayer-nek <em>ugyanazt</em> a seedet kell az init-en átadnia, mint az eredeti futás során – ez biztosítja a teljes bit-azonos eredményt. A „No external input outside this event set” szabály változatlanul érvényes a replay <em>alatt</em>; az init pre-replay fázis és külön kezelendő.
+  </div>
+</div>
+
+<h2>5. Mit jelent a „no external input outside this event set”?</h2>
+<div class="section">
+  <div class="callout danger">
+    <strong>Szigorú szabály:</strong> „No external input outside this event set shall influence module state during replay.”
+  </div>
+
+  <p>Példák tilos external input-okra:</p>
+  <ul>
+    <li><span class="badge no">tilos</span> System clock közvetlen olvasása – csak time-driver tick-en keresztül.</li>
+    <li><span class="badge no">tilos</span> External RNG (hardware entropy, /dev/urandom) közvetlen olvasása replay alatt – csak az inicializáláskor átadott seedből hajtott seeded PRNG (production-ben a hardware entropy az init-időnél felhasználható a seed forrásául, de a modulon belüli replay-pálya nem hív további external RNG-t).</li>
+    <li><span class="badge no">tilos</span> Hálózati socket közvetlen poll-olása – csak event-driven block-intake / tx-submission.</li>
+    <li><span class="badge no">tilos</span> Külső scoring_module szinkron meghívása replay alatt – az FR55 vote field már tartalmazza az értéket.</li>
+    <li><span class="badge no">tilos</span> File-system közvetlen olvasás – csak a durable storage trait-en át (és az is determinisztikus).</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Tervezési motívum:</strong> Ha bármi a modulon kívül egy nem-listázott külső állapotot olvasna, a replay determinizmusa megtörne. A 7-event set és a seeded PRNG együtt biztosítja, hogy a state-evolúció <em>tisztán</em> a logolt esemény-történet függvénye legyen.
+  </div>
+</div>
+
+<h2>6. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR10 / FR14 / FR16</strong></td><td>Block / transaction intake klasszifikációk – determinisztikusan reprodukálandók.</td></tr>
+      <tr><td><strong>FR31 / FR33</strong></td><td>Mempool eviction – seeded PRNG által vezérelt randomization.</td></tr>
+      <tr><td><strong>FR34</strong></td><td>Derived projection (registered nodes, balances, votes, spent-bit vektorok, scheduling state) – bit-azonos.</td></tr>
+      <tr><td><strong>FR35 / FR39</strong></td><td>Spent-bit recomputation chain-switch reconciliation alatt – bit-azonos.</td></tr>
+      <tr><td><strong>FR44</strong></td><td>Creator-role átmenetek – determinisztikusan reprodukálandók.</td></tr>
+      <tr><td><strong>FR46</strong></td><td>Time-driver tick – az egyetlen idő-injektáló esemény-típus.</td></tr>
+      <tr><td><strong>FR54</strong></td><td>Genesis initiation – az egyik replay event-típus.</td></tr>
+      <tr><td><strong>FR55</strong></td><td>Local tx creation – teljes signed tx payload, a vote mező végleges, nincs külső vote-resolution replay alatt.</td></tr>
+      <tr><td><strong>FR62</strong></td><td>Simulator parity – a determinizmus garancia kulcsa a runtime / simulator azonos viselkedéshez.</td></tr>
+      <tr><td><strong>FR64</strong></td><td>Structured log emission – minden esemény és state-átmenet rögzítve van; ez a primary observability surface a replay-veriifikációhoz.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>7. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>📥 7 esemény-típus</h4>
+      <p>block-intake, tx-submission, top-mempool-items exchange, support-message, local tx-creation (FR55), genesis-initiation (FR54), time-driver tick (FR46).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎯 Bit-azonos eredmény</h4>
+      <p>Identical event sequence + identical initial state → identical module state + identical outbound outcomes.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📊 Outcome-k köre</h4>
+      <p>FR10 block intake, FR10/FR16 tx submission, FR55 local creation, FR44 creator transitions, FR34 projections, FR35/FR39 spent-bit recomputations.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🗳️ Vote-resolution kizárva</h4>
+      <p>FR55 local tx creation replay-en a teljes signed tx kerül vissza – a vote mező végleges, nincs runtime scoring_module-konzultáció replay alatt.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🎲 Seeded PRNG init-time seeddel</h4>
+      <p>Minden randomized út (mempool eviction FR31/FR33, stb.) seeded PRNG-vel működik; a seed-et a modul inicializáláskor kapja külső construction paraméterként.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🧪 Test/prod dual-use</h4>
+      <p>Test/sim-ben fix seed → replay determinizmus. Prod node-on per-node entropy → cross-node randomization divergencia megőrzése.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Nincs külső input</h4>
+      <p>System clock, hardware entropy, közvetlen socket / FS — egyik sem befolyásolhatja a state-jét replay alatt. Csak a 7 event-típus.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔬 FR62 parity</h4>
+      <p>A determinizmus a simulator / runtime parity alapja – ugyanaz az event-sorozat ugyanúgy lefut akár embedded hardware-en, akár szimulátorban.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📜 FR64 logging</h4>
+      <p>Az FR64 strukturált log record-ok az elsődleges felület a replay-verifikációhoz: minden esemény és minden state-átmenet logolva van.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR63 a deterministic replay FR-je:</strong> A modul state-jét pontosan meghatározó 7 esemény-típus és az inicializáláskor átadott PRNG-seed együttese garantálja, hogy ugyanaz a forgatókönyv azonos seeddel azonosan fut le – legyen az hardware runtime, simulator, vagy unit-teszt. A seed-átadás init-time paraméterként kettős célt szolgál: tesztben fix seed = teljes replay determinizmus és simulator-parity (FR62), production-ben pedig per-node entropy = cross-node randomization divergencia megőrzése azon algoritmusok érdekében (pl. FR31/FR33 mempool eviction tie-break), amelyek a node-ok közötti randomizálásra építenek. Ez a determinizmus a verifikáció, fault-investigation, és simulator-parity (FR62) alapja. A vote-target FR55-ön át teljes signed tx-ként replay-elődik – a chain modul nem oldja meg externálisan a vote-target-et, így nincs „non-deterministic external read” ezen a kritikus felületen sem.</p>
+</div>
+
+</body>
+</html>

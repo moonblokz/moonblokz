@@ -1,0 +1,9 @@
+before: 9987aa9
+before schnorr exit=0
+before bls-min-sig exit=0
+before bls-min-pk exit=0
+after: 4c17784
+after schnorr exit=0
+after bls-min-sig exit=0
+after bls-min-pk exit=0
+done

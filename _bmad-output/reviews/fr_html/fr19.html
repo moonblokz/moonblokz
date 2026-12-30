@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR19 – Parent-recovery: hiányzó ős kérése a radio layer-től</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0ea5e9 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(12, 74, 110, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #0c4a6e;
+    border-bottom: 2px solid #bae6fd;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #0e7490;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #e0f2fe;
+    color: #0c4a6e;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #bae6fd;
+  }
+  .quote {
+    background: #f0f9ff;
+    border-left: 4px solid #0ea5e9;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #0c4a6e;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .step-card {
+    background: linear-gradient(180deg, #f0f9ff 0%, white 100%);
+    border: 2px solid #7dd3fc;
+    border-radius: 10px;
+    padding: 18px;
+    position: relative;
+  }
+  .step-card .step-num {
+    position: absolute;
+    top: -14px;
+    left: 16px;
+    background: #0369a1;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    box-shadow: 0 2px 6px rgba(3, 105, 161, 0.3);
+  }
+  .step-card h4 {
+    margin: 4px 0 10px;
+    font-size: 16px;
+    color: #075985;
+    font-weight: 700;
+  }
+  .step-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .request-card {
+    background: linear-gradient(180deg, #ecfeff 0%, white 100%);
+    border: 2px solid #06b6d4;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+  .request-card .icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .request-card h4 {
+    margin: 0 0 8px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    color: #155e75;
+    font-weight: 700;
+  }
+  .request-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #0c4a6e 0%, #0ea5e9 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(12, 74, 110, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  .throttle-banner {
+    background: linear-gradient(90deg, #854d0e 0%, #eab308 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(133, 77, 14, 0.25);
+  }
+  .throttle-banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #f0f9ff;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #0ea5e9;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #0284c7;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #0c4a6e;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #0c4a6e;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .arrow-flow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .arrow-flow .step {
+    background: #0369a1;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    flex: 1;
+    text-align: center;
+    min-width: 180px;
+  }
+  .arrow-flow .arrow {
+    color: #0369a1;
+    font-size: 22px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 19</div>
+  <h1>Parent-recovery — chain_heads tábla és bounded missing-parent recovery</h1>
+  <p>Az FR19 egy explicit <strong>chain_heads</strong> táblát tart fenn (minden block-tree tip-et indexelve, Stored / Connected / Active státusz függetlenül), bounded <code>chain_heads_max_capacity</code>-vel. Per-blokk <code>head_ref_count</code>-tal és per-head <code>last_request_timestamp</code>-pal a parent-recovery determinisztikusan, takarékos hálózati forgalommal, és bounded memóriával működik.</p>
+</div>
+
+<div class="container">
+
+<!-- 0. Magas-szintű összefoglaló -->
+<section>
+  <h2>0. Magas-szintű áttekintés — hogyan működik a missing-parent recovery?</h2>
+
+  <p>A modul folyamatosan figyeli a block-tree <strong>tip-jeit</strong> (azokat a blokkokat, amiknek nincs gyermekük) és minden tip-et nyilvántart a <code>chain_heads</code> táblában. Két fő kategória:</p>
+
+  <ul>
+    <li><strong>Stored head</strong> — az ősi lánca nem éri el az aktív láncot. Van egy <em>tail-pontja</em> (a legkorábbi blokk az ágon, akinek a parent-je hiányzik) és recovery-ütemezésre vár.</li>
+    <li><strong>Connected / Active head</strong> — az ősi lánca eléri az aktív láncot (Active = az aktív lánc head-je). Itt nincs hiányzó parent, nincs recovery-ütemezés.</li>
+  </ul>
+
+  <p>A working modell három komponensből áll össze:</p>
+
+  <ol>
+    <li><strong>Adatszerkezet</strong>: <code>chain_heads</code> tábla per-tip metaadattal + per-blokk <code>head_ref_count</code> (hány head ősi láncának vagyok része).</li>
+    <li><strong>Throttled ütemező</strong>: globális tick-enként <em>egy</em> request kibocsátva — a Stored head, amelyiknek a per-head retry-ablaka már leghosszabb ideje letelt, nyer (ties FR63-deterministically megoldva).</li>
+    <li><strong>Bounded eviction</strong>: ha a chain_heads tábla betelik, a legkisebb <code>head_sequence</code>-ű <em>nem-aktív</em> head törlődik; a hozzá tartozó (nem megosztott) blokkok visszamenőleg töröltek a <code>head_ref_count</code> alapján.</li>
+  </ol>
+
+  <h3>Példa block-tree (chain_heads fogalmak vizualizálva)</h3>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph TD
+    Genesis([Genesis<br/>seq=0]):::genesis
+    A[Block A<br/>seq=1]:::active
+    B[Block B<br/>seq=2<br/>active head]:::activehead
+    C[Block C<br/>seq=2]:::connected
+    D[Block D<br/>seq=3<br/>Connected head]:::connectedhead
+    E[Block E<br/>seq=10<br/>tail-point<br/>parent missing]:::tailpoint
+    F[Block F<br/>seq=11]:::stored
+    G[Block G<br/>seq=12<br/>Stored head]:::storedhead
+
+    Missing((parent<br/>?)):::missing
+    Missing -.parent reference.-> E
+
+    Genesis --> A
+    A --> B
+    A --> C
+    C --> D
+    E --> F
+    F --> G
+
+    classDef genesis fill:#92400e,stroke:#fbbf24,color:#fef3c7
+    classDef active fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef activehead fill:#15803d,stroke:#fde047,color:#dcfce7,stroke-width:4px
+    classDef connected fill:#1d4ed8,stroke:#93c5fd,color:#dbeafe
+    classDef connectedhead fill:#1d4ed8,stroke:#fde047,color:#dbeafe,stroke-width:4px
+    classDef stored fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    classDef storedhead fill:#475569,stroke:#fde047,color:#f1f5f9,stroke-width:4px
+    classDef tailpoint fill:#7f1d1d,stroke:#fca5a5,color:#fee2e2,stroke-width:3px,stroke-dasharray:5
+    classDef missing fill:#1f2937,stroke:#ef4444,color:#fecaca,stroke-dasharray:8
+    </div>
+  </div>
+
+  <p style="font-size: 14px; color: #475569; margin-top: 12px;">
+    <strong>Olvasási kulcs.</strong> Sárga keret = chain_heads entry (tip). Zöld = Active. Kék = Connected. Szürke = Stored. Piros szaggatott = tail-point (parent missing). Az <code>active_chain_head_id = B</code>; a tábla három entry-t tart: B (Active), D (Connected, fork), G (Stored). G ágjának tail-pontja E — a recovery-ütemező rajta küld request-et a hiányzó parent-re.
+  </p>
+
+  <h3>Életciklus folyamatábra</h3>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart TD
+    Start([Új blokk érkezik<br/>FR9 Tier 1 átment]) --> ParentCheck{Parent reference<br/>resolódik a tree-ben?}
+
+    ParentCheck -->|igen, head| Extend[Head extension<br/>head_block_id előrelép]
+    ParentCheck -->|igen, non-head| Fork[Fork: új head létrejön]
+    ParentCheck -->|nem| OrphanOrTail{Másik Stored head<br/>tail-pontjának parent-je<br/>vagyok?}
+
+    OrphanOrTail -->|igen| TailMigrate[Tail-pointing parent admission:<br/>head tail-pontja mélyebbre kerül<br/>walking ref_count += 1<br/>esetleg merge másik head-del]
+    OrphanOrTail -->|nem| NewStored[Új Stored head:<br/>last_request_timestamp = 0<br/>ref_count = 1]
+
+    Extend --> RefUpdate1[Új blokk ref_count = 1]
+    Fork --> RefUpdate2[Új blokk ref_count = 1<br/>fork-pont és ősei érintetlenek]
+    TailMigrate --> ConnCheck{Az ős láncot<br/>elértük az aktív lánchoz?}
+    ConnCheck -->|igen| ToConnected[Head: Stored → Connected<br/>tail-point cache törölve<br/>connection-point cache populated]
+    ConnCheck -->|nem| StaysStored[Head: Stored marad<br/>új közös tail-ponttal]
+
+    NewStored --> CapCheck{chain_heads<br/>betelt?}
+    CapCheck -->|igen| Eviction[Eviction:<br/>legkisebb head_sequence<br/>non-active head<br/>walking ref_count -= 1<br/>ref_count == 0 → blokk delete]
+    CapCheck -->|nem| Schedule
+
+    RefUpdate1 --> Schedule
+    RefUpdate2 --> Schedule
+    ToConnected --> Schedule
+    StaysStored --> Schedule
+    Eviction --> Schedule
+
+    Schedule[Globális tick<br/>FR46 missing-parent re-query]
+    Schedule --> Pick{Van Stored head,<br/>akinek per-head retry<br/>letelt?}
+    Pick -->|igen| Emit[Egyetlen request kibocsátva<br/>tail-point parent-jére<br/>last_request_timestamp = now]
+    Pick -->|nem| NoOp([Tick no-op])
+    Emit --> Wait([Várakozás])
+    Wait --> Start
+
+    classDef event fill:#0c4a6e,stroke:#7dd3fc,color:#e0f2fe
+    classDef decision fill:#7c2d12,stroke:#fdba74,color:#fff7ed
+    classDef action fill:#14532d,stroke:#86efac,color:#dcfce7
+    classDef terminal fill:#475569,stroke:#cbd5e1,color:#f8fafc
+
+    class Start,Wait,NoOp,Schedule terminal
+    class ParentCheck,OrphanOrTail,ConnCheck,CapCheck,Pick decision
+    class Extend,Fork,NewStored,TailMigrate,RefUpdate1,RefUpdate2,ToConnected,StaysStored,Eviction,Emit action
+    </div>
+  </div>
+
+  <p style="font-size: 14px; color: #475569; margin-top: 12px;">
+    <strong>Megjegyzés.</strong> Az ábra nem mutatja az FR23 chain-switch reconciliation és az FR5 atomic recovery-deletion oldalmellék-eseményeket — azok mindkettő invalidálják a chain_heads cache mezőit (connected flag, connection-point) és potenciálisan demote-Stored-ozhatnak head-eket. Részleteket lásd az 1d szakaszban.
+  </p>
+</section>
+
+<!-- 1. FR19 szöveg -->
+<section>
+  <h2>1. Az FR19 követelmény magas szintű leírása</h2>
+  <div class="quote">
+    To recover missing-parent ancestry deterministically and within bounded resources, the blockchain module shall maintain an explicit <code>chain_heads</code> table that indexes every block-tree tip, regardless of FR9 status. The table is bounded by <code>chain_heads_max_capacity</code>. Per chain_heads entry: head block hash, head sequence, connected cache flag, tail-point cache (Stored heads), connection-point cache (Connected/Active heads), and <code>last_request_timestamp</code> (Stored heads, init 0). Block-tree-szinten per blokk <code>head_ref_count</code> field, sized to hold values up to <code>chain_heads_max_capacity</code>. Parent-recovery requests are scheduled per <code>parent_recovery_global_tick_interval</code> (one per tick, head with smallest elapsed last_request_timestamp wins, tie-break by smallest head_sequence then smallest head_block_id), throttled per-head by <code>parent_recovery_per_head_retry_interval</code>. Eviction selects non-active head with smallest head_sequence; walks back, decrements ref_count, deletes blocks at count=0.
+  </div>
+  <div class="banner">
+    <span class="icon">📡</span> A parent-recovery a <strong>blockchain → radio</strong> layer közti, ütemezett, throttled kérelem-mechanizmus. <strong>Tisztán determinisztikus</strong> a chain-állapot alapján (FR63): a wall-clock arrival timestamp NEM része a tie-break logikának, mert nem konzisztens node-ok között.
+  </div>
+</section>
+
+<!-- 1b. Új modell: chain_heads tábla -->
+<section>
+  <h2>1b. Chain_heads tábla — adatszerkezet és működési modell</h2>
+
+  <h3>Per chain_heads entry mezők</h3>
+  <ul>
+    <li><strong>head_block_id (hash)</strong> — a tip blokk kanonikus identitása.</li>
+    <li><strong>head_sequence</strong> — eviction tie-break-hez (determinisztikus).</li>
+    <li><strong>connected</strong> (cache flag) — true, ha az ősi lánc eléri az aktív láncot.</li>
+    <li><strong>tail_point</strong> (cache, csak Stored head-en) — a head's ágjának legkorábbi blokkja, akinek a parent-je nincs a tree-ben.</li>
+    <li><strong>connection_point</strong> (cache, csak Connected/Active head-en) — a head's ágjának legmagasabb sequence-ű blokkja, ami az aktív láncon van.</li>
+    <li><strong>last_request_timestamp</strong> (csak Stored head-en) — a legutolsó parent-recovery request kibocsátási ideje. Új head létrejöttekor <code>= 0</code> (epoch).</li>
+    <li><strong>branch_value</strong> (csak Connected/Active head-en, FR21) — a head inkrementálisan karbantartott relatív branch-value-je az aktív-lánc <code>S_tail</code>-jéhez képest. Stored head-en nincs (az ősi lánca még nem rezolvált). Update-elődik head extension / Stored→Connected átmenet / S_tail eviction / FR5 deletion eseményeknél; FR23 chain-switch NEM érinti.</li>
+  </ul>
+
+  <h3>Globális mező</h3>
+  <ul>
+    <li><strong>active_chain_head_id</strong> — az aktív lánc head-jének <code>head_block_id</code>-je. Egyetlen pointer; a per-head "active" flag redundáns.</li>
+  </ul>
+
+  <h3>Per-blokk metaadat (FR18-ban definiálva)</h3>
+  <ul>
+    <li><strong>head_ref_count</strong> — hány <code>chain_heads</code> entry ősi lánca tartalmazza ezt a blokkot. <code>u8</code> méretű (max <code>chain_heads_max_capacity</code>).</li>
+    <li><strong>Strukturális</strong>: a block-tree gráfján alapul, NEM az aktív lánc választásán. FR23 chain-switch NEM érinti.</li>
+  </ul>
+</section>
+
+<!-- 1c. Ütemező logika -->
+<section>
+  <h2>1c. Parent-recovery ütemezés</h2>
+  <p>Két chain-config paraméter szabályozza a kéréseket:</p>
+  <ul>
+    <li><strong><code>parent_recovery_global_tick_interval</code></strong> — milyen gyakran fut az ütemező (FR46 missing-parent re-query deadline).</li>
+    <li><strong><code>parent_recovery_per_head_retry_interval</code></strong> — minimum idő két request között ugyanazon head-re.</li>
+  </ul>
+
+  <h3>Tick algoritmus</h3>
+  <ol>
+    <li>Enumeráció: minden Stored head, ahol <code>last_request_timestamp + per_head_retry_interval ≤ now()</code>.</li>
+    <li>Kiválasztás: a halmazból a legkisebb <code>last_request_timestamp</code>-pal rendelkező head.</li>
+    <li>Tie-break: legkisebb <code>head_sequence</code> → legkisebb <code>head_block_id</code> (big-endian unsigned int).</li>
+    <li>Egyetlen request kibocsátva a kiválasztott head's <code>tail_point.previous_hash</code> + <code>tail_point.sequence − 1</code> címére.</li>
+    <li><code>last_request_timestamp = now()</code> az érintett head-en.</li>
+    <li>Ha senki nem várja le a per-head retry window-t → <strong>nincs</strong> request. Tick no-op.</li>
+  </ol>
+  <p><strong>Egy request per tick.</strong> Több head egyszerre lejár → csak egy nyer per tick; a többiek a következő tickre maradnak.</p>
+</section>
+
+<!-- 1d. Block-tree mutációk -->
+<section>
+  <h2>1d. Block-tree mutációk és chain_heads update</h2>
+
+  <h3>Új blokk admission (FR9 Tier 1)</h3>
+  <ul>
+    <li><strong>Head extension</strong>: az új blokk parent-je egy meglévő <code>head_block_id</code>. A head <code>head_block_id</code> + <code>head_sequence</code> előrelép, az új blokk <code>head_ref_count = 1</code>.</li>
+    <li><strong>Fork</strong>: az új blokk parent-je nem head, de a tree-ben van. Új chain_heads entry, az új blokk <code>head_ref_count = 1</code>; fork-pont és ősei változatlanok.</li>
+    <li><strong>Lebegő (orphan) admission</strong>: az új blokk parent-je nincs a tree-ben. Új Stored chain_heads entry; head_block_id = tail_point = új blokk; <code>last_request_timestamp = 0</code>; <code>head_ref_count = 1</code>.</li>
+  </ul>
+
+  <h3>Tail-pointing parent admission (recovery sikere)</h3>
+  <p>Az új blokk X megérkezik, X.hash == valamely Stored head H tail-pontjának <code>previous_hash</code>-e. Walking back X-től:</p>
+  <ul>
+    <li>Minden találkozott blokk <code>head_ref_count += 1</code>.</li>
+    <li>Walk megáll, ha (a) parent reference nem resolódik a tree-ben (új tail-pont) — H Stored marad; vagy (b) belép egy másik head ősi láncába (közös ős) — H Connected lesz, ha az aktív láncot eléri, egyébként Stored marad új közös tail-ponttal.</li>
+  </ul>
+  <p>Walk hossza bounded a <code>snake_chain</code> ablak méretével.</p>
+
+  <h3>FR23 chain-switch reconciliation</h3>
+  <ul>
+    <li><code>active_chain_head_id</code> frissül az új active head-re.</li>
+    <li>Az FR23 backward/forward walk során minden érintett blokk <code>is_on_active_chain</code> flagje flippelődik (régi aktív lánc fölött → false; új aktív lánc fölött → true a közös ős fölötti tartományban).</li>
+    <li>Minden Connected/Active head <code>connected</code> + connection-point cache újraszámítva. Az újraszámítás <strong>O(walk-back-until-<code>is_on_active_chain==true</code>)</strong> az érintett ágon — az új <code>is_on_active_chain</code> flag exploitálása optimalizálja ezt.</li>
+    <li>Aki elveszti az aktív-lánc kapcsolatát: demote → Stored, tail-point cache populated, <code>last_request_timestamp = 0</code> (azonnali ütemezésre), <code>branch_value</code> cleared.</li>
+    <li><code>branch_value</code> minden még-Connected/Active head-en változatlan (FR21 invariáns).</li>
+    <li><code>head_ref_count</code> NEM érintett (strukturális).</li>
+  </ul>
+
+  <h3>FR5 atomic recovery deletion</h3>
+  <ul>
+    <li>Bármely chain_heads entry, akinek <code>head_block_id</code> törölt blokk → eltávolítva chain_heads-ből.</li>
+    <li>Túlélő head-ek cache mezői invalidálva és újraszámítva.</li>
+    <li>Aki elveszti aktív kapcsolatát: demote → Stored, <code>last_request_timestamp = 0</code>.</li>
+  </ul>
+</section>
+
+<!-- 1e. Bounded eviction -->
+<section>
+  <h2>1e. Bounded chain_heads eviction</h2>
+  <p>Ha új chain_heads entry létrehozása túllépi a <code>chain_heads_max_capacity</code>-t:</p>
+
+  <h3>Kiválasztás</h3>
+  <ul>
+    <li><strong>Nem-aktív</strong> head (azaz <code>head_block_id ≠ active_chain_head_id</code>).</li>
+    <li>A legkisebb <code>head_sequence</code>-űt.</li>
+    <li>Tie-break: legkisebb <code>head_block_id</code> (big-endian unsigned int) — FR63 replay determinizmus.</li>
+  </ul>
+
+  <h3>Miért head_sequence és NEM arrival_timestamp?</h3>
+  <div class="info-box">
+    <p>A <strong>local arrival timestamp</strong> nem determinisztikus a node-ok között (különböző wall-clock, különböző érkezési sorrend a hálózati egyenetlenségek miatt). Ezért <strong>nem alkalmas</strong> determinisztikus eviction-kritériumnak.</p>
+    <p style="margin-top: 8px;">A <strong>head_sequence</strong> viszont determinisztikus a chain-tartalomból (a blokk-formátum része) — két node ugyanazt a head-et fogja kiválasztani eviction-re ugyanazon block-tree állapotban. FR63 replay determinizmus megőrzött.</p>
+    <p style="margin-top: 8px;">Az érvelés: alacsony sequence-ű head = lemaradozó az aktív lánctól = legkisebb esélye a domináns ággá válásnak.</p>
+  </div>
+
+  <h3>Walk + ref_count decrement</h3>
+  <ol>
+    <li>Walking back a head <code>head_block_id</code>-jétől a parent reference láncon.</li>
+    <li>Minden találkozott blokk <code>head_ref_count -= 1</code>.</li>
+    <li>Ha az új count == 0 → blokk törölve durable storage-ból + block-tree-ből.</li>
+    <li>Ha az új count > 0 → blokk megosztott (más head őse), walk megáll.</li>
+    <li>Az evicted chain_heads entry eltávolítva.</li>
+  </ol>
+  <p><strong>Bounded</strong> O(branch_length) walk az evicted head ágán, max <code>snake_chain_length</code>.</p>
+</section>
+
+<!-- 1f. Bootstrap -->
+<section>
+  <h2>1f. Bootstrap és edge case-ek</h2>
+  <ul>
+    <li><strong>Üres modul</strong>: chain_heads üres; nincs request.</li>
+    <li><strong>Első blokk admission</strong>: az első chain_heads entry létrejön. Ha genezis (sequence 0, no parent) → <code>connected = true</code>, és (ha egyetlen blokk) <code>active_chain_head_id</code> rá mutat. Ha lebegő → Stored, <code>last_request_timestamp = 0</code>, következő tick azonnal request-et küld.</li>
+    <li><strong>Storage deletion bounded</strong>: az autorizált deletion-paths most már: FR5, FR16, FR17, FR57, valamint az itt definiált <strong>chain_heads-eviction</strong>.</li>
+  </ul>
+</section>
+
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    sequence: { actorMargin: 60, messageMargin: 35 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#0369a1',
+      primaryBorderColor: '#7dd3fc',
+      primaryTextColor: '#e0f2fe',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b',
+      actorBkg: '#0369a1',
+      actorBorder: '#7dd3fc',
+      actorTextColor: '#e0f2fe',
+      noteBkgColor: '#7c2d12',
+      noteBorderColor: '#fdba74',
+      noteTextColor: '#fff7ed'
+    }
+  });
+</script>
+
+</body>
+</html>

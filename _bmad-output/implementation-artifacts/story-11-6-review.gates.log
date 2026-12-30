@@ -1,0 +1,329 @@
+# Story 11.6 gates, 2026-12-27
+moonblokz-blockchain 5ec562c
+moonblokz-mempool 2b76040
+moonblokz-vote 5d6a694
+moonblokz-node-runtime fb8e9e3
+moonblokz-node-rp2040 fb98bee
+moonblokz-storage a41b204
+moonblokz-chain-types 04d4e08
+moonblokz-configuration f6dfb18
+moonblokz-crypto-lib 9f6a3d3
+blockchain test --lib schnorr logging=off exit=0 test result: ok. 1316 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 24.75s warnings=0
+blockchain clippy schnorr logging=off exit=0  warnings=0
+mempool test --lib schnorr logging=off exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+mempool clippy schnorr logging=off exit=0  warnings=0
+vote test --lib schnorr logging=off exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote clippy schnorr logging=off exit=0  warnings=0
+blockchain test --lib bls-min-sig logging=off exit=0 test result: ok. 1316 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 111.28s warnings=0
+node-runtime test  schnorr logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+node-runtime clippy schnorr logging=off exit=0  warnings=0
+blockchain clippy bls-min-sig logging=off exit=0  warnings=0
+mempool test --lib bls-min-sig logging=off exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+mempool clippy bls-min-sig logging=off exit=0  warnings=0
+vote test --lib bls-min-sig logging=off exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote clippy bls-min-sig logging=off exit=0  warnings=0
+node-runtime test  bls-min-sig logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+blockchain test --lib bls-min-pk logging=off exit=0 test result: ok. 1316 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 121.86s warnings=0
+node-runtime clippy bls-min-sig logging=off exit=0  warnings=0
+blockchain clippy bls-min-pk logging=off exit=0  warnings=0
+mempool test --lib bls-min-pk logging=off exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+blockchain test --lib schnorr logging=on exit=0 test result: ok. 1316 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.86s warnings=0
+mempool clippy bls-min-pk logging=off exit=0  warnings=0
+blockchain clippy schnorr logging=on exit=0  warnings=0
+vote test --lib bls-min-pk logging=off exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s warnings=0
+vote clippy bls-min-pk logging=off exit=0  warnings=0
+mempool test --lib schnorr logging=on exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+mempool clippy schnorr logging=on exit=0  warnings=0
+blockchain test --lib bls-min-sig logging=on exit=0 test result: ok. 1316 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 82.81s warnings=0
+node-runtime test  bls-min-pk logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+vote test --lib schnorr logging=on exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+node-runtime clippy bls-min-pk logging=off exit=0  warnings=0
+vote clippy schnorr logging=on exit=0  warnings=0
+blockchain clippy bls-min-sig logging=on exit=0  warnings=0
+node-runtime test  schnorr logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+mempool test --lib bls-min-sig logging=on exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+mempool clippy bls-min-sig logging=on exit=0  warnings=0
+vote test --lib bls-min-sig logging=on exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote clippy bls-min-sig logging=on exit=0  warnings=0
+node-runtime clippy schnorr logging=on exit=0  warnings=0
+node-runtime test  bls-min-sig logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s warnings=0
+node-runtime clippy bls-min-sig logging=on exit=0  warnings=0
+blockchain test --lib bls-min-pk logging=on exit=0 test result: ok. 1316 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 82.41s warnings=0
+blockchain clippy bls-min-pk logging=on exit=0  warnings=0
+mempool test --lib bls-min-pk logging=on exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+mempool clippy bls-min-pk logging=on exit=0  warnings=0
+vote test --lib bls-min-pk logging=on exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote clippy bls-min-pk logging=on exit=0  warnings=0
+node-runtime test  bls-min-pk logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+node-runtime clippy bls-min-pk logging=on exit=0  warnings=0
+moonblokz-blockchain fmt --check exit=0  warnings=0
+moonblokz-mempool fmt --check exit=0  warnings=0
+moonblokz-vote fmt --check exit=0  warnings=0
+node-rp2040 build schnorr logging=off exit=0  warnings=0
+node-rp2040 build schnorr logging=on exit=0  warnings=0
+blockchain miri init_ logging=off exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1311 filtered out; finished in 15.60s warnings=0
+node-rp2040 build bls-min-sig logging=off exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=on exit=0  warnings=0
+blockchain miri init_ logging=on exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1311 filtered out; finished in 15.59s warnings=0
+node-rp2040 build bls-min-pk logging=off exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=on exit=0  warnings=0
+footprint schnorr main exit=0
+footprint bls-min-sig main exit=0
+footprint bls-min-pk main exit=0
+footprint schnorr branch exit=0
+footprint bls-min-pk branch exit=0
+footprint bls-min-sig branch exit=0
+footprint bls-min-pk branch (final head) exit=0
+footprint bls-min-sig branch (final head) exit=0
+footprint schnorr branch (final head) exit=0
+== footprint, main -> branch, same path (`node` with logging, `node_without_logging`, `blockchain.stack`: the public calls without logging)
+== schnorr
+  node.flash                                     217944 -> 238020  +20076
+  node.ram_static                                141176 -> 141288  +112
+  node.core1_stack                               8192 -> 8192  +0
+   node.links_blockchain True
+  node.chain_pool                                123520 -> 123632  +112
+  node.peak                                      29800 -> 29816  +16
+  node.poll_frame                                4120 -> 4120  +0
+   node.vm_mnemonics []
+  node_without_logging.flash                     188100 -> 189932  +1832
+  node_without_logging.ram_static                141112 -> 141112  +0
+  node_without_logging.chain_pool                123456 -> 123456  +0
+  node_without_logging.peak                      29600 -> 29600  +0
+   node_without_logging.vm_mnemonics []
+  blockchain.flash                               141004 -> 143160  +2156
+  blockchain.ram                                 118976 -> 118976  +0
+  blockchain.stack.receive_block                 19812 -> 19932  +120
+  blockchain.stack.initialize_from_storage       23324 -> 23324  +0
+  blockchain.stack.process_genesis               17436 -> 17436  +0
+  blockchain.stack.on_tick                       24060 -> 24100  +40
+  blockchain.stack.receive_support               13668 -> 13708  +40
+  blockchain.stack.receive_transaction           13660 -> 13684  +24
+  blockchain.stack.submit_local_transaction      13652 -> 13676  +24
+  blockchain.stack.receive_replenishment_request 15244 -> 15260  +16
+  blockchain.stack.query_transaction_state       2456 -> 2456  +0
+  blockchain.stack.query_balance                 48 -> 48  +0
+  blockchain.stack.query_address_utxos           2432 -> 2432  +0
+  blockchain.stack.query_block_by_hash           288 -> 288  +0
+  blockchain.stack.query_block_by_sequence       256 -> 256  +0
+  blockchain.stack.stored_block                  320 -> 320  +0
+  blockchain.stack.mempool_transaction           648 -> 648  +0
+  blockchain.stack.replenishment_snapshot        680 -> 680  +0
+  blockchain.stack.getters                       32 -> 32  +0
+  budget.limit                                   270336 -> 270336  +0
+  budget.total                                   254202 -> 254334  +132
+  budget.margin                                  16134 -> 16002  -132
+  budget.estimated_rows.radio-lib memory-config-medium 61440 -> 61440  +0
+  budget.estimated_rows.crypto-lib scratch       4096 -> 4096  +0
+  budget.estimated_rows.Core 1 radio tasks (not linked yet) 10240 -> 10240  +0
+  budget.chain_pool                              123520 -> 123632  +112
+  budget.pool_overhead                           4544 -> 4656  +112
+  budget.task_poll_frame                         4120 -> 4120  +0
+  budget.main_stack_available                    53384 -> 53272  -112
+  budget.stack_required                          37250 -> 37270  +20
+   budget.stack_ok True
+  budget.slot_per_node                           50 -> 50  +0
+  budget.max_nodes_fit                           1338 -> 1336  -2
+  estimate.flash                                 217944 -> 238020  +20076
+  estimate.ram_other                             132984 -> 133096  +112
+  estimate.stack_reserved                        8192 -> 8192  +0
+  estimate.stack_peak                            29800 -> 29816  +16
+   estimate.blockchain_added False
+   scheme schnorr
+== bls-min-sig
+  node.flash                                     292060 -> 311564  +19504
+  node.ram_static                                119160 -> 119272  +112
+  node.core1_stack                               8192 -> 8192  +0
+   node.links_blockchain True
+  node.chain_pool                                101504 -> 101616  +112
+  node.peak                                      48328 -> 48856  +528
+  node.poll_frame                                4112 -> 4120  +8
+   node.vm_mnemonics []
+  node_without_logging.flash                     262280 -> 263956  +1676
+  node_without_logging.ram_static                119096 -> 119096  +0
+  node_without_logging.chain_pool                101440 -> 101440  +0
+  node_without_logging.peak                      47456 -> 47504  +48
+   node_without_logging.vm_mnemonics []
+  blockchain.flash                               184392 -> 186316  +1924
+  blockchain.ram                                 96904 -> 96904  +0
+  blockchain.stack.receive_block                 39296 -> 39400  +104
+  blockchain.stack.initialize_from_storage       42880 -> 42880  +0
+  blockchain.stack.process_genesis               31032 -> 31032  +0
+  blockchain.stack.on_tick                       43568 -> 43608  +40
+  blockchain.stack.receive_support               26200 -> 26240  +40
+  blockchain.stack.receive_transaction           26680 -> 26680  +0
+  blockchain.stack.submit_local_transaction      26672 -> 26672  +0
+  blockchain.stack.receive_replenishment_request 28856 -> 28872  +16
+  blockchain.stack.query_transaction_state       2520 -> 2520  +0
+  blockchain.stack.query_balance                 48 -> 48  +0
+  blockchain.stack.query_address_utxos           2496 -> 2496  +0
+  blockchain.stack.query_block_by_hash           288 -> 288  +0
+  blockchain.stack.query_block_by_sequence       256 -> 256  +0
+  blockchain.stack.stored_block                  320 -> 320  +0
+  blockchain.stack.mempool_transaction           648 -> 648  +0
+  blockchain.stack.replenishment_snapshot        680 -> 680  +0
+  blockchain.stack.getters                       32 -> 32  +0
+  budget.limit                                   270336 -> 270336  +0
+  budget.total                                   255346 -> 256118  +772
+  budget.margin                                  14990 -> 14218  -772
+  budget.estimated_rows.radio-lib memory-config-medium 61440 -> 61440  +0
+  budget.estimated_rows.crypto-lib scratch       4096 -> 4096  +0
+  budget.estimated_rows.Core 1 radio tasks (not linked yet) 10240 -> 10240  +0
+  budget.chain_pool                              101504 -> 101616  +112
+  budget.pool_overhead                           4600 -> 4712  +112
+  budget.task_poll_frame                         4112 -> 4120  +8
+  budget.main_stack_available                    75400 -> 75288  -112
+  budget.stack_required                          60410 -> 61070  +660
+   budget.stack_ok True
+  budget.slot_per_node                           115 -> 115  +0
+  budget.max_nodes_fit                           388 -> 381  -7
+  estimate.flash                                 292060 -> 311564  +19504
+  estimate.ram_other                             110968 -> 111080  +112
+  estimate.stack_reserved                        8192 -> 8192  +0
+  estimate.stack_peak                            48328 -> 48856  +528
+   estimate.blockchain_added False
+   scheme bls-min-sig
+== bls-min-pk
+  node.flash                                     287440 -> 307304  +19864
+  node.ram_static                                105784 -> 105896  +112
+  node.core1_stack                               8192 -> 8192  +0
+   node.links_blockchain True
+  node.chain_pool                                88128 -> 88240  +112
+  node.peak                                      58096 -> 58120  +24
+  node.poll_frame                                4008 -> 4016  +8
+   node.vm_mnemonics []
+  node_without_logging.flash                     257704 -> 259420  +1716
+  node_without_logging.ram_static                105720 -> 105720  +0
+  node_without_logging.chain_pool                88064 -> 88064  +0
+  node_without_logging.peak                      57912 -> 57912  +0
+   node_without_logging.vm_mnemonics []
+  blockchain.flash                               183644 -> 185704  +2060
+  blockchain.ram                                 83624 -> 83624  +0
+  blockchain.stack.receive_block                 46488 -> 46640  +152
+  blockchain.stack.initialize_from_storage       49696 -> 49696  +0
+  blockchain.stack.process_genesis               49896 -> 49896  +0
+  blockchain.stack.on_tick                       50736 -> 50776  +40
+  blockchain.stack.receive_support               37272 -> 37312  +40
+  blockchain.stack.receive_transaction           37256 -> 37280  +24
+  blockchain.stack.submit_local_transaction      37248 -> 37272  +24
+  blockchain.stack.receive_replenishment_request 39192 -> 39216  +24
+  blockchain.stack.query_transaction_state       2472 -> 2472  +0
+  blockchain.stack.query_balance                 48 -> 48  +0
+  blockchain.stack.query_address_utxos           2448 -> 2448  +0
+  blockchain.stack.query_block_by_hash           288 -> 288  +0
+  blockchain.stack.query_block_by_sequence       256 -> 256  +0
+  blockchain.stack.stored_block                  320 -> 320  +0
+  blockchain.stack.mempool_transaction           648 -> 648  +0
+  blockchain.stack.replenishment_snapshot        680 -> 680  +0
+  blockchain.stack.getters                       32 -> 32  +0
+  budget.limit                                   270336 -> 270336  +0
+  budget.total                                   254180 -> 254322  +142
+  budget.margin                                  16156 -> 16014  -142
+  budget.estimated_rows.radio-lib memory-config-medium 61440 -> 61440  +0
+  budget.estimated_rows.crypto-lib scratch       4096 -> 4096  +0
+  budget.estimated_rows.Core 1 radio tasks (not linked yet) 10240 -> 10240  +0
+  budget.chain_pool                              88128 -> 88240  +112
+  budget.pool_overhead                           4504 -> 4616  +112
+  budget.task_poll_frame                         4008 -> 4016  +8
+  budget.main_stack_available                    88776 -> 88664  -112
+  budget.stack_required                          72620 -> 72650  +30
+   budget.stack_ok True
+  budget.slot_per_node                           67 -> 67  +0
+  budget.max_nodes_fit                           452 -> 450  -2
+  estimate.flash                                 287440 -> 307304  +19864
+  estimate.ram_other                             97592 -> 97704  +112
+  estimate.stack_reserved                        8192 -> 8192  +0
+  estimate.stack_peak                            58096 -> 58120  +24
+   estimate.blockchain_added False
+   scheme bls-min-pk
+
+# After the code review: blockchain e06e25b, mempool 2b76040, vote 5d6a694
+blockchain clippy bls-min-pk logging=off exit=0  warnings=0
+blockchain clippy bls-min-pk logging=on exit=0  warnings=0
+blockchain clippy bls-min-sig logging=off exit=0  warnings=0
+blockchain clippy bls-min-sig logging=on exit=0  warnings=0
+blockchain clippy schnorr logging=off exit=0  warnings=0
+blockchain clippy schnorr logging=on exit=0  warnings=0
+blockchain test --lib bls-min-pk logging=off exit=0 test result: ok. 1336 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 146.95s warnings=0
+blockchain test --lib bls-min-pk logging=on exit=0 test result: ok. 1336 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 99.59s warnings=0
+blockchain test --lib bls-min-sig logging=off exit=0 test result: ok. 1336 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 134.16s warnings=0
+blockchain test --lib bls-min-sig logging=on exit=0 test result: ok. 1336 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 102.44s warnings=0
+blockchain test --lib schnorr logging=off exit=0 test result: ok. 1336 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.35s warnings=0
+blockchain test --lib schnorr logging=on exit=0 test result: ok. 1336 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.33s warnings=0
+mempool clippy bls-min-pk logging=off exit=0  warnings=0
+mempool clippy bls-min-pk logging=on exit=0  warnings=0
+mempool clippy bls-min-sig logging=off exit=0  warnings=0
+mempool clippy bls-min-sig logging=on exit=0  warnings=0
+mempool clippy schnorr logging=off exit=0  warnings=0
+mempool clippy schnorr logging=on exit=0  warnings=0
+mempool test --lib bls-min-pk logging=off exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+mempool test --lib bls-min-pk logging=on exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+mempool test --lib bls-min-sig logging=off exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+mempool test --lib bls-min-sig logging=on exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+mempool test --lib schnorr logging=off exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s warnings=0
+mempool test --lib schnorr logging=on exit=0 test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-runtime clippy bls-min-pk logging=off exit=0  warnings=0
+node-runtime clippy bls-min-pk logging=on exit=0  warnings=0
+node-runtime clippy bls-min-sig logging=off exit=0  warnings=0
+node-runtime clippy bls-min-sig logging=on exit=0  warnings=0
+node-runtime clippy schnorr logging=off exit=0  warnings=0
+node-runtime clippy schnorr logging=on exit=0  warnings=0
+node-runtime test  bls-min-pk logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+node-runtime test  bls-min-pk logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+node-runtime test  bls-min-sig logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+node-runtime test  bls-min-sig logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s warnings=0
+node-runtime test  schnorr logging=off exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+node-runtime test  schnorr logging=on exit=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+vote clippy bls-min-pk logging=off exit=0  warnings=0
+vote clippy bls-min-pk logging=on exit=0  warnings=0
+vote clippy bls-min-sig logging=off exit=0  warnings=0
+vote clippy bls-min-sig logging=on exit=0  warnings=0
+vote clippy schnorr logging=off exit=0  warnings=0
+vote clippy schnorr logging=on exit=0  warnings=0
+vote test --lib bls-min-pk logging=off exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote test --lib bls-min-pk logging=on exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote test --lib bls-min-sig logging=off exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+vote test --lib bls-min-sig logging=on exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote test --lib schnorr logging=off exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s warnings=0
+vote test --lib schnorr logging=on exit=0 test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s warnings=0
+moonblokz-blockchain fmt --check exit=0  warnings=0
+moonblokz-mempool fmt --check exit=0  warnings=0
+moonblokz-vote fmt --check exit=0  warnings=0
+node-rp2040 build schnorr logging=off exit=0  warnings=0
+node-rp2040 build schnorr logging=on exit=0  warnings=0
+blockchain miri init_ logging=off exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1331 filtered out; finished in 15.78s warnings=0
+node-rp2040 build bls-min-sig logging=off exit=0  warnings=0
+node-rp2040 build bls-min-sig logging=on exit=0  warnings=0
+blockchain miri init_ logging=on exit=0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1331 filtered out; finished in 15.74s warnings=0
+node-rp2040 build bls-min-pk logging=off exit=0  warnings=0
+node-rp2040 build bls-min-pk logging=on exit=0  warnings=0
+
+# Again at the head c23005c, which adds one test
+blockchain clippy bls-min-pk logging=off exit=0  warnings=0
+blockchain clippy bls-min-pk logging=on exit=0  warnings=0
+blockchain clippy bls-min-sig logging=off exit=0  warnings=0
+blockchain clippy bls-min-sig logging=on exit=0  warnings=0
+blockchain clippy schnorr logging=off exit=0  warnings=0
+blockchain clippy schnorr logging=on exit=0  warnings=0
+blockchain test --lib bls-min-pk logging=off exit=0 test result: ok. 1337 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 149.13s warnings=0
+blockchain test --lib bls-min-pk logging=on exit=0 test result: ok. 1337 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 106.91s warnings=0
+blockchain test --lib bls-min-sig logging=off exit=0 test result: ok. 1337 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 136.78s warnings=0
+blockchain test --lib bls-min-sig logging=on exit=0 test result: ok. 1337 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 110.79s warnings=0
+blockchain test --lib schnorr logging=off exit=0 test result: ok. 1337 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.13s warnings=0
+blockchain test --lib schnorr logging=on exit=0 test result: ok. 1337 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.78s warnings=0
+
+# Footprint, e06e25b sources of the firmware, against main in one path
+footprint schnorr main exit=0
+footprint bls-min-pk main exit=0
+footprint bls-min-sig main exit=0
+footprint schnorr branch exit=0
+footprint bls-min-pk branch exit=0
+footprint bls-min-sig branch exit=0
+
+# Model c113d93
+markLateEvictOrder 0xd39ab9d77f8b9f6f 2000x25 exit=1 [violation] Found an issue (473ms at 2 traces/second).
+markLateEvict 0xd39ab9d77f8b9f6f 2000x25 exit=0 [ok] No violation found (92479ms at 22 traces/second).
+markLateEvict 0x9901 1500x32 exit=0 [ok] No violation found (103661ms at 14 traces/second).
+markLateEvict 0xb1 1700x30 exit=0 [ok] No violation found (106059ms at 16 traces/second).
+markLateEvict 0xb3 1700x30 exit=0 [ok] No violation found (148530ms at 11 traces/second).
+markLateEvict 0xb2 1700x30 exit=0 [ok] No violation found (154709ms at 11 traces/second).

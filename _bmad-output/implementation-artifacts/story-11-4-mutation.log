@@ -1,0 +1,205 @@
+# Story 11.4 mutation run after the code review, 2026-12-27, Schnorr. Blockchain 90f8eba, mempool a0454dc.
+# All mutants stand in one scratch copy behind the environment variable MUT; the sources of the repository were not touched.
+# Each line: mutant | exit code and failing tests with logging | the same without. 'none' is the run without a mutant.
+# no-fault-N ignores the listed faults of one operation (numbers of `Op`); path-... takes a path out of a session; no-event-... takes a kind of event out.
+# The run of the dev-story (94 mutants, blockchain 735c1a2) first showed two gaps, closed by a_listed_fault_hits_its_read and by an assertion on `differences`; five of its mutants were wrong and were corrected.
+# The code review found missing mutants: 17 are new or replace an older one.
+none | exit 0:  | exit 0: 
+corrupt-for-ever | exit 101: a_listed_fault_hits_its_read | exit 101: a_listed_fault_hits_its_read
+digest-no-answers | exit 101: the_sessions_end_as_they_always_did | exit 101: the_sessions_end_as_they_always_did
+digest-no-slots | exit 101: the_sessions_end_as_they_always_did | exit 101: the_sessions_end_as_they_always_did
+extra-eviction | exit 101: the_sessions_end_as_they_always_did | exit 101: the_sessions_end_as_they_always_did
+extra-exchange | exit 101: the_sessions_end_as_they_always_did | exit 101: the_sessions_end_as_they_always_did
+extra-jitter | exit 101: the_sessions_end_as_they_always_did | exit 101: the_sessions_end_as_they_always_did
+extra-redissemination | exit 101: the_sessions_end_as_they_always_did | exit 101: the_sessions_end_as_they_always_did
+fixed-eviction | exit 101: another_seed_leaves_the_chain_alone,the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed,another_seed_can_make_another_valid_block | exit 101: another_seed_leaves_the_chain_alone,the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed,another_seed_can_make_another_valid_block
+fixed-exchange | exit 101: the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed | exit 101: the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed
+fixed-jitter | exit 101: the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed | exit 101: the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed
+fixed-redissemination | exit 101: the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed | exit 101: the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed
+fixed-salt | exit 101: every_choice_depends_on_the_seed | exit 101: every_choice_depends_on_the_seed
+hidden-eviction | exit 101: the_sessions_end_as_they_always_did,a_session_repeats_itself | exit 101: a_session_repeats_itself,the_sessions_end_as_they_always_did
+hidden-exchange | exit 101: a_session_repeats_itself,the_sessions_end_as_they_always_did | exit 101: a_session_repeats_itself,the_sessions_end_as_they_always_did
+hidden-jitter | exit 101: a_session_repeats_itself,the_sessions_end_as_they_always_did | exit 101: a_session_repeats_itself,the_sessions_end_as_they_always_did
+hidden-redissemination | exit 101: a_difference_in_any_field_is_named,a_session_repeats_itself,the_sessions_end_as_they_always_did | exit 101: a_session_repeats_itself,the_sessions_end_as_they_always_did
+hidden-salt | exit 101: init_is_equivalent_to_new,a_difference_in_the_run_is_named,a_session_repeats_itself,a_difference_in_any_field_is_named | exit 101: init_is_equivalent_to_new,a_difference_in_the_run_is_named,a_session_repeats_itself,a_difference_in_any_field_is_named
+log-line | exit 101: a_session_repeats_itself | exit 0: 
+no-corrupt-fault | exit 101: a_listed_fault_hits_its_read,the_sessions_take_their_turns,every_listed_fault_changes_the_run,the_sessions_reach_every_path,the_sessions_end_as_they_always_did | exit 101: a_listed_fault_hits_its_read,a_difference_in_any_field_is_named,the_sessions_take_their_turns,every_listed_fault_changes_the_run,the_sessions_end_as_they_always_did,the_sessions_reach_every_path
+no-event-balance | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did
+no-event-block | exit 101: the_sessions_take_their_turns,another_seed_can_make_another_valid_block,every_listed_fault_changes_the_run,a_difference_in_any_field_is_named,the_sessions_reach_every_path,a_difference_in_the_storage_is_named,a_session_repeats_itself,the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed | exit 101: a_difference_in_any_field_is_named,the_sessions_take_their_turns,another_seed_can_make_another_valid_block,every_listed_fault_changes_the_run,the_sessions_reach_every_path,a_difference_in_the_storage_is_named,the_sessions_end_as_they_always_did,a_session_repeats_itself,every_choice_depends_on_the_seed
+no-event-boot | exit 101: the_sessions_take_their_turns,the_sessions_reach_every_path,every_listed_fault_changes_the_run,a_difference_in_any_field_is_named,the_sessions_end_as_they_always_did | exit 101: the_sessions_reach_every_path,the_sessions_take_their_turns,every_listed_fault_changes_the_run,the_sessions_end_as_they_always_did,a_difference_in_any_field_is_named
+no-event-by hash | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did
+no-event-by sequence | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did
+no-event-genesis | exit 101: the_sessions_end_as_they_always_did,the_sessions_reach_every_path,a_session_repeats_itself | exit 101: a_session_repeats_itself,the_sessions_reach_every_path,the_sessions_end_as_they_always_did
+no-event-local transaction | exit 101: the_sessions_end_as_they_always_did,the_sessions_reach_every_path,a_session_repeats_itself | exit 101: the_sessions_end_as_they_always_did,the_sessions_reach_every_path,a_session_repeats_itself,a_difference_in_any_field_is_named
+no-event-request | exit 101: the_sessions_reach_every_path,a_difference_in_any_field_is_named,the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed | exit 101: the_sessions_reach_every_path,a_difference_in_any_field_is_named,the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed
+no-event-state | exit 101: another_seed_can_make_another_valid_block,the_sessions_reach_every_path,the_sessions_end_as_they_always_did,another_seed_leaves_the_chain_alone,every_choice_depends_on_the_seed | exit 101: another_seed_can_make_another_valid_block,the_sessions_reach_every_path,the_sessions_end_as_they_always_did,another_seed_leaves_the_chain_alone,every_choice_depends_on_the_seed
+no-event-stored block | exit 101: another_seed_can_make_another_valid_block,the_sessions_reach_every_path,a_difference_in_any_field_is_named,the_sessions_take_their_turns,the_sessions_end_as_they_always_did | exit 101: another_seed_can_make_another_valid_block,the_sessions_reach_every_path,the_sessions_take_their_turns,a_difference_in_any_field_is_named,the_sessions_end_as_they_always_did
+no-event-support | exit 101: the_sessions_reach_every_path,the_sessions_take_their_turns,the_sessions_end_as_they_always_did | exit 101: the_sessions_reach_every_path,the_sessions_take_their_turns,the_sessions_end_as_they_always_did
+no-event-tick | exit 101: a_session_repeats_itself,the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed,the_sessions_reach_every_path,every_listed_fault_changes_the_run,another_seed_can_make_another_valid_block,the_sessions_take_their_turns,a_difference_in_any_field_is_named,another_seed_leaves_the_chain_alone | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did,a_session_repeats_itself,the_sessions_take_their_turns,another_seed_can_make_another_valid_block,every_choice_depends_on_the_seed,every_listed_fault_changes_the_run,a_difference_in_any_field_is_named,another_seed_leaves_the_chain_alone
+no-event-transaction | exit 101: the_sessions_end_as_they_always_did,the_sessions_take_their_turns,another_seed_can_make_another_valid_block,the_sessions_reach_every_path,every_listed_fault_changes_the_run,a_session_repeats_itself,a_difference_in_any_field_is_named,every_choice_depends_on_the_seed | exit 101: a_difference_in_any_field_is_named,the_sessions_take_their_turns,the_sessions_reach_every_path,every_listed_fault_changes_the_run,the_sessions_end_as_they_always_did,another_seed_can_make_another_valid_block,a_session_repeats_itself,every_choice_depends_on_the_seed
+no-event-utxos | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did
+no-fault-0 | exit 101: a_listed_fault_hits_its_read,every_listed_fault_changes_the_run,the_sessions_reach_every_path,the_sessions_end_as_they_always_did | exit 101: a_listed_fault_hits_its_read,every_listed_fault_changes_the_run,the_sessions_end_as_they_always_did
+no-fault-1 | exit 101: every_listed_fault_changes_the_run,the_sessions_end_as_they_always_did,the_sessions_reach_every_path | exit 101: the_sessions_end_as_they_always_did,every_listed_fault_changes_the_run
+no-fault-2 | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did,every_listed_fault_changes_the_run | exit 101: the_sessions_end_as_they_always_did,every_listed_fault_changes_the_run
+no-fault-3 | exit 101: the_sessions_reach_every_path,every_listed_fault_changes_the_run | exit 101: every_listed_fault_changes_the_run
+no-fault-4 | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did,every_listed_fault_changes_the_run | exit 101: the_sessions_end_as_they_always_did,the_sessions_reach_every_path,every_listed_fault_changes_the_run
+no-fault-5 | exit 101: the_sessions_end_as_they_always_did,the_sessions_reach_every_path,every_listed_fault_changes_the_run | exit 101: the_sessions_end_as_they_always_did,every_listed_fault_changes_the_run
+no-fields | exit 101: a_difference_in_the_run_is_named | exit 101: a_difference_in_the_run_is_named
+one-run-exchange | exit 101: a_session_repeats_itself | exit 101: a_session_repeats_itself
+one-run-mempool | exit 101: a_session_repeats_itself | exit 101: a_session_repeats_itself
+one-run-redissemination | exit 101: a_session_repeats_itself | exit 101: a_session_repeats_itself
+one-run-replenishment_jitter | exit 101: a_session_repeats_itself | exit 101: a_session_repeats_itself
+one-run-support_dedupe | exit 101: a_session_repeats_itself | exit 101: a_session_repeats_itself
+parent-by-the-time | exit 101: parent_requests_do_not_depend_on_the_instants | exit 101: parent_requests_do_not_depend_on_the_instants
+path-no-approval | exit 101: a_difference_in_any_field_is_named,a_difference_in_the_storage_is_named,the_sessions_end_as_they_always_did,another_seed_can_make_another_valid_block,the_sessions_reach_every_path,a_session_repeats_itself,another_seed_leaves_the_chain_alone,every_choice_depends_on_the_seed,every_listed_fault_changes_the_run,the_sessions_take_their_turns | exit 101: a_difference_in_any_field_is_named,a_difference_in_the_storage_is_named,another_seed_can_make_another_valid_block,the_sessions_take_their_turns,every_choice_depends_on_the_seed,the_sessions_reach_every_path,another_seed_leaves_the_chain_alone,a_session_repeats_itself,every_listed_fault_changes_the_run,the_sessions_end_as_they_always_did
+path-no-eviction | exit 101: the_sessions_reach_every_path,the_sessions_take_their_turns,the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed,another_seed_can_make_another_valid_block | exit 101: the_sessions_take_their_turns,the_sessions_end_as_they_always_did,every_choice_depends_on_the_seed,another_seed_can_make_another_valid_block
+path-no-snapshot | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did
+path-no-switch | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did | exit 101: the_sessions_reach_every_path,the_sessions_end_as_they_always_did
+path-no-utxo-switch | exit 101: the_sessions_reach_every_path,the_sessions_take_their_turns,the_sessions_end_as_they_always_did | exit 101: the_sessions_reach_every_path,the_sessions_take_their_turns,the_sessions_end_as_they_always_did
+peer-refuses | exit 101: another_seed_can_make_another_valid_block,the_sessions_end_as_they_always_did | exit 101: another_seed_can_make_another_valid_block,the_sessions_end_as_they_always_did
+restart-seed | exit 101: the_sessions_end_as_they_always_did | exit 101: the_sessions_end_as_they_always_did
+seed-in-the-chain | exit 101: init_is_equivalent_to_new,another_seed_leaves_the_chain_alone | exit 101: init_is_equivalent_to_new,another_seed_leaves_the_chain_alone
+seed-in-the-store | exit 101: another_seed_leaves_the_chain_alone,the_sessions_end_as_they_always_did | exit 101: another_seed_leaves_the_chain_alone,the_sessions_end_as_they_always_did
+skip-active_branch_value | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-active_chain_head_idx | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-active_open_run | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-active_set | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-approval | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-approval_told | exit 101: a_difference_in_any_field_is_named | exit 0: 
+skip-blocks | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-chain_config | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-chain_heads | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-check_fault | exit 101: a_difference_in_any_field_is_named | exit 0: 
+skip-circulating_currency | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-control | exit 101: a_difference_in_the_run_is_named,a_difference_in_the_storage_is_named | exit 101: a_difference_in_the_run_is_named,a_difference_in_the_storage_is_named
+skip-corrupt | exit 101: a_difference_in_the_run_is_named | exit 101: a_difference_in_the_run_is_named
+skip-counts | exit 101: a_difference_in_the_run_is_named | exit 101: a_difference_in_the_run_is_named
+skip-creation_told | exit 101: a_difference_in_any_field_is_named | exit 0: 
+skip-crypto | exit 101: a_difference_in_the_run_is_named,a_difference_in_any_field_is_named | exit 101: a_difference_in_the_run_is_named,a_difference_in_any_field_is_named
+skip-exchange | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-grace_base | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-grace_marker | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-grace_state | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-grace_told | exit 101: a_difference_in_any_field_is_named | exit 0: 
+skip-last_emit_ms | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-last_parent_request_emit_timestamp | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-lifecycle_phase | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-local_node_id | exit 101: a_difference_in_the_run_is_named,a_difference_in_any_field_is_named | exit 101: a_difference_in_the_run_is_named,a_difference_in_any_field_is_named
+skip-marks | exit 101: a_difference_in_the_storage_is_named,every_listed_fault_changes_the_run | exit 101: a_difference_in_the_storage_is_named,every_listed_fault_changes_the_run
+skip-mempool | exit 101: a_difference_in_the_run_is_named,another_seed_leaves_the_chain_alone,a_difference_in_any_field_is_named | exit 101: a_difference_in_the_run_is_named,another_seed_leaves_the_chain_alone,a_difference_in_any_field_is_named
+skip-next_obligation | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-node_info | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-node_zero_public_key | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-non_conflict | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-parent_told | exit 101: a_difference_in_any_field_is_named | exit 0: 
+skip-recent_answers | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-redissemination | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-reentry_cause | exit 101: a_difference_in_any_field_is_named | exit 0: 
+skip-reentry_due | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-reevaluation_due | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-replenishment_at | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-replenishment_jitter | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-restart_refused | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-run_obligation | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-run_obligation_tip | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-slot_faults | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-slots | exit 101: a_difference_in_the_storage_is_named | exit 101: a_difference_in_the_storage_is_named
+skip-snake_chain_tail_idx | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-stalled | exit 101: a_difference_in_any_field_is_named | exit 0: 
+skip-support_dedupe | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-support_off_told | exit 101: a_difference_in_any_field_is_named | exit 0: 
+skip-t_accept | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-tentative_config_block_idx | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+skip-twins_told | exit 101: a_difference_in_any_field_is_named | exit 0: 
+skip-vote_engine | exit 101: a_difference_in_any_field_is_named | exit 101: a_difference_in_any_field_is_named
+snapshot-ignored | exit 101: the_sessions_end_as_they_always_did | exit 101: the_sessions_end_as_they_always_did
+stored-block-silent | exit 101: the_sessions_end_as_they_always_did | exit 101: a_difference_in_any_field_is_named,the_sessions_end_as_they_always_did
+
+# The generator:
+import re,sys
+R='/Users/slp/.claude/jobs/c10e2b24/tmp/mut/'
+B=R+'moonblokz-blockchain/src/'; M=R+'moonblokz-mempool/src/lib.rs'
+files={}
+def load(p):
+    files.setdefault(p,open(p).read()); return files[p]
+names=[]
+def r(p,a,b,name=None,n=1):
+    s=load(p); assert s.count(a)==n,(p,s.count(a),a); files[p]=s.replace(a,b)
+    if name: names.append(name)
+T=B+'api/tests/rerun.rs'
+# one switch
+s=load(B+'lib.rs'); files[B+'lib.rs']=s+'\n#[cfg(test)]\npub(crate) fn mt(name: &str) -> bool { std::env::var("MUT").as_deref() == Ok(name) }\n#[cfg(test)]\npub(crate) static HIDDEN: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(1);\n#[cfg(test)]\npub(crate) fn hid(name:&str)->u64 { if mt(name) { HIDDEN.fetch_add(0x9e37_79b9_7f4a_7c15, core::sync::atomic::Ordering::Relaxed) } else {0} }\n'
+s=load(M); files[M]=s+'\nextern crate std as mstd;\nfn mt(name: &str) -> bool { mstd::env::var("MUT").as_deref() == Ok(name) }\nstatic HIDDEN: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(1);\nfn hid(name:&str)->u64 { if mt(name) { HIDDEN.fetch_add(0x9e37_79b9_7f4a_7c15, core::sync::atomic::Ordering::Relaxed) } else {0} }\n'
+m='crate::mt'
+# each field left out of the comparison
+r(T,'if a.$field != b.$field {','if a.$field != b.$field && !crate::mt(concat!("skip-",stringify!($field))) {')
+fields=re.search(r'\$then! \{(.*?)\}',load(T),re.S).group(1).split()
+names+=['skip-'+f for f in fields]
+for part,line in [('crypto','if !same_crypto(&a.crypto, &b.crypto) {'),('slots','if !slots {'),('marks','if !marks {'),('control','if !control {'),('counts','if a.counts != b.counts {'),('corrupt','if a.corrupt != b.corrupt {')]:
+    r(T,line,line[:-2]+f' && !crate::mt("skip-{part}") {{','skip-'+part)
+r(T,'''    if x.tentative_content() != y.tentative_content()
+        || x.durable_content() != y.durable_content()
+        || x.is_durable_locked() != y.is_durable_locked()
+    {''','''    if (x.tentative_content() != y.tentative_content()
+        || x.durable_content() != y.durable_content()
+        || x.is_durable_locked() != y.is_durable_locked()) && !crate::mt("skip-chain_config")
+    {''','skip-chain_config')
+r(T,'found.extend(field_differences(a, b, same_crypto));','if !crate::mt("no-fields") { found.extend(field_differences(a, b, same_crypto)); }','no-fields')
+# one run of two disturbed at its start
+sw=''.join(f' if crate::mt("one-run-{f}") {{ core::mem::swap(&mut b.node.{f}, &mut session.start(8).node.{f}); }}' for f in ['mempool','redissemination','replenishment_jitter','exchange','support_dedupe'])
+names+=['one-run-'+f for f in ['mempool','redissemination','replenishment_jitter','exchange','support_dedupe']]
+r(T,'            let (mut a, mut b) = (session.start(SEED), session.start(SEED));\n','            let (mut a, mut b) = (session.start(SEED), session.start(SEED));\n')
+r(T,'                b = b.step(*now, event);\n                assert_eq!(told','                b = b.step(*now, event); if at == 0 {'+sw+'}\n                assert_eq!(told')
+r(T,'                let told = heard();\n','                let mut told = heard(); if crate::mt("log-line") { told.pop(); }\n','log-line')
+# state that is not in the sequence
+r(B+'api/redissemination.rs','|| stream.next_u64(),','|| stream.next_u64() ^ crate::hid("hidden-redissemination"),','hidden-redissemination')
+r(B+'api/exchange.rs','|| stream.next_u64(),','|| stream.next_u64() ^ crate::hid("hidden-exchange"),','hidden-exchange')
+r(B+'api/schedule.rs','self.replenishment_jitter.next_u64() %','(self.replenishment_jitter.next_u64() ^ crate::hid("hidden-jitter")) %','hidden-jitter')
+r(M,'(self.prng.next_u64() % draws as u64)','((self.prng.next_u64() ^ hid("hidden-eviction")) % draws as u64)','hidden-eviction')
+r(B+'api/genesis.rs','    let sub = derive_subseed(node_seed, label);\n    u64::','    let sub = derive_subseed(node_seed, label);\n    crate::hid("hidden-salt") ^ u64::','hidden-salt')
+# an extra draw in every run
+r(B+'api/redissemination.rs','            let stream = &mut chain.redissemination;\n','            let stream = &mut chain.redissemination; if crate::mt("extra-redissemination") { stream.next_u64(); }\n','extra-redissemination')
+r(B+'api/exchange.rs','            let stream = &mut chain.exchange;\n','            let stream = &mut chain.exchange; if crate::mt("extra-exchange") { stream.next_u64(); }\n','extra-exchange')
+r(B+'api/schedule.rs','                let jitter = ','                if crate::mt("extra-jitter") { self.replenishment_jitter.next_u64(); }\n                let jitter = ','extra-jitter')
+r(M,'                let pick = (','                if mt("extra-eviction") { self.prng.next_u64(); }\n                let pick = (','extra-eviction')
+# a choice that ignores the seed; a seed that reaches the chain
+g=load(B+'api/genesis.rs')
+i=g.index('        unsafe {') if '        unsafe {' in g else 0
+for lab,nm in [('MEMPOOL_SEED_LABEL','eviction'),('REDISSEMINATION_SEED_LABEL','redissemination'),('EXCHANGE_SEED_LABEL','exchange')]:
+    g,n=re.subn(r'&node_seed,\s*'+lab, f'&crate::pick_seed("fixed-{nm}", node_seed), {lab}', g); assert n==2,(lab,n); names.append('fixed-'+nm)
+g=g.replace('    let sub = derive_subseed(node_seed, REPLENISHMENT_SEED_LABEL);','    let sub = derive_subseed(&crate::pick_seed("fixed-jitter", *node_seed), REPLENISHMENT_SEED_LABEL);'); names.append('fixed-jitter')
+g=g.replace('    salt(node_seed, DEDUPE_SALT_LABEL)','    salt(&crate::pick_seed("fixed-salt", *node_seed), DEDUPE_SALT_LABEL)'); names.append('fixed-salt')
+files[B+'api/genesis.rs']=g
+files[B+'lib.rs']+='#[cfg(test)]\npub(crate) fn pick_seed(name:&str, seed:[u8;32])->[u8;32] { if mt(name) {[5;32]} else {seed} }\n'
+# the harness itself
+r(T,'            self.node = seeded_node(self.local, self.node.storage, self.seed);','            let seed = if crate::mt("restart-seed") {self.seed + self.answers.len() as u64} else {self.seed};\n            self.node = seeded_node(self.local, self.node.storage, seed);','restart-seed')
+r(T,'if self.faults.contains(&(Fault::Fails(op), number)) {','if self.faults.contains(&(Fault::Fails(op), number)) && std::env::var("MUT").ok() != Some(std::format!("no-fault-{}", op as usize)) {')
+names+=[f'no-fault-{k}' for k in range(6)]
+r(T,'if self.faults.contains(&(Fault::Corrupt, number)) {','if self.faults.contains(&(Fault::Corrupt, number)) && !crate::mt("no-corrupt-fault") {','no-corrupt-fault')
+r(T,'self.corrupt.get_mut().retain(|slot| *slot != idx);','if !crate::mt("corrupt-for-ever") { self.corrupt.get_mut().retain(|slot| *slot != idx); }','corrupt-for-ever')
+# events missing: the kind is not counted / session stops early
+r(T,'        std::vec![\n            founder(),','        let mut all = std::vec![\n            founder(),')
+r(T,'            worn(),\n        ]\n','            worn(),\n        ];\n        for s in &mut all { s.events.retain(|(_, event)| !std::env::var("MUT").is_ok_and(|m| m == std::format!("no-event-{}", event.kind()))); s.receives = s.receives.min(s.events.len()); }\n        all\n')
+kinds=re.findall(r'^    "([a-z ]+)",$',re.search(r'const KINDS.*?\];',load(T),re.S).group(0),re.M); assert len(kinds)==14
+names+=['no-event-'+k for k in kinds]
+# session content
+r(T,'            for ((_, event), answer) in session.events.iter().zip(&run.answers) {\n','            for ((_, event), answer) in session.events.iter().zip(&run.answers) {\n')
+# digest
+r(T,'            all.extend_from_slice(&buf);' if False else '                all.extend_from_slice(&buf);\n','                if !crate::mt("digest-no-slots") { all.extend_from_slice(&buf); }\n'); names.append('digest-no-slots')
+r(T,'all.extend_from_slice(answer.as_bytes());','if !crate::mt("digest-no-answers") { all.extend_from_slice(answer.as_bytes()); }','digest-no-answers')
+# a path taken out of a session
+r(T,'    for member in [0, 1, 4] {\n        to = to.support(','    for member in [0, 1, 4] {\n        if crate::mt("path-no-switch") { continue; }\n        to = to.support(','path-no-switch')
+r(T,'    for member in members {\n','    for member in members {\n        if crate::mt("path-no-approval") { continue; }\n','path-no-approval')
+r(T,'    to = to.block(1, &taken).utxos();','    if !crate::mt("path-no-utxo-switch") { to = to.block(1, &taken).utxos(); }','path-no-utxo-switch')
+r(T,'    for tx in &txs {\n        to = to.then(1, Event::Transaction(bytes(tx)));','    for tx in &txs {\n        if crate::mt("path-no-eviction") && tx.as_bytes() != txs[0].as_bytes() && tx.as_bytes() != txs[1].as_bytes() { continue; }\n        to = to.then(1, Event::Transaction(bytes(tx)));','path-no-eviction')
+r(T,'        to = to.then(1, Event::Request(7, held[..known].to_vec()));','        if !crate::mt("path-no-snapshot") { to = to.then(1, Event::Request(7, held[..known].to_vec())); }','path-no-snapshot')
+# production: the seed reaches the chain or the store; the peer refuses; an input is ignored
+r(B+'api/genesis.rs','(&raw mut (*p).last_emit_ms).write(0);','(&raw mut (*p).last_emit_ms).write(if crate::mt("seed-in-the-chain") { u64::from(node_seed[0]) } else { 0 });','seed-in-the-chain')
+r(B+'api/admission.rs','self.storage.save_block(idx, &owned, signatures_accepted);','self.storage.save_block(idx, &owned, signatures_accepted ^ (crate::mt("seed-in-the-store") && rand_xoshiro::rand_core::RngCore::next_u64(&mut self.exchange.clone()) & 1 == 1));','seed-in-the-store')
+r(B+'api/admission.rs','        if self.restart_refused {\n            self.record_block(&block, None, "refused"','        if self.restart_refused || (crate::mt("peer-refuses") && self.local_node_id == 3 && block.sequence() == 6 && block.creator() == 1) {\n            self.record_block(&block, None, "refused"','peer-refuses')
+r(B+'api/exchange.rs','            self.answer_request(requester, snapshot_hash_crc32s, now)','            self.answer_request(requester, if crate::mt("snapshot-ignored") { &[] } else { snapshot_hash_crc32s }, now)','snapshot-ignored')
+r(B+'chain_heads.rs','            let head_seq = entry.sequence();\n            let head_hash','            let head_seq = if crate::mt("parent-by-the-time") && now % 2 == 1 { u32::MAX - entry.sequence() } else { entry.sequence() };\n            let head_hash','parent-by-the-time')
+# the behaviour of production that the sessions must notice
+r(B+'api/creation.rs','        self.view_retained(created.idx, buf)\n    }','        let noted = self.slot_faults.corrupt.get();\n        let read = self.view_retained(created.idx, buf);\n        if crate::mt("stored-block-silent") { self.slot_faults.corrupt.set(noted); }\n        read\n    }','stored-block-silent')
+for p,s in files.items(): open(p,'w').write(s)
+open('/Users/slp/.claude/jobs/c10e2b24/tmp/mutants.txt','w').write('\n'.join(names)+'\n'); print(len(names))

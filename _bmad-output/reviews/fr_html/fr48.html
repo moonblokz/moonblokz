@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR48 — Active chain bounded length (snake_chain window W)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #fff7ed;
+    color: #7c2d12;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #9a3412 0%, #f97316 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(154,52,18,0.08);
+    border: 1px solid #fed7aa;
+  }
+  section h2 {
+    color: #9a3412;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #fdba74;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #c2410c;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #fff7ed;
+    border-left: 4px solid #f97316;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #7c2d12;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7c2d12;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #9a3412, #f97316);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .phase-card {
+    border-radius: 10px;
+    padding: 18px 20px;
+    border: 2px solid;
+  }
+  .phase-card.boot {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  .phase-card.steady {
+    background: #fed7aa;
+    border-color: #ea580c;
+  }
+  .phase-card h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.1em;
+  }
+  .phase-card.boot h4 { color: #78350f; }
+  .phase-card.steady h4 { color: #7c2d12; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #fed7aa;
+  }
+  th {
+    background: #fff7ed;
+    color: #9a3412;
+    font-weight: 600;
+  }
+  tr:hover { background: #ffedd5; }
+  code {
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #c2410c;
+  }
+  .formula-box {
+    background: #7c2d12;
+    color: #fed7aa;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #9a3412 0%, #f97316 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #fed7aa;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+  .pill.orange { background: #fed7aa; color: #7c2d12; }
+  .chain-visual {
+    background: #fff7ed;
+    border: 2px solid #fdba74;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    overflow-x: auto;
+  }
+  .chain-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.82em;
+    margin: 6px 0;
+  }
+  .blk {
+    background: #fed7aa;
+    border: 1px solid #ea580c;
+    border-radius: 4px;
+    padding: 4px 8px;
+    color: #7c2d12;
+    white-space: nowrap;
+  }
+  .blk.tail { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .blk.head { background: #d1fae5; border-color: #10b981; color: #064e3b; }
+  .blk.replay { background: #fef3c7; border-color: #d97706; color: #78350f; }
+  .blk.dropping { background: #e5e7eb; border-color: #6b7280; color: #374151; text-decoration: line-through; }
+  .chain-label {
+    color: #9a3412;
+    font-weight: 600;
+    min-width: 140px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR48 — Active chain bounded length (snake_chain window W)</h1>
+  <div class="subtitle">Bootstrap phase → steady state at length W; preservation check AT head-extension time (not after); 1-block dropping tail mindig replay-elhető 1 head blokkban — useful chain length sosem haladja meg W-t</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR48?</h2>
+  <div class="quote-box">
+    A blockchain modul az aktív láncot egy <strong>bounded length</strong>-en tartja, ami legfeljebb a configured <code>snake_chain</code> window size <code>W</code> steady state-ben. Amíg a lánc el nem érte a <code>W</code> hosszt (<strong>bootstrap-anchored growth phase</strong> az FR21 bootstrap admissibility clause szerint), az aktív lánc a #0 blokktól az aktuális head-ig terjed, és rövidebb mint <code>W</code>; a tail <em>nem advance</em>-el ebben a fázisban. Ha a lánc elérte a <code>W</code> hosszt, a <strong>steady-state head-advance / tail-drop mechanizmus</strong> érvényesül. A preservation check <strong>a head-extension időpontjában</strong> történik — <em>nem</em> azután, hogy a head már elfogadásra került. Konkrétan: minden olyan tervezett head extension-re, amely a chain length-et <code>W</code> fölé vinné, a modul azonosítja a kieső tail blokkot, és ellenőrzi, hogy az essential state-et tartalmaz-e (FR49 chain-config / FR50 balance / FR51 UTXO carry-forward): (a) ha nincs veszélyben essential state, a head extension <strong>normálisan elfogadásra/létrehozásra</strong> kerül, és a tail ugyanabban a lépésben advance-el; (b) ha essential state van veszélyben, a <strong>head extension MAGA kell legyen (vagy hordozza) a megőrző replay blokkot</strong> — creator node a megfelelő replay blokkot emit-eli head extension-ként, egy beérkező head extension pedig amely nem őrzi meg az essential state-et, <strong>érvénytelenként elutasításra kerül</strong> (nem fogadható be az aktív láncra, mert ez a tail blokk preservation nélküli drop-ját jelentené). A <strong>tail soha nem advance</strong> preserved-mentes essential state-en túl, és fordítva a chain sosem kerül olyan állapotba, ahol a tail "épp drop-olni készülne" essential state-et anélkül, hogy a megfelelő replay már a helyén lenne — a két művelet a head-extension döntésnél össze van kötve.
+  </div>
+  <div class="banner">🐍 snake_chain window W: bounded active chain length; preservation check a head-extension időpontjában; 1 dropping tail = 1 head replay block → useful length sosem &gt; W</div>
+</section>
+
+<section>
+  <h2>2. Két fázis — bootstrap vs steady state</h2>
+  <div class="mermaid">
+flowchart LR
+    Boot[Bootstrap phase<br/>chain length less than W<br/>FR21 bootstrap admissibility]:::boot
+    Boot -->|head grows<br/>tail NEM advance| Match{Chain length<br/>= W?}
+    Match -->|nem még| Boot
+    Match -->|igen elérte| SS[Steady state<br/>chain length = W<br/>head-advance triggers tail-drop]:::ss
+    SS -.->|head advance| Drop[Tail-drop<br/>oldest block droppable]:::drop
+
+    classDef boot fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef ss fill:#9a3412,stroke:#7c2d12,color:#fff
+    classDef drop fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+  </div>
+  <div class="grid-2">
+    <div class="phase-card boot">
+      <h4>① Bootstrap phase — chain length &lt; W</h4>
+      <ul class="tight">
+        <li>Active chain a <code>#0</code> blokktól az aktuális head-ig terjed</li>
+        <li>Length <strong>shorter than <code>W</code></strong></li>
+        <li>Tail <strong>NEM advance</strong>-el</li>
+        <li>FR21 bootstrap admissibility clause szerint</li>
+        <li>Head csak <strong>nő</strong> új blokkokkal</li>
+      </ul>
+    </div>
+    <div class="phase-card steady">
+      <h4>② Steady state — chain length = W</h4>
+      <ul class="tight">
+        <li>Active chain length pontosan <code>W</code></li>
+        <li>Head advance → tail-drop trigger</li>
+        <li>Oldest active-chain blokkok <strong>droppable</strong>-vé válnak</li>
+        <li>Replay obligation check <em>előbb</em> a tényleges drop előtt</li>
+        <li>Steady-state bound: length stays at <code>W</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="info-box">
+    💡 <strong>Egyirányú átmenet:</strong> Bootstrap → steady state egyirányú; ha a chain length elérte a <code>W</code>-t, már nem megy vissza bootstrap-be.
+  </div>
+</section>
+
+<section>
+  <h2>3. Steady-state head-advance / tail-drop mechanizmus (head-extension időpontban)</h2>
+  <div class="mermaid">
+flowchart TD
+    HE[Tervezett head extension<br/>chain length > W lenne]:::head
+    HE --> Id[Azonosítás:<br/>melyik tail blokk esne ki?]:::check
+    Id --> Q{Dropping block<br/>essential state?}
+    Q -->|nincs| OK1[Head extension<br/>NORMÁLISAN elfogadva/létrehozva<br/>tail ugyanabban a lépésben advance-el]:::ok
+    Q -->|VAN essential state| Req[Head extension MAGA kell legyen<br/>vagy hordozza a megőrző replay blokkot]:::req
+    Req --> Ca{Creator vagy inbound?}
+    Ca -->|creator| Cr[Creator emit-eli a megfelelő<br/>replay blokkot head extension-ként<br/>FR49/FR50/FR51]:::cr
+    Ca -->|inbound non-preserving| Rej[Head extension ELUTASÍTÁSRA kerül<br/>INVALID — nem fogadható az aktív láncra]:::rej
+    Cr --> OK2[Head extension accepted<br/>tail advance-el<br/>essential state preserved]:::ok
+
+    classDef head fill:#9a3412,stroke:#7c2d12,color:#fff
+    classDef check fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+    classDef req fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef cr fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef ok fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef rej fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+
+  <h3>Replay obligation katalógus</h3>
+  <table>
+    <thead>
+      <tr><th>Dropping block tartalom</th><th>Replay obligation</th><th>FR</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Chain-config (<code>payload_type=3</code>)</td>
+        <td>chain-config replay (head-en új <code>payload_type=3</code>)</td>
+        <td>FR49</td>
+      </tr>
+      <tr>
+        <td>Balance seed (<code>payload_type=2</code>)</td>
+        <td>balance replay (head-en új <code>payload_type=2</code> NodeInfo entries)</td>
+        <td>FR50</td>
+      </tr>
+      <tr>
+        <td>Unspent UTXO output (<code>payload_type=1</code>)</td>
+        <td>UTXO carry-forward (zero-input <code>type=3</code> complex tx a head-en)</td>
+        <td>FR51</td>
+      </tr>
+      <tr>
+        <td>Egyik sem (pl. tisztán típus 1+2 tx-ekkel)</td>
+        <td><span class="pill green">Nincs replay</span></td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>4. Tail invariáns + head-extension gate</h2>
+  <div class="danger-box">
+    🚫 <strong>Erős invariáns:</strong> A tail <em>soha</em> nem advance-elhet egy olyan blokk-on túl, amelynek essential state-je nem lett preserved. Mivel a preservation check már <strong>a head-extension időpontjában</strong> történik, ez automatikusan teljesül: vagy a head extension maga a megőrző replay blokk, vagy a head extension elutasításra kerül.
+  </div>
+  <div class="formula-box">
+on head_extension_proposal(new_head):<br/>
+&nbsp;&nbsp;if would_exceed_W(new_head):<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;dropping_tail := identify_dropping_tail_block()<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;if has_essential_state(dropping_tail):<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;require new_head is preserving_replay_block_for(dropping_tail)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else: REJECT new_head (invalid)<br/>
+&nbsp;&nbsp;accept new_head; tail advances<br/>
+<br/>
+// A check NEM utólag, hanem a head-extension döntésnél
+  </div>
+</section>
+
+<section>
+  <h2>5. Steady-state vizualizáció</h2>
+  <div class="chain-visual">
+    <div class="chain-row">
+      <span class="chain-label">Bootstrap (length &lt; W):</span>
+      <span class="blk">#0 genesis</span>
+      <span class="blk">#1</span>
+      <span class="blk">#2</span>
+      <span class="blk">...</span>
+      <span class="blk head">#k head</span>
+    </div>
+    <div class="chain-row">
+      <span class="chain-label">Steady state (length = W):</span>
+      <span class="blk tail">#N tail</span>
+      <span class="blk">#N+1</span>
+      <span class="blk">...</span>
+      <span class="blk">#N+W−2</span>
+      <span class="blk head">#N+W−1 head</span>
+    </div>
+    <div class="chain-row">
+      <span class="chain-label">Head extension decision:</span>
+      <span class="blk dropping">#N drop</span>
+      <span class="blk">#N+1</span>
+      <span class="blk">...</span>
+      <span class="blk replay">#N+W = replay blokk (ha #N-ben essential state)</span>
+    </div>
+  </div>
+  <div class="info-box">
+    💡 A head extension <strong>maga</strong> a megőrző replay blokk (ha a kieső <code>#N</code> blokk essential state-et tartalmaz). Egyetlen lépésben: replay blokk a head-en + tail advance. Non-preserving inbound head extension <strong>elutasításra kerül</strong>.
+  </div>
+</section>
+
+<section>
+  <h2>6. Single-block preservation invariáns</h2>
+  <div class="mermaid">
+graph LR
+    Drop[1 dropping tail block]:::drop
+    Drop -->|FR6/FR9 mutual-exclusivity| One[AT MOST 1 payload-type<br/>replay kategória]:::one
+    One -->|FR45 replay-block content rule<br/>+ FR45 size-bound clause| Fit[1 head replay block<br/>FIT garantáltan]:::fit
+    Fit --> W[Useful chain length<br/>SOSEM &gt; W<br/>minden pillanatban]:::w
+
+    classDef drop fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+    classDef one fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef fit fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef w fill:#d1fae5,stroke:#10b981,color:#064e3b
+  </div>
+
+  <div class="success-box">
+    ✅ <strong>1 dropping tail = 1 head replay block:</strong> Az FR6 / FR9 Tier 1 mutual-exclusivity invariant alapján egyetlen dropping tail blokk <strong>legfeljebb egy</strong> payload-type kategóriás replay-t triggerel (FR45 replay-block content rule). Ez a one-category replay <strong>mindig befér</strong> egyetlen head blokkba (FR45 size-bound clause: minden replay-content size-fit garantált). Következmény: 1 dropping tail blokk <strong>mindig replay-elhető pontosan 1 head blokkban</strong>.
+  </div>
+
+  <div class="info-box">
+    📌 <strong>Useful chain length bound:</strong> Mivel a head extension MAGA a megőrző replay blokk (és nem külön emit-elendő blokk), az aktív lánc <strong>useful length-je sosem haladja meg <code>W</code>-t</strong> — nincs operational regime, amelyben a useful chain length transient módon W fölé menne.
+  </div>
+</section>
+
+<section>
+  <h2>7. Below-tail retention cache (FR23 cheap-zone efficiency)</h2>
+  <div class="mermaid">
+flowchart LR
+    Tail[Active chain tail<br/>length = W]:::tail
+    Tail -.->|tail-advance<br/>blokk kiesik az aktív láncból| Cache[Below-tail retention cache<br/>compile-time configured count<br/>NEM aktív lánc — NINCS derived state]:::cache
+    Cache -->|FR23 chain-switch lands in cheap zone| Fast[Step-wise backward+forward walk<br/>helyi block records-szal<br/>radio re-fetch nélkül]:::fast
+    Cache -.->|evictable bármikor| Drop[Eldobható<br/>correctness nem függ tőle]:::drop
+
+    classDef tail fill:#fed7aa,stroke:#ea580c,color:#7c2d12
+    classDef cache fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef fast fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef drop fill:#e5e7eb,stroke:#6b7280,color:#374151
+  </div>
+  <div class="info-box">
+    💡 <strong>Mit tárol:</strong> <em>compile-time-configured</em> darabszámú további blokk-rekordot a tail alatt — vagyis olyan blokkokat, amelyek már a tail-advance során elhagyták az aktív láncot. Ez NEM chain-config paraméter, hanem <strong>kódban konfigurált</strong> konstans (a <code>configuration_module</code> nem exponálja).
+  </div>
+  <div class="success-box">
+    ✅ <strong>Mire való:</strong> Az <span class="ref-tag">FR23</span> chain-switch reconciliation <em>cheap zone</em> path-jának gyorsítása. Ha egy chain switch a cheap zone-ba érkezik (FR23 / FR58 szerint), a local node a step-wise backward+forward walk-hoz szükséges historikus blokkokat <em>már helyben</em> tarthatja a cache-ben — radio re-fetch nélkül.
+  </div>
+  <div class="danger-box">
+    🚫 <strong>Mit NEM csinál:</strong>
+    <ul class="tight">
+      <li><strong>NEM</strong> része az aktív láncnak — a useful chain length továbbra is bounded at <code>W</code></li>
+      <li><strong>NEM</strong> tartalmaz derived state-et (balance / vote / UTXO / public-key / max-node-id projekciókat NEM járul hozzá)</li>
+      <li><strong>NEM</strong> teljesít preservation obligation-t — a preservation logic <em>kizárólag</em> az aktív lánc <code>W</code> hosszára vonatkozik</li>
+      <li>A cache <strong>bármikor evictable</strong> a correctness sérülése nélkül — csak a cheap-zone reconciliation-t gyorsítja</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>8. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR6 / FR9</strong></td><td>Tier 1 registration / complex-transaction mutual-exclusivity invariant — biztosítja, hogy 1 dropping block ≤ 1 replay category</td></tr>
+      <tr><td><strong>FR21</strong></td><td>Bootstrap admissibility clause — bootstrap-anchored growth phase forrása</td></tr>
+      <tr><td><strong>FR45</strong></td><td>Replay-block content rule — dropping block tartalom → replay payload_type mapping</td></tr>
+      <tr><td><strong>FR49</strong></td><td>Chain-config replay (dropping <code>payload_type=3</code>)</td></tr>
+      <tr><td><strong>FR50</strong></td><td>Balance replay (dropping balance seed)</td></tr>
+      <tr><td><strong>FR51</strong></td><td>UTXO carry-forward (zero-input <code>type=3</code> complex tx)</td></tr>
+      <tr><td><strong>FR23</strong></td><td>Chain-switch reconciliation — cheap-zone path-ot gyorsít a below-tail retention cache</td></tr>
+      <tr><td><strong>FR58</strong></td><td>Cheap zone határa (<code>D ≥ S_tail + (W − H)</code>) — meghatározza, milyen mélyre érdemes cache-elni</td></tr>
+      <tr><td><code>W</code></td><td>snake_chain window size — chain-config paraméter</td></tr>
+      <tr><td><code>below-tail retention count</code></td><td>Compile-time konstans — NEM chain-config; configuration_module nem exponálja</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR48 = <strong>active chain bounded length</strong> a configured <code>snake_chain</code> window size <code>W</code>-vel</li>
+      <li><strong>Bootstrap phase:</strong> chain length &lt; W; tail NEM advance; FR21 admissibility</li>
+      <li><strong>Steady state:</strong> length = W; preservation check a <strong>head-extension időpontjában</strong> (NEM utólag)</li>
+      <li><strong>Head-extension gate:</strong> ha a dropping tail blokk essential state-et tartalmaz, a head extension MAGA kell legyen a megőrző replay blokk (FR49 chain-config / FR50 balance / FR51 UTXO carry-forward); preservation-mentes inbound head extension <strong>elutasításra kerül</strong></li>
+      <li><strong>Single-block preservation invariáns:</strong> 1 dropping tail blokk → AT MOST 1 replay kategória (FR6/FR9 mutex) → 1 head replay blokkban garantáltan FIT (FR45 size-bound)</li>
+      <li><strong>Useful chain length sosem &gt; W:</strong> nincs operational regime, amelyben az aktív lánc useful length transient módon meghaladná <code>W</code>-t</li>
+      <li><strong>Below-tail retention cache (FR23 efficiency):</strong> compile-time konstans darabszámú további blokk a tail alatt — NEM aktív lánc része, NINCS derived state, NEM teljesít preservation-t; csak az FR23 cheap-zone chain-switch path gyorsítására szolgál; bármikor evictable correctness sérülése nélkül</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

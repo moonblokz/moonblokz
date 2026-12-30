@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR29 – Snake_chain replay precedence: replay blocks az evidence előtt</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #581c87 0%, #9333ea 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(88, 28, 135, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #581c87;
+    border-bottom: 2px solid #e9d5ff;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #6b21a8;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #faf5ff;
+    color: #581c87;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #e9d5ff;
+  }
+  .quote {
+    background: #faf5ff;
+    border-left: 4px solid #9333ea;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #581c87;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .replay-card {
+    background: linear-gradient(180deg, #faf5ff 0%, white 100%);
+    border: 2px solid #c4b5fd;
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+  }
+  .replay-card .fr-tag {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    background: #581c87;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .replay-card .icon {
+    font-size: 26px;
+    margin: 6px 0 4px;
+  }
+  .replay-card h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #6b21a8;
+    font-weight: 700;
+  }
+  .replay-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .invariant-card {
+    background: #ecfeff;
+    border: 2px solid #06b6d4;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .invariant-card h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #155e75;
+    font-weight: 700;
+  }
+  .invariant-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #581c87 0%, #9333ea 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(88, 28, 135, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #faf5ff;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #9333ea;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7e22ce;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #581c87;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #581c87;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.cyan { background: #155e75; }
+  .ref-tag.amber { background: #92400e; }
+  .ref-tag.indigo { background: #312e81; }
+  .principle-banner {
+    background: #1e293b;
+    color: #e9d5ff;
+    border: 2px solid #9333ea;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 29</div>
+  <h1>Snake_chain replay precedence — replay blocks az evidence előtt</h1>
+  <p>A blockchain modul megőrzi a snake_chain replay precedence szabályt: <strong>essential-state replay blokkok</strong> (chain-config, balance, zero-input UTXO carry-forward) <strong>beilleszthetők</strong> egy approval evidence blokk elé a deviation-bearing branch-en, és az approval workflow ezt a beillesztést <strong>helyesen kezeli</strong>.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR29 szöveg -->
+<section>
+  <h2>1. Az FR29 követelmény szövege</h2>
+  <div class="quote">
+    The blockchain module shall preserve the <strong>snake_chain replay precedence rule</strong>: essential-state replay blocks (chain-config replay per FR49, balance replay per FR50, or zero-input UTXO carry-forward per FR51) <strong>may be inserted before</strong> an approval evidence block, and the approval workflow must remain correct across such insertions.
+  </div>
+  <div class="banner">
+    <span class="icon">🧩</span> Az FR29 a <strong>structural compatibility</strong> garancia: az approval workflow nem törik meg attól, hogy közbenső replay blokkok kerülnek a deviation block és az evidence közé.
+  </div>
+</section>
+
+<!-- 2. A 3 essential-state replay block-típus -->
+<section>
+  <h2>2. A három essential-state replay block-típus</h2>
+  <p>Az FR29 explicit megnevez három replay-típust, amelyek a deviation-bearing branch-en előre illeszthetők az evidence blokk elé:</p>
+  <div class="grid-3">
+    <div class="replay-card">
+      <span class="fr-tag">FR49</span>
+      <div class="icon">⚙️</div>
+      <h4>Chain-config replay</h4>
+      <p>Aktív chain-config állapot replay-eléssel kerül a snake_chain ablakba, amennyiben az érvényes config-ot a deviation-bearing branch-en is láthatóvá kell tenni.</p>
+    </div>
+    <div class="replay-card">
+      <span class="fr-tag">FR50</span>
+      <div class="icon">💰</div>
+      <h4>Balance replay</h4>
+      <p>Account-egyenleg snapshot-ok replay-elése, amelyek nélkülözhetetlenek a snake_chain ablak helyes állapotához.</p>
+    </div>
+    <div class="replay-card">
+      <span class="fr-tag">FR51</span>
+      <div class="icon">🪙</div>
+      <h4>Zero-input UTXO<br/>carry-forward</h4>
+      <p>Olyan UTXO-k továbbörökítése, amelyek a snake_chain határán "lebegnek" — biztosítja a folytonosságot az ablak előrehaladásakor.</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Mi köti össze ezt a hármat?</strong> Mind a három <em>essential-state</em> replay — vagyis olyan állapot, amely <strong>nélkülözhetetlen</strong> a snake_chain ablak korrekt működéséhez. Az ilyen replay blokkokat a snake_chain ablak előrehaladásakor automatikusan be kell illeszteni a láncba — a deviation+evidence "csomag" sem lehet kivétel.
+  </div>
+</section>
+
+<!-- 3. Hova illeszthetők? -->
+<section>
+  <h2>3. Hova illeszthetők a replay blokkok?</h2>
+  <p>A snake_chain replay precedence rule azt mondja: a replay blokkok <strong>az evidence blokk elé</strong> illeszthetők be a deviation-bearing branch-en. A deviation block és az evidence block között <strong>tetszőleges</strong> sorrendben (FR49/FR50/FR51 saját precedence szerint), <strong>tetszőleges számban</strong>:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph LR
+    Dev[Deviation block<br/>seq=N]:::dev
+    Dev --> R1[chain-config replay<br/>FR49 - cv=0]:::replay
+    R1 --> R2[balance replay<br/>FR50 - cv=0]:::replay
+    R2 --> R3[zero-input UTXO carry-forward<br/>FR51 - cv=0]:::replay
+    R3 --> Evid[Approval evidence<br/>payload_type=4 - FR27]:::evid
+
+    classDef dev fill:#581c87,stroke:#d8b4fe,color:#f3e8ff
+    classDef replay fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    classDef evid fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+  <h3>Mikor kell és mikor nem?</h3>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart LR
+    Dev[Deviation block]:::dev
+    Dev --> Q{snake_chain<br/>essential-state replay<br/>szükséges?}
+    Q -->|nem| Direct[Direkt evidence block]:::evid
+    Q -->|igen| With[Replay blocks<br/>FR29 precedence sorrendben]:::replay
+    With --> Evid2[Evidence block]:::evid
+
+    classDef dev fill:#581c87,stroke:#d8b4fe,color:#f3e8ff
+    classDef replay fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    classDef evid fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+  <div class="warning-box">
+    <strong>"May be inserted":</strong> az FR29 nem ír elő kötelező replay-beillesztést — csak <em>megengedi</em>. Az aktuális szükségletet az FR49/FR50/FR51 saját szabályai döntik el. Az FR29 csak azt biztosítja, hogy <strong>amikor</strong> ezek be kell kerüljenek, ott legyen szabályozott helyük az evidence előtt.
+  </div>
+</section>
+
+<!-- 4. Approval workflow correctness -->
+<section>
+  <h2>4. Approval workflow correctness — mit jelent?</h2>
+  <p>Az FR29 második része: az approval workflow-nak <strong>helyesnek kell maradnia</strong> az ilyen beillesztések ellenére. Mit jelent ez a konkrét gyakorlatban?</p>
+  <div class="grid-2">
+    <div class="invariant-card">
+      <h4>🎯 Header overrides érvényesek</h4>
+      <p>Az <span class="ref-tag cyan">FR27</span> header override-jai (consumed_votes=0, first_voted_node=self stb.) <strong>uniformly</strong> érvényesek mind a replay, mind az evidence blokkokra. A proposer ugyanazokat az override-okat alkalmazza minden post-deviation blokkra.</p>
+    </div>
+    <div class="invariant-card">
+      <h4>⚖️ Branch-value korrektség</h4>
+      <p>Az <span class="ref-tag indigo">FR21</span> Algorithm 8 szerint a replay blokkok <strong>0 érték</strong>-kel hozzájárulnak a branch-value-hoz (a <code>consumed_votes=0</code> miatt). Az evidence blokk a saját <code>supporter_vote_sum</code>-mal járul hozzá. A cumulative érték nem torzul a beillesztésektől.</p>
+    </div>
+    <div class="invariant-card">
+      <h4>👤 Creator authority</h4>
+      <p>A proposer-only branch authority (lásd FR27) érvényes a replay blokkokra is — kizárólag a deviation block creator-ja alkothatja őket. Más creator + replay block = <span class="ref-tag amber">FR16</span> exact evidence of invalidity.</p>
+    </div>
+    <div class="invariant-card">
+      <h4>🔁 Trigger semantics</h4>
+      <p>Az evidence block trigger-e (a teljes support package) független a replay blokkok jelenlététől. A proposer akkor építi az evidence-t, amikor a támogatás összegyűlt — közben (saját FR49-53 szabályaik alapján) replay blokkokat is kibocsát.</p>
+    </div>
+  </div>
+  <div class="success-box">
+    <strong>Compositional correctness:</strong> az FR29 garantálja, hogy a snake_chain replay logic és az approval workflow <em>egymástól függetlenül</em> tervezhetők, de együtt is helyesen működnek — egyik sem törik el a másik miatt.
+  </div>
+</section>
+
+<!-- 5. Mit változtat az FR21 valuation-on? -->
+<section>
+  <h2>5. Hogyan kapcsolódik az FR21 branch-value számoláshoz?</h2>
+  <p>Az <span class="ref-tag indigo">FR21</span> Algorithm 8 explicit szabályt ír elő a replay blokkok branch-value contribution-jára:</p>
+  <table>
+    <tr>
+      <th style="width: 32%;">Block-típus a deviation-bearing branch-en</th>
+      <th>Branch-value contribution</th>
+    </tr>
+    <tr>
+      <td><strong>Deviation block</strong></td>
+      <td>Saját <code>consumed_votes</code> (a deviation block header alapján).</td>
+    </tr>
+    <tr>
+      <td><strong>Chain-config replay</strong> (FR49)</td>
+      <td><strong>0</strong> (header override: <code>consumed_votes = 0</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Balance replay</strong> (FR50)</td>
+      <td><strong>0</strong> (header override).</td>
+    </tr>
+    <tr>
+      <td><strong>Zero-input UTXO carry-forward</strong> (FR51)</td>
+      <td><strong>0</strong> (header override).</td>
+    </tr>
+    <tr>
+      <td><strong>Approval evidence block</strong> (FR27)</td>
+      <td>A payload <code>supporter_vote_sum</code> mező értéke (FR12 zárt képlet).</td>
+    </tr>
+  </table>
+  <div class="principle-banner">
+    deviation_branch.value = deviation.cv + 0 + 0 + ... + supporter_vote_sum
+  </div>
+  <div class="info-box">
+    <strong>Miért 0 a replay blocks contribution itt?</strong> Általánosan a replay blokkok branch-value contribution-je <em>nem</em> 0 — a snake_chain replay normál működésében a replay blokk consumed_votes mezője a creator vote score-ját tükrözi és így branch-value-ba beleszámít. <strong>Itt</strong>, az approval workflow közbeékelődő replay blokkjainál azonban a header override <code>consumed_votes = 0</code>-ra rögzíti, hogy ne tolja el a két-fázisú scoring (deviation + evidence) által meghatározott értéket. Gyakorlati jelentősége egyébként minimális, mert sikeres evidence blokk esetén a <code>supporter_vote_sum</code> mindig nagyon nagy (FR12 zárt képlet szerint <code>(m / 2 + 1) · deviance_creator_vote + original_creator_vote</code>), így néhány replay blokk vote-hozzájárulása amúgy sem mozdítaná el érdemben a branch-value-t. A 0-rögzítés tehát az <em>elméleti tisztaságot</em> és a determinisztikus reprodukálhatóságot szolgálja.
+  </div>
+</section>
+
+<!-- Inter-replay pacing (áthelyezve FR27-ből) -->
+<section>
+  <h2>5b. Inter-replay pacing — radio-flooding védelem</h2>
+  <p>Ha a proposer akár <em>egyetlen</em> replay blokkot is kell, hogy kibocsásson a deviation és az evidence blokk között, akkor <strong>konfigurálható késleltetést</strong> illeszt — már a deviation és a replay blokk közé is — hogy elkerülje a rádió-réteg túlterhelését gyors egymásutánban lévő blokk-átvitelekkel. Több replay blokk esetén a pacing minden szomszédos páron érvényes (deviation→első replay, és minden ezt követő replay→replay határon).</p>
+  <table>
+    <tr>
+      <th style="width: 26%;">Aspektus</th>
+      <th>Részlet</th>
+    </tr>
+    <tr>
+      <td><strong>Forrás</strong></td>
+      <td>A késleltetés <code>configuration_module</code> chain-config-derived paraméter (<span class="ref-tag">FR56</span> accessor felület, ugyanaz, mint a többi inter-block timing paraméter).</td>
+    </tr>
+    <tr>
+      <td><strong>Hatókör</strong></td>
+      <td>A deviation-bearing branch <em>minden</em> egymásra következő blokk-kibocsátására érvényes a deviation block és az evidence block között.</td>
+    </tr>
+    <tr>
+      <td><strong>Első replay blokk előtt is!</strong></td>
+      <td>A pacing <em>már a deviation block utáni első replay blokk előtt</em> érvényes — különben a deviation block és az első replay blokk a rádión összecsúszna (mindkettő a proposer által, közvetlen időbeli közelségben kibocsátva).</td>
+    </tr>
+    <tr>
+      <td><strong>Következő replay blokkok</strong></td>
+      <td>A soron következő replay blokk legkorábban a pacing-késleltetéssel a deviation-bearing branch <em>közvetlenül megelőző</em> replay blokkja után kerülhet kibocsátásra.</td>
+    </tr>
+    <tr>
+      <td><strong>Evidence blokk kibocsátása</strong></td>
+      <td>A pacing rule <em>nem</em> korlátozza az evidence blokk és az utolsó replay blokk közötti időt — az evidence akkor kerül kibocsátásra, amint a support package teljes és a következő obligáció a head-en befér (<span class="ref-tag cyan">FR27</span> szabálya szerint).</td>
+    </tr>
+    <tr>
+      <td><strong>Header override érvényessége</strong></td>
+      <td>A pacing nem érinti a <code>consumed_votes = 0</code> header override-ot — csak a kibocsátás <em>időzítését</em> szabályozza, nem a strukturális helyességet.</td>
+    </tr>
+  </table>
+  <div class="info-box">
+    <strong>Miért fontos az első replay előtti pacing?</strong> A proposer közvetlenül egymás után állítja elő a deviation blokkot és a saját utáni első replay blokkot (mindkettő ugyanazon a deviation-bearing branch-en, gyors időbeli közelségben). Ha ezek közé nem ékelődik be a pacing-késleltetés, két friss blokk-átvitel ütközne össze a rádión. A pacing tehát a deviation→első-replay határon ugyanúgy érvényes, mint a replay→replay határon.
+  </div>
+</section>
+
+<!-- 6. Példa szcenárió -->
+<section>
+  <h2>6. Példa szcenárió — chain-config határ átlépés evidence előtt</h2>
+  <p>Egy tipikus szituáció, ahol az FR29 előírás működésbe lép:</p>
+  <ol>
+    <li><strong>Deviation block</strong> érkezik sequence-N-en, mert az eredeti top creator nem produkálta a winning blokkot.</li>
+    <li>A proposer megkezdi az approval support gyűjtését (<span class="ref-tag cyan">FR27</span> accumulator).</li>
+    <li>Időközben a snake_chain ablak előrehalad olyan pontig, ahol egy új <strong>chain-config</strong> kerül érvénybe (FR49 érvényes szabálya szerint chain-config replay szükséges).</li>
+    <li>Mielőtt az evidence-t emitálná, a proposer beilleszti a chain-config replay blokkot (sequence N+1, header override <code>cv=0</code>).</li>
+    <li>Ha az FR50 (balance replay) szabály is aktiválódna, az is bekerül (sequence N+2, <code>cv=0</code>).</li>
+    <li>Amikor a támogatás összegyűlt, a proposer emitálja az evidence blokkot (sequence N+3, payload_type=4).</li>
+    <li>Az FR21 branch-value: <code>deviation.cv + 0 + 0 + supporter_vote_sum</code>.</li>
+    <li>Az approval workflow helyesen lezárul; a deviation-bearing branch most már versenyképes evidence-szel együtt.</li>
+  </ol>
+  <div class="success-box">
+    <strong>A példa lényege:</strong> a snake_chain karbantartási logikát nem kell "elhalasztani" vagy kihagyni az approval workflow miatt, és az approval workflow is folytatódhat a közbenső replay blokkok ellenére. Két független invariáns, közös láncon.
+  </div>
+</section>
+
+<!-- 7. Kapcsolat más FR-ekkel -->
+<section>
+  <h2>7. Kapcsolódó FR-ek</h2>
+  <table>
+    <tr>
+      <th style="width: 14%;">FR</th>
+      <th>Kapcsolat</th>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR49</span></td>
+      <td>Chain-config replay block — egyik megengedett közbenső replay-típus.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR50</span></td>
+      <td>Balance replay block — egyik megengedett közbenső replay-típus.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR51</span></td>
+      <td>Zero-input UTXO carry-forward — harmadik megengedett közbenső replay-típus.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag cyan">FR27</span></td>
+      <td>Az approval evidence block construction; a header override-ok és a trigger-szemantika a replay blokkokra is érvényes.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag indigo">FR21</span></td>
+      <td>Algorithm 8 / branch-value: replay blokk → 0 contribution; evidence → <code>supporter_vote_sum</code>.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag amber">FR16</span></td>
+      <td>Exact evidence of invalidity — ha más creator próbál replay/evidence blokkot a deviation-bearing branch-re tenni.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 8. Összefoglaló -->
+<section>
+  <h2>8. Összefoglaló — az FR29 kulcspontjai</h2>
+  <ul class="summary">
+    <li>Az FR29 egy <strong>structural compatibility</strong> szabály: snake_chain essential-state replay blokkok beillesztése az evidence elé megengedett.</li>
+    <li>Három replay-típus érintett: <span class="ref-tag">FR49</span> chain-config, <span class="ref-tag">FR50</span> balance, <span class="ref-tag">FR51</span> zero-input UTXO carry-forward.</li>
+    <li>"May be inserted" — nem kötelező, csak <strong>megengedett</strong>. Az aktuális szükségletet FR49-53 saját szabályai döntik el.</li>
+    <li>Az approval workflow <strong>helyesnek kell maradnia</strong> ezek beillesztése után — header overrides, branch-value, creator authority, trigger semantics továbbra is érvényesek.</li>
+    <li>Branch-value (Algorithm 8): replay blokkok <strong>0 contribution</strong>, evidence <code>supporter_vote_sum</code> contribution.</li>
+    <li>Az FR29 garantálja, hogy a snake_chain karbantartás és az approval workflow <em>kompozicionálisan</em> működik együtt, anélkül, hogy bármelyik megsértené a másikat.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#581c87',
+      primaryBorderColor: '#d8b4fe',
+      primaryTextColor: '#f3e8ff',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,101 @@
+[13:42:30] [INFO] moonblokz_node_rp2040: Starting up
+[13:42:30] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:42:30] [INFO] moonblokz_node_rp2040: Node is not initialized; waiting for /I_<node_id>_<private_key>_
+[13:42:36] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:42:42] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:42:45] [INFO] moonblokz_node_rp2040: Node 0 initialized
+[13:42:45] [INFO] moonblokz_node_rp2040: Node 0 booting the blockchain
+[13:42:45] [INFO] moonblokz_node_runtime: boot: StartedCollecting
+[13:42:45] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:42:46] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:42:50] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:42:51] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:42:55] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:42:56] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:00] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:01] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:05] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:06] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:10] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:11] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:15] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:16] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:20] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:21] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:25] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:26] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:30] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:31] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:35] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:36] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:40] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:41] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:45] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:46] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:50] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:51] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:43:55] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23660 B, core1 2424 B of 8192
+[13:43:56] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:00] [WARN] moonblokz_node_rp2040: INJECT: Core 0 executor stall, ready=false
+[13:44:01] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:06] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:11] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:16] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:21] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:26] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:31] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:36] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:41] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:46] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:52] [INFO] moonblokz_node_rp2040: Starting up
+[13:44:55] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:55] [INFO] moonblokz_node_rp2040: Node 0 booting the blockchain
+[13:44:55] [INFO] moonblokz_node_runtime: boot: StartedCollecting
+[13:44:57] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:44:57] [INFO] moonblokz_node_runtime: genesis: block #0 [29, ff, 1d, a3, de, a4, ca, cd, f6, 0b, 9e, 99, 31, 13, c5, 8a, d2, 87, 5e, 97, 87, d3, 39, 8a, 2c, 5c, 26, fb, 63, c2, 23, 5d], block #1 [e5, 29, f5, a1, 28, f7, a2, b3, 09, 44, 12, 28, b6, 05, 2f, 8e,...[INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:02] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:02] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:07] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:07] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:12] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:12] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:17] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:17] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:22] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:22] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:27] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:27] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:32] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:32] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:37] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:37] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:42] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:42] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:47] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:47] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:52] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:52] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:45:57] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:45:57] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:46:02] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:02] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:46:07] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:07] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:46:12] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:12] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:46:17] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:17] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:46:22] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:22] [WARN] moonblokz_node_rp2040: INJECT: Core 0 executor stall, ready=true
+[13:46:22] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 27676 B, core1 2384 B of 8192
+[13:46:27] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:32] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:37] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:42] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:47] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:55] [INFO] moonblokz_node_rp2040: Starting up
+[13:46:55] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[13:46:55] [INFO] moonblokz_node_rp2040: Node 0 booting the blockchain
+[13:46:55] [INFO] moonblokz_node_runtime: boot: ResumedReady
+[13:47:09] [INFO] moonblokz_node_rp2040: Starting up
+[13:47:09] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat

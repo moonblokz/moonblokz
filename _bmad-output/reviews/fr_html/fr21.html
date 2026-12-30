@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR21 – Active branch determination via Algorithm 8 (branch value)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #312e81 0%, #6366f1 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(49, 46, 129, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #312e81;
+    border-bottom: 2px solid #c7d2fe;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #3730a3;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #eef2ff;
+    color: #312e81;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #c7d2fe;
+  }
+  .quote {
+    background: #eef2ff;
+    border-left: 4px solid #6366f1;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #312e81;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .value-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+    position: relative;
+  }
+  .value-card.normal {
+    background: #eef2ff;
+    border-color: #6366f1;
+  }
+  .value-card.evidence {
+    background: #fdf4ff;
+    border-color: #d946ef;
+  }
+  .value-card.replay {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+  .value-card h4 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .value-card.normal h4 { color: #312e81; }
+  .value-card.evidence h4 { color: #86198f; }
+  .value-card.replay h4 { color: #334155; }
+  .value-card .formula {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 10px 0 8px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .value-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .badge-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
+  }
+  .value-card.normal .badge-tag { background: #312e81; color: white; }
+  .value-card.evidence .badge-tag { background: #86198f; color: white; }
+  .value-card.replay .badge-tag { background: #475569; color: white; }
+  .admis-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+  }
+  .admis-card.mature {
+    background: #ecfdf5;
+    border-color: #22c55e;
+  }
+  .admis-card.bootstrap {
+    background: #fef3c7;
+    border-color: #f59e0b;
+  }
+  .admis-card h4 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .admis-card.mature h4 { color: #14532d; }
+  .admis-card.bootstrap h4 { color: #78350f; }
+  .admis-card .rule {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+  .admis-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #312e81 0%, #6366f1 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(49, 46, 129, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #eef2ff;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #6366f1;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #4f46e5;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #312e81;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #312e81;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.pink { background: #9d174d; }
+  .formula-box {
+    background: #1e1b4b;
+    color: #e0e7ff;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .formula-box .label {
+    color: #a5b4fc;
+    font-weight: 700;
+    margin-right: 8px;
+  }
+  .formula-box .var {
+    color: #fcd34d;
+  }
+  .deviation-flow {
+    background: linear-gradient(90deg, #fef2f2 0%, #ecfdf5 100%);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    border: 1px solid #d1d5db;
+  }
+  .deviation-flow .step {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .deviation-flow .step:last-child { margin-bottom: 0; }
+  .deviation-flow .step-icon {
+    font-size: 22px;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .deviation-flow .step-text {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .deviation-flow .step-text strong { color: #312e81; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 21</div>
+  <h1>Active branch determination — Algorithm 8 (branch value)</h1>
+  <p>A blockchain modul az <strong>aktív (authoritative) branch-et</strong> az Algorithm 8 alapján számolt cumulative <strong>branch value</strong> alapján határozza meg — kizárólag header- és payload-mezőkből, derived-state forward replay nélkül, deterministic tie-break sorrendet használva.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR21 szöveg -->
+<section>
+  <h2>1. Az FR21 követelmény szövege (kivonat)</h2>
+  <div class="quote">
+    The blockchain module shall determine the currently authoritative (active) branch by computing <strong>branch value</strong> per Algorithm 8 from header/payload fields. Branch value is computed <strong>only for Connected and Active chain_heads</strong> (per FR19/FR20); Stored heads have no branch value. It is a <strong>relative quantity computed against the active-chain tail (<code>S_tail</code>)</strong> as the common reference: the cumulative sum of per-block values from S_tail (exclusive) to the head. The branch_value is <strong>maintained incrementally</strong> in the FR19 chain_heads table and updated on: (i) head extension, (ii) Stored→Connected transition, (iii) S_tail eviction (subtracted from every Connected/Active head's branch_value), (iv) FR5 atomic recovery. <strong>FR23 chain-switch does NOT change branch_value</strong>. The active branch is the operationally admissible candidate with the highest branch_value. Ties: size → node ID → tip hash (FR63 replay determinism).
+  </div>
+  <div class="banner">
+    <span class="icon">🧮</span> Az FR21 a "ki nyer?" kérdés <strong>numerikus, replay-determinisztikus</strong> válasza: <strong>inkrementálisan karbantartott</strong> branch_value az FR19 chain_heads-ben, S_tail-relatív + admissibility szűrő + 3-szintű tie-break.
+  </div>
+</section>
+
+<!-- 2. Inkrementális branch_value modell -->
+<section>
+  <h2>2. Inkrementális branch_value modell — chain_heads-ben tárolva</h2>
+  <p>A branch value számolása <strong>nem</strong> igényel forward derived-state replay-t — minden per-block érték közvetlenül kiolvasható a header/payload mezőkből. <strong>De most már nem is full-walk-elve</strong>: az FR19 chain_heads tábla minden Connected/Active head-en egy <code>branch_value</code> mezőt tart fenn, amelyet inkrementálisan frissítünk.</p>
+
+  <div class="formula-box">
+    <span class="label">// Per-head branch_value: relatív S_tail-hez</span><br/>
+    <span class="var">head.branch_value</span> = Σ <span class="var">block_value(b)</span> for b ∈ {S_tail+1 ... head}<br/><br/>
+    <span class="label">// Per-block value (változatlan):</span><br/>
+    &nbsp;&nbsp;header.<span class="var">consumed_votes</span> (normal block)<br/>
+    &nbsp;&nbsp;payload.<span class="var">supporter_vote_sum</span> (evidence block)<br/>
+    &nbsp;&nbsp;0 (essential-state replay block)
+  </div>
+
+  <h3>Mutation update szabályok</h3>
+  <ul>
+    <li><strong>Head extension</strong> (új blokk a head-en): <code>head.branch_value += new_block.value</code>. O(1) frissítés.</li>
+    <li><strong>Stored → Connected átmenet</strong>: walk az aktív head-től a connection-pontig (visszafelé az aktív láncon), majd a connection-ponttól a head-ig (előre az új ágon). A walk hossza a divergencia mélysége (jellemzően az aktív head-hez közel — sokkal rövidebb, mint a snake_chain ablak).</li>
+    <li><strong>S_tail eviction</strong> (új blokk az aktív láncon → snake_chain ablak slide → tail block kiesik): a kidobott tail-blokk per-block value-ja <strong>levonódik MINDEN</strong> Connected/Active head <code>branch_value</code>-jából. O(chain_heads_count) frissítés.</li>
+    <li><strong>FR23 chain-switch</strong>: branch_value <em>változatlan</em> minden Connected/Active head-en (S_tail és per-block value-k változatlanok).</li>
+    <li><strong>FR5 atomic recovery deletion</strong>: érintett head-ek branch_value-ja invalidálódik és újraszámítódik (vagy a head törlődik, ha head_block_id volt a deleted blokk).</li>
+  </ul>
+
+  <div class="success-box">
+    <strong>Miért S_tail-relatív?</strong> A per-block value-k összegzése csak véges adatra értelmes. A snake_chain ablakon kívüli (S_tail alatti) blokkok már nincsenek retainelt-ek — így az "abszolút" branch value a Genezistől nem számolható. Az S_tail közös referencia minden Connected/Active head-re, és minden összehasonlítás konzisztens marad. Active chain switch nem érinti az értékeket, mert S_tail és a per-block érték-mezők változatlanok.
+  </div>
+
+  <div class="warning-box">
+    <strong>⚠️ Stored heads-en nincs branch_value.</strong> Egy Stored head ősi lánca nem rezolvált — a tail-pont parent-je még hiányzik. A branch_value csak akkor válik értelmessé, amikor a head Stored→Connected átmenetet tesz: ekkor a walk-számolással populáljuk az új <code>branch_value</code>-t.
+  </div>
+</section>
+
+<!-- 3. Per-block value rules -->
+<section>
+  <h2>3. Per-block value — három forrás + audit-only mező</h2>
+  <p>A branch value összegzése három különböző block-típushoz három különböző érték-szabályt rendel:</p>
+  <div class="grid-3">
+    <div class="value-card normal">
+      <span class="badge-tag">NORMAL BLOCK</span>
+      <h4>📦 Normal block</h4>
+      <div class="formula">value = header.consumed_votes</div>
+      <p>A blokk header-ében elhelyezett <code>consumed_votes</code> mező közvetlenül adja az értéket — egy szavazat-összeg, amelyet a creator FR12 alapján számolt és írt be.</p>
+    </div>
+    <div class="value-card evidence">
+      <span class="badge-tag">APPROVAL EVIDENCE</span>
+      <h4>📜 Approval evidence block</h4>
+      <div class="formula">value = payload.supporter_vote_sum<br/><br/>= (m/2 + 1) · deviance_creator_vote<br/>+ original_creator_vote<br/><br/>(integer division)</div>
+      <p>FR12 zárt képletű kalkuláció, FR28 alapján a creator a payload-ba írja, FR9 Tier 3 hitelesíti a candidate chain vote-score projection alapján <code>proposed_sequence − 1</code>-nél.</p>
+    </div>
+    <div class="value-card replay">
+      <span class="badge-tag">REPLAY</span>
+      <h4>♻️ Snake-chain replay block</h4>
+      <div class="formula">value = 0<br/><br/>(FR28 header override:<br/>consumed_votes = 0)</div>
+      <p>Chain-config replay (<span class="ref-tag">FR49</span>), balance replay (<span class="ref-tag">FR50</span>) vagy zero-input UTXO carry-forward (<span class="ref-tag">FR51</span>) — közbeékelődő replay block egy deviation és evidence között. Nem hozzáad a branch value-hoz.</p>
+    </div>
+  </div>
+  <div class="warning-box">
+    <strong>📊 Audit-only mező:</strong> a deviation block-on lévő <code>consumed_votes_from_first_voted_node</code> (<span class="ref-tag">FR37</span>) az eredeti top creator pre-penalty vote score-ját rögzíti — <em>kizárólag</em> auditra szolgál és <strong>NEM</strong> járul hozzá semmilyen blokk branch value-jához.
+  </div>
+</section>
+
+<!-- 4. Cumulative summation example -->
+<section>
+  <h2>4. Cumulative branch value — egy példa</h2>
+  <p>Az alábbi candidate chain-en a branch value szakaszról szakaszra adódik össze, a 3-as szabály szerint:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+graph LR
+    G([Genesis<br/>seq=0]):::genesis
+    B1[Normal<br/>seq=1<br/>cv=12]:::normal
+    B2[Normal<br/>seq=2<br/>cv=15]:::normal
+    B3[Replay block<br/>FR49/53/54<br/>cv=0]:::replay
+    B4[Approval evidence<br/>seq=4<br/>svs=24]:::evidence
+    B5[Normal<br/>seq=5<br/>cv=18]:::normal
+    Sum[CUMULATIVE<br/>BRANCH VALUE<br/>= 12+15+0+24+18<br/>= 69]:::sum
+
+    G --> B1
+    B1 --> B2
+    B2 --> B3
+    B3 --> B4
+    B4 --> B5
+
+    classDef genesis fill:#92400e,stroke:#fbbf24,color:#fef3c7
+    classDef normal fill:#3730a3,stroke:#a5b4fc,color:#e0e7ff
+    classDef replay fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    classDef evidence fill:#9d174d,stroke:#f9a8d4,color:#fce7f3
+    classDef sum fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Mire figyeljünk?</strong> A genezis nem szerepel a vízesésben (<code>cv = 0</code> per definíció). A replay blokk értéke ténylegesen 0 — annak ellenére, hogy fizikai blokk a láncon. A cumulative érték csak a header/payload mezőket olvasva előáll: O(blokkok száma).
+  </div>
+</section>
+
+<!-- 5. Deviation block dynamics -->
+<section>
+  <h2>5. Deviation block dinamikája — strictly weaker until evidence</h2>
+  <p>A deviation block egy különleges helyzetben jön létre: <em>akkor és csak akkor</em>, ha az eredeti top creator nem produkálja a szokásos winning blokkot az adott sequence-re. Ennek van egy következménye az FR21 számára:</p>
+  <div class="deviation-flow">
+    <div class="step">
+      <span class="step-icon">⏰</span>
+      <span class="step-text"><strong>1. Eredeti top creator elmulasztja a normal winning blokkot.</strong> A deviation block <code>consumed_votes</code> értéke <em>szigorúan kisebb</em>, mint az ordinary top contribution lett volna ugyanazon sequence-en.</span>
+    </div>
+    <div class="step">
+      <span class="step-icon">⚖️</span>
+      <span class="step-text"><strong>2. A deviation-bearing branch (még evidence nélkül) gyengébb értékű</strong>, mint a megfelelő normal branch. <strong>Nem előzheti meg.</strong></span>
+    </div>
+    <div class="step">
+      <span class="step-icon">🎯</span>
+      <span class="step-text"><strong>3. Az evidence block (later) tudja versenyképessé tenni</strong> a deviation-bearing branch-et, mert hozzáadja a <code>supporter_vote_sum</code> értéket. Innentől potenciálisan magasabb cumulative value-t érhet el.</span>
+    </div>
+  </div>
+  <div class="danger-box">
+    <strong>Lényegi következmény:</strong> egy magányos approval-less deviation blokkot kapni egy non-active branch-en <em>önmagában</em> nem teszi azt a branch-et active-ként választhatóvá az FR21 alatt. Az FR22 sem fog átkapcsolni — a tényleges authority a <strong>deviation + evidence</strong> párostól függ.
+  </div>
+</section>
+
+<!-- 6. Operational admissibility -->
+<section>
+  <h2>6. Operational admissibility — két eset</h2>
+  <p>A "magasabb branch value = active" választás <strong>csak operationally admissible candidate-ek között</strong> történik. Az admissibility a snake-chain ablakhoz (W) kötődik:</p>
+  <div class="grid-2">
+    <div class="admis-card mature">
+      <h4>✅ Mature chain (length ≥ W)</h4>
+      <div class="rule">tip-ending continuous segment ≥ W blocks</div>
+      <p>Amikor a lánc már elérte vagy meghaladta a <code>snake_chain</code> ablak W méretét, a candidate-nek <strong>folytonos, tip-végű</strong> szakaszának legalább W blokkot kell tartalmaznia.</p>
+    </div>
+    <div class="admis-card bootstrap">
+      <h4>🐣 Bootstrap (length &lt; W)</h4>
+      <div class="rule">genesis-anchored, full chain<br/>(block #0 → tip)</div>
+      <p>Mielőtt a lánc először eléri W méretét, a megengedett bootstrap eset egy <strong>genezis-horgonyzott</strong> candidate, amely a teljes meglévő láncot fedi le block #0-tól a tip-ig.</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Miért a folytonos tip-segment?</strong> A snake-chain a "csúszó ablak" (<span class="ref-tag">FR3</span>); az ablak teljes lefedése a candidate "in-window" konzisztenciáját garantálja. Egy candidate, amelynek tip-végi szakasza nem éri el W blokkot, nem operationally admissible — nem versenyez az active címért.
+  </div>
+</section>
+
+<!-- 7. Active branch selection flow -->
+<section>
+  <h2>7. Aktív branch választás folyamata</h2>
+  <p>Az alábbi flowchart összegzi az FR21 számolási és döntési útvonalát, amelyet az FR22 trigger-ek (új block / evidence / replay / parent-recovery) indítanak el:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart TD
+    Trigger([FR22 trigger<br/>új block / evidence / replay / parent-recovery / S_tail eviction])
+    Trigger --> Update[FR21: branch_value<br/>inkrementális update<br/>érintett chain_heads-en]:::compute
+    Update --> Filter{Connected/Active<br/>chain_heads?<br/>operationally admissible?}
+    Filter -->|nem| Skip[Kihagyás<br/>Stored / nem-admissible]:::skip
+    Filter -->|igen| Compare[chain_heads.branch_value<br/>összehasonlítás]:::compute
+    Compare --> Tie{Egyenlő<br/>érték?}
+    Tie -->|nem| Pick[Magasabb<br/>érték = ACTIVE]:::active
+    Tie -->|igen| TieBreak[Tie-break<br/>a / b / c szerint]:::tie
+    TieBreak --> Pick
+
+    classDef compute fill:#3730a3,stroke:#a5b4fc,color:#e0e7ff
+    classDef skip fill:#475569,stroke:#cbd5e1,color:#f1f5f9
+    classDef active fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef tie fill:#9d174d,stroke:#f9a8d4,color:#fce7f3
+    </div>
+  </div>
+</section>
+
+<!-- 8. Tie-break ladder -->
+<section>
+  <h2>8. Tie-break sorrend — determinisztikus létra</h2>
+  <p>Egyenlő cumulative branch value esetén az FR21 három-szintű, szigorú sorrendű tie-break-et alkalmaz. A sorrend egyezik az <span class="ref-tag">FR2</span> tie-break-jével és megőrzi az <span class="ref-tag">FR63</span> replay determinizmust:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart TD
+    Primary[Elsődleges:<br/>Cumulative branch value<br/>magasabb nyer]:::primary
+    Primary -->|egyenlő| TieA[Tie-break a:<br/>Tip block byte-méret<br/>nagyobb nyer]:::tieA
+    TieA -->|egyenlő| TieB[Tie-break b:<br/>Tip creator node ID<br/>alacsonyabb nyer]:::tieB
+    TieB -->|"egyenlő (csak equivocation)"| TieC[Tie-break c:<br/>Tip block hash<br/>big-endian uint<br/>alacsonyabb nyer]:::tieC
+
+    classDef primary fill:#3730a3,stroke:#a5b4fc,color:#e0e7ff
+    classDef tieA fill:#5b21b6,stroke:#c4b5fd,color:#ede9fe
+    classDef tieB fill:#9d174d,stroke:#f9a8d4,color:#fce7f3
+    classDef tieC fill:#7c2d12,stroke:#fdba74,color:#fff7ed
+    </div>
+  </div>
+  <table>
+    <tr>
+      <th style="width: 13%;">Szint</th>
+      <th style="width: 32%;">Kritérium</th>
+      <th>Magyarázat</th>
+    </tr>
+    <tr>
+      <td><strong>Elsődleges</strong></td>
+      <td>Cumulative branch value</td>
+      <td>A magasabb érték nyer — ez az alapszabály.</td>
+    </tr>
+    <tr>
+      <td><strong>(a)</strong></td>
+      <td>Tip block serialized size (byte)</td>
+      <td>Egyenlő branch value esetén a tip block <strong>nagyobb</strong> serializált byte-méretű candidate nyer. A nagyobb tartalom-hordozás preferálása kerül közvetlenül a vote-érték alá — creator-id és hash-kritériumok elé.</td>
+    </tr>
+    <tr>
+      <td><strong>(b)</strong></td>
+      <td>Tip creator node ID</td>
+      <td>Ha a méret is egyenlő: az alacsonyabb node ID-jú creator tip-jét hordozó candidate nyer.</td>
+    </tr>
+    <tr>
+      <td><strong>(c)</strong></td>
+      <td>Tip block hash (big-endian uint)</td>
+      <td>Csak <strong>equivocation</strong> esetben (ugyanaz a creator két különböző azonos méretű blokkot írt alá ugyanazon sequence-en) — a numerikusan alacsonyabb hash-szel rendelkező tip nyer.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 9. Összefoglaló -->
+<section>
+  <h2>9. Összefoglaló — az FR21 kulcspontjai</h2>
+  <ul class="summary">
+    <li>Az aktív (authoritative) branch <strong>Algorithm 8</strong> alapján: branch_value összehasonlítás Connected/Active chain_heads-en + admissibility szűrő + tie-break.</li>
+    <li><strong>Inkrementális, S_tail-relatív</strong>: branch_value az FR19 chain_heads-ben tárolva, head extension / Stored→Connected átmenet / S_tail eviction / FR5 deletion eseményeknél frissítődik. Per-block érték header/payload alapján — nincs forward derived-state replay.</li>
+    <li><strong>Stored heads-en nincs branch_value</strong>: csak Connected/Active head-ek vesznek részt a branch-value összehasonlításban.</li>
+    <li><strong>FR23 chain-switch nem érinti a branch_value-t</strong> (S_tail és per-block érték-mezők változatlanok).</li>
+    <li>Per-block value: <strong>normal block → consumed_votes</strong>; <strong>evidence block → supporter_vote_sum</strong> (FR12 zárt képlet); <strong>replay block → 0</strong> (FR28 override).</li>
+    <li>A deviation block <code>consumed_votes_from_first_voted_node</code> mezője kizárólag <strong>audit-only</strong> — nem járul hozzá semmilyen branch value-hoz.</li>
+    <li>Egy <strong>deviation-only</strong> branch (evidence nélkül) szigorúan gyengébb értékű, mint a megfelelő normal branch — nem előzhet meg.</li>
+    <li><strong>Operational admissibility</strong>: mature esetben tip-végi folytonos ≥W szakasz; bootstrap esetén genezis-horgonyzott teljes lánc.</li>
+    <li>Tie-break determinisztikus létra: <strong>(a) tip size → (b) lowest node ID → (c) lowest tip hash</strong> — egyezik FR2-vel, megőrzi FR63 replay determinizmust.</li>
+    <li>A modul akkor és csak akkor vált active branch-et, ha az új ranking más candidate-et jelöl ki authoritative-ként.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#3730a3',
+      primaryBorderColor: '#a5b4fc',
+      primaryTextColor: '#e0e7ff',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+[10:42:12] [INFO] moonblokz_node_rp2040: Starting up
+[10:42:12] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:42:13] [INFO] moonblokz_node_rp2040: Node is not initialized; waiting for /I_<node_id>_<private_key>_
+[10:42:18] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:42:24] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:42:29] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:42:29] [INFO] moonblokz_node_rp2040: Node 0 initialized
+[10:42:30] [INFO] moonblokz_node_rp2040: Node 0 booting the blockchain
+[10:42:30] [INFO] moonblokz_node_runtime: boot: StartedCollecting
+[10:42:32] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 23644 B, core1 2424 B of 8192
+[10:42:34] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:42:39] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:42:44] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:42:49] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:42:54] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:42:59] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:04] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:09] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:14] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:19] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:24] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:29] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:34] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:39] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:44] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:49] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:54] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:43:55] [INFO] moonblokz_node_runtime: genesis: block #0 [e4, c9, ba, 36, d7, 96, bf, 95, c2, f7, fb, 75, 21, b3, 1b, 9e, ea, 82, 97, d3, cf, 62, 99, c9, b0, 82, 7b, 46, 17, ce, d9, 0c], block #1 [69, 72, ad, 4a, 53, 38, ab, b6, e6, c3, 1a, c4, 9a, fc, 5c, f2,...[INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 58148 B, core1 2424 B of 8192
+[10:44:05] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:05] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 58148 B, core1 2424 B of 8192
+[10:44:05] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:11] [INFO] moonblokz_node_rp2040: Starting up
+[10:44:11] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:12] [INFO] moonblokz_node_rp2040: Node 0 booting the blockchain
+[10:44:16] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:21] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:26] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:27] [INFO] moonblokz_node_runtime: boot: ResumedReady
+[10:44:27] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:44:31] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:32] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:44:36] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:37] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:44:41] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:42] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:44:46] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:47] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:44:51] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:52] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:44:56] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:44:57] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:45:01] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:45:02] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:45:06] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:45:07] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:45:11] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:45:12] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:45:16] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:45:17] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:45:21] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:45:22] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:45:26] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:45:27] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 42508 B, core1 2384 B of 8192
+[10:46:07] [INFO] moonblokz_node_rp2040: Starting up
+[10:46:07] [WARN] moonblokz_node_rp2040: INJECT: HardFault
+[10:46:07] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:46:13] [INFO] moonblokz_node_rp2040: Starting up
+[10:46:13] [WARN] moonblokz_node_rp2040: INJECT: HardFault
+[10:46:13] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:46:19] [INFO] moonblokz_node_rp2040: Starting up
+[10:46:19] [WARN] moonblokz_node_rp2040: INJECT: HardFault
+[10:46:19] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:46:26] [INFO] moonblokz_node_rp2040: Starting up
+[10:46:26] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:46:26] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:46:31] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:46:36] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:46:36] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:46:41] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:46:46] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:46:46] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:46:51] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:46:56] [INFO] moonblokz_node_rp2040: Starting up
+[10:46:56] [WARN] moonblokz_node_rp2040: INJECT: HardFault
+[10:46:56] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:03] [INFO] moonblokz_node_rp2040: Starting up
+[10:47:03] [WARN] moonblokz_node_rp2040: INJECT: HardFault
+[10:47:03] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:09] [INFO] moonblokz_node_rp2040: Starting up
+[10:47:09] [WARN] moonblokz_node_rp2040: INJECT: HardFault
+[10:47:09] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:15] [INFO] moonblokz_node_rp2040: Starting up
+[10:47:15] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:47:15] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:20] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:25] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:47:25] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:30] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:35] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:47:35] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:40] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:52] [INFO] moonblokz_node_rp2040: Starting up
+[10:47:52] [WARN] moonblokz_node_rp2040: INJECT: stack overflow
+[10:47:52] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:47:59] [INFO] moonblokz_node_rp2040: Starting up
+[10:47:59] [WARN] moonblokz_node_rp2040: INJECT: stack overflow
+[10:47:59] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:48:05] [INFO] moonblokz_node_rp2040: Starting up
+[10:48:05] [WARN] moonblokz_node_rp2040: INJECT: stack overflow
+[10:48:05] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:48:11] [INFO] moonblokz_node_rp2040: Starting up
+[10:48:11] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:48:11] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:48:16] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:48:21] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:48:21] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:48:26] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:48:31] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:48:31] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:48:36] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:48:47] [INFO] moonblokz_node_rp2040: Starting up
+[10:48:47] [WARN] moonblokz_node_rp2040: INJECT: Core 0 hang, interrupts off
+[10:48:47] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:49:01] [INFO] moonblokz_node_rp2040: Starting up
+[10:49:01] [WARN] moonblokz_node_rp2040: INJECT: Core 0 hang, interrupts off
+[10:49:01] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:49:15] [INFO] moonblokz_node_rp2040: Starting up
+[10:49:15] [WARN] moonblokz_node_rp2040: INJECT: Core 0 hang, interrupts off
+[10:49:15] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:49:29] [INFO] moonblokz_node_rp2040: Starting up
+[10:49:29] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:49:29] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:49:34] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:49:39] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:49:39] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:49:44] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:49:49] [ERROR] moonblokz_node_rp2040: Boot loop: reset repeatedly before the boot settled; the blockchain is not started. Send /RS or power-cycle to retry, or flash a fixed firmware
+[10:49:49] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:49:54] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:50:06] [INFO] moonblokz_node_rp2040: Starting up
+[10:50:06] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:50:07] [INFO] moonblokz_node_rp2040: Node 0 booting the blockchain
+[10:50:07] [ERROR] moonblokz_node_runtime: boot: Rejected(ChainConfigUnusable); the stored chain does not match this firmware: flash the matching build (erasing the flash loses the chain)
+[10:50:11] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:50:11] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:50:16] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:50:16] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:50:21] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:50:21] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:50:26] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:50:26] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:50:31] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:50:31] [WARN] moonblokz_node_rp2040: INJECT: Core 1 hang
+[10:50:31] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:50:53] [INFO] moonblokz_node_rp2040: Starting up
+[10:50:53] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:50:54] [INFO] moonblokz_node_rp2040: Node 0 booting the blockchain
+[10:50:54] [ERROR] moonblokz_node_runtime: boot: Rejected(ChainConfigUnusable); the stored chain does not match this firmware: flash the matching build (erasing the flash loses the chain)
+[10:50:58] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:50:58] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:51:03] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:51:03] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:51:08] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:51:08] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:51:13] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:51:13] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:51:18] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:51:18] [WARN] moonblokz_node_rp2040: INJECT: Core 1 hang
+[10:51:18] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:51:40] [INFO] moonblokz_node_rp2040: Starting up
+[10:51:40] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:51:41] [INFO] moonblokz_node_rp2040: Node 0 booting the blockchain
+[10:51:41] [ERROR] moonblokz_node_runtime: boot: Rejected(ChainConfigUnusable); the stored chain does not match this firmware: flash the matching build (erasing the flash loses the chain)
+[10:51:45] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:51:45] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:51:50] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:51:50] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:51:55] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:51:55] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:52:00] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:52:00] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:52:05] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat
+[10:52:05] [WARN] moonblokz_node_rp2040: INJECT: Core 1 hang
+[10:52:05] [INFO] moonblokz_node_rp2040::stack_report: stack high-water: core0 25688 B, core1 2384 B of 8192
+[10:52:27] [INFO] moonblokz_node_rp2040: Starting up
+[10:52:42] [INFO] moonblokz_node_rp2040: Starting up
+[10:52:42] [INFO] moonblokz_node_rp2040::stack_report: core1 heartbeat

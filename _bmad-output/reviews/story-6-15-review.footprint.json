@@ -1,0 +1,52 @@
+{
+  "before": {
+    "node": {
+      "flash": 29472,
+      "ram_static": 36296,
+      "core1_stack": 24576,
+      "links_blockchain": false
+    },
+    "blockchain": {
+      "flash": 51372,
+      "ram": 98800,
+      "stack": {
+        "receive_block": 11984,
+        "initialize_from_storage": 15888,
+        "process_genesis": 19256,
+        "on_tick": 992
+      }
+    },
+    "estimate": {
+      "flash": 80844,
+      "ram_other": 110520,
+      "stack_reserved": 24576,
+      "stack_peak": 19256,
+      "blockchain_added": true
+    }
+  },
+  "after": {
+    "node": {
+      "flash": 29416,
+      "ram_static": 36296,
+      "core1_stack": 24576,
+      "links_blockchain": false
+    },
+    "blockchain": {
+      "flash": 51504,
+      "ram": 101216,
+      "stack": {
+        "receive_block": 11976,
+        "initialize_from_storage": 15888,
+        "process_genesis": 19264,
+        "on_tick": 1008
+      }
+    },
+    "estimate": {
+      "flash": 80920,
+      "ram_other": 112936,
+      "stack_reserved": 24576,
+      "stack_peak": 19264,
+      "blockchain_added": true
+    }
+  }
+}

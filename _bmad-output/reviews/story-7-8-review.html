@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story 7.8 review</title>
+<style>
+:root{--bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;--faint:#8a94a4;--border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;
+--add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#1f9350;--del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#d64545;--warn:#b7791f;--risk:#c23b3b;--ok:#1f9350;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;--faint:#6b7687;--border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;
+--add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;--del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;--warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a}}
+:root[data-theme="dark"]{--bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;--faint:#6b7687;--border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;
+--add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;--del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;--warn:#e0b458;--risk:#f28d8d;--ok:#4ac47a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--ui)}
+nav{position:fixed;top:0;left:0;bottom:0;width:220px;padding:18px 14px;overflow:auto;background:var(--surface);border-right:1px solid var(--border)}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:13px}nav a.active{background:var(--accent-soft);color:var(--accent)}
+main{margin-left:220px;padding:24px 32px;max-width:1200px}@media (max-width:800px){nav{display:none}main{margin-left:0;padding:16px}}
+section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:0 0 18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:4px 0}
+.chips span{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--surface2);position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}td.grow{color:var(--warn)}td.shrink{color:var(--ok)}
+.bar{display:flex;height:10px;border-radius:4px;overflow:hidden;margin:6px 0}
+.card{border:1px solid var(--border);border-radius:8px;margin:14px 0;overflow:hidden}.card>*:not(.code){margin-left:14px;margin-right:14px}
+.kick{text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:var(--muted);margin-top:10px}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;margin-right:4px;background:var(--accent-soft);color:var(--accent)}
+dl{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;font-size:13px}dt{color:var(--muted)}dd{margin:0}
+.cap{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px}
+.code{overflow-x:auto;background:var(--surface2);border-top:1px solid var(--border);padding:6px 0}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;padding:0 16px 0 34px;position:relative;border-left:3px solid transparent}
+.cl::before{position:absolute;left:12px;color:var(--faint)}.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl[data-tip]{cursor:help}.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+.callout{border-left:4px solid var(--warn);background:var(--surface2);padding:8px 12px;margin:10px 14px;font-size:13px}
+.pill{font-size:11px;border-radius:99px;padding:1px 8px;color:#fff}.pill.risk{background:var(--risk)}.pill.ok{background:var(--ok)}
+.ud{border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:8px 0}.ud.nob{border-left:4px solid var(--risk)}.ud.dec{border-left:4px solid var(--ok)}
+.strip{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.cell{min-width:46px;text-align:center;padding:4px 6px;border-radius:5px;font-family:var(--mono);font-size:12px;border:1px solid var(--border)}
+.nd{background:var(--del-bg)}.no{background:var(--accent-soft)}.od{background:#f6ecd6}.oo{background:var(--add-bg)}
+:root[data-theme="dark"] .od{background:#33291a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .od{background:#33291a}}
+.mermaid-out svg{max-width:100%;height:auto}pre.mermaid{display:none}pre.mermaid.failed{display:block;white-space:pre-wrap}
+#tip{position:fixed;z-index:9;max-width:420px;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:6px;pointer-events:none;display:none}
+label.done{text-decoration:line-through;color:var(--muted)}
+</style></head><body>
+<nav><b>Story 7.8</b><a href="#fp">Footprint</a><a href="#glance">At a glance</a><a href="#undecided">Nobody decided</a><a href="#algo">Algorithm</a><a href="#examples">Worked examples</a><a href="#review">Code review</a><a href="#ac">AC &harr; code &harr; test</a><a href="#code">moonblokz-mempool</a><a href="#tests">Tests and mutants</a><a href="#check">Checklist</a></nav>
+<main>
+<section><h1>Story 7.8 &mdash; Deferred-first FR33 capacity eviction</h1>
+<div class="chips"><span>mempool b69f8fd..d27505d</span><span>blockchain 96399b9..3e8b6b2 (tests: 2 files changed, 101 insertions(+), 16 deletions(-))</span><span>1 file, +620 / &minus;227</span><span>crate tests 43 &rarr; 56</span><span>blockchain tests 728 &rarr; 730</span><span>clippy: 0 new warnings</span><span>new unsafe: 0</span><span>public API: unchanged</span><span>mutants 21/21 killed</span><span>review: 1 decision, 23 patches</span></div>
+<div class="bar"><span style="flex:51;background:var(--accent)" data-tip="production logic: 51"></span><span style="flex:44;background:var(--warn)" data-tip="doc-comments: 44"></span><span style="flex:520;background:var(--ok)" data-tip="test code: 520"></span><span style="flex:5;background:var(--faint)" data-tip="comments / blank / attributes: 5"></span></div><div style="font-size:12px;color:var(--muted)">Added lines: production logic 51 &middot; doc-comments 44 &middot; test code 520 &middot; comments/blank/attributes 5. Only the production slice is rendered as diffs; tests are tabulated.</div>
+<p><b>Reading order that works:</b> the diagram, then the &ldquo;nobody decided&rdquo; panel, then the <code>evict_for</code> card. The rule itself was ratified by the Project Lead (the Deferred-first rule, DEC-383; no pre-check, DEC-394).</p></section>
+
+<section id="fp"><h2>Node footprint</h2><p style="font-size:12px;color:var(--muted)">Measured by <code>footprint.py --scheme S --json</code> on the node's own build (the blockchain task pool), <code>main</code> vs the branch, same checkout path. Bytes.</p>
+<div style="overflow-x:auto"><table><tr><th>scheme</th><th>row</th><th>before</th><th>after</th><th>change</th></tr><tr><td>schnorr</td><td>binary size (node flash)</td><td class="n">146,380</td><td class="n">146,488</td><td class="n grow">+108</td></tr><tr><td>schnorr</td><td>RAM without stack</td><td class="n">128,376</td><td class="n">128,376</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>Core 1 stack reservation</td><td class="n">8,192</td><td class="n">8,192</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>node stack peak (blockchain task)</td><td class="n">29,656</td><td class="n">29,656</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: receive_block</td><td class="n">19,484</td><td class="n">19,484</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: initialize_from_storage</td><td class="n">22,884</td><td class="n">22,884</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: process_genesis</td><td class="n">17,452</td><td class="n">17,452</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: on_tick</td><td class="n">1,040</td><td class="n">1,040</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>blockchain stack: receive_support</td><td class="n">10,636</td><td class="n">10,636</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>264 KB budget margin</td><td class="n">20,922</td><td class="n">20,922</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>max_nodes that fit</td><td class="n">1,410</td><td class="n">1,410</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>binary size (node flash)</td><td class="n">219,744</td><td class="n">219,852</td><td class="n grow">+108</td></tr><tr><td>bls-min-sig</td><td>RAM without stack</td><td class="n">106,352</td><td class="n">106,352</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>Core 1 stack reservation</td><td class="n">8,192</td><td class="n">8,192</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>node stack peak (blockchain task)</td><td class="n">46,768</td><td class="n">46,768</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: receive_block</td><td class="n">39,136</td><td class="n">39,136</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: initialize_from_storage</td><td class="n">42,560</td><td class="n">42,560</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: process_genesis</td><td class="n">31,040</td><td class="n">31,040</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: on_tick</td><td class="n">1,024</td><td class="n">1,024</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>blockchain stack: receive_support</td><td class="n">23,208</td><td class="n">23,208</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>264 KB budget margin</td><td class="n">21,556</td><td class="n">21,556</td><td class="n ">+0</td></tr><tr><td>bls-min-sig</td><td>max_nodes that fit</td><td class="n">447</td><td class="n">447</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>binary size (node flash)</td><td class="n">215,600</td><td class="n">215,700</td><td class="n grow">+100</td></tr><tr><td>bls-min-pk</td><td>RAM without stack</td><td class="n">92,976</td><td class="n">92,976</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>Core 1 stack reservation</td><td class="n">8,192</td><td class="n">8,192</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>node stack peak (blockchain task)</td><td class="n">58,016</td><td class="n">58,016</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: receive_block</td><td class="n">46,120</td><td class="n">46,120</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: initialize_from_storage</td><td class="n">49,272</td><td class="n">49,272</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: process_genesis</td><td class="n">49,896</td><td class="n">49,896</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: on_tick</td><td class="n">1,016</td><td class="n">1,016</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>blockchain stack: receive_support</td><td class="n">34,424</td><td class="n">34,424</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>264 KB budget margin</td><td class="n">20,872</td><td class="n">20,872</td><td class="n ">+0</td></tr><tr><td>bls-min-pk</td><td>max_nodes that fit</td><td class="n">527</td><td class="n">527</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>frame of undo_committed_block (prologue; try_add / evict_for / settle_deferred inline here)</td><td class="n">2,220</td><td class="n">2,236</td><td class="n grow">+16</td></tr><tr><td>schnorr</td><td>frame of reevaluate_deferred (prologue; try_add / evict_for / settle_deferred inline here)</td><td class="n">2,124</td><td class="n">2,132</td><td class="n grow">+8</td></tr><tr><td>schnorr</td><td>frame of commit_block (prologue; try_add / evict_for / settle_deferred inline here)</td><td class="n">164</td><td class="n">164</td><td class="n ">+0</td></tr><tr><td>schnorr</td><td>frame of expire_mempool (prologue; try_add / evict_for / settle_deferred inline here)</td><td class="n">44</td><td class="n">44</td><td class="n ">+0</td></tr></table></div></section>
+
+<section id="glance"><h2>At a glance</h2>
+<pre class="mermaid">flowchart TD
+  I1["blockchain: classify_and_admit (FR14 intake)"] --&gt; T
+  I2["blockchain: readd_to_mempool (FR32 step 1, Deferred)"] --&gt; T
+  T["try_add"] --&gt;|room| INS["insert_tx: Admitted"]
+  T --&gt;|full| E["evict_for: arrival kind"]
+  E --&gt;|own| S4["walk ND, NO, OD, OO - never drawn"]
+  E --&gt;|non-own ordinary| S3["ND without arrival, then NO, OD, OO with arrival"]
+  E --&gt;|non-own Deferred| S1["ND with arrival only"]
+  S4 --&gt; L["per class: count = 0 skips, else draw pick in count or count+1"]
+  S3 --&gt; L
+  S1 --&gt; L
+  L --&gt;|pick = count| R["Rejected (FR14: Rejected, capacity outcome)"]
+  L --&gt;|entry| EV["evict_slot + compact, repeat until it fits"]
+  EV --&gt; F["walk done: has_room_for?"]
+  F --&gt;|yes| INS
+  F --&gt;|no| R
+  classDef new fill:var(--accent-soft),stroke:var(--accent);
+  class E,S4,S3,S1,L,F new;</pre><div class="mermaid-out"></div>
+<p style="font-size:12px;color:var(--muted)">FR33 now: a full pool sends every arrival through one staged walk over four victim classes (accented = new in 7.8). The blockchain callers are unchanged; they already pass the Deferred marker.</p></section>
+
+<section id="undecided"><h2>Algorithmic changes nobody decided</h2><p style="font-size:13px">Undecided first (red edge), then the ones a decision fixed (green edge).</p><div class="ud nob"><div class="udh"><span class="pill risk">nobody (story AC1, written at create-story)</span> <b>An empty class is skipped without a draw.</b></div><dl><dt>Before &rarr; after</dt><dd>Before: Case 1 / Case 2 drew only from non-empty sets, but there were only two sets. After: four classes; an empty one consumes no PRNG value.</dd><dt>Alternatives</dt><dd>Draw anyway (one wasted value per empty class) &mdash; would shift every eviction sequence even in pools without Deferred entries.</dd><dt>If wrong</dt><dd>Only replay identity with pre-7.8 sequences; eviction is non-consensus (DEC-090), so a wrong choice costs nothing on the network.</dd><dt>Pinned by</dt><dd>a_deferred_arrival_without_non_own_deferred_is_refused (PRNG twin compare); mutant M9 killed; every pre-7.8 eviction test unchanged.</dd></dl></div><div class="ud nob"><div class="udh"><span class="pill risk">nobody (implementation)</span> <b>The own arrival's defensive fallback now refuses.</b></div><dl><dt>Before &rarr; after</dt><dd>Before: Case 2 called insert_tx even if draining all left no room (unreachable: COMPACT_BYTES &ge; MAX_BLOCK_SIZE). After: the shared final has_room_for check returns Rejected.</dd><dt>Alternatives</dt><dd>Keep the unconditional insert (it panics on a byte overrun, or returns Rejected on a missing slot).</dd><dt>If wrong</dt><dd>None reachable: draining all four classes empties the pool. The check is load-bearing only for the Deferred arrival (next row).</dd><dt>Pinned by</dt><dd>a_deferred_arrival_into_a_byte_full_pool_is_refused (mutant M12).</dd></dl></div><div class="ud nob"><div class="udh"><span class="pill risk">nobody (story AC1, written at create-story; carried into DEC-383's KB text)</span> <b>&ldquo;Deferred&rdquo; is the entry's live marker at the draw.</b></div><dl><dt>Before &rarr; after</dt><dd>Includes entries FR32 step (2) marked Deferred (competing UTXO variant, DEC-366), switch re-adds (DEC-309), scan-pending admissions (DEC-373); an FR15-promoted entry counts as ordinary.</dd><dt>Alternatives</dt><dd>Freeze the class at admission (a stored bit) &mdash; extra state, and a promoted entry would stay in the junk class.</dd><dt>If wrong</dt><dd>Wrong class order for re-judged entries.</dd><dt>Pinned by</dt><dd>the_scan_flag_survives_eviction (marker flipped in place); class tests read is_deferred directly.</dd></dl></div><div class="ud nob"><div class="udh"><span class="pill risk">nobody (implementation)</span> <b>A Deferred arrival into a byte-full pool with free slots is refused by the final room check.</b></div><dl><dt>Before &rarr; after</dt><dd>New path: the non-own Deferred class empty or exhausted, bytes still short, a slot free.</dd><dt>Alternatives</dt><dd>None open: without the check insert_tx would write past byte_usage.</dd><dt>If wrong</dt><dd>A buffer overrun (panic) on the node.</dd><dt>Pinned by</dt><dd>a_deferred_arrival_into_a_byte_full_pool_is_refused; mutant M12 survived the first pass and was killed after this test was added.</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">DEC-395 (code review RD1 (c))</span> <b>A Deferred arrival is own only by a signer relation; promotion restores the full class.</b></div><dl><dt>Before &rarr; after</dt><dd>Before: a balance output naming the local node made any complex transaction own (DEC-081), so free Deferred junk naming ~130 receivers was always admitted on each and drained every ordinary entry. After: for a Deferred arrival only the initializer or a balance-input initializer counts; settle_deferred recomputes the full class on promotion.</dd><dt>Alternatives</dt><dd>Own Deferred arrivals walk only the Deferred classes (breaks the own re-add safety net); keep DEC-081 with an open item; the verified bit (re-adds are unverified too).</dd><dt>If wrong</dt><dd>DEC-383 bypassable per named node.</dd><dt>Pinned by</dt><dd>a_deferred_arrival_is_own_only_by_a_signer_relation; mutants M16&ndash;M19.</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">code review P1 (implementation fix)</span> <b>Draws use u64 arithmetic.</b></div><dl><dt>Before &rarr; after</dt><dd>Before (and in 2.2): next_u64() as usize % n, which truncates to 32 bits on thumbv6m. After: next_u64() % n as u64, the same victims on the node and on a 64-bit host.</dd><dt>Alternatives</dt><dd>Keep the truncation (host replay of a node log diverges).</dd><dt>If wrong</dt><dd>FR63 replay across targets.</dd><dt>Pinned by</dt><dd>none on the host (equivalent there); by construction.</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">DEC-394 (D1 (a))</span> <b>A refused Deferred arrival keeps the evictions it already made.</b></div><dl><dt>Before &rarr; after</dt><dd>As DEC-082 for a drawn arrival.</dd><dt>Alternatives</dt><dd>A feasibility pre-check (rejected in DEC-394).</dd><dt>If wrong</dt><dd>Honest Deferred entries lost for nothing in a byte-full corner.</dd><dt>Pinned by</dt><dd>a_refused_deferred_arrival_keeps_its_evictions, an_ordinary_arrival_drawn_later_keeps_its_evictions.</dd></dl></div><div class="ud dec"><div class="udh"><span class="pill ok">DEC-383 + D2 (a)</span> <b>A non-own switch re-add never displaces an ordinary entry, and is not retried after the forward walk frees room.</b></div><dl><dt>Before &rarr; after</dt><dd>Before: the re-add drew against every non-own entry.</dd><dt>Alternatives</dt><dd>D2 (b): re-adds evict like ordinary arrivals (rejected).</dd><dt>If wrong</dt><dd>A leaving-only non-own transaction dropped on most nodes; its initializer keeps it.</dd><dt>Pinned by</dt><dd>a_restore_readd_never_displaces_an_ordinary_entry (blockchain).</dd></dl></div></section>
+
+<section id="algo"><h2>Implemented algorithm &mdash; <code>evict_for</code></h2><ol>
+<li><b>[new]</b> Classify the arrival (a Deferred one is own only by a signer relation, DEC-395): own &rarr; walks 4 classes, joins none; non-own ordinary &rarr; walks 4, joins from class 2 (non-own ordinary); non-own Deferred &rarr; walks 1 (non-own Deferred), joins it. <i>(was: two functions, own vs non-own, marker ignored)</i></li>
+<li><b>[changed]</b> For each walked class in order ND, NO, OD, OO: count the class once (index scan, &le; MAX_ENTRIES); while it is non-empty and the arrival does not fit, <code>pick = prng_u64 % (count + joins)</code> (an empty class: <b>no draw</b>).</li>
+<li><b>[unchanged]</b> <code>pick == count</code> &rarr; refused (evictions made so far stand); else evict the pick-th entry of the class in slot order, compact (O(entries&sup2;), as before) and decrement the count.</li>
+<li><b>[new]</b> After the walk: fits &rarr; <code>insert_tx</code>; else refused (a Deferred arrival whose class ran out).</li></ol>
+<p style="font-size:13px">Specification side by side: PRD FR33's new &ldquo;Victim classes&rdquo; + Cases 1&ndash;3 (moonblokz-info #102) match steps 1&ndash;4 one to one.</p></section>
+
+<section id="examples"><h2>Worked examples</h2>
+<h3>1. Own ordinary arrivals into a pool of two per class</h3>
+<p style="font-size:13px">Class counts [ND, NO, OD, OO] after each arrival, as <code>an_own_arrival_drains_the_classes_in_order</code> asserts for 32 seeds:</p>
+<div class="strip"><span class="cell" data-tip="after arrival 0">[2, 2, 2, 2]</span><span class="cell" data-tip="after arrival 1">[1, 2, 2, 3]</span><span class="cell" data-tip="after arrival 2">[0, 2, 2, 4]</span><span class="cell" data-tip="after arrival 3">[0, 1, 2, 5]</span><span class="cell" data-tip="after arrival 4">[0, 0, 2, 6]</span><span class="cell" data-tip="after arrival 5">[0, 0, 1, 7]</span><span class="cell" data-tip="after arrival 6">[0, 0, 0, 8]</span><span class="cell" data-tip="after arrival 7">[0, 0, 0, 8]</span></div>
+<h3>2. Junk flood</h3><p style="font-size:13px">4 non-own ordinary entries, then 200 non-own Deferred arrivals (<code>a_junk_flood_never_displaces_an_ordinary_entry</code>, crate): the first 4 fill the free slots &rarr; [4, 4, 0, 0]; every later one draws among the 4 junk entries plus itself &rarr; the NO count stays 4 after each. A real ordinary arrival then evicts one junk entry without being drawn &rarr; [3, 5, 0, 0].</p>
+<div class="strip"><span class="cell nd">ND 4</span><span class="cell no">NO 4</span><span class="cell" style="border-style:dashed">+ junk: draw 1 of 5</span><span class="cell">&rarr;</span><span class="cell nd">ND 3</span><span class="cell no">NO 5</span></div>
+<h3>3. A Deferred arrival into an ordinary pool</h3><p style="font-size:13px">Pool of non-own ordinary + own entries, no non-own Deferred (<code>a_deferred_arrival_without_non_own_deferred_is_refused</code>): ND count 0 &rarr; no draw &rarr; walk ends &rarr; no room &rarr; Rejected. The pool and the PRNG stream are identical to an untouched twin.</p>
+<h3>4. The restore re-add (blockchain)</h3><p style="font-size:13px"><code>a_restore_readd_never_displaces_an_ordinary_entry</code>: a pool of node #1 fillers (non-own, ordinary). The switch walk undoes node #0's <code>z3</code> &rarr; its own re-add is always admitted and evicts one filler; <code>x4</code> fails &rarr; the restore undoes <code>x3</code> &rarr; its node #1 transfer is a non-own Deferred arrival with no non-own Deferred entry &rarr; refused; re-applying <code>z3</code> removes its transfer &rarr; one slot stays free (the D2 consequence: the refused re-add is not retried).</p></section>
+
+<section id="review"><h2>Code-review findings</h2><p style="font-size:13px">Three layers (diff only; diff + read access; diff + story + KB). 1 decision, 23 patches, 0 deferred, 8 dismissed &mdash; full list in the story file's Review Findings.</p>
+<table><tr><th>finding</th><th>resolution</th></tr>
+<tr><td><b>RD1</b> &mdash; free Deferred junk naming the local node as a balance-output receiver was own, always admitted, and drained every ordinary entry</td><td><span class="pill ok">DEC-395 (c)</span> own only by a signer relation for a Deferred arrival; promotion restores the class</td></tr>
+<tr><td>P1 32-bit draw truncation; P2 bool order; P4 explicit pick == count; P5 one count per class</td><td><span class="pill ok">fixed</span> in <code>evict_for</code></td></tr>
+<tr><td>P7&ndash;P15 weak or missing tests (DEC-394 path, own Deferred by bytes, PRNG twin, fixtures, docs)</td><td><span class="pill ok">fixed</span> 4 new crate tests; blockchain docs and the determinism leg</td></tr>
+<tr><td>P16&ndash;P21 KB wording (non-own, FR56, FR33 spread caveat, glossary, DEC-090)</td><td><span class="pill ok">fixed</span> info PR #102</td></tr>
+<tr><td>P22&ndash;P23 mutation targets, gates log, frames</td><td><span class="pill ok">fixed</span> 21/21; full gates log; frames recorded</td></tr></table></section>
+
+<section id="ac"><h2>AC &harr; code &harr; test</h2><table><tr><th>AC</th><th>Requires</th><th>Where</th><th>Covered by</th></tr><tr><td>AC1</td><td>Class order ND &rarr; NO &rarr; OD &rarr; OO; empty class no draw; one routine, two helpers</td><td>evict_for, count_in, nth_in, STAGES</td><td>all class tests; M1, M2, M9</td></tr><tr><td>AC2</td><td>Ordinary non-own arrival: ND without it, then with it</td><td>evict_for (false, false) =&gt; (4, 1)</td><td>an_ordinary_arrival_*; M6, M8</td></tr><tr><td>AC3</td><td>Deferred non-own arrival: ND with it, else refused</td><td>evict_for (false, true) =&gt; (1, 0); final has_room_for</td><td>a_deferred_arrival_*; M5, M12, M13</td></tr><tr><td>AC4</td><td>Own arrival always admitted, drains in order</td><td>evict_for (true, _) =&gt; (4, 4)</td><td>an_own_arrival_*, a_large_own_*; M7, M10</td></tr><tr><td>AC5</td><td>Switch re-adds are Deferred arrivals</td><td>unchanged readd_to_mempool (passes is_deferred = true)</td><td>blockchain restore tests</td></tr><tr><td>AC6</td><td>Determinism, uniform within a class</td><td>seeded prng, nth_in slot order</td><td>class_eviction_is_deterministic</td></tr><tr><td>AC7</td><td>Tests + mutation</td><td>21/21 mutants killed after the review (story-7-8-review.mutation.log)</td><td>&mdash;</td></tr><tr><td>AC8</td><td>Measurements</td><td>story-7-8-review.footprint.json</td><td>node flash +108 / +108 / +100 B, RAM / peaks 0; frames +16 / +8 B</td></tr><tr><td>AC9</td><td>Gates</td><td>story-7-8-review.gates.log</td><td>all green</td></tr><tr><td>AC10</td><td>KB</td><td>moonblokz-info #102</td><td>DEC-383, DEC-394, DEC-395; FR14/31/32/33/56, digest, op model, ARCH &sect;6.8, glossary</td></tr></table></section>
+
+<section id="code"><h2>moonblokz-mempool/src/lib.rs <span class="tag">+620 &minus;227</span></h2><div class="card"><div class="kick">added</div><h3><code>evict_for, count_in, nth_in (replace evict_for_non_own_arriving, evict_for_own_arriving and four helpers)</code></h3><div class="tags"><span class="tag add" data-tip="DEC-383">class order</span><span class="tag add" data-tip="DEC-394">no pre-check</span></div>
+<dl><dt>What</dt><dd>One staged routine walks the four classes of <code>STAGES</code>. The arrival's ownership and marker give how many classes it walks and from which class on it joins the draw. A draw over <code>count + 1</code> values whose last value is the arrival refuses it.</dd><dt>Why / where it runs</dt><dd>Called from <code>try_add</code> whenever the pool is full; the blockchain reaches it from FR14 intake (<code>classify_and_admit</code>) and FR32 step (1) (<code>readd_to_mempool</code>).</dd></dl><div class="callout warn">&#9650; Verify the stage table: an ordinary non-own arrival must <b>not</b> join the non-own Deferred draw (index 0), and a Deferred non-own arrival must stop after index 0. Mutants M5, M6, M8, M13 pin each value.</div>
+<div class="cap">moonblokz-mempool/src/lib.rs -392,166 +385,72</div><div class="code"><div class="cl ctx">        AddResult::Admitted</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl del">    /// FR33 Case 1 &#x2014; non-own arriving transaction, mempool full.</div>
+<div class="cl add">    /// FR33 (DEC-383, DEC-394): evicts until a transaction of `tx_len`</div>
+<div class="cl add">    /// bytes fits, taking the classes of [`STAGES`] in order &#x2014; non-own</div>
+<div class="cl add">    /// Deferred, non-own ordinary, own Deferred, own ordinary &#x2014; each victim a</div>
+<div class="cl add">    /// uniform draw over its class in slot order. A class with no entry is</div>
+<div class="cl add">    /// skipped without a draw, so for an own or an ordinary arrival a pool</div>
+<div class="cl add">    /// without Deferred entries draws exactly as before Story 7.8; a non-own</div>
+<div class="cl add">    /// Deferred arrival is refused there without a draw.</div>
+<div class="cl ctx">    ///</div>
+<div class="cl del">    /// Every random draw includes the arriving transaction as a candidate.</div>
+<div class="cl del">    /// If the arriving transaction is drawn, it is not admitted and the</div>
+<div class="cl del">    /// current mempool state is left as-is for that draw. Otherwise the drawn</div>
+<div class="cl del">    /// existing slot is evicted and compaction runs. Drawing repeats until</div>
+<div class="cl del">    /// either enough room exists for admission or the arriving transaction is</div>
+<div class="cl del">    /// drawn.</div>
+<div class="cl add">    /// | Arrival | Classes walked | Joins the draw |</div>
+<div class="cl add">    /// |---|---|---|</div>
+<div class="cl add">    /// | own, Deferred or not | all four | never; always fits at the end (`COMPACT_BYTES &#x2265; MAX_BLOCK_SIZE`) |</div>
+<div class="cl add">    /// | non-own ordinary | all four | from non-own ordinary on |</div>
+<div class="cl add">    /// | non-own Deferred | non-own Deferred only | yes |</div>
+<div class="cl ctx">    ///</div>
+<div class="cl del">    /// While non-own slots remain, existing victims are drawn from the non-own</div>
+<div class="cl del">    /// set plus the arriving transaction. If non-own slots are exhausted and</div>
+<div class="cl del">    /// more space is still needed, the draw falls back to own slots plus the</div>
+<div class="cl del">    /// arriving transaction.</div>
+<div class="cl del" data-tip="Removed: the old Case 1 (non-own arrival in every draw, non-own then own).">    fn evict_for_non_own_arriving(</div>
+<div class="cl del">        &amp;mut self,</div>
+<div class="cl del">        tx: TransactionView&lt;&#x27;_&gt;,</div>
+<div class="cl del">        transaction_fee: u64,</div>
+<div class="cl del">        flags: Flags,</div>
+<div class="cl del">    ) -&gt; AddResult {</div>
+<div class="cl del">        let tx_len = tx.as_bytes().len();</div>
+<div class="cl del">&#8203;</div>
+<div class="cl del" data-tip="After the walk: a Deferred arrival whose class ran out (by bytes, with slots free) is refused here.">        while !self.has_room_for(tx_len) {</div>
+<div class="cl del">            let non_own_count = self.count_non_own_slots();</div>
+<div class="cl del">            if non_own_count &gt; 0 {</div>
+<div class="cl del">                let pick = (self.prng.next_u64() as usize) % (non_own_count + 1);</div>
+<div class="cl del">                if pick == non_own_count {</div>
+<div class="cl del">                    return AddResult::Rejected;</div>
+<div class="cl add">    /// Returns whether the arrival now fits. When it is drawn, or its classes</div>
+<div class="cl add">    /// run out before it fits, it is refused (`false`); the entries already</div>
+<div class="cl add">    /// evicted stay evicted (DEC-082, DEC-394).</div>
+<div class="cl add" data-tip="Returns whether the arrival now fits; a refusal keeps the evictions already made (DEC-394).">    fn evict_for(&amp;mut self, tx_len: usize, own: bool, deferred: bool) -&gt; bool {</div>
+<div class="cl add">        // The classes walked, and the first whose draw the arrival joins.</div>
+<div class="cl add">        let (walked, joins_from) = match (own, deferred) {</div>
+<div class="cl add" data-tip="Own arrival, Deferred or not: walks all four classes and never joins a draw, so it is always admitted.">            (true, _) =&gt; (STAGES.len(), STAGES.len()),</div>
+<div class="cl add" data-tip="Non-own ordinary arrival: walks all four classes, joins the draws from the non-own ordinary class (index 1) on; never drawn against the junk class.">            (false, false) =&gt; (STAGES.len(), 1),</div>
+<div class="cl add" data-tip="Non-own Deferred arrival: walks only the non-own Deferred class and joins its draws; refused when the class runs out.">            (false, true) =&gt; (1, 0),</div>
+<div class="cl add">        };</div>
+<div class="cl add">        for (stage, &amp;(class_own, class_deferred)) in STAGES[..walked].iter().enumerate() {</div>
+<div class="cl add">            // Each eviction removes exactly one entry of the class.</div>
+<div class="cl add">            let mut count = self.count_in(class_own, class_deferred);</div>
+<div class="cl add" data-tip="An empty class is left without a draw; the count is read once per class and decremented (review P5).">            while count &gt; 0 &amp;&amp; !self.has_room_for(tx_len) {</div>
+<div class="cl add" data-tip="count + 1 when the arrival joins this class&#x27;s draw; the extra value is the arrival itself.">                let draws = count + usize::from(stage &gt;= joins_from);</div>
+<div class="cl add">                // `u64` arithmetic: the same victims on a 32-bit node and a</div>
+<div class="cl add">                // 64-bit host for one seed (FR63).</div>
+<div class="cl add" data-tip="u64 arithmetic: the same victims on the 32-bit node and a 64-bit host for one seed (review P1).">                let pick = (self.prng.next_u64() % draws as u64) as usize;</div>
+<div class="cl add" data-tip="The extra draw value is the arrival itself: refused, evictions made so far stand (DEC-082, DEC-394).">                if pick == count {</div>
+<div class="cl add">                    return false; // the arrival itself was drawn</div>
+<div class="cl ctx">                }</div>
+<div class="cl del">                let slot = match self.nth_non_own_slot(pick) {</div>
+<div class="cl del">                    Some(s) =&gt; s,</div>
+<div class="cl del">                    None =&gt; return AddResult::Rejected, // unreachable</div>
+<div class="cl add" data-tip="Unreachable after the explicit pick == count check (review P4).">                let Some(slot) = self.nth_in(class_own, class_deferred, pick) else {</div>
+<div class="cl add">                    return false; // unreachable: `pick &lt; count`</div>
+<div class="cl ctx">                };</div>
+<div class="cl ctx">                self.evict_slot(slot);</div>
+<div class="cl ctx">                self.compact_after_removal();</div>
+<div class="cl del">                continue;</div>
+<div class="cl add" data-tip="Each eviction removed exactly one entry of this class.">                count -= 1;</div>
+<div class="cl ctx">            }</div>
+<div class="cl del">&#8203;</div>
+<div class="cl del">            let own_count = self.count_own_slots();</div>
+<div class="cl del">            if own_count == 0 {</div>
+<div class="cl del">                return AddResult::Rejected;</div>
+<div class="cl del">            }</div>
+<div class="cl del">            let pick = (self.prng.next_u64() as usize) % (own_count + 1);</div>
+<div class="cl del">            if pick == own_count {</div>
+<div class="cl del">                return AddResult::Rejected;</div>
+<div class="cl del">            }</div>
+<div class="cl del">            let slot = match self.nth_own_slot(pick) {</div>
+<div class="cl del">                Some(s) =&gt; s,</div>
+<div class="cl del">                None =&gt; return AddResult::Rejected, // unreachable</div>
+<div class="cl del">            };</div>
+<div class="cl del">            self.evict_slot(slot);</div>
+<div class="cl del">            self.compact_after_removal();</div>
+<div class="cl ctx">        }</div>
+<div class="cl del">&#8203;</div>
+<div class="cl del">        self.insert_tx(tx, transaction_fee, flags, false)</div>
+<div class="cl add" data-tip="After the walk: a Deferred arrival whose class ran out (by bytes, with slots free) is refused here.">        self.has_room_for(tx_len)</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl del">    /// FR33 Case 2 &#x2014; own arriving transaction, mempool full.</div>
+<div class="cl del">    ///</div>
+<div class="cl del">    /// Two-stage drain:</div>
+<div class="cl del">    /// - Stage 1: uniform-random drain from the non-own set until either</div>
+<div class="cl del">    ///   the arriving tx fits or the non-own set is exhausted.</div>
+<div class="cl del">    /// - Stage 2: if still short, uniform-random drain from own slots</div>
+<div class="cl del">    ///   (arriving is not yet in the index, so no exclusion needed) until</div>
+<div class="cl del">    ///   the arriving tx fits.</div>
+<div class="cl del">    ///</div>
+<div class="cl del">    /// Always admits (invariant: `COMPACT_BYTES &#x2265; MAX_BLOCK_SIZE`, so</div>
+<div class="cl del">    /// draining down to zero occupants would always free enough space).</div>
+<div class="cl del" data-tip="Removed: the old Case 2 (drain non-own, then own).">    fn evict_for_own_arriving(</div>
+<div class="cl del">        &amp;mut self,</div>
+<div class="cl del">        tx: TransactionView&lt;&#x27;_&gt;,</div>
+<div class="cl del">        transaction_fee: u64,</div>
+<div class="cl del">        flags: Flags,</div>
+<div class="cl del">    ) -&gt; AddResult {</div>
+<div class="cl del">        let tx_len = tx.as_bytes().len();</div>
+<div class="cl del">&#8203;</div>
+<div class="cl del">        // Stage 1: drain non-own</div>
+<div class="cl del" data-tip="After the walk: a Deferred arrival whose class ran out (by bytes, with slots free) is refused here.">        while !self.has_room_for(tx_len) {</div>
+<div class="cl del">            let non_own_count = self.count_non_own_slots();</div>
+<div class="cl del">            if non_own_count == 0 {</div>
+<div class="cl del">                break;</div>
+<div class="cl del">            }</div>
+<div class="cl del">            let pick = (self.prng.next_u64() as usize) % non_own_count;</div>
+<div class="cl del">            let slot = match self.nth_non_own_slot(pick) {</div>
+<div class="cl del">                Some(s) =&gt; s,</div>
+<div class="cl del">                None =&gt; break, // unreachable given non_own_count &gt; 0</div>
+<div class="cl del">            };</div>
+<div class="cl del">            self.evict_slot(slot);</div>
+<div class="cl del">            self.compact_after_removal();</div>
+<div class="cl del">        }</div>
+<div class="cl del">&#8203;</div>
+<div class="cl del">        // Stage 2: drain own if still short</div>
+<div class="cl del" data-tip="After the walk: a Deferred arrival whose class ran out (by bytes, with slots free) is refused here.">        while !self.has_room_for(tx_len) {</div>
+<div class="cl del">            let own_count = self.count_own_slots();</div>
+<div class="cl del">            if own_count == 0 {</div>
+<div class="cl del">                // Would only happen if COMPACT_BYTES &lt; tx_len &#x2014; violates the</div>
+<div class="cl del">                // &quot;COMPACT_BYTES &#x2265; MAX_BLOCK_SIZE&quot; invariant. Defensive break</div>
+<div class="cl del">                // so we don&#x27;t loop forever.</div>
+<div class="cl del">                break;</div>
+<div class="cl del">            }</div>
+<div class="cl del">            let pick = (self.prng.next_u64() as usize) % own_count;</div>
+<div class="cl del">            let slot = match self.nth_own_slot(pick) {</div>
+<div class="cl del">                Some(s) =&gt; s,</div>
+<div class="cl del">                None =&gt; break,</div>
+<div class="cl del">            };</div>
+<div class="cl del">            self.evict_slot(slot);</div>
+<div class="cl del">            self.compact_after_removal();</div>
+<div class="cl del">        }</div>
+<div class="cl del">&#8203;</div>
+<div class="cl del">        // Always admit for Case 2. If the invariant was violated and no</div>
+<div class="cl del">        // room could be made, `insert_tx` returns `Rejected` &#x2014; defensive</div>
+<div class="cl del">        // fallback, not an expected path.</div>
+<div class="cl del">        self.insert_tx(tx, transaction_fee, flags, true)</div>
+<div class="cl del">    }</div>
+<div class="cl del">&#8203;</div>
+<div class="cl del">    /// Number of slots occupied by own transactions.</div>
+<div class="cl del">    fn count_own_slots(&amp;self) -&gt; usize {</div>
+<div class="cl add">    /// Number of entries in the FR33 class (`own`, `deferred`).</div>
+<div class="cl add" data-tip="Entries of one class: a linear scan of the index, as the old count_*_slots.">    fn count_in(&amp;self, own: bool, deferred: bool) -&gt; usize {</div>
+<div class="cl ctx">        self.index</div>
+<div class="cl ctx">            .iter()</div>
+<div class="cl del">            .filter(|e| matches!(e, Some(entry) if entry.is_own))</div>
+<div class="cl add">            .flatten()</div>
+<div class="cl add">            .filter(|entry| entry.is_own == own &amp;&amp; entry.is_deferred == deferred)</div>
+<div class="cl ctx">            .count()</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl del">    /// Number of slots occupied by non-own transactions.</div>
+<div class="cl del">    fn count_non_own_slots(&amp;self) -&gt; usize {</div>
+<div class="cl add">    /// The slot of the `n`-th entry (0-indexed, slot order) of the FR33 class</div>
+<div class="cl add">    /// (`own`, `deferred`), `None` past its last.</div>
+<div class="cl add" data-tip="Slot of the n-th entry of one class in slot order; None past its last (the arrival).">    fn nth_in(&amp;self, own: bool, deferred: bool, n: usize) -&gt; Option&lt;usize&gt; {</div>
+<div class="cl ctx">        self.index</div>
+<div class="cl ctx">            .iter()</div>
+<div class="cl del">            .filter(|e| matches!(e, Some(entry) if !entry.is_own))</div>
+<div class="cl del">            .count()</div>
+<div class="cl del">    }</div>
+<div class="cl del">&#8203;</div>
+<div class="cl del">    /// Returns the slot index of the `n`-th own transaction (0-indexed).</div>
+<div class="cl del">    fn nth_own_slot(&amp;self, n: usize) -&gt; Option&lt;usize&gt; {</div>
+<div class="cl del">        let mut counter = 0usize;</div>
+<div class="cl del">        for (i, e) in self.index.iter().enumerate() {</div>
+<div class="cl del">            if let Some(entry) = e</div>
+<div class="cl del">                &amp;&amp; entry.is_own</div>
+<div class="cl del">            {</div>
+<div class="cl del">                if counter == n {</div>
+<div class="cl del">                    return Some(i);</div>
+<div class="cl del">                }</div>
+<div class="cl del">                counter += 1;</div>
+<div class="cl del">            }</div>
+<div class="cl del">        }</div>
+<div class="cl del">        None</div>
+<div class="cl del">    }</div>
+<div class="cl del">&#8203;</div>
+<div class="cl del">    /// Returns the slot index of the `n`-th non-own transaction (0-indexed).</div>
+<div class="cl del">    fn nth_non_own_slot(&amp;self, n: usize) -&gt; Option&lt;usize&gt; {</div>
+<div class="cl del">        let mut counter = 0usize;</div>
+<div class="cl del">        for (i, e) in self.index.iter().enumerate() {</div>
+<div class="cl del">            if let Some(entry) = e</div>
+<div class="cl del">                &amp;&amp; !entry.is_own</div>
+<div class="cl del">            {</div>
+<div class="cl del">                if counter == n {</div>
+<div class="cl del">                    return Some(i);</div>
+<div class="cl del">                }</div>
+<div class="cl del">                counter += 1;</div>
+<div class="cl del">            }</div>
+<div class="cl del">        }</div>
+<div class="cl del">        None</div>
+<div class="cl add">            .enumerate()</div>
+<div class="cl add">            .filter(|(_, slot)| {</div>
+<div class="cl add">                slot.is_some_and(|entry| entry.is_own == own &amp;&amp; entry.is_deferred == deferred)</div>
+<div class="cl add">            })</div>
+<div class="cl add">            .nth(n)</div>
+<div class="cl add">            .map(|(at, _)| at)</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl ctx">    /// Nulls out a slot without compacting. Caller must invoke</div></div></div><div class="card"><div class="kick">modified</div><h3><code>try_add (doc)</code></h3><div class="tags"><span class="tag mod" data-tip="FR33">docs</span></div>
+<dl><dt>What</dt><dd>The Case 1 / Case 2 description gives way to a pointer at the class rule.</dd><dt>Why / where it runs</dt><dd>FR31's add operation.</dd></dl>
+<div class="cap">moonblokz-mempool/src/lib.rs -292,19 +293,12</div><div class="code"><div class="cl ctx">&#8203;</div>
+<div class="cl ctx">    /// Attempts to admit `tx` into the mempool.</div>
+<div class="cl ctx">    ///</div>
+<div class="cl del">    /// **Happy path (Story 2.1):** when both buffer bytes and an index slot</div>
+<div class="cl del">    /// are available, appends `tx` and returns `Admitted`.</div>
+<div class="cl del">    ///</div>
+<div class="cl del">    /// **Capacity pressure (Story 2.2 / FR33):** when the mempool is full,</div>
+<div class="cl del">    /// dispatches to ownership-differentiated uniform-random eviction:</div>
+<div class="cl del">    ///</div>
+<div class="cl del">    /// - **Non-own arriving (Case 1):** every random draw includes the</div>
+<div class="cl del">    ///   arriving transaction. Existing victims are drawn from the non-own</div>
+<div class="cl del">    ///   set while it is non-empty, then from own slots if more space is</div>
+<div class="cl del">    ///   still needed. Drawing the arriving transaction returns `Rejected`.</div>
+<div class="cl del">    /// - **Own arriving (Case 2):** two-stage drain &#x2014; first the non-own</div>
+<div class="cl del">    ///   set, then own slots &#x2014; until enough space exists. Always admits</div>
+<div class="cl del">    ///   (invariant: `COMPACT_BYTES &#x2265; MAX_BLOCK_SIZE`).</div>
+<div class="cl add">    /// When both buffer bytes and an index slot are available, appends `tx`</div>
+<div class="cl add">    /// and returns `Admitted`. When the mempool is full, FR33 evicts by class</div>
+<div class="cl add">    /// until `tx` fits (`evict_for`): the arrival&#x27;s ownership and, for a</div>
+<div class="cl add">    /// non-own arrival, `is_deferred` decide which classes it may displace</div>
+<div class="cl add">    /// (DEC-383). A Deferred arrival is own only by a signer relation</div>
+<div class="cl add">    /// (DEC-395, [`is_own_transaction`]).</div>
+<div class="cl ctx">    ///</div>
+<div class="cl ctx">    /// The buffer-append + index-write pair remains structurally atomic:</div>
+<div class="cl ctx">    /// both updates happen after the space check with no intervening panic</div></div></div><div class="card"><div class="kick">modified</div><h3><code>try_add (dispatch)</code></h3><div class="tags"><span class="tag mod" data-tip="FR33">dispatch</span></div>
+<dl><dt>What</dt><dd>The two-way own / non-own dispatch becomes one call; a refusal returns <code>Rejected</code> before <code>insert_tx</code>.</dd><dt>Why / where it runs</dt><dd>Every full-pool admission.</dd></dl>
+<div class="cap">moonblokz-mempool/src/lib.rs -339,11 +333,10</div><div class="code"><div class="cl ctx">            return self.insert_tx(tx, transaction_fee, flags, arriving_is_own);</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl del">        if arriving_is_own {</div>
+<div class="cl del">            self.evict_for_own_arriving(tx, transaction_fee, flags)</div>
+<div class="cl del">        } else {</div>
+<div class="cl del">            self.evict_for_non_own_arriving(tx, transaction_fee, flags)</div>
+<div class="cl add" data-tip="Every full-pool admission goes through the one staged routine; the arrival&#x27;s ownership and marker pick its path.">        if !self.evict_for(tx_len, arriving_is_own, flags.is_deferred) {</div>
+<div class="cl add">            return AddResult::Rejected;</div>
+<div class="cl ctx">        }</div>
+<div class="cl add">        self.insert_tx(tx, transaction_fee, flags, arriving_is_own)</div>
+<div class="cl ctx">    }</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl ctx">    /// Returns `true` iff both the byte buffer and the index have room for</div></div></div><div class="card"><div class="kick">modified</div><h3><code>try_add (arrival class)</code></h3><div class="tags"><span class="tag mod" data-tip="DEC-395">signer-only own</span></div>
+<dl><dt>What</dt><dd>A Deferred arrival is classified without the balance-output receiver clause.</dd><dt>Why / where it runs</dt><dd>Closes the review's RD1: free Deferred junk naming the local node as a receiver stays non-own.</dd></dl>
+<div class="cap">moonblokz-mempool/src/lib.rs -329,7 +323,7</div><div class="code"><div class="cl ctx">            is_scan_pending,</div>
+<div class="cl ctx">        };</div>
+<div class="cl ctx">        let tx_len = tx.as_bytes().len();</div>
+<div class="cl del">        let arriving_is_own = is_own_transaction(&amp;tx, self.own_node_id);</div>
+<div class="cl add" data-tip="DEC-395: a Deferred arrival is own only by a signer relation; a balance output to the local node counts only for an ordinary arrival.">        let arriving_is_own = is_own_transaction(&amp;tx, self.own_node_id, !is_deferred);</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl ctx">        if tx_len &gt; COMPACT_BYTES {</div>
+<div class="cl ctx">            return AddResult::Rejected;</div></div></div><div class="card"><div class="kick">modified</div><h3><code>settle_deferred</code></h3><div class="tags"><span class="tag mod" data-tip="DEC-395">promotion restores class</span></div>
+<dl><dt>What</dt><dd>On FR15 promotion the entry takes the full DEC-081 class.</dd><dt>Why / where it runs</dt><dd>FR15's settlement (Story 7.5); an incoming payment that arrived Deferred regains its own protection once includable.</dd></dl>
+<div class="cap">moonblokz-mempool/src/lib.rs -726,17 +625,24</div><div class="code"><div class="cl ctx">    }</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl ctx">    /// Settles the Deferred entry at `slot` after its FR15 judgment: Promoted</div>
+<div class="cl del">    /// (`promote`) makes it ordinary, `verified` joins its verified bit</div>
+<div class="cl del">    /// (DEC-374), and its duplicate scan is settled (DEC-373). Nothing moves;</div>
+<div class="cl del">    /// an empty or ordinary slot is left as it is.</div>
+<div class="cl add">    /// (`promote`) makes it ordinary and gives it the full ownership class a</div>
+<div class="cl add">    /// Deferred arrival did not get (DEC-395), `verified` joins its verified</div>
+<div class="cl add">    /// bit (DEC-374), and its duplicate scan is settled (DEC-373). Nothing</div>
+<div class="cl add">    /// moves; an empty or ordinary slot is left as it is.</div>
+<div class="cl ctx">    pub fn settle_deferred(&amp;mut self, slot: usize, promote: bool, verified: bool) {</div>
+<div class="cl del">        if let Some(entry) = self</div>
+<div class="cl del">            .index</div>
+<div class="cl del">            .get_mut(slot)</div>
+<div class="cl del">            .and_then(Option::as_mut)</div>
+<div class="cl del">            .filter(|entry| entry.is_deferred)</div>
+<div class="cl del">        {</div>
+<div class="cl add">        let Some(&amp;entry) = self.index.get(slot).and_then(Option::as_ref) else {</div>
+<div class="cl add">            return;</div>
+<div class="cl add">        };</div>
+<div class="cl add">        if !entry.is_deferred {</div>
+<div class="cl add">            return;</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="DEC-395: on promotion the entry takes the full DEC-081 class (a receiver relation counts again).">        let is_own = entry.is_own</div>
+<div class="cl add">            || (promote</div>
+<div class="cl add">                &amp;&amp; TransactionView::from_bytes(entry_bytes(self, &amp;entry))</div>
+<div class="cl add">                    .is_some_and(|tx| is_own_transaction(&amp;tx, self.own_node_id, true)));</div>
+<div class="cl add">        if let Some(entry) = self.index[slot].as_mut() {</div>
+<div class="cl ctx">            entry.is_deferred = !promote;</div>
+<div class="cl add">            entry.is_own = is_own;</div>
+<div class="cl ctx">            entry.is_verified |= verified;</div>
+<div class="cl ctx">            entry.is_scan_pending = false;</div>
+<div class="cl ctx">        }</div></div></div><div class="card"><div class="kick">modified</div><h3><code>is_own_transaction (doc)</code></h3><div class="tags"><span class="tag mod" data-tip="DEC-395">docs</span></div>
+<dl><dt>What</dt><dd>Documents the new <code>by_receiver</code> flag.</dd><dt>Why / where it runs</dt><dd>Classification policy.</dd></dl>
+<div class="cap">moonblokz-mempool/src/lib.rs -1056,12 +962,17</div><div class="code"><div class="cl ctx">&#8203;</div>
+<div class="cl ctx">/// Classifies whether `tx` is own from the local node&#x27;s perspective.</div>
+<div class="cl ctx">///</div>
+<div class="cl del">/// Policy resolved during Story 2.1 code review:</div>
+<div class="cl add">/// Policy resolved during Story 2.1 code review (DEC-081):</div>
+<div class="cl ctx">/// - node-transfer / registration: own when `initializer == own_node_id`;</div>
+<div class="cl ctx">/// - complex: own when it has at least one input and any balance input</div>
+<div class="cl del">///   initializer or balance output receiver equals `own_node_id`;</div>
+<div class="cl add" data-tip="DEC-395: the receiver clause applies only when the caller asks for it (an ordinary arrival, or a promotion).">///   initializer or, when `by_receiver`, any balance output receiver equals</div>
+<div class="cl add">///   `own_node_id`;</div>
+<div class="cl ctx">/// - UTXO-only / zero-input complex transactions are non-own.</div>
+<div class="cl del">fn is_own_transaction(tx: &amp;TransactionView&lt;&#x27;_&gt;, own_node_id: u32) -&gt; bool {</div>
+<div class="cl add">///</div>
+<div class="cl add" data-tip="DEC-395: the receiver clause applies only when the caller asks for it (an ordinary arrival, or a promotion).">/// A Deferred arrival passes `by_receiver = false` (DEC-395): only a signer</div>
+<div class="cl add">/// relation, which free junk cannot forge while the local key is known</div>
+<div class="cl add">/// (DEC-350), makes it own; a balance output naming the local node does not.</div>
+<div class="cl add" data-tip="DEC-395: the receiver clause applies only when the caller asks for it (an ordinary arrival, or a promotion).">fn is_own_transaction(tx: &amp;TransactionView&lt;&#x27;_&gt;, own_node_id: u32, by_receiver: bool) -&gt; bool {</div>
+<div class="cl ctx">    if let Some(nt) = tx.as_node_transfer() {</div>
+<div class="cl ctx">        return nt.initializer() == own_node_id;</div>
+<div class="cl ctx">    }</div></div></div><div class="card"><div class="kick">modified</div><h3><code>is_own_transaction</code></h3><div class="tags"><span class="tag mod" data-tip="DEC-395">receiver clause gated</span></div>
+<dl><dt>What</dt><dd>The balance-output receiver clause applies only with <code>by_receiver</code>.</dd><dt>Why / where it runs</dt><dd>Called by <code>try_add</code> (<code>!is_deferred</code>) and <code>settle_deferred</code> (<code>true</code>).</dd></dl>
+<div class="cap">moonblokz-mempool/src/lib.rs -1084,15 +995,12</div><div class="code"><div class="cl ctx">            return true;</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">    }</div>
+<div class="cl del">    for output in complex.outputs() {</div>
+<div class="cl del">        if output</div>
+<div class="cl del">            .as_balance()</div>
+<div class="cl del">            .is_some_and(|balance| balance.receiver() == own_node_id)</div>
+<div class="cl del">        {</div>
+<div class="cl del">            return true;</div>
+<div class="cl del">        }</div>
+<div class="cl del">    }</div>
+<div class="cl del">    false</div>
+<div class="cl add" data-tip="DEC-395: the receiver clause applies only when the caller asks for it (an ordinary arrival, or a promotion).">    by_receiver</div>
+<div class="cl add">        &amp;&amp; complex.outputs().any(|output| {</div>
+<div class="cl add">            output</div>
+<div class="cl add">                .as_balance()</div>
+<div class="cl add">                .is_some_and(|balance| balance.receiver() == own_node_id)</div>
+<div class="cl add">        })</div>
+<div class="cl ctx">}</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl ctx">/// CRC32 over IEEE 802.3 polynomial (`0xEDB88320`) &#x2014; same default as</div></div></div><div class="card"><div class="kick">added</div><h3><code>STAGES, AddResult docs</code></h3><div class="tags"><span class="tag add" data-tip="DEC-383">victim classes</span></div>
+<dl><dt>What</dt><dd>The class order as a const table; <code>AddResult::Rejected</code>'s doc names the new refusal.</dd><dt>Why / where it runs</dt><dd>Read by <code>evict_for</code> and by the tests (<code>class_counts</code>).</dd></dl>
+<div class="cap">moonblokz-mempool/src/lib.rs -80,18 +81,18</div><div class="code"><div class="cl ctx">    is_scan_pending: bool,</div>
+<div class="cl ctx">}</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl add">/// FR33&#x27;s victim classes in eviction order, as `(is_own, is_deferred)`:</div>
+<div class="cl add">/// non-own Deferred, non-own ordinary, own Deferred, own ordinary (DEC-383).</div>
+<div class="cl add" data-tip="FR33&#x27;s four victim classes in eviction order, (is_own, is_deferred): non-own Deferred, non-own ordinary, own Deferred, own ordinary (DEC-383).">const STAGES: [(bool, bool); 4] = [(false, true), (false, false), (true, true), (true, false)];</div>
+<div class="cl add">&#8203;</div>
+<div class="cl ctx">/// Outcome of [`Mempool::try_add`].</div>
+<div class="cl del">///</div>
+<div class="cl del">/// Story 2.1 returns only `Admitted` on the happy path or `Rejected` when</div>
+<div class="cl del">/// the buffer / index is full. Story 2.2 introduces the FR33 capacity-</div>
+<div class="cl del">/// pressure eviction paths that can also return `Rejected` (own-only Case 1b</div>
+<div class="cl del">/// fallback) or `Admitted` after eviction (Cases 1a / 1b / 2).</div>
+<div class="cl ctx">pub enum AddResult {</div>
+<div class="cl del">    /// The transaction was accepted into the mempool.</div>
+<div class="cl add">    /// The transaction was accepted into the mempool, after FR33 eviction</div>
+<div class="cl add">    /// when it was full.</div>
+<div class="cl ctx">    Admitted,</div>
+<div class="cl del">    /// The transaction was not accepted. Story 2.1: insufficient buffer or</div>
+<div class="cl del">    /// index capacity. Story 2.2: also the FR33 Case 1b &quot;own-only mempool&quot;</div>
+<div class="cl del">    /// fallback where the arriving transaction is the drawn eviction target.</div>
+<div class="cl add">    /// The transaction was not accepted: larger than the buffer, or a</div>
+<div class="cl add">    /// non-own arrival FR33 could not make room for &#x2014; drawn itself, or a</div>
+<div class="cl add">    /// Deferred arrival with no non-own Deferred entry left (DEC-383).</div>
+<div class="cl ctx">    Rejected,</div>
+<div class="cl ctx">}</div>
+<div class="cl ctx">&#8203;</div></div></div><div class="card"><div class="kick">modified</div><h3><code>crate header</code></h3><div class="tags"><span class="tag mod" data-tip="">docs</span></div>
+<dl><dt>What</dt><dd>One sentence for Story 7.8.</dd><dt>Why / where it runs</dt><dd>Crate documentation.</dd></dl>
+<div class="cap">moonblokz-mempool/src/lib.rs -32,7 +32,8</div><div class="code"><div class="cl ctx">//! 7.5 adds the FR15 surfaces &#x2014; a slot cursor over the Deferred entries and</div>
+<div class="cl ctx">//! their settlement (DEC-371..374), the scan-pending flag (DEC-373) &#x2014; and</div>
+<div class="cl ctx">//! FR13&#x27;s own-first choice (DEC-376); `recheck_eligibility` is retired</div>
+<div class="cl del">//! (DEC-314).</div>
+<div class="cl add">//! (DEC-314). Story 7.8 orders FR33&#x27;s victims by class, non-own Deferred</div>
+<div class="cl add">//! entries first (DEC-383).</div>
+<div class="cl ctx">&#8203;</div>
+<div class="cl ctx">use moonblokz_chain_types::{MAX_BLOCK_SIZE, TransactionView};</div>
+<div class="cl ctx">use rand_xoshiro::Xoshiro256PlusPlus;</div></div></div></section>
+
+<section id="tests"><h2>Tests and mutants</h2><table><tr><th>test</th><th>repo</th><th>asserts</th><th>AC</th></tr><tr><td><code>an_ordinary_arrival_evicts_non_own_deferred_first</code></td><td>crate</td><td>An ordinary non-own arrival takes non-own Deferred entries first and is never refused while one remains (64 seeds).</td><td>AC2</td></tr><tr><td><code>an_ordinary_arrival_meets_own_deferred_before_own_ordinary</code></td><td>crate</td><td>In an own-only pool the arrival takes an own Deferred entry before any own ordinary one, and is refused for some seed (it joins the draw).</td><td>AC2</td></tr><tr><td><code>a_deferred_arrival_without_non_own_deferred_is_refused</code></td><td>crate</td><td>No non-own Deferred entry: refused, pool identical, no PRNG value consumed (64 seeds).</td><td>AC3</td></tr><tr><td><code>a_deferred_arrival_into_a_byte_full_pool_is_refused</code></td><td>crate</td><td>Byte-full pool with free slots, no non-own Deferred entry: refused, pool unchanged, no PRNG value consumed.</td><td>AC3</td></tr><tr><td><code>a_deferred_arrival_draws_only_among_non_own_deferred</code></td><td>crate</td><td>Only non-own Deferred entries are drawn; refused for some seed, admitted for another.</td><td>AC3</td></tr><tr><td><code>an_own_arrival_drains_the_classes_in_order</code></td><td>crate</td><td>Own ordinary and own Deferred arrivals: per-arrival class counts follow the order exactly.</td><td>AC4</td></tr><tr><td><code>a_large_own_arrival_evicts_across_classes_in_order</code></td><td>crate</td><td>One own arrival needing &ge;3 evictions by bytes removes a class-order prefix.</td><td>AC4</td></tr><tr><td><code>a_refused_deferred_arrival_keeps_its_evictions</code></td><td>crate</td><td>A large non-own Deferred arrival evicts the non-own Deferred entries as it goes and is refused; only that class is touched (DEC-394).</td><td>AC3, review P8</td></tr><tr><td><code>an_ordinary_arrival_drawn_later_keeps_its_evictions</code></td><td>crate</td><td>An ordinary arrival takes the non-own Deferred entry, is then drawn in a later class, and the eviction stands.</td><td>AC2, review P8</td></tr><tr><td><code>a_large_own_deferred_arrival_evicts_across_classes_in_order</code></td><td>crate</td><td>One own Deferred arrival by bytes crosses ND, NO, OD into OO in order and is admitted.</td><td>AC4, review P9</td></tr><tr><td><code>a_deferred_arrival_is_own_only_by_a_signer_relation</code></td><td>crate</td><td>A Deferred complex paying the local node is non-own (refused in a pool without non-own Deferred entries), stored non-own, own again on promotion; ordinary keeps DEC-081.</td><td>DEC-395</td></tr><tr><td><code>a_junk_flood_never_displaces_an_ordinary_entry</code></td><td>crate</td><td>200 junk arrivals: the ordinary count never drops; a real arrival evicts junk.</td><td>rationale</td></tr><tr><td><code>class_eviction_is_deterministic</code></td><td>crate</td><td>Same seed, all four arrival kinds &rarr; identical pools; another seed differs.</td><td>AC6</td></tr><tr><td><code>the_scan_flag_survives_eviction (updated)</code></td><td>crate</td><td>Case 1 now uses a pool with non-own Deferred entries (a Deferred arrival into an ordinary pool is refused).</td><td>AC7.8</td></tr><tr><td><code>a_junk_flood_never_displaces_an_ordinary_entry</code></td><td>blockchain</td><td>Unknown-initializer junk through receive_transaction: Deferred / Rejected, ordinary entries stay, a valid transfer is Accepted.</td><td>AC7 bc 1</td></tr><tr><td><code>a_restore_runs_through_the_step_pair_without_a_journal (updated)</code></td><td>blockchain</td><td>Half the fillers non-own Deferred, so x3's non-own re-add has entries to draw against.</td><td>AC7 bc 2</td></tr><tr><td><code>a_restore_readd_never_displaces_an_ordinary_entry</code></td><td>blockchain</td><td>All-ordinary pool: x3's re-add refused, every surviving filler stays, one slot left free after z3's re-apply.</td><td>AC5, D2</td></tr></table>
+<p style="font-size:13px">Mutation pass (story-7-8-review.mutation.log): stage order ND/NO and OD/OO, class predicate in count_in and in nth_in, the Deferred arrival walking all / none, the ordinary arrival joining the ND draw, own joining, the join boundary, empty-class refusal, arrival always joining, the marker dropped, the final room check &mdash; 13/13 killed (the final room check after adding the byte-full test).</p></section>
+
+<section id="check"><h2>Reviewer checklist</h2>
+<div><label><input type="checkbox"> The stage table matches PRD FR33 Cases 1&ndash;3 (who walks what, who joins from where).</label></div><div><label><input type="checkbox"> An empty class consuming no draw is acceptable (replay identity with pre-7.8 sequences).</label></div><div><label><input type="checkbox"> The byte-full Deferred refusal path cannot write past the buffer (final has_room_for).</label></div><div><label><input type="checkbox"> The KB PR (#102) wording of DEC-383 carries the D2 consequences accurately.</label></div><div><label><input type="checkbox"> The updated blockchain restore test still tests what it was written for (re-add through the step pair).</label></div>
+</section>
+</main><div id="tip"></div>
+<script>
+const tip=document.getElementById('tip');
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(!t)return;tip.textContent=t.dataset.tip;tip.style.display='block';});
+document.addEventListener('mousemove',e=>{if(tip.style.display!=='block')return;let x=e.clientX+14,y=e.clientY+14;const r=tip.getBoundingClientRect();if(x+r.width>innerWidth)x=e.clientX-r.width-10;if(y+r.height>innerHeight)y=e.clientY-r.height-10;tip.style.left=x+'px';tip.style.top=y+'px';});
+document.addEventListener('mouseout',e=>{if(e.target.closest('[data-tip]'))tip.style.display='none';});
+document.querySelectorAll('input[type=checkbox]').forEach(c=>c.addEventListener('change',()=>c.parentElement.classList.toggle('done',c.checked)));
+const links=[...document.querySelectorAll('nav a')];const obs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+en.target.id));}}),{rootMargin:'0px 0px -70% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const root=document.documentElement;
+async function draw(){const cs=getComputedStyle(root);const v=n=>cs.getPropertyValue(n).trim();
+ mermaid.initialize({startOnLoad:false,theme:'base',themeVariables:{mainBkg:v('--surface2'),primaryColor:v('--surface2'),primaryTextColor:v('--ink'),lineColor:v('--muted'),primaryBorderColor:v('--border'),nodeBorder:v('--border'),edgeLabelBackground:v('--surface'),background:v('--surface'),fontFamily:'system-ui'},themeCSS:'.arrowheadPath{fill:'+v('--muted')+'}'});
+ for(const [i,pre] of [...document.querySelectorAll('pre.mermaid')].entries()){const out=pre.nextElementSibling;
+  let src=pre.textContent.replace(/var\(--accent-soft\)/g,v('--accent-soft')).replace(/var\(--accent\)/g,v('--accent'));
+  try{const r=await mermaid.render('m'+i+'_'+Date.now(),src);out.innerHTML=r.svg;pre.classList.remove('failed');}catch(err){pre.classList.add('failed');out.innerHTML='';}}}
+draw();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);new MutationObserver(draw).observe(root,{attributes:true,attributeFilter:['data-theme']});
+</script></body></html>

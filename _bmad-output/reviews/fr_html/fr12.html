@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FR12 – Deviation block support message eligibility</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg-page: #f8fafc;
+    --bg-soft: #1e293b;
+    --primary: #7c3aed;
+    --primary-dark: #6d28d9;
+    --accent: #4f46e5;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #6366f1;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+    --code-bg: #f1f5f9;
+
+    --el1: #6366f1;
+    --el2: #0891b2;
+    --el3: #ca8a04;
+    --el4: #db2777;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 30px rgba(124, 58, 237, 0.2);
+  }
+
+  header .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  header h1 { font-size: 36px; margin-bottom: 8px; font-weight: 700; }
+  header p { font-size: 17px; opacity: 0.95; max-width: 800px; }
+
+  .tldr {
+    background: white;
+    border-left: 4px solid var(--primary);
+    padding: 24px 28px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .tldr h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .tldr p { font-size: 16px; color: var(--text-soft); }
+
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  section h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  section h2 .step {
+    background: var(--primary);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  section h3 {
+    font-size: 18px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    color: var(--text);
+    padding-left: 14px;
+    border-left: 4px solid var(--primary);
+  }
+
+  section .lead {
+    color: var(--text-soft);
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+
+  .mermaid-wrapper {
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .mermaid { text-align: center; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  code {
+    background: var(--code-bg);
+    color: var(--primary-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Monaco, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  .quote {
+    background: var(--code-bg);
+    border-left: 3px solid var(--text-muted);
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: var(--text-soft);
+    font-size: 14px;
+    border-radius: 4px;
+  }
+
+  .key-points {
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+    border: 1px solid #e9d5ff;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .key-points h3 {
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+    font-size: 17px;
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .key-points ul { list-style: none; }
+
+  .key-points li {
+    padding: 8px 0;
+    padding-left: 28px;
+    position: relative;
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+
+  .key-points li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .info-box, .danger-box, .warning-box, .success-box {
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 16px;
+    border-left-width: 4px;
+    border-left-style: solid;
+  }
+  .info-box { background: linear-gradient(to right, #eef2ff, #e0e7ff); border: 1px solid #c7d2fe; border-left-color: var(--info); }
+  .info-box h4 { color: #4338ca; font-size: 16px; margin-bottom: 10px; }
+  .danger-box { background: linear-gradient(to right, #fef2f2, #fee2e2); border: 1px solid #fecaca; border-left-color: var(--danger); }
+  .danger-box h4 { color: #b91c1c; font-size: 16px; margin-bottom: 10px; }
+  .warning-box { background: linear-gradient(to right, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-left-color: var(--warning); }
+  .warning-box h4 { color: #b45309; font-size: 16px; margin-bottom: 10px; }
+  .success-box { background: linear-gradient(to right, #ecfdf5, #d1fae5); border: 1px solid #6ee7b7; border-left-color: var(--success); }
+  .success-box h4 { color: #047857; font-size: 16px; margin-bottom: 10px; }
+  .info-box p, .danger-box p, .warning-box p, .success-box p { color: var(--text-soft); font-size: 14px; margin-bottom: 6px; }
+
+  .precond-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+    border: 2px solid #818cf8;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .precond-card .precond-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .precond-card h4 {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .precond-card p {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+
+  .eligibility-card {
+    border-radius: 12px;
+    padding: 22px;
+    border: 2px solid var(--border);
+    border-top-width: 6px;
+  }
+
+  .eligibility-card.e1 { background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%); border-top-color: var(--el1); }
+  .eligibility-card.e2 { background: linear-gradient(180deg, #ecfeff 0%, #ffffff 100%); border-top-color: var(--el2); }
+  .eligibility-card.e3 { background: linear-gradient(180deg, #fef9c3 0%, #ffffff 100%); border-top-color: var(--el3); }
+  .eligibility-card.e4 { background: linear-gradient(180deg, #fdf4ff 0%, #ffffff 100%); border-top-color: var(--el4); }
+
+  .eligibility-card .num {
+    display: inline-block;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 32px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .eligibility-card.e1 .num { background: var(--el1); }
+  .eligibility-card.e2 .num { background: var(--el2); }
+  .eligibility-card.e3 .num { background: var(--el3); }
+  .eligibility-card.e4 .num { background: var(--el4); }
+
+  .eligibility-card h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: var(--text);
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .eligibility-card p {
+    color: var(--text-soft);
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .formula-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    color: var(--primary-dark);
+    margin: 12px 0;
+    line-height: 1.7;
+  }
+
+  .message-card {
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 16px;
+  }
+
+  .message-card h4 {
+    color: var(--primary-dark);
+    font-size: 18px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .message-card .field-list {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+  }
+
+  .message-card .field-list .field {
+    padding: 6px 0;
+    color: var(--primary-dark);
+  }
+
+  .message-card .field-list .field strong {
+    color: var(--text);
+    margin-right: 12px;
+    display: inline-block;
+    min-width: 200px;
+  }
+
+  .compare-card {
+    border-radius: 10px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+
+  .compare-card.allowed {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #6ee7b7;
+  }
+
+  .compare-card.forbidden {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #fca5a5;
+  }
+
+  .compare-card h3 {
+    margin-bottom: 12px;
+    font-size: 17px;
+    border-left: none;
+    padding-left: 0;
+    margin-top: 0;
+  }
+
+  .compare-card.allowed h3 { color: var(--success); }
+  .compare-card.forbidden h3 { color: var(--danger); }
+
+  .compare-card .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .compare-card.allowed .tag { background: var(--success); color: white; }
+  .compare-card.forbidden .tag { background: var(--danger); color: white; }
+
+  .compare-card ul { list-style: none; margin-top: 8px; }
+
+  .compare-card ul li {
+    padding: 4px 0;
+    padding-left: 20px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .compare-card.allowed ul li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  .compare-card.forbidden ul li::before {
+    content: "✗";
+    position: absolute;
+    left: 0;
+    color: var(--danger);
+    font-weight: 700;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+  }
+  .pill.danger { background: var(--danger); color: white; }
+  .pill.success { background: var(--success); color: white; }
+  .pill.warning { background: var(--warning); color: white; }
+  .pill.info { background: var(--info); color: white; }
+  .pill.primary { background: var(--primary); color: white; }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 40px;
+    padding: 20px;
+  }
+
+  .gates-banner {
+    background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+    color: white;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .gates-banner .icon {
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .gates-banner h4 { font-size: 18px; margin-bottom: 4px; }
+  .gates-banner p { font-size: 14px; opacity: 0.95; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="badge">Functional Requirement</span>
+  <h1>FR12 – Deviation block support message eligibility</h1>
+  <p>Ha egy elfogadott blokk creator-je nem a creator-order top entry-je (deviating candidate), a modul kiértékeli, hogy a lokális node jogosult-e támogatni az eltérést — és ha igen, signed support üzenetet ad vissza a caller-nek (radio layer-en továbbítható).</p>
+</header>
+
+<div class="tldr">
+  <h2>Egy mondatban</h2>
+  <p>Az FR12 a <strong>deviation support üzenet</strong> generálási szabálya: ha az elfogadott blokk creator-je deviating (nem top entry), és a lokális node 4 egymást követő eligibility kapun (grace-period, active-node, deterministic subgroup, non-conflict) átmegy, akkor signed support üzenet kerül a response-ba. A support üzenet önmagában <strong>nem</strong> változtatja az aktív lánc kiválasztást — csak a későbbi FR28–FR27 approval evidence block teszi competitivá a deviation-bearing branch-ot.</p>
+</div>
+
+<section>
+  <h2><span class="step">1</span>Mi a "deviating candidate"?</h2>
+  <p class="lead">A creator-order az aktív vote state alapján rangsorolt sorrend, amelyben a node-ok a következő blokkokat hozzák létre. A "top entry" a sorrend első helye — minden más rang alatti creator deviating.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph LR
+    Co[Creator-order<br/>vote-state szerint]:::root
+    Co --> R1[Rank 1<br/>top entry]:::top
+    Co --> R2[Rank 2<br/>deviating]:::dev
+    Co --> R3[Rank 3<br/>deviating]:::dev
+    Co --> Rn[Rank N<br/>deviating]:::dev
+
+    R1 -.normál creator.-> Block1[Block create]:::block
+    R2 -.deviating creator.-> Block2[Deviation block]:::block
+
+    Block2 -->|FR12 trigger| Eval[Support eligibility<br/>evaluáció]:::fr12
+
+    classDef root fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+    classDef top fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef dev fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef block fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef fr12 fill:#f3e8ff,stroke:#7c3aed,stroke-width:3px
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Miért fontos a deviation?</h4>
+    <p>A creator-order normál esetben a rank 1 entry-jét várja a következő blokk létrehozására. Ha ez a node nem hoz létre blokkot időben (pl. offline), a többi node deviating candidate-ekkel folytathatja — de ehhez <strong>elegendő support</strong> kell, hogy a deviation-bearing branch competitív legyen az FR21 retained-branch comparisonben.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">2</span>Alapfeltételek a kiértékelés előtt</h2>
+  <p class="lead">Az FR12 csak akkor fut, ha az alábbi 3 alapfeltétel mindegyike teljesül a beadott blokkra.</p>
+
+  <div class="grid-3">
+    <div class="precond-card">
+      <span class="precond-icon">📦</span>
+      <h4>Strukturálisan parsolható</h4>
+      <p>A blokk byte-jai megfelelnek a payload schema-nak (FR9 Tier 1 átment).</p>
+    </div>
+    <div class="precond-card">
+      <span class="precond-icon">🔗</span>
+      <h4>Connected</h4>
+      <p>Az ancestry resolved az aktív lánchoz (FR9 Tier 2 átment).</p>
+    </div>
+    <div class="precond-card">
+      <span class="precond-icon">🔐</span>
+      <h4>Signature-verified</h4>
+      <p>A creator signature érvényes (a creator pubkey ellen).</p>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h4>Plus: deviating candidate</h4>
+    <p>Csak akkor fut FR12 evaluáció, ha a creator <strong>nem</strong> a current creator-order top entry-je. A normál (top entry creator-jű) blokkokra nincs FR12 — mert nincs is deviation, amit támogatni kéne.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">3</span>A 4 eligibility kapu</h2>
+  <p class="lead">Mind a 4 feltételnek <strong>egyszerre</strong> teljesülnie kell ahhoz, hogy a modul support üzenetet adjon vissza.</p>
+
+  <div class="gates-banner">
+    <span class="icon">🎯</span>
+    <div>
+      <h4>4 eligibility kapu — ADR-015</h4>
+      <p>Egyetlen kapu bukása = nincs support üzenet, és nincs reason code (minimal-response konvenció).</p>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="eligibility-card e1">
+      <span class="num">1</span>
+      <h3>Grace-period eligibility</h3>
+      <p>A creator a current grace-period expansion window által admittált eligible-creator setbe tartozik (Algorithm 5).</p>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Ha az expansion window még nem érte el a creator rank-jét, nincs support üzenet.</p>
+    </div>
+    <div class="eligibility-card e2">
+      <span class="num">2</span>
+      <h3>Active-node membership</h3>
+      <p>A lokális node maga is az <strong>aktív set A</strong>-ban van (ADR-015 szerint).</p>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">A: a current active snake_chain-ben legalább egy blokk vagy tranzakció creator-je.</p>
+    </div>
+    <div class="eligibility-card e3">
+      <span class="num">3</span>
+      <h3>Deterministic subgroup membership</h3>
+      <p>A lokális node <code>node_value</code>-je az <code>m</code> legkisebb érték között van A-ban.</p>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">node_value = ADR-015 hash alapján <code>seed</code>-ből.</p>
+    </div>
+    <div class="eligibility-card e4">
+      <span class="num">4</span>
+      <h3>Non-conflict</h3>
+      <p>A lokális node nem adott ki korábban support üzenetet <strong>másik</strong> deviating candidate-re ugyanazon <code>proposed_sequence</code>-en, ugyanazon <code>proposer</code>-rel.</p>
+    </div>
+    <div class="eligibility-card e5">
+      <span class="num">5</span>
+      <h3>Replay-completion</h3>
+      <p>Minden esedékes <code>snake_chain</code> essential-state replay obligáció <strong>már teljesítve</strong> van a lokális active chain-en — a tail blokk <em>nem</em> replay-pending (FR48 chain-config / FR50 balance / FR51 UTXO carry-forward).</p>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">A supporter chain state-jét csak akkor szabad signature-rel commit-olni, ha a tail-window struktúrálisan zárt (snake_chain preservation érvényesül).</p>
+    </div>
+  </div>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart TD
+    Recv([Block elfogadva intake-en<br/>FR10 Accepted-new]) --> Q1{Creator nem a<br/>top creator-order?}
+    Q1 -->|nem| NoOp[Nem deviating —<br/>nincs FR12 evaluáció]:::noop
+    Q1 -->|igen, deviating| Q2{Strukturálisan<br/>parseable +<br/>connected +<br/>signature-verified?}
+    Q2 -->|nem| NoOp
+    Q2 -->|igen| E1{1. Grace-period<br/>expansion window<br/>elérte a rank-et?}
+    E1 -->|nem| NoSig[Nincs support<br/>üzenet — silent]:::silent
+    E1 -->|igen| E2{2. Local node<br/>az aktív set A-ban?}
+    E2 -->|nem| NoSig
+    E2 -->|igen| E3{3. node_value<br/>m legkisebb<br/>között A-ban?}
+    E3 -->|nem| NoSig
+    E3 -->|igen| E4{4. Nem konfliktusos<br/>már kiadott support<br/>azonos proposed_sequence?}
+    E4 -->|nem| NoSig
+    E4 -->|igen| E5{5. Tail blokk<br/>replay-completion<br/>teljesítve?}
+    E5 -->|nem| NoSig
+    E5 -->|igen| Sig[Signed support üzenet<br/>caller-nek]:::sig
+
+    classDef noop fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px
+    classDef silent fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef sig fill:#dcfce7,stroke:#10b981,stroke-width:3px
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">4</span>A deterministic subgroup membership formula</h2>
+  <p class="lead">A 3. kapu (deterministic subgroup) ADR-015 alapú determinisztikus kiválasztást használ — minden node ugyanúgy számítja, így a globálisan konzisztens supporter-szubgrupp képződik.</p>
+
+  <h3>Konkrét képletek (PRD-szintű, ADR-015-tel egyező)</h3>
+  <div class="formula-box">
+    <strong>Active set:</strong> A = { node n : n az aktív snake_chain-en legalább egy block vagy transaction creator-ja }<br/>
+    <br/>
+    <strong>Seed:</strong> seed = H(snake_chain_tail_hash ‖ proposer_node_id ‖ proposed_sequence)<br/>
+    <br/>
+    <strong>Per-node ordering key:</strong> node_value(n) = ( H(seed ‖ node_id(n)) mod 2³² ) · 2³² + node_id(n)<br/>
+    <br/>
+    <strong>Subgroup size:</strong> m = min(2 · required_support − 1, |A|)<br/>
+    <br/>
+    <strong>Subgroup membership:</strong> a subgroup az A azon m node-ja, akiknek <code>node_value</code> a legkisebb. A lokális node akkor eligible, ha az ő <code>node_value</code>-je is a m legkisebb között van.
+  </div>
+
+  <div class="info-box">
+    <h4>Determinisztikus szelekció</h4>
+    <p>Az <code>snake_chain_tail_hash</code> és A egyaránt a lokális aktív lánc szerint <strong>az evaluáció pillanatában</strong> oldódnak fel. Mivel mindkét érték determinisztikus + minden node ugyanazt használja, a teljes hálózat <strong>ugyanarra</strong> az <code>m</code>-méretű subgroup-ra konvergál — anélkül, hogy a node-ok kommunikálnának egymással.</p>
+  </div>
+
+  <div class="warning-box">
+    <h4>Miért <code>2 · required_support − 1</code>?</h4>
+    <p>Ennyi node kéne, hogy garantáltan elérhető legyen <code>required_support</code> érvényes support — még ha néhány supporter offline is, vagy nem tud időben válaszolni. A <code>min(..., |A|)</code> védi az aktív set kicsi méreténél: nem lehet több supportert várni, mint amennyi node az aktív setben van.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">5</span>Mit tartalmaz a support üzenet?</h2>
+  <p class="lead">A 4 kapu sikeres átengedése után a modul a caller-nek (block-intake outcome-ban) signed support üzenetet ad vissza.</p>
+
+  <div class="message-card">
+    <h4>📨 Support message canonical content</h4>
+    <div class="field-list">
+      <div class="field"><strong>proposer:</strong> a deviating creator node_id-je</div>
+      <div class="field"><strong>proposed_sequence:</strong> a deviation block sequence-e</div>
+      <div class="field"><strong>deviating_block_hash:</strong> a deviation block hash-e</div>
+    </div>
+    <p style="text-align: center; margin-top: 14px; font-size: 13px; color: var(--text-soft);">⬇</p>
+    <div class="field-list" style="margin-top: 10px;">
+      <div class="field"><strong>signature:</strong> local_node aláírása<br/>a fenti canonical bytes-okon</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>Felelősségek elhatárolása</h4>
+    <p>A blockchain modul <strong>csak előállítja</strong> az aláírt support üzenetet. A radio layer feladata ezt a deviation block proposer-jének címezve továbbítani — a tényleges hálózati transport a modul kompetenciáján kívül van.</p>
+  </div>
+
+  <h3>Mi történik bukás esetén?</h3>
+  <p style="color: var(--text-soft); font-size: 14px;">Ha bármely 4 eligibility kapu bukik:</p>
+  <ul style="font-size: 14px; color: var(--text-soft); padding-left: 24px; margin-top: 8px;">
+    <li>Nincs support üzenet</li>
+    <li>Nincs reason code a caller-nek (FR10 minimal-response konvenció)</li>
+    <li>A blokk-intake klasszifikációs kimenet (Accepted-new) <em>változatlan</em> — csak a kiegészítő support payload marad ki</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="step">6</span>Mi NEM változik a support üzenettől?</h2>
+  <p class="lead">A support üzenet kiadása <strong>önmagában</strong> nem alterálja az aktív lánc kiválasztást vagy a branch value-t. Ez kritikus szétválasztás.</p>
+
+  <div class="quote">
+    "Issuing a support message shall not by itself alter active-chain selection or branch value."
+  </div>
+
+  <div class="grid-2">
+    <div class="compare-card forbidden">
+      <span class="tag">NEM teszi a support üzenet</span>
+      <h3>Mit NEM változtat</h3>
+      <ul>
+        <li>NEM teszi az aktív láncot a deviation-bearing branch-ra</li>
+        <li>NEM növeli a branch value-t (FR21 alatt)</li>
+        <li>NEM teszi a deviation-bearing branch-ot competitivá önmagában</li>
+        <li>NEM helyettesíti az approval evidence block-ot (FR28–FR27)</li>
+      </ul>
+    </div>
+    <div class="compare-card allowed">
+      <span class="tag">FR45 / FR27 hatáskör</span>
+      <h3>Mi történhet függetlenül</h3>
+      <ul>
+        <li>Lokálisan létrehozott deviation block <strong>kiterjesztheti</strong> az aktuális aktív láncot (FR45)</li>
+        <li>Frissítheti az aktív lánc state-et (FR27)</li>
+        <li>De: FR21 alatt branch-value-weaker marad korábbi normál branch-nél, amíg approval evidence nem érkezik</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h4>Két különálló folyamat</h4>
+    <p>A <strong>support üzenetek gyűjtése</strong> (FR12 kibocsátás + radio layer disztribúció) és az <strong>aktív lánc state változás</strong> (FR45 / FR27) párhuzamosan, de <em>egymástól függetlenül</em> haladnak. A két ág akkor kapcsolódik össze, amikor az approval evidence block (FR28–FR27) létrejön és az aktív láncon megjelenik — ez a mechanizmus teszi competitivá a deviation branch-ot az FR21 retained-branch comparisonben.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">7</span>Evidence block <code>supporter_vote_sum</code> képlet</h2>
+  <p class="lead">Bár az FR12 a támogatók oldali eligibility-re fókuszál, az evidence block (FR28) <code>supporter_vote_sum</code> mezőjének zárt-képletű számítását is itt definiáljuk normatívan, mert kulcsfontosságú biztonsági garanciát hordoz.</p>
+
+  <div class="formula-box">
+    supporter_vote_sum = (m / 2 + 1) · deviance_creator_vote + original_creator_vote<br/>
+    <span style="font-size: 12px;">(m / 2 egész osztás)</span><br/>
+    <br/>
+    <strong>m</strong>: subgroup mérete = min(2 · required_support − 1, |A|)<br/>
+    <strong>deviance_creator_vote</strong>: a deviation block creator <code>vote_count</code> értéke a candidate chain-en a <code>proposed_sequence − 1</code> ponton<br/>
+    <strong>original_creator_vote</strong>: a deviation hiányában a creator-order top entry-jének <code>vote_count</code> értéke ugyanott (azé, akit a deviation félreállított)
+  </div>
+
+  <div class="success-box">
+    <h4>Biztonsági következmény (a) — Forward dominance</h4>
+    <p>A deviation-bearing branch deviation-pontnál vett összesített hozzájárulása: <code>deviance_creator_vote + supporter_vote_sum = (m / 2 + 2) · deviance_creator_vote + original_creator_vote</code>, ami szigorúan nagyobb a normál ág ugyanazon sequence-én vett <code>original_creator_vote</code>-nál (mert <code>deviance_creator_vote ≥ 1</code> regisztrált node-ra és <code>m / 2 + 2 ≥ 2</code> bármely nem-üres subgroup-ra).</p>
+    <p style="margin-top: 8px;"><strong>Következmény:</strong> egy később pótolt normál-ági blokk ugyanazon sequence-én NEM tudja retroaktívan visszaszorítani a deviation-bearing branch-et az FR21 branch-value rule alatt. A választás stabil.</p>
+  </div>
+
+  <div class="success-box">
+    <h4>Biztonsági következmény (b) — Nincs proposer-kontrollált value drift</h4>
+    <p>A képlet <em>kizárólag</em> <code>m</code>-től, <code>deviance_creator_vote</code>-tól és <code>original_creator_vote</code>-tól függ — mind a candidate chain által <code>proposed_sequence − 1</code> ponton fixált értékek. A proposer így <strong>nem tud</strong> különböző értékű deviation continuation-okat előállítani azzal játszva, hogy melyik subgroup-eligible aláíró kerül be az aggregated evidence-be (a <code>required_support</code> küszöb fölött).</p>
+    <p style="margin-top: 8px;">A multiplier <code>(m / 2 + 1)</code> egy fix érték a subgroup-méret alapján; a támogatók aktuális vote-ja <em>nem</em> csordogál bele a végső supporter_vote_sum-ba.</p>
+  </div>
+
+  <div class="info-box">
+    <h4>Validáció (FR9 Tier 3)</h4>
+    <p>Más node-ok autoritatívan újraszámolják ezt a képletet a candidate chain-en a chain-switch reconciliation vagy processing-pass alatt, és összehasonlítják a recorded <code>supporter_vote_sum</code>-mal — eltérés esetén az evidence block érvénytelen (FR5 deletion-and-reversion).</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">8</span>Az approval evidence block szerepe</h2>
+  <p class="lead">Az FR12 csak a <em>support üzenet kibocsátását</em> definiálja. A teljes deviation-flow lezárásához az approval evidence block (FR28–FR27) szükséges.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+sequenceDiagram
+    participant Prop as Proposer<br/>(deviating creator)
+    participant Net as Network peers<br/>(eligible supporters)
+    participant Active as Active chain
+
+    Note over Prop: Deviation block created
+    Prop->>Net: deviation block broadcast
+    Net->>Net: FR12 evaluáció<br/>(4 eligibility kapu)
+    Net->>Prop: signed support messages<br/>(eligible supporters from)
+    Note over Prop: Aggregate signatures
+    Prop->>Active: Approval evidence block<br/>(FR28 / payload_type=4)
+    Note over Active: FR21 branch-value<br/>recompute<br/>→ deviation branch<br/>now competitive
+    </div>
+  </div>
+
+  <div class="success-box">
+    <h4>Az FR12-FR27 lánc</h4>
+    <p>• <strong>FR12</strong>: minden eligible supporter signed support-ot generál</p>
+    <p>• <strong>FR28</strong>: a proposer aggregálja a support-okat egy approval evidence block-ba</p>
+    <p>• <strong>FR27</strong>: az evidence block beépül az aktív láncba</p>
+    <p>• <strong>FR27</strong>: replay-precedence ordering biztosítja a helyes integrációt</p>
+    <p>• <strong>FR21</strong>: branch-value recompute, deviation branch competitivvá válik retained-branch comparison-ben</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">9</span>Összefoglaló — FR12 a teljes deviation flow-ban</h2>
+  <p class="lead">Az FR12 helye a deviation block életciklusában:</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph TB
+    DC([Deviation block érkezik]):::input
+    DC --> FR10[FR10 intake<br/>Accepted-new]:::fr
+    FR10 --> FR9[FR9 staged<br/>validation]:::fr
+    FR9 --> Q{Creator deviating<br/>+ parseable + connected<br/>+ signature-verified?}
+    Q -->|nem| Skip[FR12 nem fut]:::skip
+    Q -->|igen| FR12[FR12 evaluáció<br/>4 eligibility kapu]:::fr12
+
+    FR12 --> G1[1. Grace-period]:::gate
+    FR12 --> G2[2. Active-node]:::gate
+    FR12 --> G3[3. Subgroup]:::gate
+    FR12 --> G4[4. Non-conflict]:::gate
+    FR12 --> G5[5. Replay-completion]:::gate
+
+    G1 --> All{Mind 4 ok?}
+    G2 --> All
+    G3 --> All
+    G4 --> All
+
+    All -->|nem| NoSig[Silent: nincs<br/>support üzenet]:::silent
+    All -->|igen| Sig[Signed support<br/>üzenet]:::sig
+
+    Sig --> Radio[Radio layer<br/>továbbítja proposer-nek]:::transport
+    Radio --> Aggr[Proposer aggregálja<br/>support-okat]:::transport
+    Aggr --> FR28[FR28 approval<br/>evidence block]:::fr30
+    FR28 --> FR21[FR21 branch-value<br/>recompute]:::fr30
+
+    classDef input fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef fr fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef fr12 fill:#f3e8ff,stroke:#7c3aed,stroke-width:3px
+    classDef skip fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px
+    classDef gate fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+    classDef silent fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef sig fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    classDef transport fill:#cffafe,stroke:#0891b2,stroke-width:2px
+    classDef fr30 fill:#fce7f3,stroke:#db2777,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="key-points">
+    <h3>FR12 lényege egy oldalban</h3>
+    <ul>
+      <li><strong>Trigger</strong>: deviating candidate (creator nem top creator-order) + parseable + connected + signature-verified.</li>
+      <li><strong>4 eligibility kapu mind ki kell hogy teljesüljön</strong>: grace-period, active-node, deterministic subgroup, non-conflict.</li>
+      <li><strong>Deterministic subgroup membership</strong>: <code>node_value</code> az <code>m = min(2·required_support − 1, |A|)</code> legkisebb között A-ban.</li>
+      <li><strong>seed</strong>: <code>H(snake_chain_tail_hash ‖ proposer_node_id ‖ proposed_sequence)</code> — az evaluáció pillanatában lokálisan resolved.</li>
+      <li><strong>Non-conflict</strong>: nincs konkurens support korábban kiadott más deviating candidate-re ugyanazon <code>proposed_sequence</code>-en.</li>
+      <li><strong>Replay-completion</strong>: minden esedékes snake_chain essential-state replay obligáció (FR48 / FR50 / FR51) már teljesítve van — a tail blokk nem replay-pending.</li>
+      <li><strong>Support üzenet tartalma</strong>: <code>(proposer, proposed_sequence, deviating_block_hash)</code> + local node signature.</li>
+      <li><strong>Bukás silent</strong>: nincs reason code, FR10 minimal-response konvenció.</li>
+      <li><strong>Önmagában nem aktivizálja a deviation branch-ot</strong>: FR21 branch-value nem változik.</li>
+      <li><strong>Aktív lánc state változás</strong>: FR45 / FR27 függetlenül történhet, de approval-less branch továbbra is FR21 alatt weaker.</li>
+      <li><strong>Approval evidence block (FR28–FR27)</strong> teszi a deviation branch-ot competitivvá retained-branch comparison-ben.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Forrás: <code>_bmad-output/planning-artifacts/prd.md</code> · Functional Requirement FR12 · MoonBlokz Blockchain Module
+</footer>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#f3e8ff',
+      primaryTextColor: '#1e293b',
+      primaryBorderColor: '#7c3aed',
+      lineColor: '#64748b',
+      secondaryColor: '#fef3c7',
+      tertiaryColor: '#f1f5f9',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    },
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { useMaxWidth: true, mirrorActors: false },
+    state: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

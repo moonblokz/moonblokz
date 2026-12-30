@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MoonBlokz — A Reader's Guide for Engineers</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg-page: #f7f5ef;
+    --bg-card: #ffffff;
+    --bg-soft: #efece4;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #7c3aed;
+    --accent-soft: #f3eaff;
+    --success: #15803d;
+    --warning: #b45309;
+    --danger: #b91c1c;
+    --text: #111827;
+    --text-soft: #374151;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --code-bg: #f1f1ee;
+    --note: #2563eb;
+    --note-bg: #eef4ff;
+    --warn: #b45309;
+    --warn-bg: #fff7ed;
+    --idea: #15803d;
+    --idea-bg: #ecfdf5;
+    --aside: #6b7280;
+    --aside-bg: #f3f4f6;
+    --link: #1d4ed8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Source Serif Pro", serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 17px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    max-width: 1280px;
+    margin: 0 auto;
+    gap: 0;
+  }
+
+  aside.toc {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px 18px 32px 24px;
+    border-right: 1px solid var(--border);
+    background: var(--bg-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  aside.toc h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  aside.toc ol {
+    list-style: none;
+    counter-reset: chap;
+  }
+
+  aside.toc ol > li {
+    counter-increment: chap;
+    margin-bottom: 6px;
+  }
+
+  aside.toc ol > li > a::before {
+    content: counter(chap) ". ";
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  aside.toc a {
+    color: var(--text-soft);
+    text-decoration: none;
+    display: block;
+    padding: 4px 6px;
+    border-radius: 4px;
+  }
+
+  aside.toc a:hover {
+    background: rgba(37, 99, 235, 0.08);
+    color: var(--primary-dark);
+  }
+
+  aside.toc .toc-front a::before { content: ""; }
+  aside.toc .toc-front { counter-reset: chap 0; list-style: none; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+  main {
+    padding: 48px 56px 96px 56px;
+    max-width: 880px;
+    background: var(--bg-card);
+    border-left: 1px solid var(--border);
+  }
+
+  /* Title page */
+  .title-page {
+    background: linear-gradient(135deg, #1e3a8a 0%, #6d28d9 60%, #be185d 100%);
+    color: white;
+    padding: 80px 56px;
+    margin: -48px -56px 48px -56px;
+    border-bottom: 1px solid var(--border);
+  }
+  .title-page .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .title-page h1 {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 18px;
+    letter-spacing: -0.02em;
+  }
+  .title-page p.tagline {
+    font-size: 22px;
+    opacity: 0.95;
+    max-width: 640px;
+    line-height: 1.45;
+    font-style: italic;
+  }
+  .title-page .meta {
+    margin-top: 36px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    opacity: 0.8;
+    letter-spacing: 0.5px;
+  }
+
+  /* Chapters */
+  section.chapter {
+    padding: 48px 0 32px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  section.chapter:last-of-type { border-bottom: none; }
+
+  .chapter-num {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--primary);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  h1.chapter-title {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 18px;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .chapter-lede {
+    font-size: 19px;
+    color: var(--text-soft);
+    margin-bottom: 32px;
+    font-style: italic;
+    line-height: 1.55;
+    border-left: 3px solid var(--accent);
+    padding-left: 18px;
+  }
+
+  h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 14px 0;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  h3 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 26px 0 10px 0;
+    color: var(--text);
+  }
+
+  p { margin-bottom: 16px; }
+
+  ul, ol {
+    margin: 0 0 18px 28px;
+  }
+  ul li, ol li { margin-bottom: 6px; }
+
+  a { color: var(--link); text-decoration: none; border-bottom: 1px dotted var(--link); }
+  a:hover { color: var(--primary-dark); border-bottom-style: solid; }
+
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+    color: var(--text);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border-radius: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+  }
+
+  pre code { background: none; padding: 0; }
+
+  /* Callouts */
+  .callout {
+    border-radius: 10px;
+    padding: 18px 22px 14px 22px;
+    margin: 24px 0;
+    border-left: 4px solid var(--note);
+    background: var(--note-bg);
+  }
+  .callout .callout-label {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--note);
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  .callout.warn .callout-label { color: var(--warn); }
+  .callout.idea { border-left-color: var(--idea); background: var(--idea-bg); }
+  .callout.idea .callout-label { color: var(--idea); }
+  .callout.aside { border-left-color: var(--aside); background: var(--aside-bg); }
+  .callout.aside .callout-label { color: var(--aside); }
+
+  /* Diagrams */
+  .figure {
+    background: #fafaf6;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 18px 12px 18px;
+    margin: 28px 0 32px 0;
+  }
+  .figure .mermaid { background: transparent; text-align: center; overflow-x: auto; }
+  .figure figcaption {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 14px;
+    font-style: italic;
+  }
+
+  /* Comparison table */
+  table.compare {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0 28px 0;
+    font-size: 15px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  table.compare th, table.compare td {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.compare thead th {
+    background: var(--bg-soft);
+    font-weight: 700;
+  }
+  table.compare tbody tr:nth-child(even) td { background: var(--bg-soft); }
+
+  /* Term list (glossary) */
+  dl.glossary { margin-bottom: 32px; }
+  dl.glossary dt {
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin-top: 16px;
+    margin-bottom: 4px;
+  }
+  dl.glossary dd { margin-left: 0; color: var(--text-soft); }
+
+  /* Inline SVG container */
+  .svg-figure {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.toc {
+      position: static;
+      height: auto;
+      max-height: none;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    main { padding: 32px 24px 64px 24px; border-left: none; }
+    .title-page { margin: -32px -24px 32px -24px; padding: 56px 24px; }
+    .title-page h1 { font-size: 36px; }
+    .title-page p.tagline { font-size: 18px; }
+    h1.chapter-title { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="toc">
+  <h2>Contents</h2>
+  <ul class="toc-front">
+    <li><a href="#cover">Cover</a></li>
+    <li><a href="#preface">Preface</a></li>
+    <li><a href="#how-to-read">How to read this book</a></li>
+  </ul>
+  <ol>
+    <li><a href="#ch1">A Blockchain for the Edge</a></li>
+    <li><a href="#ch2">Where Would You Use This?</a></li>
+    <li><a href="#ch3">Blockchain in 10 Minutes</a></li>
+    <li><a href="#ch4">System Architecture at a Glance</a></li>
+    <li><a href="#ch5">The Radio Layer</a></li>
+    <li><a href="#ch6">The Blockchain Layer</a></li>
+    <li><a href="#ch7">The Crypto Layer</a></li>
+    <li><a href="#ch8">The Storage Layer</a></li>
+    <li><a href="#ch9">Field Testing &amp; Telemetry</a></li>
+    <li><a href="#ch10">The Simulator</a></li>
+    <li><a href="#ch11">Hardware &amp; Deployment</a></li>
+    <li><a href="#ch12">A Day in the Life of a Transaction</a></li>
+    <li><a href="#ch13">Limits &amp; Open Questions</a></li>
+  </ol>
+  <ul class="toc-front" style="margin-top: 16px; border-top: 1px solid var(--border); border-bottom: none; padding-top: 12px;">
+    <li><a href="#glossary">Appendix A · Glossary</a></li>
+    <li><a href="#further-reading">Appendix B · Further Reading</a></li>
+  </ul>
+</aside>
+
+<main>
+
+<!-- ======================== COVER ======================== -->
+<section id="cover" class="title-page">
+  <div class="badge">A Reader's Guide</div>
+  <h1>MoonBlokz</h1>
+  <p class="tagline">A hyper-local blockchain for places where the internet ends and the radio mesh begins. An introduction for engineers who haven't lived in the blockchain rabbit hole.</p>
+  <div class="meta">~50 pages · For IT professionals new to blockchain · Based on the MoonBlokz knowledge base</div>
+</section>
+
+<!-- ======================== PREFACE ======================== -->
+<section id="preface" class="chapter">
+  <div class="chapter-num">Preface</div>
+  <h1 class="chapter-title">Why this book exists</h1>
+  <p class="chapter-lede">Most blockchain literature assumes you have a fast, always-on internet connection and a couple of GPUs to spare. MoonBlokz starts somewhere else entirely — on a microcontroller, on a rooftop, talking to its neighbours over a slow radio link. This book is a guided tour of what that means in practice.</p>
+
+  <p>If you've worked in IT for a while, you almost certainly have a working mental model of <em>distributed systems</em>: messages, queues, retries, eventual consistency, leader election. You probably also have a hazy mental model of <em>blockchain</em> — something about Bitcoin, ledgers, and a lot of energy. What you may not have is a feeling for what happens when those two worlds collide on hardware that costs less than a sandwich and runs in environments where the nearest cell tower is twenty kilometres away.</p>
+
+  <p>MoonBlokz is the result of taking that collision seriously. It is not a "blockchain for IoT" marketing slide. It is an honest engineering attempt to answer one specific question: <strong>can a blockchain-based local economy actually function on small radios in places where the internet is missing or unreliable?</strong> The MoonBlokz team's answer is "yes, with care, and here are the design decisions that make it possible." This book is a long, friendly walkthrough of those decisions.</p>
+
+  <p>You won't find API tables, code listings beyond a handful of illustrative snippets, or a tutorial that builds a node from scratch. You will find diagrams, analogies that lean on things you already know (TCP/IP, Git, message queues, RAFT, flash filesystems), and a deliberate effort to explain the <em>why</em> behind each piece, not only the <em>what</em>.</p>
+
+  <h2 id="how-to-read">How to read this book</h2>
+  <p>The chapters are arranged so the early ones build vocabulary and the later ones use it. If you're a blockchain novice, start at the beginning. If you already know what a UTXO is, you can skim chapters 1 to 3 and dive into the architecture from chapter 4 onwards. The glossary at the back is meant to be flipped to whenever an unfamiliar term lands — it is not a final exam, just a safety net.</p>
+
+  <p>Three callout styles appear throughout the book:</p>
+
+  <div class="callout idea"><div class="callout-label">💡 Key idea</div><p>The handful of things you should walk away remembering, even if everything else fades.</p></div>
+
+  <div class="callout warn"><div class="callout-label">⚠️ Caveat</div><p>Important boundaries, intentional limits, or places where MoonBlokz explicitly does <em>not</em> solve a problem.</p></div>
+
+  <div class="callout aside"><div class="callout-label">📖 Aside</div><p>Background context, analogies, or fun-but-skippable details that round out the picture.</p></div>
+
+  <p>The diagrams are rendered with Mermaid; they should look reasonable on any modern browser, including offline. If something doesn't render, refresh the page or check your CDN access — there are no other external dependencies.</p>
+
+  <p>One last note before we begin. This is a <em>concept</em> book. It tries to be faithful to the current MoonBlokz design as captured in the project's knowledge base, but it deliberately stops short of claiming to be a specification. Anywhere a topic is "open" or "still evolving" in the source material, this book says so rather than inventing details.</p>
+</section>
+
+<!-- ======================== CHAPTER 1 ======================== -->
+<section id="ch1" class="chapter">
+  <div class="chapter-num">Chapter 1</div>
+  <h1 class="chapter-title">A Blockchain for the Edge</h1>
+  <p class="chapter-lede">Bitcoin and Ethereum take the internet for granted. MoonBlokz can't afford to. Once that single assumption changes, almost every design choice has to be revisited — and that's exactly the journey this book is about.</p>
+
+  <h2>The hidden assumption</h2>
+  <p>Every mainstream blockchain you've heard of relies on something most engineers stop noticing: a <strong>fast, globally available, low-latency communications substrate</strong>. We call it "the internet". Nodes gossip blocks across continents in milliseconds. Wallets reach exchanges via HTTPS. Smart contracts query oracles over public APIs. The blockchain layer pretends to be decentralised, but the <em>transport</em> underneath it is one of the most centralised, expensive, and politically contested pieces of infrastructure on the planet.</p>
+
+  <p>That's fine when you're settling international payments or running DeFi. It is not fine when you want to coordinate work on a remote construction site, run a backup local payment network when a city's banking system is degraded, or imagine swarms of small autonomous devices in places where there is no internet at all.</p>
+
+  <p>MoonBlokz starts from a deliberately different assumption: <strong>the internet might not be there.</strong> The radios might be slow. The nodes might be tiny. Some of them might be unreachable for hours or days. And the design has to keep working anyway.</p>
+
+  <div class="callout idea">
+    <div class="callout-label">💡 Key idea</div>
+    <p>MoonBlokz is not "a smaller blockchain". It is a blockchain whose <em>operating environment</em> is fundamentally different — and that difference forces a rethink of nearly every layer.</p>
+  </div>
+
+  <h2>What "DePIN" means here</h2>
+  <p>DePIN is shorthand for <em>Decentralised Physical Infrastructure Network</em>. The name has been overloaded with marketing in the broader crypto space, but the kernel of the idea is useful: a community of independent operators contributes physical hardware (sensors, radios, storage, compute) and the network rewards them via on-chain incentives. MoonBlokz fits that pattern, but its physical infrastructure is unusually modest. It is a mesh of tiny radios — typically LoRa-class transceivers attached to a microcontroller — coordinating economic activity in a small geographic region.</p>
+
+  <p>The "hyper-local" part of the description matters. MoonBlokz is not aiming to be one global ledger that everyone in the world shares. It is aiming to support <em>many independent local ledgers</em>, each one serving the participants that can actually reach each other over radio.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart LR
+  subgraph Mainstream["Mainstream blockchain"]
+    direction TB
+    n1[Node] -- internet --> n2[Node]
+    n2 -- internet --> n3[Node]
+    n3 -- internet --> n4[Node]
+    cloud((Global<br/>internet))
+    n1 --- cloud
+    n2 --- cloud
+    n3 --- cloud
+    n4 --- cloud
+  end
+  subgraph MB["MoonBlokz"]
+    direction TB
+    m1((Node)) -- LoRa --> m2((Node))
+    m2 -- LoRa --> m3((Node))
+    m3 -- LoRa --> m4((Node))
+    m1 -- LoRa --> m5((Node))
+    m5 -- LoRa --> m4
+  end
+  </div>
+  <figcaption>Two very different communication substrates. On the left, a globally connected mesh assumes the internet is the floor. On the right, MoonBlokz assumes only that radios within a few kilometres of each other can sometimes hear one another.</figcaption>
+  </div>
+
+  <h2>What &ldquo;the edge&rdquo; really looks like</h2>
+  <p>If you live in a comfortable city, "edge" probably means a content-delivery POP or a wifi-connected camera. In MoonBlokz, the edge is harsher. It looks like:</p>
+  <ul>
+    <li>A <strong>microcontroller</strong> with on the order of 264 KB of RAM and a few MB of flash.</li>
+    <li>A <strong>LoRa-class radio</strong> that sends a few hundred bytes at a time, sometimes succeeds, often doesn't, and burns precious airtime when it does.</li>
+    <li>An <strong>environment</strong> where there may be no GPS, no NTP, no reliable wall-clock time, and definitely no centralised coordinator telling everyone what to do next.</li>
+    <li>A power budget where every milliamp matters and every unnecessary radio transmission is a small theft from someone else's battery.</li>
+  </ul>
+
+  <p>If you've ever shipped firmware, you know this is not the same problem domain as deploying a Kubernetes cluster. You can't just throw more memory at a bug. You can't enable verbose logging "just for now". And you certainly can't add a retry-with-exponential-backoff loop without thinking carefully about what you're using up.</p>
+
+  <h2>The constraint pyramid</h2>
+  <p>Almost every interesting decision in MoonBlokz comes back to a small stack of physical limits. They form a kind of pyramid: each layer constrains what the layer above can pretend.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart TB
+  airtime[Airtime &mdash; LoRa is half-duplex, regulated, and slow<br/><i>seconds per kB, not megabytes per second</i>]
+  ram[RAM &mdash; ~264 KB on the prototype<br/><i>bounded queues, no heap heroics</i>]
+  flash[Flash &mdash; a few MB and wear-limited<br/><i>can't keep history forever</i>]
+  time[Time &mdash; local elapsed time only<br/><i>no synchronised global clock</i>]
+  rng[Randomness &mdash; might be weak or absent<br/><i>deterministic where possible</i>]
+  airtime --> ram
+  ram --> flash
+  flash --> time
+  time --> rng
+  </div>
+  <figcaption>The five physical constraints that ripple through every MoonBlokz subsystem. None of them are "optimisations" — they are part of the design contract.</figcaption>
+  </div>
+
+  <h2>What kind of blockchain is this, then?</h2>
+  <p>If we wanted a one-line definition, it would be this: <em>MoonBlokz is a best-effort, eventually consistent, storage-bounded, size-conscious blockchain designed for constrained local infrastructure.</em> Each adjective in that sentence is doing real work.</p>
+
+  <ul>
+    <li><strong>Best-effort</strong> — the radio layer doesn't promise delivery; it tries, drops what it must, and recovers later.</li>
+    <li><strong>Eventually consistent</strong> — nodes don't agree instantly; they converge as messages propagate through the mesh.</li>
+    <li><strong>Storage-bounded</strong> — old blocks <em>get deleted</em>. The chain isn't infinite history; it's a moving window.</li>
+    <li><strong>Size-conscious</strong> — every byte travels by radio and lives in flash. Compactness is part of the protocol, not an afterthought.</li>
+    <li><strong>Local infrastructure</strong> — the network's purpose is to serve a regional community of nodes, not to be the world's settlement layer.</li>
+  </ul>
+
+  <p>If any of those still feel abstract, don't worry. The next twelve chapters are largely about unpacking them, one at a time, in concrete detail.</p>
+</section>
+
+<!-- ======================== CHAPTER 2 ======================== -->
+<section id="ch2" class="chapter">
+  <div class="chapter-num">Chapter 2</div>
+  <h1 class="chapter-title">Where Would You Use This?</h1>
+  <p class="chapter-lede">Imagining a system in the abstract is hard. Imagining it sitting in the back of a pickup truck on a remote dam construction site is easier. This chapter walks through the scenarios that motivate the design.</p>
+
+  <p>The MoonBlokz overview lists three founding scenarios from the project's article series, plus a longer set of representative use cases shown on the public website. Together they sketch the breadth of the target environment. We won't cover all of them — instead we'll spend time with five that show different operational pressures.</p>
+
+  <h2>1. Rural construction and industrial worksites</h2>
+  <p>Imagine a 20-square-kilometre mine site or a wind-farm installation where multiple subcontractors share equipment, materials, and labour. There's a satellite uplink at the camp, but the field has spotty cell coverage and certainly no fibre. Today, this is administered with paper, walkie-talkies, and a foreman who reconciles tickets at the end of the day.</p>
+
+  <p>A MoonBlokz mesh placed across the site can let foremen, drivers, and machines transact directly: "machine A used 200 litres of fuel from depot B at 14:30", "operator C completed task D worth 4 hours". Each event becomes a transaction. The local chain serves as a tamper-evident, shared ledger that survives the inevitable network outages without losing data.</p>
+
+  <h2>2. Off-grid and disaster-recovery communities</h2>
+  <p>When a disaster — flood, earthquake, prolonged blackout — knocks out centralised payment infrastructure, communities need a fallback. MoonBlokz is one possible fallback. A few hundred LoRa nodes deployed across a town can keep recording transactions: a baker exchanges bread for fuel, a clinic logs medication dispensed against a community-health balance.</p>
+
+  <p>This is one of the tougher scenarios because trust and identity are both at stake. MoonBlokz doesn't try to solve "who gets to be a node" by itself; it leaves that to deployment policy. But the technical machinery — bounded storage, unreliable radios, no global clocks — fits exactly the kind of degraded environment a disaster creates.</p>
+
+  <h2>3. Agricultural operations</h2>
+  <p>Modern farms have surprising amounts of automation: irrigation valves, soil sensors, autonomous tractors, shared storage facilities. MoonBlokz can serve as the local bookkeeping layer between cooperating operators and machines: a tractor reports hours used against a contract, a silo logs grain deposits per owner, a co-op tracks fuel allocations.</p>
+
+  <p>Agricultural sites are often outside good cellular coverage and span larger distances than wifi can reasonably reach. LoRa's range advantage and the lack of a central server requirement fit the topology naturally.</p>
+
+  <h2>4. Logistics yards and ports</h2>
+  <p>Warehouse parks and port terminals have lots of repeated, small interactions: gate crossings, container handovers, equipment access, fuelling events. Internet exists, but network-layer reliability inside the yard (Wi-Fi shadow zones, mobile churn) often makes a local fallback attractive. MoonBlokz can run as the secondary, mesh-resilient ledger that captures these events even when central systems wobble.</p>
+
+  <h2>5. Machine-to-machine economies (and one speculative case)</h2>
+  <p>Some environments don't even have humans in the loop. The most ambitious MoonBlokz scenario imagines autonomous devices in extremely isolated environments — for example, asteroid-mining swarms — where local economic coordination between agents is necessary because Earth-based infrastructure is unavailable. This is a long-term, speculative target, but it's instructive: it forces every design choice to be conservative about external dependencies.</p>
+
+  <p>Closer to the present, M2M coordination shows up wherever devices register service events with each other: charging stations, shared compute, sensor-network barter, and so on. MoonBlokz aims to give those devices a native economic substrate.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart LR
+  Root((MoonBlokz<br/>scenarios))
+  Root --- Ind[Industrial]
+  Ind --- Ind1[Rural worksites]
+  Ind --- Ind2[Mines &amp; quarries]
+  Ind --- Ind3[Wind/solar farms]
+  Root --- Com[Community]
+  Com --- Com1[Off-grid towns]
+  Com --- Com2[Disaster recovery]
+  Com --- Com3[Backup payments]
+  Root --- Log[Logistics]
+  Log --- Log1[Ports &amp; yards]
+  Log --- Log2[Warehouse parks]
+  Log --- Log3[Equipment tracking]
+  Root --- Agr[Agriculture]
+  Agr --- Agr1[Co-op machines]
+  Agr --- Agr2[Storage tracking]
+  Agr --- Agr3[Irrigation/sensors]
+  Root --- Aut[Autonomous]
+  Aut --- Aut1[M2M handoffs]
+  Aut --- Aut2[Research bases]
+  Aut --- Aut3[Space - long term]
+  </div>
+  <figcaption>The MoonBlokz target space, grouped by operational character. The common thread: many participants, limited connectivity, real economic value at stake.</figcaption>
+  </div>
+
+  <h2>What links them all</h2>
+  <p>If you read these scenarios with an engineer's eye you'll see four shared properties. Every target environment for MoonBlokz tends to have:</p>
+  <ol>
+    <li><strong>Multiple participants</strong> who need a shared, tamper-resistant record of events.</li>
+    <li><strong>Real economic value</strong> moving through the system — fuel, hours, deliveries, payments.</li>
+    <li><strong>Unreliable or absent central infrastructure</strong>, by accident or by design.</li>
+    <li><strong>Geographic locality</strong> — everyone interesting is within radio range, possibly via a few hops.</li>
+  </ol>
+
+  <p>If your problem matches three of those four, MoonBlokz is at least worth a serious look. If it matches only one or two, you probably don't need a blockchain at all — you need a more reliable database.</p>
+</section>
+
+<!-- ======================== CHAPTER 3 ======================== -->
+<section id="ch3" class="chapter">
+  <div class="chapter-num">Chapter 3</div>
+  <h1 class="chapter-title">Blockchain in 10 Minutes</h1>
+  <p class="chapter-lede">Before we dig into MoonBlokz proper, a quick refresher on the blockchain primitives we'll be using. If you can already explain Merkle roots in your sleep, skim this chapter for the MoonBlokz-specific framings and skip ahead.</p>
+
+  <h2>The simplest possible explanation</h2>
+  <p>A blockchain is, at heart, an append-only log of events agreed upon by a network of participants. Three pieces make it work:</p>
+  <ol>
+    <li><strong>Hashes</strong> — cryptographic fingerprints of data. They're deterministic, fixed-size, and tiny changes to the input produce wildly different outputs. SHA-256 is the canonical example.</li>
+    <li><strong>Signatures</strong> — proofs that whoever holds a private key approved a specific message, verifiable using the matching public key.</li>
+    <li><strong>Chains</strong> — each record (a "block") includes the hash of the previous block, so you can't tamper with the past without rewriting everything that came after.</li>
+  </ol>
+
+  <p>If you've ever used Git, you already understand most of this. A Git commit is a record that contains the hash of its parent commit. A Git branch is a chain of commits. Forks happen when two people commit to the same parent. The Git analogy is so close it's almost suspicious.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+graph LR
+  B0[Block 0<br/>data, hash_-1=null] --> B1[Block 1<br/>data, hash of B0]
+  B1 --> B2[Block 2<br/>data, hash of B1]
+  B2 --> B3[Block 3<br/>data, hash of B2]
+  B3 --> B4[Block 4<br/>data, hash of B3]
+  </div>
+  <figcaption>Each block carries the hash of its predecessor. Change anything in block 1 and every later hash is wrong.</figcaption>
+  </div>
+
+  <h2>Forks aren't bugs</h2>
+  <p>If two participants produce a new block at roughly the same time, they may both extend the same parent. The chain temporarily forks. In mainstream blockchains, the network rapidly converges on one branch (using rules like "longest chain wins"). This isn't a bug; it's the normal cost of decentralisation.</p>
+
+  <p>MoonBlokz takes forks much more seriously. Because radios are slow and unreliable, two nodes might extend different branches and not learn about each other for hours. The "tree" of branches is therefore not a transient state but a normal data structure that the protocol must handle. We'll come back to this in chapter 6.</p>
+
+  <h2>UTXOs vs. account balances</h2>
+  <p>There are two main ways to represent "who owns how much" on a blockchain.</p>
+
+  <p>The <strong>account-balance model</strong>, used by Ethereum, looks like a giant hashmap: address X has Y tokens. Every transaction debits one account and credits another. It's intuitive, compact, and easy to explain to non-engineers.</p>
+
+  <p>The <strong>UTXO model</strong>, used by Bitcoin, looks more like cash. Every "coin" is a discrete chunk — an Unspent Transaction Output — owned by a specific address. To pay someone, you consume one or more UTXOs as inputs and produce new UTXOs as outputs. Change comes back to you as another UTXO.</p>
+
+  <table class="compare">
+    <thead>
+      <tr><th></th><th>Account balance</th><th>UTXO</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Mental model</strong></td><td>Bank account</td><td>Cash in a wallet</td></tr>
+      <tr><td><strong>State per user</strong></td><td>One number</td><td>Set of distinct chunks</td></tr>
+      <tr><td><strong>Privacy</strong></td><td>All activity tied to one address</td><td>Easy to spread across many one-time addresses</td></tr>
+      <tr><td><strong>Storage</strong></td><td>Compact</td><td>Grows with chunk count</td></tr>
+      <tr><td><strong>Used by</strong></td><td>Ethereum, many others</td><td>Bitcoin, Cardano, Monero (privacy-tilted)</td></tr>
+    </tbody>
+  </table>
+
+  <p>MoonBlokz uses <em>both</em>. Nodes (the active infrastructure participants) have balances. Addresses (passive endpoints used for privacy) are managed with UTXOs. We'll dig into why this hybrid makes sense for MoonBlokz in chapter 6, but the short answer is: balances are cheaper to maintain at scale, UTXOs are needed where privacy matters, and constrained devices benefit from cheaper-to-process node-to-node transfers.</p>
+
+  <h2>Consensus, in one paragraph</h2>
+  <p>Consensus is just the network's procedure for agreeing on which blocks count. Bitcoin uses proof-of-work (compete to solve a puzzle, longest valid chain wins). Ethereum uses proof-of-stake (validators deposit collateral and vote). MoonBlokz uses something simpler: <strong>known nodes take turns proposing blocks</strong>, with a vote-based fallback when the chosen creator is missing. The turn-taking is not random — a node's chance of being chosen as creator is weighted by <strong>how useful it is as a forwarder in the mesh</strong>. Nodes that act as good bridges between otherwise-isolated parts of the network (well-positioned, well-connected, reliably reachable) are favoured. This rewards exactly the behaviour the radio layer needs most. We'll cover this properly in chapter 6, but the design is shaped by the realities of the operating environment: you can't run a heavy proof-of-work scheme on a microcontroller, and you can't run a chatty proof-of-stake protocol over a radio that does kilobytes per second.</p>
+
+  <h2>What MoonBlokz keeps from this picture, and what it changes</h2>
+  <p>From the standard blockchain toolkit MoonBlokz keeps: hashes, signatures, blocks chained by parent reference, transactions, balances, UTXOs, and the basic shape of how a node validates incoming data. What MoonBlokz changes — and what makes it interesting — is everything <em>around</em> that core, especially the assumption of reliable, fast networking and unbounded storage. The next chapter takes a panoramic view of the system before we drill in.</p>
+</section>
+
+<!-- ======================== CHAPTER 4 ======================== -->
+<section id="ch4" class="chapter">
+  <div class="chapter-num">Chapter 4</div>
+  <h1 class="chapter-title">System Architecture at a Glance</h1>
+  <p class="chapter-lede">Six tightly related subsystems and one explicit boundary between them and everything else. This chapter is the map you'll come back to whenever the later detail starts to feel disorienting.</p>
+
+  <h2>Two groups of modules: core and testing</h2>
+  <p>MoonBlokz is not one program; it is a family of cooperating Rust crates and modules. They split cleanly into two groups, and the split matters:</p>
+
+  <p><strong>The core (on-device, in-band).</strong> These modules run inside every MoonBlokz node, on the microcontroller, and they communicate <em>only</em> over the LoRa mesh. They are everything the network needs to operate. A live MoonBlokz deployment consists entirely of these:</p>
+
+  <ol>
+    <li><strong>Blockchain</strong> — chain logic: blocks, transactions, the block-tree, balances and UTXOs, lifecycle phases, validation, the rules for which block is "the" block.</li>
+    <li><strong>Mempool</strong> — the buffer of pending transactions waiting to be included in a block.</li>
+    <li><strong>Vote</strong> — the approval/voting machinery used when the default creator-selection rule needs a fallback or when a non-default branch needs evidence.</li>
+    <li><strong>Scoring</strong> — radio-derived input that ranks nodes by how good a forwarder/bridge they are in the mesh; feeds into block-creator selection.</li>
+    <li><strong>Config</strong> — the chain configuration: macroeconomic and operational parameters, treated as durable durable chain state in the current model.</li>
+    <li><strong>Crypto</strong> — signatures, signature aggregation, public-key handling, through swappable backends (Schnorr default, BLS alternative).</li>
+    <li><strong>Radio</strong> — moves bytes between nodes over LoRa. Handles fragmentation, mesh relaying, and reactive recovery of missing data.</li>
+    <li><strong>Storage</strong> — persists blocks and recovery-critical control data into limited flash.</li>
+  </ol>
+
+  <p><strong>Testing &amp; observability (off-device, out-of-band, optional).</strong> These modules exist <em>only</em> for development, testing, and field experimentation. A production MoonBlokz network does not need them, and they never put traffic on the LoRa mesh:</p>
+
+  <ol start="9">
+    <li><strong>Telemetry</strong> — Probe, HUB, Collector, CLI, Update Server. Carries logs, commands, and OTA updates between test nodes and operator tooling. Used <em>only</em> in test deployments.</li>
+    <li><strong>Simulator/Analyzer</strong> — a desktop application that reuses the real radio library to model networks, replay logs, and inspect test deployments.</li>
+  </ol>
+
+  <div class="callout idea">
+    <div class="callout-label">💡 Key idea</div>
+    <p>A live MoonBlokz network is just the <strong>core</strong> modules running on each node, exchanging blockchain traffic over LoRa. Telemetry and the simulator are <strong>development and field-testing tools</strong>, not part of the operational network. Mixing them in would defeat the whole point: a hyper-local, infrastructure-independent blockchain.</p>
+  </div>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart TB
+  subgraph Core["CORE - on-device, in-band, every node runs this"]
+    direction TB
+    subgraph BlkBox["Blockchain module"]
+      direction LR
+      BC[Blockchain<br/>state machine]
+      MP[Mempool]
+      VT[Vote]
+      SC[Scoring]
+      CF[Config]
+    end
+    CR[Crypto]
+    RA[Radio]
+    ST[Storage]
+    BC --- MP
+    BC --- VT
+    BC --- SC
+    BC --- CF
+    BC --- CR
+    BC --- ST
+    BC --- RA
+    RA --- CR
+    SC -.- RA
+  end
+  Core === Mesh{{LoRa mesh<br/>blockchain traffic only}}
+  subgraph Test["TESTING and OBSERVABILITY - off-device, out-of-band, test deployments only"]
+    direction TB
+    Probe[Probe daemon]
+    HUB[Telemetry HUB]
+    Tools[Collector / CLI]
+    Sim[Simulator and Analyzer]
+    Probe --- HUB
+    HUB --- Tools
+    HUB --- Sim
+  end
+  Core -. USB, test only .- Probe
+  Sim -. reuses real radio library .- RA
+  </div>
+  <figcaption>The two-group architecture. The boxed CORE is what runs on every node and constitutes a live MoonBlokz network. The TESTING group is only attached during development and field experiments.</figcaption>
+  </div>
+
+  <h2>Why Rust, why no_std, why compile-time choices</h2>
+  <p>MoonBlokz is implemented in Rust. The reasons are pragmatic rather than ideological. Rust gives you a single language that runs on microcontrollers, on desktops, and on cloud WASI runtimes. Its borrow checker catches a class of bugs that are particularly painful in embedded code (use-after-free, data races). And its ecosystem of <code>no_std</code>-friendly crates makes the embedded story tractable.</p>
+
+  <p>Within MoonBlokz, three patterns recur in nearly every subsystem:</p>
+  <ul>
+    <li><strong>Compile-time backend selection</strong>. Crypto chooses one signature library. Radio chooses one device driver. Storage chooses one persistence backend. The choices are made by Cargo features at build time. The application never sees a runtime polymorphism layer; it just sees a stable public API.</li>
+    <li><strong>Bounded everything</strong>. Queues have fixed sizes. Buffers are statically allocated. No unbounded retry loops. When pressure exceeds capacity, the system drops messages cleanly rather than allocating its way to disaster.</li>
+    <li><strong>Explicit control flow</strong>. Background magic is rare. State machines are visible. The host application typically owns the event loop. This makes behavior easier to reason about — and to record, replay, and visualise.</li>
+  </ul>
+
+  <h2>The architectural invariants</h2>
+  <p>Across all the subsystems, six invariants hold and should keep holding as the project evolves:</p>
+
+  <ol>
+    <li><strong>Best-effort operation is normal.</strong> The radio layer doesn't promise delivery, the blockchain layer doesn't assume strict global ordering, recovery is reactive and explicit.</li>
+    <li><strong>Bounded resources are part of correctness.</strong> Memory, queue depth, payload size, signature aggregation count — all hard limits, all part of the contract.</li>
+    <li><strong>Data size is a protocol concern.</strong> Serialization size affects radio fragmentation, flash layout, replay cost, fee pressure. Compactness is a design value, not an optimisation.</li>
+    <li><strong>Global time is intentionally avoided.</strong> No reliance on synchronised wall-clock timestamps. Local elapsed time only.</li>
+    <li><strong>Control and observability stay explicit.</strong> Host-owned event loops, explicit pipeline tasks, no hidden background autonomy.</li>
+    <li><strong>Telemetry and control are out-of-band.</strong> The LoRa mesh is reserved for blockchain. Operations live elsewhere.</li>
+  </ol>
+
+  <p>Internalise these and the rest of the book becomes much easier to follow. They're the invariants that explain almost every "why" you'll encounter.</p>
+
+  <h2>How a node runs (very briefly)</h2>
+  <p>Inside a single device, the cooperation looks roughly like this. The radio layer runs three async tasks (we'll meet them in chapter 5) that own packet I/O. The blockchain layer is a state machine that consumes semantic events from the radio layer (and from local UI/wallet input) and produces outbound messages. Crypto sits at the boundary, asked to sign or verify when the chain needs it. Storage sits underneath, called synchronously by the chain layer to persist blocks and load recovery data.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+sequenceDiagram
+  participant App as Host App / Wallet
+  participant BC as Blockchain
+  participant CR as Crypto
+  participant RA as Radio
+  participant ST as Storage
+  App->>BC: New transaction
+  BC->>CR: Sign transaction
+  CR-->>BC: Signature
+  BC->>RA: Broadcast new block / tx
+  RA-->>RA: Fragment & queue
+  RA->>RA: Mesh propagation
+  Note over RA,BC: Later, on a peer node
+  RA->>BC: Reassembled message
+  BC->>CR: Verify signatures
+  CR-->>BC: OK
+  BC->>ST: Persist block
+  ST-->>BC: ack
+  BC->>RA: (Maybe) relay further
+  </div>
+  <figcaption>A simplified run through one transaction's lifecycle on a single node, ignoring most error and recovery paths. We'll do a fuller version in chapter 12.</figcaption>
+  </div>
+
+  <h2>What about telemetry?</h2>
+  <p>Telemetry doesn't appear in the diagram above by design. It lives in a parallel universe. The blockchain doesn't know it exists, and the LoRa mesh doesn't carry any of its traffic. We'll spend all of chapter 9 on it. For now, just remember: when MoonBlokz says "out-of-band", it means out-of-band, period.</p>
+
+  <p>Now let's start drilling into the subsystems, beginning with the one that shapes everything else: the radio.</p>
+</section>
+
+<!-- ======================== CHAPTER 5 ======================== -->
+<section id="ch5" class="chapter">
+  <div class="chapter-num">Chapter 5</div>
+  <h1 class="chapter-title">The Radio Layer</h1>
+  <p class="chapter-lede">Bytes don't move themselves. In an internet-free environment, the radio layer is what makes the rest of the blockchain possible — but only if it accepts that some bytes will simply never arrive.</p>
+
+  <h2>The mission, restated</h2>
+  <p>If you've worked with TCP/IP, you have an intuition for what a transport layer should provide: reliable, ordered, deduplicated delivery, with retries and acknowledgements doing most of the heavy lifting. Throw that intuition out for the next few pages.</p>
+
+  <p>MoonBlokz's radio layer is <strong>not</strong> a reliable transport. It is a <em>blockchain-state synchronisation layer</em>. Its job is to spread blockchain-relevant information broadly enough and quickly enough that the network as a whole can converge — while accepting that some individual packets, and even some first-pass messages, will be lost.</p>
+
+  <div class="callout idea">
+    <div class="callout-label">💡 Key idea</div>
+    <p>Ship-and-forget propagation, plus reactive recovery when something matters and is missing, plus strict resource bounds. Three sentences that summarise the whole layer.</p>
+  </div>
+
+  <h2>Why direct LoRa, not LoRaWAN</h2>
+  <p>If you've used LoRa before, you've probably touched LoRaWAN — a higher-layer protocol that organises LoRa devices around centralised gateways and a network server. LoRaWAN is convenient. It is also exactly what MoonBlokz needs to avoid: a centralised topology with a single point of failure and a network operator in the middle.</p>
+
+  <p>So MoonBlokz uses LoRa as a raw radio modem and builds its own ad-hoc, peer-to-peer mesh on top. The <code>moonblokz-radio-lib</code> crate exposes a pluggable radio-device backend (today: SX1262 hardware and a desktop simulator backend), with all the higher-level mesh logic riding above.</p>
+
+  <h2>The three-task pipeline</h2>
+  <p>Inside the radio library, the runtime is organised as three async tasks, connected by bounded queues:</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart LR
+  App[Application<br/>blockchain layer] -- outbound msg --> TxQ[(TX queue)]
+  TxQ --> TXS[TX Scheduler<br/>pacing &amp; packetisation]
+  TXS --> Dev[Radio Device<br/>physical send/recv]
+  Dev -- inbound packets --> RxQ[(RX queue)]
+  RxQ --> RXH[RX Handler<br/>reassemble &amp; dedupe]
+  RXH -- semantic msgs --> App
+  RXH -. relay decision .-> TXS
+  </div>
+  <figcaption>Three async tasks, three explicit boundaries. Queue depth is fixed at compile time. Drops are intentional, not accidental.</figcaption>
+  </div>
+
+  <p>Let's introduce each role.</p>
+
+  <h3>TX Scheduler</h3>
+  <p>The TX Scheduler accepts logical messages from the application and turns them into bursts of fixed-size packets ready for the modem. It enforces pacing so that adjacent transmissions don't collide with each other or with critical receive windows. It honors regulatory duty-cycle rules and respects coordination signals from the receive side (so the radio doesn't shout while it's trying to listen for a reply).</p>
+
+  <h3>Radio Device</h3>
+  <p>The Radio Device is the modem driver. It does the low-level send/receive, handles Channel Activity Detection (CAD — a quick "is anyone transmitting?" probe) before transmitting, and turns physical packets into bytes the rest of the system can use. It's a pluggable backend; on real hardware it talks to an SX1262 chip, in the desktop simulator it talks to a software propagation model.</p>
+
+  <h3>RX Handler</h3>
+  <p>The RX Handler is where the most interesting work happens. It collects inbound packets, reassembles them into logical messages, suppresses duplicates, decides who is "answerable" for ordinary requests, and feeds successfully reconstructed messages up to the application. Crucially, it also decides whether <em>this</em> node should bother to relay a message it just received — and that decision is anything but trivial.</p>
+
+  <h2>Echo mapping and the connection matrix</h2>
+  <p>Each node maintains a small data structure called the <strong>connection matrix</strong>: a bounded table that records, for each known nearby node, the directional quality of the link to that node. "Directional" is important — node A can hear B clearly while B's signal back to A is marginal.</p>
+
+  <p>The matrix is populated by passive observation (every received packet contributes a quality datapoint) and by active <em>echo mapping</em>. Periodically, a node sends a <code>request_echo</code> message; nodes that hear it respond with <code>echo</code> messages reporting the perceived quality; a final <code>echo_result</code> summary is rebroadcast. This way, every node builds and maintains a fresh local picture of who's around and how well.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart TB
+  A[Node A] -- request_echo --> B[Node B]
+  A -- request_echo --> C[Node C]
+  A -- request_echo --> D[Node D]
+  B -- echo: A=8/63 --> A
+  C -- echo: A=15/63 --> A
+  D -- echo: A=42/63 --> A
+  A -- echo_result --> Mesh((mesh))
+  </div>
+  <figcaption>Active echo mapping. A asks who can hear it; responses come back with quality scores; the summary is rebroadcast for the mesh's benefit.</figcaption>
+  </div>
+
+  <p>Three properties of the connection matrix matter:</p>
+  <ul>
+    <li>It is <strong>local-only</strong>. A node never tries to reconstruct the full network topology — only its own neighborhood.</li>
+    <li>It is <strong>bounded</strong>. The matrix has a fixed compile-time capacity. If the node hears more peers than fit, the weakest entries are evicted.</li>
+    <li>It <strong>ages</strong>. Stale entries (peers we haven't heard from recently) are gradually removed via dirty counters.</li>
+  </ul>
+
+  <p>This means scaling the network beyond what fits in any one node's matrix is achieved through <em>relaying</em>, not through shared topology state. A 10,000-node MoonBlokz network is feasible because no node ever needs to know more than a few dozen of its actual neighbours.</p>
+
+  <h2>The wait pool: stateful relay competition</h2>
+  <p>When a node receives a message it didn't originate and isn't itself the final recipient of, the natural reflex would be: rebroadcast it. The natural reflex is wrong. If every node retransmitted everything immediately, the airwaves would saturate within seconds.</p>
+
+  <p>Instead, MoonBlokz uses a structure called the <strong>wait pool</strong>. Candidate-relay messages are inserted with a delay, and a score determines who's most likely to actually retransmit. While waiting, the message can be <em>dropped</em> if it turns out a better-positioned node has already relayed it.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+sequenceDiagram
+  participant Origin
+  participant N1 as Neighbour 1<br/>(weak link)
+  participant N2 as Neighbour 2<br/>(strong link)
+  participant Far as Far node
+  Origin->>N1: msg
+  Origin->>N2: msg
+  N1-->>N1: score = low,<br/>wait_pool delay = long
+  N2-->>N2: score = high,<br/>wait_pool delay = short
+  N2->>Far: relay msg
+  N1-->>N1: hear N2's relay<br/>cancel my own
+  Note over N1: airtime saved
+  </div>
+  <figcaption>Stateful relay competition. The strongest, best-positioned relay transmits first; weaker relays observe and politely back down.</figcaption>
+  </div>
+
+  <p>This isn't a one-shot decision. It's an ongoing negotiation: scores update as new evidence arrives, request-targeted messages use different scoring than broadcasts, and the pool itself has bounded depth. When pressure exceeds capacity, lower-priority entries are dropped.</p>
+
+  <h2>Reactive recovery</h2>
+  <p>So far we have unreliable broadcast plus selective relay. That's not enough on its own — sometimes a node really does need a specific block that never made it through. MoonBlokz handles this with two layers of recovery:</p>
+
+  <ul>
+    <li><strong>Message-level recovery.</strong> If the blockchain layer notices it's missing block #1234 (because some later block referenced it as a parent), the node sends a request for it. Whoever has the block answers.</li>
+    <li><strong>Fragment-level recovery.</strong> A large block doesn't fit in one LoRa packet, so it's fragmented. If a node receives 8 of 10 fragments and the rest don't show up promptly, it requests <em>just</em> the missing fragments by index, not the whole message. The RX handler periodically scans for stalled assemblies and triggers these targeted requests.</li>
+  </ul>
+
+  <div class="figure">
+  <div class="mermaid">
+sequenceDiagram
+  participant Origin
+  participant Mesh
+  participant Receiver
+  Origin->>Mesh: block.frag[1..10]
+  Mesh->>Receiver: frag 1, 2, 4, 5, 7, 8, 9, 10
+  Note over Receiver: missing 3, 6
+  Receiver-->>Mesh: request_block_part(3, 6)
+  Mesh->>Origin: request relayed
+  Origin->>Receiver: frag 3, 6
+  Receiver->>Receiver: reassemble &amp; deliver
+  </div>
+  <figcaption>Fragment-level recovery in action. The receiver doesn't ask for the whole message again — only the missing pieces.</figcaption>
+  </div>
+
+  <h2>Deterministic degradation</h2>
+  <p>The most important non-obvious property of the radio layer is what happens under pressure. When queues fill up, when too many neighbours are shouting at once, when the wait pool can't accept a new entry — the system <em>drops things on purpose</em>, in a predictable order.</p>
+
+  <p>This sounds bad. It is, in fact, the design. The alternative is unbounded queue growth, then heap exhaustion, then unpredictable cascading failures. On a microcontroller, you'd rather lose a message than lose the whole node. So MoonBlokz makes loss explicit and bounded:</p>
+  <ul>
+    <li>Outgoing message queue full → reject the new outbound message.</li>
+    <li>Inbound packet queue full → drop the newest packet.</li>
+    <li>Wait pool full → evict the lowest-scoring entry.</li>
+    <li>Reassembly buffer exhausted → discard the oldest stale partial.</li>
+  </ul>
+
+  <p>Reactive recovery exists precisely so the system can survive these losses. Drop now, recover later if it matters.</p>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠️ Caveat</div>
+    <p>The radio layer does <em>not</em> provide encryption or authentication at the network layer. Both are higher-layer (blockchain-level) concerns. Don't read "radio layer" as "secure transport stack" — that's not what's on the tin.</p>
+  </div>
+
+  <h2>What the radio layer doesn't do</h2>
+  <p>To complete the picture, here is the explicit list of what the radio layer leaves to others:</p>
+  <ul>
+    <li><strong>Acknowledgements and handshakes.</strong> Not implemented. Best-effort throughout.</li>
+    <li><strong>Global topology.</strong> Each node only knows its local neighbourhood.</li>
+    <li><strong>Validation of payloads.</strong> The blockchain layer decides whether a message is legitimate. The radio layer asks the application: "is this new? is it valid? should we relay?" — and acts on the answer.</li>
+    <li><strong>Encryption.</strong> See the caveat above.</li>
+  </ul>
+
+  <p>That's the radio layer. Everything else in MoonBlokz lives on top of this best-effort, bounded, locally aware mesh substrate. The next chapter looks at the most demanding tenant: the blockchain itself.</p>
+</section>
+
+<!-- ======================== CHAPTER 6 ======================== -->
+<section id="ch6" class="chapter">
+  <div class="chapter-num">Chapter 6</div>
+  <h1 class="chapter-title">The Blockchain Layer</h1>
+  <p class="chapter-lede">If the radio layer is a best-effort delivery substrate, the blockchain layer is the consumer that has to make sense of partial, late, sometimes-disagreeing information — while preserving enough state to keep working when the storage runs out.</p>
+
+  <h2>Nodes and addresses</h2>
+  <p>MoonBlokz draws a distinction that matters from the very first block: <strong>nodes</strong> versus <strong>addresses</strong>. They aren't synonyms.</p>
+
+  <p>A <strong>node</strong> is an active participant — a physical device in the network. Only nodes can create blocks. Only nodes can collect transaction fees and creator rewards. Every node must be known to the network because the consensus model leans on a known, registered population.</p>
+
+  <p>An <strong>address</strong> is a passive endpoint — a cryptographic identity used to hold and transfer value. Users can create as many addresses as they like; separate addresses improve privacy. Address-related transactions cost more, and stored funds at addresses are subject to a custodian fee. The cost difference is intentional: addresses are more expensive to maintain at the protocol level (they bring UTXO complexity), so the protocol prices that complexity in.</p>
+
+  <table class="compare">
+    <thead>
+      <tr><th></th><th>Node</th><th>Address</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Active in protocol?</strong></td><td>Yes — creates blocks, collects fees</td><td>No — passive endpoint</td></tr>
+      <tr><td><strong>Identity</strong></td><td>Globally known and registered</td><td>Disposable; users may have many</td></tr>
+      <tr><td><strong>Value model</strong></td><td>Account balance</td><td>UTXOs</td></tr>
+      <tr><td><strong>Cost</strong></td><td>Cheap per transfer</td><td>More expensive; subject to custodian fee</td></tr>
+      <tr><td><strong>Privacy</strong></td><td>Transparent by design</td><td>Better, by using many addresses</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Why the chain is really a tree</h2>
+  <p>Standard blockchain pictures show a single line of blocks. Real blockchains are messier — forks happen and resolve. MoonBlokz makes the messy reality explicit: under unreliable radio, two nodes may extend different branches and not learn about each other for hours. The natural data shape isn't a line but a <strong>block-tree</strong>.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+graph TB
+  G[Genesis] --> B1[Block 1]
+  B1 --> B2a[2a]
+  B1 --> B2b[2b]
+  B2a --> B3a[3a]
+  B2b --> B3b[3b]
+  B3a --> B4a[4a]
+  B3b --> B4b[4b]
+  B4a --> B5[5 active]
+  B4b --> B5b[5b orphan]
+  classDef active fill:#bbf7d0,stroke:#15803d
+  classDef orphan fill:#fee2e2,stroke:#b91c1c
+  class B5 active
+  class B5b,B4b,B3b,B2b orphan
+  </div>
+  <figcaption>The chain as a tree. The active branch is whatever the node currently believes is "the" chain, but other branches may exist and may even later become active.</figcaption>
+  </div>
+
+  <p>From this tree, each node selects an <strong>active chain</strong>: the branch it currently treats as authoritative. Active-chain selection is provisional; new evidence (a longer or better-supported branch) can cause a switch. This is similar to Bitcoin's "longest chain" rule, but with MoonBlokz-specific tweaks for known-creator turn-taking and approval-evidence fallback.</p>
+
+  <h2>The lifecycle: collection → processing → ready</h2>
+  <p>A new node doesn't power on with full confidence in the chain. It moves through three phases:</p>
+
+  <div class="figure">
+  <div class="mermaid">
+stateDiagram-v2
+  [*] --> Collection
+  Collection: <b>Collection</b><br/>gather blocks, identify dominant chain
+  Processing: <b>Processing</b><br/>reconstruct &amp; validate enough state
+  Ready: <b>Ready</b><br/>track active chain,<br/>maintain bounded retention
+  Collection --> Processing: dominant<br/>candidate found
+  Processing --> Ready: enough state<br/>reconstructed
+  Ready --> Collection: severe<br/>disconnect /<br/>can't recover
+  Ready --> Ready: normal operation
+  </div>
+  <figcaption>Three phases, two main transitions. A node spends most of its life in Ready, but the path getting there isn't optional.</figcaption>
+  </div>
+
+  <ol>
+    <li><strong>Collection.</strong> The node listens, gathers whatever blocks it can, and tries to identify a dominant candidate chain. The first goal is not to recover full history — it's to find the branch most likely to represent the active network.</li>
+    <li><strong>Processing.</strong> The node reconstructs and validates enough state from that candidate chain to become operational. This includes resolving balances, reading the chain configuration, and applying live UTXOs.</li>
+    <li><strong>Ready.</strong> The node tracks an active chain, validates new arrivals, maintains its bounded storage window, and participates in normal protocol behaviour.</li>
+  </ol>
+
+  <h2>Staged validation</h2>
+  <p>A common simplification in introductory blockchain texts: a block is either valid or invalid, accept or reject. MoonBlokz needs more nuance because validation depends on state that may not yet be available.</p>
+
+  <p>So a block can be:</p>
+  <ul>
+    <li><strong>Structurally parseable</strong> — the bytes deserialize cleanly.</li>
+    <li><strong>Worth storing</strong> — the structure is plausible enough to keep around.</li>
+    <li><strong>Connected to known ancestry</strong> — its parent chain back to a known anchor exists.</li>
+    <li><strong>Fully validated</strong> — every state-dependent rule (balances, signatures on aggregated approvals, UTXO consistency) checks out.</li>
+  </ul>
+
+  <p>Each level adds more confidence, and a block can sit at level 2 for some time before it reaches level 4. That's not a bug; it's how a node tolerates partial information without throwing away potentially correct data.</p>
+
+  <h2>The hybrid value model</h2>
+  <p>Earlier we said MoonBlokz uses both balances and UTXOs. Here's the rule:</p>
+  <ul>
+    <li>If the receiver of a transfer is a <strong>node</strong>, the value is added to the node's <strong>balance</strong>.</li>
+    <li>If the receiver is an <strong>address</strong>, the value becomes a new <strong>UTXO</strong>.</li>
+  </ul>
+
+  <p>Why? Because the consensus population is the node set, and treating those participants with a compact balance representation is cheap and efficient. Addresses, by contrast, are expected to multiply for privacy; UTXOs match that pattern naturally and let users spread funds across many one-time identities. The cost differential (addresses cost more, are subject to custodian fees) reflects the storage and processing pressure they introduce.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart LR
+  TX[Transaction]
+  TX -->|inputs| BalIn[Node balance debit]
+  TX -->|inputs| UtxoIn[UTXO consumed]
+  TX -->|outputs| BalOut[Node balance credit]
+  TX -->|outputs| UtxoOut[New UTXO]
+  </div>
+  <figcaption>One transaction can mix both representations: spend a UTXO, credit a node balance; debit a node balance, create a new UTXO. The combinations are possible because both worlds share the same underlying signature/verification machinery.</figcaption>
+  </div>
+
+  <h2>Block types</h2>
+  <p>To make all this work under storage bounds, MoonBlokz uses four block types:</p>
+
+  <ol>
+    <li><strong>Transaction blocks</strong> — ordinary financial activity (node-to-node, address-to-address, mixed). Most blocks are this type.</li>
+    <li><strong>Balance blocks</strong> — compact checkpoints of many node balances. Periodic.</li>
+    <li><strong>Chain-config blocks</strong> — the chain's configuration: macroeconomic parameters, operational constants. Treated as immutable in the current model.</li>
+    <li><strong>Approval evidence blocks</strong> — proof that a non-default branch deviation received majority support, used when the normal vote-based creator-selection rule needs an exception.</li>
+  </ol>
+
+  <h2>snake_chain: a chain with bounded memory</h2>
+  <p>Now the hard part. MoonBlokz nodes have, at most, a few megabytes of flash. The chain cannot grow forever. How do you keep a "blockchain" that <em>forgets</em> old blocks without breaking everything that depends on history?</p>
+
+  <p>The answer is <code>snake_chain</code>. Picture a snake moving forward: as it adds a head, the tail shrinks. Old blocks fall off the end. But anything <em>still alive</em> at the tail (a node balance, the chain configuration, a live UTXO) gets re-added to the chain near the head <em>before</em> the original is forgotten.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart LR
+  Old[old<br/>dropped] -- ⟶ snake_chain ⟶ --> New[new<br/>head]
+  subgraph Window["active retention window"]
+    direction LR
+    T1[block 1042]
+    T2[block 1043]
+    T3[...]
+    T4[block 1098]
+    H1[block 1099]
+    H2[block 1100<br/>balance refill]
+    H3[block 1101<br/>config refill]
+  end
+  </div>
+  <figcaption>The snake_chain. The head moves forward as new blocks arrive; the tail also moves forward as old blocks are dropped. Critical state from the dropping tail is appended near the head as fresh balance / config / UTXO blocks.</figcaption>
+  </div>
+
+  <p>The preservation rule has a memorable nickname: <em>"Last one, take the lead!"</em>. When an essential block is about to fall off the tail, the information that must survive is appended again near the head. Balance blocks get repeated. Chain configuration gets repeated. Live UTXOs that would otherwise be orphaned get carried forward.</p>
+
+  <p>This is also why MoonBlokz cares so much about compact representations. Repeating things every so often is only feasible if those things are small. If a chain configuration block were a megabyte, the cost of perpetually preserving it would crush the chain.</p>
+
+  <h2>Genesis and chain initialisation</h2>
+  <p>MoonBlokz doesn't start from a purely symbolic genesis. It starts with two blocks:</p>
+  <ul>
+    <li><strong>Block #0</strong> — a transaction block created by node #0, registering itself and granting itself the initial currency supply.</li>
+    <li><strong>Block #1</strong> — the chain configuration block, also created by node #0.</li>
+  </ul>
+
+  <p>From there, the chain begins normal operation. Node #0 is no longer special once the network has more than one node — but its registration and the initial config are part of the durable chain state from block 1 onwards.</p>
+
+  <h2>Node registration and the cost of growth</h2>
+  <p>New nodes don't join the network for free. The current model is hybrid:</p>
+  <ul>
+    <li>Any existing node can register a new one.</li>
+    <li>Registration has a configurable price.</li>
+    <li>The new key must prove possession of the matching private key.</li>
+    <li>The registration fee is absorbed by the network rather than paid to a specific node; this is distinct from the ordinary transaction fee.</li>
+  </ul>
+
+  <p>Why charge for registration at all? Because each new node costs the system something: more balances to preserve, more balance blocks to issue, more pressure on already-bounded storage. Pricing growth makes the cost visible.</p>
+
+  <h2>No global time, no global problem</h2>
+  <p>Most distributed systems lean on at least loose clock synchronisation. MoonBlokz can't — too many target environments lack reliable time sources. So the protocol explicitly avoids timestamp-based ordering and identity:</p>
+  <ul>
+    <li><strong>Block order</strong> uses chain sequence numbers, not timestamps.</li>
+    <li><strong>Transaction uniqueness</strong> for balance-style transactions uses an <code>anchor_sequence</code> plus a small comment field, so accidentally identical transactions can be distinguished.</li>
+    <li><strong>UTXO spending</strong> is one-shot: each UTXO is consumed exactly once, regardless of when "now" is.</li>
+  </ul>
+
+  <h2>Custodian fee as storage pressure</h2>
+  <p>Live UTXOs occupy chain space indefinitely. Without some mechanism to compress them, an active chain could fill up with tiny dust UTXOs and stop being able to accept new transactions. MoonBlokz uses a <strong>custodian fee</strong>: each time a surviving UTXO is re-added to the chain (because its source block is about to drop off), its value is reduced. UTXOs whose value falls below the fee disappear entirely.</p>
+
+  <p>This is, as the project's docs put it, "pricing not only for incentives but for bounded-state maintenance". Users are gently incentivised to merge their UTXOs to free up chain space.</p>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠️ Caveat</div>
+    <p>If users do <em>not</em> merge UTXOs and live UTXOs come to dominate available chain space, the chain may temporarily refuse new transactions until repeated custodian-fee reductions shrink the UTXO set. This is a known operational property, not a bug.</p>
+  </div>
+
+  <h2>Resynchronisation has a hard limit</h2>
+  <p>One of the most important boundaries to understand: a node that's been disconnected too long can become permanently forked from the network.</p>
+
+  <p>The active chain is a moving window. If a node has been offline so long that the entire window has moved past its last shared block, there's no longer any common ancestor to anchor a resync. The result, in the current model, is a permanent fork relative to that node's history.</p>
+
+  <p>MoonBlokz is built for <em>long</em> disconnection tolerance, not <em>unbounded</em> disconnection tolerance. The exact window depends on chain configuration and traffic volume, but the principle is hard-baked.</p>
+
+  <h2>What the blockchain layer doesn't do</h2>
+  <p>Two architectural boundaries are worth flagging explicitly:</p>
+  <ul>
+    <li><strong>It doesn't own storage policy.</strong> The storage crate persists what it's told to persist. Branch retention rules, snake_chain scheduling, UTXO replay decisions — those live in the blockchain layer, not the storage layer.</li>
+    <li><strong>It doesn't own radio behaviour.</strong> The radio layer asks "is this valid? is it new?" and gets an answer. The blockchain layer doesn't decide when packets are sent.</li>
+  </ul>
+
+  <p>Each subsystem keeps its own concerns. That separation is what makes the project's pieces evolvable.</p>
+</section>
+
+<!-- ======================== CHAPTER 7 ======================== -->
+<section id="ch7" class="chapter">
+  <div class="chapter-num">Chapter 7</div>
+  <h1 class="chapter-title">The Crypto Layer</h1>
+  <p class="chapter-lede">Cryptography on a microcontroller is a study in compromises. MoonBlokz takes those compromises seriously, with replaceable backends, deterministic signing, and signature aggregation that knows it has to live within tight bytes.</p>
+
+  <h2>What it has to deliver</h2>
+  <p>The MoonBlokz crypto library provides three concrete things to the rest of the system:</p>
+  <ol>
+    <li><strong>Ordinary signatures</strong> — for transactions and individual block authorisation.</li>
+    <li><strong>Aggregation-ready signatures</strong> — single-signer contributions that can be combined later.</li>
+    <li><strong>Aggregated signatures</strong> — compact evidence that many signers approved something, without storing N separate signatures.</li>
+  </ol>
+
+  <p>That third item is what makes MoonBlokz approval evidence blocks (chapter 6) feasible. If you needed N separate full signatures every time the network voted on a non-default branch, the storage cost would be brutal. Aggregation is how MoonBlokz keeps that cost bounded.</p>
+
+  <h2>Schnorr today, BLS as an alternative</h2>
+  <p>The crypto library exposes a stable public API but lets the underlying algorithm be selected at compile time. Today there are four backends to choose from, organised into two families:</p>
+
+  <table class="compare">
+    <thead>
+      <tr><th></th><th>Schnorr family</th><th>BLS family</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Backends</strong></td><td><code>schnorr-malachite</code> (default), <code>schnorr-num-bigint-dig</code>, <code>schnorr-crypto-bigint</code></td><td><code>bls-bls12_381-bls</code></td></tr>
+      <tr><td><strong>Aggregation shape</strong></td><td>Per-signer 32-byte component plus combined scalar</td><td>Constant-size aggregation</td></tr>
+      <tr><td><strong>Signers per evidence block (with ~2 KB block budget)</strong></td><td>~50</td><td>~450</td></tr>
+      <tr><td><strong>Implementation strategy</strong></td><td>Deterministic, hand-controlled, multiple arithmetic backends</td><td>Thinner wrapper around an external library</td></tr>
+      <tr><td><strong>Today's role</strong></td><td>Practical default</td><td>Important alternative, kept for option value</td></tr>
+    </tbody>
+  </table>
+
+  <p>The default is Schnorr with the Malachite arithmetic backend. The crate's compile-time guards reject builds that select more than one backend, or none.</p>
+
+  <h2>Why three signature roles, not one</h2>
+  <p>The library's public API exposes three distinct types: <code>Signature</code>, <code>MultiSignature</code>, and <code>AggregatedSignature</code>. The names matter because the roles matter:</p>
+
+  <ul>
+    <li><code>Signature</code> — the ordinary single-signer artifact you'd put on a transaction.</li>
+    <li><code>MultiSignature</code> — the same single-signer artifact in a <em>shape</em> that's ready to be combined with other contributions later. (Not a "multi-signer" signature itself — it's <em>aggregation-ready</em>.)</li>
+    <li><code>AggregatedSignature</code> — the result of combining many <code>MultiSignature</code> contributions into compact evidence.</li>
+  </ul>
+
+  <p>Treating these as different types in the API prevents accidents: you can't accidentally hand an aggregation-ready contribution to a verifier expecting a fully aggregated signature, or vice versa. The compiler enforces the protocol shape.</p>
+
+  <h2>Bounded aggregation</h2>
+  <p>The library defines a compile-time constant: <code>MAX_AGGREGATED_SIGNATURES = 50</code>. This is a global cap on aggregated-signature storage.</p>
+
+  <p>The practical ceiling is backend-dependent — about 50 supporters per Schnorr evidence block versus about 450 for BLS — because each Schnorr signer contributes 32 bytes of variable data while BLS contributes 0. The global cap is therefore a Schnorr-shaped value today; raising it would require updating both the constant and the storage budget assumptions.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart LR
+  S1[Signer 1<br/>MultiSignature] --> Agg
+  S2[Signer 2<br/>MultiSignature] --> Agg
+  S3[Signer 3<br/>...] --> Agg
+  S4[Signer N<br/>≤ 50] --> Agg
+  Agg[Aggregator<br/>combine] --> Out[AggregatedSignature<br/>compact evidence]
+  Out --> Verify[Verifier<br/>checks combined evidence]
+  </div>
+  <figcaption>Many signers, one bounded combined evidence artifact. The cap is chosen for predictable memory and serialisation behaviour.</figcaption>
+  </div>
+
+  <h2>Deterministic nonces</h2>
+  <p>If you've used Schnorr or ECDSA before, you know that signing requires a fresh random nonce and that <em>reusing a nonce leaks the private key</em>. Generating random nonces on a microcontroller — especially one without a hardware RNG — is risky.</p>
+
+  <p>MoonBlokz dodges this by deriving nonces deterministically from the private key, the message being signed, and a counter, all hashed together with a tagged construction. There's no entropy required at signing time, so weak randomness can't compromise the keypair.</p>
+
+  <p>This is a deliberate trade. Pure deterministic signing has its own issues (e.g., a fault-injection attack on a microcontroller might force a nonce reuse), but for the target environment it's the safer default than relying on an unknown RNG.</p>
+
+  <h2>Compact public-key encoding</h2>
+  <p>One final size-conscious choice: in the Schnorr backends, public keys are serialised as just the <em>x</em> coordinate, with the convention that the matching <em>y</em> is the even one. Half the bytes, same security, slight cost in verification time (one extra coordinate reconstruction per verify).</p>
+
+  <p>The pattern is the project's whole crypto philosophy in miniature: every byte saved on the wire and on flash matters more than a CPU cycle saved during verification. It's a different cost model than mainstream crypto libraries optimise for, and it's the right one for MoonBlokz.</p>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠️ Caveat</div>
+    <p>The current crypto library is entirely classical elliptic-curve cryptography. There is no post-quantum-ready implementation in the library today, and no concrete migration path baked in. This is an explicit, acknowledged boundary — not an oversight.</p>
+  </div>
+
+  <h2>The bigger picture</h2>
+  <p>The crypto layer's design tells you something about MoonBlokz as a whole:</p>
+  <ul>
+    <li>Backends are <strong>swappable at compile time</strong>, not pluggable at runtime. The application sees one stable API.</li>
+    <li>Aggregation isn't an afterthought — it's a first-class part of the public surface, with a hard upper bound.</li>
+    <li>Determinism and small artifacts beat generic flexibility.</li>
+    <li>Future cryptographic evolution (post-quantum, new curves, optimised backends) is anticipated through the backend mechanism, but none of it is locked in today.</li>
+  </ul>
+
+  <p>This is a good moment to recognise an unspoken pattern: every chapter of this book ends up explaining how MoonBlokz makes a specific trade between capability and constraint, then encodes that trade in compile-time mechanism rather than runtime cleverness. The next chapter takes the same idea into storage.</p>
+</section>
+
+<!-- ======================== CHAPTER 8 ======================== -->
+<section id="ch8" class="chapter">
+  <div class="chapter-num">Chapter 8</div>
+  <h1 class="chapter-title">The Storage Layer</h1>
+  <p class="chapter-lede">A few megabytes of flash. Wear-limited writes. No filesystem in the conventional sense. The MoonBlokz storage layer is what's left after you accept those facts and build the smallest contract that still does its job.</p>
+
+  <h2>What this layer is not</h2>
+  <p>It's worth saying first what the storage layer <em>doesn't</em> try to be:</p>
+  <ul>
+    <li>It's not a general blockchain database.</li>
+    <li>It's not a query engine.</li>
+    <li>It doesn't own retention policy, branch maintenance, or snake_chain scheduling.</li>
+    <li>It doesn't try to be one giant abstraction over all possible flash layouts.</li>
+  </ul>
+
+  <p>What it <em>is</em>: a deliberately narrow contract that lets the chain layer initialise node-local data, persist accepted blocks at deterministic indexes, and retrieve them later through a synchronous API.</p>
+
+  <h2>The control plane and the block plane</h2>
+  <p>Two distinct kinds of data live in storage, and the design treats them differently.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart TB
+  Flash[Flash memory]
+  Flash --> CtrlA[Control plane: replica 1]
+  Flash --> CtrlB[Control plane: replica 2]
+  Flash --> CtrlC[Control plane: replica 3]
+  Flash --> Slot0[Block slot 0]
+  Flash --> Slot1[Block slot 1]
+  Slot1 --> Slot2[Block slot 2]
+  Slot2 --> SlotN[Block slot N]
+  CtrlA --- Identity[private key, node ID,<br/>init params, chain config, CRC32]
+  Slot0 --- BlockData[canonical block bytes<br/>+ slot integrity hash on RP2040]
+  </div>
+  <figcaption>Storage is split into a small, replicated control plane and a much larger, slot-indexed block plane.</figcaption>
+  </div>
+
+  <h3>Control plane</h3>
+  <p>The control plane stores recovery-critical metadata: the node's private key, its node ID, the parameters it was initialised with, optionally a copy of the chain configuration block, and a CRC32 checksum. It also includes a version stamp and the canonical sizes the binary expects, so a node booting up with a different firmware can detect that the persisted control plane is incompatible rather than silently misinterpreting it.</p>
+
+  <p>Both backends keep <strong>three replicas</strong> of the control plane (<code>CONTROL_PLANE_COUNT = 3</code>). On startup, the storage layer scans them in deterministic order, accepts the first valid record, and then <em>repairs</em> any invalid replicas by overwriting them from the valid one. Read-valid-first, then heal — the pattern is borrowed from any number of fault-tolerant filesystems.</p>
+
+  <h3>Block plane</h3>
+  <p>The block plane is much simpler conceptually: a flat array of fixed-size slots, addressed by an integer <code>storage_index</code>. The chain layer chooses the index. The storage layer maps it to backend-specific placement and reads or writes the canonical bytes of the block.</p>
+
+  <p>This is one of the places where the storage layer's narrow scope is most visible. It has no opinion on which index goes where, on whether a slot should be reused, or on what eviction policy applies. The chain layer drives all of that.</p>
+
+  <h2>The two backends</h2>
+  <p>Today the storage crate ships two backends, and they are <em>not</em> trying to be identical.</p>
+
+  <h3>Memory backend</h3>
+  <p>The in-memory backend is a byte array. It's used for testing, off-target integration, and any environment where flash isn't relevant. It implements control-plane replication and CRC validation, indexed block slots with simple overwrite semantics, and empty-slot detection (relying on the canonical "version 0 = empty" invariant from <code>moonblokz-chain-types</code>). It does <em>not</em> mirror the RP2040 backend's full block-integrity model.</p>
+
+  <h3>RP2040 backend</h3>
+  <p>The RP2040 backend is the real deal. It models the physical realities of flash:</p>
+  <ul>
+    <li>4 KB pages (the hardware's erase granularity).</li>
+    <li>Multiple slots per page, each sized as <code>MAX_BLOCK_SIZE + HASH_SIZE</code>.</li>
+    <li>Per-slot integrity hash, computed over the full slot region.</li>
+    <li>Page rewrites whenever any slot in a page changes.</li>
+    <li>A host-side mock-flash testing harness that preserves the RP2040 geometry.</li>
+  </ul>
+
+  <p>The "page rewrite" behaviour deserves a closer look. Flash can be written incrementally but only erased a whole page at a time. To update a single block, the RP2040 backend reads the entire page, modifies the slot, erases the page, and writes the modified page back. This is expensive (and contributes to flash wear), so chain logic has to be careful about how often it triggers writes.</p>
+
+  <h2>Block validity, hashes, and the magic version 0</h2>
+  <p>The storage layer relies on a small but important invariant defined by <code>moonblokz-chain-types</code>: <strong>a valid MoonBlokz block has a non-zero version field</strong>. Version 0 is reserved as an empty-slot marker.</p>
+
+  <p>This sounds like trivia. It's actually load-bearing:</p>
+  <ul>
+    <li>The memory backend can use "first byte is 0" as an empty-slot signal without colliding with valid blocks.</li>
+    <li>The chain-types parser rejects version-0 content as malformed, so a partially-written or empty slot never accidentally parses as a valid block.</li>
+    <li>Storage emptiness detection and block validity stay aligned across backends.</li>
+  </ul>
+
+  <p>The RP2040 backend additionally hashes the full slot region (block bytes + padding to MAX_BLOCK_SIZE) and stores the result alongside. Note that this is a <em>storage-slot integrity hash</em>, not a blockchain identity hash — it lets the backend detect bit-rot or torn writes, but it's not the same value the chain uses to identify a block.</p>
+
+  <h2>Capacity, set-once configuration, and explicit errors</h2>
+  <p>Three smaller design touches round out the contract:</p>
+
+  <ul>
+    <li><strong>Capacity reporting.</strong> The storage layer can tell you how many block slots are available. The chain layer uses this to set its retention window.</li>
+    <li><strong>Set-once chain configuration.</strong> <code>set_chain_configuration(...)</code> writes the chain config into the control plane. Calling it again returns <code>ChainConfigurationAlreadySet</code> rather than silently overwriting. Chain configuration is durable and not meant to change after init.</li>
+    <li><strong>Explicit errors.</strong> Recovery distinguishes <code>ControlPlaneUninitialized</code>, <code>ControlPlaneCorrupted</code>, and <code>ControlPlaneIncompatible</code>. The first means "never set up". The second means "set up but damaged". The third means "set up but doesn't match this firmware build". Each demands a different operational response.</li>
+  </ul>
+
+  <div class="callout aside">
+    <div class="callout-label">📖 Aside</div>
+    <p>If you've ever helped debug a flash filesystem that silently kept old data around after a firmware upgrade, you'll appreciate the <code>ControlPlaneIncompatible</code> error. Detecting "we know how to read this, but we shouldn't" is exactly the kind of thing that prevents subtle, late-stage bugs.</p>
+  </div>
+</section>
+
+<!-- ======================== CHAPTER 9 ======================== -->
+<section id="ch9" class="chapter">
+  <div class="chapter-num">Chapter 9</div>
+  <h1 class="chapter-title">Field Testing &amp; Telemetry</h1>
+  <p class="chapter-lede">Live MoonBlokz networks don't have telemetry. They don't need it. But during development and field testing, a parallel observability network is what makes a radio mesh debuggable at all — without contaminating the very thing you're trying to measure.</p>
+
+  <div class="callout idea">
+    <div class="callout-label">💡 Key idea</div>
+    <p>Telemetry is a <strong>development and field-testing tool</strong>, not part of a production MoonBlokz deployment. A live network is the core modules from chapter 4, running on each node, talking to each other only over LoRa. Everything in this chapter is what gets attached <em>around</em> that core when engineers need to observe, control, or update it during testing.</p>
+  </div>
+
+  <h2>Why testing needs a separate network</h2>
+  <p>You can read a single MoonBlokz node's behaviour by attaching a serial cable and watching its log output. That's fine for a unit test on a desk. It does not scale to a 50-node radio experiment scattered across kilometres of rooftops. Once you reach that scale, four needs become inseparable for the duration of the test:</p>
+  <ol>
+    <li><strong>Observability</strong> — what are the nodes actually doing right now?</li>
+    <li><strong>Controllability</strong> — start, stop, and parameterise experiments remotely.</li>
+    <li><strong>Updatability</strong> — ship new firmware without climbing every pole.</li>
+    <li><strong>Operability</strong> — humans need workable tools to drive the experiment day-to-day.</li>
+  </ol>
+
+  <p>You could try to satisfy these by piggy-backing on the LoRa mesh: add log messages, control commands, OTA updates as new mesh-message types. <strong>Don't.</strong> The whole point of a field test is to measure how the LoRa mesh behaves under realistic load. Pumping management traffic through the same channel contaminates the very thing you're trying to measure. So the entire telemetry stack lives in a parallel path that never touches LoRa.</p>
+
+  <p>That parallel path uses <em>USB</em> on each test node, connecting to a Linux-side <em>Probe</em> daemon, which talks to a cloud <em>Telemetry HUB</em> over WiFi/HTTPS. Engineers interact with the HUB via a thin <em>CLI</em>, pull logs through a <em>Log Collector</em>, and visualise everything with the <em>Analyzer</em> built into the desktop simulator. None of these components are present in a production deployment.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart LR
+  subgraph Site["Test Station - test deployments only"]
+    direction TB
+    Node[(Test node<br/>RP2040 + LoRa)]
+    Probe[Probe daemon<br/>Raspberry Pi]
+    Node -- USB --> Probe
+  end
+  subgraph Cloud["Cloud - test infrastructure"]
+    direction TB
+    HUB[Telemetry HUB<br/>Spin / WASI]
+    USrv[Update Server<br/>static artifacts]
+  end
+  subgraph Local["Engineer workstation"]
+    direction TB
+    CLI[Telemetry CLI]
+    Coll[Log Collector]
+    Analyzer[Analyzer<br/>inside Simulator]
+  end
+  Probe -- HTTPS uploads --> HUB
+  Probe -- version checks --> USrv
+  CLI -- commands --> HUB
+  Coll -- pull delayed logs --> HUB
+  Analyzer -- consume --> Coll
+  Site === LoRa{{LoRa mesh<br/>blockchain only - never touched by telemetry}}
+  </div>
+  <figcaption>The telemetry topology, used only during testing. Solid lines are management traffic over WiFi/HTTPS; the double line is the LoRa mesh, which carries blockchain traffic only. The two never mix.</figcaption>
+  </div>
+
+  <h2>The Test Station</h2>
+  <p>A <strong>Test Station</strong> is a hybrid hardware unit used during field testing: an RP2040 MoonBlokz node, plus a Raspberry Pi running the Probe daemon, plus the cabling and power between them. It has two communication domains. On the LoRa side, the node behaves exactly like any other MoonBlokz node — same firmware, same protocol, no special "test mode". On the WiFi/cloud side, the Pi handles everything else.</p>
+
+  <p>This split keeps experimental integrity intact. The node firmware doesn't know about WiFi, doesn't know about HTTPS, doesn't know about commands. It just emits log lines over USB and accepts the occasional reboot or BOOTSEL signal during update flows. Everything else is the Probe's problem.</p>
+
+  <p>A production deployment, by contrast, has just the node — no Pi, no Probe, no USB cable in field operation.</p>
+
+  <h2>The Probe: more than a forwarder</h2>
+  <p>During tests, the Probe is a long-running daemon that owns five concurrent concerns:</p>
+  <ol>
+    <li><strong>USB connection management</strong> — keeping the serial link alive, recovering from disconnects.</li>
+    <li><strong>USB log collection</strong> — reading every line the node emits.</li>
+    <li><strong>Telemetry synchronisation</strong> — periodically uploading to the HUB and receiving pending commands.</li>
+    <li><strong>Node update management</strong> — applying firmware updates to the attached node.</li>
+    <li><strong>Probe self-update management</strong> — applying updates to itself.</li>
+  </ol>
+
+  <p>One useful design detail: the Probe maintains <strong>two distinct log paths</strong>. Every line received from the node goes into a complete local file (<code>/home/moonblokz/node.log</code>) with a UTC timestamp — the forensic record. Only lines matching the current runtime filter go into the <em>upload buffer</em> that gets shipped to the HUB. This means an engineer can ship targeted, low-volume telemetry to the cloud while keeping the full record locally for post-test analysis.</p>
+
+  <h2>The HUB: coordination for the test</h2>
+  <p>The Telemetry HUB is a Spin/WASI component — a lightweight WebAssembly server with SQLite for relational data and a key-value store for state. It is deliberately <em>not</em> an analytics platform. Within a test session, its responsibilities are:</p>
+
+  <ol>
+    <li>Accept Probe uploads (logs + version info) and return any pending commands.</li>
+    <li>Serve delayed logs to the Log Collector.</li>
+    <li>Accept engineer commands via the CLI's <code>/command</code> endpoint and queue them for affected test nodes.</li>
+    <li>Compute the current effective <code>update_interval</code> from a global active/inactive schedule, and return it to clients.</li>
+  </ol>
+
+  <p>One of those is worth lingering on: <strong>delayed log serving</strong>. The HUB does not return the most recent logs to collectors. Instead, it computes a cutoff (current upload interval × 1.1) and only serves logs older than that cutoff. This trades immediate visibility for a more stable cross-Probe ordering — for analysis purposes, you'd rather see logs in a reasonable order, slightly delayed, than see them as fast as possible but interleaved unpredictably.</p>
+
+  <h2>OTA updates during testing: two flows, two risks</h2>
+  <p>OTA exists for one reason: test nodes are often on rooftops, towers, or otherwise hard to reach physically. The OTA story is two separate flows for two separate components, both used only during testing:</p>
+
+  <h3>Node update (RP2040)</h3>
+  <p>The Probe puts the node into BOOTSEL mode (the RP2040's bootloader), mounts the resulting USB mass storage device, copies a UF2 firmware image, and lets the node reboot. If the node is unresponsive, the Probe can attempt a recovery flow using the currently deployed firmware.</p>
+
+  <h3>Probe update (Linux)</h3>
+  <p>The Probe downloads a new executable, replaces itself, and reboots. The systemd service definition restarts the daemon automatically.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+sequenceDiagram
+  participant USrv as Update Server
+  participant Probe
+  participant Node
+  Probe->>USrv: GET /static/probe/version.json
+  USrv-->>Probe: probe_version=1.4.2
+  Probe->>Probe: my version 1.4.1 → update needed
+  Probe->>USrv: GET /static/probe/probe-1.4.2
+  Probe->>Probe: replace self,<br/>systemd restart
+  Note over Node: separately
+  Probe->>USrv: GET /static/node/version.json
+  USrv-->>Probe: node_version=2.0.5
+  Probe->>Node: BOOTSEL
+  Probe->>Node: mount + UF2 copy
+  Probe->>Node: release BOOTSEL → reboot
+  </div>
+  <figcaption>Two distinct OTA flows used during testing. The Probe self-updates with executable replacement; the Node updates via RP2040 BOOTSEL + UF2 copy. Both are safety-critical.</figcaption>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠️ Caveat</div>
+    <p>Probe and Node OTA flows are intentionally different and both safety-critical. Any change to either flow needs an explicit rollback strategy. A bricked rooftop test node is a real (and expensive) failure mode — and the Probe is exactly what gets you out of that situation, so the Probe itself can't be allowed to brick.</p>
+  </div>
+
+  <h2>The Update Server: minimal by design</h2>
+  <p>The Update Server is nothing more than a Spin static-files deployment. It serves prebuilt artifacts from <code>/static/probe</code> and <code>/static/node</code>, plus a setup script at <code>/static/setup.sh</code>. There's no custom update API, no signing infrastructure, no version negotiation — those concerns live entirely in the Probe.</p>
+
+  <p>This is a deliberate design choice. Keeping the artifact host minimal means it can be deployed anywhere static files can live, including in offline-cached form for tests in environments without ongoing internet access.</p>
+
+  <h2>The CLI and Collector: thin engineer tools</h2>
+  <p>The CLI is a small command-line interface that:</p>
+  <ul>
+    <li>parses a small command language locally,</li>
+    <li>validates parameter syntax,</li>
+    <li>turns accepted commands into a HUB-compatible JSON envelope,</li>
+    <li>and submits to <code>/command</code>.</li>
+  </ul>
+
+  <p>The CLI deliberately stays at the "command-shaping" edge. A successful CLI return means "the HUB accepted the request", not "a Probe has executed it". Commands are queued; execution happens later when the relevant Probe polls.</p>
+
+  <p>The Log Collector is similarly thin: it polls the HUB's <code>/download</code> endpoint, follows the returned <code>update_interval</code>, and appends downloaded logs to a local file. Its progress cursor is an in-memory timestamp (not a persistent ID-based cursor), so a restart re-begins the extraction from epoch unless the engineer manages output files separately.</p>
+
+  <h2>Heartbeat-plus-delivery</h2>
+  <p>One subtle but important property: <strong>Probes upload even when the filtered log buffer is empty</strong>. The upload cycle isn't only a log-shipping mechanism — it's also how the Probe receives pending commands and reports its current Probe and Node versions. So the polling loop functions as a heartbeat plus an occasional delivery, not a batch shipper.</p>
+
+  <p>The HUB participates in this by always returning the current effective interval together with command data. The Collector honours the interval. The CLI submits requests through the same coordination point. Everything stays in one explicit, hub-mediated loop — for the duration of the test.</p>
+
+  <h2>What you don't get</h2>
+  <p>The current telemetry stack is intentionally simple, and the simplicity has visible edges:</p>
+  <ul>
+    <li>Upload filtering is substring-based — there's no structured event schema.</li>
+    <li>The Probe's in-memory upload buffer is bounded; oldest entries are dropped under pressure.</li>
+    <li>The Collector is restart-shallow — no persistent cursor.</li>
+    <li>The CLI is execution-shallow — no command tracking.</li>
+    <li>The Update Server is logic-light — no signing or negotiation.</li>
+    <li>Authentication is simple API-key based.</li>
+  </ul>
+
+  <p>Each of these is a known trade-off. They make the stack maintainable as a development and field-testing tool. None of it ever ships into a live MoonBlokz network.</p>
+</section>
+
+<!-- ======================== CHAPTER 10 ======================== -->
+<section id="ch10" class="chapter">
+  <div class="chapter-num">Chapter 10</div>
+  <h1 class="chapter-title">The Simulator</h1>
+  <p class="chapter-lede">Real RF deployments are slow, expensive, and hard to reproduce. The MoonBlokz simulator is what makes radio behaviour debuggable on a laptop — and the same desktop tool doubles as a live observability surface for deployed networks.</p>
+
+  <h2>Three modes, one application</h2>
+  <p>The desktop application <code>moonblokz-radio-simulator</code> isn't only a simulator. It's a multi-mode tool:</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart TB
+  App[moonblokz-radio-simulator]
+  App --> Sim[<b>Simulation mode</b><br/>synthetic scene<br/>many in-process nodes<br/>path loss, CAD, collisions]
+  App --> Track[<b>Real-time tracking</b><br/>live telemetry feed<br/>map + inspector<br/>HUB-mediated control]
+  App --> Replay[<b>Log visualisation</b><br/>historical log replay<br/>time-synchronised playback]
+  </div>
+  <figcaption>One application surface, three operational modes. The mode is selected at startup and runs to completion.</figcaption>
+  </div>
+
+  <h3>Simulation mode</h3>
+  <p>The classic use. Load a scene file (a YAML/TOML description of nodes, obstacles, world bounds, LoRa parameters), spawn many in-process nodes, run the radio stack on each, and let the propagation model decide who hears whom. Watch the network evolve.</p>
+
+  <h3>Real-time tracking</h3>
+  <p>Connect the simulator to a live telemetry feed (via the Log Collector or a direct HUB stream) and watch a deployed network as it operates. The simulator becomes a live operations console: map view, per-node logs, message streams, connection-matrix inspection. Operators can issue commands through HUB-mediated control affordances.</p>
+
+  <h3>Log visualisation</h3>
+  <p>Load a saved log file from a past deployment and replay it with original timing preserved. Useful for post-mortems, training, or just satisfying curiosity about what happened during yesterday's experiment.</p>
+
+  <h2>Why reuse the real radio library</h2>
+  <p>One thing the simulator deliberately does <em>not</em> do is reimplement the radio protocol. Each simulated node runs the actual <code>moonblokz-radio-lib</code> code — the same async tasks, the same queue semantics, the same wait pool, the same fragmentation/reassembly logic that ships on real hardware.</p>
+
+  <p>This matters because the simulator's value comes from observing real protocol behaviour at network scale. A simplified model would let you study an idealised version of the system; the actual implementation might still surprise you in ways the model wouldn't predict. By reusing the real code, the simulator acts as a validation environment <em>around</em> the radio runtime, not as an alternative description of it.</p>
+
+  <h2>What the simulator preserves</h2>
+  <p>The simulator tries to preserve five kinds of reality:</p>
+  <ul>
+    <li><strong>Protocol reality</strong> — because the radio library is reused.</li>
+    <li><strong>Topology reality</strong> — node placement, world bounds, obstacles, precomputed effective distances.</li>
+    <li><strong>Timing reality</strong> — Embassy async execution, CAD windows, packet airtime, inter-packet delays, scaled virtual time.</li>
+    <li><strong>Message-history reality</strong> — packet streams, full-message streams, log streams per node, all visible in the inspector.</li>
+    <li><strong>Field-observation reality</strong> — the same UI is driven by real telemetry logs in tracking and replay modes.</li>
+  </ul>
+
+  <h2>What the simulator approximates</h2>
+  <p>And here's what it deliberately simplifies. These are <em>not</em> ambitions to fix later — they're explicit scope decisions:</p>
+
+  <ul>
+    <li><strong>2D geometry only.</strong> Maps are flat. The radio concepts may need to serve 3D deployment realities eventually, but the simulator leaves that for later.</li>
+    <li><strong>Binary obstacle blocking.</strong> Obstacles either block the line of sight or don't. No gradual signal weakening through walls.</li>
+    <li><strong>Approximate RF model.</strong> Includes log-distance path loss, optional random shadowing, SNR-based decode thresholds, summed linear-power interference, and a simplified capture-effect threshold. Excludes reflections, diffraction, fine-grained multipath, and hardware-specific analog edge cases.</li>
+    <li><strong>Synthetic time.</strong> The time driver provides meaningful virtual timing but it's host-controlled — not a reproduction of independent oscillator drift across many nodes.</li>
+  </ul>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠️ Caveat</div>
+    <p>The simulator is a <em>network-level</em> simulator, not an RF-laboratory emulator. If your question is "will this antenna pattern work behind a metal roof", the simulator can't answer it. If your question is "will the relay logic converge with 200 nodes scattered across a 5 km area", that's exactly what the simulator is for.</p>
+  </div>
+
+  <h2>The connection-matrix inspector</h2>
+  <p>One of the simulator's most useful surfaces is the connection-matrix inspector. Every node's bounded local matrix is exposed to the operator: a directional, quality-graded view of "who do I think I can reach, and how well". Compare matrices across nodes, watch them evolve as echo flows complete, see which links age out — it's a diagnostic that's almost impossible to get any other way on real hardware.</p>
+
+  <h2>Measurement support</h2>
+  <p>Both simulation and real-time tracking modes support a "measurement" workflow: send a representative AddBlock from a chosen node and track how it propagates. The UI records:</p>
+  <ul>
+    <li>which nodes were reached,</li>
+    <li>how many packets were sent during the measurement,</li>
+    <li>milestone times (50%, 90%, 100% coverage).</li>
+  </ul>
+
+  <p>In simulation, the AddBlock is injected synthetically. In real-time tracking, the simulator issues a <code>start_measurement</code> command via the HUB, and the targeted Probe relays it to the node. The metrics that come back are directly comparable across the two modes — measurement becomes a shared evaluation language between simulated experiments and field deployments.</p>
+
+  <h2>The architectural shape</h2>
+  <p>The simulator codebase is organised into four coordinated subsystems:</p>
+
+  <ol>
+    <li><strong>Simulation</strong> — scene loading, node spawning, propagation modelling, packet evaluation.</li>
+    <li><strong>Analyzer</strong> — telemetry log parsing, per-node history reconstruction, timeline assembly.</li>
+    <li><strong>Control</strong> — HUB-mediated command dispatch during real-time tracking.</li>
+    <li><strong>UI</strong> — the egui-based desktop surface: map, metrics, inspectors, dialogs.</li>
+  </ol>
+
+  <p>All four feed into the same UI. That's why the simulator can switch from "synthetic experiment" to "live operations console" without context-switching: the underlying model of nodes, packets, messages, and matrices is identical regardless of which source provides the events.</p>
+
+  <h2>Scene files as shared context</h2>
+  <p>One conceptual nicety. Scene files (in <code>moonblokz-radio-simulator/scenes/*</code>) define node placements, obstacles, world dimensions, LoRa parameters, and optional background imagery. They're used by simulation mode for everything. In analyzer modes, they provide the <em>static reference context</em> that lets telemetry logs become understandable on a map: "where is node 17 supposed to be? what background image goes with this site?".</p>
+
+  <p>This means a single scene file can describe both a synthetic experiment and the real deployment that experiment was meant to predict. The simulation-to-deployment loop becomes a closed loop, not a one-way translation.</p>
+</section>
+
+<!-- ======================== CHAPTER 11 ======================== -->
+<section id="ch11" class="chapter">
+  <div class="chapter-num">Chapter 11</div>
+  <h1 class="chapter-title">Hardware &amp; Deployment</h1>
+  <p class="chapter-lede">Software design choices in MoonBlokz make sense only against the hardware they're built for. This short chapter is a tour of the physical reality and what it implies for deployment.</p>
+
+  <h2>The reference platform: RP2040 + LoRa</h2>
+  <p>The MoonBlokz prototype targets a Raspberry Pi RP2040 microcontroller paired with an SX1262 LoRa transceiver. The pairing is deliberate:</p>
+
+  <ul>
+    <li><strong>RP2040.</strong> Dual-core ARM Cortex-M0+ at 133 MHz, 264 KB SRAM, supports up to ~16 MB external flash via QSPI. Cheap (~$1 in volume), widely available, well-documented, supported by mature Rust embedded crates.</li>
+    <li><strong>SX1262.</strong> Sub-GHz LoRa transceiver, low power, long range, supports CAD (channel activity detection — used in the radio layer's collision avoidance). Common in hobby and industrial LoRa products.</li>
+  </ul>
+
+  <p>Neither chip is exotic. That's part of the design. MoonBlokz wants to run on hardware you can actually buy and assemble, not on bespoke silicon.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+flowchart LR
+  subgraph Node["MoonBlokz Node"]
+    direction LR
+    MCU[RP2040 MCU<br/>2× M0+, 264 KB SRAM]
+    Flash[QSPI Flash<br/>2&ndash;16 MB]
+    LoRa[SX1262<br/>LoRa transceiver]
+    Ant[Antenna]
+    USB[USB-C<br/>to Probe]
+    MCU --- Flash
+    MCU -- SPI --- LoRa
+    LoRa --- Ant
+    MCU --- USB
+  end
+  </div>
+  <figcaption>The prototype hardware. Microcontroller, flash, LoRa transceiver, USB to the Probe. That's it.</figcaption>
+  </div>
+
+  <h2>Memory profiles</h2>
+  <p>Within the RP2040 footprint, MoonBlokz exposes several memory profiles selected at compile time. They differ in:</p>
+  <ul>
+    <li>Connection matrix capacity (number of tracked neighbours).</li>
+    <li>Wait pool depth (number of pending relay candidates).</li>
+    <li>RX/TX queue sizes.</li>
+    <li>Reassembly buffer count.</li>
+  </ul>
+
+  <p>A "small" profile fits a node that's expected to see few neighbours and modest message volume. A "large" profile uses more of the available SRAM to track a denser local environment. Picking a profile is part of the build configuration, not a runtime parameter.</p>
+
+  <h2>Minimum operational configuration</h2>
+  <p>One of MoonBlokz's stated design goals is operational simplicity. Once a build profile has fixed the radio parameters, hardware backend, and memory profile, the per-node configuration that remains can be very small. In the simplest case, a node may only need:</p>
+
+  <ul>
+    <li><code>node_id</code> — the identifier this node will operate under.</li>
+    <li><code>private_key</code> — the cryptographic identity used to sign blocks and transactions.</li>
+  </ul>
+
+  <p>Everything else (radio frequencies, spreading factor, power output, queue sizes, retention window) can be baked into the build profile. This makes provisioning simpler — and, more importantly, it reduces the configuration surface that operators have to reason about per node.</p>
+
+  <div class="callout aside">
+    <div class="callout-label">📖 Aside</div>
+    <p>Compile-time configuration is occasionally treated as a sin in modern web/server engineering, where you'd much rather configure things at runtime via env vars. Embedded engineering has the opposite preference: every runtime configuration parameter is something the device might get wrong, store inconsistently, or make slow. Compile-time is fine. Compile-time is great.</p>
+  </div>
+
+  <h2>The Probe-side hardware</h2>
+  <p>The Probe runs on a Raspberry Pi (Pi Zero 2 W is the documented target). It needs:</p>
+  <ul>
+    <li>USB connection to the MoonBlokz node.</li>
+    <li>WiFi to reach the cloud HUB.</li>
+    <li>A small amount of local storage for the full node log and the current Probe binary.</li>
+    <li>Enough power-supply discipline to survive being placed on a roof.</li>
+  </ul>
+
+  <p>The Probe is a Linux daemon, packaged as a systemd service, running on a fairly conventional Linux installation. Nothing fancy.</p>
+
+  <h2>Deployment realities</h2>
+  <p>Three deployment realities tend to surprise newcomers:</p>
+
+  <ol>
+    <li><strong>Antennas matter more than software.</strong> A bad antenna or poorly placed station ruins everything. The simulator's path-loss model is approximate exactly because real RF is dominated by site-specific factors that no model captures cleanly.</li>
+    <li><strong>Power discipline.</strong> A LoRa node running continuous CAD plus periodic transmissions has a measurable power draw. Battery-only deployments are possible but require careful duty-cycle planning.</li>
+    <li><strong>Physical access is the actual hard part.</strong> Once a node is on a 12-metre pole, you don't want to climb back up to fix a config error. This is why OTA matters, why the Probe's USB recovery flow exists, and why "one initial config + everything else baked in" is such a valuable property.</li>
+  </ol>
+
+  <h2>Portability beyond the prototype</h2>
+  <p>MoonBlokz is intentionally not locked to RP2040 + SX1262 forever. Across the codebase, three portability mechanisms recur:</p>
+  <ul>
+    <li>Compile-time backend selection in crypto, radio device, and storage.</li>
+    <li><code>no_std</code>-friendly cores in the libraries that need to be embedded-compatible.</li>
+    <li>Memory profiles parameterised at build time.</li>
+  </ul>
+
+  <p>If someone wanted to port MoonBlokz to a different microcontroller (a more powerful STM32, an ESP32 variant, etc.) or a different sub-GHz radio, the path would be: implement the necessary backend(s), pick or define a memory profile, and rebuild. The core protocol and chain logic shouldn't need to change.</p>
+
+  <p>That portability is unverified in the sense that no one has done it yet — but it's an explicit architectural property, not a hopeful aspiration.</p>
+</section>
+
+<!-- ======================== CHAPTER 12 ======================== -->
+<section id="ch12" class="chapter">
+  <div class="chapter-num">Chapter 12</div>
+  <h1 class="chapter-title">A Day in the Life of a Transaction</h1>
+  <p class="chapter-lede">We've explored the subsystems individually. Now let's run them all together: a single transaction crosses the network, gets included in a block, and reshapes the chain state on every node that hears it.</p>
+
+  <h2>The setup</h2>
+  <p>Picture a rural construction site. There are 35 MoonBlokz nodes scattered across about 3 km<sup>2</sup>: foreman tablets, fuel-depot terminals, equipment loggers, and a handful of personal payment devices carried by workers. The chain has been running for three months. Every node has been through Collection, Processing, and is now in Ready. The active chain is at block #12,041.</p>
+
+  <p>A worker, Maya, wants to pay her colleague, Nadir, for a shift swap. She enters the transaction on her wallet device (which is itself a MoonBlokz node, node #28). Both Maya and Nadir are nodes; this will be a node-to-node balance transfer. Cheap, simple, the most common kind.</p>
+
+  <h2>Step 1: Local transaction creation</h2>
+  <p>Maya's wallet builds a transaction object: source = node 28, destination = node 17, amount = 4.0 units, anchor_sequence = current head sequence + small offset, comment = <code>0x00041D2A</code> (a 32-bit unsigned integer the wallet uses as a small free-form tag — useful for distinguishing two otherwise-identical transfers). The blockchain layer asks the crypto layer to sign the transaction with Maya's private key. The crypto layer derives a deterministic nonce, computes a Schnorr signature, and returns it.</p>
+
+  <h2>Step 2: Broadcast to the local mempool</h2>
+  <p>The signed transaction goes to the radio layer. The TX Scheduler puts it on the outbound queue. Once the LoRa channel is clear (CAD passes), it's transmitted as one or two LoRa packets — node-to-node transactions are intentionally small.</p>
+
+  <p>Three of Maya's neighbours hear the broadcast. Their RX Handlers reassemble the packets into the logical transaction message. Each one passes the message up to its own blockchain layer, which validates the signature and adds it to its mempool.</p>
+
+  <p>Now the wait pool decides who relays. The strongest of Maya's three neighbours has the best score and the shortest delay; it transmits a relay first. The two weaker neighbours hear the relay and abandon their own queued attempts. Airtime saved.</p>
+
+  <h2>Step 3: Mesh propagation</h2>
+  <p>The transaction ripples outward through the mesh. Within roughly 90 seconds, every node on the active chain has the transaction in its mempool.</p>
+
+  <h2>Step 4: Block creation</h2>
+  <p>It happens to be node #11's turn to create the next block. (In MoonBlokz, the creator selection rotates among known nodes; we'll skip the details.) Node #11 builds block #12,042: it includes Maya's transaction along with several others that have accumulated, fills in the parent reference, signs the block header with its private key, and broadcasts the block.</p>
+
+  <p>Block size is bigger than a single LoRa packet, so the radio layer fragments it into seven packets. Each packet has a sequence index and the message identifier so receivers can reassemble.</p>
+
+  <div class="figure">
+  <div class="mermaid">
+sequenceDiagram
+  participant Maya as Maya (node 28)<br/>wallet
+  participant Mesh as LoRa mesh<br/>(many hops)
+  participant N11 as Node 11<br/>creator
+  participant Far as Far node (node 6)<br/>5+ hops away
+  Note over Maya: Step 1 - sign tx
+  Maya->>Mesh: broadcast tx
+  Mesh->>N11: tx (after relays)
+  Note over N11: Step 4 - build block #12042
+  N11->>N11: include tx,<br/>sign block,<br/>fragment
+  N11->>Mesh: block.frag[1..7]
+  Mesh->>Far: 5 of 7 fragments
+  Note over Far: missing 3, 6
+  Far-->>Mesh: request_block_part(3, 6)
+  Mesh->>N11: request relayed
+  N11->>Far: frag 3, 6
+  Far->>Far: reassemble, validate,<br/>persist
+  </div>
+  <figcaption>The transaction's journey across the mesh, including a fragment-recovery step on a distant node.</figcaption>
+  </div>
+
+  <h2>Step 5: Reception, validation, persistence</h2>
+  <p>One of the more distant nodes, node #6, receives 5 of the 7 fragments. The other 2 are lost to a colliding transmission elsewhere in the mesh. After a short timeout, node #6's RX Handler notices the stalled assembly and triggers a fragment-level recovery: <code>request_block_part(3, 6)</code>. The originator (node #11, or any neighbour that has the missing parts) responds with the requested fragments. Node #6 reassembles the complete block.</p>
+
+  <p>Node #6's blockchain layer takes over. It checks: does this block reference our current head as parent? Yes. Are the signatures valid? Verify with crypto. Yes. Are all included transactions individually valid? Verify each. Yes. Update mempool — remove transactions that are now in a block. Update active chain — block #12,042 is the new head.</p>
+
+  <p>The blockchain layer asks the storage layer to persist the block at the appropriate <code>storage_index</code>. The RP2040 backend writes the block bytes into a flash slot, computes the slot integrity hash, and returns success.</p>
+
+  <h2>Step 6: Maya's balance updates</h2>
+  <p>Now the balance state on every node updates: Maya's balance decreases by 4.0 plus the transaction fee; Nadir's balance increases by 4.0; node #11 (the creator) collects the transaction fee. Each node performs this update locally based on the validated block. Because the active chain is the same on all of them, they reach the same state.</p>
+
+  <h2>Step 7: snake_chain bookkeeping</h2>
+  <p>Block #12,042 is the new head. Somewhere far down the chain, the oldest block in the retention window is now eligible to be dropped. If that block contained a balance for a node that's still active, its balance will be re-introduced at the head in a future balance block. If it contained the chain configuration, that gets repeated. If it contained a still-live UTXO, that gets carried forward (with its custodian fee deducted). All of this happens in the background, driven by the chain layer, with the storage layer simply persisting whatever is asked of it.</p>
+
+  <h2>Seven steps, four core modules, no internet</h2>
+  <p>Look at what was actually involved on each node:</p>
+  <ul>
+    <li><strong>Crypto</strong> signed the transaction and verified it many times.</li>
+    <li><strong>Radio</strong> fragmented, propagated, relayed, and recovered missing fragments.</li>
+    <li><strong>Blockchain</strong> (with mempool, vote, scoring, config) validated, applied, updated mempool and active chain.</li>
+    <li><strong>Storage</strong> persisted the block.</li>
+  </ul>
+
+  <p>Four core modules, each doing exactly its job. No internet. No central coordinator. No telemetry, no probes, no observers — none of that exists in a live deployment. Just a few dozen small radios on a worksite, agreeing on what just happened.</p>
+</section>
+
+<!-- ======================== CHAPTER 13 ======================== -->
+<section id="ch13" class="chapter">
+  <div class="chapter-num">Chapter 13</div>
+  <h1 class="chapter-title">Limits, Trade-offs, and Open Questions</h1>
+  <p class="chapter-lede">No system is good at everything. The honest version of MoonBlokz is the one that tells you, plainly, where its boundaries are and what it can't do today.</p>
+
+  <h2>What MoonBlokz doesn't promise</h2>
+
+  <h3>Permanent forks after long disconnections</h3>
+  <p>The active chain is a moving window. A node disconnected so long that its last shared block has fallen out of the window <em>cannot</em> resync. The result, in the current model, is a permanent fork relative to that node's history. MoonBlokz tolerates long disconnections, but not unbounded ones.</p>
+
+  <h3>UTXO bloat can stall the chain</h3>
+  <p>If users don't merge UTXOs and live UTXOs come to dominate available chain space, the chain may temporarily refuse new transactions until repeated custodian-fee reductions shrink the UTXO set. This is a known operational property — pricing-driven storage management has knock-on effects.</p>
+
+  <h3>No global time</h3>
+  <p>This is a feature, not a bug, but if you're used to designing systems with reliable timestamps, accept that MoonBlokz cannot give you that. Sequence numbers, anchor_sequences, and one-shot UTXO consumption replace timestamp-based ordering. Many idioms from internet-native distributed systems don't translate cleanly.</p>
+
+  <h3>No network-layer security in the radio library</h3>
+  <p>The radio library doesn't encrypt or authenticate at the transport level. All security relies on the blockchain layer's signatures and on the assumption that nodes only act on validated content. Don't read "radio layer" as "secure transport stack".</p>
+
+  <h3>No defence against physical attacks</h3>
+  <p>MoonBlokz doesn't claim to defend against:</p>
+  <ul>
+    <li>A stronger adversarial radio drowning out the network with noise (radio flooding / jamming).</li>
+    <li>Physical isolation of a target node and controlled misinformation feed.</li>
+    <li>Hardware tampering with private keys.</li>
+  </ul>
+  <p>These are physical-world threats that algorithmic protocols can't fully solve. MoonBlokz documents them as out of scope rather than pretending otherwise.</p>
+
+  <h3>No post-quantum readiness today</h3>
+  <p>The crypto library is entirely classical. There's no concrete migration path baked in. The compile-time backend mechanism in principle allows a future post-quantum backend to be added, but the work hasn't been done.</p>
+
+  <h2>The trade-offs in one place</h2>
+
+  <table class="compare">
+    <thead>
+      <tr><th>What MoonBlokz gives you</th><th>What you give up</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Operation without internet</td><td>Throughput orders of magnitude lower than internet-native chains</td></tr>
+      <tr><td>Local hyper-mesh, no central server</td><td>No global ledger across regions</td></tr>
+      <tr><td>Bounded resource use, predictable behaviour</td><td>Drops under pressure; not "every message arrives"</td></tr>
+      <tr><td>Microcontroller-class hardware</td><td>No heavy proof-of-work, no smart-contract VM today</td></tr>
+      <tr><td>Eventually consistent, fork-tolerant chain</td><td>Long disconnects can become permanent forks</td></tr>
+      <tr><td>Compile-time portability across backends</td><td>Backend choice locked at build time</td></tr>
+      <tr><td>Live network is just LoRa nodes — no servers, no telemetry</td><td>Field testing needs a separate, parallel observability stack</td></tr>
+      <tr><td>Bounded storage, snake_chain retention</td><td>Old history is genuinely deleted; no "full archive" guarantee</td></tr>
+    </tbody>
+  </table>
+
+  <p>Look at the right column carefully. Each line is a place where MoonBlokz <em>could</em> have made a different choice — and the choice it made is justified only relative to the target environment. If your operating environment is different (you have reliable internet, you can afford fat hardware, your nodes can be online 99.99% of the time), the trade-offs would not necessarily be the right ones.</p>
+
+  <h2>The architectural promise that MoonBlokz <em>does</em> make</h2>
+  <p>It's worth ending on the things the system <em>does</em> commit to:</p>
+  <ul>
+    <li><strong>Best-effort propagation</strong> with reactive recovery, not unbounded retries.</li>
+    <li><strong>Bounded resource consumption</strong> at every layer.</li>
+    <li><strong>Compact serialisation</strong> as a protocol concern.</li>
+    <li><strong>No reliance on globally synchronised time.</strong></li>
+    <li><strong>Explicit control flow</strong> over hidden background autonomy.</li>
+    <li><strong>Out-of-band operations</strong> that don't pollute the LoRa mesh.</li>
+  </ul>
+
+  <p>If a future change to MoonBlokz weakens any of these, it should be treated as a significant architectural decision, not a small implementation tweak. They're the load-bearing properties.</p>
+
+  <h2>A final word</h2>
+  <p>You've now seen MoonBlokz from thirteen angles: vision, use cases, blockchain primitives, system architecture, radio, blockchain, crypto, storage, telemetry, simulator, hardware, an end-to-end transaction, and limits. If you remember one thing from this book, let it be this: <strong>MoonBlokz is what you get when you take "no internet, no central server, tiny hardware" seriously and refuse to fake your way around any of the three.</strong> Every interesting design choice flows from that.</p>
+
+  <p>The next places to look depend on what you want to do:</p>
+  <ul>
+    <li>Build something with it? Read the algorithm and implementation files in <code>moonblokz-info/</code>.</li>
+    <li>Operate a deployment? Start with the telemetry implementation notes and the Probe README.</li>
+    <li>Contribute to the project? Read the AGENTS.md files in each repo and the BMAD-driven knowledge-base process.</li>
+    <li>Just curious? You're done. Thanks for reading.</li>
+  </ul>
+</section>
+
+<!-- ======================== GLOSSARY ======================== -->
+<section id="glossary" class="chapter">
+  <div class="chapter-num">Appendix A</div>
+  <h1 class="chapter-title">Glossary</h1>
+  <p class="chapter-lede">Quick definitions for the MoonBlokz vocabulary used throughout the book.</p>
+
+  <dl class="glossary">
+    <dt>Active chain</dt>
+    <dd>The branch of the block-tree that a node currently treats as authoritative. Provisional — can switch as new evidence arrives.</dd>
+
+    <dt>Address</dt>
+    <dd>A passive cryptographic identity used to hold and transfer value, with UTXO-based representation. Distinct from a Node.</dd>
+
+    <dt>Aggregated signature</dt>
+    <dd>A compact evidence artifact produced by combining many single-signer contributions. Represented as <code>AggregatedSignature</code> in the crypto API.</dd>
+
+    <dt>Aggregation-ready signature</dt>
+    <dd>A single-signer contribution shaped to be combined later. Represented as <code>MultiSignature</code> in the crypto API.</dd>
+
+    <dt>BLS</dt>
+    <dd>Boneh-Lynn-Shacham signature scheme. One of the two cryptographic families MoonBlokz supports. Offers constant-size aggregation; carried as an alternative to Schnorr.</dd>
+
+    <dt>Block-tree</dt>
+    <dd>The branched data shape MoonBlokz reasons about, instead of a single linear chain. Reflects normal operation under unreliable radio, not a failure mode.</dd>
+
+    <dt>CAD</dt>
+    <dd>Channel Activity Detection. A LoRa primitive: "is anyone transmitting right now?". Used by MoonBlokz to avoid collisions before transmitting.</dd>
+
+    <dt>Collection (phase)</dt>
+    <dd>The first lifecycle phase: a node listens, gathers blocks, and tries to identify a dominant candidate chain.</dd>
+
+    <dt>Connection matrix</dt>
+    <dd>A bounded local table maintained by each node, recording directional link quality to known nearby nodes. Foundation of the radio layer's relay decisions.</dd>
+
+    <dt>Control plane</dt>
+    <dd>The portion of storage holding recovery-critical metadata: private key, node ID, init parameters, optional chain config, CRC32. Replicated 3 times.</dd>
+
+    <dt>Custodian fee</dt>
+    <dd>A fee deducted each time a UTXO is carried forward across snake_chain tail dropping. Drives users to merge UTXOs and prevents indefinite chain bloat.</dd>
+
+    <dt>DePIN</dt>
+    <dd>Decentralised Physical Infrastructure Network. A category of crypto-incentivised networks where independent operators contribute physical hardware.</dd>
+
+    <dt>Echo mapping</dt>
+    <dd>Active topology discovery: <code>request_echo</code> → <code>echo</code> responses → <code>echo_result</code> rebroadcast. Refreshes the connection matrix.</dd>
+
+    <dt>HUB (Telemetry HUB)</dt>
+    <dd>The cloud coordination component for telemetry. Spin/WASI-based, holds logs and commands, serves delayed downloads, computes the current upload interval.</dd>
+
+    <dt>LoRa</dt>
+    <dd>A long-range, low-bandwidth radio modulation. MoonBlokz uses it as a raw modem layer, not LoRaWAN.</dd>
+
+    <dt>Mempool</dt>
+    <dd>The set of transactions a node has received but not yet seen included in a block.</dd>
+
+    <dt>Node</dt>
+    <dd>An active, registered participant in the MoonBlokz network. Creates blocks, collects fees. Holds a balance. Distinct from an Address.</dd>
+
+    <dt>OTA</dt>
+    <dd>Over-The-Air firmware update. Two flows in MoonBlokz: Probe self-update and Node update via BOOTSEL+UF2.</dd>
+
+    <dt>Probe</dt>
+    <dd>A Linux daemon (typically Raspberry Pi-based) bridging a MoonBlokz node's USB output to the cloud telemetry HUB.</dd>
+
+    <dt>Processing (phase)</dt>
+    <dd>The second lifecycle phase: the node reconstructs and validates enough state from its candidate chain to become operational.</dd>
+
+    <dt>RadioMessage / RadioPacket</dt>
+    <dd>Two distinct conceptual layers in the radio library: messages are what the application thinks in, packets are what the modem actually sends.</dd>
+
+    <dt>Ready (phase)</dt>
+    <dd>The third lifecycle phase: a node tracks the active chain, validates new arrivals, maintains bounded retention, and operates normally.</dd>
+
+    <dt>RP2040</dt>
+    <dd>The Raspberry Pi microcontroller used as the MoonBlokz node prototype platform. Dual M0+ at 133 MHz, 264 KB SRAM.</dd>
+
+    <dt>Schnorr</dt>
+    <dd>A signature scheme. MoonBlokz's default cryptographic family, with multiple compile-time backend implementations.</dd>
+
+    <dt>snake_chain</dt>
+    <dd>MoonBlokz's bounded-retention model. The chain has a fixed active length; the head moves forward as the tail drops. Critical state is reintroduced near the head before the original is forgotten.</dd>
+
+    <dt>Staged validation</dt>
+    <dd>The principle that a block can be parseable, storable, connected, or fully valid — different levels of confidence based on available state.</dd>
+
+    <dt>SX1262</dt>
+    <dd>The LoRa transceiver used in the prototype hardware. Supports CAD, sub-GHz operation, the modulation parameters MoonBlokz needs.</dd>
+
+    <dt>Test Station</dt>
+    <dd>A deployed field-test unit combining a LoRa node and a WiFi-capable Probe host. The smallest physical telemetry unit.</dd>
+
+    <dt>TM markers</dt>
+    <dd>Lightweight tags (<code>TM1</code>, <code>TM2</code>, <code>TM8</code>, …) used in log lines to identify telemetry-relevant events.</dd>
+
+    <dt>Update interval</dt>
+    <dd>The period between Probe uploads / Collector polls, computed centrally by the HUB and returned with every response.</dd>
+
+    <dt>UTXO</dt>
+    <dd>Unspent Transaction Output. The "cash-like" value representation used for addresses in MoonBlokz.</dd>
+
+    <dt>Wait pool</dt>
+    <dd>The bounded delayed-relay structure. Candidate-relay messages live there with scores and timers; better-positioned relays transmit first, weaker ones drop out.</dd>
+  </dl>
+</section>
+
+<!-- ======================== FURTHER READING ======================== -->
+<section id="further-reading" class="chapter">
+  <div class="chapter-num">Appendix B</div>
+  <h1 class="chapter-title">Further Reading</h1>
+  <p class="chapter-lede">This book is a friendly tour. The MoonBlokz knowledge base is the authoritative source — here's how it's organised.</p>
+
+  <p>Inside <code>moonblokz-info/</code>, every subsystem follows the same three-document pattern:</p>
+  <ul>
+    <li><strong>Concept</strong> — what the subsystem is, why it exists, what trade-offs shape it.</li>
+    <li><strong>Algorithm</strong> — the formal flow, message types, state transitions, exact constants.</li>
+    <li><strong>Implementation</strong> — engineering consequences, current code structure, cautions.</li>
+  </ul>
+
+  <h2>Project-level</h2>
+  <ul>
+    <li><code>moonblokz-overview.md</code> — vision, use cases, requirements (what this book's chapters 1-2 are based on).</li>
+    <li><code>moonblokz-technology.md</code> — system-wide architecture summary.</li>
+    <li><code>moonblokz-index.md</code> — table of contents with reading order.</li>
+  </ul>
+
+  <h2>Subsystem triplets</h2>
+  <ul>
+    <li>Blockchain: <code>moonblokz-blockchain-{concept,algorythm,implementation}.md</code> — chapter 6's source.</li>
+    <li>Crypto: <code>moonblokz-crypto-{concept,algorythm,implementation}.md</code> — chapter 7's source.</li>
+    <li>Radio: <code>moonblokz-radio-{concept,algorythm,implementation}.md</code> — chapter 5's source.</li>
+    <li>Storage: <code>moonblokz-storage-{concept,algorythm,implementation}.md</code> — chapter 8's source.</li>
+    <li>Telemetry: <code>moonblokz-telemetry-{concept,algorythm,implementation}.md</code> — chapter 9's source.</li>
+    <li>Simulator: <code>moonblokz-simulator-{concept,algorythm,implementation}.md</code> — chapter 10's source.</li>
+  </ul>
+
+  <h2>Architecture decisions</h2>
+  <p>The blockchain ADRs are in <code>moonblokz-info/blockchain-adrs/</code>, with <code>ADR-INDEX.md</code> as the entry point.</p>
+
+  <h2>The codebases themselves</h2>
+  <p>Each subsystem has its own repository in the parent <code>moonblokz/</code> directory:</p>
+  <ul>
+    <li><code>moonblokz-radio-lib/</code> — the radio library.</li>
+    <li><code>moonblokz-crypto-lib/</code> — the crypto library.</li>
+    <li><code>moonblokz-storage/</code> — the storage crate.</li>
+    <li><code>moonblokz-chain-types/</code> — canonical block and hash types.</li>
+    <li><code>moonblokz-radio-simulator/</code> — the desktop simulator/analyzer.</li>
+    <li><code>moonblokz-probe/</code> — the Linux Probe daemon.</li>
+    <li><code>moonblokz-telemetry-hub/</code> — the cloud telemetry HUB.</li>
+    <li><code>moonblokz-log-collector/</code>, <code>moonblokz-telemetry-cli/</code>, <code>moonblokz-telemetry-update-server/</code> — the operator-side tooling.</li>
+    <li><code>moonblokz-node/</code> — the RP2040 firmware that ties it all together on a real device.</li>
+  </ul>
+
+  <p>Each repo has its own <code>AGENTS.md</code> with engineering conventions.</p>
+
+  <h2>The Medium series</h2>
+  <p>The original MoonBlokz article series on Medium (Parts I to VII/6) is the historical source the knowledge base is built on. Where the codebase and the articles diverge, the codebase is treated as authoritative — but the articles still capture the design <em>intent</em> very well.</p>
+
+  <h2>Public site</h2>
+  <p>For an executive-summary view, the public website (linked from the project site) and the brief <code>moonblokz-info/website.md</code> file offer concise positioning material aimed at non-engineers.</p>
+
+  <hr style="margin-top:48px; border:none; border-top:1px solid var(--border);"/>
+  <p style="margin-top: 24px; color: var(--text-muted); font-style: italic; text-align: center;">— end of book —</p>
+</section>
+
+</main>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    flowchart: { curve: 'basis', padding: 20 },
+    themeVariables: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      primaryColor: '#dbeafe',
+      primaryBorderColor: '#1d4ed8',
+      primaryTextColor: '#0f172a',
+      lineColor: '#475569',
+      secondaryColor: '#f3eaff',
+      tertiaryColor: '#fafaf6'
+    }
+  });
+</script>
+</body>
+</html>

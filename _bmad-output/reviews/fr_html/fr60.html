@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR60 – Out-of-Snake-Chain-Window és long-disconnect diagnostic</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#fce7f3', primaryTextColor:'#831843', primaryBorderColor:'#db2777', lineColor:'#831843', secondaryColor:'#fbcfe8', tertiaryColor:'#fdf2f8'}});</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #1f2937;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #f8fafc;
+  }
+  header {
+    background: linear-gradient(135deg, #831843 0%, #db2777 100%);
+    color: white;
+    padding: 36px 32px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(131,24,67,0.32);
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 2.0em; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; }
+  h2 {
+    color: #831843;
+    border-bottom: 3px solid #db2777;
+    padding-bottom: 8px;
+    margin-top: 38px;
+    font-size: 1.5em;
+  }
+  h3 { color: #9d174d; margin-top: 26px; font-size: 1.15em; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .quote {
+    background: linear-gradient(90deg, #831843, #db2777);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 10px;
+    font-style: italic;
+    font-size: 0.97em;
+    line-height: 1.65;
+  }
+  .quote::before { content: "📜 PRD idézet (FR60)"; display: block; font-weight: 700; font-style: normal; margin-bottom: 8px; opacity: 0.95; font-size: 0.92em; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  th, td {
+    border: 1px solid #fbcfe8;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #fdf2f8; color: #831843; font-weight: 700; }
+  tr:nth-child(even) td { background: #fef7fb; }
+  code {
+    background: #fdf2f8;
+    color: #831843;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .callout {
+    border-left: 5px solid #db2777;
+    background: #fdf2f8;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 6px;
+  }
+  .callout.warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.danger { border-left-color: #dc2626; background: #fef2f2; }
+  .callout.info { border-left-color: #0ea5e9; background: #f0f9ff; }
+  .callout.ok { border-left-color: #10b981; background: #ecfdf5; }
+  .callout strong { color: #831843; }
+  .callout.warn strong { color: #92400e; }
+  .callout.danger strong { color: #991b1b; }
+  .callout.info strong { color: #0c4a6e; }
+  .callout.ok strong { color: #064e3b; }
+  .mermaid {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #fbcfe8;
+    text-align: center;
+    margin: 14px 0;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.backward { background: #fef3c7; color: #92400e; }
+  .badge.forward { background: #fee2e2; color: #991b1b; }
+  .badge.inwindow { background: #d1fae5; color: #065f46; }
+  .badge.diag { background: #dbeafe; color: #1e40af; }
+  .badge.nocollect { background: #ddd6fe; color: #5b21b6; }
+  .badge.rule { background: #fce7f3; color: #9d174d; }
+  .formula {
+    background: #fdf2f8;
+    border: 1px solid #fbcfe8;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    text-align: center;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 1.05em;
+    color: #831843;
+  }
+  .case-box {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .case-box.forward {
+    background: #fef2f2;
+    border: 2px solid #dc2626;
+  }
+  .case-box.backward {
+    background: #fffbeb;
+    border: 2px solid #f59e0b;
+  }
+  .case-box h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.05em;
+  }
+  .case-box.forward h4 { color: #991b1b; }
+  .case-box.backward h4 { color: #92400e; }
+  .neg-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .neg-list li {
+    background: #fef2f2;
+    border-left: 4px solid #dc2626;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 4px;
+  }
+  .neg-list li strong { color: #991b1b; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #fdf2f8 0%, white 100%);
+    border: 1px solid #fbcfe8;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .summary-card h4 { margin: 0 0 8px 0; color: #831843; font-size: 1em; }
+  .summary-card p { margin: 0; font-size: 0.92em; color: #374151; }
+  .small { font-size: 0.88em; color: #4b5563; }
+  hr.fade { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #fbcfe8, transparent); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR60 – Out-of-Snake-Chain-Window és long-disconnect diagnostic</h1>
+  <div class="subtitle">Ready state-ben az aktív <code>snake_chain</code> ablakon kívüli sequence-ű blokkok silent-discard-olódnak. A forward eset (<code>S_new ≥ S_head + W</code>) egy diagnosztikai <code>long-disconnect-detected</code> log emisszióval jár, ami a permanens fork jelét adja – semmi mást NEM tesz a chain. Resync MVP-ből kívül.</div>
+</header>
+
+<div class="section">
+  <div class="quote">
+    Az intake felületen beérkező blokkokat <strong>Out-of-Snake-Chain-Window</strong>-ként kell klasszifikálni az FR10 szerint, amikor a sequence-ük nem tud koegzisztálni semmilyen lokálisan retainált active-chain blokkal egyetlen <code>snake_chain</code> ablakon belül — konkrétan amikor <code>S_new ≥ S_head + W</code> (a bejövő blokk túl messze van előre ahhoz, hogy bármely elérhető ancestor chain áthidalhassa) vagy <code>S_new &lt; S_tail</code> (a bejövő blokk öregebb, mint a lokális active-chain tail), ahol <code>S_head</code> és <code>S_tail</code> az aktuális lokális active-chain head és tail sequence-ek és <code>W</code> a konfigurált <code>snake_chain</code> ablak mérete. Mindkét esetben a blokk nem tárolódik, nem kerül a block-tree-be, és nem továbbítódik egyetlen későbbi validation stage-re sem. Collecting-state applikabilitás: ennek az FR-nek a silent-discard és Out-of-Snake-Chain-Window klasszifikációja nem alkalmazandó collecting state-ben, mert nincs aktív chain és <code>S_head</code> / <code>S_tail</code> definiálatlan. Collecting state-ben minden beérkező blokk beengedett a staged validation-ra az FR9 szerint (a Stored státuszra) a sequence-étől függetlenül; ennek az FR-nek a <code>long-disconnect-detected</code> log emissziója is elnyomott collecting state-ben. Az FR10 négy-kimenetes klasszifikáció redukálódik {Accepted-new, Already-known, Invalid-evidence}-re collecting state-ben; az Out-of-Snake-Chain-Window egy ready-state-only outcome. Ezen felül a forward eset (<code>S_new ≥ S_head + W</code>) diagnosztikai bizonyítéka annak, hogy a tágabb hálózat elhagyta a lokális ablakot és a chain-state rekonciliáció már nem lehetséges: a modulnak strukturált <code>long-disconnect-detected</code> log recordot kell kibocsátania az FR64 szerint, amely azonosítja <code>S_new</code>-t, a bejövő block hash-ét, és a lokális <code>(S_tail, S_head)</code>-t a detektálás pillanatában. A log record pusztán diagnosztikai. Nem változtatja a module state-et, nem trigger-el recovery-t, és nem suspendál ordinary block-creation-t, mempool handling-et, vagy creator-role viselkedést — ezek folytatódnak változatlanul a lokális active chain ellen. Mivel a lokális node továbbra is működik és blokkokat hoz létre a saját active chain-jén, a detektált long-disconnect feltétel a lokális chain-t és a tágabb hálózatot permanens fork-ba viszi a jelenlegi modellben: a két chain függetlenül evolvál és rekonciliáció már nem lehetséges chain-state-ből egyedül. Long-disconnect state-ből történő resynchronization kívül van az MVP scope-ján és külső operator action-t igényel.
+  </div>
+</div>
+
+<h2>1. Out-of-Snake-Chain-Window klasszifikáció</h2>
+<div class="section">
+  <p>Az <strong>Out-of-Snake-Chain-Window</strong> (OOSCW) az FR10 négy-kimenetes klasszifikációjának egyike. A trigger:</p>
+
+  <div class="formula">
+    OOSCW akkor és csak akkor, ha <code>S_new ≥ S_head + W</code> (forward) <strong>VAGY</strong> <code>S_new &lt; S_tail</code> (backward)
+  </div>
+
+  <ul>
+    <li><code>S_head</code>, <code>S_tail</code> – aktuális lokális active-chain head és tail sequence</li>
+    <li><code>W</code> – a konfigurált <code>snake_chain</code> ablak mérete</li>
+    <li><code>S_new</code> – a beérkező blokk sequence-e</li>
+  </ul>
+
+  <h3>1.1 Ablak-pozíció vizualizáció</h3>
+  <div class="mermaid">
+graph LR
+    subgraph WINDOW ["Active snake_chain window (S_tail .. S_head, length W)"]
+        ST[S_tail]
+        SH[S_head]
+    end
+    BACK[S_new less than S_tail<br/>backward OOSCW<br/>too old] -.-> ST
+    SH -.-> FWD[S_new at least S_head+W<br/>forward OOSCW<br/>too far ahead<br/>+ long-disconnect-detected]
+    classDef oos fill:#fee2e2,color:#991b1b,stroke:#dc2626
+    classDef windowcls fill:#ecfdf5,color:#064e3b,stroke:#10b981
+    class BACK,FWD oos
+    class ST,SH windowcls
+  </div>
+
+  <h3>1.2 OOSCW kezelés (mindkét esetben)</h3>
+  <ul>
+    <li><span class="badge rule">silent-discard</span> A blokk <strong>NEM</strong> tárolódik.</li>
+    <li><span class="badge rule">silent-discard</span> <strong>NEM</strong> kerül a block-tree-be.</li>
+    <li><span class="badge rule">silent-discard</span> <strong>NEM</strong> továbbítódik semmilyen későbbi validation stage-re.</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>Miért nincs validation?</strong> Egy OOSCW blokk nem tud koegzisztálni az aktuális ablakkal, ezért még az ancestor-traversal sem oldhatja meg. A blokk feldolgozása erőforrás-pazarlás lenne.
+  </div>
+</div>
+
+<h2>2. Két OOSCW eset részletesen</h2>
+<div class="section">
+  <div class="case-box backward">
+    <h4><span class="badge backward">backward</span> <code>S_new &lt; S_tail</code> – túl régi</h4>
+    <p>A bejövő blokk <strong>öregebb, mint a lokális active-chain tail</strong>. Egy ilyen blokk az aktív ablakból már kihullott időszakra mutatna.</p>
+    <ul>
+      <li><strong>Akció:</strong> silent-discard (nem tárol, nem továbbít).</li>
+      <li><strong>Log:</strong> <span class="badge rule">NINCS</span> diagnosztikai jelzés.</li>
+      <li><strong>Tipikus forrás:</strong> kései radio packet, valamikor régen lemaradt peer.</li>
+    </ul>
+  </div>
+
+  <div class="case-box forward">
+    <h4><span class="badge forward">forward</span> <code>S_new ≥ S_head + W</code> – túl előrébb</h4>
+    <p>A bejövő blokk <strong>túl messze van előre</strong> ahhoz, hogy bármely elérhető ancestor chain áthidalhassa a lokális head-ig.</p>
+    <ul>
+      <li><strong>Akció:</strong> silent-discard.</li>
+      <li><strong>Log:</strong> <span class="badge diag">strukturált <code>long-disconnect-detected</code> log record</span> az FR64 szerint.</li>
+      <li><strong>Tipikus forrás:</strong> a hálózat a lokális node ablakát messze előrébb hagyta.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>3. State-specifikus viselkedés: collecting vs ready</h2>
+<div class="section">
+  <p>Az OOSCW klasszifikáció és a <code>long-disconnect-detected</code> log emisszió <strong>csak ready state-ben</strong> alkalmazandó:</p>
+
+  <table>
+    <thead><tr><th>Aspect</th><th>Collecting state</th><th>Ready state</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>S_head</code> / <code>S_tail</code></td>
+        <td><span class="badge nocollect">UNDEFINED</span> Nincs aktív chain</td>
+        <td><span class="badge rule">defined</span> Aktuális head/tail</td>
+      </tr>
+      <tr>
+        <td>OOSCW silent-discard</td>
+        <td><span class="badge nocollect">NEM alkalmazható</span></td>
+        <td><span class="badge rule">alkalmazva</span></td>
+      </tr>
+      <tr>
+        <td>Beérkező blokk fogadása</td>
+        <td><span class="badge inwindow">minden admit-elve</span> Stored státuszra (FR9 staged validation), sequence-től függetlenül</td>
+        <td>Ablakon-belül: validation; ablakon-kívül: silent-discard</td>
+      </tr>
+      <tr>
+        <td>FR10 outcome-ok</td>
+        <td>{<code>Accepted-new</code>, <code>Already-known</code>, <code>Invalid-evidence</code>}</td>
+        <td>{<code>Accepted-new</code>, <code>Already-known</code>, <code>Invalid-evidence</code>, <code>Out-of-Snake-Chain-Window</code>}</td>
+      </tr>
+      <tr>
+        <td><code>long-disconnect-detected</code> log</td>
+        <td><span class="badge nocollect">ELNYOMOTT</span></td>
+        <td><span class="badge diag">aktív</span> forward esetén</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>3.1 Beérkező blokk feldolgozási folyamatábra</h3>
+  <div class="mermaid">
+graph TD
+    A[Block beerkezett intake-en] --> B{Module state?}
+    B -->|collecting| C[Nincs S_head / S_tail<br/>OOSCW NEM alkalmazhato<br/>FR9 staged validation futtatva<br/>FR10 outcomes: Accepted-new / Already-known / Invalid-evidence]
+    B -->|ready| D{S_new pozicio?}
+    D -->|S_new less than S_tail| E[Backward OOSCW<br/>silent discard<br/>no log]
+    D -->|S_tail le S_new less than S_head+W| F[In window<br/>folytatasa: FR9 validation<br/>FR10 negy-kimenetes klasszifikacio]
+    D -->|S_new ge S_head+W| G[Forward OOSCW<br/>silent discard<br/>+ long-disconnect-detected log FR64]
+  </div>
+
+  <div class="callout warn">
+    <strong>Miért különbözik a két state?</strong> Collecting state-ben még nincs aktív chain, így nincs koegzisztencia-szempont. Minden blokk admit-elhető a block-tree-be (FR9 Stored státuszra), és az FR2/FR3 dönti el, melyik lesz a dominant. A „túl messze előrébb / túl régi” megkülönböztetés csak akkor van értelme, ha már van referencia-ablak (ready state).
+  </div>
+</div>
+
+<h2>4. Forward esetben: <code>long-disconnect-detected</code> log</h2>
+<div class="section">
+  <p>Csak a forward OOSCW eset (<code>S_new ≥ S_head + W</code>) vált ki diagnosztikai log emissziót:</p>
+
+  <h3>4.1 Log record szerkezete (FR64-konform)</h3>
+  <table>
+    <thead><tr><th>Mező</th><th>Tartalom</th></tr></thead>
+    <tbody>
+      <tr><td><code>S_new</code></td><td>A bejövő blokk sequence-e (az OOSCW trigger értéke)</td></tr>
+      <tr><td>incoming block hash</td><td>A bejövő blokk hash-e</td></tr>
+      <tr><td>local <code>(S_tail, S_head)</code></td><td>A lokális aktív chain tail és head sequence a detektálás pillanatában</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 Diagnosztikai jelleg + permanens fork</h3>
+  <div class="mermaid">
+graph TB
+    A[Forward OOSCW eszlelve<br/>S_new ge S_head+W ready state-ben] --> B[Strukturalt long-disconnect-detected<br/>log record kibocsatasa FR64 szerint]
+    B --> C[Log tartalma:<br/>S_new<br/>incoming block hash<br/>local S_tail, S_head]
+    B --> D[Diagnosztikai jelleg]
+    D --> E1[NEM modositja module state-et]
+    D --> E2[NEM trigger-el recovery-t]
+    D --> E3[NEM suspended ordinary<br/>block-creation, mempool, creator-role]
+    A --> F[Permanens fork<br/>lokalis chain VS broader network]
+    F --> G[Ket chain fuggetlenul evolvalodik<br/>Reconciliation chain-state-bol NEM lehetseges]
+    F --> H[Resync OUT-OF-SCOPE MVP<br/>kulso operator action szukseges]
+  </div>
+
+  <div class="callout danger">
+    <strong>A log NEM operatív action – csak diagnosztika:</strong>
+    <ul class="neg-list">
+      <li><strong>NEM</strong> változtatja a module state-et.</li>
+      <li><strong>NEM</strong> trigger-el semmilyen recovery-t.</li>
+      <li><strong>NEM</strong> suspendál ordinary block-creation-t.</li>
+      <li><strong>NEM</strong> suspendál mempool handling-et.</li>
+      <li><strong>NEM</strong> suspendál creator-role viselkedést.</li>
+    </ul>
+    Minden továbbra is változatlanul folytatódik a lokális active chain ellen.
+  </div>
+</div>
+
+<h2>5. Permanens fork és resync</h2>
+<div class="section">
+  <p>Mivel a lokális node továbbra is működik és blokkokat hoz létre a saját active chain-jén, a detektált long-disconnect feltétel <strong>permanens fork</strong>-ba viszi a chain-t és a hálózatot a jelenlegi modellben:</p>
+
+  <div class="callout danger">
+    <strong>Permanens fork tulajdonságai:</strong>
+    <ul>
+      <li>A két chain (lokális vs. tágabb hálózat) <strong>függetlenül evolvál</strong>.</li>
+      <li>Rekonciliáció <strong>chain-state-ből egyedül NEM lehetséges</strong>.</li>
+      <li><strong>Resynchronization out-of-scope</strong> az MVP-ben.</li>
+      <li><strong>Külső operator action</strong> szükséges a feloldáshoz.</li>
+    </ul>
+  </div>
+
+  <div class="callout info">
+    <strong>Miért elfogadható?</strong> A long-disconnect tipikusan tartós konnektivitási hiba jele – pl. egy node sokáig le volt választva a hálózatról. A chain-state-alapú automatikus rekonciliáció ilyenkor strukturálisan lehetetlen (mert a köztes blokkok az ablakon kívülre kerültek). Az MVP elfogadja ezt a kompromisszumot, és a problémát operatív szintre delegálja.
+  </div>
+</div>
+
+<h2>6. Kapcsolódó FR-ek</h2>
+<div class="section">
+  <table>
+    <thead><tr><th>FR</th><th>Kapcsolódási pont</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FR9</strong></td><td>Staged validation – OOSCW blokkok <strong>NEM</strong> kerülnek staged validation-ra (ready state-ben); collecting-ban minden blokk Stored státuszra megy.</td></tr>
+      <tr><td><strong>FR10</strong></td><td>Négy-kimenetes klasszifikáció – OOSCW a negyedik outcome (csak ready state-ben aktív).</td></tr>
+      <tr><td><strong>FR56</strong></td><td><code>W</code> snake_chain window size – az accessor-on át resolvált.</td></tr>
+      <tr><td><strong>FR64</strong></td><td>Strukturált log emission – a <code>long-disconnect-detected</code> log record ezt a formátumot használja.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>7. Összefoglaló</h2>
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>🚪 OOSCW két feltétele</h4>
+      <p><code>S_new &lt; S_tail</code> (backward, túl régi) VAGY <code>S_new ≥ S_head + W</code> (forward, túl messze előrébb).</p>
+    </div>
+    <div class="summary-card">
+      <h4>🔇 Silent-discard</h4>
+      <p>Mindkét esetben a blokk NEM tárolódik, NEM kerül a block-tree-be, NEM továbbítódik validation stage-re.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📊 Forward = log</h4>
+      <p>Csak forward OOSCW esetén emit-elődik strukturált <code>long-disconnect-detected</code> log record (FR64).</p>
+    </div>
+    <div class="summary-card">
+      <h4>📋 Log tartalom</h4>
+      <p>S_new, incoming block hash, lokális (S_tail, S_head) a detektálás pillanatában.</p>
+    </div>
+    <div class="summary-card">
+      <h4>📝 Diagnosztikai jelleg</h4>
+      <p>NEM változtat state-et, NEM trigger-el recovery-t, NEM suspendál block-creation / mempool / creator-role-t.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🚫 Collecting: nincs OOSCW</h4>
+      <p>Nincs S_head/S_tail → OOSCW NEM alkalmazható. FR10 → {Accepted-new, Already-known, Invalid-evidence}. Log elnyomott.</p>
+    </div>
+    <div class="summary-card">
+      <h4>⚡ Permanens fork</h4>
+      <p>A lokális chain és a hálózat függetlenül evolválódnak. Reconciliation chain-state-ből egyedül NEM lehetséges.</p>
+    </div>
+    <div class="summary-card">
+      <h4>🛠 Resync out-of-MVP</h4>
+      <p>A long-disconnect feloldásához külső operator action szükséges – nincs automatikus mechanizmus.</p>
+    </div>
+  </div>
+
+  <hr class="fade">
+
+  <p class="small"><strong>FR60 a határ-fegyelem és diagnosztika FR-je:</strong> Az aktív <code>snake_chain</code> ablakon kívüli blokkok hatékony silent-discard-olása megakadályozza a felesleges erőforrás-fogyasztást, miközben a forward esethez kapcsolt <code>long-disconnect-detected</code> log record megfigyelhetővé teszi a tartós konnektivitási problémát. A log <em>pusztán diagnosztikai</em> – semmi mást nem tesz a chain, minden normál működés folytatódik. A jelenlegi MVP-modell elfogadja, hogy a long-disconnect permanens forkot okoz, és a feloldást operatív szintre delegálja. Collecting state-ben mindezek elnyomottak, mert ott még nincs definiált ablak-referencia.</p>
+</div>
+
+</body>
+</html>

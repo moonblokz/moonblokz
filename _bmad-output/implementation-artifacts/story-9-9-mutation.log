@@ -1,0 +1,106 @@
+# Story 9.9 mutation run, blockchain 2a6f0fa, storage de06d48 (schnorr), full library suite per mutant (storage mutants: the rp2040 mock suite too), four scratch copies; the working copies were not touched
+# 36 of 36 killed. tip-filter-high hung an unbounded loop of a new test here; the loop is bounded at b1f3155 (test only), and the rerun of that mutant below fails 21 tests.
+# The first run (before the commit) had seven survivors: rewrite-loses-flag, release-no-reload, release-anchor-kept and fact-read-raw got a test; drop-no-reload and scan-kept were code without a purpose and are removed;
+# release-once and settle-no-loop covered each other: the inner loop is removed, settle-no-loop is killed now.
+no-mark-at-settle: killed 663 ['a_balance_block_below_w_is_refused', 'a_balance_block_where_nothing_is_owed_is_refused', 'a_balance_entry_with_an_all_zero_key_is_refused_at_intake', 'a_block_of_verified_entries_is_derived_without_verifying_them'] 10s
+mark-in-collecting: killed 1 ['every_active_head_is_marked'] 16s
+no-mark-at-genesis: killed 1 ['every_active_head_is_marked'] 16s
+threshold-3: killed 1 ['the_mark_is_read_by_majority'] 23s
+threshold-5: killed 1 ['the_mark_is_read_by_majority'] 19s
+hash-raw-byte: killed 32 ['a_failed_pass_over_a_marked_block_rewrites_the_marks', 'a_flagged_forged_creator_signature_is_accepted', 'a_forged_block_zero_cannot_take_the_anchor', 'a_genesis_anchored_pass_refuses_an_invalid_evidence'] 16s
+rule-only-rebuild: killed 11 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_crash_before_the_mark_resumes_on_the_new_head', 'a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_local_failure_rewrites_no_mark'] 16s
+tip-filter-low: killed 11 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_crash_before_the_mark_resumes_on_the_new_head', 'a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_local_failure_rewrites_no_mark'] 19s
+root-low: killed 3 ['the_marks_bind_a_later_evaluation', 'the_marks_drop_what_forks_below_the_bound', 'the_restarts_choice_matches_the_model'] 17s
+tip-no-fork-check: killed 1 ['the_marks_bind_a_later_evaluation'] 17s
+root-high: killed 8 ['a_failed_pass_over_a_marked_block_rewrites_the_marks', 'a_lost_inner_slot_waits_for_its_block', 'a_reentry_follows_the_marks', 'a_restart_keeps_the_head_against_a_heavier_shorter_branch'] 18s
+bind-from-W: killed 12 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_crash_before_the_mark_resumes_on_the_new_head', 'a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_local_failure_rewrites_no_mark'] 15s
+bind-from-W-2: killed 1 ['the_restarts_choice_matches_the_model'] 15s
+gap-fragment-dropped: killed 4 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_lost_inner_slot_waits_for_its_block', 'the_marks_drop_what_forks_below_the_bound', 'the_restarts_choice_matches_the_model'] 16s
+low-side-kept: killed 1 ['the_restarts_choice_matches_the_model'] 15s
+no-drop: killed 2 ['the_marks_drop_what_forks_below_the_bound', 'the_restarts_choice_matches_the_model'] 15s
+second-kept-missing: killed 1 ['the_old_head_survives_the_bound_on_the_tips'] 16s
+second-kept-by-hash: killed 1 ['the_old_head_survives_the_bound_on_the_tips'] 15s
+pick-not-kept: killed 3 ['a_restart_follows_the_pick_of_a_reloaded_configuration', 'a_tentative_restart_knows_its_pick', 'in_collecting_own_branches_go_last_for_a_slot'] 15s
+rewrite-always: killed 7 ['a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_local_failure_rewrites_no_mark', 'a_pass_over_an_unreadable_dropped_slot_is_a_local_failure', 'a_pass_that_meets_a_corrupt_slot_releases_it'] 17s
+rewrite-never: killed 1 ['a_failed_pass_over_a_marked_block_rewrites_the_marks'] 16s
+rewrite-not-freed: killed 2 ['a_crash_between_the_rewrites_leaves_no_higher_mark', 'a_failed_pass_over_a_marked_block_rewrites_the_marks'] 16s
+rewrite-loses-flag: killed 1 ['a_failed_pass_over_a_marked_block_rewrites_the_marks'] 16s
+release-on-io: killed 51 ['a_dry_run_read_fault_defers', 'a_failed_read_deletes_nothing', 'a_failed_restore_in_the_evidence_check_reenters_at_the_root', 'a_failed_restore_re_enters_collecting'] 15s
+note-last: killed 1 ['only_an_integrity_failure_is_noted'] 16s
+no-collecting: killed 7 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_lost_head_slot_lowers_the_marked_top', 'a_lost_inner_slot_waits_for_its_block', 'a_lost_utxo_block_comes_back_with_its_outputs'] 16s
+marks-dropped-with-release: killed 4 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_lost_head_slot_lowers_the_marked_top', 'a_lost_inner_slot_waits_for_its_block', 'a_pass_that_meets_a_corrupt_slot_releases_it'] 15s
+always-collecting: killed 1 ['a_lost_side_slot_leaves_the_node_ready'] 16s
+children-not-unlinked: killed 6 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_lost_inner_slot_waits_for_its_block', 'a_lost_side_slot_leaves_the_node_ready', 'a_pass_that_meets_a_corrupt_slot_releases_it'] 16s
+release-no-reload: killed 1 ['a_joiner_loses_its_configuration_or_its_anchor'] 16s
+release-anchor-kept: killed 1 ['a_joiner_loses_its_configuration_or_its_anchor'] 16s
+release-no-rebuild: killed 5 ['a_joiner_loses_its_configuration_or_its_anchor', 'a_lost_side_slot_leaves_the_node_ready', 'a_node_that_lost_every_slot_joins_again', 'a_pass_that_meets_a_corrupt_slot_releases_it'] 16s
+release-side-not-stored: killed 1 ['a_lost_side_slot_leaves_the_node_ready'] 16s
+settle-no-loop: killed 2 ['a_node_that_lost_every_slot_joins_again', 'a_slot_met_during_a_release_goes_in_the_same_call'] 16s
+fact-read-raw: killed 1 ['a_wide_build_confirms_a_filter_match_by_reading_the_block'] 12s
+tip-filter-high (at b1f3155): killed 21 ['a_crash_between_the_rewrites_leaves_no_higher_mark', 'a_failed_pass_over_a_marked_block_rewrites_the_marks', 'a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_lost_head_slot_lowers_the_marked_top'] 13s
+
+
+# Code review, 2026-12-23: blockchain 66abd4e, storage 0dee542, 54 mutants, 52 killed.
+# rule-nowhere is the mutant without the head-mark rule (AC6.4).
+# release-inside-a-walk (a switch's failed undo) and release-inside-the-pass (a failed FR3 pass) survive: by reading, the walk is given up at that point and the re-entry or the roll-back resets what it held, so the call ends in the same state. Inside an eviction the same change fails a test (release-inside-an-eviction).
+no-mark-at-settle: killed 672 ['a_balance_block_below_w_is_refused', 'a_balance_block_where_nothing_is_owed_is_refused', 'a_balance_entry_with_an_all_zero_key_is_refused_at_intake', 'a_block_of_verified_entries_is_derived_without_verifying_them'] 16s
+mark-in-collecting: killed 1 ['every_active_head_is_marked'] 23s
+no-mark-at-genesis: killed 1 ['every_active_head_is_marked'] 23s
+threshold-3: killed 1 ['the_mark_is_read_by_majority'] 23s
+rule-only-rebuild: killed 12 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_crash_before_the_mark_resumes_on_the_new_head', 'a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_local_failure_rewrites_no_mark'] 17s
+threshold-5: killed 1 ['the_mark_is_read_by_majority'] 24s
+tip-filter-low: killed 13 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_crash_before_the_mark_resumes_on_the_new_head', 'a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_local_failure_rewrites_no_mark'] 17s
+hash-raw-byte: killed 32 ['a_failed_pass_over_a_marked_block_rewrites_the_marks', 'a_flagged_forged_creator_signature_is_accepted', 'a_forged_block_zero_cannot_take_the_anchor', 'a_genesis_anchored_pass_refuses_an_invalid_evidence'] 25s
+root-low: killed 3 ['the_marks_bind_a_later_evaluation', 'the_marks_drop_what_forks_below_the_bound', 'the_restarts_choice_matches_the_model'] 18s
+tip-filter-high: killed 25 ['a_crash_between_the_rewrites_leaves_no_higher_mark', 'a_failed_pass_over_a_marked_block_rewrites_the_marks', 'a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_gap_leaves_the_comparison_to_what_is_held'] 18s
+tip-no-fork-check: killed 1 ['the_marks_bind_a_later_evaluation'] 18s
+root-high: killed 10 ['a_failed_pass_over_a_marked_block_rewrites_the_marks', 'a_lost_inner_slot_waits_for_its_block', 'a_reentry_follows_the_marks', 'a_restart_answers_for_the_state_it_leaves'] 24s
+bind-from-W: killed 15 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_crash_before_the_mark_resumes_on_the_new_head', 'a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_gap_leaves_the_comparison_to_what_is_held'] 18s
+gap-fragment-dropped: killed 4 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_lost_inner_slot_waits_for_its_block', 'the_marks_drop_what_forks_below_the_bound', 'the_restarts_choice_matches_the_model'] 18s
+bind-from-W-2: killed 1 ['the_restarts_choice_matches_the_model'] 19s
+low-side-kept: killed 1 ['the_restarts_choice_matches_the_model'] 22s
+no-drop: killed 2 ['the_marks_drop_what_forks_below_the_bound', 'the_restarts_choice_matches_the_model'] 19s
+second-kept-missing: killed 3 ['a_gap_leaves_the_comparison_to_what_is_held', 'an_arrival_leaves_the_pick_and_the_marked_branch', 'the_old_head_survives_the_bound_on_the_tips'] 20s
+second-kept-by-hash: killed 1 ['the_old_head_survives_the_bound_on_the_tips'] 19s
+pick-not-kept: killed 5 ['a_gap_leaves_the_comparison_to_what_is_held', 'a_restart_follows_the_pick_of_a_reloaded_configuration', 'a_tentative_restart_knows_its_pick', 'an_arrival_leaves_the_pick_and_the_marked_branch'] 22s
+rewrite-always: killed 7 ['a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_local_failure_rewrites_no_mark', 'a_pass_over_an_unreadable_dropped_slot_is_a_local_failure', 'a_pass_that_meets_a_corrupt_slot_releases_it'] 20s
+rewrite-never: killed 1 ['a_failed_pass_over_a_marked_block_rewrites_the_marks'] 20s
+rewrite-not-freed: killed 2 ['a_crash_between_the_rewrites_leaves_no_higher_mark', 'a_failed_pass_over_a_marked_block_rewrites_the_marks'] 20s
+release-on-io: killed 51 ['a_dry_run_read_fault_defers', 'a_failed_read_deletes_nothing', 'a_failed_restore_in_the_evidence_check_reenters_at_the_root', 'a_failed_restore_re_enters_collecting'] 21s
+no-collecting: killed 9 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_gap_leaves_the_comparison_to_what_is_held', 'a_lost_head_slot_lowers_the_marked_top', 'a_lost_inner_slot_waits_for_its_block'] 20s
+note-last: killed 1 ['only_an_integrity_failure_is_noted'] 20s
+rewrite-loses-flag: killed 1 ['a_failed_pass_over_a_marked_block_rewrites_the_marks'] 21s
+children-not-unlinked: killed 9 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_gap_leaves_the_comparison_to_what_is_held', 'a_lost_head_slot_lowers_the_marked_top', 'a_lost_inner_slot_waits_for_its_block'] 20s
+marks-dropped-with-release: killed 6 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_gap_leaves_the_comparison_to_what_is_held', 'a_lost_head_slot_lowers_the_marked_top', 'a_lost_inner_slot_waits_for_its_block'] 20s
+always-collecting: killed 4 ['a_lost_side_slot_leaves_the_node_ready', 'a_refusal_does_not_outlive_the_corrupt_slot', 'a_refusal_ends_with_the_slot_that_caused_it', 'a_release_among_own_branches_evicts_one'] 20s
+release-no-reload: killed 1 ['a_joiner_loses_its_configuration_or_its_anchor'] 20s
+release-no-rebuild: killed 7 ['a_joiner_loses_its_configuration_or_its_anchor', 'a_lost_side_slot_leaves_the_node_ready', 'a_node_that_lost_every_slot_joins_again', 'a_pass_that_meets_a_corrupt_slot_releases_it'] 20s
+release-anchor-kept: killed 1 ['a_joiner_loses_its_configuration_or_its_anchor'] 20s
+settle-no-loop: killed 2 ['a_node_that_lost_every_slot_joins_again', 'a_slot_met_during_a_release_goes_in_the_same_call'] 20s
+release-side-not-stored: killed 1 ['a_lost_side_slot_leaves_the_node_ready'] 20s
+release-inside-a-walk: SURVIVED 0 [] 20s
+mark-in-the-save: killed 2 ['a_block_refused_after_its_save_is_not_marked', 'a_crash_before_the_mark_resumes_on_the_new_head'] 21s
+release-inside-the-pass: SURVIVED 0 [] 21s
+release-inside-an-eviction: killed 1 ['a_refilled_slot_is_not_released'] 21s
+rule-nowhere: killed 19 ['a_corrupt_slot_no_longer_blocks_an_extension', 'a_crash_before_the_mark_resumes_on_the_new_head', 'a_failed_pass_over_an_unmarked_block_keeps_the_marks', 'a_gap_leaves_the_comparison_to_what_is_held'] 21s
+outcome-before-settling: killed 1 ['a_restart_answers_for_the_state_it_leaves'] 21s
+refusal-outlives-release: killed 1 ['a_refusal_ends_with_the_slot_that_caused_it'] 21s
+noted-slot-refilled: killed 1 ['a_refilled_slot_is_not_released'] 21s
+creation-outlives-release: killed 1 ['a_refusal_does_not_outlive_the_corrupt_slot'] 20s
+own-resort-for-arrivals: killed 9 ['a_decision_reads_only_blocks_off_the_active_chain', 'a_head_left_childless_takes_its_entry_back', 'an_own_block_below_the_window_may_go', 'an_own_block_is_refused_like_any_other'] 20s
+no-own-resort: killed 1 ['a_release_among_own_branches_evicts_one'] 20s
+no-call-after-release: killed 1 ['a_lost_head_slot_lowers_the_marked_top'] 20s
+call-not-at-once: killed 1 ['a_lost_head_slot_lowers_the_marked_top'] 19s
+reentry-kept-by-acquisition: killed 1 ['a_lost_head_slot_lowers_the_marked_top'] 19s
+call-without-pick: killed 1 ['a_lost_head_slot_lowers_the_marked_top'] 20s
+call-in-ready: killed 2 ['a_refusal_does_not_outlive_the_corrupt_slot', 'a_refusal_ends_with_the_slot_that_caused_it'] 19s
+fact-read-raw: killed 1 ['a_wide_build_confirms_a_filter_match_by_reading_the_block'] 16s
+reentry-kept-by-reentry: killed 1 ['a_joiner_loses_its_configuration_or_its_anchor'] 16s
+rewrite-reads-raw: killed 1 ['a_mark_that_cannot_be_rewritten_stays'] 16s
+
+# Follow-up, 2026-12-23: the two tests of blockchain #75, run alone, 5 mutants, 5 killed.
+pick-without-release: killed by a_bad_slot_never_spins_the_tick, a_bad_slot_at_the_expiry_never_spins_the_tick
+call-only-for-release: killed by a_bad_slot_never_spins_the_tick
+tick-does-not-consume: killed by a_bad_slot_never_spins_the_tick
+refused-rewind-keeps-marker: killed by a_bad_slot_at_the_expiry_never_spins_the_tick
+failed-restore-not-reentered: killed by a_bad_slot_at_the_expiry_never_spins_the_tick

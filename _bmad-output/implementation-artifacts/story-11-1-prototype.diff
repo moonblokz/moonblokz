@@ -1,0 +1,574 @@
+diff -ruN -x Cargo.lock src-base/Cargo.toml src-off/Cargo.toml
+--- src-base/Cargo.toml	2026-12-03 15:54:33.000000000 +0100
++++ src-off/Cargo.toml	2026-12-25 21:39:35.000000000 +0100
+@@ -20,6 +20,7 @@
+ moonblokz-crypto = { path = "../moonblokz-crypto-lib", default-features = false }
+ moonblokz-vote = { path = "../moonblokz-vote", default-features = false }
+ moonblokz-mempool = { path = "../moonblokz-mempool", default-features = false }
++log = { version = "0.4", default-features = false, optional = true }
+ rand_xoshiro = { version = "0.7", default-features = false }
+ 
+ # Test-only: turns on `moonblokz-vote`'s by-value `VoteEngine::new()` oracle
+@@ -38,6 +39,7 @@
+ # exactly one, the default is `schnorr` (BIP-340). Storage's `backend-memory`
+ # storage backend stays enabled directly — it is orthogonal to this choice.
+ default = ["schnorr", "block-size-2015"]
++logging = ["dep:log"]
+ block-size-2015 = [
+     "moonblokz-mempool/block-size-2015",
+     "moonblokz-vote/block-size-2015",
+diff -ruN -x Cargo.lock src-base/src/api/acquisition.rs src-off/src/api/acquisition.rs
+--- src-base/src/api/acquisition.rs	2026-12-24 11:46:59.000000000 +0100
++++ src-off/src/api/acquisition.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -274,7 +274,7 @@
+         let mut retries_left = 1u8;
+         let mut adopt_retries_left = 1u8;
+         while let Some(candidate_tip_idx) = self.evaluate_stopping_condition() {
+-            self.set_lifecycle_phase(LifecyclePhase::Processing);
++            self.set_lifecycle_phase(LifecyclePhase::Processing, crate::logging::cause("candidate"));
+             // Story 5.3 (FR3) + Story 5.4 (FR6/FR4): reconstruct AND validate the
+             // derived projection for the FR2 candidate in one forward pass. A
+             // bootstrap-anchored genesis's `active_chain_head_idx` is a placeholder
+@@ -352,7 +352,7 @@
+                             for idx in 0..MAX_BLOCKS {
+                                 self.blocks.clear_available_utxo(idx as u32);
+                             }
+-                            self.set_lifecycle_phase(LifecyclePhase::Collecting);
++                            self.set_lifecycle_phase(LifecyclePhase::Collecting, crate::logging::cause("lock-failed"));
+                             break;
+                         }
+                         // FR6 passed over the full candidate → FR4 Ready
+@@ -374,7 +374,7 @@
+                     }
+                     // Processing→Ready. The FR40-series ready-only surface
+                     // becomes live.
+-                    self.set_lifecycle_phase(LifecyclePhase::Ready);
++                    self.set_lifecycle_phase(LifecyclePhase::Ready, crate::logging::cause("valid"));
+                     // Side branches retained while Collecting are connected by
+                     // the caller, after every cleanup (Story 6.1 AC3).
+                     break;
+@@ -431,7 +431,7 @@
+                             // off-candidate subtree, which can only remove a
+                             // *competitor* — the candidate's own dominance
+                             // cannot be reduced by it.
+-                            self.set_lifecycle_phase(LifecyclePhase::Collecting);
++                            self.set_lifecycle_phase(LifecyclePhase::Collecting, crate::logging::cause("configuration-adopted"));
+                             continue;
+                         }
+                         // Adoption impossible (unreadable block, signature
+@@ -844,7 +844,7 @@
+         }
+ 
+         // Step 6 — revert. The caller re-evaluates FR2 (see step 6 in the doc).
+-        self.set_lifecycle_phase(LifecyclePhase::Collecting);
++        self.set_lifecycle_phase(LifecyclePhase::Collecting, crate::logging::cause("pass-failed"));
+         self.any_marked(&delete_set[..deleted_count])
+     }
+ 
+diff -ruN -x Cargo.lock src-base/src/api/admission.rs src-off/src/api/admission.rs
+--- src-base/src/api/admission.rs	2026-12-24 11:46:59.000000000 +0100
++++ src-off/src/api/admission.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -575,6 +575,7 @@
+                 block_value::<MAX_NODES>(block),
+                 block.creator(),
+                 advance,
++                super::head_facts(block),
+             );
+         }
+         if side_judged && let Some(p) = parent {
+diff -ruN -x Cargo.lock src-base/src/api/branch.rs src-off/src/api/branch.rs
+--- src-base/src/api/branch.rs	2026-12-21 23:35:16.000000000 +0100
++++ src-off/src/api/branch.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -232,6 +232,7 @@
+             if let Projected::RestoreFailed =
+                 self.branch_projection(idx, |bc| classified = bc.obligation_after(idx))
+             {
++                self.reentry_cause = crate::logging::cause("projection-restore");
+                 self.reentry_due = true;
+             }
+             classified
+diff -ruN -x Cargo.lock src-base/src/api/evidence.rs src-off/src/api/evidence.rs
+--- src-base/src/api/evidence.rs	2026-12-23 15:13:56.000000000 +0100
++++ src-off/src/api/evidence.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -500,6 +500,7 @@
+                 Projected::Done => {}
+                 Projected::Refused => return Err(ProcessingError::StorageRead),
+                 Projected::RestoreFailed => {
++                    self.reentry_cause = crate::logging::cause("projection-restore");
+                     self.reentry_due |= !in_pass;
+                     return Err(ProcessingError::StorageRead);
+                 }
+diff -ruN -x Cargo.lock src-base/src/api/forward.rs src-off/src/api/forward.rs
+--- src-base/src/api/forward.rs	2026-12-23 11:45:35.000000000 +0100
++++ src-off/src/api/forward.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -346,6 +346,7 @@
+         value: u64,
+         creator: u32,
+         advance: Option<TailStep>,
++        facts: crate::logging::Note<crate::logging::HeadFacts>,
+     ) {
+         self.blocks.set_status(idx, BlockStatus::Active);
+         self.blocks.set_on_active_chain(idx, true);
+@@ -353,8 +354,6 @@
+         self.chain_heads.refresh_head(&self.blocks, idx);
+         self.active_branch_value += value;
+         self.active_set.add(creator);
+-        // FR64 (Epic 11 `LogSink`): emit the head-extension event carrying the
+-        // promoted block's hash and sequence. Deferred — see deferred-work.md.
+         if let Some(step) = advance
+             && self.advance_snake_chain_tail()
+         {
+@@ -371,6 +370,9 @@
+         // FR32 step (3) (DEC-365): per promoted block — the bound only rises,
+         // so this equals once at completion.
+         self.expire_mempool();
++        if let Some(e) = self.blocks.get(idx) {
++            crate::logging::record!(info, "head seq={} hash={} {} value={} tail={}", e.sequence(), crate::logging::Short(*e.hash()), facts, self.active_branch_value, self.snake_chain_tail_idx);
++        }
+     }
+ 
+     /// Story 6.0 AC4 — continues the active head over children that are
+@@ -405,8 +407,9 @@
+                     advance,
+                     value,
+                     creator,
++                    facts,
+                 } => {
+-                    self.promote_head_extension(child, value, creator, advance);
++                    self.promote_head_extension(child, value, creator, advance, facts);
+                 }
+                 // A local failure: the child stays Stored for a later retry.
+                 ChildStep::Local => return,
+@@ -699,6 +702,7 @@
+                 derivation,
+             } => match self.commit_block(&view, child, derivation) {
+                 Ok(()) => ChildStep::Applied {
++                    facts: super::head_facts(&view),
+                     advance,
+                     value: block_value::<MAX_NODES>(&view),
+                     creator: view.creator(),
+diff -ruN -x Cargo.lock src-base/src/api/genesis.rs src-off/src/api/genesis.rs
+--- src-base/src/api/genesis.rs	2026-12-25 14:55:31.000000000 +0100
++++ src-off/src/api/genesis.rs	2026-12-25 21:39:49.000000000 +0100
+@@ -278,6 +278,7 @@
+             ApprovalAccumulator::init(field_slot(&raw mut (*p).approval));
+             (&raw mut (*p).active_open_run).write(NO_OPEN_RUN);
+             (&raw mut (*p).reentry_due).write(false);
++            (&raw mut (*p).reentry_cause).write(crate::logging::cause("none"));
+             (&raw mut (*p).corrupt_slot).write(core::cell::Cell::new(NONE_REF));
+             (&raw mut (*p).reevaluation_due).write(false);
+             Mempool::init(
+@@ -351,6 +352,7 @@
+             approval: ApprovalAccumulator::new(),
+             active_open_run: NO_OPEN_RUN,
+             reentry_due: false,
++            reentry_cause: crate::logging::cause("none"),
+             corrupt_slot: core::cell::Cell::new(NONE_REF),
+             reevaluation_due: false,
+             mempool: {
+@@ -632,6 +634,7 @@
+         // runtime `Collecting→Ready` transition (which is illegal, Story 5.1) —
+         // genesis therefore writes the field directly rather than through the
+         // guarded `set_lifecycle_phase`.
++        crate::logging::record!(info, "phase from=0 to=2 cause=genesis {}", self.head_ref());
+         self.lifecycle_phase = LifecyclePhase::Ready;
+         self.mark_active_head();
+         Ok(())
+@@ -733,7 +736,8 @@
+     /// transition; see [`Self::process_genesis`]).
+     // First runtime caller is the Story 5.2 FR2 dominant-chain acquisition hook in
+     // `receive_block` (Collecting→Processing); Stories 5.4/5.5 add the other edges.
+-    pub(crate) fn set_lifecycle_phase(&mut self, to: LifecyclePhase) {
++    pub(crate) fn set_lifecycle_phase(&mut self, to: LifecyclePhase, cause: crate::logging::Cause) {
++        crate::logging::record!(info, "phase from={} to={} cause={} {}", phase_name(&self.lifecycle_phase), phase_name(&to), cause, self.head_ref());
+         debug_assert!(
+             is_legal_transition(&self.lifecycle_phase, &to),
+             "illegal lifecycle transition"
+@@ -741,6 +745,12 @@
+         self.lifecycle_phase = to;
+     }
+ 
++    pub(crate) fn head_ref(&self) -> crate::logging::Note<HeadRef> {
++        crate::logging::Note::new(|| {
++            HeadRef(self.blocks.get(self.active_chain_head_idx).map(|e| (e.sequence(), *e.hash())))
++        })
++    }
++
+     /// The single readiness gate (FR1). `true` iff the node is in `Ready`; every
+     /// Ready-state-only surface consults this before operating. In `Collecting` /
+     /// `Processing` it is `false`, so those surfaces return their uniform
+@@ -837,3 +847,21 @@
+         unreachable!("Block #0 header.version = 1 and payload fits MAX_BLOCK_SIZE");
+     }
+ }
++
++pub(crate) struct HeadRef(Option<(u32, [u8; 32])>);
++impl core::fmt::Display for HeadRef {
++    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
++        match &self.0 {
++            Some((seq, hash)) => write!(f, "head={} hash={}", seq, crate::logging::Short(*hash)),
++            None => f.write_str("head=none"),
++        }
++    }
++}
++
++pub(crate) fn phase_name(p: &LifecyclePhase) -> &'static str {
++    match p {
++        LifecyclePhase::Collecting => "collecting",
++        LifecyclePhase::Processing => "processing",
++        LifecyclePhase::Ready => "ready",
++    }
++}
+diff -ruN -x Cargo.lock src-base/src/api/head_mark.rs src-off/src/api/head_mark.rs
+--- src-base/src/api/head_mark.rs	2026-12-24 21:47:54.000000000 +0100
++++ src-off/src/api/head_mark.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -235,7 +235,7 @@
+         }
+         self.reload_lost_configuration();
+         if self.is_ready() && active {
+-            self.leave_ready();
++            self.leave_ready(crate::logging::cause("corrupt-slot"));
+             return true;
+         }
+         if self.active_chain_head_idx == idx {
+diff -ruN -x Cargo.lock src-base/src/api/mod.rs src-off/src/api/mod.rs
+--- src-base/src/api/mod.rs	2026-12-25 16:03:14.000000000 +0100
++++ src-off/src/api/mod.rs	2026-12-25 21:39:49.000000000 +0100
+@@ -549,6 +549,7 @@
+         advance: Option<TailStep>,
+         value: u64,
+         creator: u32,
++        facts: crate::logging::Note<crate::logging::HeadFacts>,
+     },
+     /// Exact evidence: delete it with its descendants.
+     Invalid,
+@@ -556,6 +557,24 @@
+     Local,
+ }
+ 
++/// The facts of record 7 that only the block's bytes hold.
++#[inline(always)]
++fn head_facts(view: &BlockView<'_>) -> crate::logging::Note<crate::logging::HeadFacts> {
++    crate::logging::Note::new(|| {
++        let (mut txs, mut spent, mut added) = (0, 0, 0);
++        if let Some(list) = view.transactions() {
++            for tx in list.iter() {
++                txs += 1;
++                if let Some(cx) = tx.as_complex() {
++                    spent += u16::from(cx.input_count());
++                    added += cx.output_count();
++                }
++            }
++        }
++        crate::logging::HeadFacts { creator: view.creator(), kind: view.payload_type(), txs, votes: view.consumed_votes().into(), spent, added }
++    })
++}
++
+ /// What an FR23 chain switch did (Story 6.3 AC6). `switch_with_retry` reads
+ /// it: only `Deleted` is followed by another switch in the call (DEC-574,
+ /// DEC-575).
+@@ -896,6 +915,7 @@
+     // from inside the step or a switch. A release that leaves an FR2 pick
+     // outside Ready sets it too, for the next tick (DEC-587). 1 B.
+     reentry_due: bool,
++    reentry_cause: crate::logging::Cause,
+     // DEC-320 / DEC-584 (Story 9.9): the slot a read found corrupt or empty
+     // (DEC-616), or `NONE_REF`; the root releases its block at the end of
+     // the call. A `Cell`, as reads take `&self`; one noted by a query waits for
+diff -ruN -x Cargo.lock src-base/src/api/pacing.rs src-off/src/api/pacing.rs
+--- src-base/src/api/pacing.rs	2026-12-22 14:57:09.000000000 +0100
++++ src-off/src/api/pacing.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -141,6 +141,7 @@
+             }
+             VoteRun::Ran(Err(_)) | VoteRun::Unread => return HeldVotes::Local,
+             VoteRun::Faulted => {
++                self.reentry_cause = crate::logging::cause("vote-step");
+                 self.reentry_due |= self.is_ready();
+                 return HeldVotes::Local;
+             }
+@@ -148,6 +149,7 @@
+         match self.run_vote_step(block, idx, true, liveness, hold_exit) {
+             VoteRun::Ran(Ok(())) => HeldVotes::Valid,
+             VoteRun::Ran(Err(_)) | VoteRun::Unread | VoteRun::Faulted => {
++                self.reentry_cause = crate::logging::cause("vote-undo");
+                 self.reentry_due |= self.is_ready();
+                 HeldVotes::Local
+             }
+@@ -233,7 +235,8 @@
+                 advance,
+                 value,
+                 creator,
+-            } => self.promote_head_extension(child, value, creator, advance),
++                facts,
++            } => self.promote_head_extension(child, value, creator, advance, facts),
+             ChildStep::Local => return Release::Refused,
+             // FR64 (Epic 11 `LogSink`): emit the deletion event carrying the
+             // child's hash. Deferred — see deferred-work.md.
+diff -ruN -x Cargo.lock src-base/src/api/proposer.rs src-off/src/api/proposer.rs
+--- src-base/src/api/proposer.rs	2026-12-23 15:13:56.000000000 +0100
++++ src-off/src/api/proposer.rs	2026-12-25 21:39:49.000000000 +0100
+@@ -801,7 +801,7 @@
+             self.compare_and_switch([None, driver_best]);
+         }
+         if self.reentry_due {
+-            self.leave_ready();
++            self.leave_ready(self.reentry_cause);
+         }
+     }
+ 
+@@ -870,6 +870,7 @@
+             VoteRun::Unread => false,
+             VoteRun::Faulted => {
+                 // The engine's result is not trusted: escalate (DEC-205).
++                self.reentry_cause = crate::logging::cause("vote-step");
+                 self.reentry_due |= self.is_ready();
+                 false
+             }
+diff -ruN -x Cargo.lock src-base/src/api/replay.rs src-off/src/api/replay.rs
+--- src-base/src/api/replay.rs	2026-12-22 14:57:09.000000000 +0100
++++ src-off/src/api/replay.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -177,6 +177,7 @@
+         if direct {
+             build(self);
+         } else if let Projected::RestoreFailed = self.branch_projection(tip, build) {
++            self.reentry_cause = crate::logging::cause("projection-restore");
+             self.reentry_due = true;
+             return Err(refused);
+         }
+diff -ruN -x Cargo.lock src-base/src/api/sibling.rs src-off/src/api/sibling.rs
+--- src-base/src/api/sibling.rs	2026-12-21 17:34:16.000000000 +0100
++++ src-off/src/api/sibling.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -131,6 +131,7 @@
+             Projected::Refused => return None,
+             Projected::RestoreFailed => {
+                 // The tick re-enters after the creation arm (code review RP4).
++                self.reentry_cause = crate::logging::cause("projection-restore");
+                 self.reentry_due = true;
+                 return None;
+             }
+diff -ruN -x Cargo.lock src-base/src/api/step.rs src-off/src/api/step.rs
+--- src-base/src/api/step.rs	2026-12-25 16:03:14.000000000 +0100
++++ src-off/src/api/step.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -635,6 +635,7 @@
+             VoteRun::Faulted => {
+                 // A confirm read failed inside the engine: its result is not
+                 // trusted. A local fault, escalated in Ready (DEC-205).
++                self.reentry_cause = crate::logging::cause("vote-step");
+                 self.reentry_due |= self.is_ready();
+                 self.invert_transactions(view, idx, usize::MAX);
+                 return Err(ProcessingError::StorageRead);
+diff -ruN -x Cargo.lock src-base/src/api/switch.rs src-off/src/api/switch.rs
+--- src-base/src/api/switch.rs	2026-12-24 11:46:59.000000000 +0100
++++ src-off/src/api/switch.rs	2026-12-25 21:39:49.000000000 +0100
+@@ -207,6 +207,9 @@
+                 break;
+             };
+             let outcome = self.switch_toward(head);
++            if matches!(outcome, SwitchOutcome::RestoreFailed) && !self.reentry_due {
++                self.reentry_cause = crate::logging::cause("switch-restore");
++            }
+             if matches!(outcome, SwitchOutcome::RestoreFailed) || self.reentry_due {
+                 return true;
+             }
+@@ -236,7 +239,8 @@
+     /// (DEC-587), and only the spine runs.
+     pub(super) fn reenter_collecting(&mut self) -> Option<Option<u32>> {
+         if self.is_ready() {
+-            self.leave_ready();
++            let cause = self.reentry_cause;
++            self.leave_ready(cause);
+         }
+         self.reentry_due = false;
+         if self.chain_config.active_configuration().is_some() {
+@@ -248,7 +252,10 @@
+ 
+     /// `Ready → Collecting` alone, without a new acquisition: the first half
+     /// of [`Self::reenter_collecting`].
+-    pub(super) fn leave_ready(&mut self) {
++    pub(super) fn leave_ready(&mut self, cause: crate::logging::Cause) {
++        let dropped = crate::logging::Note::new(|| self.mempool.entry_count());
++        let old = self.head_ref();
++        crate::logging::record!(info, "leave {} dropped={}", old, dropped);
+         #[cfg(test)]
+         crate::approval::test_seams::count(&crate::approval::test_seams::READY_EXITS);
+         // Story 6.6 AC4: the accumulator is Ready-state work.
+@@ -287,7 +294,7 @@
+                 break; // the single-genesis guard admits at most one block #0
+             }
+         }
+-        self.set_lifecycle_phase(LifecyclePhase::Collecting);
++        self.set_lifecycle_phase(LifecyclePhase::Collecting, cause);
+         self.rebuild_chain_heads();
+     }
+ 
+@@ -370,6 +377,7 @@
+                     advance,
+                     value,
+                     creator,
++                    ..
+                 } => {
+                     self.promote_replayed(next, value, creator);
+                     if let Some(step) = advance {
+@@ -415,12 +423,35 @@
+             return self.abort_switch(ancestor, old_head, old_value, None, advances);
+         }
+         self.commit_switch(head, old_head, old_value, advances, released_value);
++        self.log_new_heads(ancestor);
+         if advances > 0 {
+             self.active_set.set_tail_creator(virtual_tail_creator);
+         }
+         SwitchOutcome::Switched
+     }
+ 
++    /// Record 7 for each block a committed switch made active, lowest first.
++    #[inline(always)]
++    fn log_new_heads(&self, ancestor: u32) {
++        let mut below = ancestor;
++        let head = self.active_chain_head_idx;
++        let mut steps = 0;
++        while crate::logging::ON && below != head && steps < MAX_BLOCKS {
++            let mut at = head;
++            while let Some(e) = self.blocks.get(at) {
++                if e.parent_ref() == below {
++                    break;
++                }
++                at = e.parent_ref();
++            }
++            if let Some(e) = self.blocks.get(at) {
++                crate::logging::record!(info, "head seq={} hash={}", e.sequence(), crate::logging::Short(*e.hash()));
++            }
++            below = at;
++            steps += 1;
++        }
++    }
++
+     /// A failed replay: unwinds the active set's virtual-advance removals,
+     /// then restores the original chain (Story 6.4 D2).
+     fn abort_switch(
+@@ -762,6 +793,7 @@
+                 // The engine's result is not trusted: escalate (DEC-205), as
+                 // the commit and the vote step do; the FR3 pass has no
+                 // re-entry of its own (code review P7).
++                self.reentry_cause = crate::logging::cause("vote-undo");
+                 self.reentry_due |= self.is_ready();
+                 return Err(());
+             }
+@@ -875,6 +907,7 @@
+                     advance,
+                     value,
+                     creator,
++                    ..
+                 } => {
+                     // Its effects are committed: promote it either way. The
+                     // original chain fit the window, so an advance means an
+diff -ruN -x Cargo.lock src-base/src/api/window.rs src-off/src/api/window.rs
+--- src-base/src/api/window.rs	2026-12-24 14:55:38.000000000 +0100
++++ src-off/src/api/window.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -444,7 +444,10 @@
+                     Some(unspent) => {
+                         self.circulating_currency = self.node_info.balance_total() + unspent
+                     }
+-                    None => self.reentry_due = true,
++                    None => {
++                        self.reentry_cause = crate::logging::cause("window-recount");
++                        self.reentry_due = true
++                    }
+                 }
+             }
+             None => self.active_set.invalidate(),
+diff -ruN -x Cargo.lock src-base/src/lib.rs src-off/src/lib.rs
+--- src-base/src/lib.rs	2026-12-25 16:03:14.000000000 +0100
++++ src-off/src/lib.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -36,6 +36,7 @@
+ pub(crate) mod creator;
+ pub(crate) mod intake;
+ pub(crate) mod lifecycle;
++pub(crate) mod logging;
+ pub(crate) mod node_info;
+ pub(crate) mod prng;
+ pub(crate) mod reconciliation;
+diff -ruN -x Cargo.lock src-base/src/logging.rs src-off/src/logging.rs
+--- src-base/src/logging.rs	1970-01-01 01:00:00.000000000 +0100
++++ src-off/src/logging.rs	2026-12-25 21:39:35.000000000 +0100
+@@ -0,0 +1,81 @@
++//! The one place that knows whether the `logging` feature is on.
++use core::fmt;
++
++/// A value carried only for a record. No size, and `new` does not run its
++/// closure, when logging is off.
++#[derive(Clone, Copy)]
++pub(crate) struct Note<T>(
++    #[cfg(feature = "logging")] T,
++    #[cfg(not(feature = "logging"))] core::marker::PhantomData<T>,
++);
++
++impl<T> Note<T> {
++    #[inline(always)]
++    pub(crate) fn new(value: impl FnOnce() -> T) -> Self {
++        #[cfg(feature = "logging")]
++        return Self(value());
++        #[cfg(not(feature = "logging"))]
++        {
++            let _ = value;
++            Self(core::marker::PhantomData)
++        }
++    }
++}
++
++impl<T: fmt::Display> fmt::Display for Note<T> {
++    fn fmt(&self, _f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        #[cfg(feature = "logging")]
++        return self.0.fmt(_f);
++        #[cfg(not(feature = "logging"))]
++        Ok(())
++    }
++}
++
++pub(crate) type Cause = Note<&'static str>;
++pub(crate) fn cause(text: &'static str) -> Cause {
++    Note::new(|| text)
++}
++
++/// The first eight bytes of a hash.
++#[derive(Clone, Copy)]
++pub(crate) struct Short(pub(crate) [u8; 32]);
++impl fmt::Display for Short {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        for b in &self.0[..8] {
++            write!(f, "{b:02x}")?;
++        }
++        Ok(())
++    }
++}
++
++#[derive(Clone, Copy)]
++pub(crate) struct HeadFacts {
++    pub(crate) creator: u32,
++    pub(crate) kind: u8,
++    pub(crate) txs: u16,
++    pub(crate) votes: u64,
++    pub(crate) spent: u16,
++    pub(crate) added: u8,
++}
++impl fmt::Display for HeadFacts {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        write!(
++            f,
++            "creator={} kind={} txs={} votes={} spent={} added={}",
++            self.creator, self.kind, self.txs, self.votes, self.spent, self.added
++        )
++    }
++}
++
++#[cfg(feature = "logging")]
++macro_rules! record {
++    ($level:ident, $($arg:tt)+) => { ::log::$level!($($arg)+) };
++}
++/// Off: the arguments are type-checked, never evaluated.
++#[cfg(not(feature = "logging"))]
++macro_rules! record {
++    ($level:ident, $($arg:tt)+) => { if false { let _ = ::core::format_args!($($arg)+); } };
++}
++pub(crate) use record;
++
++pub(crate) const ON: bool = cfg!(feature = "logging");

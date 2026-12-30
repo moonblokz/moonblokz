@@ -1,0 +1,94 @@
+{
+ "bls-min-sig": {
+  "node": {
+   "flash": 29416,
+   "ram_static": 61896,
+   "core1_stack": 50176,
+   "links_blockchain": false
+  },
+  "blockchain": {
+   "flash": 104696,
+   "ram": 95400,
+   "stack": {
+    "receive_block": 32712,
+    "initialize_from_storage": 36448,
+    "process_genesis": 39840,
+    "on_tick": 1016,
+    "receive_support": 24696
+   }
+  },
+  "budget": {
+   "limit": 270336,
+   "total": 270243,
+   "margin": 93,
+   "estimated_rows": {
+    "mempool (not linked yet)": 24883,
+    "radio-lib memory-config-medium": 61440,
+    "crypto-lib scratch": 4096,
+    "storage page buffer": 4096,
+    "other task stacks": 18432
+   },
+   "slot_per_node": 114,
+   "max_nodes_fit": 330,
+   "core1_required": 50176,
+   "core1_ok": true
+  },
+  "estimate": {
+   "flash": 134112,
+   "ram_other": 107120,
+   "stack_reserved": 50176,
+   "stack_peak": 39840,
+   "blockchain_added": true
+  },
+  "scheme": "bls-min-sig"
+ },
+ "bls-min-pk": {
+  "node": {
+   "flash": 29416,
+   "ram_static": 83400,
+   "core1_stack": 71680,
+   "links_blockchain": false
+  },
+  "blockchain": {
+   "flash": 110196,
+   "ram": 73960,
+   "stack": {
+    "receive_block": 42336,
+    "initialize_from_storage": 45960,
+    "process_genesis": 56544,
+    "on_tick": 1008,
+    "receive_support": 34504
+   }
+  },
+  "budget": {
+   "limit": 270336,
+   "total": 270307,
+   "margin": 29,
+   "estimated_rows": {
+    "mempool (not linked yet)": 24883,
+    "radio-lib memory-config-medium": 61440,
+    "crypto-lib scratch": 4096,
+    "storage page buffer": 4096,
+    "other task stacks": 18432
+   },
+   "slot_per_node": 66,
+   "max_nodes_fit": 211,
+   "core1_required": 71680,
+   "core1_ok": true
+  },
+  "estimate": {
+   "flash": 139612,
+   "ram_other": 85680,
+   "stack_reserved": 71680,
+   "stack_peak": 56544,
+   "blockchain_added": true
+  },
+  "scheme": "bls-min-pk"
+ },
+ "build_evidence_block_probe": {
+  "note": "dev-story measurement (2026-11-17), temporary probe root calling build_evidence_block, removed after measurement; deepest path is the D4 restore-failure re-entry to collecting (FR3 pass) atop the builder frame",
+  "schnorr": 23972,
+  "bls-min-sig": 38056,
+  "bls-min-pk": 49776
+ }
+}

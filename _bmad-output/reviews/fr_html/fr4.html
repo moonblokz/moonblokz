@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FR4 – Ready állapotba lépés feltétele</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-soft: #1e293b;
+    --bg-card: #ffffff;
+    --bg-page: #f8fafc;
+    --primary: #059669;
+    --primary-dark: #047857;
+    --accent: #10b981;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #6366f1;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+    --code-bg: #f1f5f9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 30px rgba(5, 150, 105, 0.2);
+  }
+
+  header .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-size: 36px;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  header p {
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 800px;
+  }
+
+  .tldr {
+    background: var(--bg-card);
+    border-left: 4px solid var(--primary);
+    padding: 24px 28px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .tldr h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .tldr p {
+    font-size: 16px;
+    color: var(--text-soft);
+  }
+
+  section {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  section h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  section h2 .step {
+    background: var(--primary);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  section .lead {
+    color: var(--text-soft);
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+
+  .mermaid-wrapper {
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .mermaid {
+    text-align: center;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  code {
+    background: var(--code-bg);
+    color: var(--primary-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Monaco, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  .quote {
+    background: linear-gradient(to right, #ecfdf5, #d1fae5);
+    border-left: 4px solid var(--primary);
+    padding: 20px 28px;
+    margin: 16px 0;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 500;
+    border-radius: 8px;
+    font-style: italic;
+  }
+
+  .key-points {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 1px solid #6ee7b7;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .key-points h3 {
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+    font-size: 17px;
+  }
+
+  .key-points ul {
+    list-style: none;
+  }
+
+  .key-points li {
+    padding: 8px 0;
+    padding-left: 28px;
+    position: relative;
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+
+  .key-points li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .info-box {
+    background: linear-gradient(to right, #eef2ff, #e0e7ff);
+    border: 1px solid #c7d2fe;
+    border-left: 4px solid var(--info);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .info-box h4 {
+    color: #4338ca;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .info-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .danger-box {
+    background: linear-gradient(to right, #fef2f2, #fee2e2);
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--danger);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .danger-box h4 {
+    color: #b91c1c;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .danger-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+  }
+
+  .warning-box {
+    background: linear-gradient(to right, #fffbeb, #fef3c7);
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--warning);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+
+  .warning-box h4 {
+    color: #b45309;
+    font-size: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .warning-box p {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .behavior-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .behavior-table th {
+    background: var(--bg-soft);
+    color: white;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .behavior-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-soft);
+    vertical-align: top;
+  }
+
+  .behavior-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .fr-tag {
+    background: var(--primary);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: "SF Mono", Menlo, monospace;
+    white-space: nowrap;
+  }
+
+  .compare-card {
+    border-radius: 10px;
+    padding: 22px;
+    border: 2px solid var(--border);
+  }
+
+  .compare-card.before {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #fca5a5;
+  }
+
+  .compare-card.after {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #6ee7b7;
+  }
+
+  .compare-card h3 {
+    margin-bottom: 12px;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .compare-card.before h3 { color: var(--danger); }
+  .compare-card.after h3 { color: var(--primary); }
+
+  .compare-card .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .compare-card.before .tag {
+    background: var(--danger);
+    color: white;
+  }
+
+  .compare-card.after .tag {
+    background: var(--primary);
+    color: white;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--text);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 40px;
+    padding: 20px;
+  }
+
+  .word-breakdown {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .word-breakdown { grid-template-columns: 1fr; }
+  }
+
+  .word-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .word-card.highlight {
+    border-color: var(--primary);
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
+  }
+
+  .word-card .phrase {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 14px;
+    color: var(--primary-dark);
+    background: var(--code-bg);
+    padding: 6px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+
+  .word-card.highlight .phrase {
+    background: var(--primary);
+    color: white;
+  }
+
+  .word-card h4 {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .word-card p {
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+
+  .change-callout {
+    background: linear-gradient(to right, #fffbeb, #fef3c7);
+    border: 2px dashed #f59e0b;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-top: 16px;
+  }
+
+  .change-callout .change-label {
+    display: inline-block;
+    background: var(--warning);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .change-callout h4 {
+    color: #b45309;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .change-callout .diff {
+    background: white;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+
+  .change-callout .diff .old {
+    color: var(--danger);
+    text-decoration: line-through;
+  }
+
+  .change-callout .diff .new {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .obligation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .obligation-grid { grid-template-columns: 1fr; }
+  }
+
+  .obligation-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    position: relative;
+  }
+
+  .obligation-card.forbidden {
+    border-color: var(--danger);
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  }
+
+  .obligation-card.required {
+    border-color: var(--primary);
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  }
+
+  .obligation-card .symbol {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-size: 28px;
+    font-weight: 800;
+  }
+
+  .obligation-card.forbidden .symbol { color: var(--danger); }
+  .obligation-card.required .symbol { color: var(--primary); }
+
+  .obligation-card .when {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .obligation-card.forbidden .when { color: var(--danger); }
+  .obligation-card.required .when { color: var(--primary); }
+
+  .obligation-card h4 {
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 8px;
+    padding-right: 40px;
+  }
+
+  .obligation-card p {
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="badge">Functional Requirement</span>
+  <h1>FR4 – Ready állapotba lépés feltétele</h1>
+  <p>Az életciklus utolsó kapuja: a modul <strong>köteles</strong> ready állapotba lépni a chain validation sikeres befejezése után — és csak akkor. Egyetlen mondat, két irányú normatív erő.</p>
+</header>
+
+<div class="tldr">
+  <h2>Egy mondatban</h2>
+  <p>Az FR4 egy <strong>kétoldalú normatív szabály</strong>: a chain validation sikere <em>előtt</em> a ready-be lépés <strong>tilos</strong>; a sikere <em>után</em> a ready-be lépés <strong>kötelező</strong>. A <code>shall</code> spec-nyelvi szó az egész processing-fázis legitimitásának kötelező lezárását követeli meg.</p>
+</div>
+
+<section>
+  <h2><span class="step">1</span>FR4 szöveg szerinti olvasata</h2>
+  <p class="lead">Az FR4 egyetlen mondat. Érdemes a kulcsfogalmait külön-külön értelmezni, kiemelve a <code>shall</code> szó normatív erejét.</p>
+
+  <div class="quote">
+    "The blockchain module shall transition to ready state only after chain validation succeeds."
+  </div>
+
+  <div class="word-breakdown">
+    <div class="word-card highlight">
+      <span class="phrase">shall transition</span>
+      <h4>Kötelező cselekvés</h4>
+      <p>Az FR4 nem csak <em>megengedi</em>, hanem <strong>előírja</strong> az átmenetet. Ha a feltétel teljesül, a modulnak <em>át kell</em> lépnie ready-be — nem opcionális.</p>
+    </div>
+    <div class="word-card">
+      <span class="phrase">only after</span>
+      <h4>Szigorú precedencia</h4>
+      <p>Nincs "részben" vagy "majdnem" — a chain validation <strong>teljes</strong> sikere a feltétel. Bármilyen rövidítés tilos.</p>
+    </div>
+    <div class="word-card">
+      <span class="phrase">chain validation succeeds</span>
+      <h4>Konkrét eredmény</h4>
+      <p>Az FR3 forward traversal-je <strong>az FR6 minden invariánsa ellen</strong> hibátlanul lefutott. Hivatkozott az FR3 zárómondatában is.</p>
+    </div>
+  </div>
+
+  <div class="change-callout">
+    <span class="change-label">Spec-nyelvi különbség</span>
+    <h4>A <code>can</code> → <code>shall</code> váltás jelentősége</h4>
+    <div class="diff">
+      <div><span class="old">The blockchain module can transition to ready state only after chain validation succeeds.</span></div>
+      <div><span class="new">The blockchain module shall transition to ready state only after chain validation succeeds.</span></div>
+    </div>
+    <p style="font-size: 14px; color: var(--text-soft);">Az RFC 2119 / spec-nyelvi konvenció szerint:</p>
+    <p style="font-size: 14px; color: var(--text-soft); margin-top: 6px;">• <code>can</code> = <em>permission</em> → "megengedett, de nem kötelező"</p>
+    <p style="font-size: 14px; color: var(--text-soft);">• <code>shall</code> = <em>absolute requirement</em> → "kötelező, ha a feltétel teljesül"</p>
+    <p style="font-size: 14px; color: var(--text-soft); margin-top: 8px;"><strong>Új következmény:</strong> a modul nem maradhat processing-ben "készenlétként" sikeres validáció után — kötelezően továbblép.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">2</span>Kétoldalú normatív erő</h2>
+  <p class="lead">A <code>shall</code> + <code>only after</code> kombináció egy kétirányú szabályt eredményez: tiltást a sikeres validáció előtt, és kötelezettséget utána.</p>
+
+  <div class="obligation-grid">
+    <div class="obligation-card forbidden">
+      <span class="symbol">✗</span>
+      <span class="when">Validáció ELŐTT</span>
+      <h4>Tilos átmenni ready-be</h4>
+      <p>A processing pass nem fejeződött be sikeresen, vagy bármely FR6 invariáns nem ellenőrződött. Az átmenet <strong>tilos</strong> — ez az "only after" zárolása.</p>
+    </div>
+    <div class="obligation-card required">
+      <span class="symbol">✓</span>
+      <span class="when">Validáció UTÁN</span>
+      <h4>Kötelező átmenni ready-be</h4>
+      <p>A forward traversal hibátlanul lefutott minden FR6 invariáns ellen. Az átmenet <strong>kötelező</strong> — ez a <code>shall</code> normatív ereje.</p>
+    </div>
+  </div>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+stateDiagram-v2
+    direction LR
+    state "Processing" as P
+    state "Ready" as R
+
+    [*] --> P : FR3 indul
+    P --> P : FR3 forward<br/>traversal fut
+    P --> R : shall transition<br/>(validáció siker)
+    P --> [*] : FR5 rollback<br/>(validáció bukás)
+    R --> R : query API-k<br/>kiszolgálása
+
+    note right of P
+      "only after" zár:
+      validáció SIKERE
+      ELŐTT TILOS ready-be
+    end note
+    note right of R
+      "shall" elír:
+      validáció SIKERE
+      UTÁN KÖTELEZŐ ready-be
+    end note
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">3</span>Az életciklusbeli helye</h2>
+  <p class="lead">Az FR4 a processing → ready átmenet kapuja. A modul életciklusában a legutolsó "engedélyező feltétel" a teljes funkcionalitás megnyitása előtt.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+stateDiagram-v2
+    direction LR
+    [*] --> collecting : init (FR1)
+    collecting --> processing : FR2 stopping<br/>condition met (FR3)
+    processing --> ready : FR4 shall<br/>transition
+    processing --> collecting : FR5 rollback<br/>on validation failure
+    note right of processing
+      FR3 forward traversal
+      • node roster, balances
+      • UTXO spent-bits
+      • snake_chain bookkeeping
+      • minden FR6 invariáns
+    end note
+    note right of ready
+      FR4 hatóköre kinyílik:
+      • query API-k aktívak
+      • transaction intake
+      • mempool replenishment
+      • creator-role determination
+      • block-retrieval szolgáltatás
+    end note
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">4</span>Mit jelent a "chain validation succeeds"?</h2>
+  <p class="lead">Az FR4 szándékosan nem definiálja saját maga a chain validation-t — ezt az FR3 (Algorithm 2B forward traversal) és az FR6 (invariánsok) együtt írják le.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+flowchart TD
+    Start([Processing állapot indul]) --> P1[FR3 Fázis 1<br/>Backward traversal]
+    P1 --> P2[FR3 Fázis 2<br/>Chain-config preload]
+    P2 --> P3[FR3 Fázis 3<br/>Forward traversal]
+    P3 --> Loop[Minden megjelölt blokk:<br/>FR6 invariáns ellenőrzés]
+    Loop --> Q{Minden invariáns<br/>teljesült a tip-ig?}
+    Q -->|nem| RB[FR5 deletion<br/>and reversion]:::danger
+    Q -->|igen| FR4[FR4 elír:<br/>SHALL transition]:::ok
+    FR4 --> Ready([Ready state]):::success
+    RB --> Coll([Collecting state]):::neutral
+
+    classDef danger fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef ok fill:#dcfce7,stroke:#10b981,stroke-width:3px
+    classDef success fill:#d1fae5,stroke:#059669,stroke-width:3px
+    classDef neutral fill:#fef9c3,stroke:#eab308,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>FR3 zárómondata is megerősíti</h4>
+    <p style="font-style: italic;">"The transition from processing to ready shall occur only after the forward traversal has completed successfully against every invariant of FR6."</p>
+    <p style="margin-top: 10px;">Az FR3 és FR4 mindkettő <code>shall</code>-t használ — vagyis együtt zárják ki egyrészt a "részleges sikerrel" történő ready-be ugrást, másrészt a sikeres validáció utáni "lebegést" is. Mindkét FR ugyanazt a <em>kötelező</em> átmenetet írja le, eltérő szempontból.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">5</span>Mi nyílik meg ready állapotban?</h2>
+  <p class="lead">Az FR4 teljesülése pontosan azokat a viselkedéseket nyitja meg, amelyek collecting állapotban (FR1) <em>not-ready</em> jelzéssel tértek vissza. Az átmenet után a modul <strong>teljes funkcionalitással</strong> áll rendelkezésre.</p>
+
+  <div class="grid-2">
+    <div class="compare-card before">
+      <span class="tag">Collecting (FR1)</span>
+      <h3>Not-ready választ ad</h3>
+      <div>
+        <span class="pill">FR40 tx-state</span>
+        <span class="pill">FR41 balance</span>
+        <span class="pill">FR42 block-retrieval</span>
+        <span class="pill">FR43 top-mempool</span>
+        <span class="pill">FR44 creator-role</span>
+        <span class="pill">FR14/16 tx intake</span>
+        <span class="pill">FR55 local tx</span>
+        <span class="pill">FR46 mempool replenish</span>
+      </div>
+    </div>
+
+    <div class="compare-card after">
+      <span class="tag">Ready (FR4 utáni)</span>
+      <h3>Teljes körű szolgáltatás</h3>
+      <div>
+        <span class="pill">FR40 ✓</span>
+        <span class="pill">FR41 ✓</span>
+        <span class="pill">FR42 ✓</span>
+        <span class="pill">FR43 ✓</span>
+        <span class="pill">FR44 ✓</span>
+        <span class="pill">FR14/16 ✓</span>
+        <span class="pill">FR55 ✓</span>
+        <span class="pill">FR46 ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <table class="behavior-table">
+    <thead>
+      <tr>
+        <th>Viselkedés</th>
+        <th style="width: 100px;">FR</th>
+        <th>Mi válik elérhetővé?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Block-retrieval queries</strong></td>
+        <td><span class="fr-tag">FR42</span></td>
+        <td>A node blokkokat szolgáltat peer-eknek a radio layer-en keresztül.</td>
+      </tr>
+      <tr>
+        <td><strong>Transaction-state queries</strong></td>
+        <td><span class="fr-tag">FR40</span></td>
+        <td>Tranzakció státusz lekérdezése (confirmed / pending / unknown).</td>
+      </tr>
+      <tr>
+        <td><strong>Balance / UTXO queries</strong></td>
+        <td><span class="fr-tag">FR41</span></td>
+        <td>Egyenleg-ellenőrzés és UTXO állapot lekérése.</td>
+      </tr>
+      <tr>
+        <td><strong>Creator-role determination</strong></td>
+        <td><span class="fr-tag">FR44</span></td>
+        <td>A node megtudja, hogy ő-e az aktuális vagy következő creator.</td>
+      </tr>
+      <tr>
+        <td><strong>Top-mempool-items exchange</strong></td>
+        <td><span class="fr-tag">FR43</span></td>
+        <td>Mempool csere peer node-okkal.</td>
+      </tr>
+      <tr>
+        <td><strong>Transaction intake</strong></td>
+        <td><span class="fr-tag">FR14 / FR10</span></td>
+        <td>Bejövő tranzakciók osztályozása anchor_sequence + active-chain ellen.</td>
+      </tr>
+      <tr>
+        <td><strong>Local transaction creation</strong></td>
+        <td><span class="fr-tag">FR55</span></td>
+        <td>Helyi interfész tranzakciókat hozhat létre és nyújthat be.</td>
+      </tr>
+      <tr>
+        <td><strong>Mempool replenishment</strong></td>
+        <td><span class="fr-tag">FR46</span></td>
+        <td>Időzített mempool feltöltési kérések küldése és kiszolgálása.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="step">6</span>A "shall" + "only after" szigora — miért fontos?</h2>
+  <p class="lead">Az FR4 erőssége a <em>kétoldalú</em> kötelezettségében van: nincs alternatív útvonal, nincs "részleges ready", és nincs "késleltetett" átmenet sem. Ennek oka a MoonBlokz korrektségi és progressziós garanciáiban gyökerezik.</p>
+
+  <div class="grid-2">
+    <div class="compare-card after">
+      <span class="tag">Mit GARANTÁL</span>
+      <h3>Korrektségi következmények</h3>
+      <p style="color: var(--text-soft); font-size: 14px; margin-bottom: 8px;">Ha a node ready állapotban van, akkor:</p>
+      <ul style="font-size: 14px; color: var(--text-soft); padding-left: 20px;">
+        <li>Az aktív lánc minden FR6 invariánsa <strong>igazolt</strong>.</li>
+        <li>A query API-k válaszai <strong>defensible</strong>-ek.</li>
+        <li>A creator-role determination <strong>determinisztikus</strong>.</li>
+        <li>Az FR63 replay-determinizmus <strong>érvényes</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="compare-card before">
+      <span class="tag">Mit ZÁR KI</span>
+      <h3>Tilos shortcut-ok és lebegés</h3>
+      <p style="color: var(--text-soft); font-size: 14px; margin-bottom: 8px;">Az FR4 megakadályozza:</p>
+      <ul style="font-size: 14px; color: var(--text-soft); padding-left: 20px;">
+        <li>Részben validált lánccal való ready-ben szolgáltatás.</li>
+        <li>Optimista átmenet "majd később validálom" alapon.</li>
+        <li><strong>Sikeres validáció utáni processing-ben maradás</strong> (új <code>shall</code> miatt).</li>
+        <li>FR5 rollback útvonal megkerülése bukás esetén.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h4>⚠️ Implementációs következmény a <code>shall</code>-ból</h4>
+    <p>A korábbi <code>can</code> változat megengedte volna, hogy egy implementáció a sikeres validáció után <em>esetleg</em> még processing-ben tartson valami munkát (pl. extra logolás, statisztika). A <code>shall</code> ezt kizárja: a forward traversal sikeres befejezése után az állapotváltásnak <strong>azonnal</strong> meg kell történnie.</p>
+  </div>
+
+  <div class="danger-box">
+    <h4>Ami történik bukás esetén — emlékeztető</h4>
+    <p>Ha a chain validation <strong>nem</strong> sikerül (bármely FR6 invariáns sérül), az FR4 feltétele nem teljesül. A modul <strong>nem</strong> léphet ready-be — az FR5 deletion-and-reversion politika visszaviszi collecting állapotba, ahol a maradék jelölt szegmensek újraértékelődnek az FR2 szabályai szerint.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">7</span>FR4 a kapcsolódó FR-ek hálózatában</h2>
+  <p class="lead">Az FR4 önmagában rövid, de a környező FR-ekre erősen támaszkodik. Az alábbi diagram mutatja, melyek azok az FR-ek, amelyekkel közvetlen kapcsolatban áll.</p>
+
+  <div class="mermaid-wrapper">
+    <div class="mermaid">
+graph TB
+    FR4[FR4<br/>SHALL transition to ready<br/>only after validation succeeds]:::core
+
+    FR1[FR1<br/>Collecting init &amp;<br/>not-ready behaviors]:::related
+    FR2[FR2<br/>Stopping conditions<br/>collecting → processing]:::related
+    FR3[FR3<br/>Algorithm 2B<br/>full-chain reconstruction]:::related
+    FR5[FR5<br/>Atomic rollback<br/>on validation failure]:::danger
+    FR6[FR6<br/>Validation invariants]:::related
+    FR63[FR63<br/>Replay determinism]:::related
+
+    FR40[FR40-FR44<br/>Query APIs<br/>open in ready]:::open
+    FR14[FR14/16/49/59<br/>Tx intake &amp; mempool<br/>open in ready]:::open
+
+    FR1 -.gating constraint.-> FR4
+    FR2 -->|triggers| FR3
+    FR3 -->|forward<br/>traversal| FR6
+    FR6 -->|all invariants<br/>satisfied| FR4
+    FR6 -.violation.-> FR5
+    FR5 -.return to.-> FR1
+    FR4 ==>|enables| FR40
+    FR4 ==>|enables| FR14
+    FR4 -.preserves.-> FR63
+
+    classDef core fill:#d1fae5,stroke:#059669,stroke-width:3px
+    classDef related fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+    classDef danger fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+    classDef open fill:#dcfce7,stroke:#10b981,stroke-width:2px
+    </div>
+  </div>
+
+  <div class="key-points">
+    <h3>FR4 lényege egy oldalban</h3>
+    <ul>
+      <li><strong>Egyetlen mondat, mégis architekturálisan kritikus</strong>: az életciklus utolsó kapuja kötelező továbblépéssel.</li>
+      <li><strong>Kétoldalú normatíva</strong>: validáció előtt TILOS, utána KÖTELEZŐ az átmenet.</li>
+      <li><strong><code>shall</code> spec-nyelvi értéke</strong>: nem csak engedélyez, hanem előír — nincs lebegés a processing-ben sikeres validáció után.</li>
+      <li><strong>"Chain validation succeeds" = FR3 forward traversal + FR6 minden invariáns</strong>.</li>
+      <li><strong>FR1 not-ready listája invertálódik</strong>: minden bezárt API megnyílik (FR40-47, FR14/16/49/59).</li>
+      <li><strong>Bukás esetén FR5 rollback</strong> — nincs alternatív útvonal a ready-be.</li>
+      <li><strong>Megalapozza az FR63 replay-determinizmust</strong>: minden ready-be lépés azonos invariánsok mellett és azonos időpontban történik.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Forrás: <code>_bmad-output/planning-artifacts/prd.md</code> · Functional Requirement FR4 · MoonBlokz Blockchain Module
+</footer>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#d1fae5',
+      primaryTextColor: '#1e293b',
+      primaryBorderColor: '#10b981',
+      lineColor: '#64748b',
+      secondaryColor: '#fef3c7',
+      tertiaryColor: '#f1f5f9',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    },
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { useMaxWidth: true, mirrorActors: false },
+    state: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

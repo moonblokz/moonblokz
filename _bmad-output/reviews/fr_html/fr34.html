@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>FR34 — Derived operational state (6 projekció)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f0fdf4;
+    color: #064e3b;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+    color: white;
+    padding: 48px 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.2em;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    font-size: 1.1em;
+    opacity: 0.92;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 80px 40px;
+  }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(6,78,59,0.08);
+    border: 1px solid #d1fae5;
+  }
+  section h2 {
+    color: #064e3b;
+    margin: 0 0 16px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #a7f3d0;
+    font-size: 1.5em;
+  }
+  section h3 {
+    color: #047857;
+    margin: 24px 0 12px 0;
+    font-size: 1.2em;
+  }
+  .quote-box {
+    background: #ecfdf5;
+    border-left: 4px solid #059669;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-style: italic;
+    color: #064e3b;
+    border-radius: 0 8px 8px 0;
+  }
+  .info-box {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #78350f;
+  }
+  .danger-box {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #7f1d1d;
+  }
+  .success-box {
+    background: #d1fae5;
+    border: 1px solid #34d399;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #064e3b;
+  }
+  .banner {
+    background: linear-gradient(90deg, #064e3b, #059669);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .grid-5 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .proj-card {
+    background: #ecfdf5;
+    border: 2px solid #6ee7b7;
+    border-radius: 10px;
+    padding: 16px 14px;
+    text-align: center;
+  }
+  .proj-card .num {
+    font-size: 1.6em;
+    font-weight: 700;
+    color: #059669;
+  }
+  .proj-card .title {
+    font-weight: 600;
+    color: #064e3b;
+    margin: 6px 0 6px 0;
+    font-size: 0.98em;
+  }
+  .proj-card .desc {
+    font-size: 0.85em;
+    color: #047857;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .compare-card {
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .compare-card.derived {
+    background: #d1fae5;
+    border: 2px solid #10b981;
+  }
+  .compare-card.durable {
+    background: #fee2e2;
+    border: 2px solid #dc2626;
+  }
+  .compare-card h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.05em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #d1fae5;
+  }
+  th {
+    background: #ecfdf5;
+    color: #064e3b;
+    font-weight: 600;
+  }
+  tr:hover { background: #f0fdf4; }
+  code {
+    background: #f0fdf4;
+    border: 1px solid #a7f3d0;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    color: #047857;
+  }
+  .formula-box {
+    background: #064e3b;
+    color: #d1fae5;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95em;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .mermaid {
+    background: white;
+    text-align: center;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .summary {
+    background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .summary h3 {
+    color: #d1fae5;
+    margin-top: 0;
+  }
+  .summary ul { margin: 8px 0 0 0; }
+  ul.tight li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .pill.green { background: #d1fae5; color: #064e3b; }
+  .pill.red { background: #fee2e2; color: #7f1d1d; }
+  .pill.amber { background: #fef3c7; color: #78350f; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FR34 — Derived operational state</h1>
+  <div class="subtitle">6 projekció az active chain-ből: balance, vote score, public-key map, block-navigation-and-UTXO cache, max-node-id watermark, seed_source_sequence (FR50)</div>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Mit mond ki az FR34?</h2>
+  <div class="quote-box">
+    A blockchain modul az aktív lánc által projektált <strong>derived operational state</strong>-et tartja karban. Ez 6 projekcióból áll: <em>per-node balance</em>, <em>per-node vote score</em>, <em>per-node public-key mapping</em>, <em>block-navigation-and-UTXO cache</em> (per-block-slot in-memory), <em>max-node-id watermark</em>, és <em><code>seed_source_sequence[N]</code></em> per node (annak a blokknak a sequence-e, amelyik az N node jelenlegi seed source-a — FR50). Mind a 6 <strong>derived projection</strong> — nem durable blockchain truth, és <em>fully recomputable</em> az active chain + <code>snake_chain</code>-preserved replay blokkokból. A block-navigation-and-UTXO cache <strong>nem co-located</strong> a blokkokkal a durable storage-ban, hanem külön in-memory tároló a durable block storage slotjaival párhuzamos méretben.
+  </div>
+  <div class="banner">📊 Operational state ≠ durable truth. Bármikor újraszámolható az active chain + snake_chain replay-ből.</div>
+</section>
+
+<section>
+  <h2>2. A 6 projekció áttekintése</h2>
+  <div class="mermaid">
+graph LR
+    Chain[Active chain<br/>+ snake_chain replay]:::source
+    Chain --> P1[Per-node balance<br/>FR36 fee + mining reward]:::proj
+    Chain --> P2[Per-node vote score<br/>ADR-007 vote module<br/>FR37 anti-capture growth]:::proj
+    Chain --> P3[Per-node public-key<br/>node_id → public_key]:::proj
+    Chain --> P4[Block-navigation-<br/>and-UTXO cache<br/>per-slot in-memory]:::proj
+    Chain --> P5[Max-node-id<br/>watermark]:::proj
+    Chain --> P6[seed_source_sequence<br/>per-node FR50<br/>2-trigger + bonus-pack]:::proj
+
+    classDef source fill:#064e3b,stroke:#022c22,color:#fff
+    classDef proj fill:#d1fae5,stroke:#059669,color:#064e3b
+  </div>
+  <div class="grid-5">
+    <div class="proj-card">
+      <div class="num">1</div>
+      <div class="title">Per-node balance</div>
+      <div class="desc">Money balance every node-ra; FR36 fee + mining-reward credit</div>
+    </div>
+    <div class="proj-card">
+      <div class="num">2</div>
+      <div class="title">Per-node vote score</div>
+      <div class="desc">Vote module belül (ADR-007); FR37 anti-capture growth</div>
+    </div>
+    <div class="proj-card">
+      <div class="num">3</div>
+      <div class="title">Public-key mapping</div>
+      <div class="desc"><code>node_id → public_key</code>; signature verifikációhoz</div>
+    </div>
+    <div class="proj-card">
+      <div class="num">4</div>
+      <div class="title">Block-navigation-and-UTXO cache</div>
+      <div class="desc">Per-block-slot in-memory cache: <code>(sequence, hash, parent_slot_index, utxo_unspent: [u8])</code>. Cache slot count = block storage slot count (compile-time). Bitfield bit count = <code>UTXO_UNSPENT_BITS</code> (compile-time); chain-config <code>max_block_UTXO_output</code> ≤ ez.</div>
+    </div>
+    <div class="proj-card">
+      <div class="num">5</div>
+      <div class="title">Max-node-id watermark</div>
+      <div class="desc">Highest node identifier; registration-sequence validáláshoz</div>
+    </div>
+    <div class="proj-card">
+      <div class="num">6</div>
+      <div class="title">seed_source_sequence (per-node, FR50)</div>
+      <div class="desc">Per node <code>u32</code>: annak a blokknak a sequence-e, ami az adott node jelenlegi seed source-a (balance entry vagy registration tx). FR50 2-trigger logikájához + deterministic bonus-pack ordering-hez használt.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Derived ≠ Durable</h2>
+  <div class="compare-grid">
+    <div class="compare-card derived">
+      <h4>✅ Derived projection (FR34)</h4>
+      <ul class="tight">
+        <li>Operational state — runtime gyors lekérdezésekhez</li>
+        <li><strong>Recomputable</strong> az active chain + snake_chain-ből</li>
+        <li>Cold start után újraépíthető</li>
+        <li>Chain-switch során rollback + replay (nem in-place diff)</li>
+        <li>FR24 coherence boundary-n belül atomic update</li>
+      </ul>
+    </div>
+    <div class="compare-card durable">
+      <h4>🔒 Durable blockchain truth</h4>
+      <ul class="tight">
+        <li>Maguk a blokkok és tranzakcióik</li>
+        <li><code>snake_chain</code> replay blokkok (FR49/FR50/FR51)</li>
+        <li>Storage-ban tartós, ezekből minden visszaállítható</li>
+        <li>Ezek az authoritative source — FR34 csak vetület</li>
+      </ul>
+    </div>
+  </div>
+  <div class="info-box">
+    💡 <strong>Block-navigation-and-UTXO cache:</strong> ez a projekció <em>nem</em> co-located a blokkal a storage-ban — külön in-memory tároló, amely a durable block storage slotjaival párhuzamos méretben fut. Restart-on újraépül a durable block-tree tartalmából.
+  </div>
+</section>
+
+<section>
+  <h2>4. Block-navigation-and-UTXO cache — in-memory projekció</h2>
+  <p>A modul fenntart egy <strong>külön in-memory cache-t</strong>, amelynek slotszáma <em>megegyezik</em> a durable block storage slotjainak számával (compile-time paraméter). Minden cache-slot a párhuzamos durable storage-slot blokkjához tartozik. Ez a cache <strong>nem durable</strong> — restart-on újraépül a durable block-tree tartalmából.</p>
+  <h3>Per-slot adattartalom</h3>
+  <div class="formula-box">
+<span class="comment">// Compile-time paraméterek:</span><br/>
+const SLOT_COUNT: usize = ...;                       <span class="comment">// = block storage slot count</span><br/>
+const UTXO_UNSPENT_BITS: usize = ...;                <span class="comment">// per-block addressable UTXO output bit count</span><br/>
+const UTXO_UNSPENT_BYTES: usize = (UTXO_UNSPENT_BITS + 7) / 8;<br/>
+<br/>
+struct BlockCacheSlot {<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;sequence: u32,           <span class="comment">// blokk sequence-e</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;hash: BlockHash,         <span class="comment">// blokk hash-e</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;parent_slot_index: u32,  <span class="comment">// szülő cache slot-ja, vagy SLOT_COUNT+1 ha nincs</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;utxo_unspent_bitfield: [u8; UTXO_UNSPENT_BYTES], <span class="comment">// byte-tömb, sorfolytonos bit layout</span><br/>
+}
+  </div>
+  <h3>UTXO unspent bitfield layout — sorfolytonos</h3>
+  <p>A bitfield a blokk UTXO output-jainak spent/unspent állapotát kódolja egy <strong>byte-tömbben</strong>, amelynek mérete fordítási idejű paraméter. A bitek <strong>sorfolytonosan</strong> követik egymást: először a blokk első tranzakciójának outputjai, majd a második tranzakcióé, és így tovább. Egy tranzakción belül az output-ok sorrendje a tranzakció output-stream-jét követi:</p>
+  <div class="formula-box">
+<span class="comment">// k-th UTXO output of j-th transaction →</span><br/>
+bit_position = (sum of UTXO outputs in tx[0..j]) + k<br/>
+byte_index = bit_position / 8<br/>
+bit_in_byte = bit_position % 8<br/>
+<br/>
+<span class="comment">// Bit value</span><br/>
+0 = unspent — még szabad UTXO output<br/>
+1 = spent  — már bemenetként felhasznált
+  </div>
+  <h3>Compile-time bit count vs. chain-config <code>max_block_UTXO_output</code></h3>
+  <div class="info-box">
+    <strong>Két különböző paraméter, két különböző cél:</strong>
+    <ul class="tight">
+      <li><strong>Compile-time <code>UTXO_UNSPENT_BITS</code></strong>: a per-block bitfield bit-szélessége — meghatározza a byte-tömb méretét és a lokális node által reprezentálható maximum UTXO output-számot. Fordítási idejű felső korlát.</li>
+      <li><strong>Chain-config <code>max_block_UTXO_output</code></strong> (<span class="ref-tag">FR56</span>): a tényleges blokk-validációs felső korlát egy blokk UTXO output-jainak számára. A blokk-validáció ezt használja az intake elutasításához.</li>
+    </ul>
+    <strong>Strukturális invariáns</strong>: <code>chain_config.max_block_UTXO_output ≤ UTXO_UNSPENT_BITS</code>. A chain-config block elfogadási feltétele (<span class="ref-tag">FR8</span>) ezt ellenőrzi: ha a chain-config <code>max_block_UTXO_output</code>-ja nagyobb, mint a fordítási idejű bit-szám, a chain-config block <em>elutasítva</em> (a lokális node nem tudná reprezentálni az unspent állapotot). Kisebb érték megengedett — ekkor a bitfield első <code>max_block_UTXO_output</code> bitje használt, a többi unused.
+  </div>
+  <div class="mermaid">
+graph TD
+    Block[Block N: 3 tx, total 5 UTXO outputs]:::block
+    Block --> Tx1[tx 0: 2 outputs]:::tx
+    Block --> Tx2[tx 1: 1 output]:::tx
+    Block --> Tx3[tx 2: 2 outputs]:::tx
+    Tx1 --> O0[bit 0 = unspent 0]:::unspent
+    Tx1 --> O1[bit 1 = spent 1]:::spent
+    Tx2 --> O2[bit 2 = unspent 0]:::unspent
+    Tx3 --> O3[bit 3 = spent 1]:::spent
+    Tx3 --> O4[bit 4 = unspent 0]:::unspent
+
+    classDef block fill:#064e3b,stroke:#022c22,color:#fff
+    classDef tx fill:#1e3a8a,stroke:#3730a3,color:#dbeafe
+    classDef unspent fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef spent fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  </div>
+  <div class="warning-box">
+    <strong>Per-block UTXO output cap:</strong> egy blokk UTXO output-jainak száma a chain-config <code>max_block_UTXO_output</code> paraméterre (<span class="ref-tag">FR56</span>) korlátozott; a chain-config szigorúan kisebb vagy egyenlő, mint a fordítási idejű <code>UTXO_UNSPENT_BITS</code>. Túllépő blokk intake-en visszautasítva.
+  </div>
+  <h3>Cél — gyors block-navigáció</h3>
+  <div class="info-box">
+    <strong>Miért külön in-memory cache?</strong> A cache fő célja, hogy a modul <em>blokk-betöltés nélkül</em> tudjon a blokkok között navigálni:
+    <ul class="tight">
+      <li><strong><code>parent_slot_index</code></strong>: a parent blokk cache slot indexe — ősbejárás slot-hop-okkal, nem `previous_hash` resolve + durable block-bytes olvasással.</li>
+      <li><strong><code>(sequence, hash)</code></strong>: blokk identitás <span class="ref-tag">FR11</span> already-known check-hez és active-chain projection lookup-okhoz.</li>
+      <li><strong><code>utxo_unspent_bitfield</code></strong>: UTXO-input validation (ADR-016) a referált blokk byte-jainak újraolvasása nélkül.</li>
+      <li><strong>Sentinel</strong>: ha a parent nincs jelen a cache-ben (még nem érkezett, kiesett, vagy törölve lett), a <code>parent_slot_index</code> értéke <code>slot_count + 1</code>.</li>
+    </ul>
+  </div>
+  <div class="info-box">
+    <strong>Nincs külön in-memory live UTXO set.</strong> A spendable halmazt implicit módon definiálja az összes <code>utxo_unspent_bitfield</code> bit-je, amely <code>0 = unspent</code>, az aktuális ablakon belüli cache slotokból összegyűjtve.
+  </div>
+</section>
+
+<section>
+  <h2>5. Recomputability — cold start, recovery, chain-switch</h2>
+  <p>FR34 garanciája: minden 5 projekció <strong>fully recomputable</strong>. Ez a sor:</p>
+  <div class="mermaid">
+flowchart TD
+    Start([Cold start vagy recovery]):::start
+    Start --> Snake[snake_chain replay blocks<br/>FR49/FR50/FR51<br/>cv=0 baseline]:::replay
+    Snake --> Active[Active chain forward replay<br/>blokk-blokk után]:::active
+    Active --> P1[Balance derivation]:::proj
+    Active --> P2[Vote score derivation<br/>FR37 growth alkalmazva]:::proj
+    Active --> P3[Public-key mapping]:::proj
+    Active --> P4[Spent-bit vectors<br/>per block init=0,<br/>set=1 amikor input]:::proj
+    Active --> P5[Max-node-id watermark]:::proj
+
+    classDef start fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef replay fill:#fce7f3,stroke:#db2777,color:#831843
+    classDef active fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef proj fill:#d1fae5,stroke:#059669,color:#064e3b
+  </div>
+  <table>
+    <thead>
+      <tr><th>Trigger</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Cold start / recovery</td><td>Replay snake_chain (cv=0 baseline) → forward replay active chain → projection-ok</td></tr>
+      <tr><td>Forward extension (új blokk elfogadva)</td><td>Inkrementális update (FR35)</td></tr>
+      <tr><td>Chain-switch (FR22/FR23)</td><td>Rollback common ancestor-ig + replay az új ágon (nem diff-patch in-place)</td></tr>
+      <tr><td>snake_chain tail advance</td><td>Replay blokk effekt alkalmazva (FR49/FR50/FR51 + carry-forward)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>6. FR24 coherence boundary</h2>
+  <div class="warning-box">
+    ⚠️ <strong>FR34 explicit kötés:</strong> "The module shall <em>not expose inconsistent combinations</em> of these projections across the FR24 coherence boundary."
+  </div>
+  <p>Ez azt jelenti, hogy egy lekérdező soha nem láthatja például úgy a balance-ot, hogy a vote score még a régi state-ből származik, miközben a balance már az új blokkból. Az FR24-es atomic step <em>egyetlen</em> coherent snapshot-ot publikál.</p>
+  <h3>Mit véd ez ki?</h3>
+  <ul class="tight">
+    <li>Tranziens, részben-frissített állapot olvasását az API-n</li>
+    <li>Spent-bit vector és balance közötti drift (pl. egy input már spent, de a balance még nem credit-elt a kimeneten)</li>
+    <li>Public-key mapping és max-node-id watermark közötti race (új node registrálva, de a watermark még a régi)</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. Per-projekció részletek</h2>
+  <table>
+    <thead>
+      <tr><th>Projekció</th><th>Hozzájárul</th><th>Forrás-FR</th><th>Tárolás</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Per-node balance</strong></td>
+        <td>Block creator per-block fee + mining-reward credit</td>
+        <td>FR36</td>
+        <td>In-memory derived</td>
+      </tr>
+      <tr>
+        <td><strong>Per-node vote score</strong></td>
+        <td>Anti-capture vote-interest growth minden accepted blokk után (non-creator)</td>
+        <td>FR37, ADR-007</td>
+        <td>Vote module internal (külön ownership)</td>
+      </tr>
+      <tr>
+        <td><strong>Public-key mapping</strong></td>
+        <td>Signature verifikáció későbbi blokkokhoz / tranzakciókhoz</td>
+        <td>FR34</td>
+        <td>In-memory derived</td>
+      </tr>
+      <tr>
+        <td><strong>Block-navigation-and-UTXO cache</strong></td>
+        <td>Per-slot: <code>(sequence, hash, parent_slot_index, utxo_unspent: [u8; UTXO_UNSPENT_BYTES])</code>. Gyors block-tree navigáció + implicit unspent set (minden bit=0). Bit-szám fordítási idejű paraméter.</td>
+        <td>FR34, ADR-016</td>
+        <td>In-memory cache, slot count = block storage slot count</td>
+      </tr>
+      <tr>
+        <td><strong>Max-node-id watermark</strong></td>
+        <td>Registration-sequence validáció</td>
+        <td>FR34</td>
+        <td>In-memory derived</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="info-box">
+    📝 <strong>Vote score ownership:</strong> a vote score belsőleg a vote module-é (ADR-007), de FR34 mégis <em>projektált</em> állapotnak tekinti — mert ugyanúgy az active chain + FR37 szabályból derivált, és coherence-ben kell maradnia a többi 4 projekcióval.
+  </div>
+</section>
+
+<section>
+  <h2>8. Kapcsolódó FR-ek</h2>
+  <table>
+    <thead>
+      <tr><th>FR</th><th>Kapcsolat</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FR35</strong></td><td>Mikor és hogyan kell az 5 projekciót updátelni (forward extension, chain-switch, tail advance)</td></tr>
+      <tr><td><strong>FR36</strong></td><td>Per-block fee + mining-reward credit a block creator-nak</td></tr>
+      <tr><td><strong>FR37</strong></td><td>Anti-capture vote-interest growth (non-creator-okra)</td></tr>
+      <tr><td><strong>FR24</strong></td><td>Coherence boundary — atomic exposure invariáns</td></tr>
+      <tr><td><strong>FR22 / FR23</strong></td><td>Chain-switch — rollback + replay trigger</td></tr>
+      <tr><td><strong>FR49 / FR50 / FR51</strong></td><td>snake_chain replay blokkok (cv=0 baseline) cold start-hoz</td></tr>
+      <tr><td><strong>FR37</strong></td><td>Grace-period vote reset (deviation block acceptance-kor) → projection refresh</td></tr>
+      <tr><td><strong>ADR-007</strong></td><td>Vote module ownership és külön belső állapot</td></tr>
+      <tr><td><strong>ADR-016</strong></td><td>UTXO spent-bit semantics — utxo_unspent_bitfield bit-jei ezt valósítják meg a block-cache projekcióban (in-memory, NEM co-located a blokkal)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="summary">
+    <h3>📌 Összefoglaló</h3>
+    <ul class="tight">
+      <li>FR34 = <strong>5 derived projection</strong> az active chain-ből: balance, vote score, public-key map, block-navigation-and-UTXO cache, max-node-id watermark</li>
+      <li>Mind <strong>recomputable</strong> az active chain + snake_chain replay blokkokból — nem durable truth</li>
+      <li><strong>Block-navigation-and-UTXO cache</strong>: külön in-memory tároló a durable block storage slotjaival párhuzamos méretben (compile-time paraméter). Per-slot: <code>(sequence, hash, parent_slot_index, utxo_unspent: [u8; UTXO_UNSPENT_BYTES])</code>. <em>Nem co-located</em> a blokkal — restart-on újraépül a durable block-tree-ből.</li>
+      <li><strong>parent_slot_index</strong>: gyors ősbejárás slot-hop-okkal, blokk-bytes újraolvasás nélkül. Sentinel: <code>slot_count + 1</code> ha parent nincs jelen.</li>
+      <li><strong>utxo_unspent_bitfield</strong>: <code>[u8; UTXO_UNSPENT_BYTES]</code> byte-tömb, sorfolytonos bit-layout — tx-ek sorrendje + tx-eken belül output-ok sorrendje. <code>0=unspent, 1=spent</code>. A bit-szám fordítási idejű paraméter (<code>UTXO_UNSPENT_BITS</code>); blokk-validációhoz a chain-config <code>max_block_UTXO_output</code> ≤ <code>UTXO_UNSPENT_BITS</code> invariáns szerint.</li>
+      <li><strong>Nincs külön in-memory live UTXO set</strong> — az unspent halmaz implicit a bit=0 pozíciók által, az aktuális ablakon belüli cache slotokból</li>
+      <li>Chain-switch alatt: <strong>rollback + replay</strong>, nem in-place diff</li>
+      <li>FR24 coherence boundary: <strong>nincs inconsistent combination</strong> exponálva</li>
+      <li>Vote score ownership a <strong>vote module</strong>-é (ADR-007), de coherence-ben a többi 4 projekcióval</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+
+</body>
+</html>

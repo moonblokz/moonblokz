@@ -1,0 +1,71 @@
+# Story 8.3 mutation run — 2026-12-05 20:41:37, blockchain a685a07 + story working tree; $ cargo test --lib --no-default-features --features schnorr,block-size-2015 (no -q)
+== baseline: exit 0; test result: ok. 804 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.42s
+== M1 the fill stops at the first candidate that fails (4)
+   src/api/creation.rs: `(4)` → `break` before the skip checks
+   exit 101; test result: FAILED. 802 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.46s
+   killed by api::tests::creation::fr13_agrees_on_a_full_block
+   killed by api::tests::creation::the_fill_skips_what_does_not_fit_and_continues
+   restored: byte-identical True; mtime refreshed True
+== M2 (5) folded into (6): a cap miss is marked Deferred
+   src/api/creation.rs: `(5)` skip → `defer_where` + skip
+   exit 101; test result: FAILED. 803 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.41s
+   killed by api::tests::creation::the_output_cap_skips_without_deferring
+   restored: byte-identical True; mtime refreshed True
+== M3 FR45's clean-slot condition (3) removed
+   src/api/creation.rs: `assemble`: `|| (clean_slot && !is_clean_transaction(&tx))` removed
+   exit 101; test result: FAILED. 803 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.55s
+   killed by api::tests::creation::a_clean_slot_takes_only_clean_candidates
+   restored: byte-identical True; mtime refreshed True
+== M4 FR13 (f) removed
+   src/api/redissemination.rs: `Bound::qualifies`: `if self.clean_slot && …` → `if false && …`
+   exit 101; test result: FAILED. 803 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.47s
+   killed by api::tests::creation::a_clean_slot_takes_only_clean_candidates
+   restored: byte-identical True; mtime refreshed True
+== M5 the static content-class rule (the first-ranked kind fixes the class)
+   src/api/creation.rs: `assemble`: the first-ranked registration / complex candidate fixes the kind
+   exit 101; test result: FAILED. 803 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.57s
+   killed by api::tests::creation::a_first_ranked_kind_that_fails_does_not_fix_the_class
+   restored: byte-identical True; mtime refreshed True
+== M6 the ceiling check removed from the trigger
+   src/api/creation.rs: `creation_gate`: `next_block()` → head sequence + 1, unchecked
+   exit 101; test result: FAILED. 803 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.40s
+   killed by api::tests::window::creation_stops_at_the_sequence_ceiling
+   restored: byte-identical True; mtime refreshed True
+== M7 D9's own-child check removed
+   src/api/creation.rs: `creation_gate`: `&& !self.holds_own_child(head)` removed
+   exit 101; test result: FAILED. 803 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.55s
+   killed by api::tests::creation::a_stored_own_child_blocks_a_second_child
+   restored: byte-identical True; mtime refreshed True
+== M8 D4's key check removed
+   src/api/creation.rs: `creation_gate`: `registered &&` removed
+   exit 101; test result: FAILED. 803 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.22s
+   killed by api::tests::creation::a_node_signing_with_another_key_or_unregistered_creates_nothing
+   restored: byte-identical True; mtime refreshed True
+== M9 D6's obligation gate removed
+   src/api/creation.rs: `creation_gate`: `|| self.next_obligation != Some(TailObligation::None)` removed
+   exit 101; test result: FAILED. 802 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.77s
+   killed by api::tests::window::creation_waits_out_an_owed_carry_forward
+   killed by api::tests::window::creation_waits_out_an_owed_replay
+   restored: byte-identical True; mtime refreshed True
+== M10 the inversion after the fill skipped
+   src/api/creation.rs: `assemble`: `(0..included)` → `(0..0)`
+   exit 101; test result: FAILED. 798 passed; 6 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.54s
+   killed by api::tests::creation::a_candidate_invalid_after_the_included_ones_is_deferred
+   killed by api::tests::creation::a_created_block_is_accepted_as_a_peer_accepts_it
+   killed by api::tests::creation::a_fill_without_creation_restores_the_state
+   killed by api::tests::creation::a_first_ranked_kind_that_fails_does_not_fix_the_class
+   killed by api::tests::creation::one_key_is_registered_once_per_block
+   killed by api::tests::creation::the_first_included_kind_fixes_the_class
+   restored: byte-identical True; mtime refreshed True
+== M11 FR13 run on the own block
+   src/api/calls.rs: `on_tick`: `choose_redissemination` on the created block after FR15, where `receive_block` runs FR13
+   exit 101; test result: FAILED. 803 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.92s
+   killed by api::tests::creation::fr13_does_not_run_on_the_own_block
+   restored: byte-identical True; mtime refreshed True
+== M12 the creation root does not consume a pending re-entry (code review B2)
+   src/api/calls.rs: `on_tick`: the `reentry_due` re-entry after `create_block` removed
+   exit 101; test result: FAILED. 803 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.52s
+   killed by api::tests::creation::a_tick_consumes_a_pending_reentry_at_its_root
+   restored: byte-identical True; mtime refreshed True
+== after restore: exit 0; test result: ok. 804 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.45s
+== survivors: none

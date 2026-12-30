@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoonBlokz Architecture — Step 6: Internal structure &amp; sized data catalog</title>
+<style>
+  :root {
+    --fg: #1a1a1a;
+    --fg-soft: #4a4a4a;
+    --bg: #ffffff;
+    --bg-soft: #f5f5f7;
+    --accent: #0066cc;
+    --accent-soft: #e8f0fa;
+    --warn: #b76e00;
+    --warn-soft: #fff3cd;
+    --ok: #1a5e1a;
+    --ok-soft: #d1f0d1;
+    --border: #d9d9d9;
+    --code-bg: #f5f5f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 0 1.5rem 4rem 1.5rem;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  h1 { font-size: 2rem; margin-top: 0; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+  h2 { font-size: 1.5rem; margin-top: 3rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; color: var(--accent); }
+  h3 { font-size: 1.2rem; margin-top: 2rem; color: var(--fg); }
+  h4 { font-size: 1rem; margin-top: 1.2rem; color: var(--fg-soft); }
+  p { margin: 0.6rem 0; }
+  pre, code { font-family: "SF Mono", "Menlo", "Consolas", monospace; font-size: 0.88rem; }
+  pre {
+    background: var(--code-bg);
+    padding: 1rem 1.2rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    line-height: 1.5;
+  }
+  code { background: var(--code-bg); padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.9em; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95rem; }
+  th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+  th { background: var(--bg-soft); font-weight: 600; }
+  tr:nth-child(even) { background: #fafafa; }
+  blockquote { border-left: 4px solid var(--accent); padding: 0.5rem 1rem; margin: 1rem 0; background: var(--accent-soft); border-radius: 0 4px 4px 0; }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin: 0.3rem 0; }
+  .mermaid {
+    text-align: center;
+    margin: 1.5rem 0;
+    background: var(--bg-soft);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .badge-ok { background: var(--ok-soft); color: var(--ok); }
+  .badge-todo { background: var(--warn-soft); color: var(--warn); }
+  .badge-prd { background: #e8d6f5; color: #5d2a8a; }
+  .header-meta { color: var(--fg-soft); font-size: 0.9rem; margin: 0.3rem 0 1.5rem 0; }
+  .tldr { background: var(--accent-soft); padding: 1rem 1.5rem; border-radius: 8px; border-left: 4px solid var(--accent); }
+  .tldr p { margin: 0.3rem 0; }
+  .note-block { background: var(--warn-soft); padding: 0.8rem 1.2rem; border-radius: 6px; border-left: 4px solid var(--warn); margin: 1rem 0; font-size: 0.95rem; }
+  .nav { background: var(--bg-soft); padding: 1rem 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
+  .nav ul { margin: 0; padding-left: 1.2rem; }
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .size-cell { font-variant-numeric: tabular-nums; text-align: right; }
+  table.budget td:last-child { font-weight: 600; }
+  table.budget tr.subtotal { background: #f0f4f8; }
+  table.budget tr.subtotal td { border-top: 2px solid var(--accent); }
+  table.budget tr.margin-row td { background: #d1f0d1; }
+  .field-grid {
+    display: grid;
+    grid-template-columns: max-content max-content 1fr;
+    gap: 0.4rem 1rem;
+    background: var(--bg-soft);
+    padding: 1rem 1.2rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    margin: 0.8rem 0;
+    font-size: 0.92rem;
+  }
+  .field-grid code { background: none; padding: 0; }
+  .field-grid .size { font-variant-numeric: tabular-nums; color: var(--fg-soft); }
+</style>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    themeVariables: {
+      primaryColor: '#e8f0fa',
+      primaryTextColor: '#1a1a1a',
+      primaryBorderColor: '#0066cc',
+      lineColor: '#4a4a4a',
+      fontSize: '14px',
+    },
+    flowchart: { curve: 'basis', padding: 20 },
+  });
+</script>
+</head>
+<body>
+
+<h1>MoonBlokz Architecture — Step 6</h1>
+<p class="header-meta">
+  Internal module structure &amp; sized const-generic data structure catalog<br>
+  Készült: 2026-06-17 · Architektúra workflow (BMAD bmad-create-architecture, Step 6)<br>
+  Előzmény: <a href="step5-architecture.html">step5-architecture.html</a>
+</p>
+
+<div class="tldr">
+  <p><strong>TL;DR.</strong> A <code>moonblokz-blockchain</code> 15 belső modult tartalmaz a publikus <code>api.rs</code> felület mellett, szigorúan szétválasztott felelősségekkel. A főstate sized const-generic data struktúrákból áll. A teljes méret <strong>crypto-feature-flag-függő</strong>:</p>
+  <p>
+    <strong>Schnorr (default)</strong>: ~121 KB SRAM total (chain-lib + mempool + vote) → <strong>~25-29% margin</strong> a 264 KB RP2040-en. ✅<br>
+    <strong>BLS</strong>: ~185 KB total → <strong>~3-6% margin</strong>, feasible az 1000-node default-on; const-generic tuning ajánlott headroom-ért.
+  </p>
+  <p>A "block-tree" terminus a FR-ekből megmarad, de a konkrét adatszerkezet neve <code>blocks: [BlockEntry; MAX_BLOCKS]</code> — 600 entry, <strong>76 B/entry</strong> (hash + parent_ref + sequence + spent_bits + flags; storage_index nélkül, mert <code>blocks[i] ⟷ storage_index = i</code>) → 44.5 KB. A spent-bit vectors (ADR-016) co-located minden BlockEntry-ben — nincs külön SpentBitTable.</p>
+</div>
+
+<div class="nav">
+  <strong>Navigáció:</strong>
+  <ul>
+    <li><a href="#modules">1. Chain-lib internal module structure</a></li>
+    <li><a href="#consts">2. Const generic katalógus</a></li>
+    <li><a href="#data">3. Sized data structure katalógus</a></li>
+    <li><a href="#modules-detail">4. Modulok részletesen</a></li>
+    <li><a href="#budget">5. 264 KB SRAM budget verifikáció</a></li>
+    <li><a href="#stack">6. Stack frame analízis</a></li>
+    <li><a href="#decisions">7. Step 6 döntések</a></li>
+    <li><a href="#whats-next">8. Mi következik — Step 7</a></li>
+  </ul>
+</div>
+
+<h2 id="modules">1. Chain-lib internal module structure</h2>
+
+<p>A <code>moonblokz-blockchain</code> 14 sub-modult tartalmaz, csoportosítva felelősség-területenként. Az egyetlen publikus felület az <code>api.rs</code>; minden más <code>pub(crate)</code> vagy szűkebb láthatóságú.</p>
+
+<div class="mermaid">
+graph TB
+    PublicAPI["api.rs<br/>(public Blockchain&lt;...&gt; struct + methods)"]
+
+    subgraph CoreOrch["Core Orchestration"]
+        Lifecycle["lifecycle.rs<br/>FR1-FR8 phase transitions<br/>FR59 restart, FR54 genesis<br/>(state: lifecycle_phase a Blockchain struct-on)"]
+        Scheduler["scheduler.rs<br/>NextCall computation<br/>FR46 deadlines"]
+    end
+
+    subgraph BlocksAndChain["Blocks &amp; Chain State"]
+        Blocks["blocks.rs<br/>FR18 in-memory block metadata<br/>blocks: [BlockEntry; MAX_BLOCKS]"]
+        ChainHeads["chain_heads.rs<br/>FR19 chain_heads table<br/>tail/connection-point caching"]
+        SnakeChain["snake_chain.rs<br/>FR48-FR53 operations<br/>tail tracking, replay scheduling<br/>(state: 2 u32 a Blockchain struct-on)"]
+        BranchValue["branch_value.rs<br/>FR21 incremental computation"]
+    end
+
+    subgraph Validation["Validation &amp; Intake"]
+        Intake["intake.rs<br/>FR10/FR14/FR26/FR16 classification"]
+        StagedValidation["staged_validation.rs<br/>FR9 Tier 1/2/3 gating"]
+        Reconciliation["reconciliation.rs<br/>FR23 step-wise walk<br/>FR58 deep-zone reconstruction"]
+    end
+
+    subgraph DerivedState["Derived State"]
+        NodeInfo["node_info.rs<br/>public_keys[MAX_NODES]<br/>balances[MAX_NODES] u64<br/>seed_source_idx[MAX_NODES]<br/>max_known_node_id"]
+        SpentBits["spent_bits.rs<br/>per-block UTXO spent-bit vectors (ADR-016)<br/>RAM-only, regenerated on FR3/FR59"]
+    end
+
+    subgraph CreationQueries["Creation &amp; Queries"]
+        Creator["creator.rs<br/>FR44 creator-role<br/>FR45 block creation<br/>FR47 grace-period progression"]
+        Approval["approval.rs<br/>FR12/FR15-FR27 support &amp; evidence block"]
+        Queries["queries.rs<br/>FR40-FR43 query implementations"]
+    end
+
+    subgraph AdjacentCrates["Adjacent Crates (owned instances)"]
+        MempoolCrate["mempool: moonblokz_mempool::Mempool&lt;...&gt;"]
+        VoteCrate["vote: moonblokz_vote::VoteEngine&lt;MAX_NODES&gt;"]
+    end
+
+    subgraph ExternalDeps["External Dependencies (trait-based, state NOT in chain-lib)"]
+        ConfigCrate["moonblokz-configuration<br/>(külön crate — FR56 accessor-functions<br/>VM-capable, jövőben specifikálandó)"]
+        CryptoCrate["moonblokz-crypto-lib<br/>(signing + verification via trait)"]
+        StorageCrate["moonblokz-storage<br/>(block + control-plane persistence via trait)"]
+    end
+
+    EmitScratch["emit_scratch.rs<br/>emit_block_buffer<br/>outcome view source"]
+
+    PublicAPI --> Lifecycle
+    PublicAPI --> Intake
+    PublicAPI --> Queries
+    PublicAPI --> Creator
+    PublicAPI --> Scheduler
+
+    Intake --> StagedValidation
+    Intake --> Blocks
+    StagedValidation --> ChainHeads
+    StagedValidation --> SnakeChain
+    StagedValidation --> NodeInfo
+    StagedValidation --> VoteCrate
+    Blocks --> BranchValue
+    Reconciliation --> Blocks
+    Reconciliation --> SnakeChain
+    Reconciliation --> SpentBits
+    Reconciliation --> NodeInfo
+    Reconciliation --> VoteCrate
+    Reconciliation --> MempoolCrate
+    Creator --> Blocks
+    Creator --> VoteCrate
+    Creator --> SnakeChain
+    Creator --> MempoolCrate
+    Creator --> EmitScratch
+    Approval --> Blocks
+    Approval --> EmitScratch
+    Queries --> Blocks
+    Queries --> NodeInfo
+    Queries --> SpentBits
+    Queries --> MempoolCrate
+</div>
+
+<p><strong>15 internal modul</strong> a <code>moonblokz-blockchain</code> crate-ben: szigorú felelősség-szeparáció. A modulnevek (<code>blocks.rs</code>) az adatszerkezetet nevezik, nem a FR-koncepciót. A chain-config kezelése <strong>külön crate</strong> (<code>moonblokz-configuration</code>), jövőbeli specifikáció.</p>
+
+<h2 id="consts">2. Const generic katalógus</h2>
+
+<p>A teljes blockchain crate const-generic paraméter halmaza, default értékekkel. A user a Step 5 / Step 6 iteráció során rögzítette az értékeket.</p>
+
+<table>
+  <tr><th>Const generic</th><th class="size-cell">Default</th><th>Forrás / indoklás</th></tr>
+  <tr><td><code>MAX_NODES</code></td><td class="size-cell">1000</td><td>user-set; per-node tömbök mérete</td></tr>
+  <tr><td><code>SNAKE_CHAIN_LENGTH</code> (W)</td><td class="size-cell">500</td><td>user-set; active chain ablak</td></tr>
+  <tr><td><code>VERIFICATION_HORIZON</code> (H)</td><td class="size-cell">20</td><td>user-set; FR58 cheap-zone határ</td></tr>
+  <tr><td><code>MAX_BLOCKS</code></td><td class="size-cell">600</td><td>RP2040 flash storage capacity-vel egyezően; minden persistálható blokk-hoz tartozó in-memory metadata</td></tr>
+  <tr><td><code>MAX_BRANCH_COUNT</code> (chain_heads_max_capacity)</td><td class="size-cell">40</td><td>user-set; collecting-state branch headroom</td></tr>
+  <tr><td><code>MEMPOOL_COMPACT_BYTES</code></td><td class="size-cell">20160</td><td>~10 × MAX_BLOCK_SIZE</td></tr>
+  <tr><td><code>MEMPOOL_MAX_ENTRIES</code></td><td class="size-cell">128</td><td>conservative</td></tr>
+  <tr><td><code>MAX_TX_PER_BLOCK</code></td><td class="size-cell">~64</td><td>derived; FR45 included_keys gyűjtő mérete</td></tr>
+  <tr><td><code>MAX_BLOCK_UTXO_OUTPUT</code></td><td class="size-cell">256</td><td>FR56 chain-config-derived; per-block spent-bit vector mérete</td></tr>
+</table>
+
+<h2 id="data">3. Sized data structure katalógus</h2>
+
+<h3>3.1 NodeInfo (per-node állapot, chain-lib főstate)</h3>
+
+<p>A per-node adatok <strong>SoA (Structure of Arrays)</strong> layout-ban, parallel array-ekben. Egységes <code>node_info.rs</code> module fogja össze. A vote-related adat (vote_score) külön él a <code>moonblokz-vote</code> crate-ben — ezáltal SoA mindkét helyen, konzisztens forma.</p>
+
+<div class="field-grid">
+  <code>public_keys</code>
+  <span class="size">[[u8; PUBLIC_KEY_SIZE]; 1000]</span>
+  <span><strong>Feature-flag-dependent.</strong> Schnorr (default): <code>PUBLIC_KEY_SIZE = 32</code> → 32 000 B. BLS: <code>PUBLIC_KEY_SIZE = 96</code> → 96 000 B. Sentinel: all-zero == unregistered slot. FR67/FR69 trust anchor consistency.</span>
+
+  <code>balances</code>
+  <span class="size">[u64; 1000] = 8 000 B</span>
+  <span>Per-node accumulated balance. u64 a hosszú-távú accumulation miatt (mined_amount sum, transaction fees, initial_total_network_currency).</span>
+
+  <code>seed_source_idx</code>
+  <span class="size">[u32; 1000] = 4 000 B</span>
+  <span>FR50 balance-replay coverage projection. Per node: index a <code>blocks</code> array-be, ahol a node legkorábbi seed source-a (balance block entry vagy registration tx) él az aktív snake_chain ablakban. <code>u32::MAX</code> = nincs seed source vagy unregistered. FR50 imminence detection, FR3 forward traversal, FR23 reconciliation karbantartja.</span>
+
+  <code>max_known_node_id</code>
+  <span class="size">u32 = 4 B</span>
+  <span>FR3/FR50 watermark. Chain-lib mutálja FR6 registration acceptance-en.</span>
+</div>
+
+<p><strong>NodeInfo total: ~44 KB (Schnorr) / ~108 KB (BLS).</strong></p>
+
+<div class="note-block">
+  <strong>Jövőbeli optimalizáció (NEM MVP):</strong> public key cache LRU logikával. A jelenlegi design minden 1000 node public key-ét RAM-ban tartja. Egy későbbi továbbfejlesztésnél bevezethetünk egy LRU cache-t:
+  <ul>
+    <li><strong>Gyakran használt node-ok</strong>: public key benn marad a RAM-ban (cache hit, gyors verification)</li>
+    <li><strong>Ritkábban használt node-ok</strong>: csak egy referencia tárolódik arra a blokkra (registration vagy balance block), amelyik tartalmazza a public key-t. Igény esetén on-demand storage-ből betöltjük.</li>
+  </ul>
+  Ez különösen <strong>BLS deployment-en lehet kritikus</strong>, ahol a 96 KB-os full <code>public_keys</code> array a 264 KB SRAM-ot szorosra húzza. Egy 100-200 slot-os LRU cache-szel a public-key footprint ~10-20 KB-ra csökkenthető (BLS-en), cserébe ritka node-okat érintő műveletek esetén egy flash read latency.
+  Az MVP a full-RAM modellt használja az egyszerűség és deterministic perf miatt; a cache modell architektúrális továbbfejlesztés.
+</div>
+
+<h3>3.2 Blocks array (in-memory block metadata)</h3>
+
+<p>Minden persistált blokk-hoz tartozik egy in-memory <code>BlockEntry</code>. Az array mérete <code>MAX_BLOCKS = 600</code>, megegyezően a flash storage capacity-vel. <strong>Layout: array of structs (α).</strong> Empty slot tracking: <code>sequence == u32::MAX</code> sentinel (FR53 amúgy elutasítja u32::MAX-os chain extension-t MVP-ben).</p>
+
+<pre><code>// blocks.rs
+pub struct BlockEntry {
+    hash: [u8; 32],                                // 32 B  FR11 duplicate detection key
+    parent_ref: u32,                               //  4 B  index a `blocks` array-be (u32::MAX = no parent)
+    sequence: u32,                                 //  4 B  FR21/FR19 tie-break (u32::MAX = empty slot)
+    spent_bits: [u8; MAX_BLOCK_UTXO_OUTPUT / 8],   // 32 B  ADR-016 per-block spent-bit vector
+                                                   //       (256/8 = 32 byte default; csak active-chain
+                                                   //        blokkok használják authoritatívan)
+    head_ref_count: u8,                            //  1 B  FR19 eviction (max 40 = MAX_BRANCH_COUNT)
+    flags: u8,                                     //  1 B  bit 0-1: status (Stored/Connected/Active)
+                                                   //       bit 2:    is_on_active_chain
+                                                   //       bit 3-7:  reserved
+}
+// effective size: 74 B
+// alignment: 4 (largest member u32) → padded to 76 B
+// total: 600 × 76 B = 45 600 B ≈ 44.5 KB
+
+pub struct BlockTable {
+    blocks: [BlockEntry; MAX_BLOCKS],
+}</code></pre>
+
+<p><strong>Blocks total: ~44.5 KB.</strong></p>
+
+<div class="note-block">
+  <strong>storage_index nincs:</strong> a memory layout követi a storage layout-ot — <code>blocks[i] ⟷ storage_index = i</code>. Az array index MAGA a storage_index, felesleges duplikáció lenne tárolni. A block-bytes retrieving: <code>storage.read_block(blocks_array_idx)</code> közvetlenül.
+</div>
+
+<div class="note-block">
+  <strong>Spent-bits co-located:</strong> ADR-016 per-block spent-bit vector minden BlockEntry-ben benne van. Indok:
+  <ul>
+    <li><strong>Conceptual clarity</strong>: ADR-016 explicit szerint a spent-bits "co-located with the block" — most RAM-ban is konzisztens.</li>
+    <li><strong>Lifecycle coupling</strong>: BlockEntry slot eviction (FR19 eviction, FR5 deletion) automatikusan elviszi a spent-bits-et — nincs külön sync szükséges.</li>
+    <li><strong>Egyszerűbb indexing</strong>: <code>blocks[idx].spent_bits</code> egyetlen deref, nincs külön idx mapping.</li>
+    <li><strong>Chain-switch (FR23)</strong>: a forward walk in-place rewrite-olja a spent-bits-eket a visited BlockEntry-kben.</li>
+    <li><strong>Cost</strong>: side-branch blokkok (~100 entry) spent-bit slot-jai unused-ek (all zeros) — +~3 KB harmless waste a Schnorr margin-en belül.</li>
+  </ul>
+</div>
+
+<h3>3.3 ChainHeadEntry (FR19 chain_heads table)</h3>
+
+<p>A FR19 chain_heads table per-entry adatait reprezentálja. <code>MAX_BRANCH_COUNT = 40</code> entry. Empty slot tracking: <code>head_idx == u32::MAX</code> sentinel.</p>
+
+<pre><code>// chain_heads.rs
+pub struct ChainHeadEntry {
+    head_idx: u32,                  //  4 B  index a `blocks` array-be (u32::MAX = empty slot)
+    tail_or_connection_idx: u32,    //  4 B  Stored→tail-point idx, Connected/Active→connection-point idx
+    last_request_timestamp: u64,    //  8 B  FR19 parent-recovery scheduling (csak Stored heads)
+    branch_value: u64,              //  8 B  FR21 cumulative branch value (csak Connected/Active)
+    flags: u8,                      //  1 B  bit 0-1: state (Stored/Connected/Active)
+                                    //       bit 2-7: reserved
+}
+// effective size: 25 B
+// alignment: 8 (largest member u64) → padded to 32 B
+// total: 40 × 32 B = 1 280 B
+
+pub struct ChainHeadsTable {
+    heads: [ChainHeadEntry; MAX_BRANCH_COUNT],
+}</code></pre>
+
+<h4>Mező-magyarázat</h4>
+
+<table>
+  <tr><th>Mező</th><th>Miért így</th></tr>
+  <tr><td><code>head_idx: u32</code></td><td>Belül u32 index a <code>blocks</code> array-be 32 byte hash helyett. <strong>Megtakarítás 40 entry-n: 1.1 KB</strong>. Hash resolve-elhető <code>blocks[head_idx].hash</code>-en keresztül.</td></tr>
+  <tr><td><code>head_sequence</code> <em>(nincs)</em></td><td>FR19 conceptual-ban szerepel, de cache-elés helyett <strong><code>blocks[head_idx].sequence</code></strong> direkt deref. Indok: kódszinten tisztább, karbantartás-mentes, és a struct padding amúgy is 32 B-re kerekít → 0 megtakarítás byte-ban. Egyetlen extra memory load 40-elemű scan-eknél (eviction, scheduling) — marginális.</td></tr>
+  <tr><td><code>tail_or_connection_idx: u32</code></td><td>FR19 két szemantikailag <strong>diszjunkt</strong> field-et említ (tail-point Stored heads-nek, connection-point Connected/Active-nek). Egy head egyszerre csak EGY állapotban van → overlőzhető egy field-be. <strong>Megtakarítás 40 entry-n: 480 B.</strong> A <code>flags</code> mező mondja meg, melyiket reprezentálja.</td></tr>
+  <tr><td><code>last_request_timestamp: u64</code></td><td>FR19 parent-recovery scheduling kulcsa. u64 mert <code>on_tick(monotonic_now: u64)</code> ms — u32-ben 49 napos rollover. Csak Stored heads-nek értelmes; allokálva mindegyiknek a fix struct miatt.</td></tr>
+  <tr><td><code>branch_value: u64</code></td><td>FR21 cumulative sum of per-block values. u32 könnyen overflow-ozhat 500 blokk-os accumulation során — u64 biztonságos headroom. Csak Connected/Active heads-nek értelmes.</td></tr>
+  <tr><td><code>flags: u8</code></td><td>State (Stored/Connected/Active) 2 bit. Reserved 6 bit jövőbeli expansion-höz.</td></tr>
+</table>
+
+<h4>Empty slot tracking</h4>
+
+<p><code>head_idx == u32::MAX</code> ⟹ a slot üres. Az aktív entry-k száma nem kell külön változót — egy lineáris scan elég, vagy egy <code>count: u8</code> field a <code>ChainHeadsTable</code>-ön.</p>
+
+<h3>3.4 Snake_chain mezők (közvetlen a Blockchain struct-on)</h3>
+
+<p>A snake_chain projekcióhoz mindössze <strong>két u32 mező</strong> kell — nem indokol külön state struct-ot. A <code>snake_chain.rs</code> module marad mint logikai egység (operations, FR48-FR53 implementations), de a state-mezők közvetlenül a fő <code>Blockchain</code> struct-on élnek:</p>
+
+<pre><code>// Blockchain struct mezői (közvetlen):
+active_chain_head_idx: u32,    //  4 B  index a `blocks` array-be — az aktív chain head
+snake_chain_tail_idx:  u32,    //  4 B  index a `blocks` array-be — a snake_chain tail (W blokk-kal hátrébb)
+// total: 8 B</code></pre>
+
+<h4>Miért <code>idx</code> és nem <code>sequence</code>?</h4>
+
+<p>A <code>sequence</code> chain-protocol identifier; az <code>idx</code> a <code>blocks</code> array internal pointer-e. A chain-lib hot path-okon mindig idx-szel hivatkozunk, mert egy memóriaelérésből megkapjuk a teljes <code>BlockEntry</code>-t (hash, sequence, parent_ref, stb.). Sequence-re ritkán van szükség önállóan; ha mégis, <code>blocks[tail_idx].sequence</code> egyetlen deref.</p>
+
+<div class="note-block">
+  <strong>Mi NEM tartozik a snake_chain mezőkhöz:</strong>
+  <ul>
+    <li><strong><code>seed_source_idx</code> per-node array</strong> — a <code>node_info.rs</code>-ben (3.1 szekció), mert per-node attribútum. SoA forma a többi node-data mellett.</li>
+    <li><strong>Pending replay obligations queue</strong> — nincs. Normál mode-ban a tail-drop pillanatban on-demand komputálódik, mit kell replay-elni. Ha a lokális node a következő creator, FR45 "without waiting" azonnal emit. Nincs persistent queue.</li>
+    <li><strong>Proposer-mode replay pacing</strong> (FR29) — az <code>ApprovalAccumulator</code>-ban él, mert csak a deviation proposer-nek releváns.</li>
+    <li><strong>Chain-config durable-lock state</strong> — külön <code>moonblokz-configuration</code> crate-ben él (FR56 mini-VM capability, jövőbeli specifikáció). Trait-based API-n keresztül érhető el a chain-lib-ből.</li>
+  </ul>
+</div>
+
+<h3>3.5 Spent-bit vectors (ADR-016 derived projection)</h3>
+
+<p>Per-block UTXO spent-bit vector. <strong>Co-located a <code>BlockEntry</code>-ben</strong> (lásd 3.2 szekció): nincs külön <code>SpentBitTable</code> struct. <strong>Csak RAM-ban</strong> — flash-ben csak a blokk bytes-ok. Induláskor (FR3 forward traversal vagy FR59 restart) regenerálódik a retained blokkokból.</p>
+
+<pre><code>// spent_bits.rs
+// Module operations a BlockEntry.spent_bits field-en keresztül.
+const SPENT_BIT_BYTES_PER_BLOCK: usize = MAX_BLOCK_UTXO_OUTPUT / 8;  // 256 / 8 = 32 B
+
+// Helper functions:
+pub fn mark_output_spent(entry: &amp;mut BlockEntry, output_index: u8);
+pub fn is_output_spent(entry: &amp;BlockEntry, output_index: u8) -&gt; bool;
+pub fn clear_spent_bits(entry: &amp;mut BlockEntry);  // FR23 backward walk
+pub fn regenerate_from_storage(blocks: &amp;mut [BlockEntry], storage: &amp;impl StorageTrait) -&gt; Result&lt;(), Error&gt;;
+//      ← FR3 / FR59 induláskor: minden active-chain blokkra forward-traversal</code></pre>
+
+<p><strong>Spent-bits per-block méret: 32 B</strong> (be van számítva a BlockEntry 76 B-os méretébe). Active-chain blokkok használják authoritatívan; side-branch blokkok spent_bits field-je all-zeros (~3 KB harmless waste a teljes 600-entry array-en).</p>
+
+<h3>3.6 Approval accumulator (FR27 proposer mode)</h3>
+
+<pre><code>// approval.rs
+pub struct ApprovalAccumulator {
+    // Csak akkor releváns, ha a lokális node éppen deviáló blokk proposer.
+    // Fix MAX_BLOCK_SIZE-os buffer — crypto-AGNOSTIC ~2 KB mind Schnorr, mind BLS variantnál.
+    // Az evidence block in-place épül a buffer-be; max supporter-szám a crypto-tól függ
+    // (Schnorr: ~50, BLS: ~400+ ugyanazon a 2 KB buffer-en belül).
+    block_buffer: [u8; MAX_BLOCK_SIZE],       // ~2 KB
+    block_len: u16,
+    deviation_sequence: u32,
+    deviation_block_hash: [u8; 32],
+    accumulated_count: u8,
+}
+// total: ~2 KB (crypto-agnostic)</code></pre>
+
+<div class="note-block">
+  <strong>BLS itt hatékonyabb, mint Schnorr:</strong> ugyanazon a ~2 KB buffer-en BLS aggregated signature (egyetlen 96 B-os slot) miatt 5-10× több supporter fér el. Schnorr per supporter ~36 B (node_id + signature), BLS per supporter ~4 B (csak node_id; signature aggregálódik). Az <strong>allokált memória mérete azonban azonos</strong>: a buffer mindig MAX_BLOCK_SIZE-os, mert ez a max evidence block méret.
+</div>
+
+<h3>3.7 Emit scratch buffers (outcome view source)</h3>
+
+<pre><code>// emit_scratch.rs
+pub struct EmitScratch {
+    block_buffer: [u8; MAX_BLOCK_SIZE],       // ~2.0 KB
+    block_len: usize,
+}
+// total: ~2 KB</code></pre>
+
+<p>A chain-lib block-emitter outcome variant-ok (<code>TickOutcome::CreatedBlock(BlockView&lt;'_&gt;)</code>, <code>ReceiveBlockOutcome::AcceptedAndSendBlock(BlockView&lt;'_&gt;)</code>, stb.) ebből a buffer-ből borrow-olnak — outcome enum mérete ~16 byte borrow, NEM 2 KB owned. <strong>Csak block-okhoz</strong>: a transaction-emitter outcome-ok (FR13 re-dissemination, FR43 serve) közvetlenül a mempool compact buffer-ből borrow-olnak (nincs külön <code>emit_tx_buffer</code>).</p>
+
+<h3>3.8 Lifecycle + scheduler state</h3>
+
+<pre><code>// Blockchain struct mezője (közvetlen — nincs külön LifecycleState struct):
+lifecycle_phase: LifecyclePhase,            //  1 B  Collecting/Processing/Ready
+
+// scheduler.rs (külön struct, mert több-mezős)
+pub struct SchedulerState {
+    // FR45 (b) — block production "interval deadline". Minden node azonosan számolja:
+    // T_prev_block + chain_config.inter_block_interval. None = collecting/processing state.
+    next_block_creation_deadline_ms:    Option&lt;u64&gt;,
+
+    // FR47 — grace period expansion deadline. Minden node azonosan számolja:
+    // T_prev_block + inter_block_interval + N × chain_config.grace_period_window.
+    // None = collecting/processing state vagy expansion window kimerült.
+    next_grace_period_expiry_ms:        Option&lt;u64&gt;,
+
+    // FR19/FR46 — missing-parent re-query. None = nincs Stored head a chain_heads-ben.
+    next_parent_recovery_tick_ms:       Option&lt;u64&gt;,
+
+    // FR43/FR46 — mempool replenishment outbound request.
+    // None = nem ready VAGY threshold fölött.
+    next_replenishment_tick_ms:         Option&lt;u64&gt;,
+
+    // FR19 global emit cooldown reference (init: 0, frissül minden parent-recovery emit-en).
+    last_parent_request_emit_timestamp: u64,
+}
+// SchedulerState: 4 × 16 B Option&lt;u64&gt; + 8 B u64 = ~72 B
+// lifecycle_phase: 1 B
+// total: ~73 B</code></pre>
+
+<h4>Kritikus invariáns: network-wide consistent computation</h4>
+
+<p>A <code>next_block_creation_deadline_ms</code> és <code>next_grace_period_expiry_ms</code> <strong>azonos formulából</strong> számolódik minden node-on a chain-config-derived paraméterek (<code>inter_block_interval</code>, <code>grace_period_window</code>) és az előző block arrival timestamp-jéből. Ezzel:</p>
+
+<ul>
+  <li>Minden node ugyanazokat az absolute deadline-okat tartja számon (modulo "local clocks approximately uniform" feltételezés)</li>
+  <li>A két deadline <strong>NEM mutually exclusive</strong> — mindkettő tipikusan <code>Some</code> minden node-on ready state-ben, egy block acceptance után számolva</li>
+  <li>A TRIGGER ACTION viszont differenciálódik a lokális role szerint:
+    <ul>
+      <li><code>next_block_creation_deadline_ms</code> tűzés: <strong>ha local IS current creator + van eligible tx</strong> → <code>CreatedBlock</code> outcome; egyébként no-op (csak referencia érték)</li>
+      <li><code>next_grace_period_expiry_ms</code> tűzés: minden node-on advance-eli az Algorithm 5 expansion window-t. <strong>Ha local most már eligible fallback-ként</strong> → deviation block kreálás; egyébként re-schedule a következő expansion-re</li>
+    </ul>
+  </li>
+</ul>
+
+<p>Az invariáns kritikus a konszenzushoz: ha egyik node más formulát használna, a network szétcsúszna abban, mikor admittálja a fallback creator-okat. Az FR56 chain-config-derived értékek + az "approximately uniform local clocks" assumption biztosítja a determinizmust.</p>
+
+<p>A másik két deadline (<code>next_parent_recovery_tick_ms</code>, <code>next_replenishment_tick_ms</code>) viszont <strong>lokális state-függő</strong> (Stored head-ek megléte, replenishment threshold) — ezek nem network-wide consistent, hanem per-node állapot.</p>
+
+<p>A NextCall computation a None-okat átugorja:</p>
+
+<pre><code>fn compute_next_call(&amp;self, now: u64) -&gt; NextCall {
+    let min_due = [
+        self.next_block_creation_deadline_ms,
+        self.next_grace_period_expiry_ms,
+        self.next_parent_recovery_tick_ms,
+        self.next_replenishment_tick_ms,
+    ].iter().filter_map(|&amp;opt| opt).min();
+
+    match min_due {
+        None =&gt; NextCall::Idle,
+        Some(t) if t &lt;= now =&gt; NextCall::Immediate,
+        Some(t) =&gt; NextCall::At(t),
+    }
+}</code></pre>
+
+<p>A <strong>chain-config állapot</strong> (FR8 durable-lock state, content hash, tentative-vs-final tracking) <strong>külön crate-ben él</strong>: <code>moonblokz-configuration</code> (jövőbeli specifikáció — speciális képességekkel mint pl. virtual machine futtatás FR56 mini-VM koncepciójához). NEM része a <code>moonblokz-blockchain</code>-nek; trait-based API-n keresztül a chain-lib hozzáfér, de a state ott él, nem itt.</p>
+
+<h3>3.9 Mempool (recap, részletek a Step 5-ben)</h3>
+
+<pre><code>// moonblokz-mempool internals
+pub struct Mempool&lt;COMPACT_BYTES, MAX_ENTRIES&gt; {
+    compact_buffer: [u8; COMPACT_BYTES],                // 20 160 B
+    index: [Option&lt;IndexEntry&gt;; MAX_ENTRIES],           // 128 × 10 B ≈ 1 280 B
+    prng: WyRand,                                        //     8 B
+    byte_usage: u16,
+    entry_count: u8,
+    // ...
+}
+// total: ~21.5 KB</code></pre>
+
+<h3>3.10 Vote engine (recap)</h3>
+
+<pre><code>// moonblokz-vote internals
+pub struct VoteEngine&lt;MAX_NODES&gt; {
+    vote_score: [u32; MAX_NODES],                       // 4 000 B
+    cached_top_creator: Option&lt;u32&gt;,                    //     8 B
+    // ...
+}
+// total: ~4 KB</code></pre>
+
+<h2 id="modules-detail">4. Modulok részletesen</h2>
+
+<p>Az 1. fejezetben bevezetett 15 belső modul (plus a publikus <code>api.rs</code> felület) felelősség-mezőjének, állapotának, kapcsolatainak és <code>pub(crate)</code> API-tervének részletes leírása. Az állapot bit-szintű layoutja a 3. fejezetben szerepel; itt a funkcionális szerződés és a hívási mintázat a fő tárgy.</p>
+
+<h3>4.1 <code>api.rs</code> — Publikus felület</h3>
+<ul>
+  <li><strong>Felelősség:</strong> a publikus <code>Blockchain&lt;...&gt;</code> struct definíciója és 18 db <code>pub fn</code> method (single-outcome scheduling-pull pattern). A bridge layer (<code>moonblokz-node-runtime</code>) <strong>kizárólag</strong> ezen a felületen keresztül kommunikál a chain-lib-bel. Egyetlen outcome / call enforcement, <code>CallResult&lt;OutcomeEnum&gt;</code> visszatérési típus minden state-changing method-on.</li>
+  <li><strong>Adatstruktúrák:</strong> a fő <code>Blockchain&lt;...&gt;</code> struct minden belső modul state-jét kompozícióval tartalmazza (BlockTable, ChainHeadsTable, NodeInfo, SchedulerState, ApprovalAccumulator, EmitScratch, snake_chain mezők, lifecycle_phase). Plus <code>Mempool</code> és <code>VoteEngine</code> instance-ok (külső crate-ek, de owned). Plus a <code>CryptoTrait</code>, <code>StorageTrait</code>, <code>ChainConfigTrait</code> implementor <strong>handle-k</strong> (initialize-kor a bridge layer adja át, generic param-on: <code>crypto: C</code>, <code>storage: S</code>, <code>chain_config: X</code>). A handle-k tárolják a custody-jukban a kulcsot / flash hozzáférést / config state-et; a chain-lib trait-en át hívja őket. <strong>FR68:</strong> aláíró kulcs raw byte-sorozata a chain-lib címterén soha nem fordul meg.</li>
+  <li><strong>Kapcsolatok:</strong> dispatcher szerepkör — minden state-changing hívást a megfelelő belső modulhoz delegál, majd <code>scheduler.compute_next_call</code>-lal kiszámolja a <code>NextCall</code>-t és egyetlen outcome-mal tér vissza. NEM tartalmaz business logikát.</li>
+</ul>
+<pre><code>impl&lt;...&gt; Blockchain&lt;...&gt; {
+    // Lifecycle (1)
+    pub fn initialize(...) -&gt; CallResult&lt;InitOutcome&gt;;
+
+    // Intake state-changing (4)
+    pub fn receive_block(&amp;mut self, block: BlockView&lt;'_&gt;, now: u64) -&gt; CallResult&lt;ReceiveBlockOutcome&gt;;
+    pub fn receive_transaction(&amp;mut self, tx: TransactionView&lt;'_&gt;, now: u64) -&gt; CallResult&lt;ReceiveTransactionOutcome&gt;;
+    pub fn receive_support(&amp;mut self, s: SupportView&lt;'_&gt;, now: u64) -&gt; CallResult&lt;ReceiveSupportOutcome&gt;;
+    pub fn submit_local_transaction(&amp;mut self, tx: TransactionView&lt;'_&gt;, now: u64) -&gt; CallResult&lt;ReceiveTransactionOutcome&gt;;
+
+    // Tick (1)
+    pub fn on_tick(&amp;mut self, now: u64) -&gt; CallResult&lt;TickOutcome&gt;;
+
+    // Read-only (12) — nincs NextCall
+    pub fn serve_block_by_hash(&amp;self, hash: &amp;[u8; 32]) -&gt; Option&lt;BlockView&lt;'_&gt;&gt;;
+    pub fn serve_block_by_sequence(&amp;self, seq: u32) -&gt; Option&lt;BlockView&lt;'_&gt;&gt;;
+    pub fn serve_transaction_by_hash(&amp;self, hash: &amp;[u8; 32]) -&gt; Option&lt;TransactionView&lt;'_&gt;&gt;;
+    pub fn query_balance(&amp;self, node_id: u32) -&gt; u64;
+    pub fn is_block_known(&amp;self, hash: &amp;[u8; 32]) -&gt; bool;
+    pub fn is_transaction_known(&amp;self, hash: &amp;[u8; 32]) -&gt; bool;
+    // ... (teljes lista Step 5)
+}</code></pre>
+
+<h3>4.2 <code>lifecycle.rs</code> — Életciklus-orkesztráció</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> FR1-FR8 phase transitions (Collecting → Processing → Ready). FR59 restart logika (storage scan → in-memory state regeneration). FR54 genesis bootstrap. A non-Ready state-ben tiltott akciók (creator, approval) gate-elése.</li>
+  <li><strong>Adatstruktúrák:</strong> <code>lifecycle_phase: LifecyclePhase</code> mező közvetlenül a <code>Blockchain</code> struct-on (1 B; lásd 3.8). Belső enum: <code>enum LifecyclePhase { Collecting, Processing, Ready }</code>.</li>
+  <li><strong>Kapcsolatok:</strong> <code>api.initialize</code> hívja induláskor. Minden state-changing modul query-zi a phase-t a gate-eléshez. <code>reconciliation.reconstruct_from_storage</code>-ot vezérli az FR59 path-on.</li>
+</ul>
+<pre><code>pub(crate) enum LifecyclePhase { Collecting, Processing, Ready }
+
+pub(crate) fn current_phase(bc: &amp;Blockchain&lt;...&gt;) -&gt; LifecyclePhase;
+pub(crate) fn try_advance_to_processing(bc: &amp;mut Blockchain&lt;...&gt;) -&gt; bool;
+pub(crate) fn try_advance_to_ready(bc: &amp;mut Blockchain&lt;...&gt;) -&gt; bool;
+pub(crate) fn restart_from_storage(bc: &amp;mut Blockchain&lt;...&gt;, storage: &amp;impl StorageTrait) -&gt; Result&lt;(), Error&gt;;
+pub(crate) fn is_ready(bc: &amp;Blockchain&lt;...&gt;) -&gt; bool;</code></pre>
+
+<h3>4.3 <code>scheduler.rs</code> — Time-based ütemezés</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> A 4 conditionally-scheduled deadline (block-creation, grace-period, parent-recovery, replenishment) tárolása. NextCall computation: a 4 <code>Option&lt;u64&gt;</code> közül a soonest. FR46 deadline aggregáció.</li>
+  <li><strong>Adatstruktúrák:</strong> <code>SchedulerState { 4 × Option&lt;u64&gt; + 1 × u64 }</code> = ~72 B, a <code>Blockchain</code> struct mezőjeként (lásd 3.8).</li>
+  <li><strong>Kapcsolatok:</strong> minden state-changing api-call után frissül (creator setoi a block-creation + grace deadline-okat, intake setoi a parent-recovery-t, ütemezett replenishment cycle setoi a replenishment-et). <code>api.rs</code> minden return előtt hívja a <code>compute_next_call</code>-t.</li>
+</ul>
+<pre><code>pub(crate) struct SchedulerState { /* lásd 3.8 */ }
+
+pub(crate) fn compute_next_call(state: &amp;SchedulerState, now: u64) -&gt; NextCall;
+
+pub(crate) fn set_block_creation_deadline(state: &amp;mut SchedulerState, deadline_ms: u64);
+pub(crate) fn clear_block_creation_deadline(state: &amp;mut SchedulerState);
+pub(crate) fn set_grace_period_expiry(state: &amp;mut SchedulerState, deadline_ms: u64);
+pub(crate) fn clear_grace_period_expiry(state: &amp;mut SchedulerState);
+pub(crate) fn set_parent_recovery_tick(state: &amp;mut SchedulerState, deadline_ms: u64);
+pub(crate) fn clear_parent_recovery_tick(state: &amp;mut SchedulerState);
+pub(crate) fn set_replenishment_tick(state: &amp;mut SchedulerState, deadline_ms: u64);
+pub(crate) fn clear_replenishment_tick(state: &amp;mut SchedulerState);
+pub(crate) fn mark_parent_request_emitted(state: &amp;mut SchedulerState, now: u64);</code></pre>
+
+<h3>4.4 <code>blocks.rs</code> — In-memory block metadata</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> FR18 block metadata tárolás. Slot lifecycle (allocate / evict). Hash-by-index lookups (FR11 duplicate detection key). Parent traversal. Head reference count tracking (FR19 eviction priority). Lowest-priority slot finding.</li>
+  <li><strong>Adatstruktúrák:</strong> <code>BlockTable { blocks: [BlockEntry; MAX_BLOCKS] }</code> (~44.5 KB; lásd 3.2). Empty slot sentinel: <code>sequence == u32::MAX</code>.</li>
+  <li><strong>Kapcsolatok:</strong> minden blokk-metadatát olvasó/író modul: intake (allocate), staged_validation (read), reconciliation (traverse + rewrite), creator (allocate), approval (read), queries (read), branch_value (head_ref_count update), spent_bits (per-block vector access), snake_chain (active-chain bit), chain_heads (head_idx hivatkozás).</li>
+</ul>
+<pre><code>pub(crate) struct BlockEntry { /* lásd 3.2 */ }
+pub(crate) struct BlockTable { blocks: [BlockEntry; MAX_BLOCKS] }
+
+pub(crate) fn find_by_hash(table: &amp;BlockTable, hash: &amp;[u8; 32]) -&gt; Option&lt;u32&gt;;
+pub(crate) fn allocate_slot(table: &amp;mut BlockTable, entry: BlockEntry) -&gt; Option&lt;u32&gt;;
+pub(crate) fn evict_slot(table: &amp;mut BlockTable, idx: u32);
+pub(crate) fn get(table: &amp;BlockTable, idx: u32) -&gt; &amp;BlockEntry;
+pub(crate) fn get_mut(table: &amp;mut BlockTable, idx: u32) -&gt; &amp;mut BlockEntry;
+pub(crate) fn increment_head_ref(table: &amp;mut BlockTable, idx: u32);
+pub(crate) fn decrement_head_ref(table: &amp;mut BlockTable, idx: u32);
+pub(crate) fn traverse_parents&lt;F: FnMut(u32, &amp;BlockEntry) -&gt; bool&gt;(
+    table: &amp;BlockTable, start_idx: u32, visit: F
+);
+pub(crate) fn find_lowest_priority_slot(table: &amp;BlockTable) -&gt; Option&lt;u32&gt;;</code></pre>
+
+<h3>4.5 <code>chain_heads.rs</code> — FR19 chain_heads table</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> FR19 head registry (Stored / Connected / Active states). Connection-point tárolás (tail_or_connection_idx overlap). Last-request-timestamp tracking (parent-recovery scheduling kulcs). Head eviction priorítási logika (head_ref_count + branch_value alapon).</li>
+  <li><strong>Adatstruktúrák:</strong> <code>ChainHeadsTable { heads: [ChainHeadEntry; MAX_BRANCH_COUNT] }</code> (1.28 KB; lásd 3.3). Empty slot sentinel: <code>head_idx == u32::MAX</code>.</li>
+  <li><strong>Kapcsolatok:</strong> intake (új Stored head missing-parent case), reconciliation (Connected promote), creator (Active promote + advance), scheduler (parent-recovery deadline a Stored heads-ből), branch_value (priority comparison).</li>
+</ul>
+<pre><code>pub(crate) enum HeadState { Stored, Connected, Active }
+pub(crate) struct ChainHeadEntry { /* lásd 3.3 */ }
+pub(crate) struct ChainHeadsTable { heads: [ChainHeadEntry; MAX_BRANCH_COUNT] }
+
+pub(crate) fn add_stored_head(
+    table: &amp;mut ChainHeadsTable, head_idx: u32, tail_idx: u32, now: u64
+) -&gt; Option&lt;u32&gt;;
+pub(crate) fn promote_to_connected(
+    table: &amp;mut ChainHeadsTable, entry_idx: u32, connection_idx: u32, branch_value: u64
+);
+pub(crate) fn promote_to_active(table: &amp;mut ChainHeadsTable, entry_idx: u32);
+pub(crate) fn demote_from_active(table: &amp;mut ChainHeadsTable, entry_idx: u32);
+pub(crate) fn evict_lowest_priority(
+    table: &amp;mut ChainHeadsTable, blocks: &amp;BlockTable
+) -&gt; Option&lt;u32&gt;;
+pub(crate) fn iter_state(
+    table: &amp;ChainHeadsTable, state: HeadState
+) -&gt; impl Iterator&lt;Item = u32&gt; + '_;
+pub(crate) fn update_request_timestamp(
+    table: &amp;mut ChainHeadsTable, entry_idx: u32, now: u64
+);
+pub(crate) fn next_request_deadline(table: &amp;ChainHeadsTable) -&gt; Option&lt;u64&gt;;</code></pre>
+
+<h3>4.6 <code>snake_chain.rs</code> — FR48-FR53 bounded retention</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> FR48 active-chain head advance és tail advance. FR50-FR53 replay obligations on-demand komputáció (NEM persistent queue). Active-chain bit kezelés a BlockEntry-ben. Tail-drop event triggers (seed source invalidation, head eviction candidate update).</li>
+  <li><strong>Adatstruktúrák:</strong> 2 u32 mező közvetlenül a <code>Blockchain</code> struct-on: <code>active_chain_head_idx</code> + <code>snake_chain_tail_idx</code> (8 B; lásd 3.4). NINCS külön struct.</li>
+  <li><strong>Kapcsolatok:</strong> creator (új block elfogadása ⟹ <code>advance_active_head</code>), reconciliation (chain-switch ⟹ in-place rewrite), node_info (tail-drop ⟹ FR50 seed source projection invalidálás), queries (active chain walk), chain_heads (Active promote/demote).</li>
+</ul>
+<pre><code>pub(crate) fn advance_active_head(bc: &amp;mut Blockchain&lt;...&gt;, new_head_idx: u32);
+pub(crate) fn advance_tail(bc: &amp;mut Blockchain&lt;...&gt;) -&gt; Option&lt;u32&gt;;  // returns dropped tail idx
+pub(crate) fn is_in_active_chain(blocks: &amp;BlockTable, idx: u32) -&gt; bool;
+pub(crate) fn seq_distance_from_tail(bc: &amp;Blockchain&lt;...&gt;, idx: u32) -&gt; Option&lt;u32&gt;;
+pub(crate) fn walk_active_chain&lt;F: FnMut(u32, &amp;BlockEntry) -&gt; bool&gt;(
+    bc: &amp;Blockchain&lt;...&gt;, visit: F
+);
+pub(crate) fn snake_window_length(bc: &amp;Blockchain&lt;...&gt;) -&gt; u32;</code></pre>
+
+<h3>4.7 <code>branch_value.rs</code> — FR21 branch_value computation</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> FR21 cumulative branch value per chain head. Incremental update új block elfogadásakor. Recompute reconciliation során (FR23). Tie-break logika sequence-szel.</li>
+  <li><strong>Adatstruktúrák:</strong> nincs saját state — a <code>ChainHeadEntry.branch_value</code> field-en operál.</li>
+  <li><strong>Kapcsolatok:</strong> intake (új block elfogadása ⟹ branch_value += block_value), reconciliation (FR23 backward walk ⟹ subtract; forward walk ⟹ add), chain_heads (priority comparison-höz hív).</li>
+</ul>
+<pre><code>pub(crate) fn compute_block_value(entry: &amp;BlockEntry) -&gt; u32;
+pub(crate) fn add_to_head(
+    chain_heads: &amp;mut ChainHeadsTable, entry_idx: u32, value: u32
+);
+pub(crate) fn subtract_from_head(
+    chain_heads: &amp;mut ChainHeadsTable, entry_idx: u32, value: u32
+);
+pub(crate) fn compare_heads(
+    a: &amp;ChainHeadEntry, b: &amp;ChainHeadEntry, blocks: &amp;BlockTable
+) -&gt; core::cmp::Ordering;  // branch_value, then sequence tie-break</code></pre>
+
+<h3>4.8 <code>intake.rs</code> — Bejövő üzenetek osztályozása + acceptance</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> FR10/FR14/FR16/FR26 üzenet-osztályozás és acceptance. Tier 1 fingerprint check (FR11 duplicate detection). Parent existence check. Új Stored head létrehozása missing-parent esetén. Transaction routing a mempool felé. Relay döntés (AcceptedAndSend... outcome variant).</li>
+  <li><strong>Adatstruktúrák:</strong> stateless — más modulok state-ét manipulálja.</li>
+  <li><strong>Kapcsolatok:</strong> <code>api.receive_block / receive_transaction / receive_support / submit_local_transaction</code> hívja. Hív: <code>blocks.find_by_hash</code>, <code>staged_validation</code> (Tier 2/3), <code>chain_heads.add_stored_head</code>, <code>mempool.try_add</code>, <code>scheduler.set_parent_recovery_tick</code>, <code>emit_scratch.write_block_bytes</code> (relay esetén).</li>
+</ul>
+<pre><code>pub(crate) fn intake_block(
+    bc: &amp;mut Blockchain&lt;...&gt;, block: BlockView&lt;'_&gt;, now: u64
+) -&gt; ReceiveBlockOutcome;
+pub(crate) fn intake_transaction(
+    bc: &amp;mut Blockchain&lt;...&gt;, tx: TransactionView&lt;'_&gt;, now: u64
+) -&gt; ReceiveTransactionOutcome;
+pub(crate) fn intake_support(
+    bc: &amp;mut Blockchain&lt;...&gt;, s: SupportView&lt;'_&gt;, now: u64
+) -&gt; ReceiveSupportOutcome;
+pub(crate) fn intake_local_transaction(
+    bc: &amp;mut Blockchain&lt;...&gt;, tx: TransactionView&lt;'_&gt;, now: u64
+) -&gt; ReceiveTransactionOutcome;</code></pre>
+
+<h3>4.9 <code>staged_validation.rs</code> — FR9 Tier 1/2/3 gating</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> FR9 staged validation. Tier 2: kriptográfiai check (signature verify a crypto-lib trait-en, hash chain). Tier 3: state-replay check (UTXO availability, balance, FR45 creator-id check). Csak akkor, ha a parent ismert és Connected/Active-on van.</li>
+  <li><strong>Adatstruktúrák:</strong> stateless.</li>
+  <li><strong>Kapcsolatok:</strong> <code>intake</code> hívja (Tier 1 fingerprint után). Hív: <code>bc.crypto.verify</code> (tárolt <code>CryptoTrait</code> handle a Blockchain-en), <code>node_info</code> (balance + public_key lookup), <code>spent_bits</code> (UTXO check), <code>vote</code> (FR45 creator check), <code>blocks</code> (parent state). <strong>Nincs per-call <code>crypto: &amp;impl CryptoTrait</code> paraméter</strong> — a Blockchain reference elegendő.</li>
+</ul>
+<pre><code>pub(crate) enum ValidationResult { Pass, Reject(RejectReason) }
+pub(crate) enum RejectReason {
+    Tier2InvalidSignature, Tier2InvalidHashChain,
+    Tier3InsufficientBalance, Tier3DoubleSpend, Tier3InvalidCreator,
+    /* ... */
+}
+
+pub(crate) fn validate_block_tier2(
+    block: BlockView&lt;'_&gt;, bc: &amp;Blockchain&lt;...&gt;
+) -&gt; ValidationResult;
+pub(crate) fn validate_block_tier3(
+    block: BlockView&lt;'_&gt;, bc: &amp;Blockchain&lt;...&gt;
+) -&gt; ValidationResult;
+pub(crate) fn validate_transaction(
+    tx: TransactionView&lt;'_&gt;, bc: &amp;Blockchain&lt;...&gt;
+) -&gt; ValidationResult;
+pub(crate) fn validate_support(
+    s: SupportView&lt;'_&gt;, bc: &amp;Blockchain&lt;...&gt;
+) -&gt; ValidationResult;</code></pre>
+
+<h3>4.10 <code>reconciliation.rs</code> — FR23 chain-switch + FR58 deep-zone</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> FR23 step-wise chain-switch reconciliation. Backward walk a közös ős-ig: spent-bits clear, balance rollback, vote score rollback, mempool re-eligibility. Forward walk: balance replay, vote score replay, spent-bits replay, snake_chain rewrite. FR58 deep-zone reconstruction FR59 restart use-case-re.</li>
+  <li><strong>Adatstruktúrák:</strong> stateless.</li>
+  <li><strong>Kapcsolatok:</strong> triggered by chain head priority change (branch_value comparison eredménye). Hív: <code>blocks</code> (traverse), <code>snake_chain</code> (rewrite), <code>spent_bits</code> (clear/replay), <code>node_info</code> (balance rollback/replay, seed_source rewrite), <code>vote</code> (rollback/apply), <code>mempool</code> (recheck_eligibility).</li>
+</ul>
+<pre><code>pub(crate) struct ReconcileResult {
+    pub blocks_undone:    u16,
+    pub blocks_replayed:  u16,
+    pub new_active_head:  u32,
+}
+
+pub(crate) fn reconcile_to_new_head(
+    bc: &amp;mut Blockchain&lt;...&gt;, old_head: u32, new_head: u32
+) -&gt; ReconcileResult;
+pub(crate) fn find_common_ancestor(
+    blocks: &amp;BlockTable, a: u32, b: u32
+) -&gt; Option&lt;u32&gt;;
+pub(crate) fn reconstruct_from_storage(
+    bc: &amp;mut Blockchain&lt;...&gt;, storage: &amp;impl StorageTrait
+) -&gt; Result&lt;(), Error&gt;;</code></pre>
+
+<h3>4.11 <code>node_info.rs</code> — Per-node SoA state</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> Per-node állapot kezelés SoA layout-ban. FR6 node registration (slot allokáció). FR50 seed source projection per node (balance-replay coverage). FR67/FR69 trust anchor consistency. Balance accumulation tracking (u64). Imminence detection (FR50 — node-ok, akiknek a seed source-a a tail-hez közel van).</li>
+  <li><strong>Adatstruktúrák:</strong> 4 parallel array (<code>public_keys</code>, <code>balances</code>, <code>seed_source_idx</code>) + <code>max_known_node_id</code> watermark (lásd 3.1).</li>
+  <li><strong>Kapcsolatok:</strong> intake (FR6 új registration ⟹ slot allokáció + public_key beírása). reconciliation (FR23 balance + seed_source rollback/replay). staged_validation (balance check, public_key lookup). queries (FR42 balance query). vote crate-tel SoA-konzisztens (vote_score is parallel array).</li>
+</ul>
+<pre><code>pub(crate) struct NodeInfo&lt;const MAX_NODES: usize, const PUBLIC_KEY_SIZE: usize&gt; {
+    public_keys: [[u8; PUBLIC_KEY_SIZE]; MAX_NODES],
+    balances: [u64; MAX_NODES],
+    seed_source_idx: [u32; MAX_NODES],
+    max_known_node_id: u32,
+}
+
+pub(crate) fn register_node(
+    info: &amp;mut NodeInfo&lt;...&gt;, node_id: u32, public_key: &amp;[u8]
+);
+pub(crate) fn apply_balance_delta(
+    info: &amp;mut NodeInfo&lt;...&gt;, node_id: u32, delta: i64
+);
+pub(crate) fn set_seed_source(
+    info: &amp;mut NodeInfo&lt;...&gt;, node_id: u32, block_idx: u32
+);
+pub(crate) fn clear_seed_source(info: &amp;mut NodeInfo&lt;...&gt;, node_id: u32);
+pub(crate) fn get_public_key&lt;'a&gt;(
+    info: &amp;'a NodeInfo&lt;...&gt;, node_id: u32
+) -&gt; Option&lt;&amp;'a [u8]&gt;;
+pub(crate) fn get_balance(info: &amp;NodeInfo&lt;...&gt;, node_id: u32) -&gt; u64;
+pub(crate) fn max_known_node_id(info: &amp;NodeInfo&lt;...&gt;) -&gt; u32;
+pub(crate) fn imminence_report(
+    info: &amp;NodeInfo&lt;...&gt;, snake_tail_idx: u32, blocks: &amp;BlockTable
+) -&gt; SeedImminenceReport;</code></pre>
+
+<h3>4.12 <code>spent_bits.rs</code> — ADR-016 per-block UTXO tracking</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> Per-block UTXO spent-bit operations. ADR-016 co-located vector kezelés a BlockEntry-ben. FR3 forward traversal regeneration FR59 restart-on. Tier 3 UTXO availability checking.</li>
+  <li><strong>Adatstruktúrák:</strong> nincs saját state — a <code>BlockEntry.spent_bits</code> field-en operál (lásd 3.2 + 3.5).</li>
+  <li><strong>Kapcsolatok:</strong> intake/staged_validation (mark_spent tx acceptance-on, is_spent Tier 3 check). reconciliation (clear backward walk, replay forward walk). queries (unspent check). lifecycle (FR3/FR59 regenerate startup-on).</li>
+</ul>
+<pre><code>pub(crate) const SPENT_BIT_BYTES_PER_BLOCK: usize = MAX_BLOCK_UTXO_OUTPUT / 8;
+
+pub(crate) fn mark_output_spent(entry: &amp;mut BlockEntry, output_index: u8);
+pub(crate) fn is_output_spent(entry: &amp;BlockEntry, output_index: u8) -&gt; bool;
+pub(crate) fn clear(entry: &amp;mut BlockEntry);
+pub(crate) fn count_spent(entry: &amp;BlockEntry) -&gt; u32;
+pub(crate) fn regenerate_from_storage(
+    blocks: &amp;mut BlockTable, storage: &amp;impl StorageTrait
+) -&gt; Result&lt;(), Error&gt;;</code></pre>
+
+<h3>4.13 <code>creator.rs</code> — FR44/FR45/FR47 block creation</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> FR44 creator-role determination (VoteEngine top_creator query, deadline alapján). FR45 block creation: eligible-tx selection a mempool-ből → BlockBuilder body finalize → <strong><code>bc.crypto.sign</code> hívás a body-bytes-ra → signature in-place beillesztés a builder-be</strong> → emit_scratch.write_block_bytes. FR47 grace-period progression check (deviation fallback creator eligibility expansion).</li>
+  <li><strong>Adatstruktúrák:</strong> stateless (vote crate-ből query-zi a creator-id-t, mempool-ből szedi a tx-eket, blocks-ban allokál slotot, emit_scratch-be ír). Az aláíráshoz a <strong>tárolt <code>bc.crypto: CryptoTrait</code> handle-t használja</strong>; raw signing-key byte-sorozat a chain-lib címterén nem fordul meg (FR68). FR47 fallback-eligibility a SchedulerState <code>next_grace_period_expiry_ms</code>-én keresztül expand-elődik.</li>
+  <li><strong>Kapcsolatok:</strong> <code>api.on_tick</code> hívja scheduler-deadline trigger-en (block_creation vagy grace). Hív: <code>vote.top_creator</code>, <code>mempool.eligible_iter</code>, <code>blocks.allocate_slot</code>, <code>bc.crypto.sign</code> (aláírás), <code>emit_scratch.write_block_bytes</code>, <code>scheduler.set_block_creation_deadline</code> (next interval), <code>chain_heads.promote_to_active</code>, <code>snake_chain.advance_active_head</code>.</li>
+</ul>
+<pre><code>pub(crate) fn is_local_creator(bc: &amp;Blockchain&lt;...&gt;, now: u64) -&gt; bool;
+pub(crate) fn try_create_block(
+    bc: &amp;mut Blockchain&lt;...&gt;, now: u64
+) -&gt; Option&lt;u32&gt;;  // returns new block idx if created
+
+pub(crate) enum GraceEligibility { NotEligible, EligibleAsFallback, ExpansionExhausted }
+pub(crate) fn check_grace_period_eligibility(
+    bc: &amp;Blockchain&lt;...&gt;, now: u64
+) -&gt; GraceEligibility;
+pub(crate) fn try_create_deviation_block(
+    bc: &amp;mut Blockchain&lt;...&gt;, now: u64
+) -&gt; Option&lt;u32&gt;;
+pub(crate) fn progress_grace_window(bc: &amp;mut Blockchain&lt;...&gt;, now: u64);</code></pre>
+
+<h3>4.14 <code>approval.rs</code> — FR12/FR15/FR27 support &amp; evidence block</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> Support evidence handling. FR12 support broadcasting trigger (deviation block elfogadása) — itt a chain-lib a <code>bc.crypto.sign</code>-on keresztül aláírja a saját support-üzenetét. FR15 incoming support intake és aggregálás (<code>bc.crypto.verify</code> aláírás-ellenőrzés). FR27 evidence block szerkesztés (proposer mode, aggregated signature emission) — szintén <code>bc.crypto.sign</code> a wrapper-ben.</li>
+  <li><strong>Adatstruktúrák:</strong> <code>ApprovalAccumulator</code> (~2 KB, <strong>crypto-agnostic</strong> — MAX_BLOCK_SIZE buffer; lásd 3.6). Csak proposer mode-ban aktívan használt; egyszerűsített "always allocated" layout. Az aláírás/verifikáció a <strong>Blockchain-en tárolt <code>CryptoTrait</code> handle-en át</strong> történik — raw signing-key chain-lib-ben nem. BLS-en az aggregation hatékonyabb (több supporter ugyanabban a 2 KB-ban), de a memória mérete azonos.</li>
+  <li><strong>Kapcsolatok:</strong> intake (support üzenet ⟹ <code>add_support</code>). blocks (deviation block reference). emit_scratch (FR27 evidence block write). vote (recompute on FR27 acceptance). <code>bc.crypto</code> sign/verify hívások közvetlenül a Blockchain reference-en át.</li>
+</ul>
+<pre><code>pub(crate) struct ApprovalAccumulator { /* lásd 3.6 */ }
+pub(crate) enum AddSupportResult { Accumulated, ThresholdReached, Duplicate, Invalid }
+
+pub(crate) fn start_collection(
+    acc: &amp;mut ApprovalAccumulator, deviation_block_idx: u32, sequence: u32
+);
+pub(crate) fn add_support(
+    bc: &amp;mut Blockchain&lt;...&gt;, support: SupportView&lt;'_&gt;
+) -&gt; AddSupportResult;   // bc.crypto.verify a Blockchain-en át
+pub(crate) fn try_emit_evidence_block(
+    bc: &amp;mut Blockchain&lt;...&gt;
+) -&gt; Option&lt;()&gt;;          // bc.crypto.sign + bc.emit_scratch
+pub(crate) fn reset(acc: &amp;mut ApprovalAccumulator);
+pub(crate) fn is_collecting(acc: &amp;ApprovalAccumulator) -&gt; bool;</code></pre>
+
+<h3>4.15 <code>queries.rs</code> — FR40-FR43 read-only implementations</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> Read-only query implementations. FR40 block serving (by hash, by sequence). FR41 transaction serving. FR42 balance query. FR43 mempool query (eligible tx-ek). <code>is_block_known / is_transaction_known</code>. <strong>Nem változtat scheduling-en</strong> (no NextCall).</li>
+  <li><strong>Adatstruktúrák:</strong> stateless.</li>
+  <li><strong>Kapcsolatok:</strong> <code>api.serve_* / query_* / is_*_known</code> publikus method-ok hívják. Hív: <code>blocks.get / find_by_hash</code>, <code>node_info.get_balance / get_public_key</code>, <code>spent_bits.is_output_spent</code>, <code>mempool.get_by_hash</code>, <code>storage.read_block</code> (block bytes serving).</li>
+</ul>
+<pre><code>pub(crate) fn serve_block_by_hash&lt;'a&gt;(
+    bc: &amp;'a Blockchain&lt;...&gt;,
+    hash: &amp;[u8; 32],
+    storage: &amp;'a impl StorageTrait,
+) -&gt; Option&lt;BlockView&lt;'a&gt;&gt;;
+pub(crate) fn serve_block_by_sequence&lt;'a&gt;(
+    bc: &amp;'a Blockchain&lt;...&gt;,
+    sequence: u32,
+    storage: &amp;'a impl StorageTrait,
+) -&gt; Option&lt;BlockView&lt;'a&gt;&gt;;
+pub(crate) fn serve_transaction_by_hash&lt;'a&gt;(
+    bc: &amp;'a Blockchain&lt;...&gt;, hash: &amp;[u8; 32]
+) -&gt; Option&lt;TransactionView&lt;'a&gt;&gt;;
+pub(crate) fn query_balance(bc: &amp;Blockchain&lt;...&gt;, node_id: u32) -&gt; u64;
+pub(crate) fn is_block_known(bc: &amp;Blockchain&lt;...&gt;, hash: &amp;[u8; 32]) -&gt; bool;
+pub(crate) fn is_transaction_known(bc: &amp;Blockchain&lt;...&gt;, hash: &amp;[u8; 32]) -&gt; bool;</code></pre>
+
+<h3>4.16 <code>emit_scratch.rs</code> — Outcome view source</h3>
+<ul>
+  <li><strong>Folyamatok:</strong> Block-emit scratch buffer kezelés. Outcome enum variant-ok (<code>CreatedBlock</code>, <code>AcceptedAndSendBlock</code>, FR27 evidence) <code>BlockView&lt;'_&gt;</code>-jukkal innen borrow-olnak (~16 B borrow, NEM 2 KB owned). Egyetlen helyen áll a chain-lib block-emit pipeline.</li>
+  <li><strong>Adatstruktúrák:</strong> <code>EmitScratch { block_buffer: [u8; MAX_BLOCK_SIZE], block_len: usize }</code> (~2 KB; lásd 3.7). Transaction-emitter outcome-ok közvetlenül a mempool compact buffer-ből borrow-olnak — nincs külön emit_tx_buffer.</li>
+  <li><strong>Kapcsolatok:</strong> creator (FR45 új block bytes write), approval (FR27 evidence block write), intake (relay esetén — bejövő block validált, ide write-back, outcome borrow). A <code>BlockView&lt;'_&gt;</code> outcome source.</li>
+</ul>
+<pre><code>pub(crate) struct EmitScratch {
+    block_buffer: [u8; MAX_BLOCK_SIZE],
+    block_len: usize,
+}
+
+pub(crate) fn clear(scratch: &amp;mut EmitScratch);
+pub(crate) fn write_block_bytes(scratch: &amp;mut EmitScratch, bytes: &amp;[u8]);
+pub(crate) fn as_view&lt;'a&gt;(scratch: &amp;'a EmitScratch) -&gt; Option&lt;BlockView&lt;'a&gt;&gt;;
+pub(crate) fn as_bytes&lt;'a&gt;(scratch: &amp;'a EmitScratch) -&gt; &amp;'a [u8];
+pub(crate) fn is_empty(scratch: &amp;EmitScratch) -&gt; bool;</code></pre>
+
+<h2 id="budget">5. 264 KB SRAM budget verifikáció</h2>
+
+<h3>5.1 Chain-lib + sub-crates total — feature-flag-dependent</h3>
+
+<p>A crypto feature flag (Schnorr default vs. BLS alternatíva) megváltoztatja a NodeInfo <code>public_keys</code> méretét, ami szignifikáns budget-érintő. Mindkét variantot mutatjuk:</p>
+
+<table>
+  <tr><th>Komponens</th><th class="size-cell">Schnorr</th><th class="size-cell">BLS</th></tr>
+  <tr><td><strong>NodeInfo — public_keys</strong> (1000 × PUBLIC_KEY_SIZE)</td><td class="size-cell">32 000 B</td><td class="size-cell">96 000 B</td></tr>
+  <tr><td><strong>NodeInfo — balances</strong> (1000 × u64)</td><td class="size-cell">8 000 B</td><td class="size-cell">8 000 B</td></tr>
+  <tr><td><strong>NodeInfo — seed_source_idx</strong> (1000 × u32)</td><td class="size-cell">4 000 B</td><td class="size-cell">4 000 B</td></tr>
+  <tr><td><strong>NodeInfo — max_known_node_id</strong></td><td class="size-cell">4 B</td><td class="size-cell">4 B</td></tr>
+  <tr><td><strong>Blocks</strong> array (600 × 76 B, spent_bits co-located)</td><td class="size-cell">45 600 B</td><td class="size-cell">45 600 B</td></tr>
+  <tr><td><strong>Chain_heads</strong> (40 × 32 B)</td><td class="size-cell">1 280 B</td><td class="size-cell">1 280 B</td></tr>
+  <tr><td><strong>Snake_chain mezők</strong> (active_chain_head_idx + snake_chain_tail_idx, közvetlen Blockchain struct-on)</td><td class="size-cell">8 B</td><td class="size-cell">8 B</td></tr>
+  <tr><td><strong>Approval accumulator</strong></td><td class="size-cell">~2 048 B</td><td class="size-cell">~2 048 B</td></tr>
+  <tr><td><strong>Emit scratch</strong> (block buffer only — tx-ek mempool-ból borrow-olódnak)</td><td class="size-cell">~2 000 B</td><td class="size-cell">~2 000 B</td></tr>
+  <tr><td><strong>lifecycle_phase</strong> (közvetlen Blockchain mező)</td><td class="size-cell">1 B</td><td class="size-cell">1 B</td></tr>
+  <tr><td><strong>SchedulerState</strong> (4 × Option&lt;u64&gt; + 1 × u64 ≈ 72 B)</td><td class="size-cell">~72 B</td><td class="size-cell">~72 B</td></tr>
+  <tr><td><strong>PRNG root</strong></td><td class="size-cell">8 B</td><td class="size-cell">8 B</td></tr>
+  <tr class="subtotal"><td>Chain-lib subtotal</td><td class="size-cell">~95 KB</td><td class="size-cell">~159 KB</td></tr>
+  <tr><td>Mempool</td><td class="size-cell">~21.5 KB</td><td class="size-cell">~21.5 KB</td></tr>
+  <tr><td>Vote</td><td class="size-cell">~4 KB</td><td class="size-cell">~4 KB</td></tr>
+  <tr class="subtotal"><td><strong>Three crates total</strong></td><td class="size-cell"><strong>~121 KB</strong></td><td class="size-cell"><strong>~185 KB</strong></td></tr>
+</table>
+
+<h3>5.2 264 KB SRAM teljes felosztás — Schnorr vs. BLS</h3>
+
+<table class="budget">
+  <tr><th>Konzument</th><th class="size-cell">Schnorr</th><th class="size-cell">BLS</th></tr>
+  <tr><td>moonblokz-blockchain + mempool + vote</td><td class="size-cell">~121 KB</td><td class="size-cell">~185 KB</td></tr>
+  <tr><td>moonblokz-radio-lib (memory-config-medium)</td><td class="size-cell">~30-40 KB</td><td class="size-cell">~30-40 KB</td></tr>
+  <tr><td>moonblokz-crypto-lib (signer scratch)</td><td class="size-cell">~4 KB</td><td class="size-cell">~4 KB</td></tr>
+  <tr><td>moonblokz-storage (RP2040 page buffer)</td><td class="size-cell">~4 KB</td><td class="size-cell">~4 KB</td></tr>
+  <tr><td>Embassy task stacks (5-6 tasks × 4-6 KB)</td><td class="size-cell">~24 KB</td><td class="size-cell">~24 KB</td></tr>
+  <tr><td>Embassy executor + statics</td><td class="size-cell">~4 KB</td><td class="size-cell">~4 KB</td></tr>
+  <tr class="subtotal"><td>Subtotal allocated</td><td class="size-cell">~187-197 KB</td><td class="size-cell">~251-261 KB</td></tr>
+  <tr class="margin-row"><td><strong>Margin</strong> (264 KB SRAM − allocated)</td><td class="size-cell"><strong>~67-77 KB</strong></td><td class="size-cell"><strong>~7-17 KB</strong></td></tr>
+</table>
+
+<p><strong>Eredmény:</strong></p>
+<ul>
+  <li><strong>Schnorr (default)</strong>: ~25-29% margin. ✅</li>
+  <li><strong>BLS</strong>: ~3-6% margin. Tight, de feasible az 1000-node default-on; const-generic tuning ajánlott headroom-ért, ha valaki BLS build-et választ.</li>
+</ul>
+
+<div class="note-block">
+  <strong>BLS build kompenzációs opciók</strong> (ha BLS-t választ a deployment):
+  <ul>
+    <li><code>MAX_NODES</code> 1000 → 500: -48 KB public_keys, -4 KB balances, -2 KB seed_source_idx, -2 KB vote_score = <strong>−56 KB</strong></li>
+    <li><code>SNAKE_CHAIN_LENGTH</code> 500 → 300: -6.4 KB spent-bits = <strong>−6 KB</strong></li>
+    <li><code>MAX_BRANCH_COUNT</code> 40 → 20: -640 B</li>
+    <li>Const generic tuning a deployment build-en, a chain-lib code változatlan.</li>
+    <li>További jövőbeli opció (NEM MVP, lásd 3.1 szekció jövőbeli optimalizáció note): <strong>LRU public key cache</strong> — full <code>public_keys</code> array RAM helyett csak hot-set, hideg node-ok storage-ből betöltve. BLS-re potenciálisan -70-80 KB megtakarítás.</li>
+  </ul>
+</div>
+
+<p>A Schnorr margin elnyeli az alábbi potenciális bővítéseket:</p>
+<ul>
+  <li><code>MAX_NODES</code> 1000 → 1500 (+22 KB NodeInfo: public_keys + balances + seed_source_idx + vote_score)</li>
+  <li><code>MAX_BLOCK_UTXO_OUTPUT</code> 256 → 512 (+16 KB spent-bits)</li>
+  <li><code>MAX_BLOCKS</code> 600 → 800 (+10 KB blocks array, igényelne több flash-t is)</li>
+  <li>Stack frame fluktuációk (FR45 block-creation peak ~4 KB)</li>
+</ul>
+
+<h2 id="stack">6. Stack frame analízis sync hot path-okon</h2>
+
+<table>
+  <tr><th>Hívási útvonal</th><th class="size-cell">Tipikus stack</th><th>Megjegyzés</th></tr>
+  <tr><td><code>receive_block(block: BlockView&lt;'_&gt;)</code></td><td class="size-cell">~120 B</td><td>16 B view + helyi változók</td></tr>
+  <tr><td><code>receive_transaction(tx: TransactionView&lt;'_&gt;)</code></td><td class="size-cell">~120 B</td><td>16 B view + helyi változók</td></tr>
+  <tr><td><code>on_tick(now: u64)</code></td><td class="size-cell">~100 B</td><td>több branch decision</td></tr>
+  <tr><td><code>submit_local_transaction(tx)</code></td><td class="size-cell">~120 B</td><td></td></tr>
+  <tr><td>Belül: <code>storage.read_block(idx) -&gt; Block</code></td><td class="size-cell">~2 KB</td><td>owned Block stack frame (NRVO-optimalizálható)</td></tr>
+  <tr><td>Belül: <code>BlockBuilder::new() ... finalize()</code></td><td class="size-cell">~2 KB</td><td>builder internal buffer</td></tr>
+  <tr class="subtotal"><td>FR45 block creation peak (builder + Block)</td><td class="size-cell">~4 KB</td><td>konzervatív</td></tr>
+  <tr class="subtotal"><td>FR23 chain-switch walk per iteration</td><td class="size-cell">~2 KB</td><td>egy Block-ot tartunk a stack-en iteráció közben, drop előtt</td></tr>
+</table>
+
+<p>Embassy task stack tipikusan 4-6 KB. A 4 KB peak (FR45) közelíti a limitet, de még belefér. A 2 KB iteration peak (FR23) bőven margin-on belül.</p>
+
+<h2 id="decisions">7. Step 6 során meghozott döntések</h2>
+
+<table>
+  <tr><th>Téma</th><th>Döntés</th></tr>
+  <tr><td>15 internal modul</td><td>Felelősség-területenként csoportosítva (orchestration, blocks &amp; chain, validation, derived state, creation &amp; queries, adjacent crates, emit scratch)</td></tr>
+  <tr><td>Lifecycle state minimal</td><td>Csak <code>lifecycle_phase: LifecyclePhase</code> mező közvetlenül a Blockchain main struct-on — nincs külön <code>LifecycleState</code> struct (egyetlen mező nem indokol struct-ot).</td></tr>
+  <tr><td>chain-config kezelés külön crate</td><td><strong>NEM része</strong> a <code>moonblokz-blockchain</code>-nek — önálló <code>moonblokz-configuration</code> crate, jövőbeli specifikáció (FR56 mini-VM capability miatt speciális). Trait-based API-n keresztül érhető el a chain-lib-ből.</td></tr>
+  <tr><td>SchedulerState deadline mezők <code>Option&lt;u64&gt;</code></td><td>A 4 conditionally-scheduled deadline (block-creation / grace / parent-recovery / replenishment) <code>Option&lt;u64&gt;</code> — <code>None</code> = "nem ütemezve" (FR46 explicit "not scheduled" állapotok). <code>last_parent_request_emit_timestamp</code> marad <code>u64</code> (mindig értelmes, init 0). NextCall computation <code>filter_map</code>-pel átugorja a None-okat.</td></tr>
+  <tr><td>Block-creation + grace-period deadline-ok network-wide consistent computation</td><td>A <code>next_block_creation_deadline_ms</code> ÉS <code>next_grace_period_expiry_ms</code> <strong>azonos formulából</strong> számolódik minden node-on (chain-config-derived <code>inter_block_interval</code> + <code>grace_period_window</code> az előző block arrival-timestamp-éhez). <strong>NEM mutually exclusive</strong> — mindkettő tipikusan Some egy block acceptance után. A TRIGGER ACTION differenciálódik a lokális role szerint (creator vs. fallback eligibility), de a STATE minden node-on azonos. Kritikus invariáns a konszenzushoz. A másik két deadline (parent-recovery, replenishment) viszont lokális state-függő.</td></tr>
+  <tr><td><code>next_block_creation_deadline_ms</code> névadás</td><td>Az FR45 (b) "block-creation interval" deadline-ra utal explicit. Általánosabb "creator deadline" nevet elkerültük, mert sokféle creator-vonatkozású deadline lehet (grace period is creator-related); az explicit név egyértelműsíti a szerepet.</td></tr>
+  <tr><td><code>blocks</code> array name</td><td>"block-tree" terminus megmarad mint FR-koncepció, de a konkrét adatszerkezet neve <code>blocks: [BlockEntry; MAX_BLOCKS]</code></td></tr>
+  <tr><td><code>MAX_BLOCKS = 600</code></td><td>Egyezően a flash storage capacity-vel; minden persistálható blokk-hoz tartozik in-memory metadata</td></tr>
+  <tr><td><code>MAX_BRANCH_COUNT = 40</code></td><td>Collecting state branch headroom-hoz</td></tr>
+  <tr><td>BlockEntry layout</td><td>Array of structs (α), <strong>76 B / entry padded</strong>; hash + parent_ref(u32) + sequence(u32) + <strong>spent_bits[MAX_BLOCK_UTXO_OUTPUT/8] (co-located, ADR-016)</strong> + head_ref_count(u8) + flags(u8). <strong>storage_index NINCS</strong> — array idx ⟷ storage idx 1:1 megfeleltetés. <strong>Spent-bits co-located</strong> — nincs külön SpentBitTable, BlockEntry lifecycle-coupled (deletion automatically removes spent-bits, simpler indexing).</td></tr>
+  <tr><td>BlockEntry empty slot sentinel</td><td><code>sequence == u32::MAX</code> (FR53 amúgy elutasítja u32::MAX-os chain extension-t MVP-ben)</td></tr>
+  <tr><td>ChainHeadEntry layout</td><td>32 B / entry padded; head_idx + tail_or_connection_idx (overlőzve) + last_request_timestamp + branch_value + flags. <strong>NINCS</strong> head_sequence cache — <code>blocks[head_idx].sequence</code> direkt deref</td></tr>
+  <tr><td>ChainHeadEntry empty slot sentinel</td><td><code>head_idx == u32::MAX</code></td></tr>
+  <tr><td><code>balances: u64</code></td><td>Long-term accumulation-hoz u32 elégtelen; u64 biztos headroom</td></tr>
+  <tr><td><strong>Public key feature-flag-dependent</strong></td><td><code>public_keys: [[u8; PUBLIC_KEY_SIZE]; MAX_NODES]</code>. Schnorr: 32 B/key → 32 KB NodeInfo part. BLS: 96 B/key → 96 KB NodeInfo part. <strong>BLS variant +64 KB</strong> — szűkebb SRAM margin.</td></tr>
+  <tr><td>NodeInfo (per-node state)</td><td><strong>SoA</strong> layout: public_keys + balances + <strong>seed_source_idx</strong> + max_known_node_id parallel array-ek a <code>node_info.rs</code>-ben. AoS overhead (+4 KB padding) elkerülve; vote crate-tel konzisztens (vote_score is külön SoA).</td></tr>
+  <tr><td>Snake_chain state</td><td><strong>Nincs külön struct</strong> — két u32 mező közvetlenül a <code>Blockchain</code> struct-on: <code>active_chain_head_idx</code> + <code>snake_chain_tail_idx</code> (idx, NEM sequence). A <code>snake_chain.rs</code> module marad mint operations container. <strong>NINCS</strong> pending_replay_obligations queue (on-demand komputáció). <strong>NINCS</strong> per_node_seed_source_idx itt — NodeInfo-ban él.</td></tr>
+  <tr><td>Spent-bit vectors</td><td>Co-located a BlockEntry-ben (lásd Block layout sor), nincs külön SpentBitTable. Csak RAM-ban, induláskor regenerálódik a retained blokkokból. Flash-ben csak a blokk bytes-ok.</td></tr>
+  <tr><td>Approval accumulator</td><td>Option A: mindig allokálva (~2 KB), egyszerű layout. Dinamikus aktiválás over-engineering.</td></tr>
+  <tr><td>Emit scratch buffer</td><td>chain-lib state-ben <code>emit_block_buffer</code> (~2 KB). Block-emitter outcome BlockView innen borrow-ol. Transaction-emitter outcome-ok mempool compact buffer-ből borrow-olnak — <strong>nincs külön emit_tx_buffer</strong>.</td></tr>
+</table>
+
+<h2 id="whats-next">8. Mi következik — Step 7</h2>
+
+<p>Step 6 lezárása után:</p>
+<ul>
+  <li><strong>Step 7 — Validation</strong>: FR-coverage check (minden FR le van fedve egy modulban / adatszerkezetben), RAM-budget verifikáció ellenőrzése, stack-frame analízis tesztelhető scenárió-kkal, FR62 simulator-compatibility check.</li>
+  <li><strong>Step 8 — Complete document finalization</strong>: a Step 1-7 outputjait egyesítjük egy átfogó architecture documentum-ba a <code>_bmad-output/planning-artifacts/architecture.md</code> alá.</li>
+</ul>
+
+<p>Step 6 még nyitva — egyéb észrevétel várható.</p>
+
+</body>
+</html>

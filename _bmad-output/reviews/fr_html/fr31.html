@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR31 – Mempool add operation: Accepted-to-mempool gate, kapacitás-eviction</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #be185d 0%, #ec4899 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(190, 24, 93, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #be185d;
+    border-bottom: 2px solid #fbcfe8;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #9d174d;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #fdf2f8;
+    color: #9d174d;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #fbcfe8;
+  }
+  .quote {
+    background: #fdf2f8;
+    border-left: 4px solid #ec4899;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #9d174d;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .gate-card {
+    background: linear-gradient(180deg, #fdf2f8 0%, white 100%);
+    border: 2px solid #f9a8d4;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .gate-card h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #9d174d;
+    font-weight: 700;
+  }
+  .gate-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .module-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+  }
+  .module-card.bc {
+    background: #eff6ff;
+    border-color: #3b82f6;
+  }
+  .module-card.mp {
+    background: #fdf2f8;
+    border-color: #ec4899;
+  }
+  .module-card h4 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .module-card.bc h4 { color: #1e3a8a; }
+  .module-card.mp h4 { color: #9d174d; }
+  .module-card ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .module-card li { margin-bottom: 4px; }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #be185d 0%, #ec4899 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #fdf2f8;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #ec4899;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #db2777;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #be185d;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #be185d;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.teal { background: #134e4a; }
+  .ref-tag.amber { background: #b45309; }
+  .step-card {
+    background: linear-gradient(180deg, #fdf2f8 0%, white 100%);
+    border: 2px solid #f9a8d4;
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+  }
+  .step-card .num-badge {
+    position: absolute;
+    top: -12px;
+    left: 14px;
+    background: #be185d;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 2px 5px rgba(190, 24, 93, 0.3);
+  }
+  .step-card h4 {
+    margin: 6px 0 8px;
+    font-size: 15px;
+    color: #9d174d;
+    font-weight: 700;
+  }
+  .step-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .scenario-box {
+    background: #1f0a18;
+    color: #fce7f3;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    border: 1px solid #ec4899;
+  }
+  .scenario-box .label { color: #f9a8d4; font-weight: 700; margin-right: 8px; }
+  .scenario-box .var { color: #fcd34d; }
+  .scenario-box .marker { color: #fca5a5; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 31</div>
+  <h1>Mempool add operation — Accepted-to-mempool gate, kapacitás-eviction</h1>
+  <p>A blockchain modul a <code>mempool_module</code> add műveletét akkor és csak akkor hívja meg, ha az érkezett tranzakciót az <span class="ref-tag">FR14</span> Accepted-to-mempool osztályozással illeti. Kapacitás-túlcsordulás esetén az <span class="ref-tag amber">FR33</span> randomized eviction (own-tx prioritization) ad egy slot helyet — vagy a tx-et magát választja eviction-target-nek, és Rejected-et kapunk.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR31 szöveg -->
+<section>
+  <h2>1. Az FR31 követelmény szövege</h2>
+  <div class="quote">
+    The blockchain module shall invoke the <code>mempool_module</code>'s add operation for a transaction <strong>if and only if</strong> the transaction has been classified as <strong>Accepted-to-mempool per FR14</strong>. The <code>mempool_module</code> updates the compacted byte buffer and index <strong>atomically</strong> with the add. When a transaction would push the mempool beyond its configured capacity, the <code>mempool_module</code> applies the <strong>randomized eviction rule with own-transaction prioritization (FR33)</strong> to free exactly one slot. If eviction fails (the new tx itself is the selected eviction target), the add operation <strong>rejects</strong> the transaction.
+  </div>
+  <div class="banner">
+    <span class="icon">➕</span> Az FR31 a mempool egyetlen <strong>insertion-pontját</strong> definiálja: gate (FR14) → atomic add (FR30) → kapacitás-túl-eviction (FR33) → eviction-fail Rejected.
+  </div>
+</section>
+
+<!-- 2. Trigger: Accepted-to-mempool gate -->
+<section>
+  <h2>2. Trigger gate — Accepted-to-mempool only</h2>
+  <p>Az add művelet <strong>kizárólag</strong> az <span class="ref-tag">FR14</span> Accepted-to-mempool kimenete esetén hívódik meg. Az if-and-only-if reláció két irányba érvényes:</p>
+  <div class="grid-2">
+    <div class="gate-card">
+      <h4>✅ Ha Accepted-to-mempool</h4>
+      <p>A blockchain modul <strong>kötelezően</strong> meghívja a <code>mempool_module</code>'s add operation-jét. Nincs külön gate, nincs késleltetés.</p>
+    </div>
+    <div class="gate-card">
+      <h4>🚫 Ha NEM Accepted-to-mempool</h4>
+      <p>A blockchain modul <strong>tilos</strong> meghívja az add-ot. A többi FR14 verdict (Already-confirmed / Duplicate-in-mempool / Deferred / Rejected) nem ad indítóokot.</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Egyetlen autorizációs forrás:</strong> az FR14 az egyetlen pont, ahol a tx eldől, hogy mempoolba kerülhet-e. A többi (kapacitás, eviction) már <em>belső</em> mempool_module logika — nem dönt a "befogadhatóság"-ról, csak a "férőhely"-ről.
+  </div>
+</section>
+
+<!-- 3. Atomic add operation -->
+<section>
+  <h2>3. Atomic add — buffer + index együtt</h2>
+  <p>A <code>mempool_module</code> add művelete az <span class="ref-tag teal">FR30</span> kompakt reprezentáció szabályait követi: a contiguous byte buffer és a fix-méretű index <strong>atomikusan</strong> frissülnek:</p>
+  <div class="grid-3">
+    <div class="step-card">
+      <div class="num-badge">1</div>
+      <h4>📦 Buffer-append</h4>
+      <p>A tx byte-jai a contiguous buffer szabad területére kerülnek (per-tx actual size).</p>
+    </div>
+    <div class="step-card">
+      <div class="num-badge">2</div>
+      <h4>📍 Index-update</h4>
+      <p>Új slot keletkezik: <code>start</code>, <code>length</code>, <code>arrival_time</code>, <code>crc32</code>.</p>
+    </div>
+    <div class="step-card">
+      <div class="num-badge">3</div>
+      <h4>⚛️ Atomic commit</h4>
+      <p>A két frissítés egyidejűleg válik láthatóvá. Külső megfigyelő nem lát részleges állapotot.</p>
+    </div>
+  </div>
+  <div class="success-box">
+    <strong>Miért fontos az atomicity?</strong> Ha pl. a buffer-append megtörtént, de az index-update nem, az "elveszett" slot lenne — soha nem lehet hozzáférni. Az atomic commit garantálja, hogy minden új slot konzisztens állapotban legyen.
+  </div>
+</section>
+
+<!-- 4. Capacity overflow flow -->
+<section>
+  <h2>4. Kapacitás-túlcsordulás folyamata</h2>
+  <p>Ha az új tx beillesztése a mempoolt a konfigurált kapacitás (<span class="ref-tag">FR55</span>) fölé tolná, a <code>mempool_module</code> randomized eviction-t alkalmaz az <span class="ref-tag amber">FR33</span> szabálya szerint:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart TD
+    Tx([Új tx érkezik]):::tx
+    Tx --> FR14{FR14<br/>Accepted-to-mempool?}
+    FR14 -->|nem| Reject1[REJECTED<br/>nem invoke add]:::reject
+    FR14 -->|igen| Cap{Kapacitás<br/>elegendő?<br/>FR55}
+    Cap -->|igen| Add[mempool_module ADD<br/>atomic buffer + index update<br/>FR30]:::add
+    Cap -->|nem| Evict[FR33 randomized eviction<br/>own-tx prioritization<br/>1 slot felszabadítás]:::evict
+    Evict --> Q{Eviction<br/>sikeres?}
+    Q -->|igen - 1 slot szabad| Add
+    Q -->|nem - new tx ön-target| Reject2[REJECTED<br/>add rejects]:::reject
+    Add --> Done[Admitted to mempool]:::done
+
+    classDef tx fill:#be185d,stroke:#f9a8d4,color:#fce7f3
+    classDef reject fill:#991b1b,stroke:#fca5a5,color:#fee2e2
+    classDef add fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef evict fill:#b45309,stroke:#fcd34d,color:#fef3c7
+    classDef done fill:#15803d,stroke:#86efac,color:#dcfce7
+    </div>
+  </div>
+  <div class="warning-box">
+    <strong>Pontosan egy slot:</strong> az FR33 eviction-szabály <em>egyetlen</em> slotot szabadít fel — nem többet, nem kevesebbet. Ennek megfelelően az új tx akkor és csak akkor admittálható, ha az evictált slot megfelelő helyet ad.
+  </div>
+</section>
+
+<!-- 5. Eviction-fail edge case -->
+<section>
+  <h2>5. Eviction-fail edge case — saját önmagát választja</h2>
+  <p>Az <span class="ref-tag amber">FR33</span> randomized eviction valószínűségi mechanizmus, és <em>elvileg</em> a <strong>most érkező új tx</strong> is lehet az eviction-target. Ha ez történik:</p>
+  <div class="scenario-box">
+    <span class="label">// Evicition-fail edge case:</span><br/>
+    1. <span class="var">new_tx</span> = új transaction (Accepted-to-mempool)<br/>
+    2. mempool tele → eviction kell<br/>
+    3. FR33 random select pickel egy "candidate"-et az<br/>
+    &nbsp;&nbsp;&nbsp;{mempool_existing} ∪ {<span class="var">new_tx</span>} halmazból<br/>
+    4. ha pickelte: <span class="var">new_tx</span> maga<br/>
+    &nbsp;&nbsp;&nbsp;<span class="marker">→ eviction "fails"</span><br/>
+    5. mempool_module ADD <span class="marker">REJECTS</span> a new_tx-et<br/>
+    6. blockchain module surfaces <span class="marker">Rejected</span>-et a caller-nek
+  </div>
+  <div class="info-box">
+    <strong>Miért megengedett ez?</strong> Az own-tx prioritization azt jelenti, hogy a <em>saját</em> tx-ek (a node által generáltak) preferenciát kapnak a megőrzésre — de ez nem garancia. Ha az újonnan érkező tx a saját node-é, és véletlen-folyamat választás során <em>mégis</em> ez kerül evictionre, akkor a hozzáadás meghiúsul.
+  </div>
+  <div class="danger-box">
+    <strong>Caller-szempont:</strong> a Rejected válasz a caller számára azt jelenti, hogy a tx <em>most</em> nem fér el. A caller (vagy network retransmit) később újra próbálkozhat — egy másik state-ben már férhet.
+  </div>
+</section>
+
+<!-- 6. Module separation -->
+<section>
+  <h2>6. Module separation — blockchain module vs mempool_module</h2>
+  <p>Az FR31 explicit elhatárolja a két modul felelősségét:</p>
+  <div class="grid-2">
+    <div class="module-card bc">
+      <h4>🧠 Blockchain module</h4>
+      <ul>
+        <li>Az <span class="ref-tag">FR14</span> osztályozást elvégzi.</li>
+        <li>Eldönti, hogy invokálja-e az add-ot.</li>
+        <li>A <code>mempool_module</code>-tól kapott eredményt (Admitted vagy Rejected) <em>továbbítja</em> a callernek.</li>
+        <li>Nem dönt a kapacitásról, eviction-ről, belső szerkezetről.</li>
+      </ul>
+    </div>
+    <div class="module-card mp">
+      <h4>🗂️ <code>mempool_module</code></h4>
+      <ul>
+        <li>Az add operation tényleges végrehajtása (atomic buffer + index update).</li>
+        <li>Kapacitás-ellenőrzés és <span class="ref-tag amber">FR33</span> eviction futtatása.</li>
+        <li>Saját <span class="ref-tag teal">FR30</span> tárolási contract betartása.</li>
+        <li>Eredmény (Admitted vagy Rejected) visszaadása.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="success-box">
+    <strong>Tiszta API:</strong> a blockchain modul nem szivárogtatja át a mempool belsőit; a <code>mempool_module</code> nem hoz "befogadhatósági" döntést — csak "fizikai férőhely-döntést". Egyetlen invariáns határoló minden hívás között.
+  </div>
+</section>
+
+<!-- 7. Kapcsolódó FR-ek -->
+<section>
+  <h2>7. Kapcsolódó FR-ek</h2>
+  <table>
+    <tr>
+      <th style="width: 14%;">FR</th>
+      <th>Kapcsolat</th>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR14</span></td>
+      <td>Tx classification — az Accepted-to-mempool a <strong>kizárólagos</strong> trigger az FR31 add-művelethez.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag teal">FR30</span></td>
+      <td>Mempool storage contract: a buffer + index atomic update az FR30 reprezentációs szabályainak megfelelően.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag amber">FR33</span></td>
+      <td>Randomized eviction with own-tx prioritization — kapacitás-túlcsorduláskor felszabadít egy slotot.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR55</span></td>
+      <td>Mempool capacity konfiguráció — meghatározza a "túlcsordulási" határt.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR32</span></td>
+      <td>Mempool reconciliation chain-switch alatt: az add invokálódhat reorg-reintroduction során is.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 8. Összefoglaló -->
+<section>
+  <h2>8. Összefoglaló — az FR31 kulcspontjai</h2>
+  <ul class="summary">
+    <li>A blockchain modul az <code>mempool_module</code> add műveletét <strong>akkor és csak akkor</strong> hívja meg, ha a tx <span class="ref-tag">FR14</span> Accepted-to-mempool osztályozású.</li>
+    <li>Az add művelet <strong>atomic</strong>: a kompakt byte buffer és a fix-méretű index együtt frissül (<span class="ref-tag teal">FR30</span>).</li>
+    <li>Kapacitás-túlcsorduláskor: <span class="ref-tag amber">FR33</span> randomized eviction with own-tx prioritization <strong>egyetlen slot</strong>-ot szabadít fel, majd admittálja az új tx-et.</li>
+    <li><strong>Eviction-fail edge case</strong>: ha a new_tx maga a kiválasztott eviction-target, az add <strong>elutasítja</strong> a tx-et, és a blockchain modul Rejected-ként surfaces-eli a caller-nek.</li>
+    <li><strong>Modul-elhatárolás</strong>: a blockchain modul az FR14 alapján gate-eli az invokációt, a <code>mempool_module</code> a kapacitást és az eviction-t kezeli.</li>
+    <li>Egyetlen insertion-pont, jól definiált felelősség-halmaz, atomicity invariáns.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#be185d',
+      primaryBorderColor: '#f9a8d4',
+      primaryTextColor: '#fce7f3',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+# Story 9.5 gates
+== 2026-12-22 10:29:21 blockchain 5838c7d (story-9-5-zero-input-carry-forward)
+fmt --check exit=0
+clippy schnorr exit=0
+test result: ok. 1034 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.82s
+test --lib schnorr exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1033 filtered out; finished in 0.24s
+bench_inputs self-check schnorr exit=0
+clippy bls-min-sig exit=0
+test result: ok. 1034 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 20.94s
+test --lib bls-min-sig exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1033 filtered out; finished in 6.66s
+bench_inputs self-check bls-min-sig exit=0
+clippy bls-min-pk exit=0
+test result: ok. 1034 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 38.75s
+test --lib bls-min-pk exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1033 filtered out; finished in 7.46s
+bench_inputs self-check bls-min-pk exit=0
+== chain-types 5a9c833 (story-9-5-zero-input-carry-forward)
+fmt --check exit=0
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test schnorr exit=0
+clippy schnorr exit=0
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+== configuration 6cf5ed7 (story-9-5-zero-input-carry-forward)
+fmt --check exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test schnorr exit=0
+clippy schnorr exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+config-encoder test exit=0
+config-encoder clippy exit=0
+== node-rp2040 a598691 (story-9-5-zero-input-carry-forward)
+fmt --check exit=0
+node-rp2040 release builds: footprint.py, all three schemes exit=0 (story-9-5-footprint/commits.txt)
+== node-runtime 80ffc3b (main)
+fmt --check exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+clippy schnorr exit=0
+build thumbv6m schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+== 10:33:53 miri blockchain init_
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1029 filtered out; finished in 12.22s
+miri test init_ exit=0
+== done 10:34:04
+
+# --- review re-run 2026-12-22 11:47:13
+== 2026-12-22 11:53:34 blockchain c6e2efc (story-9-5-zero-input-carry-forward)
+fmt --check exit=0
+clippy schnorr exit=0
+test result: ok. 1043 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.20s
+test --lib schnorr exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1042 filtered out; finished in 0.24s
+bench_inputs self-check schnorr exit=0
+clippy bls-min-sig exit=0
+test result: ok. 1043 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 23.08s
+test --lib bls-min-sig exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1042 filtered out; finished in 6.71s
+bench_inputs self-check bls-min-sig exit=0
+clippy bls-min-pk exit=0
+test result: ok. 1043 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 41.30s
+test --lib bls-min-pk exit=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1042 filtered out; finished in 7.65s
+bench_inputs self-check bls-min-pk exit=0
+== chain-types 46af37b (story-9-5-zero-input-carry-forward)
+fmt --check exit=0
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test schnorr exit=0
+clippy schnorr exit=0
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+== configuration 9439455 (story-9-5-zero-input-carry-forward)
+fmt --check exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test schnorr exit=0
+clippy schnorr exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+config-encoder test exit=0
+config-encoder clippy exit=0
+== node-rp2040 a598691 (story-9-5-zero-input-carry-forward)
+fmt --check exit=0
+node-rp2040 release builds: footprint.py, all three schemes exit=0 (story-9-5-footprint/commits.txt)
+== node-runtime 80ffc3b (main)
+fmt --check exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test schnorr exit=0
+clippy schnorr exit=0
+build thumbv6m schnorr exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-sig exit=0
+clippy bls-min-sig exit=0
+build thumbv6m bls-min-sig exit=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bls-min-pk exit=0
+clippy bls-min-pk exit=0
+build thumbv6m bls-min-pk exit=0
+== 11:58:33 miri blockchain init_
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1038 filtered out; finished in 12.29s
+miri test init_ exit=0
+== done 11:58:45
+node-rp2040 release builds (review re-run): footprint.py, all three schemes exit=0 (story-9-5-review-footprint/commits.txt)

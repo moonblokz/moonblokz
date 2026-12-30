@@ -1,0 +1,39 @@
+{
+  "path_loss_parameters": {
+    "path_loss_exponent": 2.0,
+    "shadowing_sigma": 0.0,
+    "path_loss_at_reference_distance": 40.0,
+    "noise_floor": -120.0
+  },
+  "lora_parameters": {
+    "bandwidth": 125000,
+    "spreading_factor": 7,
+    "coding_rate": 1,
+    "preamble_symbols": 8.0,
+    "crc_enabled": true,
+    "low_data_rate_optimization": false
+  },
+  "radio_module_config": {
+    "delay_between_tx_packets": 200,
+    "delay_between_tx_messages": 10,
+    "echo_request_minimal_interval": 17,
+    "echo_messages_target_interval": 50,
+    "echo_gathering_timeout": 10,
+    "relay_position_delay": 0,
+    "scoring_matrix": [255, 243, 65, 82, 143],
+    "retry_interval_for_missing_packets": 60,
+    "tx_maximum_random_delay": 200
+  },
+  "nodes": [
+    { "node_id": 1, "position": { "x": 1000, "y": 1000 }, "radio_strength": 14.0 },
+    { "node_id": 2, "position": { "x": 3000, "y": 2000 }, "radio_strength": 14.0 }
+  ],
+  "obstacles": [
+    { "type": "rectangle", "top-left-position": { "x": 1500, "y": 1500 }, "bottom-right-position": { "x": 2500, "y": 2500 }},
+    { "type": "circle", "center_position": { "x": 5000, "y": 5000 }, "radius": 400}
+  ],
+  "world_top_left": { "x": 0, "y": 0 },
+  "world_bottom_right": { "x": 10000, "y": 10000 },
+  "width": 10000,
+  "height": 10000
+}

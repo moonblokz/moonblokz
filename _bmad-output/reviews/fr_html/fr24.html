@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR24 – Single-branch observer consistency</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #5b21b6 0%, #8b5cf6 100%);
+    color: white;
+    padding: 56px 48px 48px;
+    box-shadow: 0 10px 30px rgba(91, 33, 182, 0.25);
+  }
+  .header .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 17px;
+    opacity: 0.95;
+    max-width: 920px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  section {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  section h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    color: #5b21b6;
+    border-bottom: 2px solid #ddd6fe;
+    padding-bottom: 10px;
+  }
+  section h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+    color: #6d28d9;
+  }
+  p { margin: 0 0 14px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #f5f3ff;
+    color: #5b21b6;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    border: 1px solid #ddd6fe;
+  }
+  .quote {
+    background: #f5f3ff;
+    border-left: 4px solid #8b5cf6;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 20px;
+    font-style: italic;
+    color: #5b21b6;
+    font-size: 14.5px;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .info-box strong { color: #1e3a8a; }
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .danger-box strong { color: #991b1b; }
+  .warning-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .warning-box strong { color: #854d0e; }
+  .success-box {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .success-box strong { color: #14532d; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .protected-card {
+    background: linear-gradient(180deg, #f5f3ff 0%, white 100%);
+    border: 2px solid #c4b5fd;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .protected-card .icon {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .protected-card h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #5b21b6;
+    font-weight: 700;
+  }
+  .protected-card p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .obs-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 2px solid;
+    position: relative;
+  }
+  .obs-card.allowed {
+    background: #f0fdf4;
+    border-color: #22c55e;
+  }
+  .obs-card.forbidden {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+  .obs-card .stamp {
+    position: absolute;
+    top: -10px;
+    right: 14px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  }
+  .obs-card.allowed .stamp {
+    background: #16a34a;
+    color: white;
+  }
+  .obs-card.forbidden .stamp {
+    background: #dc2626;
+    color: white;
+  }
+  .obs-card h4 {
+    margin: 6px 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .obs-card.allowed h4 { color: #14532d; }
+  .obs-card.forbidden h4 { color: #991b1b; }
+  .obs-card .example {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .obs-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .knowledge-card {
+    background: linear-gradient(180deg, #faf5ff 0%, white 100%);
+    border: 2px solid #d8b4fe;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .knowledge-card h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #6b21a8;
+    font-weight: 700;
+  }
+  .knowledge-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .mermaid-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .mermaid { background: transparent; text-align: center; }
+  .banner {
+    background: linear-gradient(90deg, #5b21b6 0%, #8b5cf6 100%);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 14px 0 18px;
+    box-shadow: 0 4px 12px rgba(91, 33, 182, 0.25);
+  }
+  .banner .icon {
+    font-size: 22px;
+    margin-right: 10px;
+    vertical-align: -3px;
+  }
+  ul.summary {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  ul.summary li {
+    background: #f5f3ff;
+    margin-bottom: 8px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14.5px;
+    border-left: 3px solid #8b5cf6;
+  }
+  ul.summary li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7c3aed;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background: #5b21b6;
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .ref-tag {
+    display: inline-block;
+    background: #5b21b6;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: 0 2px;
+  }
+  .ref-tag.alt { background: #15803d; }
+  .ref-tag.muted { background: #475569; }
+  .ref-tag.red { background: #9f1239; }
+  .principle-banner {
+    background: #1e293b;
+    color: #c4b5fd;
+    border: 2px solid #8b5cf6;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill">FUNCTIONAL REQUIREMENT 24</div>
+  <h1>Single-branch observer consistency</h1>
+  <p>A blockchain modul a derived state-et <strong>egyetlen, kiválasztott active branch szerint</strong> mutatja a külső callereknek — még akkor is, ha a tudás partial, késleltetett vagy ellentmondó. Soha nem keveredhet pre-switch és post-switch érték.</p>
+</div>
+
+<div class="container">
+
+<!-- 1. FR24 szöveg -->
+<section>
+  <h2>1. Az FR24 követelmény szövege</h2>
+  <div class="quote">
+    While knowledge is <strong>partial, delayed, or conflicting</strong>, the blockchain module shall present derived state consistent with <strong>exactly one currently selected active branch at a time</strong>, such that no external caller observes a <strong>mixture</strong> of pre-switch and post-switch balance, UTXO, vote, or mempool values. Observers may observe the state before the switch or after the switch, <strong>never a partial blend</strong>.
+  </div>
+  <div class="banner">
+    <span class="icon">👁️</span> Az FR24 az <strong>observer-consistency invariáns</strong>: az FR23 atomicity belső szerkezetét fordítja le külső szerződésre — egy időben pontosan egy konzisztens világkép látszik.
+  </div>
+</section>
+
+<!-- 2. A kihívás -->
+<section>
+  <h2>2. A kihívás — partial / delayed / conflicting knowledge</h2>
+  <p>A node-ok valós környezetben nem rendelkeznek tökéletes információval a hálózatról. Az FR24 explicit megnevezi azt a három hibás állapot-családot, amellyel a modulnak konzisztens módon meg kell birkóznia:</p>
+  <div class="grid-3">
+    <div class="knowledge-card">
+      <h4>🧩 Partial</h4>
+      <p>A node ismerete <strong>hiányos</strong> — pl. egy fork-oldali ágon parent-recovery folyamatban van, vagy egy evidence block még nem érkezett meg. A teljes hálózati kép nincs jelen.</p>
+    </div>
+    <div class="knowledge-card">
+      <h4>⏰ Delayed</h4>
+      <p>Az információ <strong>késik</strong> — egy másik node már switch-elt, ez még nem. Vagy az approval evidence úton van, de még nem dolgozta fel a node.</p>
+    </div>
+    <div class="knowledge-card">
+      <h4>⚠️ Conflicting</h4>
+      <p>Két <strong>ellentmondó</strong> állítás érkezik szinte egyszerre — pl. ugyanazon sequence-en két különböző blokk, vagy a saját re-evaluation eredmény ütközik egy korábbi meggyőződéssel.</p>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Az FR24 garanciája:</strong> bárhogyan is áll a node tudása, a kívülről látható derived state egy <em>konkrét, kiválasztott</em> active branch alapján konzisztens. A bizonytalanság a belső döntéshozatalban él, nem a látható contract-ben.
+  </div>
+</section>
+
+<!-- 3. Az invariáns -->
+<section>
+  <h2>3. Az invariáns — exactly one active branch</h2>
+  <div class="principle-banner">
+    ∀ external_caller, ∀ time t :<br/>
+    observable_state(t) ≡ derived_state(active_branch(t))
+  </div>
+  <p>A modul minden időpillanatban pontosan <strong>egy</strong> active branch-et tart kiválasztott állapotban (FR21 alapján), és minden külső lekérdezés <em>kizárólag</em> ennek az ágnak a derived state-jét látja. Nincs köztes "egy kicsit ebből, egy kicsit abból" állapot.</p>
+  <div class="success-box">
+    <strong>Egyetlen igazság-forrás:</strong> az observer számára a node mindig egy "egyértelmű" világképet tükröz. A bizonytalanság nem szivárog ki — vagy az egyik ág állapotát látja, vagy a másikét, de soha nem kettő keverékét.
+  </div>
+</section>
+
+<!-- 4. Védett kategóriák -->
+<section>
+  <h2>4. Védett derived state kategóriák</h2>
+  <p>Az FR24 négy kategóriát nevez meg explicit, amelyekben a "no mixture" garancia érvényesül:</p>
+  <div class="grid-4">
+    <div class="protected-card">
+      <div class="icon">💰</div>
+      <h4>Balance</h4>
+      <p>Account-egyenlegek. Sem pre-switch, sem post-switch fragment nem keveredhet.</p>
+    </div>
+    <div class="protected-card">
+      <div class="icon">🪙</div>
+      <h4>UTXO</h4>
+      <p>UTXO set egészében az adott active ág szerint látszik.</p>
+    </div>
+    <div class="protected-card">
+      <div class="icon">🗳️</div>
+      <h4>Vote</h4>
+      <p>Per-node vote score projection szigorúan az active ág history-jából.</p>
+    </div>
+    <div class="protected-card">
+      <div class="icon">📥</div>
+      <h4>Mempool</h4>
+      <p>Mempool inclusion kép — a vissza-/eltávolítások egyetlen tranzakcióban tükröződnek.</p>
+    </div>
+  </div>
+  <div class="warning-box">
+    <strong>Miért pont ez a négy?</strong> Mind a négy kategória a node által szerkesztett <em>derived</em> állapot — más szóval: nem a tárolt tényekből triviálisan visszaolvasható, hanem chain-rekonstrukciót igényel. Pont ezek a leginkább érzékenyek a chain-switch alatti "részleges áthajtás" hibára.
+  </div>
+</section>
+
+<!-- 5. Timeline -->
+<section>
+  <h2>5. Switch timeline observer szemmel</h2>
+  <p>Az FR23 step-wise backward+forward walk-ja sok per-blokk undo/apply lépést tartalmaz, plusz a záró chain_heads mutation-t, de ezek mind <em>egy atomi tranzakcióban</em> futnak. A single-threaded synchronous core (<span class="ref-tag">ADR-006</span>) a tranzakció alatt blokkol minden külső kiszolgálást, így az observer csak a "before" és "after" pillanatokat látja:</p>
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart LR
+    Pre([BEFORE switch<br/>Observer látja:<br/>A branch state]):::pre
+    Atomic[ATOMIC WORKFLOW<br/>FR23 reconciliation<br/>külső láthatatlan]:::atomic
+    Post([AFTER switch<br/>Observer látja:<br/>B branch state]):::post
+
+    Pre --> Atomic
+    Atomic --> Post
+
+    Forbid[TILTOTT:<br/>blended pre/post mixture]:::forbid
+    Atomic -.->|"FR24 invariáns"| Forbid
+
+    classDef pre fill:#5b21b6,stroke:#c4b5fd,color:#ede9fe
+    classDef atomic fill:#0f172a,stroke:#a78bfa,color:#ede9fe
+    classDef post fill:#15803d,stroke:#86efac,color:#dcfce7
+    classDef forbid fill:#991b1b,stroke:#fca5a5,color:#fee2e2
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Hogyan lesz ez technikailag igaz?</strong> Az <span class="ref-tag red">FR23</span> atomicity-je biztosítja, hogy a derived state minden 7 projekció szinkron mutál a step-wise walk minden lépésénél, és a teljes walk + chain_heads mutation egy atomi tranzakció. Az ADR-006 single-threaded sync core ez alatt blokkolja a többi kiszolgálást: külső query, beérkező blokk/tx, scheduler tick mind várakozik a tranzakció befejezéséig. Az FR24 ezt a kombinált viselkedést fordítja le külső megfigyelési szerződésre.
+  </div>
+</section>
+
+<!-- 6. Megengedett vs tiltott observer -->
+<section>
+  <h2>6. Mit szabad és mit nem szabad observer látnia?</h2>
+  <div class="grid-2">
+    <div class="obs-card allowed">
+      <span class="stamp">MEGENGEDETT</span>
+      <h4>✅ Pre-switch konzisztens nézet</h4>
+      <div class="example">balance(addr_X) = 100 [ág A]<br/>UTXO_set = { A_utxo_1, A_utxo_2 }<br/>mempool = { tx_1, tx_2 }<br/>vote(node_Y) = 42 [ág A]</div>
+      <p>Az observer a switch előtti pillanatot látja. Minden mezője az A ág állapotán alapul.</p>
+    </div>
+    <div class="obs-card allowed">
+      <span class="stamp">MEGENGEDETT</span>
+      <h4>✅ Post-switch konzisztens nézet</h4>
+      <div class="example">balance(addr_X) = 250 [ág B]<br/>UTXO_set = { B_utxo_1, B_utxo_3 }<br/>mempool = { tx_2, tx_5 }<br/>vote(node_Y) = 38 [ág B]</div>
+      <p>Az observer a switch utáni pillanatot látja. Minden mezője a B ág állapotán alapul.</p>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top: 18px;">
+    <div class="obs-card forbidden">
+      <span class="stamp">TILOS</span>
+      <h4>🚫 Blended fél-kész állapot</h4>
+      <div class="example">balance(addr_X) = 250 [ág B] ⚠️<br/>UTXO_set = { A_utxo_1, A_utxo_2 } ⚠️<br/>mempool = { tx_2, tx_5 }<br/>vote(node_Y) = 42 [ág A] ⚠️</div>
+      <p>Egy mező az új B-ből, másik a régi A-ból. Az FR24 ezt explicit tiltja — soha ne legyen ilyen állapot kívülről látható.</p>
+    </div>
+    <div class="obs-card forbidden">
+      <span class="stamp">TILOS</span>
+      <h4>🚫 Részleges mempool sync</h4>
+      <div class="example">balance(addr_X) = 250 [ág B]<br/>UTXO_set = { B_utxo_1, B_utxo_3 }<br/>mempool = { tx_1, tx_2, tx_5 } ⚠️<br/>(még pre-switch mempool)</div>
+      <p>A balance és UTXO már post-switch, de a mempool még pre-switch tranzakciókat tartalmaz. Ilyen részleges állapot az FR23 step-wise walk közben elvileg fennállhat egy adott blokk-undo/apply tranzakció közepén, de az atomi végrehajtás miatt observer számára SOSEM látható.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Kapcsolat FR23 -->
+<section>
+  <h2>7. Kapcsolat — FR23 atomicity és FR24 visibility</h2>
+  <p>Az FR23 és FR24 ugyanazt a követelményt két oldalról fogalmazza meg:</p>
+  <table>
+    <tr>
+      <th style="width: 18%;">FR</th>
+      <th style="width: 28%;">Mit garantál</th>
+      <th>Aspektus</th>
+    </tr>
+    <tr>
+      <td><span class="ref-tag red">FR23</span></td>
+      <td><strong>Atomic execution</strong></td>
+      <td>A step-wise backward+forward walk minden lépése (per-blokk undo / apply minden 7 projekción + is_on_active_chain flip) és a záró chain_heads mutation egyetlen tranzakcióban fut — vagy mind sikeresen, vagy egy se.</td>
+    </tr>
+    <tr>
+      <td><span class="ref-tag">FR24</span></td>
+      <td><strong>Atomic visibility</strong></td>
+      <td>A külső caller soha nem lát tranzakció-közepi állapotot — csak a tranzakció előtti vagy utáni snapshot-ot.</td>
+    </tr>
+  </table>
+  <div class="success-box">
+    <strong>Implementációs kérdés:</strong> az FR24 visibility-garancia természetesen következik az <span class="ref-tag">ADR-006</span> single-threaded synchronous core-ból. Mind az FR23 in-place reconciliation, mind az FR58 deep-zone full-reconstruction <strong>atomi művelet</strong>, és a single-threaded sync futás közben <strong>blokkol</strong>: amíg az atomi művelet fut, semmilyen egyéb lekérés vagy esemény nem szolgálódik ki — minden caller (külső query, beérkező blokk/tx, scheduler tick) <em>várakozik</em>. A kiszolgálás csak az atomi művelet befejezése után folytatódik, már a post-switch állapot szerint. Tehát nincs olyan időablak, amikor a modul "tranzakció közbeni" állapotot publikálna; a caller mindig vagy a pre-switch, vagy a post-switch snapshotot látja.
+  </div>
+</section>
+
+<!-- 8. Miért fontos -->
+<section>
+  <h2>8. Miért fontos? — observer contract</h2>
+  <p>Az FR24 megsértésének következményei:</p>
+  <ul>
+    <li><strong>Wallet hibák:</strong> egy wallet-szerű kliens, amely balance + UTXO-t lekér, blended állapotban hibás tranzakciót építhet (pl. már nem létező UTXO-ra hivatkozva).</li>
+    <li><strong>Double-spending kockázat:</strong> ha egy mempool-állapot a régi kép szerint, de a balance az új ág szerint látszik, az ellenőrzés átengedhet hibás tx-eket.</li>
+    <li><strong>Audit-rontás:</strong> külső audit-tool-ok inkonzisztens history-t észlelhetnek, ami "node-hibának" tűnhet, holott pusztán switch-keveredés.</li>
+    <li><strong>Bizalom-vesztés:</strong> ha a node által közölt állapot nem stabilan egy ágról szól, a felhasználói és integráló réteg szóhasználata megbízhatatlanná válik.</li>
+  </ul>
+  <div class="danger-box">
+    <strong>Az FR24 contract:</strong> egy külső caller minden lekérdezésére azt mondhatja a node, "ez a B ág szerinti pillanatkép" — és ez a kijelentés mindig <em>teljes</em> és <em>konzisztens</em>. Ezt az ígéretet kell a belső atomicity-vel kihordania.
+  </div>
+</section>
+
+<!-- 9. Összefoglaló -->
+<section>
+  <h2>9. Összefoglaló — az FR24 kulcspontjai</h2>
+  <ul class="summary">
+    <li>A modul mindig egyetlen kiválasztott active branch alapján közli a derived state-et — még partial / delayed / conflicting tudás mellett is.</li>
+    <li>Védett kategóriák: <strong>balance, UTXO, vote, mempool</strong> — ezekben sem keveredhet pre- és post-switch érték.</li>
+    <li>Az observer csak <em>before</em> vagy <em>after</em> snapshot-ot lát, soha "blended" állapotot.</li>
+    <li>FR23 belső atomicity = FR24 külső atomic visibility — ugyanannak a követelménynek két oldala.</li>
+    <li>A bizonytalanság (ki a "valódi" active) a node belső döntéshozatalában él, nem a külső contract-ben.</li>
+    <li>Ennek hiányában: wallet-bug, double-spending kockázat, audit-inkonzisztencia, bizalom-rontás.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'basis', padding: 18 },
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#5b21b6',
+      primaryBorderColor: '#c4b5fd',
+      primaryTextColor: '#ede9fe',
+      lineColor: '#cbd5e1',
+      textColor: '#e2e8f0',
+      mainBkg: '#1e293b'
+    }
+  });
+</script>
+
+</body>
+</html>

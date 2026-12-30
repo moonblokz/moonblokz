@@ -1,0 +1,109 @@
+# Story 10.4 mutation run, 2026-12-24 (schnorr), full library suite per mutant (mempool mutants: both crates' suites), three scratch copies; the working copy was not touched.
+# 42 mutants, 41 killed, 1 equivalent. The number is the count of failing tests; the first five are named.
+# Run 1: blockchain c434bec, mempool ff5ca6b
+no-ready-check: killed 1 ['exchange::nothing_is_answered_outside_ready'] 38s
+no-begin-call: SURVIVED 0 [] 38s
+limit-after-the-draw: killed 1 ['exchange::a_refused_request_draws_and_judges_nothing'] 39s
+limit-double: killed 2 ['exchange::a_requester_waits_the_interval_after_an_answer', 'exchange::an_honest_requester_is_always_answered'] 18s
+limit-default-interval: killed 1 ['exchange::a_requester_waits_the_interval_after_an_answer'] 18s
+limit-half: killed 1 ['exchange::a_requester_waits_the_interval_after_an_answer'] 18s
+boundary-inclusive: killed 2 ['exchange::a_requester_waits_the_interval_after_an_answer', 'exchange::the_ring_forgets_the_oldest_answer_only'] 23s
+boundary-one-early: killed 1 ['exchange::a_requester_waits_the_interval_after_an_answer'] 22s
+no-limit: killed 3 ['exchange::a_refused_request_draws_and_judges_nothing', 'exchange::a_requester_waits_the_interval_after_an_answer', 'exchange::the_ring_forgets_the_oldest_answer_only'] 23s
+ring-one-shorter: killed 1 ['exchange::the_ring_forgets_the_oldest_answer_only'] 23s
+nothing-recorded: killed 4 ['exchange::nothing_to_get_starts_no_wait', 'exchange::only_invalid_candidates_give_nothing_and_start_no_wait', 'exchange::the_ring_forgets_the_oldest_answer_only', 'exchange::the_stream_moves_alone_and_only_for_a_candidate'] 25s
+answer-not-recorded: killed 3 ['exchange::a_refused_request_draws_and_judges_nothing', 'exchange::a_requester_waits_the_interval_after_an_answer', 'exchange::the_ring_forgets_the_oldest_answer_only'] 26s
+ring-replaces-newest: killed 2 ['exchange::a_named_deferred_entry_sets_the_floor', 'exchange::the_ring_forgets_the_oldest_answer_only'] 14s
+requester-ignored: killed 16 ['exchange::a_named_deferred_entry_sets_the_floor', 'exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned', 'exchange::a_named_transaction_is_never_returned', 'exchange::a_reference_above_the_next_block_is_no_candidate', 'exchange::an_expired_entry_is_no_candidate'] 19s
+snapshot-ignored: killed 8 ['exchange::a_named_deferred_entry_sets_the_floor', 'exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned', 'exchange::a_named_transaction_is_never_returned', 'exchange::a_requester_catches_up_answer_by_answer', 'exchange::the_floor_is_a_ratio_not_a_fee'] 29s
+snapshot-complement: killed 26 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::a_named_transaction_is_never_returned', 'exchange::a_deferred_entry_is_no_candidate'] 26s
+floor-without-deferred: killed 2 ['the_floor_is_the_lowest_ratio_among_the_accepted_entries', 'exchange::a_named_deferred_entry_sets_the_floor'] 23s
+floor-by-fee: killed 2 ['the_floor_is_the_lowest_ratio_among_the_accepted_entries', 'exchange::the_floor_is_a_ratio_not_a_fee'] 31s
+floor-over-all-entries: killed 4 ['exchange::a_named_deferred_entry_sets_the_floor', 'exchange::the_draw_is_among_those_above_the_floor', 'exchange::without_one_above_the_floor_every_candidate_is_open', 'exchange::the_snapshot_decides_what_is_open'] 19s
+floor-highest: killed 3 ['the_floor_is_the_lowest_ratio_among_the_accepted_entries', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::the_floor_is_a_ratio_not_a_fee'] 28s
+no-floor-is-above: SURVIVED 0 [] 17s
+equal-is-above: killed 5 ['exchange::a_named_deferred_entry_sets_the_floor', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'exchange::the_floor_is_a_ratio_not_a_fee', 'exchange::the_draw_is_among_those_above_the_floor', 'exchange::without_one_above_the_floor_every_candidate_is_open'] 17s
+no-fallback: killed 21 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned', 'exchange::a_deferred_entry_is_no_candidate', 'exchange::a_reference_above_the_next_block_is_no_candidate'] 16s
+own-preferred: killed 1 ['exchange::own_transactions_are_not_preferred'] 25s
+fallback-always: killed 4 ['exchange::a_named_deferred_entry_sets_the_floor', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'exchange::the_floor_is_a_ratio_not_a_fee', 'exchange::the_draw_is_among_those_above_the_floor'] 25s
+own-not-preferred-in-fr13: SURVIVED 0 [] 21s
+includable-left-out: killed 3 ['exchange::a_reference_above_the_next_block_is_no_candidate', 'exchange::an_expired_entry_is_no_candidate', 'exchange::an_unclean_entry_is_no_candidate_at_a_clean_slot'] 20s
+reference-left-out: killed 1 ['exchange::a_reference_above_the_next_block_is_no_candidate'] 20s
+expiry-left-out: killed 1 ['exchange::an_expired_entry_is_no_candidate'] 26s
+clean-slot-left-out: killed 1 ['exchange::an_unclean_entry_is_no_candidate_at_a_clean_slot'] 18s
+dry-run-left-out: killed 5 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'exchange::only_invalid_candidates_give_nothing_and_start_no_wait', 'redissemination::a_candidate_the_block_invalidated_is_not_sent', 'redissemination::refused_candidates_give_way_in_the_same_call'] 21s
+deferred-drawn: killed 10 ['choose_eligible_is_own_first_and_draws_only_with_a_candidate', 'exchange::a_deferred_entry_is_no_candidate', 'exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor'] 27s
+refused-ends-the-call: killed 4 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'exchange::only_invalid_candidates_give_nothing_and_start_no_wait', 'redissemination::refused_candidates_give_way_in_the_same_call'] 18s
+refused-removed: killed 5 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::only_invalid_candidates_give_nothing_and_start_no_wait', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'redissemination::a_candidate_the_block_invalidated_is_not_sent', 'redissemination::refused_candidates_give_way_in_the_same_call'] 18s
+verified-bit-not-kept: killed 3 ['exchange::the_dry_runs_verification_is_kept', 'mempool_drive::a_switch_re_adds_the_undone_block_and_clears_every_verified_bit', 'redissemination::the_chosen_candidates_verification_is_kept'] 18s
+fr13-stream: killed 1 ['exchange::the_stream_moves_alone_and_only_for_a_candidate'] 17s
+wrong-label: killed 2 ['genesis::init_sets_expected_defaults', 'genesis::the_seed_labels_are_pinned'] 18s
+draw-without-candidate: killed 1 ['exchange::the_stream_moves_alone_and_only_for_a_candidate'] 18s
+size-check: SURVIVED 0 [] 19s
+period-u32: killed 1 ['schedule::the_request_period_is_twice_the_largest_interval'] 18s
+period-once: killed 4 ['pacing::a_parent_recovery_comes_before_a_replenishment', 'schedule::an_excursion_above_never_requests_sooner_than_the_interval', 'schedule::the_request_period_is_twice_the_largest_interval', 'schedule::the_first_request_waits_the_seeded_jitter_then_every_interval'] 18s
+jitter-double: killed 7 ['creation::a_restart_measures_the_interval_from_its_own_instant', 'exchange::a_call_that_empties_the_content_schedules_a_request', 'pacing::a_parent_recovery_comes_before_a_replenishment', 'schedule::at_or_above_the_threshold_nothing_is_requested', 'schedule::an_instant_elapsed_above_is_redrawn_at_the_drop'] 19s
+# Run 2, the four survivors: blockchain 1b9bf1d (a stronger root-start test, a new FR13 own-preference test); size-check rewritten, because its first form estimated the size too low
+own-not-preferred-in-fr13: killed 1 ['redissemination::an_own_candidate_goes_first']
+no-begin-call: killed 1 ['exchange::a_call_that_empties_the_content_schedules_a_request']
+size-check: killed 1 ['exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned']
+no-floor-is-above: SURVIVED, equivalent: without a floor both passes choose among the same candidates with one draw
+
+== code review 2026-12-25: blockchain 52bb300, mempool a117b47
+limit-after-the-draw: killed 1 ['exchange::a_refused_request_draws_nothing'] 49s
+no-ready-check: killed 2 ['exchange::every_outcome_carries_the_pending_deadlines', 'exchange::nothing_is_answered_outside_ready'] 50s
+limit-half: killed 1 ['exchange::a_requester_waits_the_interval_after_an_answer'] 16s
+limit-double: killed 3 ['exchange::an_honest_requester_is_always_answered', 'exchange::a_requester_waits_the_interval_after_an_answer', 'exchange::the_request_schedule_never_meets_the_wait'] 23s
+no-begin-call: killed 1 ['exchange::a_call_that_empties_the_content_schedules_a_request'] 74s
+limit-default-interval: killed 1 ['exchange::a_requester_waits_the_interval_after_an_answer'] 26s
+no-limit: killed 5 ['exchange::a_forged_request_does_not_use_up_the_nodes_answer', 'exchange::a_refused_request_draws_nothing', 'exchange::a_requester_waits_the_interval_after_an_answer', 'exchange::the_ring_forgets_the_oldest_answer_only', 'exchange::the_waits_survive_a_re_entry'] 18s
+boundary-inclusive: killed 1 ['exchange::a_requester_waits_the_interval_after_an_answer'] 21s
+boundary-one-early: killed 1 ['exchange::a_requester_waits_the_interval_after_an_answer'] 18s
+nothing-recorded: killed 3 ['exchange::only_invalid_candidates_give_nothing_and_start_no_wait', 'exchange::nothing_to_get_starts_no_wait', 'exchange::the_ring_forgets_the_oldest_answer_only'] 18s
+ring-one-shorter: killed 1 ['exchange::the_ring_forgets_the_oldest_answer_only'] 11s
+answer-not-recorded: killed 5 ['exchange::a_forged_request_does_not_use_up_the_nodes_answer', 'exchange::a_refused_request_draws_nothing', 'exchange::a_requester_waits_the_interval_after_an_answer', 'exchange::the_ring_forgets_the_oldest_answer_only', 'exchange::the_waits_survive_a_re_entry'] 34s
+ring-replaces-newest: killed 1 ['exchange::the_ring_forgets_the_oldest_answer_only'] 21s
+requester-ignored: killed 18 ['exchange::a_forged_request_does_not_use_up_the_nodes_answer', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::a_named_transaction_is_never_returned', 'exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned', 'exchange::a_reference_above_the_next_block_is_no_candidate'] 15s
+snapshot-complement: killed 31 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::a_forged_request_does_not_use_up_the_nodes_answer', 'exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned', 'exchange::a_deferred_entry_is_no_candidate', 'exchange::a_named_deferred_entry_sets_the_floor'] 23s
+snapshot-ignored: killed 8 ['exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::a_named_transaction_is_never_returned', 'exchange::a_requester_catches_up_answer_by_answer', 'exchange::the_floor_is_a_ratio_not_a_fee'] 23s
+floor-without-deferred: killed 2 ['the_floor_is_the_lowest_ratio_among_the_accepted_entries', 'exchange::a_named_deferred_entry_sets_the_floor'] 25s
+floor-by-fee: killed 2 ['the_floor_is_the_lowest_ratio_among_the_accepted_entries', 'exchange::the_floor_is_a_ratio_not_a_fee'] 26s
+floor-over-all-entries: killed 4 ['exchange::a_named_deferred_entry_sets_the_floor', 'exchange::the_draw_is_among_those_above_the_floor', 'exchange::the_snapshot_decides_what_is_open', 'exchange::without_one_above_the_floor_every_candidate_is_open'] 19s
+floor-highest: killed 3 ['the_floor_is_the_lowest_ratio_among_the_accepted_entries', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::the_floor_is_a_ratio_not_a_fee'] 35s
+equal-is-above: killed 5 ['exchange::a_named_deferred_entry_sets_the_floor', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'exchange::the_draw_is_among_those_above_the_floor', 'exchange::the_floor_is_a_ratio_not_a_fee', 'exchange::without_one_above_the_floor_every_candidate_is_open'] 18s
+key-without-snapshot: killed 2 ['exchange::a_forged_request_does_not_use_up_the_nodes_answer', 'exchange::the_request_key_covers_the_whole_request'] 18s
+key-without-requester: killed 18 ['exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::a_named_transaction_is_never_returned', 'exchange::a_reference_above_the_next_block_is_no_candidate', 'exchange::a_requester_waits_the_interval_after_an_answer'] 15s
+key-first-chunk-only: killed 1 ['exchange::the_request_key_covers_the_whole_request'] 11s
+key-last-chunk-only: killed 1 ['exchange::the_request_key_covers_the_whole_request'] 11s
+key-without-salt: killed 1 ['exchange::the_request_key_covers_the_whole_request'] 21s
+key-chunk-padded: SURVIVED 0 [] 15s
+no-settle-with-an-answer: killed 1 ['exchange::every_outcome_carries_the_pending_deadlines'] 18s
+no-settle-when-not-ready: killed 1 ['exchange::every_outcome_carries_the_pending_deadlines'] 18s
+next-call-at-once: killed 2 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::every_outcome_carries_the_pending_deadlines'] 19s
+extra-draw-in-the-fallback: killed 1 ['exchange::every_choice_is_one_draw'] 22s
+waits-cleared-at-re-entry: killed 1 ['exchange::the_waits_survive_a_re_entry'] 23s
+wrong-salt-label: killed 1 ['genesis::the_seed_labels_are_pinned'] 23s
+no-fallback: killed 6 ['exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::a_forged_request_does_not_use_up_the_nodes_answer', 'exchange::a_requester_catches_up_answer_by_answer', 'exchange::every_choice_is_one_draw'] 21s
+own-preferred: killed 1 ['exchange::own_transactions_are_not_preferred'] 18s
+own-not-preferred-in-fr13: killed 1 ['redissemination::an_own_candidate_goes_first'] 21s
+fallback-always: killed 4 ['exchange::a_named_deferred_entry_sets_the_floor', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'exchange::the_draw_is_among_those_above_the_floor', 'exchange::the_floor_is_a_ratio_not_a_fee'] 35s
+includable-left-out: killed 3 ['exchange::a_reference_above_the_next_block_is_no_candidate', 'exchange::an_expired_entry_is_no_candidate', 'exchange::an_unclean_entry_is_no_candidate_at_a_clean_slot'] 22s
+reference-left-out: killed 1 ['exchange::a_reference_above_the_next_block_is_no_candidate'] 24s
+expiry-left-out: killed 1 ['exchange::an_expired_entry_is_no_candidate'] 24s
+clean-slot-left-out: killed 1 ['exchange::an_unclean_entry_is_no_candidate_at_a_clean_slot'] 22s
+dry-run-left-out: killed 6 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'exchange::every_choice_is_one_draw', 'exchange::only_invalid_candidates_give_nothing_and_start_no_wait', 'redissemination::a_candidate_the_block_invalidated_is_not_sent'] 15s
+deferred-drawn: killed 10 ['choose_eligible_is_own_first_and_draws_only_with_a_candidate', 'exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::a_deferred_entry_is_no_candidate', 'exchange::a_named_deferred_entry_sets_the_floor', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor'] 20s
+refused-ends-the-call: killed 5 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'exchange::every_choice_is_one_draw', 'exchange::only_invalid_candidates_give_nothing_and_start_no_wait', 'redissemination::refused_candidates_give_way_in_the_same_call'] 16s
+refused-removed: killed 5 ['exchange::a_call_that_empties_the_content_schedules_a_request', 'exchange::an_invalid_candidate_gives_way_to_a_valid_one_above_the_floor', 'exchange::only_invalid_candidates_give_nothing_and_start_no_wait', 'redissemination::a_candidate_the_block_invalidated_is_not_sent', 'redissemination::refused_candidates_give_way_in_the_same_call'] 22s
+verified-bit-not-kept: killed 3 ['exchange::the_dry_runs_verification_is_kept', 'mempool_drive::a_switch_re_adds_the_undone_block_and_clears_every_verified_bit', 'redissemination::the_chosen_candidates_verification_is_kept'] 21s
+fr13-stream: killed 2 ['exchange::every_choice_is_one_draw', 'exchange::the_stream_moves_alone_and_only_for_a_candidate'] 22s
+draw-without-candidate: killed 2 ['exchange::every_choice_is_one_draw', 'exchange::the_stream_moves_alone_and_only_for_a_candidate'] 21s
+wrong-label: killed 2 ['genesis::init_sets_expected_defaults', 'genesis::the_seed_labels_are_pinned'] 28s
+size-check: killed 1 ['exchange::a_candidate_that_would_not_fit_beside_the_snapshot_is_returned'] 22s
+period-once: killed 5 ['exchange::the_request_schedule_never_meets_the_wait', 'pacing::a_parent_recovery_comes_before_a_replenishment', 'schedule::an_excursion_above_never_requests_sooner_than_the_interval', 'schedule::the_first_request_waits_the_seeded_jitter_then_every_interval', 'schedule::the_request_period_is_twice_the_largest_interval'] 22s
+period-u32: killed 1 ['schedule::the_request_period_is_twice_the_largest_interval'] 21s
+jitter-double: killed 7 ['creation::a_restart_measures_the_interval_from_its_own_instant', 'exchange::a_call_that_empties_the_content_schedules_a_request', 'pacing::a_parent_recovery_comes_before_a_replenishment', 'schedule::an_instant_elapsed_above_is_redrawn_at_the_drop', 'schedule::the_replenishment_term_alone_returns_its_instant'] 21s
+MUT-DONE
+== key-chunk-padded again, with the added assertion (339c5fb)
+key-chunk-padded: killed 1 ['exchange::the_request_key_covers_the_whole_request'] 11s
+MUT-DONE

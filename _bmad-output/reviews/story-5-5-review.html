@@ -1,0 +1,1048 @@
+<meta charset="utf-8">
+<title>Story 5.5 &middot; FR5 Atomic Recovery &mdash; Review Companion</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa6b6;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a41;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b23333;
+  --warn:#b7791f;--warn-bg:#fbf1dc;--risk:#c23b3b;--risk-bg:#fbe6e6;--ok:#1f9350;--ok-bg:#e4f5ea;--info:#3a6ea5;--info-bg:#e4eef8;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(20,30,50,.06),0 3px 10px rgba(20,30,50,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#5b6676;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--warn-bg:#2a2313;--risk:#f28d8d;--risk-bg:#2a1618;--ok:#4ac47a;--ok-bg:#12261a;--info:#7fa8d4;--info-bg:#152230;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 3px 12px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--surface:#151b24;--surface2:#1b222d;--ink:#e7ecf4;--muted:#98a4b6;
+  --border:#27303c;--accent:#8496ff;--accent-soft:#1e2740;--faint:#5b6676;
+  --add-bg:#12261a;--add-edge:#2ea043;--add-ink:#4ac47a;
+  --del-bg:#2a1618;--del-edge:#d05353;--del-ink:#f28d8d;
+  --warn:#e0b458;--warn-bg:#2a2313;--risk:#f28d8d;--risk-bg:#2a1618;--ok:#4ac47a;--ok-bg:#12261a;--info:#7fa8d4;--info-bg:#152230;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 3px 12px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#eaeef4;--surface:#ffffff;--surface2:#f4f6fa;--ink:#1a2130;--muted:#5b6676;
+  --border:#d9dfe9;--accent:#4a5fd6;--accent-soft:#e7eafb;--faint:#9aa6b6;
+  --add-bg:#e4f5ea;--add-edge:#1f9350;--add-ink:#137a41;
+  --del-bg:#fdeaea;--del-edge:#d64545;--del-ink:#b23333;
+  --warn:#b7791f;--warn-bg:#fbf1dc;--risk:#c23b3b;--risk-bg:#fbe6e6;--ok:#1f9350;--ok-bg:#e4f5ea;--info:#3a6ea5;--info-bg:#e4eef8;
+  --shadow:0 1px 2px rgba(20,30,50,.06),0 3px 10px rgba(20,30,50,.05);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:248px minmax(0,1fr);gap:0;max-width:1320px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:22px 16px 40px;border-right:1px solid var(--border)}
+nav .brand{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+nav .brandsub{font-size:12px;color:var(--faint);margin-bottom:18px}
+nav a{display:block;color:var(--muted);padding:5px 10px;border-radius:6px;font-size:13px;border-left:2px solid transparent;margin:1px 0}
+nav a:hover{background:var(--surface2);text-decoration:none;color:var(--ink)}
+nav a.active{color:var(--ink);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+nav .grp{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:16px 0 4px 10px}
+main{padding:30px clamp(18px,3vw,42px) 120px;min-width:0}
+section{margin-bottom:40px;scroll-margin-top:20px}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 14px;letter-spacing:-.01em;padding-bottom:8px;border-bottom:1px solid var(--border);text-wrap:balance}
+h3{font-size:15px;margin:0 0 8px}
+.eyebrow{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+p{margin:0 0 12px}.lead{color:var(--muted);font-size:15px;max-width:70ch}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+.pad{padding:16px 18px}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 12px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;min-width:96px;box-shadow:var(--shadow)}
+.chip .k{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.chip .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px}
+.chip .v small{font-size:12px;font-weight:600;color:var(--muted)}
+.chip.good .v,.chip.zero .v{color:var(--ok)}
+.metaline{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px}
+.metaline b{color:var(--ink);font-weight:600}
+.split{margin:14px 0}
+.splitbar{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--border);font-size:0}
+.splitbar span{display:block;height:100%}
+.s-logic{background:var(--accent)}.s-doc{background:#8aa0b8}.s-test{background:var(--add-edge)}.s-misc{background:var(--faint)}
+.splitlegend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12px;color:var(--muted)}
+.splitlegend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.callout{border:1px solid var(--border);border-left-width:4px;border-radius:8px;padding:12px 15px;margin:14px 0;background:var(--surface);font-size:13.5px}
+.callout .h{font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:7px}
+.callout.info{border-left-color:var(--info);background:var(--info-bg)}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.callout.risk{border-left-color:var(--risk);background:var(--risk-bg)}
+.callout p:last-child{margin-bottom:0}
+.ic{font-family:var(--mono);font-weight:700;width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex-shrink:0}
+.callout.info .ic{background:var(--info)}.callout.warn .ic{background:var(--warn)}.callout.risk .ic{background:var(--risk)}
+.tblwrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{position:sticky;top:0;background:var(--surface2);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;z-index:1}
+tr:last-child td{border-bottom:none}
+td code{font-size:11.5px}
+td code.nw{white-space:nowrap}
+.tnum{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:20px;border:1px solid transparent;white-space:nowrap;font-family:var(--ui)}
+.pill.add{background:var(--add-bg);color:var(--add-ink);border-color:var(--add-edge)}
+.pill.mod{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.pill.fr{background:var(--surface2);color:var(--muted);border-color:var(--border);font-family:var(--mono)}
+.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.pill.risk{background:var(--risk-bg);color:var(--risk);border-color:var(--risk)}
+.pill.info{background:var(--info-bg);color:var(--info);border-color:var(--info)}
+.pill.defer{background:var(--surface2);color:var(--muted);border-color:var(--border)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden}
+.card .top{padding:13px 16px 12px;border-bottom:1px solid var(--border)}
+.kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card h3{font-family:var(--mono);font-size:14.5px;margin:6px 0 0;font-weight:600;color:var(--ink);word-break:break-word}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.expl{padding:13px 16px;font-size:13.5px;border-bottom:1px solid var(--border)}
+.expl dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.expl dt{font-weight:700;color:var(--muted);font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding-top:2px}
+.expl dd{margin:0}
+.expl ul{margin:8px 0 0;padding-left:18px}.expl li{margin:2px 0}
+.expl .callout{margin:12px 0 0}
+.code{overflow-x:auto;background:var(--surface2);font-size:0}
+.cap{font-family:var(--mono);font-size:11px;color:var(--muted);padding:6px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.cl{font-family:var(--mono);font-size:12.5px;line-height:1.62;white-space:pre;padding:0 16px 0 34px;position:relative;border-left:3px solid transparent;color:var(--ink)}
+.cl::before{position:absolute;left:12px;color:var(--faint)}
+.cl.ctx::before{content:" "}
+.cl.add{background:var(--add-bg);border-left-color:var(--add-edge)}
+.cl.add::before{content:"+";color:var(--add-ink);font-weight:700}
+.cl.del{background:var(--del-bg);border-left-color:var(--del-edge)}
+.cl.del::before{content:"\2212";color:var(--del-ink);font-weight:700}
+.cl.el{color:var(--faint);font-style:italic}.cl.el::before{content:"\22EF"}
+.cl[data-tip]{cursor:help}
+.cl[data-tip]::after{content:"\25CF";position:absolute;right:12px;color:var(--accent);font-size:8px;opacity:.6}
+#tip{position:fixed;z-index:99;max-width:340px;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.5;padding:8px 11px;border-radius:7px;box-shadow:0 4px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .12s}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+#tip.on{opacity:1}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.chk li:last-child{border-bottom:none}
+.chk input{margin-top:3px;width:15px;height:15px;accent-color:var(--accent);flex-shrink:0}
+.chk label{cursor:pointer}
+.chk label.done{text-decoration:line-through;color:var(--faint)}
+.chk .why{color:var(--muted);font-size:12.5px;display:block;margin-top:2px}
+.mer{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;box-shadow:var(--shadow);overflow-x:auto}
+/* Diagrams are mermaid; the loader at the end of the file renders them with
+   this page's own theme tokens and re-renders on a theme change. Until it runs
+   (or if it cannot load), the block shows its own source - so style that to
+   read as source rather than as a broken diagram. */
+.mer svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.mer pre{margin:0;font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--muted);white-space:pre-wrap}
+.mer pre.rendered{display:none}
+.diagcap{font-size:12px;color:var(--muted);margin:8px 2px 0;max-width:70ch}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:1080px){.two{grid-template-columns:1fr 1fr}}
+/* diagrams are stacked full-width: a 660-unit viewBox squeezed into a half
+   column would render its labels at ~8px */
+.stack{display:grid;grid-template-columns:1fr;gap:24px}
+.filehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 4px}
+.filehead h3{font-family:var(--mono);font-size:15px;margin:0}
+.badge{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2)}
+.badge .p{color:var(--add-ink)}.badge .m{color:var(--del-ink)}
+.filerole{font-size:12.5px;color:var(--muted);margin:0 0 6px;max-width:70ch}
+.foot{text-align:center;color:var(--faint);font-size:12px;padding:30px 0 0;border-top:1px solid var(--border);margin-top:40px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}nav{display:none}}
+</style>
+
+<div id="tip"></div>
+<div class="wrap">
+<nav>
+  <div class="brand">MoonBlokz Review</div>
+  <div class="brandsub">Story 5.5 &middot; FR5 atomic recovery</div>
+  <a href="#top">Overview</a>
+  <div class="grp">Orientation</div>
+  <a href="#spine">The seam &amp; recovery spine</a>
+  <a href="#refcount">head_ref_count model</a>
+  <a href="#api">API surface</a>
+  <a href="#trace">AC &harr; code &harr; test</a>
+  <a href="#decisions">Needs confirmation</a>
+  <div class="grp">Changes by file</div>
+  <a href="#f-api">api.rs</a>
+  <a href="#f-blocks">blocks.rs</a>
+  <a href="#f-heads">chain_heads.rs</a>
+  <div class="grp">Verify</div>
+  <a href="#tests">Tests</a>
+  <a href="#checklist">Reviewer checklist</a>
+</nav>
+
+<main>
+
+<section id="top">
+  <div class="eyebrow">Epic 5 &middot; Lifecycle &amp; Startup &middot; Story 5.5</div>
+  <h1>FR5 Atomic Recovery &mdash; working-set rollback, bounded deletion &amp; reversion</h1>
+  <p class="lead">When FR6 full-chain validation of the FR2-selected candidate fails, the node must discard the whole in-flight derived projection, delete the offending block (or the candidate head) together with every transitive descendant, follow up on the FR19 tip table, and revert Processing&rarr;Collecting &mdash; as one atomic step, with no wall-clock, no PRNG and no storage I/O.</p>
+  <div class="metaline">BASE <b>29d4aac</b> (main, Story 5.4 merged) &nbsp;&rarr;&nbsp; HEAD <b>ee121ea</b> &nbsp;&middot;&nbsp; branch <b>story-5-5-atomic-recovery</b> (2 commits: 1 feature, 1 rustdoc reflow) &nbsp;&middot;&nbsp; draft PR <b>#10</b></div>
+
+  <div class="chips">
+    <div class="chip"><div class="k">Files</div><div class="v">3</div></div>
+    <div class="chip"><div class="k">Lines</div><div class="v" style="color:var(--add-ink)">+1053<small> / &minus;31</small></div></div>
+    <div class="chip good"><div class="k">Tests</div><div class="v">166<small> &larr; 149</small></div></div>
+    <div class="chip zero"><div class="k">New clippy</div><div class="v">0<small> / 1 pre-existing</small></div></div>
+    <div class="chip zero"><div class="k">New unsafe</div><div class="v">0</div></div>
+    <div class="chip good"><div class="k">Miri</div><div class="v">48<small> passed</small></div></div>
+    <div class="chip"><div class="k">New fns</div><div class="v">4<small> pub(crate)</small></div></div>
+    <div class="chip zero"><div class="k">Public API</div><div class="v">0<small> changed</small></div></div>
+  </div>
+
+  <div class="split">
+    <div class="splitbar" role="img" aria-label="Added lines by kind: 131 production logic, 218 doc-comments, 652 test code, 52 comments blank lines and attributes">
+      <span class="s-logic" style="width:12.44%"></span><span class="s-doc" style="width:20.70%"></span><span class="s-test" style="width:61.92%"></span><span class="s-misc" style="width:4.94%"></span>
+    </div>
+    <div class="splitlegend">
+      <span><i class="sw s-logic"></i>production logic <b>131</b></span>
+      <span><i class="sw s-doc"></i>doc-comments <b>218</b></span>
+      <span><i class="sw s-test"></i>test code <b>652</b></span>
+      <span><i class="sw s-misc"></i>comments / blank / attrs <b>52</b></span>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="h"><span class="ic">i</span>Where the &plus;1053 goes &mdash; 131 lines of it are production logic</div>
+    <p>This crate&rsquo;s diffs are test- and doc-dominated by design: rustdoc carries the FR contracts, and 62&nbsp;% of the added lines are tests. Only the <strong>production-logic slice</strong> is rendered as diffs below &mdash; the cards elide long doc-comments behind a <code>&ctdot;</code> marker and the tests are tabulated instead. So &ldquo;&plus;1053 but I only see about a hundred lines of code&rdquo; is expected, not a gap. Every <code>+</code>/<code>&minus;</code> line that <em>is</em> shown is verbatim from the source.</p>
+  </div>
+
+  <div class="callout warn">
+    <div class="h"><span class="ic">&#9650;</span>Reading order that works</div>
+    <p>1. The <a href="#spine">seam diagram</a> &mdash; where recovery is called from and why exactly once per call. 2. The <a href="#refcount">head_ref_count model</a> &mdash; the one place this story departs from its own ratified decision, and the reason. 3. The <a href="#decisions">two items needing confirmation</a>. 4. Then <code>recover_from_failed_pass</code>, then the two owned-module helpers. The tests table is the fastest way to check AC coverage.</p>
+  </div>
+</section>
+
+<section id="spine">
+  <h2>The seam and the five recovery steps</h2>
+  <p class="lead">Story 5.4 deliberately left the <code>Err(_)</code> arm of <code>receive_block</code> as a minimal revert with the deletion tagged forward. That arm is now a single call, and the arm is the <em>only</em> caller &mdash; so &ldquo;at most one full-chain validation pass per <code>receive_block</code>&rdquo; is structural, not a convention.</p>
+  <div class="stack">
+    <div>
+      <div class="mer">
+      <pre class="mermaid">flowchart TD
+  A["receive_block(block, now)"] --&gt; B["classify_block"]
+  B -- "not accepted" --&gt; Z["return (outcome, NextCall)"]
+  B -- accepted --&gt; C["Collecting AND evaluate_stopping_condition()"]
+  C -- "no candidate" --&gt; Z
+  C -- candidate_tip_idx --&gt; D["set_lifecycle_phase(Processing)"]
+  D --&gt; E["run_processing_pass(candidate_tip_idx)"]
+  E -- "Ok(())" --&gt; F["promote_candidate_active + Ready (FR4)"]
+  E -- "Err(err)" --&gt; G["recover_from_failed_pass(err, candidate_tip_idx)"]
+  G --&gt; H["Collecting, then STOP: one pass per call"]
+  F --&gt; Z
+  H --&gt; Z
+  Z -. "next admitted block re-evaluates FR2" .-&gt; A</pre>
+      </div>
+      <p class="diagcap">The FR2 re-evaluation is the dashed edge: an existing gate, not new code. Decision&nbsp;#1 rejected both an in-call retry loop and a tick-driven retry, so the radio task&rsquo;s per-call work stays bounded and the FR63 replay trace stays one-pass-per-call.</p>
+    </div>
+    <div>
+      <div class="mer">
+      <pre class="mermaid">flowchart TD
+  R1["1. rollback: node_info.reset() + reset_vote_engine()"] --&gt; R2["2. target: the Invalid block_idx, else the candidate head"]
+  R2 --&gt; R3["3. mark_subtree, then delete: freeing the slot IS the durable deletion"]
+  R3 --&gt; R4["4. FR19 event (iv) + clear active_chain_head_idx if it was deleted"]
+  R4 --&gt; R5["5. Processing to Collecting, then stop"]</pre>
+      </div>
+      <p class="diagcap">Order is load-bearing: the rollback runs before any deletion decision and for every error variant (AC2); the subtree is collected before anything is freed so all ancestry walks see the pre-deletion tree (AC4); the phase edge is last, so no caller can observe a half-recovered state (AC1).</p>
+    </div>
+  </div>
+</section>
+
+<section id="refcount">
+  <h2>The <code>head_ref_count</code> model &mdash; the review&rsquo;s sharpest edge</h2>
+  <p class="lead">FR19&rsquo;s eviction back-walk decrements <code>head_ref_count</code> along the evicted branch and deletes at 0, stopping at &gt;&nbsp;0. That is only correct if the count is a block&rsquo;s <strong>out-degree toward heads</strong> (a tip counting its own edge) &mdash; which is what the event-(i) maintenance builds. The story&rsquo;s ratified Decision&nbsp;#2 described the recompute as &ldquo;walk each surviving head to its anchor incrementing the blocks it passes&rdquo;, which counts something different.</p>
+  <div class="stack">
+    <div>
+      <div class="mer">
+      <pre class="mermaid">flowchart TD
+  g["g: out-degree 1"] --&gt; a["a: out-degree 2, the fork point"]
+  a --&gt; a2["a2: tip, count 1"]
+  a --&gt; a3["a3: tip, count 1"]</pre>
+      </div>
+      <p class="diagcap">Two heads (<code>a2</code>, <code>a3</code>) both pass through <code>g</code>. The maintained invariant leaves <code>g</code> at <strong>1</strong> &mdash; only one child-edge of <code>g</code> leads toward heads. The head-walk recipe would leave it at <strong>2</strong>, and that inflated count is what stops a later eviction walk one block too early.</p>
+    </div>
+    <div>
+      <div class="callout risk">
+        <div class="h"><span class="ic">&#9888;</span>Why the literal recipe is unsafe, not just different</div>
+        <p>An inflated count <em>below</em> a fork point makes a later eviction walk hit &ldquo;count still &gt; 0&rdquo; one block too early and terminate. The blocks below are then never freed although they were exclusive to the evicted branch &mdash; a bounded-memory leak in the FR19 path whose whole purpose is reclaiming them.</p>
+        <p>The KB is unambiguous and already on the implementation&rsquo;s side: PRD FR19 defines the field as &ldquo;the number of distinct child-edges of this block that lead toward a <code>chain_heads</code> entry (a head-tip counts its own edge), operatively equal to the block&rsquo;s out-degree toward heads&rdquo;, and explicitly records the path-count gloss as inconsistent with the eviction rule (ratified 2026-07-12). So Decision&nbsp;#2 reads as a mis-transcription of the KB, not a new decision.</p>
+        <p><strong>What landed:</strong> still a full recompute from the surviving tree &mdash; three bounded linear passes (zero &rarr; count child edges &rarr; floor tips at 1) &mdash; so it keeps the shared-fork-point immunity Decision&nbsp;#2 was ratified for, while reproducing the invariant exactly. <code>recompute_matches_incremental_maintenance</code> asserts recompute&nbsp;==&nbsp;event-(i) maintenance over a stacked-fork tree, so the equality is a permanent guard rather than an argument in a comment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="api">
+  <h2>API surface</h2>
+  <p class="lead">All four additions are <code>pub(crate)</code>; the public API, the wire format and the config surface are untouched.</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Symbol</th><th>Signature</th><th>Kind</th><th>Owner / FR</th><th>Built here vs. forward</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code class="nw">Blockchain::recover_from_failed_pass</code></td>
+        <td><code>(&amp;mut self, err: ProcessingError, candidate_tip_idx: u32)</code></td>
+        <td><span class="pill add">added</span></td>
+        <td><code>api.rs</code> &middot; <span class="pill fr">FR5</span></td>
+        <td>The whole recovery. Reusable as-is by Story 5.7 (FR59 restart) and Epic 6 (FR23 deep-zone re-derivation) &mdash; same reuse contract as <code>run_processing_pass</code>.</td>
+      </tr>
+      <tr>
+        <td><code class="nw">BlockTable::mark_subtree</code></td>
+        <td><code>(&amp;self, root: u32, out: &amp;mut [u32; MAX_BLOCKS]) -&gt; usize</code></td>
+        <td><span class="pill add">added</span></td>
+        <td><code>blocks.rs</code> &middot; <span class="pill fr">FR18</span></td>
+        <td>Deletion-target discovery only. Pure <code>&amp;self</code>; the caller deletes. No child index built (deliberate RAM decision).</td>
+      </tr>
+      <tr>
+        <td><code class="nw">BlockTable::set_head_ref_count</code></td>
+        <td><code>(&amp;mut self, idx: u32, count: u8) -&gt; bool</code></td>
+        <td><span class="pill add">added</span></td>
+        <td><code>blocks.rs</code> &middot; <span class="pill fr">FR19</span></td>
+        <td>Absolute counterpart of the existing relative <code>adjust_head_ref_count</code>; exists because the recompute needs &ldquo;zero, then re-derive&rdquo;.</td>
+      </tr>
+      <tr>
+        <td><code class="nw">ChainHeadsTable::on_blocks_deleted</code></td>
+        <td><code>&lt;const MAX_BLOCKS&gt;(&amp;mut self, blocks: &amp;mut BlockTable&lt;MAX_BLOCKS&gt;, deleted: &amp;[u32], reattach_idx: u32)</code></td>
+        <td><span class="pill add">added</span></td>
+        <td><code>chain_heads.rs</code> &middot; <span class="pill fr">FR19</span></td>
+        <td>FR19 mutation event (iv), specified since Story 4.4 and driven now. Event (iii) (FR23 chain-switch) stays specified-not-driven for Epic 6.</td>
+      </tr>
+      <tr>
+        <td><code class="nw">ChainHeadsTable::recompute_head_ref_counts</code></td>
+        <td><code>&lt;const MAX_BLOCKS&gt;(blocks: &amp;mut BlockTable&lt;MAX_BLOCKS&gt;)</code></td>
+        <td><span class="pill add">added</span></td>
+        <td><code>chain_heads.rs</code> &middot; <span class="pill fr">FR19</span></td>
+        <td>Private helper, no <code>&amp;self</code> &mdash; the counts are a function of the tree&rsquo;s edges alone.</td>
+      </tr>
+      <tr>
+        <td><code class="nw">Blockchain::receive_block</code></td>
+        <td><em>unchanged signature</em></td>
+        <td><span class="pill mod">modified</span></td>
+        <td><code>api.rs</code> &middot; <span class="pill fr">FR10</span> <span class="pill fr">FR5</span></td>
+        <td>The <code>Err(_)</code> arm delegates instead of inlining four statements. Observable behaviour changes: blocks are now deleted and the tip table follows up.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="trace">
+  <h2>Acceptance criteria &harr; code &harr; test</h2>
+  <p class="lead">The traceability spine. AC11 is the story&rsquo;s own test mandate, so its sub-items appear as the coverage column of the rows above it.</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th style="width:34px">AC</th><th>Requires</th><th>Lives in</th><th>Covered by</th></tr></thead>
+    <tbody>
+      <tr><td class="tnum">1</td><td>One logical step at the single failure seam; a <code>pub(crate)</code>, <code>now</code>-free primitive, not loose statements.</td><td><code>api.rs</code> <code>recover_from_failed_pass</code>; seam at the <code>Err(err)</code> arm</td><td>Structural &mdash; the arm is one call; <code>fr5_recovery_ignores_now</code></td></tr>
+      <tr><td class="tnum">2</td><td>Full unconditional rollback before any deletion decision; spent-bits <em>not</em> re-swept; missing FR34 projections named as forward seams.</td><td><code>api.rs</code> step 1 + doc inventory</td><td><code>fr5_working_set_is_clean_after_recovery</code></td></tr>
+      <tr><td class="tnum">3</td><td><code>Invalid{block_idx}</code> &rarr; that block; all four other variants &rarr; candidate head; <code>ValidationReason</code> never consulted.</td><td><code>api.rs</code> step 2 &mdash; one exhaustive <code>match</code></td><td><code>fr5_non_invalid_error_deletes_only_the_candidate_head</code> (3 variants), <code>fr5_deletes_offender_subtree_and_spares_sibling</code></td></tr>
+      <tr><td class="tnum">4</td><td>Target + every transitive descendant, nothing else; upward walks, no child index, no recursion; collect then delete.</td><td><code>blocks.rs</code> <code>mark_subtree</code></td><td>5 <code>mark_subtree_*</code> unit tests; <code>fr5_deletes_offender_subtree_and_spares_sibling</code></td></tr>
+      <tr><td class="tnum">5</td><td>Bounded: &le; <code>MAX_BLOCKS</code> slots examined, every walk step-bounded; zero storage writes, zero block reads.</td><td><code>blocks.rs</code> <code>mark_subtree</code> (double <code>for</code> bound); no <code>storage</code> reference in the recovery</td><td><code>mark_subtree_of_empty_or_out_of_range_root_is_empty</code>; inspection (no I/O call exists in the path)</td></tr>
+      <tr><td class="tnum">6</td><td>Event (iv) realized: deleted heads&rsquo; entries removed, survivors&rsquo; caches recomputed incl. Connected&rarr;Stored demotion, <code>head_ref_count</code> restored by recompute.</td><td><code>chain_heads.rs</code> <code>on_blocks_deleted</code> + <code>recompute_head_ref_counts</code></td><td><code>event_iv_removes_entry_of_deleted_head</code>, <code>event_iv_demotes_head_that_lost_its_connection</code>, <code>event_iv_recomputes_shared_fork_point_inside_deleted_subtree</code>, <code>recompute_matches_incremental_maintenance</code></td></tr>
+      <tr><td class="tnum">7</td><td><code>active_chain_head_idx</code> cleared iff its target was deleted; untouched otherwise.</td><td><code>api.rs</code> step 4</td><td><code>fr5_clears_active_head_when_its_block_is_deleted</code> (both halves &mdash; the &ldquo;otherwise&rdquo; half is in the seam test)</td></tr>
+      <tr><td class="tnum">8</td><td>Processing&rarr;Collecting last, then stop; re-evaluation via the existing next-admission gate; no loop, no new code.</td><td><code>api.rs</code> step 5 + the doc paragraph forbidding a retry</td><td><code>fr5_seam_reverts_to_collecting_on_invalid_candidate</code> &mdash; asserts <em>both</em> halves: not Ready in-call, Ready on the next admission</td></tr>
+      <tr><td class="tnum">9</td><td>Determinism: no <code>now</code>, no PRNG, slot-index-ordered iteration only.</td><td>whole path; <code>mark_subtree</code> ascending order; demoted head&rsquo;s <code>last_request_timestamp = 0</code> is a constant</td><td><code>fr5_recovery_ignores_now</code></td></tr>
+      <tr><td class="tnum">10</td><td>No new deletion caller; <code>evict_one</code> neither reused nor generalized.</td><td><code>blocks.rs</code> &mdash; <code>delete</code> callers: <code>evict_one</code> (FR19) and the FR5 recovery, nothing else</td><td>Inspection; <code>delete</code>&rsquo;s doc now names FR5 as the second driver</td></tr>
+      <tr><td class="tnum">11</td><td>(a)&ndash;(g) test set on the existing <code>TestChain</code>; extend the Story-5.4 negative-path test rather than adding a parallel one.</td><td>3 <code>mod tests</code> blocks</td><td>17 new tests + 1 extended &mdash; see <a href="#tests">Tests</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="decisions">
+  <h2>Needs confirmation before merge</h2>
+  <p class="lead">No adversarial code review has run yet &mdash; this is the dev-story hand-off. Two implementation choices deviate from the story text and want an explicit yes/no; two KB edits were flagged rather than made, per the story&rsquo;s Task 7.</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Item</th><th>What</th><th>Why it deviates</th><th>State</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="pill risk">deviation</span><br>Decision&nbsp;#2</td>
+        <td><code>head_ref_count</code> restored by an <strong>out-degree</strong> recompute, not by incrementing every block each surviving head walks past.</td>
+        <td>The literal recipe counts paths through a block; the maintained &mdash; and eviction-safe &mdash; invariant is out-degree. They diverge on stacked forks, and an inflated count leaks blocks in a later eviction. KB FR19 already states out-degree.</td>
+        <td><span class="pill warn">confirm</span> pinned by <code>recompute_matches_incremental_maintenance</code></td>
+      </tr>
+      <tr>
+        <td><span class="pill risk">addition</span><br>event (iv)</td>
+        <td>One removed <code>chain_heads</code> entry is <strong>retargeted</strong> to the deleted root&rsquo;s surviving parent (<code>reattach_idx</code>).</td>
+        <td>Story 4.4&rsquo;s event-(iv) spec lists only remove / recompute / demote, but the deletion turns that parent into a childless tip. An unindexed tip is invisible to FR2 selection, FR19 parent recovery <em>and</em> FR19 eviction, so AC8&rsquo;s re-evaluation is unreachable in the delete-the-candidate-head case. FR19 itself requires every tip to be indexed.</td>
+        <td><span class="pill warn">confirm</span> recommend keeping</td>
+      </tr>
+      <tr>
+        <td><span class="pill info">KB</span><br>FR18</td>
+        <td>PRD FR18 still glosses <code>head_ref_count</code> as &ldquo;the number of chain_heads entries whose ancestry path includes this block&rdquo;.</td>
+        <td>Contradicts FR19 two requirements later, which supersedes exactly that wording. This is the sentence Decision&nbsp;#2 appears to have been derived from.</td>
+        <td><span class="pill defer">flagged</span> both mirrors</td>
+      </tr>
+      <tr>
+        <td><span class="pill info">KB</span><br>FR19 (iv) &amp; FR5</td>
+        <td>Event-(iv) enumeration and FR5&rsquo;s closing follow-up sentence omit the tip the deletion <em>creates</em>.</td>
+        <td>FR19&rsquo;s own opening rule requires the table to index every tip, so the requirement text is narrower than the invariant it states.</td>
+        <td><span class="pill defer">flagged</span> both mirrors</td>
+      </tr>
+      <tr>
+        <td><span class="pill ok">fixed</span><br>Story 5.4 test</td>
+        <td><code>fr5_seam_reverts_to_collecting_on_invalid_candidate</code> asserted only the lifecycle phase.</td>
+        <td>It could not distinguish &ldquo;rejected at intake&rdquo; (phase trivially still Collecting) from &ldquo;the FR6 pass ran and failed&rdquo; &mdash; a test that would have passed vacuously.</td>
+        <td><span class="pill ok">strengthened</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout info">
+    <div class="h"><span class="ic">i</span>Recorded as accepted, not open questions</div>
+    <p>Per Decision&nbsp;#1 a node holding a qualifying-but-unvalidated branch waits for the next admission (mitigated by <code>on_tick</code>&rsquo;s FR19 requests, whose responses are admissions). The Connected&rarr;Stored demotion arm of event (iv) is unreachable through FR5 itself &mdash; an FR5 delete-set is child-closed, so a <em>survivor</em> can never lose its connection &mdash; and is kept, unit-tested via a narrower delete-set, because it is what Epic 6&rsquo;s event (iii) will need. Both are in <code>deferred-work.md</code>.</p>
+  </div>
+</section>
+
+<section id="f-api">
+  <h2>Changes by file</h2>
+
+  <div class="filehead">
+    <h3>src/api.rs</h3>
+    <span class="badge"><span class="p">+</span>440<span class="m">/&minus;18</span></span>
+    <span class="pill fr">FR5</span><span class="pill fr">FR10</span>
+  </div>
+  <p class="filerole">Lifecycle policy owner (architecture &sect;4.2). Holds the recovery primitive, the seam that calls it, and the <code>active_chain_head_idx</code> clearing &mdash; the anchor field lives here, so the clearing belongs here rather than in <code>chain_heads.rs</code>.</p>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">modified &middot; the seam</div>
+      <h3>Blockchain::receive_block &mdash; the <code>Err</code> arm</h3>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR5</span><span class="pill fr">FR2</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>The four inline statements Story 5.4 left as a minimal revert become one call, and the error value is now bound (<code>Err(err)</code>) instead of discarded (<code>Err(_)</code>) &mdash; the recovery needs it to identify the offender.</dd>
+        <dt>Why</dt><dd>This is the whole atomicity boundary. Because the arm is the only caller and it returns straight into <code>(outcome, next_call)</code>, &ldquo;at most one full-chain pass per <code>receive_block</code>&rdquo; holds structurally. The FR2 re-evaluation is the gate a few lines above, which every Collecting admission already runs.</dd>
+      </dl>
+    </div>
+    <div class="cap">src/api.rs:1193</div>
+    <div class="code">
+<div class="cl ctx">            match self.run_processing_pass(candidate_tip_idx) {</div>
+<div class="cl ctx">                Ok(()) =&gt; {</div>
+<div class="cl el">    doc/comment context: the FR4 Ready transition arm, unchanged</div>
+<div class="cl ctx">                    self.promote_candidate_active(candidate_tip_idx);</div>
+<div class="cl ctx">                    self.set_lifecycle_phase(LifecyclePhase::Ready);</div>
+<div class="cl ctx">                }</div>
+<div class="cl del" data-tip="The error was discarded, so no offender could be identified &mdash; the deletion was tagged forward to this story.">                Err(_) =&gt; {</div>
+<div class="cl del">                    // FR6 failed (or FR3 could not derive). Discard the partial</div>
+<div class="cl del">                    // working set and take the minimal FR5 phase-revert</div>
+<div class="cl del">                    // (Processing&rarr;Collecting) so the node retries against the tree</div>
+<div class="cl del">                    // on the next admission. `run_processing_pass` already rolled</div>
+<div class="cl del">                    // back any spent-bit it flipped; reset the rest of the working</div>
+<div class="cl del">                    // set here. The **durable deletion** of the offending block</div>
+<div class="cl del">                    // (captured in the `Err`'s `block_idx`) + its transitive</div>
+<div class="cl del">                    // descendants + the chain_heads mutation event (iv) is the</div>
+<div class="cl del">                    // Story 5.5 (FR5) atomic recovery.</div>
+<div class="cl del" data-tip="Rolled back the projection but left the offending blocks in the tree &mdash; the node could re-select and re-fail on the same candidate.">                    self.node_info.reset();</div>
+<div class="cl del">                    self.reset_vote_engine();</div>
+<div class="cl del">                    self.set_lifecycle_phase(LifecyclePhase::Collecting);</div>
+<div class="cl del">                }</div>
+<div class="cl add" data-tip="`err` is now bound and moved into the recovery: `ProcessingError` is not `Copy`, and the recovery consumes it to read `block_idx`.">                Err(err) =&gt; {</div>
+<div class="cl add">                    // FR6 failed (or FR3 could not derive) &rarr; the FR5 atomic</div>
+<div class="cl add">                    // recovery (Story 5.5): discard the working set, delete the</div>
+<div class="cl add">                    // offending block (or the candidate head) with its</div>
+<div class="cl add">                    // descendants, follow up on `chain_heads`, and revert</div>
+<div class="cl add">                    // Processing&rarr;Collecting. Exactly **one** full-chain pass runs</div>
+<div class="cl add">                    // per `receive_block` call &mdash; the re-evaluation happens on the</div>
+<div class="cl add">                    // next admission through the gate above.</div>
+<div class="cl add" data-tip="The single call IS the atomicity boundary &mdash; nothing between it and the arm's close can observe an intermediate state.">                    self.recover_from_failed_pass(err, candidate_tip_idx);</div>
+<div class="cl add">                }</div>
+<div class="cl ctx">            }</div>
+<div class="cl ctx">        }</div>
+<div class="cl ctx">        (outcome, self.next_parent_recovery_call())</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">added &middot; the recovery primitive</div>
+      <h3>Blockchain::recover_from_failed_pass</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR5</span><span class="pill fr">FR34</span><span class="pill fr">FR19</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>The five steps in order: rollback, target selection, subtree collect-then-delete, FR19 event (iv) plus anchor clearing, phase reversion.</dd>
+        <dt>Why</dt><dd>Sits at the end of the Collecting&rarr;Processing attempt. Everything it touches is in-memory: the projection it discards, the tree slots it frees (which <em>is</em> the durable deletion, since <code>blocks[i] &harr; storage_index = i</code>), and the tip table. It therefore cannot fail, has no <code>Result</code>, and needs no <code>now</code>.</dd>
+      </dl>
+      <ul>
+        <li>The <code>match</code> on the error is <strong>exhaustive by variant</strong>, not a <code>_</code> catch-all &mdash; a future <code>ProcessingError</code> variant will fail to compile until someone decides whether it pins a block.</li>
+        <li>A target naming an empty or out-of-range slot degrades to an empty delete-set: the rollback and the reversion still happen, nothing is deleted, nothing panics.</li>
+        <li><code>parent_of_target</code> is read <em>before</em> the deletions &mdash; afterwards the target is gone and its parent link with it.</li>
+        <li>The spent-bit third of the rollback is deliberately absent: <code>run_processing_pass</code> zeroes the marked segment at entry and re-zeroes it on abort, and it is the only place still holding the marked set.</li>
+      </ul>
+      <div class="callout warn">
+        <div class="h"><span class="ic">&#9650;</span>Verify: the 2.4 KB stack claim</div>
+        <p><code>[u32; MAX_BLOCKS]</code> is 2.4 KB at the default <code>MAX_BLOCKS = 600</code>, on a 6 KB task stack (architecture &sect;8). The argument that it does not coexist with <code>run_processing_pass</code>&rsquo;s equally-sized <code>marked</code> buffer rests on that buffer being a local of a function whose frame is released at this seam. Worth a second opinion on whether link-time inlining of the pass into <code>receive_block</code> could keep both alive.</p>
+      </div>
+    </div>
+    <div class="cap">src/api.rs:1237&ndash;1368</div>
+    <div class="code">
+<div class="cl el">    doc-comment, 76 lines: the five steps, the FR34 forward-reset inventory (Epic-7 projections, snake_chain, Story-5.6 FR8 unload), the genesis-not-exempt rule, the no-retry rationale, and the non-shared-candidate reuse constraint</div>
+<div class="cl add" data-tip="pub(crate) and self-contained, so Story 5.7 (FR59 restart) and Epic 6 (FR23 deep zone) reuse it exactly as they reuse run_processing_pass.">    pub(crate) fn recover_from_failed_pass(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add" data-tip="Taken by value: ProcessingError is not Copy, and nothing after this needs it. No `now` parameter &mdash; that is AC9's determinism requirement made structural.">        err: ProcessingError,</div>
+<div class="cl add">        candidate_tip_idx: u32,</div>
+<div class="cl add">    ) {</div>
+<div class="cl add">        // Step 1 &mdash; unconditional working-set rollback (before any deletion</div>
+<div class="cl add">        // decision, and regardless of which deletion path is taken).</div>
+<div class="cl add" data-tip="Balances, public-key mapping, seed sources and the max_known_node_id watermark.">        self.node_info.reset();</div>
+<div class="cl add" data-tip="Accumulated vote including FR37 anti-capture interest, plus the FR38 creator-order projection.">        self.reset_vote_engine();</div>
+<div class="cl add">
+</div>
+<div class="cl add">        // Step 2 &mdash; exact offender, else the candidate-head fallback.</div>
+<div class="cl add">        let target = match err {</div>
+<div class="cl add" data-tip="The only variant that pins a block. The forward walk aborts at the FIRST violation, so block_idx is the earliest offender.">            ProcessingError::Invalid { block_idx, .. } =&gt; block_idx,</div>
+<div class="cl add" data-tip="Exhaustive by variant instead of `_`: a new ProcessingError will not compile until someone decides whether it is exact evidence against a block.">            ProcessingError::MarkOverflow</div>
+<div class="cl add">            | ProcessingError::MissingBlock</div>
+<div class="cl add">            | ProcessingError::StorageRead</div>
+<div class="cl add" data-tip="Vote(_) carries no block index &mdash; this fallback is exactly what makes that accepted Story-5.4 imprecision safe.">            | ProcessingError::Vote(_) =&gt; candidate_tip_idx,</div>
+<div class="cl add">        };</div>
+<div class="cl add">
+</div>
+<div class="cl add">        // Step 3 &mdash; collect the subtree first, then delete, so every ancestry</div>
+<div class="cl add">        // walk runs against the pre-deletion tree. A target naming an</div>
+<div class="cl add">        // empty/out-of-range slot yields an empty set: the rollback and the</div>
+<div class="cl add">        // phase reversion still happen, nothing is deleted, nothing panics.</div>
+<div class="cl add">        //</div>
+<div class="cl add">        // Stack: `[u32; MAX_BLOCKS]` is 2.4 KB at the default `MAX_BLOCKS = 600`</div>
+<div class="cl add">        // on the 6 KB blockchain-task stack. It does not coexist with</div>
+<div class="cl add">        // `run_processing_pass`'s equally-sized `marked` buffer &mdash; that is a local</div>
+<div class="cl add">        // of *that* function, whose frame is already released at this seam. This</div>
+<div class="cl add">        // must be re-checked if the recovery call ever moves inside the pass.</div>
+<div class="cl add" data-tip="Ratified Decision #3: an explicit buffer makes the deletion subtree-bounded BY CONSTRUCTION rather than by argument.">        let mut delete_set = [NONE_REF; MAX_BLOCKS];</div>
+<div class="cl add">        let deleted_count = self.blocks.mark_subtree(target, &amp;mut delete_set);</div>
+<div class="cl add">        // Captured before the deletion: the target's parent survives (the</div>
+<div class="cl add">        // delete-set is closed under the child relation) and becomes a childless</div>
+<div class="cl add">        // tip, which event (iv) re-tracks so the shortened branch stays visible</div>
+<div class="cl add">        // to FR2 / FR19.</div>
+<div class="cl add" data-tip="Read BEFORE the delete loop &mdash; afterwards the target's slot is the empty sentinel and the parent link is gone. NONE_REF when the target is a tree root (e.g. genesis).">        let parent_of_target = self</div>
+<div class="cl add">            .blocks</div>
+<div class="cl add">            .get(target)</div>
+<div class="cl add">            .map_or(NONE_REF, |entry| entry.parent_ref());</div>
+<div class="cl add" data-tip="Slot release IS the durable deletion (blocks[i] &#x27F7; storage_index = i); the bytes are overwritten by the next save_block. No StorageTrait::delete exists or is needed.">        for idx in delete_set.iter().take(deleted_count) {</div>
+<div class="cl add">            self.blocks.delete(*idx);</div>
+<div class="cl add">        }</div>
+<div class="cl add">
+</div>
+<div class="cl add" data-tip="Guard: with nothing deleted there is no tip-table follow-up to do and no anchor to clear &mdash; but steps 1 and 5 still ran.">        if deleted_count &gt; 0 {</div>
+<div class="cl add">            let deleted = &amp;delete_set[..deleted_count];</div>
+<div class="cl add">            // Step 4 &mdash; FR19 event (iv), then the active-anchor placeholder.</div>
+<div class="cl add">            self.chain_heads</div>
+<div class="cl add">                .on_blocks_deleted(&amp;mut self.blocks, deleted, parent_of_target);</div>
+<div class="cl add" data-tip="Not cosmetic: the single-genesis guard keys on active_chain_head_idx != NONE_REF, so a stale value would refuse re-admission of the very genesis this recovery just discarded.">            if deleted.contains(&amp;self.active_chain_head_idx) {</div>
+<div class="cl add">                self.active_chain_head_idx = NONE_REF;</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">
+</div>
+<div class="cl add">        // Step 5 &mdash; revert and stop; the next admission re-evaluates FR2.</div>
+<div class="cl add" data-tip="Guarded edge (debug-asserts legality). Processing&rarr;Collecting is legal; this is the last statement, so recovery provably does not retry in-call.">        self.set_lifecycle_phase(LifecyclePhase::Collecting);</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+</section>
+
+<section id="f-blocks">
+  <div class="filehead">
+    <h3>src/blocks.rs</h3>
+    <span class="badge"><span class="p">+</span>196<span class="m">/&minus;3</span></span>
+    <span class="pill fr">FR18</span><span class="pill fr">FR19</span>
+  </div>
+  <p class="filerole">Block-tree structure owner. Gains the subtree walk (structure, not lifecycle policy &mdash; hence here and not in <code>api.rs</code>) and the absolute ref-count setter. Its <code>delete</code> is unchanged: FR5 reuses the Story-4.4 slot-release pattern verbatim.</p>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">added &middot; deletion-target discovery</div>
+      <h3>BlockTable::mark_subtree</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR5</span><span class="pill fr">FR18</span><span class="pill fr">FR63</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>Writes <code>root</code> plus every occupied slot whose <code>parent_ref</code> chain passes through <code>root</code> into the caller&rsquo;s buffer, in ascending slot order, and returns the count.</dd>
+        <dt>Why</dt><dd><code>parent_ref</code> is the tree&rsquo;s only ancestry link and there is no child index, so descendants are found by walking <em>upward</em> from every candidate slot &mdash; the same bounded-walk pattern as <code>walks_to_active_chain</code> and <code>locate_anchor</code>. Building a child index would cost permanent RAM for a once-per-recovery walk.</dd>
+      </dl>
+      <ul>
+        <li>Pure <code>&amp;self</code>: discovery and deletion are separated so all walks see the pre-deletion tree.</li>
+        <li>Ascending slot order makes the output a pure function of the tree (FR63/NFR18) rather than of iteration accident.</li>
+        <li>The result is <strong>closed under the child relation</strong>: if a survivor&rsquo;s parent were in the set, the survivor&rsquo;s own walk would reach <code>root</code> too &mdash; so deletion can never leave a dangling <code>parent_ref</code>. Several downstream simplifications rest on this.</li>
+      </ul>
+      <div class="callout warn">
+        <div class="h"><span class="ic">&#9650;</span>Verify: both loops are bounded, including under a cyclic <code>parent_ref</code></div>
+        <p>The inner walk is <code>for _ in 0..MAX_BLOCKS</code>, never <code>loop</code>/<code>while</code>. A malformed or cyclic chain exits by exhausting the step count with <code>reaches_root</code> still <code>false</code> &mdash; the block is then simply not deleted. Worth confirming that is the desired fail-safe direction (it errs toward keeping blocks, not deleting them).</p>
+      </div>
+    </div>
+    <div class="cap">src/blocks.rs:678&ndash;732</div>
+    <div class="code">
+<div class="cl el">    doc-comment, 23 lines: no-child-index rationale, the two boundedness reasons, and the child-closure property</div>
+<div class="cl add">    pub(crate) fn mark_subtree(&amp;self, root: u32, out: &amp;mut [u32; MAX_BLOCKS]) -&gt; usize {</div>
+<div class="cl add" data-tip="An empty or out-of-range root yields 0 &mdash; the recovery's no-op deletion path.">        if self.get(root).is_none() {</div>
+<div class="cl add">            return 0;</div>
+<div class="cl add">        }</div>
+<div class="cl add">        let mut count = 0usize;</div>
+<div class="cl add" data-tip="Ascending slot order &mdash; the determinism requirement (FR63): the delete-set is a function of the tree, not of iteration order.">        for slot in 0..MAX_BLOCKS {</div>
+<div class="cl add">            let idx = slot as u32;</div>
+<div class="cl add">            if self.get(idx).is_none() {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add">            let mut current = idx;</div>
+<div class="cl add">            let mut reaches_root = false;</div>
+<div class="cl add" data-tip="Step-bounded, never `loop`: a well-formed chain cannot visit more distinct entries than the table holds, and a cyclic chain exits here rather than spinning.">            for _ in 0..MAX_BLOCKS {</div>
+<div class="cl add" data-tip="Checked before the parent hop, so `root` itself is included in its own subtree.">                if current == root {</div>
+<div class="cl add">                    reaches_root = true;</div>
+<div class="cl add">                    break;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                let Some(entry) = self.get(current) else {</div>
+<div class="cl add">                    break;</div>
+<div class="cl add">                };</div>
+<div class="cl add" data-tip="An unresolved parent ends the walk: a branch awaiting FR19 parent recovery is not a descendant of anything, so it is never swept in.">                if entry.parent_ref == NONE_REF {</div>
+<div class="cl add">                    break;</div>
+<div class="cl add">                }</div>
+<div class="cl add">                current = entry.parent_ref;</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="count &le; occupied slots &le; MAX_BLOCKS, so the fixed-size out buffer cannot overflow.">            if reaches_root {</div>
+<div class="cl add">                out[count] = idx;</div>
+<div class="cl add">                count += 1;</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">        count</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">added &middot; ref-count support</div>
+      <h3>BlockTable::set_head_ref_count</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR19</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>Absolute write of <code>head_ref_count</code> on an already-inserted block; <code>false</code> for an empty or out-of-range slot.</dd>
+        <dt>Why</dt><dd>The recompute needs &ldquo;zero everything, then re-derive&rdquo;; the existing <code>adjust_head_ref_count</code> is relative only, and <code>BlockTable</code> exposes no <code>get_mut</code>, so <code>chain_heads.rs</code> could not reach the entry-level setter. Same structural-not-identity exception as the adjuster: the count is derived bookkeeping, while hash / sequence / <code>parent_ref</code> stay immutable.</dd>
+      </dl>
+    </div>
+    <div class="cap">src/blocks.rs:659&ndash;676</div>
+    <div class="code">
+<div class="cl el">    doc-comment, 9 lines: counterpart-of-adjust rationale and why the recompute needs an absolute write</div>
+<div class="cl add">    pub(crate) fn set_head_ref_count(&amp;mut self, idx: u32, count: u8) -&gt; bool {</div>
+<div class="cl add">        match self.blocks.get_mut(idx as usize) {</div>
+<div class="cl add" data-tip="Empty slots are skipped rather than written, mirroring set_status / set_on_active_chain; the bool lets a caller detect a miss.">            Some(entry) if !entry.is_empty_slot() =&gt; {</div>
+<div class="cl add">                entry.head_ref_count = count;</div>
+<div class="cl add">                true</div>
+<div class="cl add">            }</div>
+<div class="cl add">            _ =&gt; false,</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">modified &middot; documentation only</div>
+      <h3>BlockEntry::head_ref_count &mdash; doc gloss corrected</h3>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR19</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>The field&rsquo;s doc carried the superseded path-count gloss. It now states the ratified out-degree definition.</dd>
+        <dt>Why</dt><dd>This is the exact sentence that Decision&nbsp;#2&rsquo;s recompute recipe reads as derived from &mdash; it survives in PRD FR18 too (flagged, not edited). Leaving it in the source next to a recompute that implements the other definition would be an invitation to &ldquo;fix&rdquo; the recompute.</dd>
+      </dl>
+    </div>
+    <div class="cap">src/blocks.rs:227</div>
+    <div class="code">
+<div class="cl del" data-tip="A path-count. FR19 records this reading as inconsistent with its own eviction rule.">    /// FR19 shared-ancestry reference count (number of `chain_heads` entries</div>
+<div class="cl del">    /// whose ancestry path includes this block).</div>
+<div class="cl add">    /// FR19 shared-ancestry reference count: the number of distinct child-edges</div>
+<div class="cl add">    /// of this block that lead toward a `chain_heads` entry &mdash; a tip counts its</div>
+<div class="cl add">    /// own edge &mdash; i.e. the block's out-degree toward heads (PRD FR19, ratified</div>
+<div class="cl add">    /// 2026-07-12; *not* a path-count of "how many heads' ancestry passes</div>
+<div class="cl add">    /// through this block", which the eviction back-walk cannot use &mdash; see the</div>
+<div class="cl add">    /// `chain_heads` module doc).</div>
+<div class="cl ctx">    pub(crate) fn head_ref_count(&amp;self) -&gt; u8 {</div>
+<div class="cl ctx">        self.head_ref_count</div>
+<div class="cl ctx">    }</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">modified &middot; documentation only</div>
+      <h3>BlockTable::delete &mdash; FR5 named as the second driver</h3>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR5</span><span class="pill fr">FR19</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>The deletion-boundary enumeration in the doc now records FR5 recovery as the second authorized driver, with FR57 still ahead in Epic 9. The body is untouched.</dd>
+        <dt>Why</dt><dd>AC10&rsquo;s invariant is that durable deletion stays bounded to an enumerated set of drivers. Keeping that enumeration on the function every driver must go through is what makes a future unauthorized caller conspicuous.</dd>
+      </dl>
+    </div>
+    <div class="cap">src/blocks.rs:734</div>
+    <div class="code">
+<div class="cl ctx">    /// **first** deletion path (Story 4.1 deferred it here) &mdash; an authorized</div>
+<div class="cl del">    /// removal complementing FR16/FR17 (FR5/FR57 later). Because</div>
+<div class="cl add">    /// removal complementing FR16/FR17 (the FR5 recovery is the second driver,</div>
+<div class="cl add">    /// Story 5.5; FR57 capacity pressure comes with Epic 9). Because</div>
+<div class="cl ctx">    /// `blocks[i] &#x27F7; storage_index = i`, freeing the slot releases `storage_index</div>
+<div class="cl ctx">    /// = idx` for reuse; the durable bytes are overwritten by the next</div>
+    </div>
+  </div>
+</section>
+
+<section id="f-heads">
+  <div class="filehead">
+    <h3>src/chain_heads.rs</h3>
+    <span class="badge"><span class="p">+</span>417<span class="m">/&minus;10</span></span>
+    <span class="pill fr">FR19</span><span class="pill fr">FR20</span>
+  </div>
+  <p class="filerole">FR19 tip-table owner; every <code>ChainHeadEntry</code> field stays private to it, which is why the driver lives here and takes <code>blocks</code> as a parameter rather than <code>api.rs</code> reaching into head entries. Event (iv) moves from a specification comment to an implementation; event (iii) (FR23) stays specified for Epic 6.</p>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">modified &middot; specification &rarr; implementation</div>
+      <h3>Events (iii)/(iv) comment block</h3>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR19</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>The event-(iv) paragraph is replaced by the real driver below it; the event-(iii) paragraph stays, now under its own heading, and the module doc records that (iv) is driven.</dd>
+        <dt>Why</dt><dd>Keeps the &ldquo;specified but not driven&rdquo; ledger honest. The removed text became this story&rsquo;s doc-comment, so the intent is preserved rather than deleted.</dd>
+      </dl>
+    </div>
+    <div class="cap">src/chain_heads.rs:611</div>
+    <div class="code">
+<div class="cl del">    // -- Events (iii)/(iv): specified, not driven (AC8) -----------------------</div>
+<div class="cl add">    // -- Event (iii): specified, not driven (Story 4.4 AC8) -------------------</div>
+<div class="cl ctx">    //</div>
+<div class="cl ctx">    // (iii) FR23 chain-switch reconciliation (Epic 6): on an active-chain switch</div>
+<div class="cl el">    six unchanged lines describing event (iii)</div>
+<div class="cl ctx">    //       `head_ref_count` is unaffected (structural). Driver owned by Epic 6.</div>
+<div class="cl del" data-tip="This is the contract the driver below now implements &mdash; plus the new-tip clause it turned out to be missing.">    // (iv)  FR5 atomic recovery deletion (Epic 5): a chain_heads entry whose head</div>
+<div class="cl del">    //       is deleted is removed; survivors whose ancestry passed through a</div>
+<div class="cl del">    //       deleted block have caches recomputed; a Connected head that loses its</div>
+<div class="cl del">    //       connection demotes to Stored. Driver owned by Epic 5.</div>
+<div class="cl add">
+</div>
+<div class="cl add">    // -- FR19 mutation event (iv): block deletion (Story 5.5) -----------------</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">added &middot; FR19 mutation event (iv)</div>
+      <h3>ChainHeadsTable::on_blocks_deleted</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR19</span><span class="pill fr">FR5</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>Three phases over the tip table after blocks were freed: (a) remove &mdash; or retarget &mdash; entries whose head is gone, (b) recompute every survivor&rsquo;s caches, (c) restore the ref-counts.</dd>
+        <dt>Why</dt><dd>Called only from the FR5 recovery today, after the deletions, so every walk here sees the post-deletion tree. It is the piece that keeps the tip table a faithful index of the block-tree&rsquo;s tips, which FR2 selection, FR19 parent recovery and FR19 eviction all read.</dd>
+      </dl>
+      <ul>
+        <li>(b) uses the existing private <code>recompute_caches</code> &mdash; no parallel head-classification logic. That helper already implements the Connected&rarr;Stored demotion and the <code>last_request_timestamp = 0</code> reset FR5 asks for.</li>
+        <li><code>NONE_REF</code> + a zero hash disable the &ldquo;tail-point is the just-processed block&rdquo; shortcut: there is no just-processed block here, and reading the hash from storage is forbidden (AC5). The fallback keeps a sibling&rsquo;s cached hash, or the entry&rsquo;s own.</li>
+        <li>Under an FR5 delete-set (child-closed) no survivor&rsquo;s ancestry changes, so (b) is idempotent for today&rsquo;s caller; it is kept because it is what makes the event correct for any authorized delete-set, and Epic 6&rsquo;s event (iii) will need the same arm.</li>
+      </ul>
+      <div class="callout risk">
+        <div class="h"><span class="ic">&#9888;</span>Verify: the retarget is the addition beyond spec</div>
+        <p>The <code>reattach_idx</code> branch is not in Story 4.4&rsquo;s event-(iv) text. It exists because the deletion creates a childless tip that would otherwise be indexed nowhere &mdash; making the shortened branch unselectable by FR2, unreachable by parent recovery, and unreclaimable by eviction. Check the three guards: parent present, no other children, no existing entry. Note that a retarget keeps the branch&rsquo;s <code>missing_parent_hash</code> and recovery schedule, which is why no storage read is needed.</p>
+      </div>
+    </div>
+    <div class="cap">src/chain_heads.rs:622&ndash;721</div>
+    <div class="code">
+<div class="cl el">    doc-comment, 50 lines: the (a)/(b)/(c) contract, the determinism and no-I/O properties, the reattach rationale, the &quot;addition to the specification&quot; note, and the child-closure remark</div>
+<div class="cl add">    pub(crate) fn on_blocks_deleted&lt;const MAX_BLOCKS: usize&gt;(</div>
+<div class="cl add">        &amp;mut self,</div>
+<div class="cl add">        blocks: &amp;mut BlockTable&lt;MAX_BLOCKS&gt;,</div>
+<div class="cl add" data-tip="The deleted indices, passed explicitly rather than inferred from now-empty slots &mdash; that would conflate an FR5 deletion with pre-existing corruption.">        deleted: &amp;[u32],</div>
+<div class="cl add" data-tip="The deleted subtree root's surviving parent, or NONE_REF. The caller reads it before the deletions.">        reattach_idx: u32,</div>
+<div class="cl add">    ) {</div>
+<div class="cl add">        // Is the deleted root's parent now a childless, untracked tip?</div>
+<div class="cl add" data-tip="Three guards, all required: the parent must still exist, must not already have an entry, and must have no remaining children (otherwise it is interior, and its other branches carry their own entries).">        let reattach = blocks.get(reattach_idx).is_some()</div>
+<div class="cl add">            &amp;&amp; self.slot_of_head(reattach_idx).is_none()</div>
+<div class="cl add" data-tip="One linear scan for a surviving child edge &mdash; cheaper and clearer than consulting ref-counts, which phase (c) is about to rebuild anyway.">            &amp;&amp; !(0..MAX_BLOCKS).any(|i| {</div>
+<div class="cl add">                blocks</div>
+<div class="cl add">                    .get(i as u32)</div>
+<div class="cl add">                    .is_some_and(|e| e.parent_ref() == reattach_idx)</div>
+<div class="cl add">            });</div>
+<div class="cl add">        let mut reattached = false;</div>
+<div class="cl add">
+</div>
+<div class="cl add">        // (a) Remove the entries whose head block is gone &mdash; retargeting the</div>
+<div class="cl add">        // first of them to the new tip when there is one.</div>
+<div class="cl add">        for slot in 0..MAX_BRANCH_COUNT {</div>
+<div class="cl add">            if self.heads[slot].is_empty() {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Membership in the deleted set, not `blocks.get(head_idx).is_none()`: an entry pointing at an already-absent block is a different (corruption) case and is left to the cache recompute.">            if !deleted.contains(&amp;self.heads[slot].head_idx) {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="Exactly ONE entry is retargeted: several deleted heads can share the same surviving parent, and duplicating it would double-count the branch in ref-counts and eviction.">            if reattach &amp;&amp; !reattached {</div>
+<div class="cl add" data-tip="Only head_idx is rewritten &mdash; missing_parent_hash, last_request_timestamp and arrival_timestamp stay valid because it is the same branch, just a shallower tip.">                self.heads[slot].head_idx = reattach_idx;</div>
+<div class="cl add">                reattached = true;</div>
+<div class="cl add">            } else {</div>
+<div class="cl add">                self.heads[slot] = ChainHeadEntry::new_empty();</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">
+</div>
+<div class="cl add">        // (b) Recompute the survivors' caches. There is no just-processed block</div>
+<div class="cl add">        // on this path, so the `anchor_block_idx` shortcut is disabled with</div>
+<div class="cl add">        // `NONE_REF` + a zero hash: `recompute_caches` then falls back to a</div>
+<div class="cl add">        // sibling head's cached missing-parent hash for the same tail-point, or</div>
+<div class="cl add">        // retains the entry's current one. Reading the hash from durable</div>
+<div class="cl add">        // storage instead is deliberately not done &mdash; FR5 recovery performs zero</div>
+<div class="cl add">        // block reads.</div>
+<div class="cl add">        for slot in 0..MAX_BRANCH_COUNT {</div>
+<div class="cl add">            if self.heads[slot].is_empty() {</div>
+<div class="cl add">                continue;</div>
+<div class="cl add">            }</div>
+<div class="cl add" data-tip="The existing private helper: it classifies Connected vs Stored, repopulates the tail/connection cache, and zeroes last_request_timestamp on a Connected classification. No parallel implementation was added.">            self.recompute_caches(slot, blocks, NONE_REF, &amp;[0u8; 32]);</div>
+<div class="cl add">        }</div>
+<div class="cl add">
+</div>
+<div class="cl add">        // (c) Restore the FR19 structural ref-counts.</div>
+<div class="cl add" data-tip="Associated function, not a method: the counts come from the tree's edges alone.">        Self::recompute_head_ref_counts(blocks);</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">added &middot; the deviation</div>
+      <h3>ChainHeadsTable::recompute_head_ref_counts</h3>
+      <div class="tags"><span class="pill add">add</span><span class="pill fr">FR19</span><span class="pill risk">deviates from Decision #2</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>Three bounded linear passes over the block table: zero every count, add one per surviving child edge, then floor tips at 1.</dd>
+        <dt>Why</dt><dd>A recompute (rather than per-branch <code>-1</code> unwinding) because an FR5 deletion can remove several branches at once and heads may share fork points <em>inside</em> the deleted subtree &mdash; the case incremental unwinding gets subtly wrong. This is what ratified Decision&nbsp;#2 was for; only the formula differs, and it is the formula the KB specifies.</dd>
+      </dl>
+      <ul>
+        <li>Linear, not the nested per-head walk the decision described: no ~24k-hop worst case, and no dependency on the head set at all.</li>
+        <li>The tip floor reproduces event (i)&rsquo;s &ldquo;a new block gets 1&rdquo;, including for a tip the bounded table never tracked.</li>
+        <li><code>u8</code> saturation behaviour is unchanged from <code>adjust_head_ref_count</code> &mdash; no new overflow surface.</li>
+      </ul>
+      <div class="callout risk">
+        <div class="h"><span class="ic">&#9888;</span>Verify: the equality test, not the prose</div>
+        <p>The claim &ldquo;this recompute <em>is</em> the maintained invariant&rdquo; is checked by <code>recompute_matches_incremental_maintenance</code>, which builds a stacked-fork tree through the real event-(i) path, snapshots every count, runs the recompute, and asserts nothing moved. If that test can be made to fail, the deviation is wrong &mdash; that is the fastest way to review this card.</p>
+      </div>
+    </div>
+    <div class="cap">src/chain_heads.rs:723&ndash;774</div>
+    <div class="code">
+<div class="cl el">    doc-comment, 32 lines: the out-degree definition, why it is what event (i) builds and what eviction needs, and the explicit deviation note naming the stacked-fork counter-example</div>
+<div class="cl add">    fn recompute_head_ref_counts&lt;const MAX_BLOCKS: usize&gt;(blocks: &amp;mut BlockTable&lt;MAX_BLOCKS&gt;) {</div>
+<div class="cl add" data-tip="Pass 1 &mdash; zero. Empty slots are no-ops, so this needs no occupancy test.">        for idx in 0..MAX_BLOCKS {</div>
+<div class="cl add">            blocks.set_head_ref_count(idx as u32, 0);</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="Pass 2 &mdash; one increment per surviving child edge. This is the out-degree, evaluated directly from the post-deletion tree.">        for idx in 0..MAX_BLOCKS {</div>
+<div class="cl add">            let parent = match blocks.get(idx as u32) {</div>
+<div class="cl add">                Some(entry) =&gt; entry.parent_ref(),</div>
+<div class="cl add">                None =&gt; continue,</div>
+<div class="cl add">            };</div>
+<div class="cl add" data-tip="An unresolved parent contributes no edge &mdash; a Stored branch's tail-point has no parent in the tree to credit.">            if parent != NONE_REF {</div>
+<div class="cl add">                blocks.adjust_head_ref_count(parent, 1);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add" data-tip="Pass 3 &mdash; a tip (out-degree 0) counts 1 for its own branch, reproducing event (i)'s 'a new block gets 1'. Without this every tip would be instantly evictable.">        for idx in 0..MAX_BLOCKS {</div>
+<div class="cl add">            if blocks.head_ref_count(idx as u32) == Some(0) {</div>
+<div class="cl add">                blocks.set_head_ref_count(idx as u32, 1);</div>
+<div class="cl add">            }</div>
+<div class="cl add">        }</div>
+<div class="cl add">    }</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div class="kicker">modified &middot; module documentation</div>
+      <h3>Module doc &mdash; the branch-count key decision</h3>
+      <div class="tags"><span class="pill mod">mod</span><span class="pill fr">FR19</span></div>
+    </div>
+    <div class="expl">
+      <dl>
+        <dt>What</dt><dd>The definition sentence is restated in the KB&rsquo;s child-edge terms, with the stacked-fork counter-example inline, and the &ldquo;event (iv) is driven&rdquo; status updated.</dd>
+        <dt>Why</dt><dd>The previous phrasing (&ldquo;branches that pass through <code>b</code>&rdquo;, with &ldquo;out-degree&rdquo; only as a parenthetical) is readable two ways, and a future story reading it the wrong way would reintroduce exactly the eviction bug this module&rsquo;s key-decision note exists to prevent.</dd>
+      </dl>
+    </div>
+    <div class="cap">src/chain_heads.rs:16&ndash;25</div>
+    <div class="code">
+<div class="cl del" data-tip="Ambiguous: 'pass through' reads as a path-count, and the corrective parenthetical is easy to skim past.">//! `head_ref_count[b]` is the number of **distinct head-bearing branches that</div>
+<div class="cl del">//! pass through `b`** (its out-degree toward heads), NOT the number of heads in</div>
+<div class="cl del">//! `b`'s subtree. Under the branch-count model the eviction walk decrements the</div>
+<div class="cl add">//! `head_ref_count[b]` is the number of **distinct child-edges of `b` that lead</div>
+<div class="cl add">//! toward a head** &mdash; a tip counts its own edge &mdash; i.e. `b`'s out-degree toward</div>
+<div class="cl add">//! heads (PRD FR19's ratified wording), NOT the number of heads in `b`'s subtree</div>
+<div class="cl add">//! and NOT a path-count of the heads whose ancestry passes through `b`</div>
+<div class="cl add" data-tip="The counter-example is now in the definition itself, so the two readings cannot be confused.">//! (`g &larr; a &larr; {a2, a3}` leaves `g` at 1, not 2: only one child-edge of `g` leads</div>
+<div class="cl add">//! toward heads). Under the branch-count model the eviction walk decrements the</div>
+<div class="cl ctx">//! evicted head's branch and stops at the first block still shared by another</div>
+<div class="cl ctx">//! branch &mdash; exactly FR19's "stop at count &gt; 0." Maintenance:</div>
+    </div>
+  </div>
+</section>
+
+<section id="tests">
+  <h2>Tests</h2>
+  <p class="lead">17 added, 1 strengthened; 149 &rarr; 166. Unit tests sit in the owning module (cheaper and sharper than driving tree shapes through <code>api.rs</code>); the integration cases use the existing <code>TestChain</code> (<code>MAX_BLOCKS = 16</code>, <code>MAX_BRANCH_COUNT = 4</code>) per ratified Decision&nbsp;#5.</p>
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Test</th><th>Asserts</th><th>AC</th></tr></thead>
+    <tbody>
+      <tr><td colspan="3" style="background:var(--surface2);font-weight:700;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)">blocks.rs &middot; 6 new</td></tr>
+      <tr><td><code>mark_subtree_root_only_when_childless</code></td><td>A childless root marks exactly itself.</td><td class="tnum">4</td></tr>
+      <tr><td><code>mark_subtree_covers_linear_descendants</code></td><td>Root + transitive descendant, in ascending slot order; the root&rsquo;s own ancestor is never marked.</td><td class="tnum">4, 9</td></tr>
+      <tr><td><code>mark_subtree_leaves_sibling_subtree_untouched</code></td><td>Only the target arm of a fork; and marking the tree root returns the whole closed set.</td><td class="tnum">4</td></tr>
+      <tr><td><code>mark_subtree_of_empty_or_out_of_range_root_is_empty</code></td><td>Unoccupied slot, <code>NONE_REF</code>, and an already-deleted root all mark nothing; an orphaned child is still its own subtree root.</td><td class="tnum">3, 5</td></tr>
+      <tr><td><code>mark_subtree_excludes_unresolved_branches</code></td><td>A <code>parent_ref == NONE_REF</code> orphan is not swept in with the subtree.</td><td class="tnum">4</td></tr>
+      <tr><td><code>set_head_ref_count_writes_absolute_value</code></td><td>Absolute writes incl. 0; empty and out-of-range slots return <code>false</code> and are not written.</td><td class="tnum">6</td></tr>
+      <tr><td colspan="3" style="background:var(--surface2);font-weight:700;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)">chain_heads.rs &middot; 6 new</td></tr>
+      <tr><td><code>event_iv_removes_entry_of_deleted_head</code></td><td>The deleted branch&rsquo;s entry is gone, the sibling&rsquo;s survives untouched, and the fork point drops from 2 branches to 1.</td><td class="tnum">6</td></tr>
+      <tr><td><code>event_iv_demotes_head_that_lost_its_connection</code></td><td>Connected&rarr;Stored with <code>last_request_timestamp == 0</code> and the head itself as the new tail-point; an unrelated head keeps its tail, hash and schedule.</td><td class="tnum">6</td></tr>
+      <tr><td><code>recompute_matches_incremental_maintenance</code></td><td>Over a stacked-fork tree built through event (i), the recompute reproduces every count exactly &mdash; with no deletion involved. <strong>The guard on the Decision-#2 deviation.</strong></td><td class="tnum">6</td></tr>
+      <tr><td><code>event_iv_recomputes_shared_fork_point_inside_deleted_subtree</code></td><td>Two deleted heads sharing a fork point inside the deleted subtree cost their common ancestor exactly one branch, not two.</td><td class="tnum">6</td></tr>
+      <tr><td><code>event_iv_retargets_entry_to_the_new_tip</code></td><td>Deleting a tip retargets the entry to its parent, preserving tail-point, missing-parent hash and <code>last_request_timestamp</code>; the scheduler still targets the right missing parent.</td><td class="tnum">6</td></tr>
+      <tr><td><code>event_iv_does_not_retarget_a_parent_with_other_children</code></td><td>A parent that still has children gets no entry of its own.</td><td class="tnum">6</td></tr>
+      <tr><td colspan="3" style="background:var(--surface2);font-weight:700;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)">api.rs &middot; 5 new + 1 strengthened</td></tr>
+      <tr><td><code>fr5_deletes_offender_subtree_and_spares_sibling</code></td><td>An <code>Invalid</code> failure deletes the offender and its descendant, spares the ancestor and the sibling subtree, leaves only the sibling tracked, and ends in Collecting.</td><td class="tnum">11(a)</td></tr>
+      <tr><td><code>fr5_non_invalid_error_deletes_only_the_candidate_head</code></td><td>For <code>StorageRead</code>, <code>MissingBlock</code> and <code>MarkOverflow</code> alike: exactly one block deleted and the shortened branch still tracked at its new tip.</td><td class="tnum">11(b)</td></tr>
+      <tr><td><code>fr5_working_set_is_clean_after_recovery</code></td><td>Through the real <code>run_processing_pass</code>&rarr;recover pair: the aborted pass leaves derived state behind, and after recovery roster, balances, key mapping, watermark, accumulated vote and every surviving spent-bit are at baseline.</td><td class="tnum">11(c)</td></tr>
+      <tr><td><code>fr5_clears_active_head_when_its_block_is_deleted</code></td><td>Deleting the anchor&rsquo;s block clears <code>active_chain_head_idx</code>, empties the tip table &mdash; and a genesis can then be re-admitted.</td><td class="tnum">11(d), 11(e)</td></tr>
+      <tr><td><code>fr5_recovery_ignores_now</code></td><td>Two wall-clocks, identical deleted count, tip count, anchor and phase.</td><td class="tnum">11(g)</td></tr>
+      <tr><td><code>fr5_seam_reverts_to_collecting_on_invalid_candidate</code> <span class="pill mod">extended</span></td><td>Each admission&rsquo;s outcome (so the seam is not vacuously reached), phase Collecting, working set clean, offender deleted, genesis surviving, anchor unchanged &mdash; then <strong>Ready on the next admission</strong>, which is AC8&rsquo;s re-evaluation half.</td><td class="tnum">11(f), 8</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout info">
+    <div class="h"><span class="ic">i</span>Gate results</div>
+    <p><code>cargo test</code> 166 passed / 0 failed &middot; <code>cargo fmt --check</code> clean &middot; <code>cargo clippy --all-targets</code> &rarr; the 1 pre-existing <code>new_without_default</code> on <code>FixedChainConfig</code>, 0 new &middot; <code>cargo build --release</code> ok &middot; <code>cargo tree -e normal | grep -iE 'embassy|alloc'</code> empty &middot; Miri: <code>blocks::</code> 21, <code>chain_heads::</code> 23, <code>lifecycle::</code> 2, <code>init_in_place</code> 2 (module-scoped &mdash; a whole-suite Miri run does not finish in usable time on this crypto-heavy suite).</p>
+  </div>
+</section>
+
+<section id="checklist">
+  <h2>Reviewer checklist</h2>
+  <p class="lead">The things this story specifically needs a human to confirm. Ticking is session-local.</p>
+  <div class="panel pad">
+  <ul class="chk">
+    <li><input type="checkbox" id="c1"><label for="c1"><b>The <code>head_ref_count</code> deviation.</b><span class="why">Confirm out-degree is the invariant (PRD FR19 wording), and that <code>recompute_matches_incremental_maintenance</code> really pins it &mdash; try to break that test.</span></label></li>
+    <li><input type="checkbox" id="c2"><label for="c2"><b>The event-(iv) retarget.</b><span class="why">Accept or reject the addition. If rejected, the accepted consequence is a permanently unselectable, unreclaimable shortened branch after every head-fallback deletion.</span></label></li>
+    <li><input type="checkbox" id="c3"><label for="c3"><b>Delete-set closure.</b><span class="why">Satisfy yourself that <code>mark_subtree</code>&rsquo;s output is child-closed, since the no-dangling-<code>parent_ref</code> and idempotent-cache-recompute arguments both rest on it.</span></label></li>
+    <li><input type="checkbox" id="c4"><label for="c4"><b>The 2.4 KB delete-set buffer.</b><span class="why">Check the frame-disjointness claim against <code>run_processing_pass</code>&rsquo;s <code>marked</code> buffer, including under release inlining.</span></label></li>
+    <li><input type="checkbox" id="c5"><label for="c5"><b>Genesis deletion is intended.</b><span class="why">An <code>Invalid</code> pinned at block #0 deletes the genesis pair and clears the anchor. Confirm that &ldquo;forward progress&rdquo; reading, and that FR69&rsquo;s trust anchor makes it a real-evidence event.</span></label></li>
+    <li><input type="checkbox" id="c6"><label for="c6"><b>No retry is the requirement.</b><span class="why">Verify nothing loops: one pass per <code>receive_block</code>, and the re-evaluation is the pre-existing gate. The doc-comment forbidding a retry is deliberate.</span></label></li>
+    <li><input type="checkbox" id="c7"><label for="c7"><b>Determinism.</b><span class="why">No <code>now</code>, no PRNG, no iteration order that depends on anything but slot index &mdash; including the demoted head&rsquo;s constant <code>last_request_timestamp = 0</code>.</span></label></li>
+    <li><input type="checkbox" id="c8"><label for="c8"><b>The two KB edits.</b><span class="why">PRD FR18&rsquo;s stale gloss and FR19 (iv)/FR5&rsquo;s missing new-tip clause, in both <code>moonblokz-info</code> and the BMAD planning mirror.</span></label></li>
+    <li><input type="checkbox" id="c9"><label for="c9"><b>Deletion boundary intact.</b><span class="why"><code>BlockTable::delete</code> still has exactly two callers: FR19 <code>evict_one</code> and this recovery. <code>evict_one</code> was not reused or generalized (it walks the other direction).</span></label></li>
+  </ul>
+  </div>
+</section>
+
+<div class="foot">
+  MoonBlokz &middot; Story 5.5 review companion &middot; generated from <code>29d4aac..ee121ea</code> on branch <code>story-5-5-atomic-recovery</code> (draft PR #10) &middot; 3 files, +1053/&minus;31.<br>
+  Every <code>+</code>/<code>&minus;</code> line shown is verbatim from the diff; <code>&ctdot;</code> marks an elided doc-comment.
+</div>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+  var map = {};
+  links.forEach(function(a){ var id=a.getAttribute('href').slice(1); if(id) map[id]=a; });
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(l){ l.classList.remove('active'); });
+        var a = map[e.target.id];
+        if(a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin:'-10% 0px -80% 0px' });
+  Array.prototype.forEach.call(document.querySelectorAll('section[id]'), function(s){ obs.observe(s); });
+
+  var tip = document.getElementById('tip');
+  document.addEventListener('mouseover', function(e){
+    var t = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if(!t) return;
+    tip.textContent = t.getAttribute('data-tip');
+    tip.classList.add('on');
+    place(e);
+  });
+  document.addEventListener('mousemove', function(e){ if(tip.classList.contains('on')) place(e); });
+  document.addEventListener('mouseout', function(e){
+    var t = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if(t) tip.classList.remove('on');
+  });
+  function place(e){
+    var pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    var x = e.clientX + pad, y = e.clientY + pad;
+    if(x + w > window.innerWidth - 8) x = e.clientX - w - pad;
+    if(y + h > window.innerHeight - 8) y = e.clientY - h - pad;
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = Math.max(8, y) + 'px';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chk input'), function(cb){
+    cb.addEventListener('change', function(){
+      var lab = document.querySelector('label[for="' + cb.id + '"]');
+      if(lab) lab.classList.toggle('done', cb.checked);
+    });
+  });
+})();
+</script>
+
+<script type="module">
+// Mermaid is loaded from a CDN because this page is a local working-directory
+// file, not a published artifact. Diagram colours are read from the page's own
+// CSS custom properties, so the charts match the surrounding design and follow
+// a theme change; the source of each diagram stays in its own block so a re-render
+// after a theme switch has something to render from.
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const root = document.documentElement;
+const blocks = [...document.querySelectorAll('pre.mermaid')].map(pre => {
+  const mount = document.createElement('div');
+  pre.parentNode.insertBefore(mount, pre);
+  return { src: pre.textContent, pre, mount };
+});
+const tok = n => getComputedStyle(root).getPropertyValue(n).trim();
+let seq = 0;
+async function draw() {
+  const dark = root.getAttribute('data-theme') === 'dark'
+    || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme:dark)').matches);
+  mermaid.initialize({
+    startOnLoad: false, securityLevel: 'strict', theme: 'base', darkMode: dark,
+    flowchart: { useMaxWidth: true, curve: 'basis', padding: 12, wrappingWidth: 520,
+                 rankSpacing: 38, nodeSpacing: 34 },
+    themeVariables: {
+      background: tok('--surface'), mainBkg: tok('--surface2'), primaryColor: tok('--surface2'),
+      primaryTextColor: tok('--ink'), textColor: tok('--ink'), nodeTextColor: tok('--ink'),
+      lineColor: tok('--muted'), primaryBorderColor: tok('--border'), nodeBorder: tok('--border'),
+      edgeLabelBackground: tok('--surface'), fontSize: '15px', fontFamily: tok('--ui')
+    },
+    themeCSS: '.node rect, .node polygon { stroke-width: 1.5px; } .arrowheadPath { fill: '
+              + tok('--muted') + '; }'
+  });
+  for (const b of blocks) {
+    try {
+      const { svg } = await mermaid.render('mmd-' + (seq++), b.src);
+      b.mount.innerHTML = svg;
+      b.pre.classList.add('rendered');
+    } catch (e) {
+      // Leave the source visible: a silent blank box would read as a design choice.
+      b.mount.innerHTML = '';
+      b.pre.classList.remove('rendered');
+    }
+  }
+}
+draw();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', draw);
+new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+</script>

@@ -1,0 +1,635 @@
+# Story 11.5 create-story trial (2026-12-27), scratch copies of blockchain 57c1135 and node-rp2040 fb98bee.
+# Part 1: moonblokz-blockchain. Part 2: the replay program 'parity' (host and QEMU mps2-an385).
+# Two controls: 'self.t_accept = now as usize as u64' (api/schedule.rs) and '... as usize as u64' on the balance (api/query.rs).
+diff --git a/src/api/outcomes.rs b/src/api/outcomes.rs
+index e65bf07..e13756d 100644
+--- a/src/api/outcomes.rs
++++ b/src/api/outcomes.rs
+@@ -100,7 +100,7 @@ pub struct GenesisBlocks {
+ ///
+ /// Story 5.1 realized the empty-storage (fresh-join) outcome; Story 5.10 (FR59)
+ /// added the restart-from-durable-blocks arms below.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum InitOutcome {
+     /// Storage held no blocks (fresh join): the node stays in `Collecting` as a
+@@ -125,7 +125,7 @@ pub enum InitOutcome {
+ 
+ /// Why an FR59 restart refused the durable store (architecture §3.6: a failed
+ /// precondition is a `Rejected` outcome, never a panic).
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum RestartRejectReason {
+     /// Durable blocks are present but the control plane could not be read, so the
+@@ -150,7 +150,7 @@ pub enum RestartRejectReason {
+ /// [`Blockchain::receive_transaction`]: exactly one per call, derived from the
+ /// active chain at the head and independent of transport origin. A status
+ /// only (FR10's minimal response).
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum ReceiveTransactionOutcome {
+     /// FR1 — the module is not in `Ready`, or left it during this call
+@@ -176,7 +176,7 @@ pub enum ReceiveTransactionOutcome {
+ /// The answer of [`Blockchain::submit_local_transaction`] (FR55, DEC-604,
+ /// DEC-620). The sender's vote counts as used after `Created` and
+ /// `Held(Waiting)`, never after `Rejected`.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum LocalTransactionOutcome {
+     /// In the mempool, and a candidate for the next block that can carry it: a
+@@ -190,7 +190,7 @@ pub enum LocalTransactionOutcome {
+ }
+ 
+ /// Why [`Blockchain::submit_local_transaction`] holds a transaction (DEC-620).
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum HeldReason {
+     /// Something is still to come: an unknown node, a balance short of the
+@@ -205,7 +205,7 @@ pub enum HeldReason {
+ }
+ 
+ /// Why [`Blockchain::submit_local_transaction`] did not take a transaction.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum LocalRejectReason {
+     /// FR1 — the module is not in `Ready`, or left it during this call
+@@ -240,7 +240,7 @@ pub enum LocalRejectReason {
+ }
+ 
+ /// The answer of [`Blockchain::query_balance`] (FR41, DEC-599).
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub struct NodeBalance {
+     pub balance: u64,
+@@ -249,7 +249,7 @@ pub struct NodeBalance {
+ 
+ /// Why a node-balance query [`Blockchain::query_balance`] returned no balance:
+ /// neither reason may be read as a zero balance (FR41).
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum BalanceQueryError {
+     /// FR1 — the module is not in `Ready`; value state does not exist yet.
+@@ -260,7 +260,7 @@ pub enum BalanceQueryError {
+ 
+ /// One unspent output, as [`Blockchain::query_address_utxos`] reports it
+ /// (FR41): the reference a UTXO input spends it by (ADR-016), and its amount.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub struct AddressUtxo {
+     pub block_sequence: u32,
+@@ -270,7 +270,7 @@ pub struct AddressUtxo {
+ 
+ /// Why the list of [`Blockchain::query_address_utxos`] is missing or
+ /// incomplete.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum UtxoQueryError {
+     /// FR1 — the module is not in `Ready`; nothing was delivered.
+@@ -285,7 +285,7 @@ pub enum UtxoQueryError {
+ 
+ /// Why a block-retrieval query ([`Blockchain::query_block_by_hash`] /
+ /// [`Blockchain::query_block_by_sequence`]) returned no block.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum BlockQueryError {
+     /// FR1/FR42 — the module is not in `Ready`; block-retrieval is not served.
+@@ -302,7 +302,7 @@ pub enum BlockQueryError {
+ }
+ 
+ /// The answer of [`Blockchain::query_transaction_state`] (FR40).
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum TransactionState {
+     /// Not known to the module (neither in the mempool nor confirmed on-chain).
+@@ -326,7 +326,7 @@ pub enum TransactionState {
+ 
+ /// Why a transaction-state query [`Blockchain::query_transaction_state`]
+ /// returned no state.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum TxStateQueryError {
+     /// FR1/FR40 — the module is not in `Ready`; transaction state is unavailable.
+@@ -364,7 +364,7 @@ pub enum TxStateQueryError {
+ /// See the Story 4.4 "Emission surface" Dev Note.
+ // Same derive discipline as `AdmitError`/`LifecyclePhase`: no `Copy`/`Clone` in
+ // production (binary-size cost on embedded targets); `Debug` only under test.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum ReceiveBlockOutcome {
+     /// FR11 — the block's `(sequence, block_hash)` is already in the retained
+@@ -410,7 +410,7 @@ pub enum ReceiveBlockOutcome {
+ /// which queues the message for relay; `Rejected` and `None` are dropped, with
+ /// no relay. The bridge itself is AR12's.
+ // Same derive discipline as `ReceiveBlockOutcome`.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum ReceiveSupportOutcome {
+     /// Every applicable FR26 check holds: relay the message.
+@@ -422,7 +422,7 @@ pub enum ReceiveSupportOutcome {
+ /// Why a block was refused at intake. Per the FR10 minimal-response convention
+ /// the caller observes only this discriminant, never the granular
+ /// [`Tier1Failure`].
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum RejectReason {
+     /// FR60 — outside the active `snake_chain` window (`S_new >= S_head + W` or
+@@ -458,7 +458,7 @@ pub enum RejectReason {
+ /// emit cooldown is a tick concept; see the Story 4.4 "Emission surface" note).
+ // Same derive discipline as the outcome enums: no `Copy`/`Clone` in production;
+ // `Debug` only under test.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub struct ParentRecoveryRequest {
+     missing_parent_hash: [u8; 32],
+@@ -485,7 +485,7 @@ impl ParentRecoveryRequest {
+ }
+ 
+ /// Outcome of [`Blockchain::receive_replenishment_request`] (FR43, DEC-602).
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum ReplenishmentRequestOutcome {
+     /// The node is not Ready (FR1): no answer.
+@@ -508,7 +508,7 @@ pub enum ReplenishmentRequestOutcome {
+ /// behaviour due but not taken in this call keeps its term armed, so the
+ /// `NextCall` is `At(t)` with `t ≤ now`, which calls back at once; a locally
+ /// refused one waits for the next state-changing call (DEC-452).
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub enum TickOutcome {
+     /// No time-driven behavior fired this tick.
+@@ -537,7 +537,7 @@ pub enum TickOutcome {
+ /// A reference to a block stored in this node's block table (DEC-447,
+ /// DEC-457): its slot and its hash, so a slot reused since then is never read
+ /// as that block ([`Blockchain::stored_block`] answers `None`).
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub struct StoredBlock {
+     pub(super) idx: u32,
+diff --git a/src/api/tests/conditions.rs b/src/api/tests/conditions.rs
+new file mode 100644
+index 0000000..ee821d8
+--- /dev/null
++++ b/src/api/tests/conditions.rs
+@@ -0,0 +1,130 @@
++//! TRIAL (FR62, DEC-634): conditional compilation outside a fixed list fails.
++use std::fs;
++use std::path::{Path, PathBuf};
++use std::string::{String, ToString};
++use std::vec::Vec;
++
++const TEST: [&str; 2] = ["test", "any(test,feature=\"test-oracle\")"];
++
++fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
++    let mut all: Vec<_> = fs::read_dir(dir).expect("sources").map(|e| e.unwrap().path()).collect();
++    all.sort();
++    for p in all {
++        if p.is_dir() { sources(&p, out) } else if p.extension().is_some_and(|e| e == "rs") { out.push(p) }
++    }
++}
++
++/// The code without comments and strings' insides kept.
++fn code(text: &str) -> Vec<String> {
++    text.lines().map(|l| l.split("//").next().unwrap().trim_end().to_string()).collect()
++}
++
++/// The condition of `cfg…(` in `rest`, without blanks, and what follows it.
++fn condition(rest: &str) -> (String, String) {
++    let (mut depth, mut cond) = (0, String::new());
++    for (at, c) in rest.char_indices() {
++        match c {
++            '(' => { depth += 1; if depth == 1 { continue } }
++            ')' => { depth -= 1; if depth == 0 { return (cond, rest[at + 1..].to_string()) } }
++            _ => {}
++        }
++        if depth > 0 && !c.is_whitespace() { cond.push(c) }
++    }
++    panic!("open condition")
++}
++
++pub(super) fn violations(name: &str, text: &str) -> Vec<String> {
++    let logging = name.ends_with("src/logging.rs");
++    let lines = code(text);
++    let mut found = Vec::new();
++    let mut skip_to = 0;
++    for at in 0..lines.len() {
++        if at < skip_to { continue }
++        let line = &lines[at];
++        let Some(start) = line.find("cfg") else { continue };
++        let word = &line[start..];
++        if start > 0 && line[..start].ends_with(|c: char| c.is_alphanumeric() || c == '_') { continue }
++        let Some(open) = word.find('(') else { if word.starts_with("cfg_if") || word.starts_with("cfg_select") { found.push(std::format!("{name}: {line}")) } continue };
++        let kind = word[..open].to_string();
++        if !matches!(kind.as_str(), "cfg" | "cfg!" | "cfg_attr" | "cfg_if::cfg_if!") && !kind.starts_with("cfg_if") { continue }
++        let tail = lines[at..].join("\n");
++        let tail = &tail[start + open..];
++        let (cond, after) = condition(tail);
++        let bad = |why: &str| std::format!("{name}:{}: {why}: {kind}({cond})", at + 1);
++        let feature = |f: &str| {
++            let on = std::format!("feature=\"{f}\"");
++            cond == on || cond == std::format!("not({on})")
++        };
++        match kind.as_str() {
++            "cfg_attr" => {
++                let ok = TEST.iter().any(|t| cond.starts_with(&std::format!("{t},derive("))) || cond == "not(test),allow(dead_code)";
++                if !ok { found.push(bad("attribute")) }
++            }
++            "cfg" | "cfg!" if logging && feature("logging") => {}
++            "cfg" if feature("introspection") => {}
++            "cfg" if TEST.contains(&cond.as_str()) => {
++                let next = after.trim_start_matches(']').trim_start();
++                let mut item = next;
++                while item.starts_with("#[") { item = item[item.find(']').unwrap() + 1..].trim_start() }
++                for p in ["pub(crate) ", "pub(super) ", "pub "] { item = item.strip_prefix(p).unwrap_or(item) }
++                if item.starts_with("mod ") {
++                    if item[..item.find(['{', ';']).unwrap() + 1].ends_with('{') {
++                        // An inline test module ends at the brace of its own indent.
++                        let indent = line.len() - line.trim_start().len();
++                        let close = std::format!("{}}}", " ".repeat(indent));
++                        skip_to = (at + 1..lines.len()).find(|&i| lines[i] == close).expect("the module ends");
++                    }
++                    continue;
++                }
++                let is_item = ["fn ", "impl", "use ", "extern crate ", "const ", "static ", "struct ", "enum ", "type ", "std::thread_local", "macro_rules", "shown_by_word!("].iter().any(|k| item.starts_with(k));
++                let counts = item.starts_with("crate::approval::test_seams::count(");
++                let named = (name.ends_with("api/grace.rs") && item.starts_with("let k = if crate::approval::test_seams::grace_admits()"))
++                    || (name.ends_with("api/proposer.rs") && item.starts_with("let room = crate::approval::test_seams::payload_room(room);"));
++                if !(is_item || counts || named) { found.push(bad("a test inside a function")) }
++            }
++            _ => found.push(bad("condition")),
++        }
++    }
++    found
++}
++
++#[test]
++fn no_condition_outside_the_list() {
++    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
++    let mut found = Vec::new();
++    let mut read = 0;
++    for name in ["blockchain", "mempool", "vote", "configuration", "vm"] {
++        let mut files = Vec::new();
++        sources(&root.join(std::format!("moonblokz-{name}/src")), &mut files);
++        for f in files {
++            let shown = f.strip_prefix(root).unwrap().to_string_lossy().into_owned();
++            if shown.contains("/tests/") || shown.ends_with("/tests.rs") { continue }
++            read += 1;
++            found.extend(violations(&shown, &fs::read_to_string(&f).unwrap()));
++        }
++    }
++    assert!(found.is_empty(), "{read} files\n{}", found.join("\n"));
++    std::println!("{read} files");
++}
++
++#[test]
++fn every_forbidden_class_is_found() {
++    for bad in [
++        "#[cfg(target_arch = \"arm\")]\nfn a() {}",
++        "#[cfg(feature = \"schnorr\")]\nfn a() {}",
++        "#[cfg(feature = \"block-size-2015\")]\nconst A: u8 = 0;",
++        "#[cfg(feature = \"logging\")]\nfn a() {}",
++        "    if cfg!(feature = \"logging\") {",
++        "#[cfg(not(test))]\nfn a() {}",
++        "    if cfg!(test) {",
++        "        #[cfg(test)]\n        return true;",
++        "        #[cfg(test)]\n        let k = 1;",
++        "#[cfg(debug_assertions)]\nfn a() {}",
++        "#[cfg(\n    all(test, target_os = \"none\")\n)]\nfn a() {}",
++        "#[cfg_attr(target_arch = \"arm\", inline(never))]\nfn a() {}",
++        "cfg_if::cfg_if! {",
++        "#[cfg(test)]\nmod tests {\n    fn a() {}\n}\n#[cfg(unix)]\nfn b() {}",
++    ] {
++        assert_eq!(violations("moonblokz-blockchain/src/x.rs", bad).len(), 1, "{bad}");
++    }
++}
+diff --git a/src/api/tests/mod.rs b/src/api/tests/mod.rs
+index a3298b2..2e06645 100644
+--- a/src/api/tests/mod.rs
++++ b/src/api/tests/mod.rs
+@@ -66,6 +66,7 @@ mod record_faults;
+ mod records;
+ mod redissemination;
+ mod replay;
++mod conditions;
+ mod rerun;
+ mod restart;
+ mod rules;
+diff --git a/src/api/tests/rerun.rs b/src/api/tests/rerun.rs
+index 2a0769a..966707c 100644
+--- a/src/api/tests/rerun.rs
++++ b/src/api/tests/rerun.rs
+@@ -683,13 +683,17 @@ fn proposer() -> Session {
+ /// Node #1 joins with blocks out of order, fills its mempool past the limit,
+ /// answers requests, holds a transaction of its own and creates a block.
+ fn filled(name: &'static str, faults: Faults) -> Session {
++    filled_with::<24>(name, faults)
++}
++
++fn filled_with<const N: usize>(name: &'static str, faults: Faults) -> Session {
+     let (_, _, blocks) = support_chain(1);
+     let mut to = Recorder::new(name, 1, faults);
+     for at in [1, 0, 2, 4, 3, 5] {
+         to = to.block(INTERVAL - 200_000, &blocks[at]);
+         to = to.then(200_000, Event::Tick);
+     }
+-    let txs: [_; 24] = core::array::from_fn(|k| {
++    let txs: [_; N] = core::array::from_fn(|k| {
+         let fee = TEST_TRANSFER_FEE + k as u32 % 5;
+         pay(10 + k as u64, fee, k as u64)
+     });
+@@ -1441,3 +1445,84 @@ fn a_difference_in_the_storage_is_named() {
+         assert_eq!(storage_differences(&mut a, &mut b), ["control data"]);
+     });
+ }
++
++/// TRIAL: the sessions as bench records.
++#[test]
++#[ignore]
++fn writes_the_parity_inputs() {
++    roomy(|| {
++        let mut out = Vec::new();
++        let mut n = 0usize;
++        let mut push = |kind: u8, payload: &[u8]| {
++            out.push(kind);
++            out.push(0);
++            out.extend_from_slice(&(payload.len() as u16).to_le_bytes());
++            out.extend_from_slice(payload);
++            n += 1;
++        };
++        let sessions = [founder(), supporter(), proposer(), spender(), filled("filled", Vec::new()), filled_with::<140>("evicting", Vec::new())];
++        for session in &sessions {
++            let mut id = session.local.to_le_bytes().to_vec();
++            id.extend_from_slice(&[key_of(session.local); PRIVATE_KEY_SIZE]);
++            push(0x01, &id);
++            push(0x02, session.name.as_bytes());
++            let mut start = 0;
++            let mut offset = None;
++            for (at, (now, event)) in session.events.iter().enumerate() {
++                if matches!(event, Event::Boot) {
++                    push(if at == 0 { 0x21 } else { 0x20 }, &[]);
++                    start = *now;
++                    offset = None;
++                    continue;
++                }
++                if offset != Some(now - start) {
++                    offset = Some(now - start);
++                    push(0x22, &(now - start).to_le_bytes());
++                }
++                match event {
++                    Event::Boot => {}
++                    Event::Genesis(b) => push(0x14, b),
++                    Event::Block(b) => push(0x10, b),
++                    Event::Transaction(b) => push(0x11, b),
++                    Event::LocalTransaction(b) => push(0x15, b),
++                    Event::Support(b) => push(0x12, b),
++                    Event::Request(who, held) => {
++                        let mut b = who.to_le_bytes().to_vec();
++                        for h in held { b.extend_from_slice(&h.to_le_bytes()); }
++                        push(0x16, &b)
++                    }
++                    Event::Tick => push(0x13, &[]),
++                    Event::StoredBlock => push(0x17, &[]),
++                    Event::State(b) => push(0x18, b),
++                    Event::Balance(id) => push(0x19, &id.to_le_bytes()),
++                    Event::Utxos(a) => push(0x1A, a),
++                    Event::ByHash(h) => push(0x1B, h),
++                    Event::BySequence(s) => push(0x1C, &s.to_le_bytes()),
++                }
++            }
++        }
++        let dir = std::env::var("PARITY_OUT").expect("dir");
++        std::println!("records {n} bytes {}", out.len());
++        std::fs::write(std::format!("{dir}/inputs.bin"), out).unwrap();
++        std::fs::write(std::format!("{dir}/node-zero.pk"), *test_crypto().public_key().serialize()).unwrap();
++    });
++}
++
++/// TRIAL: all sessions side by side in one thread answer as each does alone,
++/// and so do nodes in threads of their own.
++#[test]
++fn trial_many_nodes_side_by_side() {
++    roomy(|| {
++        let alone: Vec<Vec<String>> = sessions().iter().map(|s| s.run(SEED).answers).collect();
++        let mut runs: Vec<Option<Run>> = sessions().iter().map(|s| Some(s.start(SEED))).collect();
++        let longest = sessions().iter().map(|s| s.events.len()).max().unwrap();
++        for at in 0..longest {
++            for (run, session) in runs.iter_mut().zip(sessions()) {
++                if let Some((now, event)) = session.events.get(at) {
++                    *run = Some(run.take().unwrap().step(*now, event));
++                }
++            }
++        }
++        for (run, alone) in runs.into_iter().zip(alone) { assert_eq!(run.unwrap().answers, alone) }
++    });
++}
+diff --git a/src/approval.rs b/src/approval.rs
+index 39af7d6..955c9f8 100644
+--- a/src/approval.rs
++++ b/src/approval.rs
+@@ -30,7 +30,7 @@ use crate::logging::{self, Cause};
+ /// buffer and a lifetime on the outcome.
+ // Same derive discipline as the outcome enums: no `Copy`/`Clone` in production;
+ // `Debug` only under test.
+-#[cfg_attr(test, derive(Debug))]
++#[derive(Debug)]
+ #[derive(PartialEq, Eq)]
+ pub struct SupportMessage {
+     /// The endorsing (local) node.
+--- /dev/null	2026-12-27 21:07:39.481928000 +0100
++++ b/parity/Cargo.toml
+@@ -0,0 +1,21 @@
++[package]
++name = "parity"
++version = "0.0.0"
++edition = "2024"
++[features]
++schnorr = ["moonblokz-blockchain/schnorr","moonblokz-storage/schnorr","moonblokz-crypto/schnorr"]
++bls-min-sig = ["moonblokz-blockchain/bls-min-sig","moonblokz-storage/bls-min-sig","moonblokz-crypto/bls-min-sig"]
++bls-min-pk = ["moonblokz-blockchain/bls-min-pk","moonblokz-storage/bls-min-pk","moonblokz-crypto/bls-min-pk"]
++[dependencies]
++moonblokz-blockchain = { path = "../moonblokz-blockchain", default-features = false, features = ["block-size-2015"] }
++moonblokz-storage = { path = "../moonblokz-storage", default-features = false, features = ["backend-memory"] }
++moonblokz-crypto = { path = "../moonblokz-crypto-lib", default-features = false }
++moonblokz-configuration = { path = "../moonblokz-configuration", default-features = false }
++moonblokz-chain-types = { path = "../moonblokz-chain-types", default-features = false }
++[target.'cfg(target_os = "none")'.dependencies]
++cortex-m-rt = "0.7"
++[profile.release]
++opt-level = "z"
++lto = true
++codegen-units = 1
++panic = "abort"
+--- /dev/null	2026-12-27 21:07:39.481928000 +0100
++++ b/parity/build.rs
+@@ -0,0 +1,3 @@
++fn main(){ println!("cargo:rustc-link-search={}", std::env::var("CARGO_MANIFEST_DIR").unwrap());
++ println!("cargo:rerun-if-env-changed=INPUTS");
++ if std::env::var("CARGO_CFG_TARGET_OS").unwrap()=="none" { println!("cargo:rustc-link-arg=-Tlink.x"); println!("cargo:rustc-link-arg=--nmagic"); } }
+--- /dev/null	2026-12-27 21:07:39.481928000 +0100
++++ b/parity/memory.x
+@@ -0,0 +1 @@
++MEMORY { FLASH : ORIGIN = 0x00000000, LENGTH = 4M  RAM : ORIGIN = 0x20000000, LENGTH = 4M }
+--- /dev/null	2026-12-27 21:07:39.481928000 +0100
++++ b/parity/src/main.rs
+@@ -0,0 +1,142 @@
++#![cfg_attr(target_os = "none", no_std, no_main)]
++use core::fmt::Write;
++use core::mem::MaybeUninit;
++use moonblokz_blockchain::*;
++use moonblokz_chain_types::{BlockView, TransactionView, MAX_BLOCK_SIZE, calculate_hash};
++use moonblokz_configuration::{ChainConfiguration, NoopConfigChangeSink};
++use moonblokz_crypto::{Crypto, CryptoTrait, PRIVATE_KEY_SIZE, PUBLIC_KEY_SIZE};
++use moonblokz_storage::{INIT_PARAMS_SIZE, StorageTrait, MoonblokzStorage};
++
++#[cfg(target_os = "none")]
++macro_rules! say { ($($t:tt)*) => {{ let _ = writeln!(Host, $($t)*); }} }
++#[cfg(not(target_os = "none"))]
++macro_rules! say { ($($t:tt)*) => { println!($($t)*) } }
++#[cfg(target_os = "none")]
++#[panic_handler]
++fn panic(i: &core::panic::PanicInfo) -> ! {
++    say!("PANIC {}", i);
++    host_call(0x18, 0x20023);
++    loop {}
++}
++
++#[cfg(target_os = "none")]
++fn host_call(op: u32, arg: usize) { unsafe { core::arch::asm!("bkpt 0xAB", inout("r0") op => _, in("r1") arg) } }
++#[cfg(target_os = "none")]
++#[unsafe(link_section = ".vector_table.interrupts")]
++#[unsafe(no_mangle)]
++static __INTERRUPTS: [usize; 32] = [0; 32];
++#[cfg(target_os = "none")]
++struct Host;
++#[cfg(target_os = "none")]
++impl Write for Host { fn write_str(&mut self, s: &str) -> core::fmt::Result {
++    for part in s.as_bytes().chunks(63) { let mut b = [0u8; 64]; b[..part.len()].copy_from_slice(part); host_call(4, b.as_ptr() as usize); } Ok(()) } }
++
++static INPUTS: &[u8] = include_bytes!(concat!(env!("INPUTS"), "/inputs.bin"));
++static ZERO: [u8; PUBLIC_KEY_SIZE] = *include_bytes!(concat!(env!("INPUTS"), "/node-zero.pk"));
++const NODES: usize = if cfg!(feature = "schnorr") { 1000 } else if cfg!(feature = "bls-min-sig") { 258 } else { 211 };
++const SLOTS: usize = 654;
++type Store = MoonblokzStorage<{ SLOTS * MAX_BLOCK_SIZE + 8000 }>;
++type Chain<'s> = Blockchain<Crypto, &'s mut Store, ChainConfiguration<NoopConfigChangeSink>, NODES, 504, SLOTS, 40, 4, 20_160, 128>;
++
++/// A running hash of what is written.
++struct Digest([u8; 32]);
++impl Write for Digest {
++    fn write_str(&mut self, s: &str) -> core::fmt::Result {
++        for part in s.as_bytes().chunks(64) {
++            let mut b = [0u8; 96];
++            b[..32].copy_from_slice(&self.0);
++            b[32..32 + part.len()].copy_from_slice(part);
++            self.0 = calculate_hash(&b[..32 + part.len()]);
++        }
++        Ok(())
++    }
++}
++
++fn u32_at(b: &[u8]) -> u32 { u32::from_le_bytes(b[..4].try_into().unwrap()) }
++
++fn run(store: &mut Store) {
++    let mut at = 0;
++    let mut idx = 0u32;
++    let mut whole = Digest([0; 32]);
++    let (mut id, mut key) = (0u32, [0u8; PRIVATE_KEY_SIZE]);
++    'sessions: while at < INPUTS.len() {
++        // before a session
++        loop {
++            let len = u16::from_le_bytes([INPUTS[at + 2], INPUTS[at + 3]]) as usize;
++            let p = &INPUTS[at + 4..at + 4 + len];
++            match INPUTS[at] {
++                1 => { id = u32_at(p); key.copy_from_slice(&p[4..]); }
++                2 => {}
++                0x21 => { let _ = store.init(key, id, [0; INIT_PARAMS_SIZE]); break; }
++                0x20 => break,
++                k => panic!("kind {k} opens"),
++            }
++            at += 4 + len; idx += 1;
++            if at >= INPUTS.len() { break 'sessions; }
++        }
++        let vnow = |i: u32| (u64::from(i) + 1) << 32;
++        let mut slot: MaybeUninit<Chain<'_>> = MaybeUninit::uninit();
++        let bc = Blockchain::init(&mut slot, Crypto::new(key).ok().unwrap(), &mut *store,
++            ChainConfiguration::new(NoopConfigChangeSink, Chain::BUILD_LIMITS), id, ZERO, [0x5A; 32]);
++        let (mut anchor, mut offset) = (None, 0u64);
++        let mut given: Option<StoredBlock> = None;
++        let mut first = true;
++        while at < INPUTS.len() {
++            let kind = INPUTS[at];
++            let len = u16::from_le_bytes([INPUTS[at + 2], INPUTS[at + 3]]) as usize;
++            let p = &INPUTS[at + 4..at + 4 + len];
++            if !first && matches!(kind, 1 | 0x20 | 0x21) { continue 'sessions; }
++            first = false;
++            let now = anchor.map_or(vnow(idx), |a: u64| a + offset);
++            let mut d = Digest([0; 32]);
++            let mut buf = [0u8; MAX_BLOCK_SIZE];
++            macro_rules! call { ($e:expr) => {{ let (o, n) = $e; let _ = write!(d, "{o:?} "); let _ = match n { NextCall::At(t) => write!(d, "at {t}"), NextCall::Idle => write!(d, "idle") }; }} }
++            let hash = |v: BlockView<'_>| calculate_hash(v.serialized_bytes());
++            let mut timed = true;
++            match kind {
++                2 => timed = false,
++                0x22 => { anchor.get_or_insert(vnow(idx)); offset = u64::from_le_bytes(p.try_into().unwrap()); timed = false; }
++                0x20 | 0x21 => call!(bc.initialize_from_storage(now)),
++                0x10 => call!(bc.receive_block(BlockView::from_bytes(p).ok().unwrap(), now)),
++                0x11 => call!(bc.receive_transaction(TransactionView::from_bytes(p).unwrap(), now)),
++                0x12 => call!(bc.receive_support(SupportView::from_bytes(p).unwrap(), now)),
++                0x13 => { let (o, n) = bc.on_tick(now); call!((&o, n));
++                    if let TickOutcome::SendCreatedBlock(s) | TickOutcome::RelayReleasedBlock(s) = o { given = Some(s); } }
++                0x14 => match bc.process_genesis(CURRENCY, p) { Ok(b) => { let _ = write!(d, "{:?} {:?}", hash(b.block_zero.view()), hash(b.block_one.view())); } Err(_) => { let _ = write!(d, "no genesis"); } },
++                0x15 => call!(bc.submit_local_transaction(TransactionView::from_bytes(p).unwrap(), now)),
++                0x16 => { let mut held = [0u32; 128]; let n = (p.len() - 4) / 4; for i in 0..n { held[i] = u32_at(&p[4 + 4 * i..]); }
++                    call!(bc.receive_replenishment_request(u32_at(p), &held[..n], now)) }
++                0x17 => { let _ = match &given { Some(s) => write!(d, "{:?}", bc.stored_block(s, &mut buf).map(hash)), None => write!(d, "none") }; }
++                0x18 => { let _ = write!(d, "{:?}", bc.query_transaction_state(&TransactionView::from_bytes(p).unwrap())); }
++                0x19 => { let _ = write!(d, "{:?}", bc.query_balance(u32_at(p))); }
++                0x1A => { let r = bc.query_address_utxos(p.try_into().unwrap(), |u| { let _ = write!(d, "{u:?}"); }); let _ = write!(d, "{r:?}"); }
++                0x1B => { let _ = write!(d, "{:?}", bc.query_block_by_hash(p.try_into().unwrap(), &mut buf).map(hash)); }
++                0x1C => { let _ = write!(d, "{:?}", bc.query_block_by_sequence(u32_at(p), &mut buf).map(hash)); }
++                k => panic!("kind {k}"),
++            }
++            if timed {
++                let _ = write!(whole, "{:?}", d.0);
++                #[cfg(feature = "schnorr")]
++                say!("{} {} {:08x}", idx, kind, u32::from_be_bytes(d.0[..4].try_into().unwrap()));
++                #[cfg(not(feature = "schnorr"))]
++                say!("{} {} {:08x}", idx, kind, u32::from_be_bytes(d.0[..4].try_into().unwrap()));
++            }
++            at += 4 + len; idx += 1;
++        }
++    }
++    say!("records {} whole {:08x} usize {}", idx, u32::from_be_bytes(whole.0[..4].try_into().unwrap()), usize::BITS);
++}
++const CURRENCY: u64 = 1_000_000_000;
++
++#[cfg(target_os = "none")]
++#[cortex_m_rt::entry]
++fn main() -> ! {
++    static mut STORE: MaybeUninit<Store> = MaybeUninit::uninit();
++    run(STORE.write(Store::new()));
++    host_call(0x18, 0x20026);
++    loop {}
++}
++#[cfg(not(target_os = "none"))]
++fn main() {
++    std::thread::Builder::new().stack_size(256 << 20).spawn(|| { let mut s = Box::new(Store::new()); run(&mut s) }).unwrap().join().unwrap();
++}

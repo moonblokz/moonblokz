@@ -1,0 +1,1039 @@
+== crates/moonblokz-chain-types: cargo test --no-default-features --features schnorr,block-size-2015
+    Blocking waiting for file lock on package cache
+    Updating crates.io index
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.9.2
+   Compiling typenum v1.20.1
+   Compiling rand_core v0.10.1
+   Compiling autocfg v1.5.2
+   Compiling const-oid v0.10.3
+   Compiling cmov v0.5.4
+   Compiling ctutils v0.4.9
+   Compiling hybrid-array v0.4.16
+   Compiling ff v0.14.0
+   Compiling num-traits v0.2.19
+   Compiling cpubits v0.1.1
+   Compiling group v0.14.0
+   Compiling der v0.8.3
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.3
+   Compiling libc v0.2.192
+   Compiling base16ct v1.0.0
+   Compiling digest v0.11.3
+   Compiling cpufeatures v0.3.2
+   Compiling crypto-bigint v0.7.12
+   Compiling sec1 v0.8.1
+   Compiling signature v3.0.0
+   Compiling cfg-if v1.0.5
+   Compiling sha2 v0.11.3
+   Compiling primefield v0.14.0
+   Compiling elliptic-curve v0.14.3
+   Compiling ecdsa v0.17.1
+   Compiling wnaf v0.14.1
+   Compiling primeorder v0.14.0
+   Compiling k256 v0.14.0
+   Compiling moonblokz-crypto v1.0.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-crypto-lib)
+   Compiling moonblokz-chain-types v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-chain-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 47.60s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_chain_types-0affea23a03045f1)
+
+running 113 tests
+test block::tests::approval_fixed_size_matches_the_ratified_layout_figures ... ok
+test balance::tests::empty_balance_block ... ok
+test balance::tests::node_info_builder_round_trip ... ok
+test block::tests::a_reference_balance_block_holds_the_entries_its_payload_fits ... ok
+test balance::tests::wrong_type_returns_none ... ok
+test block::tests::add_methods_reject_at_max_payload ... ok
+test block::tests::accessors_return_expected_values ... ok
+test balance::tests::multiple_entries_iterate ... ok
+test block::tests::approval_payload_mut_sets_the_type_and_refuses_a_mismatch ... ok
+test block::tests::a_payload_or_header_byte_flip_breaks_the_signature ... ok
+test balance::tests::balance_view_round_trip ... ok
+test block::tests::approval_view_reads_every_field ... ok
+test block::tests::block_builder_add_two_node_transfers ... ok
+test block::tests::balance_count_is_read_as_a_u32 ... ok
+test block::tests::approval_view_reads_the_deviation_and_frames_like_content_length ... ok
+test block::tests::block_builder_add_node_transfer ... ok
+test block::tests::block_builder_add_node_info ... ok
+test block::tests::block_builder_rejects_type_mismatch ... ok
+test block::tests::block_builder_add_transaction_bytes ... ok
+test block::tests::block_builder_set_max_node_id ... ok
+test block::tests::block_builder_transactions_reads_back_what_was_added ... ok
+test block::tests::block_view_balances_returns_none_for_non_balance_payload_type ... ok
+test block::tests::block_hash_methods_use_canonical_bytes ... ok
+test block::tests::block_view_borrows_from_owned_block ... ok
+test block::tests::block_view_from_bytes_zero_copy_round_trip ... ok
+test block::tests::block_view_max_size_parse_no_alloc ... ok
+test block::tests::block_view_rejects_invalid_inputs ... ok
+test block::tests::block_view_size_is_pointer_plus_length ... ok
+test block::tests::build_rejects_zero_version ... ok
+test block::tests::block_view_transactions_returns_none_for_non_transaction_payload_type ... ok
+test block::tests::builder_round_trip_from_bytes ... ok
+test block::tests::content_length_equals_len_for_exact_wire_bytes ... ok
+test block::tests::content_length_is_not_fooled_by_a_chain_config_value_ending_in_zero ... ok
+test block::tests::build_signed_signs_the_preimage ... ok
+test block::tests::build_signed_into_overwrites_a_longer_block_exactly ... ok
+test block::tests::content_length_is_not_fooled_by_content_ending_in_zero ... ok
+test block::tests::content_length_frames_an_approval_and_ignores_its_padding ... ok
+test block::tests::content_length_recovers_a_transaction_block ... ok
+test block::tests::content_length_recovers_a_balance_block ... ok
+test block::tests::content_length_of_empty_transaction_and_balance_payloads ... ok
+test block::tests::content_length_refuses_a_count_that_over_runs_the_buffer ... ok
+test block::tests::content_length_recovers_a_complex_transaction_with_mixed_item_types ... ok
+test block::tests::content_length_recovers_a_chain_config_block ... ok
+test block::tests::content_length_refuses_an_unknown_complex_input_discriminant ... ok
+test block::tests::content_length_refuses_an_unknown_payload_type ... ok
+test block::tests::content_length_refuses_an_unknown_transaction_discriminant ... ok
+test block::tests::from_bytes_rejects_oversize ... ok
+test block::tests::from_bytes_rejects_too_small ... ok
+test block::tests::from_bytes_rejects_zero_version ... ok
+test block::tests::from_bytes_with_truncated_payload ... ok
+test block::tests::header_only_block_has_empty_payload ... ok
+test block::tests::content_length_refuses_a_short_twin_payload_and_frames_padding_away ... ok
+test block::tests::max_block_size_accepted ... ok
+test block::tests::serialized_bytes_matches_expected_layout ... ok
+test block::tests::set_chain_config_payload_empty_yields_header_only ... ok
+test block::tests::set_chain_config_payload_rejects_oversized ... ok
+test block::tests::set_chain_config_payload_rejects_type_mismatch ... ok
+test block::tests::set_chain_config_payload_round_trips_verbatim ... ok
+test block::tests::content_length_refuses_an_empty_or_malformed_approval ... ok
+test block::tests::signing_preimage_is_the_header_before_the_signature_then_the_payload_hash ... ok
+test block::tests::the_65536th_transaction_is_refused ... ok
+test block::tests::set_max_node_id_lower_than_auto_tracked ... ok
+test block::tests::the_signature_field_changes_the_hash_not_the_preimage ... ok
+test block::tests::twin_fact_payload_mut_sets_the_type_and_refuses_a_mismatch ... ok
+test block::tests::twin_size_matches_the_ratified_figure ... ok
+test block::tests::twin_payload_layout_is_pinned ... ok
+test block::tests::write_twin_fact_matches_hand_placed_bytes ... ok
+test block::tests::write_twin_fact_refuses_a_short_room_and_a_bad_header ... ok
+test chain_config::tests::a_count_that_runs_the_walk_past_the_payload_is_malformed ... ok
+test chain_config::tests::builder_rejects_a_parameter_id_carrying_the_form_flag ... ok
+test block::tests::the_proof_preimage_is_the_twins_own_and_verifies ... ok
+test chain_config::tests::builder_rejects_a_value_longer_than_the_length_field ... ok
+test chain_config::tests::builder_rejects_duplicate_identifier_in_either_form ... ok
+test chain_config::tests::builder_rejects_unusable_parameter_identifiers ... ok
+test chain_config::tests::builder_reserves_room_for_the_signature ... ok
+test block::tests::write_twin_fact_round_trips_through_the_view ... ok
+test block::tests::twin_view_reads_every_field ... ok
+test chain_config::tests::builder_view_round_trip ... ok
+test chain_config::tests::content_signature_verifies_over_the_content_region ... ok
+test chain_config::tests::duplicate_parameter_identifier_is_malformed ... ok
+test chain_config::tests::declared_count_beyond_the_entries_is_malformed ... ok
+test chain_config::tests::empty_override_set_is_valid_content ... ok
+test chain_config::tests::payload_shorter_than_count_and_signature_is_malformed ... ok
+test chain_config::tests::value_length_running_past_the_end_is_malformed ... ok
+test hash::tests::calculates_sha256_for_empty_input ... ok
+test chain_config::tests::wrong_payload_type_returns_none ... ok
+test hash::tests::calculates_sha256_for_known_vector ... ok
+test transaction::tests::complex_builder_rejects_input_after_output ... ok
+test transaction::tests::complex_builder_balance_io ... ok
+test transaction::tests::complex_builder_utxo_round_trip ... ok
+test transaction::tests::complex_mixed_input_types ... ok
+test transaction::tests::complex_multiple_inputs_and_outputs ... ok
+test transaction::tests::complex_view_balance_io ... ok
+test transaction::tests::empty_transaction_block ... ok
+test transaction::tests::complex_view_utxo_round_trip ... ok
+test transaction::tests::min_transaction_size_is_one_utxo_input_and_one_balance_output ... ok
+test transaction::tests::node_transfer_builder_round_trip ... ok
+test transaction::tests::registration_builder_round_trip ... ok
+test chain_config::tests::invalid_key_bytes_are_malformed ... ok
+test transaction::tests::node_transfer_view_round_trip ... ok
+test chain_config::tests::trailing_byte_makes_the_content_end_mismatch ... ok
+test transaction::tests::multiple_transactions_iterate ... ok
+test transaction::tests::set_input_signature_refuses_a_missing_input ... ok
+test transaction::tests::the_256th_input_and_output_are_refused ... ok
+test transaction::tests::every_input_signature_commits_to_the_vote_and_the_outputs ... ok
+test transaction::tests::the_input_preimage_refuses_a_short_buffer_and_a_non_complex_transaction ... ok
+test transaction::tests::transaction_hash_methods_use_canonical_bytes ... ok
+test transaction::tests::transaction_view_from_bytes_rejects_malformed_complex ... ok
+test transaction::tests::utxo_input_entry_is_15_bytes_plus_the_signature_with_le_sequence_index_and_amount ... ok
+test transaction::tests::registration_view_round_trip ... ok
+test transaction::tests::wire_sizes_match_the_story_6_17_table_for_the_built_scheme ... ok
+test transaction::tests::wrong_payload_type_returns_none ... ok
+test transaction::tests::the_input_preimage_is_the_whole_transaction_with_every_input_signature_zeroed ... ok
+
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests moonblokz_chain_types
+
+running 9 tests
+test src/block.rs - block::Block::from_bytes (line 662) ... ok
+test src/block.rs - block::BlockBuilder::new (line 877) ... ok
+test src/hash.rs - hash::calculate_hash (line 14) ... ok
+test src/block.rs - block::Block::payload (line 825) ... ok
+test src/block.rs - block::BlockView<'a>::from_bytes (line 169) ... ok
+test src/block.rs - block::BlockBuilder::header (line 914) ... ok
+test src/block.rs - block::Block::serialized_bytes (line 717) ... ok
+test src/block.rs - block::BlockBuilder::build_signed (line 1148) ... ok
+test src/block.rs - block::Block::view (line 692) ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+== crates/moonblokz-chain-types: cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Checking subtle v2.6.1
+    Checking zeroize v1.9.2
+    Checking typenum v1.20.1
+    Checking rand_core v0.10.1
+    Checking const-oid v0.10.3
+    Checking cmov v0.5.4
+    Checking num-traits v0.2.19
+    Checking hybrid-array v0.4.16
+    Checking crypto-common v0.2.2
+    Checking ctutils v0.4.9
+    Checking block-buffer v0.12.3
+    Checking ff v0.14.0
+    Checking cpubits v0.1.1
+    Checking group v0.14.0
+    Checking der v0.8.3
+    Checking base16ct v1.0.0
+    Checking digest v0.11.3
+    Checking libc v0.2.192
+    Checking sec1 v0.8.1
+    Checking signature v3.0.0
+    Checking cfg-if v1.0.5
+    Checking crypto-bigint v0.7.12
+    Checking cpufeatures v0.3.2
+    Checking sha2 v0.11.3
+    Checking elliptic-curve v0.14.3
+    Checking primefield v0.14.0
+    Checking wnaf v0.14.1
+    Checking ecdsa v0.17.1
+    Checking primeorder v0.14.0
+    Checking k256 v0.14.0
+    Checking moonblokz-crypto v1.0.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-crypto-lib)
+    Checking moonblokz-chain-types v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-chain-types)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.46s
+== crates/moonblokz-configuration: cargo test --no-default-features --features schnorr,block-size-2015
+   Compiling moonblokz-vm v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm)
+   Compiling moonblokz-chain-types v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-chain-types)
+   Compiling moonblokz-configuration v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-configuration)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.33s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_configuration-87497ba5978f13cd)
+
+running 77 tests
+test tests::a_capacity_at_the_top_of_its_width_is_not_expressible ... ok
+test tests::a_duplicate_identifier_is_malformed_framing ... ok
+test tests::a_getconfig_declaring_an_argument_is_declined ... ok
+test tests::a_chain_info_read_with_the_wrong_argument_count_is_declined ... ok
+test tests::a_narrower_accessor_saturates ... ok
+test tests::a_chain_info_value_violating_its_bound_falls_to_the_next_tier ... ok
+test tests::a_payload_over_the_retention_buffer_is_refused ... ok
+test tests::a_program_returning_an_out_of_bound_value_falls_through_to_the_next_tier ... ok
+test tests::a_load_after_the_durable_lock_is_refused ... ok
+test tests::a_program_default_resolves_as_tier_two ... ok
+test tests::a_program_default_that_fails_falls_through_to_the_fallback_literal ... ok
+test tests::a_computed_vote_scale_may_not_be_zero ... ok
+test tests::a_program_reading_an_argument_traps_and_falls_back_to_the_default ... ok
+test tests::a_program_reads_the_bound_chain_info_source ... ok
+test tests::a_two_parameter_cycle_terminates_the_same_way ... ok
+test tests::a_rejected_content_leaves_the_previous_state_untouched ... ok
+test tests::a_program_that_traps_is_accepted_and_falls_back_at_resolution ... ok
+test tests::a_width_mismatched_literal_is_rejected ... ok
+test tests::an_absent_capacity_parameter_is_measured_by_its_default ... ok
+test tests::a_program_that_runs_out_of_fuel_is_accepted_and_falls_back ... ok
+test tests::a_second_promotion_is_refused ... ok
+test tests::a_self_referential_program_resolves_to_the_default_it_cannot_reach ... ok
+test tests::an_over_budget_fuel_limit_is_refused_whatever_else_the_content_holds ... ok
+test tests::a_computed_zero_repeat_interval_falls_back_to_its_default ... ok
+test tests::a_smaller_build_refuses_what_the_reference_build_accepts ... ok
+test tests::a_repeat_interval_may_not_be_zero ... ok
+test tests::an_unallocated_identifier_is_declined_at_the_host_seam ... ok
+test tests::an_absent_required_support_is_measured_by_its_default ... ok
+test tests::an_unallocated_identifier_is_rejected_with_its_key_byte ... ok
+test tests::an_unallocated_chain_info_identifier_is_declined ... ok
+test tests::an_unbound_handle_declines_chain_info_and_falls_back ... ok
+test tests::bytecode_override_is_evaluated ... ok
+test tests::bytecode_reads_another_parameter_of_the_same_content ... ok
+test tests::discard_is_not_reported ... ok
+test tests::block_fill_threshold_is_a_percentage ... ok
+test tests::discard_never_drops_a_durable_configuration ... ok
+test tests::block_size_limit_is_bounded_by_the_build_block_buffer ... ok
+test tests::every_caller_limited_identifier_is_constrained ... ok
+test tests::each_accessor_invocation_starts_from_a_fresh_budget ... ok
+test tests::every_default_satisfies_its_own_bound ... ok
+test tests::empty_override_set_resolves_every_default ... ok
+test tests::discard_returns_the_module_to_absent ... ok
+test tests::getconfig_and_getchaininfo_mix_and_the_source_reaches_nested_evaluations ... ok
+test tests::grace_period_step_is_registered_and_accepts_both_forms ... ok
+test tests::literal_override_wins_over_the_default ... ok
+test tests::active_chain_length_is_bounded_by_the_compile_time_capacity ... ok
+test tests::max_utxo_outputs_reads_the_whole_capacity ... ok
+test tests::max_block_utxo_output_is_bounded_by_the_spent_bit_width ... ok
+test tests::mining_reward_accepts_a_literal_and_a_program ... ok
+test tests::every_duration_is_four_bytes_wide ... ok
+test tests::no_configuration_yields_no_handle ... ok
+test tests::mining_reward_resolves_its_default_a_literal_and_a_program ... ok
+test tests::promotion_without_content_is_refused ... ok
+test tests::promotion_flips_the_flag_over_the_same_bytes ... ok
+test tests::no_program_is_evaluated_at_acceptance ... ok
+test tests::nested_resolution_sees_the_referenced_parameter_default ... ok
+test tests::max_node_count_is_bounded_by_the_build_node_capacity ... ok
+test tests::registration_price_follows_the_node_count_through_chain_info ... ok
+test tests::required_support_is_literal_only ... ok
+test tests::replay_block_reward_is_literal_only ... ok
+test tests::the_circulating_currency_identifier_is_allocated_and_read ... ok
+test tests::tentative_load_exposes_tentative_content_only ... ok
+test tests::required_support_is_bounded_by_the_backend_ceiling ... ok
+test tests::the_one_time_waits_still_accept_zero ... ok
+test tests::the_fuel_limit_override_bounds_evaluation ... ok
+test tests::the_sink_observes_exactly_the_state_transitions ... ok
+test tests::the_fuel_limit_is_bounded_at_both_ends ... ok
+test tests::the_slot_spacing_quarters_the_horizon_from_twelve ... ok
+test tests::the_unusable_key_bytes_are_malformed_framing ... ok
+test tests::bytecode_under_a_literal_only_parameter_is_rejected ... ok
+test tests::tier_two_starts_from_a_fresh_budget_after_tier_one_exhausts_one ... ok
+test tests::signature_scheme_must_equal_the_build_scheme ... ok
+test tests::the_transaction_fee_range_may_not_be_inverted ... ok
+test tests::vote_scale_may_not_be_zero ... ok
+test tests::verification_horizon_is_bounded_by_the_window_and_the_block_storage ... ok
+test tests::the_slot_spacing_divides_the_window_and_the_horizon_is_at_least_three ... ok
+test tests::the_block_size_limit_holds_an_evidence_fixed_part_one_late_entry_and_a_fact_block ... ok
+
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests moonblokz_configuration
+
+running 1 test
+test src/lib.rs - limits_are_expressible (line 156) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+== crates/moonblokz-configuration: cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking moonblokz-vm v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm)
+    Checking moonblokz-chain-types v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-chain-types)
+    Checking moonblokz-configuration v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-configuration)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.00s
+== crates/moonblokz-node-runtime: cargo test --no-default-features --features schnorr,block-size-2015
+   Compiling byteorder v1.5.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling heapless v0.9.4
+   Compiling embassy-time-queue-utils v0.3.2
+   Compiling embedded-io-async v0.6.1
+   Compiling hash32 v0.3.1
+   Compiling embedded-hal-async v1.0.0
+   Compiling rand_core v0.9.5
+   Compiling litrs v1.1.0
+   Compiling embassy-time-driver v0.2.3
+   Compiling nb v1.1.0
+   Compiling heapless v0.8.0
+   Compiling nb v0.1.3
+   Compiling document-features v0.2.12
+   Compiling rand_xoshiro v0.7.0
+   Compiling void v1.0.2
+   Compiling futures-core v0.3.34
+   Compiling embedded-hal v1.0.0
+   Compiling embassy-sync v0.7.2
+   Compiling critical-section v1.2.0
+   Compiling embedded-io v0.6.1
+   Compiling embassy-executor-timer-queue v0.1.0
+   Compiling moonblokz-configuration v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-configuration)
+   Compiling embedded-hal v0.2.7
+   Compiling moonblokz-mempool v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-mempool)
+   Compiling moonblokz-vote v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vote)
+   Compiling moonblokz-storage v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-storage)
+   Compiling futures-sink v0.3.34
+   Compiling embassy-time v0.5.2
+   Compiling embassy-futures v0.1.2
+   Compiling moonblokz-blockchain v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-blockchain)
+   Compiling log v0.4.35
+   Compiling moonblokz-node-runtime v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-node-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.54s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_node_runtime-6aab667f4da56a11)
+
+running 9 tests
+test tests::a_fresh_node_starts_collecting ... ok
+test tests::a_non_zero_node_refuses_genesis ... ok
+test tests::next_call_at_resolves_at_its_deadline_and_idle_never_does ... ok
+test tests::a_key_that_is_not_the_anchor_founds_nothing ... ok
+test tests::the_node_seed_is_pinned_and_takes_both_inputs ... ok
+test tests::a_firmware_that_does_not_match_the_stored_chain_says_so ... ok
+test tests::node_zero_founds_the_chain_on_genesis ... ok
+test tests::a_restarted_node_zero_resumes_and_refuses_a_second_genesis ... ok
+test tests::after_call_follows_each_call_with_the_phase ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests moonblokz_node_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== crates/moonblokz-node-runtime: cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Checking byteorder v1.5.1
+    Checking stable_deref_trait v1.2.1
+    Checking nb v1.1.0
+    Checking rand_core v0.9.5
+    Checking critical-section v1.2.0
+    Checking nb v0.1.3
+    Checking hash32 v0.3.1
+    Checking rand_xoshiro v0.7.0
+    Checking futures-core v0.3.34
+    Checking embedded-hal v1.0.0
+    Checking heapless v0.9.4
+    Checking embassy-executor-timer-queue v0.1.0
+    Checking embedded-io v0.6.1
+    Checking void v1.0.2
+    Checking moonblokz-configuration v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-configuration)
+    Checking embedded-io-async v0.6.1
+    Checking embedded-hal v0.2.7
+    Checking embedded-hal-async v1.0.0
+    Checking moonblokz-mempool v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-mempool)
+    Checking heapless v0.8.0
+    Checking embassy-time-queue-utils v0.3.2
+    Checking embassy-time-driver v0.2.3
+    Checking moonblokz-storage v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-storage)
+    Checking moonblokz-vote v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vote)
+    Checking futures-sink v0.3.34
+    Checking embassy-time v0.5.2
+    Checking log v0.4.35
+    Checking embassy-sync v0.7.2
+    Checking moonblokz-blockchain v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-blockchain)
+    Checking embassy-futures v0.1.2
+    Checking moonblokz-node-runtime v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-node-runtime)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.20s
+== crates/moonblokz-vote: cargo test --no-default-features --features schnorr,block-size-2015
+   Compiling moonblokz-vote v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vote)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.02s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_vote-7c33e0a52eb11e89)
+
+running 81 tests
+test tests::accumulated_vote_of_out_of_bounds_returns_zero ... ok
+test tests::a_liveness_credit_that_would_overflow_fails_closed ... ok
+test tests::apply_block_creator_self_vote_does_not_retain ... ok
+test tests::a_held_node_still_heads_an_all_zero_order ... ok
+test tests::a_creator_naming_itself_twice_still_ends_at_zero ... ok
+test tests::a_refused_block_tells_no_vote_step ... ok
+test tests::a_credit_excluded_target_gets_no_credit_and_undo_subtracts_none ... ok
+test tests::an_unopened_hold_refuses_atomically ... ok
+test tests::a_node_named_by_several_transactions_gets_one_credit_and_undo_removes_one ... ok
+test tests::a_twin_fact_block_resets_the_equivocator_and_undo_restores_it ... ok
+test tests::a_fact_block_whose_creator_is_the_equivocator_round_trips ... ok
+test tests::apply_block_deviation_penalty ... ok
+test tests::apply_block_ordinary_block_no_deviation_penalty ... ok
+test tests::apply_block_step1_interest_then_creator_reset ... ok
+test tests::a_held_node_gets_no_credit_and_no_liveness_credit ... ok
+test tests::apply_block_interest_bump_is_capped_at_vote_scale ... ok
+test tests::apply_block_step2_node0_permanent_target ... ok
+test tests::apply_block_step2_vote_credit ... ok
+test tests::apply_block_reports_overflow_instead_of_saturating ... ok
+test tests::apply_block_step2_zero_input_utxo_no_credit ... ok
+test tests::apply_block_step3_creator_reset ... ok
+test tests::check_header_reports_interest_overflow_only_where_it_judges ... ok
+test tests::check_header_requires_parameters ... ok
+test tests::apply_block_step1_zero_stays_zero ... ok
+test tests::apply_block_deterministic_replay ... ok
+test tests::an_evidence_block_resets_its_listed_nodes_and_the_undo_restores_them ... ok
+test tests::clear_empties_without_parameters ... ok
+test tests::check_header_asks_whether_the_top_is_known_only_to_refuse ... ok
+test tests::creator_at_rank_covers_zero_vote_tail_and_ends_at_max_nodes ... ok
+test tests::creator_at_rank_matches_descending_order ... ok
+test tests::creator_at_rank_zero_matches_top_creator ... ok
+test tests::creator_at_rank_ties_broken_by_ascending_node_id ... ok
+test tests::init_is_equivalent_to_new ... ok
+test tests::init_sets_expected_defaults ... ok
+test tests::is_creator_within_rank_band_membership ... ok
+test tests::check_header_skips_unseeded_values_in_a_partial_projection ... ok
+test tests::is_creator_within_rank_one_matches_top_creator_after_writes ... ok
+test tests::apply_undo_round_trip_multi_block ... ok
+test tests::is_creator_within_rank_ties_follow_ascending_node_id ... ok
+test tests::is_creator_within_rank_zero_rank_is_empty_band ... ok
+test tests::is_creator_within_rank_top_band ... ok
+test tests::grown_matches_the_interest_apply_block_gives ... ok
+test tests::is_creator_within_rank_zero_vote_tail_and_out_of_bounds ... ok
+test tests::deviation_credits_are_wiped_and_undo_restores_from_snapshots ... ok
+test tests::reset_restores_fresh_defaults ... ok
+test tests::ranks_above_is_the_creator_order ... ok
+test tests::check_header_rejects_each_inconsistent_field ... ok
+test tests::is_creator_within_rank_matches_creator_at_rank ... ok
+test tests::creator_self_credit_round_trips_through_undo ... ok
+test tests::seed_from_balance_block_bounds_checks_owner ... ok
+test tests::seed_from_balance_block_populates_snapshots ... ok
+test tests::the_credit_drop_is_part_of_the_preflight ... ok
+test tests::only_an_evidence_block_opens_a_hold ... ok
+test tests::top_creator_all_zero_bootstrap_starts_at_node_zero ... ok
+test tests::penalty_applies_when_the_first_voted_node_holds_no_vote ... ok
+test tests::top_creator_ranks_nonzero_vote_above_zero_vote ... ok
+test tests::the_liveness_credit_is_the_smallest_vote_that_earns_interest ... ok
+test tests::top_creator_returns_highest_accumulated_vote ... ok
+test tests::top_creator_single_node_returns_that_node ... ok
+test tests::seed_from_balance_block_ignores_non_balance_block ... ok
+test tests::top_creator_ties_broken_by_ascending_node_id ... ok
+test tests::the_liveness_credit_goes_to_the_candidate_and_undo_removes_it ... ok
+test tests::overlapping_holds_are_released_one_at_a_time ... ok
+test tests::undo_rejects_unreachable_interest_state ... ok
+test tests::top_creator_tracks_state_after_apply_block ... ok
+test tests::undo_handles_vote_interest_above_vote_scale ... ok
+test tests::top_creator_tracks_state_after_seed_from_balance_block ... ok
+test tests::the_exit_releases_the_hold_after_its_blocks_credits ... ok
+test tests::top_creator_tracks_state_after_undo_block ... ok
+test tests::undo_asks_the_predicate_only_about_credited_nodes ... ok
+test tests::undo_reverses_step1_interest_capped_region ... ok
+test tests::undo_reverses_deviation_penalty ... ok
+test tests::undo_reverses_step1_interest_non_multiple_values ... ok
+test tests::undo_reverses_step2_vote_credit ... ok
+test tests::undo_reverses_step3_creator_reset ... ok
+test tests::undo_reverses_step1_interest_values ... ok
+test tests::undo_underflow_error_leaves_state_unchanged ... ok
+test tests::undo_unreachable_error_leaves_state_unchanged ... ok
+test tests::the_vote_steps_are_told ... ok
+test tests::unparameterized_engine_refuses_vote_effects ... ok
+test tests::the_liveness_credit_skips_every_excluded_candidate ... ok
+
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests moonblokz_vote
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== crates/moonblokz-vote: cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Checking moonblokz-vote v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vote)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
+== crates/moonblokz-vote: cargo test --no-default-features --features schnorr,block-size-2015,logging
+   Compiling moonblokz-vote v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vote)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.14s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_vote-9c5d1aa658feb37f)
+
+running 81 tests
+test tests::accumulated_vote_of_out_of_bounds_returns_zero ... ok
+test tests::a_liveness_credit_that_would_overflow_fails_closed ... ok
+test tests::a_creator_naming_itself_twice_still_ends_at_zero ... ok
+test tests::a_twin_fact_block_resets_the_equivocator_and_undo_restores_it ... ok
+test tests::a_held_node_still_heads_an_all_zero_order ... ok
+test tests::a_node_named_by_several_transactions_gets_one_credit_and_undo_removes_one ... ok
+test tests::a_credit_excluded_target_gets_no_credit_and_undo_subtracts_none ... ok
+test tests::apply_block_creator_self_vote_does_not_retain ... ok
+test tests::an_evidence_block_resets_its_listed_nodes_and_the_undo_restores_them ... ok
+test tests::a_fact_block_whose_creator_is_the_equivocator_round_trips ... ok
+test tests::an_unopened_hold_refuses_atomically ... ok
+test tests::a_held_node_gets_no_credit_and_no_liveness_credit ... ok
+test tests::apply_block_interest_bump_is_capped_at_vote_scale ... ok
+test tests::apply_block_ordinary_block_no_deviation_penalty ... ok
+test tests::a_refused_block_tells_no_vote_step ... ok
+test tests::apply_block_reports_overflow_instead_of_saturating ... ok
+test tests::apply_block_step1_interest_then_creator_reset ... ok
+test tests::apply_block_deviation_penalty ... ok
+test tests::apply_block_step2_node0_permanent_target ... ok
+test tests::apply_block_step2_vote_credit ... ok
+test tests::apply_block_step3_creator_reset ... ok
+test tests::apply_block_step2_zero_input_utxo_no_credit ... ok
+test tests::apply_block_step1_zero_stays_zero ... ok
+test tests::check_header_asks_whether_the_top_is_known_only_to_refuse ... ok
+test tests::clear_empties_without_parameters ... ok
+test tests::creator_at_rank_ties_broken_by_ascending_node_id ... ok
+test tests::creator_at_rank_zero_matches_top_creator ... ok
+test tests::creator_at_rank_covers_zero_vote_tail_and_ends_at_max_nodes ... ok
+test tests::creator_at_rank_matches_descending_order ... ok
+test tests::check_header_requires_parameters ... ok
+test tests::check_header_skips_unseeded_values_in_a_partial_projection ... ok
+test tests::init_is_equivalent_to_new ... ok
+test tests::apply_undo_round_trip_multi_block ... ok
+test tests::init_sets_expected_defaults ... ok
+test tests::is_creator_within_rank_band_membership ... ok
+test tests::apply_block_deterministic_replay ... ok
+test tests::is_creator_within_rank_ties_follow_ascending_node_id ... ok
+test tests::is_creator_within_rank_one_matches_top_creator_after_writes ... ok
+test tests::is_creator_within_rank_top_band ... ok
+test tests::is_creator_within_rank_zero_rank_is_empty_band ... ok
+test tests::grown_matches_the_interest_apply_block_gives ... ok
+test tests::is_creator_within_rank_zero_vote_tail_and_out_of_bounds ... ok
+test tests::check_header_reports_interest_overflow_only_where_it_judges ... ok
+test tests::creator_self_credit_round_trips_through_undo ... ok
+test tests::ranks_above_is_the_creator_order ... ok
+test tests::deviation_credits_are_wiped_and_undo_restores_from_snapshots ... ok
+test tests::reset_restores_fresh_defaults ... ok
+test tests::penalty_applies_when_the_first_voted_node_holds_no_vote ... ok
+test tests::seed_from_balance_block_populates_snapshots ... ok
+test tests::seed_from_balance_block_bounds_checks_owner ... ok
+test tests::is_creator_within_rank_matches_creator_at_rank ... ok
+test tests::the_credit_drop_is_part_of_the_preflight ... ok
+test tests::seed_from_balance_block_ignores_non_balance_block ... ok
+test tests::only_an_evidence_block_opens_a_hold ... ok
+test tests::top_creator_all_zero_bootstrap_starts_at_node_zero ... ok
+test tests::the_liveness_credit_is_the_smallest_vote_that_earns_interest ... ok
+test tests::top_creator_returns_highest_accumulated_vote ... ok
+test tests::top_creator_ranks_nonzero_vote_above_zero_vote ... ok
+test tests::top_creator_single_node_returns_that_node ... ok
+test tests::top_creator_ties_broken_by_ascending_node_id ... ok
+test tests::the_liveness_credit_goes_to_the_candidate_and_undo_removes_it ... ok
+test tests::check_header_rejects_each_inconsistent_field ... ok
+test tests::top_creator_tracks_state_after_apply_block ... ok
+test tests::top_creator_tracks_state_after_seed_from_balance_block ... ok
+test tests::overlapping_holds_are_released_one_at_a_time ... ok
+test tests::top_creator_tracks_state_after_undo_block ... ok
+test tests::undo_rejects_unreachable_interest_state ... ok
+test tests::the_exit_releases_the_hold_after_its_blocks_credits ... ok
+test tests::undo_reverses_deviation_penalty ... ok
+test tests::undo_handles_vote_interest_above_vote_scale ... ok
+test tests::undo_reverses_step1_interest_capped_region ... ok
+test tests::undo_asks_the_predicate_only_about_credited_nodes ... ok
+test tests::undo_reverses_step1_interest_non_multiple_values ... ok
+test tests::undo_reverses_step1_interest_values ... ok
+test tests::undo_reverses_step2_vote_credit ... ok
+test tests::undo_underflow_error_leaves_state_unchanged ... ok
+test tests::undo_reverses_step3_creator_reset ... ok
+test tests::undo_unreachable_error_leaves_state_unchanged ... ok
+test tests::the_liveness_credit_skips_every_excluded_candidate ... ok
+test tests::the_vote_steps_are_told ... ok
+test tests::unparameterized_engine_refuses_vote_effects ... ok
+
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests moonblokz_vote
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== crates/moonblokz-vote: cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015,logging -- -D warnings
+    Checking moonblokz-vote v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vote)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+== crates/moonblokz-mempool: cargo test --no-default-features --features schnorr,block-size-2015
+    Blocking waiting for file lock on package cache
+    Updating crates.io index
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling moonblokz-mempool v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-mempool)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.48s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_mempool-29ea813ed32256cf)
+
+running 60 tests
+test tests::a_deferred_arrival_into_a_byte_full_pool_is_refused ... ok
+test tests::a_deferred_arrival_is_own_only_by_a_signer_relation ... ok
+test tests::a_deferred_arrival_without_non_own_deferred_is_refused ... ok
+test tests::a_junk_flood_never_displaces_an_ordinary_entry ... ok
+test tests::a_removal_keeps_the_slots ... ok
+test tests::an_eviction_names_its_victim ... ok
+test tests::a_large_own_arrival_evicts_across_classes_in_order ... ok
+test tests::case_1_evicts_non_own_and_admits_non_own_arriving ... ok
+test tests::a_transaction_is_stored_past_a_u16_offset ... ok
+test tests::a_deferred_arrival_draws_only_among_non_own_deferred ... ok
+test tests::an_ordinary_arrival_meets_own_deferred_before_own_ordinary ... ok
+test tests::a_refused_deferred_arrival_keeps_its_evictions ... ok
+test tests::an_ordinary_arrival_drawn_later_keeps_its_evictions ... ok
+test tests::a_large_own_deferred_arrival_evicts_across_classes_in_order ... ok
+test tests::case_1_own_only_mempool_arriving_non_own_seed_hits_own_or_arriving ... ok
+test tests::an_ordinary_arrival_evicts_non_own_deferred_first ... ok
+test tests::an_own_arrival_drains_the_classes_in_order ... ok
+test tests::case_3_own_arriving_drains_non_own_first ... ok
+test tests::case_3_own_arriving_drains_own_when_no_non_own ... ok
+test tests::choose_eligible_is_own_first_and_draws_only_with_a_candidate ... ok
+test tests::clear_empties_and_keeps_the_eviction_stream ... ok
+test tests::contains_returns_false_for_absent ... ok
+test tests::contiguous_storage_invariant_after_arbitrary_ops ... ok
+test tests::defer_where_marks_matching_ordinary_entries_in_place ... ok
+test tests::deferred_cursor_and_settlement ... ok
+test tests::eligible_iter_filters_deferred ... ok
+test tests::class_eviction_is_deterministic ... ok
+test tests::entries_iter_yields_deferred_entries_too ... ok
+test tests::eviction_deterministic_from_seed ... ok
+test tests::hash_crc32_at_reads_the_ranked_slot ... ok
+test tests::index_entry_is_24_bytes ... ok
+test tests::get_by_hash_returns_borrowed_view ... ok
+test tests::init_is_equivalent_to_new ... ok
+test tests::mark_verified_where_sets_only_the_matching_bits ... ok
+test tests::own_classification_follows_resolved_complex_policy ... ok
+test tests::init_sets_expected_defaults ... ok
+test tests::remove_where_all_removed_clears_index_and_buffer ... ok
+test tests::eviction_preserves_contiguous_storage_invariant ... ok
+test tests::remove_where_compacts ... ok
+test tests::remove_where_compacts_multiple_gaps_and_clears_tail ... ok
+test tests::remove_where_matching_nothing_is_a_no_op ... ok
+test tests::remove_where_takes_every_other_entry_in_one_batch ... ok
+test tests::the_floor_is_the_lowest_ratio_among_the_accepted_entries ... ok
+test tests::the_scan_flag_survives_eviction ... ok
+test tests::top_after_orders_by_fee_per_byte ... ok
+test tests::top_after_prefers_own_on_equal_fee_per_byte ... ok
+test tests::top_after_no_alloc_no_mutation ... ok
+test tests::top_after_uses_hash_crc32_tie_break ... ok
+test tests::top_after_uses_lexicographic_bytes_on_hash_crc32_tie ... ok
+test tests::top_after_walks_the_priority_order_and_resumes_past_a_deferred_cursor ... ok
+test tests::try_add_admits_when_space_available ... ok
+test tests::try_add_records_hash_crc32 ... ok
+test tests::try_add_records_supplied_transaction_fee_and_top_after_ranks_it ... ok
+test tests::try_add_records_own_classification ... ok
+test tests::more_than_255_entries_are_held ... ok
+test tests::try_add_at_buffer_full_triggers_case_1_eviction ... ok
+test tests::try_add_at_index_full_triggers_case_1_eviction ... ok
+test tests::verified_by_hash_follows_the_admitted_bit ... ok
+test tests::verified_by_hash_confirms_a_crc_hit_with_the_full_hash ... ok
+test tests::top_after_covers_more_than_256_entries_in_priority_order ... ok
+
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests moonblokz_mempool
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== crates/moonblokz-mempool: cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015 -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking moonblokz-mempool v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-mempool)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+== crates/moonblokz-mempool: cargo test --no-default-features --features schnorr,block-size-2015,logging
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling moonblokz-mempool v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-mempool)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.21s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_mempool-875c09cff6e6c824)
+
+running 60 tests
+test tests::a_removal_keeps_the_slots ... ok
+test tests::a_deferred_arrival_into_a_byte_full_pool_is_refused ... ok
+test tests::a_deferred_arrival_without_non_own_deferred_is_refused ... ok
+test tests::an_eviction_names_its_victim ... ok
+test tests::a_deferred_arrival_draws_only_among_non_own_deferred ... ok
+test tests::a_deferred_arrival_is_own_only_by_a_signer_relation ... ok
+test tests::a_large_own_deferred_arrival_evicts_across_classes_in_order ... ok
+test tests::case_3_own_arriving_drains_own_when_no_non_own ... ok
+test tests::a_junk_flood_never_displaces_an_ordinary_entry ... ok
+test tests::choose_eligible_is_own_first_and_draws_only_with_a_candidate ... ok
+test tests::case_1_evicts_non_own_and_admits_non_own_arriving ... ok
+test tests::case_1_own_only_mempool_arriving_non_own_seed_hits_own_or_arriving ... ok
+test tests::case_3_own_arriving_drains_non_own_first ... ok
+test tests::a_large_own_arrival_evicts_across_classes_in_order ... ok
+test tests::a_transaction_is_stored_past_a_u16_offset ... ok
+test tests::an_ordinary_arrival_meets_own_deferred_before_own_ordinary ... ok
+test tests::clear_empties_and_keeps_the_eviction_stream ... ok
+test tests::contains_returns_false_for_absent ... ok
+test tests::contiguous_storage_invariant_after_arbitrary_ops ... ok
+test tests::defer_where_marks_matching_ordinary_entries_in_place ... ok
+test tests::deferred_cursor_and_settlement ... ok
+test tests::eligible_iter_filters_deferred ... ok
+test tests::entries_iter_yields_deferred_entries_too ... ok
+test tests::eviction_deterministic_from_seed ... ok
+test tests::eviction_preserves_contiguous_storage_invariant ... ok
+test tests::get_by_hash_returns_borrowed_view ... ok
+test tests::hash_crc32_at_reads_the_ranked_slot ... ok
+test tests::index_entry_is_24_bytes ... ok
+test tests::class_eviction_is_deterministic ... ok
+test tests::init_is_equivalent_to_new ... ok
+test tests::init_sets_expected_defaults ... ok
+test tests::mark_verified_where_sets_only_the_matching_bits ... ok
+test tests::an_ordinary_arrival_evicts_non_own_deferred_first ... ok
+test tests::own_classification_follows_resolved_complex_policy ... ok
+test tests::remove_where_compacts ... ok
+test tests::remove_where_all_removed_clears_index_and_buffer ... ok
+test tests::remove_where_matching_nothing_is_a_no_op ... ok
+test tests::remove_where_compacts_multiple_gaps_and_clears_tail ... ok
+test tests::remove_where_takes_every_other_entry_in_one_batch ... ok
+test tests::the_floor_is_the_lowest_ratio_among_the_accepted_entries ... ok
+test tests::the_scan_flag_survives_eviction ... ok
+test tests::more_than_255_entries_are_held ... ok
+test tests::top_after_no_alloc_no_mutation ... ok
+test tests::top_after_orders_by_fee_per_byte ... ok
+test tests::top_after_uses_hash_crc32_tie_break ... ok
+test tests::top_after_uses_lexicographic_bytes_on_hash_crc32_tie ... ok
+test tests::top_after_prefers_own_on_equal_fee_per_byte ... ok
+test tests::try_add_admits_when_space_available ... ok
+test tests::top_after_walks_the_priority_order_and_resumes_past_a_deferred_cursor ... ok
+test tests::try_add_at_index_full_triggers_case_1_eviction ... ok
+test tests::try_add_at_buffer_full_triggers_case_1_eviction ... ok
+test tests::try_add_records_own_classification ... ok
+test tests::try_add_records_hash_crc32 ... ok
+test tests::try_add_records_supplied_transaction_fee_and_top_after_ranks_it ... ok
+test tests::verified_by_hash_confirms_a_crc_hit_with_the_full_hash ... ok
+test tests::verified_by_hash_follows_the_admitted_bit ... ok
+test tests::a_refused_deferred_arrival_keeps_its_evictions ... ok
+test tests::an_own_arrival_drains_the_classes_in_order ... ok
+test tests::an_ordinary_arrival_drawn_later_keeps_its_evictions ... ok
+test tests::top_after_covers_more_than_256_entries_in_priority_order ... ok
+
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests moonblokz_mempool
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== crates/moonblokz-mempool: cargo clippy --all-targets --no-default-features --features schnorr,block-size-2015,logging -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking moonblokz-mempool v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-mempool)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+== crates/moonblokz-crypto-lib: cargo test --no-default-features --features schnorr
+    Blocking waiting for file lock on package cache
+    Updating crates.io index
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling moonblokz-crypto v1.0.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-crypto-lib)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.59s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_crypto-d125f70595dd9948)
+
+running 39 tests
+test schnorr_k256_signer::tests::lift_x_refuses_off_curve_and_out_of_range_x ... ok
+test schnorr_k256_signer::tests::weight_reduction_boundaries ... ok
+test schnorr_k256_signer::tests::tagged_hash_matches_bip340_challenge_of_k256 ... ok
+test tests::aggregate_refuses_a_key_count_mismatch ... ok
+test schnorr_k256_signer::tests::pinned_aggregate_vector ... ok
+test tests::aggregated_signature_refuses_a_zero_count ... ok
+test tests::aggregate_verification_refuses_a_wrong_key_a_dropped_signer_and_for_schnorr_a_wrong_order ... ok
+test tests::dec194::a_changed_message_is_refused ... ok
+test tests::bip340::bip340_verification_vectors ... ok
+test tests::bip340::bip340_signing_through_the_trait ... ok
+test tests::dec194::s_at_or_above_the_order_is_refused ... ok
+test tests::possession_is_not_an_ordinary_signature ... ok
+test tests::dec194::an_unliftable_r_is_refused ... ok
+test tests::dec194::layout_is_big_endian_count_s_then_r_values ... ok
+test tests::signature_scheme_matches_the_sizes ... ok
+test tests::possession_refuses_another_keys_proof ... ok
+test tests::schnorr_possession_is_separated_by_message ... ok
+test tests::possession_round_trip ... ok
+test tests::test_aggregate ... ok
+test tests::dec194::the_negated_aggregate_is_refused ... ok
+test tests::test_aggregate_signature_empty ... ok
+test tests::test_aggregated_signature_count ... ok
+test tests::test_aggregated_signature_deserialization_negative ... ok
+test tests::test_aggregated_signature_empty_public_keys ... ok
+test tests::test_aggregate_one ... ok
+test tests::test_aggregate_negative_message_change ... ok
+test tests::test_aggregated_signature_count_multiple ... ok
+test tests::test_multi_signature_deserialization_negative ... ok
+test tests::test_aggregate_negative_pk_change ... ok
+test tests::test_aggregated_signature_serialization ... ok
+test tests::test_multi_signature_negative_verify_message_change ... ok
+test tests::test_basic ... ok
+test tests::test_public_key_deserialization_negative ... ok
+test tests::test_multi_signature_serialization ... ok
+test tests::test_negative ... ok
+test tests::test_signature_deserialization_negative ... ok
+test tests::test_signature_serialization ... ok
+test tests::test_public_key_serialization ... ok
+test tests::test_multiple_single_signatures ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests moonblokz_crypto
+
+running 1 test
+test src/lib.rs - (line 60) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+== crates/moonblokz-crypto-lib: cargo clippy --all-targets --no-default-features --features schnorr -- -D warnings
+    Checking moonblokz-crypto v1.0.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-crypto-lib)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.45s
+== crates/moonblokz-configuration: cargo test -p moonblokz-config-encoder --no-default-features --features schnorr
+   Compiling moonblokz-vm v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm)
+   Compiling moonblokz-vm-asm v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-vm/tools/vm-asm)
+   Compiling moonblokz-configuration v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-configuration)
+   Compiling moonblokz-config-encoder v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-configuration/tools/config-encoder)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.49s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_config_encoder-bd6a9b9f8bf311be)
+
+running 33 tests
+test tests::a_byte_list_of_the_wrong_length_is_refused ... ok
+test tests::a_getchaininfo_naming_an_unallocated_identifier_or_wrong_arity_is_refused ... ok
+test tests::a_byte_list_encodes_an_array_parameter ... ok
+test tests::a_getconfig_arity_that_contradicts_the_registry_is_refused ... ok
+test tests::a_getconfig_naming_an_unallocated_identifier_is_refused ... ok
+test tests::a_labelled_getconfig_is_still_arity_checked ... ok
+test tests::a_comment_on_the_terminator_still_closes_the_block ... ok
+test tests::a_literal_is_judged_even_when_the_other_parameter_is_a_program ... ok
+test tests::a_parameter_name_on_a_getchaininfo_line_is_refused ... ok
+test tests::a_program_for_the_replay_block_reward_is_refused ... ok
+test tests::a_program_block_is_assembled_and_its_references_resolved ... ok
+test tests::a_program_may_read_chain_info ... ok
+test tests::a_program_under_a_literal_only_parameter_is_refused ... ok
+test tests::a_program_valued_vote_parameter_is_not_evaluated ... ok
+test tests::a_repeated_parameter_is_refused ... ok
+test tests::a_value_over_the_declared_width_is_refused ... ok
+test tests::a_program_may_read_the_circulating_currency ... ok
+test tests::an_arg_in_a_parameter_program_is_refused ... ok
+test tests::an_assembler_diagnostic_keeps_its_line_number ... ok
+test tests::an_at_sign_inside_an_assembler_comment_is_not_a_reference ... ok
+test tests::an_empty_input_encodes_the_empty_override_set ... ok
+test tests::an_unknown_name_is_refused ... ok
+test tests::an_unterminated_program_block_is_refused ... ok
+test tests::each_founder_warning_fires_on_its_condition ... ok
+test tests::integer_and_hexadecimal_literals_encode ... ok
+test tests::max_block_utxo_output_encodes_across_the_widened_range ... ok
+test tests::names_match_the_registry ... ok
+test tests::the_defaults_report_n_star_50_and_no_warning ... ok
+test tests::the_expected_network_size_is_measured_against_n_star ... ok
+test tests::warnings_change_neither_the_verdict_nor_the_bytes ... ok
+test tests::the_signature_covers_the_content_region ... ok
+test tests::the_encoder_founds_a_chain_of_its_own_scheme ... ok
+test tests::the_acceptance_checks_of_the_runtime_are_applied ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/config_encoder-b6ed598dc29dc683)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests moonblokz_config_encoder
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== crates/moonblokz-storage: cargo test --no-default-features --features backend-memory,schnorr,block-size-2015
+    Updating crates.io index
+    Blocking waiting for file lock on package cache
+     Locking 161 packages to latest Rust 1.91.1 compatible versions
+      Adding embassy-rp v0.8.0 (available: v0.10.0)
+      Adding fixed v1.30.0 (available: v1.32.0, requires Rust 1.97)
+      Adding generic-array v0.14.7 (available: v0.14.9)
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling moonblokz-storage v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.74s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_storage-bd8160c8c5ced6ed)
+
+running 31 tests
+test backend_memory::tests::init_returns_invalid_configuration_for_undersized_storage ... ok
+test backend_memory::tests::load_control_data_returns_invalid_configuration_for_undersized_uninitialized_storage ... ok
+test backend_memory::tests::load_control_data_reports_uninitialized_before_init ... ok
+test backend_memory::tests::load_private_key_reports_uninitialized_before_init ... ok
+test backend_memory::tests::compile_time_block_storage_size_is_enforced ... ok
+test backend_memory::tests::capacity_returns_slot_count ... ok
+test backend_memory::tests::multi_index_save_and_retrieve_returns_expected_blocks ... ok
+test backend_memory::tests::ingest_query_integration_flow_covers_positive_and_negative_paths ... ok
+test backend_memory::tests::overwrite_same_index_is_deterministic ... ok
+test backend_memory::tests::load_repairs_corrupted_control_plane_replica ... ok
+test backend_memory::tests::a_record_in_the_two_byte_layout_loads_as_corrupted ... ok
+test backend_memory::tests::read_reports_absent_for_valid_empty_slot ... ok
+test backend_memory::tests::read_reports_invalid_index_for_out_of_range_slot ... ok
+test backend_memory::tests::load_control_data_reports_incompatible_when_all_replicas_incompatible ... ok
+test backend_memory::tests::control_plane_layout_matches_pre_split_bytes ... ok
+test backend_memory::tests::startup_read_cycle_over_empty_backend_is_deterministic ... ok
+test backend_memory::tests::startup_read_cycle_with_mixed_slots_returns_typed_outcomes ... ok
+test backend_memory::tests::save_and_read_round_trip ... ok
+test backend_memory::tests::the_flag_byte_is_coded_as_on_flash ... ok
+test conformance::tests::conformance_capacity_boundary_reports_invalid_index_at_upper_bound ... ok
+test backend_memory::tests::init_stores_control_plane_and_clears_block_slots ... ok
+test conformance::tests::conformance_empty_slot_reports_block_absent ... ok
+test conformance::tests::conformance_save_read_round_trip_returns_exact_saved_block ... ok
+test conformance::tests::conformance_invalid_index_reports_invalid_index_for_read_and_save ... ok
+test conformance::tests::conformance_startup_scan_returns_typed_outcomes_for_mixed_slots ... ok
+test conformance::tests::conformance_the_slot_flag_round_trips_with_its_block ... ok
+test backend_memory::tests::private_key_survives_chain_configuration_and_replica_repair ... ok
+test backend_memory::tests::set_chain_configuration_is_set_once ... ok
+test conformance::tests::conformance_a_mark_survives_all_but_its_own_slots_save ... ok
+test conformance::tests::conformance_a_mutable_borrow_is_the_same_storage ... ok
+test conformance::tests::conformance_private_key_is_loaded_apart_from_control_data ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests moonblokz_storage
+
+running 9 tests
+test src/lib.rs - StorageTrait::mark_block (line 366) ... ok
+test src/lib.rs - StorageTrait::capacity (line 401) ... ok
+test src/backend_memory.rs - backend_memory::MemoryBackend (line 42) ... ok
+test src/lib.rs - StorageTrait::save_block (line 217) ... ok
+test src/backend_memory.rs - backend_memory::MemoryBackend<STORAGE_SIZE>::load_private_key (line 348) ... ok
+test src/lib.rs - StorageTrait::read_block_into (line 293) ... ok
+test src/lib.rs - MoonblokzStorage (line 40) ... ok
+test src/lib.rs - StorageTrait::init (line 151) ... ok
+test src/backend_memory.rs - backend_memory::MemoryBackend<STORAGE_SIZE>::new (line 102) ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 1 test
+test src/lib.rs - ControlPlaneData (line 82) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 0.77s; merged doctests compilation took 0.28s
+== crates/moonblokz-storage: cargo test --no-default-features --features backend-rp2040,schnorr,block-size-2015
+   Compiling moonblokz-storage v0.1.0 (/Users/slp/moonblokz-project/moonblokz/crates/moonblokz-storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running unittests src/lib.rs (/Users/slp/.claude/jobs/b2a57a77/tmp/check/target-schnorr/debug/deps/moonblokz_storage-248754e42bf41897)
+
+running 47 tests
+test backend_rp2040::tests::capacity_reports_slot_count ... ok
+test backend_rp2040::tests::a_corrupted_flag_fails_the_slot ... ok
+test backend_rp2040::tests::chain_config_write_matches_the_record_level_pages ... ok
+test backend_rp2040::tests::chain_config_write_refuses_a_disturbed_reread ... ok
+test backend_rp2040::tests::control_plane_layout_matches_pre_split_bytes ... ok
+test backend_rp2040::tests::control_plane_load_reports_uninitialized_before_init ... ok
+test backend_rp2040::tests::a_mark_programs_seven_bits_of_the_flag_byte ... ok
+test backend_rp2040::tests::first_page_mapping_is_deterministic ... ok
+test backend_rp2040::tests::high_index_mapping_stays_consistent ... ok
+test backend_rp2040::tests::init_returns_error_on_misaligned_start_address ... ok
+test backend_rp2040::tests::integration_startup_and_query_flow_reports_integrity_on_corrupted_dataset ... ok
+test backend_rp2040::tests::chain_config_already_set_still_repairs_invalid_replicas ... ok
+test backend_rp2040::tests::integration_startup_ingest_query_flow_with_valid_dataset ... ok
+test backend_rp2040::tests::last_slot_in_page_maps_to_expected_offset ... ok
+test backend_rp2040::tests::a_control_plane_of_the_2016_tier_loads_as_corrupted ... ok
+test backend_rp2040::tests::load_private_key_reports_uninitialized_before_init ... ok
+test backend_rp2040::tests::new_calculates_max_slots_from_storage_geometry ... ok
+test backend_rp2040::tests::new_for_tests_returns_error_on_misaligned_start_address ... ok
+test backend_rp2040::tests::page_boundary_transition_maps_correctly ... ok
+test backend_rp2040::tests::read_block_detects_malformed_slot_with_matching_hash ... ok
+test backend_rp2040::tests::read_block_detects_hash_mismatch ... ok
+test backend_rp2040::tests::read_block_detects_partially_written_slot_data ... ok
+test backend_rp2040::tests::read_block_rejects_invalid_index ... ok
+test backend_rp2040::tests::read_block_reports_absent_for_empty_slot ... ok
+test backend_rp2040::tests::read_block_succeeds_at_last_valid_index ... ok
+test backend_rp2040::tests::save_block_rejects_invalid_index ... ok
+test backend_rp2040::tests::save_block_succeeds_at_last_valid_index ... ok
+test backend_rp2040::tests::save_block_succeeds_for_valid_index ... ok
+test backend_rp2040::tests::control_plane_init_and_load_round_trip ... ok
+test backend_rp2040::tests::control_plane_load_repairs_corrupted_replica ... ok
+test backend_rp2040::tests::slot_flash_address_uses_storage_start_address ... ok
+test backend_rp2040::tests::storage_start_address_reduces_capacity ... ok
+test backend_rp2040::tests::startup_read_cycle_reports_typed_outcomes_for_mixed_slot_states ... ok
+test backend_rp2040::tests::the_slot_layout_pins_the_flag_and_the_hash_over_block_and_flag ... ok
+test backend_rp2040::tests::control_plane_set_chain_configuration_is_set_once ... ok
+test backend_rp2040::tests::the_mark_is_read_by_majority ... ok
+test conformance::tests::conformance_capacity_boundary_reports_invalid_index_at_upper_bound ... ok
+test conformance::tests::conformance_invalid_index_reports_invalid_index_for_read_and_save ... ok
+test conformance::tests::conformance_save_read_round_trip_returns_exact_saved_block ... ok
+test conformance::tests::conformance_startup_scan_returns_typed_outcomes_for_mixed_slots ... ok
+test conformance::tests::conformance_empty_slot_reports_block_absent ... ok
+test backend_rp2040::tests::private_key_survives_chain_configuration_and_replica_repair ... ok
+test conformance::tests::conformance_the_slot_flag_round_trips_with_its_block ... ok
+test backend_rp2040::tests::load_private_key_reports_incompatible_and_corrupted_like_control_data ... ok
+test conformance::tests::conformance_private_key_is_loaded_apart_from_control_data ... ok
+test conformance::tests::conformance_a_mutable_borrow_is_the_same_storage ... ok
+test conformance::tests::conformance_a_mark_survives_all_but_its_own_slots_save ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests moonblokz_storage
+
+running 9 tests
+test src/backend_rp2040.rs - backend_rp2040::Rp2040Backend<RP2040_FLASH_SIZE>::load_private_key (line 750) ... ignored
+test src/backend_rp2040.rs - backend_rp2040::Rp2040Backend<RP2040_FLASH_SIZE>::new (line 163) ... ignored
+test src/backend_rp2040.rs - backend_rp2040::map_storage_index (line 87) ... ignored
+test src/lib.rs - MoonblokzStorage (line 54) ... ignored
+test src/lib.rs - StorageTrait::init (line 151) ... ok
+test src/lib.rs - StorageTrait::capacity (line 401) ... ok
+test src/lib.rs - StorageTrait::mark_block (line 366) ... ok
+test src/lib.rs - StorageTrait::read_block_into (line 293) ... ok
+test src/lib.rs - StorageTrait::save_block (line 217) ... ok
+
+test result: ok. 5 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test src/lib.rs - ControlPlaneData (line 82) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 0.56s; merged doctests compilation took 0.28s
