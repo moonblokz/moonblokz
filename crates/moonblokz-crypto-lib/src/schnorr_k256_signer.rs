@@ -33,7 +33,7 @@ use k256::{FieldBytes, ProjectivePoint, Scalar, U256};
 /// `POP_TAG ‖ public key` (45 bytes). The separation is by message: an ordinary signature
 /// over exactly those bytes is a proof too. No MoonBlokz message has that form
 /// (transactions start with their type byte, blocks with the version, supports with
-/// `MBSUP`, chain configurations with their entry count), and Schnorr aggregation does not
+/// `MBSUP`, chain configurations with `MBCFG`), and Schnorr aggregation does not
 /// rely on the proof.
 const POP_TAG: &[u8] = b"MoonBlokz/pop";
 /// `count ‖ s` and the per-signer `r` of the serialized aggregate.

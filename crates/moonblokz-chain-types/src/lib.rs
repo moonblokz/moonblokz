@@ -56,8 +56,8 @@ pub use block::{
 };
 pub use chain_config::{
     CONFIG_KEY_BYTECODE_FLAG, CONFIG_PARAMETER_ID_MAX, CONFIG_VALUE_COUNT_SIZE,
-    CONTENT_SIGNATURE_TAG, ChainConfigBlockPayloadView, ChainConfigPayloadBuilder,
-    ConfigValueIterator, ConfigValueView, SIGNED_CONTENT_MAX, sign_chain_config_content,
+    ChainConfigBlockPayloadView, ChainConfigPayloadBuilder, ConfigValueIterator, ConfigValueView,
+    SIGNED_CONTENT_MAX, sign_chain_config_payload,
 };
 pub use error::BlockError;
 pub use hash::{HASH_SIZE, calculate_hash};

@@ -692,17 +692,12 @@ impl<
         initial_chain_config_bytes: &[u8],
         out: &mut Block,
     ) -> Result<(), GenesisRejectReason> {
-        // `process_genesis` bounded the framed length by `MAX_PAYLOAD_SIZE`.
-        let content_len = initial_chain_config_bytes.len();
-        let payload_len = content_len + SIGNATURE_SIZE;
-        let mut payload = [0u8; MAX_PAYLOAD_SIZE];
-        payload[..content_len].copy_from_slice(initial_chain_config_bytes);
-        let Some(signature) = sign_chain_config_content(&self.crypto, initial_chain_config_bytes)
+        let mut buffer = [0u8; SIGNED_CONTENT_MAX];
+        let Some(chain_config_payload) =
+            sign_chain_config_payload(&self.crypto, initial_chain_config_bytes, &mut buffer)
         else {
-            unreachable!("the framed chain-config payload was capacity-checked");
+            unreachable!("`process_genesis` bounded the framed length by `MAX_PAYLOAD_SIZE`");
         };
-        payload[content_len..payload_len].copy_from_slice(signature.serialize());
-        let chain_config_payload = &payload[..payload_len];
 
         // Tentative first: acceptance runs inside the load and before anything
         // is retained, so a content refusal leaves the module exactly as it was

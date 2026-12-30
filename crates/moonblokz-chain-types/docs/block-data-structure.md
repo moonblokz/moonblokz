@@ -195,7 +195,7 @@ by node #0.
 | `value` | `value_length` bytes | Literal value (little-endian scalars, arrays verbatim) or bytecode program. |
 
 The **content region** is `config_value_count` plus every entry —
-`payload[..content_end]` — and is the canonical byte sequence node #0 signs.
+`payload[..content_end]` — and is the canonical byte sequence node #0 signs, after the tag `MBCFG`.
 `content_end` is *derived* by walking the entries, never read from a fixed
 offset; that is what makes truncation and trailing padding detectable.
 

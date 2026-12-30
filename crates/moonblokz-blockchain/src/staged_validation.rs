@@ -687,7 +687,7 @@ fn tier1_balance_block(
 /// no signature to test in the first place.
 ///
 /// The FR6 block-creator signature requirement is independent of this check and
-/// unchanged: a chain-config block carries node #0's signature over the content
+/// unchanged: a chain-config block carries node #0's signature over tag and content
 /// *and* its creator's signature over the block.
 ///
 /// Out of line: the copy of the content lives in this frame.
@@ -1083,14 +1083,12 @@ mod tests {
     /// followed by `signer`'s signature over the tag and those bytes — and builds a
     /// `payload_type=3` block around it.
     fn chain_config_block(seq: u32, content: &[u8], signer: &Crypto) -> Block {
-        let mut payload = [0u8; MAX_PAYLOAD_SIZE];
-        let end = content.len() + SIGNATURE_SIZE;
-        payload[..content.len()].copy_from_slice(content);
-        let signature =
-            moonblokz_chain_types::sign_chain_config_content(signer, content).expect("fits");
-        payload[content.len()..end].copy_from_slice(signature.serialize());
+        let mut buffer = [0u8; SIGNED_CONTENT_MAX];
+        let payload =
+            moonblokz_chain_types::sign_chain_config_payload(signer, content, &mut buffer)
+                .expect("fits");
         let mut b = BlockBuilder::new().header(header(seq, PAYLOAD_TYPE_CHAIN_CONFIG));
-        b.set_chain_config_payload(&payload[..end])
+        b.set_chain_config_payload(payload)
             .ok()
             .expect("payload fits");
         b.build_signed(signer)
@@ -1181,10 +1179,10 @@ mod tests {
 
     #[test]
     fn tier1_rejects_chain_config_with_tampered_content() {
-        // The signature is over the content region, so a single flipped content
+        // The signature is over the tag and the content region, so a single flipped content
         // byte invalidates it — this is what makes FR7's "canonical bytes"
-        // requirement hold without a canonicalization rule: the verified preimage
-        // *is* the wire bytes.
+        // requirement hold without a canonicalization rule: after the tag the
+        // verified preimage *is* the wire bytes.
         let c = crypto(1);
         let block = chain_config_block(5, &EMPTY_CONFIG_CONTENT, &c);
         let mut bytes = [0u8; HEADER_SIZE + 2 + SIGNATURE_SIZE];

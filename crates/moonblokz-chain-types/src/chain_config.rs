@@ -35,7 +35,7 @@ may be a program are registry questions owned by `moonblokz-configuration`
 */
 
 use crate::error::BlockError;
-use moonblokz_crypto::{CryptoTrait, Signature, SignatureTrait};
+use moonblokz_crypto::{CryptoTrait, SignatureTrait};
 
 use crate::block::MAX_PAYLOAD_SIZE;
 
@@ -58,8 +58,10 @@ pub const CONFIG_PARAMETER_ID_MAX: u8 = 126;
 /// Node #0 signs its block preimages with the same key, and one of those can
 /// parse as a content region. A block signature must never verify as a content
 /// signature, and no block preimage starts with these bytes: its first byte is
-/// the block version, which is 1.
-pub const CONTENT_SIGNATURE_TAG: &[u8; 5] = b"MBCFG";
+/// the block version, which is 1. Nor does any other message a node signs:
+/// transactions start with their type (1 to 3), supports with `MBSUP`, proofs of
+/// possession with `MoonBlokz/pop`.
+const CONTENT_SIGNATURE_TAG: &[u8; 5] = b"MBCFG";
 
 /// Room for the longest signed content: the tag and a content region that fills
 /// its payload.
@@ -78,16 +80,25 @@ fn signed_content<'b>(
     Some(signed)
 }
 
-/// Signs a content region with node #0's key (FR7, DEC-321).
+/// Frames `content` in `buffer` as a payload signed with node #0's key (FR7,
+/// DEC-321), and returns the payload: the content region, then the signature.
 ///
-/// The one place a content signature is made. `None` if the content is longer
-/// than any payload.
-pub fn sign_chain_config_content<Crypto: CryptoTrait>(
+/// The one place a content signature is made. The tag stands before the payload
+/// in the same buffer, so signing needs no second copy: genesis on a node signs
+/// at its deepest stack. `None` if the payload would be too long.
+pub fn sign_chain_config_payload<'b, Crypto: CryptoTrait>(
     crypto: &Crypto,
     content: &[u8],
-) -> Option<Signature> {
-    let mut buffer = [0u8; SIGNED_CONTENT_MAX];
-    Some(crypto.sign(signed_content(content, &mut buffer)?))
+    buffer: &'b mut [u8; SIGNED_CONTENT_MAX],
+) -> Option<&'b [u8]> {
+    let signed = signed_content(content, buffer)?;
+    let content_end = signed.len();
+    let signature = crypto.sign(signed);
+    let end = content_end + moonblokz_crypto::SIGNATURE_SIZE;
+    buffer
+        .get_mut(content_end..end)?
+        .copy_from_slice(signature.serialize());
+    Some(&buffer[CONTENT_SIGNATURE_TAG.len()..end])
 }
 
 /// Extracts the parameter identifier carried by a key byte.
@@ -404,12 +415,12 @@ impl ChainConfigPayloadBuilder {
     /// a slice of the builder's own buffer; the call writes only the signature
     /// trailer, so repeating it is harmless.
     pub fn build_signed<Crypto: CryptoTrait>(&mut self, crypto: &Crypto) -> &[u8] {
-        let Some(signature) = sign_chain_config_content(crypto, self.content()) else {
-            unreachable!("`add_entry` keeps the content within a payload");
+        let mut buffer = [0u8; SIGNED_CONTENT_MAX];
+        let Some(payload) = sign_chain_config_payload(crypto, self.content(), &mut buffer) else {
+            unreachable!("`add_entry` keeps the framed payload within its limit");
         };
-        let payload_len = self.content_len + moonblokz_crypto::SIGNATURE_SIZE;
-        self.payload[self.content_len..payload_len].copy_from_slice(signature.serialize());
-        &self.payload[..payload_len]
+        self.payload[..payload.len()].copy_from_slice(payload);
+        &self.payload[..payload.len()]
     }
 }
 
@@ -516,8 +527,16 @@ mod tests {
     #[test]
     fn content_longer_than_a_payload_is_not_signed() {
         let content = [0u8; MAX_PAYLOAD_SIZE + 1];
-        assert!(sign_chain_config_content(&test_crypto(), &content[1..]).is_some());
-        assert!(sign_chain_config_content(&test_crypto(), &content).is_none());
+        let mut buffer = [0u8; SIGNED_CONTENT_MAX];
+        let longest = MAX_PAYLOAD_SIZE - SIGNATURE_SIZE;
+        let mut framed = |len: usize| {
+            sign_chain_config_payload(&test_crypto(), &content[..len], &mut buffer)
+                .map(|payload| payload.len())
+        };
+        assert_eq!(framed(longest), Some(MAX_PAYLOAD_SIZE));
+        // No room for the signature, then none for the content itself.
+        assert_eq!(framed(longest + 1), None);
+        assert_eq!(framed(MAX_PAYLOAD_SIZE + 1), None);
     }
 
     #[test]
