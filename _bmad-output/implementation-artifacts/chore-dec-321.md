@@ -23,7 +23,7 @@ DEC-321 names the first case and "a wire change"; the others follow from that. N
 
 ## Checks
 
-- **Gates:** `check.sh` `fmt`, `other`, `miri`, and `crates`, `blockchain`, `device` in the three schemes, all exit 0. Blockchain 1 375 passed, 1 ignored, for each scheme, with logging off and on. Not run: `simulator` (it does not link these crates) and `library` (sees committed files only).
+- **Gates:** `check.sh` `fmt`, `other`, `miri`, and `crates`, `blockchain`, `device` in the three schemes, all exit 0. Blockchain 1 375 passed, 1 ignored, for each scheme, with logging off and on. `library` ran after the commit, exit 0. Not run: `simulator` (it does not link these crates).
 - **Emulated:** `schnorr`, 1 960 answers, 0 differ. The BLS schemes were not emulated.
 - **Not run on a board.**
 - **`DIGEST` (DEC-658)** changed in the three schemes: the sessions store configuration blocks, whose signature is another one. No other test needed new values.
