@@ -2094,7 +2094,7 @@ Run per DEC-119 and Epic 6 retro action 3, after Stories 12.1 / 12.2 (DEC-285). 
 - **Before Epic 8:** the 6.7 defensive-branch review (DEC-325).
 - **Before the Epic 12 radio story:**
   - the `"MBCFG"` content-signature domain tag (DEC-321, AR-028; built 2026-12-30);
-  - the rp2040 storage repair / unparseable-config fixes (DEC-324);
+  - the rp2040 storage repair / unparseable-config fixes (DEC-324; built 2026-12-30);
   - the restart-latency mitigation ruling (DEC-319).
 - **Epic 12 remainder:** watchdog + `HardFault` reset + boot-loop counter (DEC-322; built in Story 12.4, DEC-431); re-genesis over a partial genesis (DEC-323).
 - **Epic 9 re-reconciliation:** O-026's release-and-re-fetch (DEC-320) gets its owner, 9.6 or 9.7.
@@ -4375,7 +4375,7 @@ The schemes still differ because their stack needs differ. These are RAM limits,
 
 > **Epic 7 retrospective, 2026-12-01 (DEC-401):** Story 12.3, the RP2040 per-block timing bench, runs after the Epic 8 epic-start pass and before Story 8.1's create-story. It takes over the per-block timing list that Epic 7 parked on the radio story and the DEC-319 restart count and ruling; the radio mapping and the `NextCall` loop stay after Story 8.4.
 
-> **Epic 7 reconciliation, 2026-11-26:** the Epic 12 remainder owns the watchdog, the resetting `HardFault` handler and a boot-loop counter (DEC-322; built in Story 12.4 at the Project Lead's request, DEC-431), and re-genesis over a partial genesis (DEC-323). Before the radio story: the `"MBCFG"` content-signature tag (DEC-321; built 2026-12-30), the rp2040 storage repair fixes (DEC-324) and the full-store restart-latency ruling (DEC-319, O-048). The radio story also takes the E7-11 parse mapping (DEC-313) and AR-024's rating.
+> **Epic 7 reconciliation, 2026-11-26:** the Epic 12 remainder owns the watchdog, the resetting `HardFault` handler and a boot-loop counter (DEC-322; built in Story 12.4 at the Project Lead's request, DEC-431), and re-genesis over a partial genesis (DEC-323). Before the radio story: the `"MBCFG"` content-signature tag (DEC-321; built 2026-12-30), the rp2040 storage repair fixes (DEC-324; built 2026-12-30) and the full-store restart-latency ruling (DEC-319, O-048). The radio story also takes the E7-11 parse mapping (DEC-313) and AR-024's rating.
 
 ### Story 12.1: Node Boot Path — Control Plane, Signing-Key Handoff, Blockchain Task on Core 0 (AR12; FR68, FR59, FR54)
 

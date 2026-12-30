@@ -690,11 +690,11 @@ The move changed no code; these were seen during it and left as they are (Story 
 
 ## Deferred from: code review of 6-9-signing-key-boundary-storage-control-plane-split (2026-11-19)
 
-- **An rp2040 repair-write failure withholds the control plane and the key.**
+- [BUILT 2026-12-30, review pending — `chore-dec-324.md`] **An rp2040 repair-write failure withholds the control plane and the key.**
   - `load_primary_control_record_and_repair` returns the error of a failed erase / write on a stale replica, even after a valid replica was read.
   - So `load_control_data` / `load_private_key` answer `BackendIo` instead of the valid record.
   - **[Owner chore-dec-324 — Epic 9 reconciliation, 2026-12-19]** Pre-existing (the same before 6.9). Owner: none yet; candidate for a storage robustness story.
-- **A stored chain-config block that no longer parses hides the key.**
+- [BUILT 2026-12-30, review pending — `chore-dec-324.md`] **A stored chain-config block that no longer parses hides the key.**
   - `deserialize_*` decodes the chain-config block with `Block::from_bytes` after the CRC check. If chain-types validation ever rejects a persisted block, every replica is `ControlPlaneCorrupted`, and `load_private_key` fails with it, so the node can only re-initialize.
   - **[Owner chore-dec-324 — Epic 9 reconciliation, 2026-12-19]** Pre-existing in effect (before 6.9 the key came through the same call). Owner: none yet.
 - **Key bytes in the `load_control_data` caller's frame.**

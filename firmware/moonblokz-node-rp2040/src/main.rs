@@ -361,6 +361,13 @@ fn load_identity(storage: &mut NodeStorage) -> Result<(u32, Crypto, [u8; 32]), b
             return Err(false);
         }
     };
+    // The identity was read; one of its copies is bad and stays so (DEC-324).
+    if let Some(StorageError::BackendIo { code }) = storage.take_repair_failure() {
+        log::warn!(
+            "A copy of the node's identity cannot be repaired (BackendIo {}): the flash may be wearing out",
+            code
+        );
+    }
     let mut entropy = [0u8; 32];
     RoscRng.fill_bytes(&mut entropy);
     let node_seed = moonblokz_node_runtime::node_seed(&key, &entropy);

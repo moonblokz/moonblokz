@@ -347,7 +347,7 @@ With a 1-engineer MVP team, scope discipline is critical. Mitigate by excluding 
 - FR15: Storage can reserve and persist chain-configuration block space during `init()` even when no chain configuration is set yet.
 - FR16: Storage can write control-plane data to `CONTROL_PLANE_COUNT` replicated instances on every modifying operation (`init`, `set_chain_configuration`).
 - FR17: Storage can read control-plane replicas in deterministic order, validate CRC32, return the first valid instance, and continue scanning on checksum failure.
-- FR18: Storage can attempt best-effort repair of failed control-plane replicas after reading one valid replica.
+- FR18: Storage can attempt best-effort repair of failed control-plane replicas after reading one valid replica. A failed repair does not withhold the valid record; it is reported separately (DEC-324).
 - FR19: Storage can place control-plane replicas at the start of storage region (`data_storage_start_address`) and map block-storage addresses after the reserved control-plane area.
 - FR20: Storage can calculate block-storage slot capacity from remaining storage after subtracting reserved replicated control-plane pages.
 
