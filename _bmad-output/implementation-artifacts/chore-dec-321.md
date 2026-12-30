@@ -1,6 +1,6 @@
 # Chore DEC-321: a tag before the signed chain configuration
 
-**Date:** 2026-12-30. **Status:** built and reviewed, all gates green; waits for the Project Lead's reading of the review page (`reviews/chore-dec-321-review.html`). Branch `chore-dec-321-content-signature-tag`, on top of the Epic 11 retrospective and Story 11.8.
+**Date:** 2026-12-30. **Status:** built and reviewed, all gates green; review page (`reviews/chore-dec-321-review.html`) read and its three open points accepted by the Project Lead, 2026-12-30: the block version stays 1; content too long is a malformed payload; the check copies the content. The pull request waits for #11. Branch `chore-dec-321-content-signature-tag`, on top of the Epic 11 retrospective and Story 11.8.
 
 ## What changed
 
