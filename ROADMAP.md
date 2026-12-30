@@ -53,7 +53,7 @@ For a network that serves a community, this will be the much better hardware. If
 
 ## Later, not scheduled yet
 
-Three larger subjects that have no place in the order yet.
+Three larger subjects that have no place in the order yet. The first one is needed before most uses can start for real, because they depend on money that keeps its value. The other two add new abilities, and nothing has to wait for them.
 
 ### Tuning the economy
 
@@ -62,7 +62,7 @@ Every chain has its own currency, and its founder sets the rules of it: how much
 - Models and simulations of whole economies, from a village to a group of machines.
 - A money supply that stays steady, or grows slowly, while fees take money out and new blocks bring it in.
 - A registration price that stays low for a small network and rises as the network nears the size its radio and hardware can carry.
-- Recommended settings that a founder can choose from. The rules of a chain are fixed when it is founded, so good defaults matter.
+- Recommended settings that a founder can choose from. The rules of a chain are fixed when it is founded, so they have to be right before a chain carries real value.
 
 ### Smart contracts
 
