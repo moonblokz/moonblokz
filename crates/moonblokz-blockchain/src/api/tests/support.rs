@@ -1498,14 +1498,18 @@ fn the_sibling_scan_defers_on_an_unresolved_parent() {
 }
 
 /// Review patch (N8 as specified) — a non-zero supporter whose seed source
-/// is the tail is derivable off the active chain, so its bad signature is
+/// is at the tail is derivable off the active chain, so its bad signature is
 /// rejected and its good one accepted. The seed source is moved there by
 /// hand: no block fixture reaches it (D4's narrow reach).
 #[test]
 fn a_key_seeded_at_the_tail_is_checked_off_the_active_chain() {
     let (_, mut r, _) = support_chain(2);
-    let tail = r.snake_chain_tail_idx;
-    r.node_info.move_seed_source(3, tail);
+    let tail = r
+        .blocks
+        .get(r.snake_chain_tail_idx)
+        .expect("tail")
+        .sequence();
+    plant_keys(&mut r, tail, &[(3, key_of(3))], true);
     let h = [7u8; 32];
     assert_eq!(
         intake(&mut r, &forged(support_by(3, 4, 6, h))),

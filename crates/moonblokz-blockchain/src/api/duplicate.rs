@@ -60,7 +60,7 @@ pub(super) fn inclusion_floor(tx: &TransactionView<'_>) -> u32 {
 /// `(new_public_key, initializer)` — the mempool's key (Story 7.3 RD2): a copy
 /// under another sponsor, unverifiable while that sponsor is unseeded, must
 /// not shut out the genuine registration; on the chain a registration is
-/// matched by its key alone (DEC-352, `key_is_registered`), and only the
+/// matched by its key alone (DEC-352, `key_is_registered` in `keys.rs`), and only the
 /// mempool search reaches this arm; a balance-only complex transaction by its ordered balance
 /// inputs' `(initializer, anchor_sequence, amount, comment)` — outputs, `vote`
 /// and signatures excluded, so a fee-bumped variant is a duplicate; any other

@@ -283,9 +283,9 @@ impl<
             }
         } else {
             match self.verify_block_creator_signature(&view) {
-                Some(true) => Twin::Yes { verified_now: true },
-                Some(false) => Twin::Forged,
-                None => return (Twin::Unknown, None),
+                Ok(Some(true)) => Twin::Yes { verified_now: true },
+                Ok(Some(false)) => Twin::Forged,
+                Ok(None) | Err(_) => return (Twin::Unknown, None),
             }
         };
         (twin, Some(creator))
@@ -951,11 +951,12 @@ impl<
             through = through.saturating_add(block_value::<MAX_NODES>(&view));
             if !verified && self.key_is_branch_independent(view.creator(), bound) {
                 match self.verify_block_creator_signature(&view) {
-                    Some(true) => {
+                    Ok(Some(true)) => {
                         self.blocks.mark_signature_verified(cur);
                     }
-                    Some(false) => lowest = Some((cur, through)),
-                    None => {}
+                    Ok(Some(false)) => lowest = Some((cur, through)),
+                    Ok(None) => {}
+                    Err(err) => return PrePass::Local(err),
                 }
             }
             cur = parent;

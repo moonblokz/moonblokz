@@ -415,8 +415,10 @@ impl<
             payload[APPROVAL_PREFIX_SIZE + usize::from(rank) / 8] |= 1 << (rank % 8);
         }
         let late_count_at = fixed - APPROVAL_LATE_COUNT_SIZE;
-        let aggregate_len = self.aggregate_supports(p, &mut payload[bitmap_end..late_count_at]);
-        if aggregate_len != Some(late_count_at - bitmap_end) {
+        let aggregate_len = self
+            .aggregate_supports(p, &mut payload[bitmap_end..late_count_at])
+            .map_err(Build)?;
+        if aggregate_len != late_count_at - bitmap_end {
             return Err(Build(CreationFault::Aggregate));
         }
 
@@ -737,29 +739,37 @@ impl<
 
     /// AC7 (D1, D2, DEC-194) — aggregates the held supports, in ascending
     /// rank order with their registered keys, over the support content, and
-    /// serializes the aggregate into `out`; its length. Its own frame: the
-    /// parsed signatures and the crypto call never overlap a read buffer.
+    /// serializes the aggregate into `out`; its length. Its own frame: each
+    /// key's read buffer is gone before the crypto call ([`Self::key_of`]).
     #[inline(never)]
-    fn aggregate_supports(&self, p: u32, out: &mut [u8]) -> Option<usize> {
-        let (hash, members) = (self.approval.deviation()?.1, self.approval.members());
+    fn aggregate_supports(&self, p: u32, out: &mut [u8]) -> Result<usize, CreationFault> {
+        let fault = || CreationFault::Aggregate;
+        let (_, hash) = self.approval.deviation().ok_or_else(fault)?;
+        let members = self.approval.members();
         let mut parsed: [Option<MultiSignature>; MAX_AGGREGATED_SIGNATURES] =
             core::array::from_fn(|_| None);
-        let mut keys = [&self.node_zero_public_key; MAX_AGGREGATED_SIGNATURES];
+        let mut keys = [[0u8; PUBLIC_KEY_SIZE]; MAX_AGGREGATED_SIGNATURES];
         let mut n = 0;
         for (rank, signature) in self.approval.held_in_rank_order() {
-            parsed[n] = Some(MultiSignature::new(signature).ok()?);
-            keys[n] = self.registered_key(*members.get(usize::from(rank))?)?;
+            parsed[n] = Some(MultiSignature::new(signature).map_err(|_| fault())?);
+            let member = *members.get(usize::from(rank)).ok_or_else(fault)?;
+            keys[n] = self
+                .key_of(member, None)
+                .map_err(|_| CreationFault::Unreadable)?
+                .ok_or_else(fault)?;
             n += 1;
         }
-        let first = parsed[0].as_ref()?;
+        let first = parsed[0].as_ref().ok_or_else(fault)?;
         let signatures: [&MultiSignature; MAX_AGGREGATED_SIGNATURES] =
             core::array::from_fn(|i| parsed[i].as_ref().unwrap_or(first));
+        let keys: [&[u8; PUBLIC_KEY_SIZE]; MAX_AGGREGATED_SIGNATURES] =
+            core::array::from_fn(|i| &keys[i]);
         let message = support_message_bytes(self.local_node_id, p, hash);
         self.crypto
             .aggregate_signatures(&signatures[..n], &keys[..n], &message)
-            .ok()?
+            .map_err(|_| fault())?
             .serialize(out)
-            .ok()
+            .map_err(|_| fault())
     }
 
     /// FR27 / I-11 — the header of the block the local node puts on top of its

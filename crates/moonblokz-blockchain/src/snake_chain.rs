@@ -325,7 +325,7 @@ mod tests {
         let idx = place(&mut table, &config_block());
         // Even listed as a seed source, the first rule in the fixed order wins.
         let mut info = node_info();
-        info.seed_node(1, &[1u8; 32], 0, idx);
+        info.seed_node(1, 0, idx);
         assert_eq!(
             classify_tail_drop(&table, &info, idx),
             Ok(TailObligation::ChainConfig)
@@ -342,7 +342,7 @@ mod tests {
             Ok(TailObligation::None),
             "a balance block nobody is seeded from carries no obligation"
         );
-        info.seed_node(1, &[1u8; 32], 50, idx);
+        info.seed_node(1, 50, idx);
         assert_eq!(
             classify_tail_drop(&table, &info, idx),
             Ok(TailObligation::Balance)

@@ -485,16 +485,16 @@ fn records_change_nothing() {
         [
             (accepted, None, Some(0), 0),
             (accepted, next, Some(1), 7),
-            (accepted, next, Some(2), 0),
-            (accepted, next, Some(3), 0),
+            (accepted, next, Some(2), 1),
+            (accepted, next, Some(3), 1),
             (accepted, next, Some(3), 3),
             // The switch to `g3`, `g4`.
-            (accepted, next, Some(4), 8),
+            (accepted, next, Some(4), 9),
             (asks, Some(6_140_000), Some(4), 0),
             (asks, Some(8_000_000), Some(4), 0),
             // The lost `g3` ends Ready; its return ends the wait.
             (asks, Some(8_000_000), Some(0), 2),
-            (accepted, Some(9_361_107), Some(4), 23),
+            (accepted, Some(9_361_107), Some(4), 24),
         ]
     );
 }
@@ -570,9 +570,9 @@ fn records_change_nothing_on_the_other_paths() {
             (1, at, Some(5), 10, 1),
             (0, at, Some(5), 10, 0),
             (1, at, Some(5), 11, 4),
-            (1, at, Some(5), 10, 70),
-            (1, at, Some(0), 8, 39),
-            (1, at, Some(0), 10, 50),
+            (1, at, Some(5), 10, 73),
+            (1, at, Some(0), 8, 42),
+            (1, at, Some(0), 10, 53),
             (0, None, None, 0, 14),
             (1, at, None, 1, 0),
             (1, None, Some(0), 2, 4),

@@ -215,7 +215,7 @@ fn replay_is_the_canonical_prefix() {
         );
         assert_eq!(
             info.public_key(),
-            &g.node_info.public_key_of(n).expect("a key")[..],
+            &g.key_of(n, None).expect("readable").expect("a key")[..],
             "node {n}'s key"
         );
     }
@@ -590,7 +590,7 @@ fn a_balance_entry_with_an_all_zero_key_is_refused_at_intake() {
         };
         let mut builder = BlockBuilder::new().header(header);
         for (n, key) in [
-            (0, *src.node_info.public_key_of(0).expect("node #0")),
+            (0, src.key_of(0, None).expect("readable").expect("node #0")),
             (1, [0u8; PUBLIC_KEY_SIZE]),
         ] {
             let info = NodeInfo::new(

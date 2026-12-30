@@ -202,7 +202,7 @@ fn a_node_signing_with_another_key_or_unregistered_creates_nothing() {
     // An unregistered node never ranks: the rank gate refuses it before the
     // key comparison (DEC-440), so this half pins the gate, not D4.
     let mut unregistered = creator(7);
-    assert!(unregistered.node_info.public_key_of(7).is_none());
+    assert_eq!(unregistered.key_of(7, None), Ok(None));
     assert!(!admitted(&unregistered.vote_engine, 7, 0));
     submit(&mut unregistered, pay(10, F, 1).as_bytes());
     assert!(tick(&mut unregistered, INTERVAL).0.is_none());

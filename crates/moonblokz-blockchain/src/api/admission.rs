@@ -150,7 +150,7 @@ impl<
         // forged one would otherwise lock the real genesis out with
         // `DuplicateGenesis` until the FR3 pass condemned it. A pass is marked
         // below, so the per-block step does not verify it again (DEC-157).
-        if is_block_zero && self.verify_block_creator_signature(block) != Some(true) {
+        if is_block_zero && !matches!(self.verify_block_creator_signature(block), Ok(Some(true))) {
             return Err(AdmitError::Rejected(Tier1Failure::CreatorSignatureInvalid));
         }
 
@@ -202,16 +202,17 @@ impl<
                             })
                     })
                 && match self.verify_block_creator_signature(block) {
-                    Some(false) => {
+                    Ok(Some(false)) => {
                         self.record_twin_at_intake(false, block, twin_of);
                         return Err(AdmitError::Rejected(Tier1Failure::CreatorSignatureInvalid));
                     }
-                    Some(true) => {
+                    Ok(Some(true)) => {
                         self.record_twin_at_intake(true, block, twin_of);
                         true
                     }
-                    // No key verdict: nothing is judged or marked here.
-                    None => false,
+                    // No key, or none that could be read: nothing is judged or
+                    // marked here.
+                    Ok(None) | Err(_) => false,
                 });
 
         // Story 6.7 AC4 (D4): a block whose parent is held is judged against

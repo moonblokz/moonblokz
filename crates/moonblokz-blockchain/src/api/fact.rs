@@ -374,12 +374,9 @@ impl<
             Reach::Below if trusted_zone => {}
             Reach::Below | Reach::Local => return Err(ProcessingError::StorageRead),
         }
-        // 3. The proof's signature.
-        let key = if c == 0 {
-            Some(self.node_zero_public_key)
-        } else {
-            self.node_info.public_key_of(c).copied()
-        };
+        // 3. The proof's signature. A key that cannot be read is a local
+        // fault, in the trusted zone too.
+        let key = self.key_of(c, None)?;
         // DEC-480: skipped when the node holds the proof's twin verified
         // (bit 5) byte for byte — the same signature under the same key.
         match key {

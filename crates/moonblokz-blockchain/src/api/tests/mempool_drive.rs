@@ -1490,7 +1490,7 @@ fn the_utxo_only_vote_check_waits_for_an_authoritative_watermark() {
         ..Projection::COMPLETE
     };
     assert!(
-        bc.apply_transaction(&tx, NONE_REF, head, 5, &early, &mut derivation)
+        bc.apply_transaction(&tx, NONE_REF, None, head, 5, &early, &mut derivation)
             .is_ok(),
         "not yet authoritative: trusted"
     );
@@ -1501,7 +1501,7 @@ fn the_utxo_only_vote_check_waits_for_an_authoritative_watermark() {
         ..Projection::COMPLETE
     };
     assert!(matches!(
-        bc.apply_transaction(&tx, NONE_REF, head, 5, &later, &mut derivation),
+        bc.apply_transaction(&tx, NONE_REF, None, head, 5, &later, &mut derivation),
         Err(ProcessingError::Invalid {
             reason: ValidationReason::VoteTargetUnknown,
             ..

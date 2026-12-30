@@ -2,6 +2,7 @@
 //! inverse, signature and UTXO checks (Stories 5.3, 6.0, 6.8).
 
 use super::chain_config::ProjectionChainInfo;
+use super::keys::Applying;
 use super::*;
 
 /// What one vote-engine step run by [`Blockchain::run_vote_step`] came to.
@@ -293,7 +294,7 @@ impl<
             .get(idx)
             .is_some_and(|entry| entry.is_signature_verified())
         {
-            match self.verify_block_creator_signature(view) {
+            match self.verify_block_creator_signature(view)? {
                 Some(false) => return Err(invalid(ValidationReason::CreatorSignatureInvalid)),
                 Some(true) => {
                     self.blocks.mark_signature_verified(idx);
@@ -389,13 +390,14 @@ impl<
                         if !vote_known && seq >= projection.vote_seed_from {
                             vote_seeded_here = true;
                         }
+                        // The key last: it costs a read, whose failure is no
+                        // evidence.
                         let matches = self.node_info.balance_of(owner) == info.balance()
                             && (!vote_known
                                 || self.vote_engine.accumulated_vote_of(owner)
                                     == info.vote_count())
                             && self
-                                .node_info
-                                .public_key_of(owner)
+                                .key_of(owner, Some((idx, view)))?
                                 .is_some_and(|key| key[..] == *info.public_key());
                         if !matches {
                             return Err(invalid(ValidationReason::BalanceSnapshotMismatch));
@@ -407,8 +409,7 @@ impl<
                         // complete projection (D3).
                         return Err(invalid(ValidationReason::UnseededActor));
                     } else {
-                        self.node_info
-                            .seed_node(owner, info.public_key(), info.balance(), idx);
+                        self.node_info.seed_node(owner, info.balance(), idx);
                         floor_seeded = true;
                     }
                 }
@@ -460,9 +461,15 @@ impl<
                     }
                 }
                 for tx in txs.iter() {
-                    if let Err(e) =
-                        self.apply_transaction(&tx, idx, parent, seq, projection, &mut derivation)
-                    {
+                    if let Err(e) = self.apply_transaction(
+                        &tx,
+                        idx,
+                        Some((idx, view)),
+                        parent,
+                        seq,
+                        projection,
+                        &mut derivation,
+                    ) {
                         self.invert_transactions(view, idx, applied);
                         return Err(e);
                     }
@@ -920,11 +927,14 @@ impl<
     /// unseeded or unknown initializer); then the signature; then the checks a
     /// later chain state can cure (receiver range, vote target, watermark,
     /// balance), with a registration's price after its watermark (DEC-355); a
-    /// registration's key uniqueness last.
+    /// registration's key uniqueness last. `applying` is the block itself,
+    /// where there is one: a key registered in it is not in storage yet.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn apply_transaction(
         &mut self,
         tx: &TransactionView<'_>,
         idx: u32,
+        applying: Applying<'_>,
         parent: u32,
         seq: u32,
         projection: &Projection,
@@ -972,7 +982,7 @@ impl<
             let seeded = self.node_info.is_seeded(init);
             if seeded
                 && !self.signatures_known_valid(tx, idx)
-                && !self.verify_tx_signature(tx.as_bytes(), init)
+                && !self.verify_tx_signature(tx.as_bytes(), init, applying)?
             {
                 return Err(invalid(ValidationReason::TransactionSignatureInvalid));
             }
@@ -1055,7 +1065,7 @@ impl<
             // state can cure (DEC-350).
             if (debits || is_genesis_zero)
                 && !self.signatures_known_valid(tx, idx)
-                && !self.verify_tx_signature(tx.as_bytes(), init)
+                && !self.verify_tx_signature(tx.as_bytes(), init, applying)?
             {
                 return Err(invalid(ValidationReason::TransactionSignatureInvalid));
             }
@@ -1089,7 +1099,7 @@ impl<
             }
             // [E] FR6 registration uniqueness, against the seeded roster —
             // earlier registrations of this block included.
-            if self.node_info.key_is_registered(reg.new_public_key()) {
+            if self.key_is_registered(reg.new_public_key(), applying)? {
                 return Err(invalid(ValidationReason::DuplicatePublicKey));
             }
             // The fee goes to the creator whether or not the initializer is
@@ -1111,14 +1121,21 @@ impl<
                 let advanced = self.node_info.max_known_node_id().max(node_id);
                 self.node_info.set_max_known_node_id(advanced);
             }
-            self.node_info
-                .register_node(node_id, reg.new_public_key(), idx);
+            self.node_info.register_node(node_id, idx);
             derivation.total_fees = total_fees;
         } else if let Some(cx) = tx.as_complex() {
             // How many inputs and outputs applied, for the partial inversion.
             let mut applied = (0usize, 0usize);
-            let result =
-                self.apply_complex(tx, idx, parent, seq, projection, derivation, &mut applied);
+            let result = self.apply_complex(
+                tx,
+                idx,
+                applying,
+                parent,
+                seq,
+                projection,
+                derivation,
+                &mut applied,
+            );
             if result.is_err() {
                 self.invert_complex(&cx, parent, applied.0, applied.1, is_genesis_zero);
             }
@@ -1139,6 +1156,7 @@ impl<
         &mut self,
         tx: &TransactionView<'_>,
         idx: u32,
+        applying: Applying<'_>,
         parent: u32,
         seq: u32,
         projection: &Projection,
@@ -1186,7 +1204,7 @@ impl<
                 let key_known = !is_genesis_zero && self.node_info.is_seeded(binit);
                 if key_known
                     && !signatures_known
-                    && !self.verify_balance_input(tx, bi.signature(), binit)
+                    && !self.verify_balance_input(tx, bi.signature(), binit, applying)?
                 {
                     return Err(invalid(ValidationReason::InputSignatureInvalid));
                 }
@@ -1486,29 +1504,28 @@ impl<
     /// followed by `H(payload)`, 90 B — exactly what `BlockBuilder::build_signed`
     /// signs; DEC-272). Returns `Some(valid)`, or `None` when the creator's public
     /// key is not yet derivable (pre-seed zone → the block is trusted, not
-    /// re-proved). Node #0 resolves to the FR69 trust anchor
+    /// re-proved); `Err` when the key could not be read: no verdict at all. Node #0 resolves to the FR69 trust anchor
     /// (`node_zero_public_key`), available from construction.
     // Its own frame (stack budget, DEC-136): it holds the payload hash and the
     // 90-byte preimage, no block copy; the caller's read buffer, which the
     // view borrows, stays live in the caller's frame.
     #[inline(never)]
-    pub(super) fn verify_block_creator_signature(&self, view: &BlockView) -> Option<bool> {
+    pub(super) fn verify_block_creator_signature(
+        &self,
+        view: &BlockView,
+    ) -> Result<Option<bool>, ProcessingError> {
         #[cfg(test)]
         crate::approval::test_seams::count(
             &crate::approval::test_seams::BLOCK_SIGNATURE_VERIFICATIONS,
         );
-        let creator = view.creator();
-        let key: [u8; PUBLIC_KEY_SIZE] = if creator == 0 {
-            self.node_zero_public_key
-        } else {
-            *self.node_info.public_key_of(creator)?
-        };
-        Some(verify_signature_bytes(
-            &self.crypto,
-            &view.signing_preimage(),
-            view.signature(),
-            &key,
-        ))
+        Ok(self.key_of(view.creator(), None)?.map(|key| {
+            verify_signature_bytes(
+                &self.crypto,
+                &view.signing_preimage(),
+                view.signature(),
+                &key,
+            )
+        }))
     }
 
     /// Whether `creator`'s key is the same on every branch that forks at or
@@ -1566,59 +1583,54 @@ impl<
     /// transaction bytes with the trailing signature field zero-filled (the
     /// `*::new_signed` convention — the signature is the last `SIGNATURE_SIZE`
     /// bytes of the fixed-size transaction). Returns `false` on an unresolvable signer key or a
-    /// bad signature. Only node-transfer / registration transactions have this
+    /// bad signature, `Err` when the key could not be read. Only node-transfer / registration transactions have this
     /// fixed trailing-signature layout; a complex transaction's input
     /// signatures are [`Self::verify_input_signature`]'s (DEC-196).
-    fn verify_tx_signature(&self, tx_bytes: &[u8], signer_node_id: u32) -> bool {
+    fn verify_tx_signature(
+        &self,
+        tx_bytes: &[u8],
+        signer_node_id: u32,
+        applying: Applying<'_>,
+    ) -> Result<bool, ProcessingError> {
         #[cfg(test)]
         crate::approval::test_seams::count(
             &crate::approval::test_seams::TX_SIGNATURE_VERIFICATIONS,
         );
         // Node #0's key is the FR69 trust anchor, also before block #0's
         // registration has seeded it (DEC-271).
-        let key = if signer_node_id == 0 {
-            self.node_zero_public_key
-        } else {
-            let Some(key) = self.node_info.public_key_of(signer_node_id) else {
-                return false;
-            };
-            *key
+        let Some(key) = self.key_of(signer_node_id, applying)? else {
+            return Ok(false);
         };
         let len = tx_bytes.len();
         if !(SIGNATURE_SIZE..=REGISTRATION_SIZE).contains(&len) {
-            return false;
+            return Ok(false);
         }
         let mut preimage = [0u8; REGISTRATION_SIZE];
         preimage[..len].copy_from_slice(tx_bytes);
         for b in preimage[len - SIGNATURE_SIZE..len].iter_mut() {
             *b = 0;
         }
-        verify_signature_bytes(
+        Ok(verify_signature_bytes(
             &self.crypto,
             &preimage[..len],
             &tx_bytes[len - SIGNATURE_SIZE..len],
             &key,
-        )
+        ))
     }
 
     /// A balance input's DEC-196 signature, against its `initializer`'s key:
     /// node #0's is the trust anchor, any other the registered key; a node with
-    /// no key fails.
+    /// no key fails, one that cannot be read is no verdict.
     fn verify_balance_input(
         &self,
         tx: &TransactionView<'_>,
         signature: &[u8],
         initializer: u32,
-    ) -> bool {
-        let key = if initializer == 0 {
-            self.node_zero_public_key
-        } else {
-            match self.node_info.public_key_of(initializer) {
-                Some(key) => *key,
-                None => return false,
-            }
-        };
-        self.verify_input_signature(tx, signature, &key)
+        applying: Applying<'_>,
+    ) -> Result<bool, ProcessingError> {
+        Ok(self
+            .key_of(initializer, applying)?
+            .is_some_and(|key| self.verify_input_signature(tx, signature, &key)))
     }
 
     /// One complex-transaction input signature (DEC-196, I-21): `signature`

@@ -329,8 +329,7 @@ fn snake_released_seed_source_does_not_follow_the_slot() {
     let (mut bc, h) = w6_ready_on_segment(105);
     let slot_99 = slot_of(&bc, 99, &w6_horizon_block().view().hash()).expect("#99");
     let slot_100 = slot_of(&bc, 100, &h[0]).expect("#100");
-    let key = *bc.crypto.public_key().serialize();
-    bc.node_info.seed_node(10, &key, 0, slot_100);
+    bc.node_info.seed_node(10, 0, slot_100);
     let mut prev = h[5];
     let mut head = [0u8; 32];
     for seq in 106..=109 {
@@ -349,7 +348,12 @@ fn snake_released_seed_source_does_not_follow_the_slot() {
     }
     assert!(slot_of(&bc, 100, &h[0]).is_none(), "#100 left the horizon");
     assert!(bc.node_info.is_seeded(10), "the node stays seeded");
-    assert!(bc.node_info.key_is_registered(&key));
+    // Its key can no longer be read: no verdict on a fresh key either.
+    assert_eq!(bc.key_of(10, None), Err(ProcessingError::MissingSeedKey));
+    assert_eq!(
+        bc.key_is_registered(&[0x5A; PUBLIC_KEY_SIZE], None),
+        Err(ProcessingError::MissingSeedKey)
+    );
     assert!(!bc.node_info.is_seed_source(slot_100));
     // #109 took #99's freed slot; the next admission reuses #100's.
     assert_eq!(slot_of(&bc, 109, &head), Some(slot_99));
@@ -1222,10 +1226,7 @@ fn assert_same_nodes(a: &W6Chain, b: &W6Chain) {
             a.vote_engine.accumulated_vote_of(node),
             b.vote_engine.accumulated_vote_of(node)
         );
-        assert_eq!(
-            a.node_info.public_key_of(node),
-            b.node_info.public_key_of(node)
-        );
+        assert_eq!(a.key_of(node, None), b.key_of(node, None));
         assert_eq!(a.node_info.is_seeded(node), b.node_info.is_seeded(node));
         assert_eq!(source(a, node), source(b, node), "node {node}: seed source");
     }

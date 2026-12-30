@@ -601,9 +601,9 @@ impl<
     /// AC5 step 4 (D6) — whether the aggregated signature verifies over the
     /// support content of `(proposer, p, hash(d))` against the `signers`'
     /// registered keys in rank order. `Some(false)` for an aggregate or a key
-    /// that does not parse; `None` when a signer has no registered key (local).
-    /// Its own frame: the parsed keys and the crypto call never overlap a read
-    /// buffer.
+    /// that does not parse; `None` when a signer's key is missing or unreadable (local).
+    /// Its own frame: each key's read buffer is gone before the crypto call
+    /// ([`Self::key_of`]), but lies above the parsed keys while they are read.
     #[inline(never)]
     fn verify_evidence_aggregate(
         &self,
@@ -621,7 +621,7 @@ impl<
         let mut keys: [Option<PublicKey>; MAX_AGGREGATED_SIGNATURES] =
             [const { None }; MAX_AGGREGATED_SIGNATURES];
         for (slot, signer) in keys.iter_mut().zip(signers) {
-            match PublicKey::new(self.registered_key(*signer)?) {
+            match PublicKey::new(&self.key_of(*signer, None).ok()??) {
                 Ok(key) => *slot = Some(key),
                 Err(_) => return Some(false),
             }

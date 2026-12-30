@@ -694,63 +694,56 @@ fn header_vote_form_is_refused_while_collecting() {
 }
 
 /// AC10.11 / D6 — branch-independent keys beyond node #0: a node seeded at
-/// or below `S_tail` (by its seed-source block's sequence) and a node whose
-/// seed source was released are judged at intake; a node seeded inside the
-/// window is not. A direct head extension by the top and a good orphan by
+/// or below `S_tail` (by its seed-source block's sequence) is judged at
+/// intake; a node seeded inside the window is not. A released source:
+/// `keys.rs`. A direct head extension by the top and a good orphan by
 /// node #0 are stored marked.
 #[test]
 fn branch_independent_keys_beyond_node_zero() {
     let (mut bc, b0, b1) = ready_genesis(16);
     let a2 = alt(2, b1.view().hash(), 0, 0, 1, 7, true);
     assert_eq!(receive(&mut bc, &a2), ReceiveBlockOutcome::AcceptedSilently);
-    let key = |byte: u8| {
-        *Crypto::new([byte; PRIVATE_KEY_SIZE])
-            .ok()
-            .expect("key")
-            .public_key()
-            .serialize()
-    };
-    // Test seeding (white box): node 5 at #0, which is `S_tail`; node 6
-    // with its source released; node 7 at #2, inside the window.
-    let (b0i, a2i) = (slot(&bc, &b0), slot(&bc, &a2));
-    bc.node_info.seed_node(5, &key(0x55), 0, b0i);
-    bc.node_info
-        .seed_node(6, &key(0x56), 0, SEED_SOURCE_RELEASED);
-    bc.node_info.seed_node(7, &key(0x57), 0, a2i);
+    // Test seeding (white box): node 5 at #0, which is `S_tail`; node 7 at
+    // #2, inside the window.
+    assert_eq!(b0.view().sequence(), 0);
+    plant_keys(&mut bc, 0, &[(5, 0x55)], true);
+    let a2i = slot(&bc, &a2);
+    bc.node_info.seed_node(7, 0, a2i);
     // Worth 0, below the larger active tip `a2` (also 0): these intake
     // tests do not reach a chain switch (Story 6.3).
     let side = |creator: u32, signer: u8, salt: u64| {
         resign(&valued(2, b1.view().hash(), 0, salt), creator, 0, signer)
     };
-    for (creator, salt) in [(5, 30), (6, 31)] {
-        let free = bc.blocks.next_free_index();
-        assert_eq!(
-            receive(&mut bc, &side(creator, 0x66, salt)),
-            ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence),
-            "node {creator}: forged"
-        );
-        assert_eq!(bc.blocks.next_free_index(), free);
-        let good = side(creator, 0x50 + creator as u8, salt + 10);
-        assert_eq!(
-            receive(&mut bc, &good),
-            ReceiveBlockOutcome::AcceptedSilently
-        );
-        let gi = slot(&bc, &good);
-        assert!(
-            bc.blocks.get(gi).is_some_and(|e| e.is_signature_verified()),
-            "node {creator}: marked"
-        );
-    }
-    let inside = side(7, 0x66, 40);
+    let (creator, salt) = (5, 30);
+    let free = bc.blocks.next_free_index();
     assert_eq!(
-        receive(&mut bc, &inside),
+        receive(&mut bc, &side(creator, 0x66, salt)),
+        ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence),
+        "node {creator}: forged"
+    );
+    assert_eq!(bc.blocks.next_free_index(), free);
+    let good = side(creator, 0x50 + creator as u8, salt + 10);
+    assert_eq!(
+        receive(&mut bc, &good),
         ReceiveBlockOutcome::AcceptedSilently
     );
-    let ii = slot(&bc, &inside);
+    let gi = slot(&bc, &good);
+    assert!(
+        bc.blocks.get(gi).is_some_and(|e| e.is_signature_verified()),
+        "node {creator}: marked"
+    );
+    let (creator, salt) = (7, 40);
+    let unjudged = side(creator, 0x66, salt);
+    assert_eq!(
+        receive(&mut bc, &unjudged),
+        ReceiveBlockOutcome::AcceptedSilently
+    );
+    let idx = slot(&bc, &unjudged);
     assert!(
         bc.blocks
-            .get(ii)
-            .is_some_and(|e| !e.is_signature_verified())
+            .get(idx)
+            .is_some_and(|e| !e.is_signature_verified()),
+        "node {creator}: no verdict"
     );
 
     // A direct head extension by the top, node #1 (I-10), and a good orphan
@@ -1008,8 +1001,8 @@ pub(super) fn assert_same_projection<S: StorageTrait, T: StorageTrait>(
             "{what}: balance {node}"
         );
         assert_eq!(
-            a.node_info.public_key_of(node),
-            b.node_info.public_key_of(node),
+            a.key_of(node, None),
+            b.key_of(node, None),
             "{what}: key {node}"
         );
         assert_eq!(
