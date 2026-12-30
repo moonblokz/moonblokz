@@ -335,6 +335,7 @@ Related: the mobile application is open source and joins this repository in Epic
 | AC6.1 | `footprint.py`, with `--bench-inputs`, with `--base` | equal code against itself |
 | AC6.2 | `test_bench.py`, `bench.py --emulated` | those of Story 11.5 |
 | AC6.5 | `bmad_complexity.py` before and after | none |
+| AC6.6 | read: both jobs of the storage's old workflow (tests with each backend, `check_backend_features.sh`) are in `check.sh crates` and `other` | none |
 | AC7 | links checked by a script, commands tried in an empty folder, approval of each text | none |
 | AC10.4 | BMAD installed in a fresh clone | with the tracked list it fails |
 | AC11.1 to 11.8 | the runs of #1, #2, #8 | #5, #6, #7 (AC11.9) |
@@ -342,7 +343,7 @@ Related: the mobile application is open source and joins this repository in Epic
 | AC12.3 | `quint test`: `blocktreeMarked`, `lifecycleByz` | none |
 | AC12.4 | #4: text only, no group ran, the final check reported | #5 to #8: code, all groups ran |
 
-**Not done yet:** AC8 (after the review, with its own approval), AC12.5 (the memory of the assistant, last), AC6.6 as in the notes of the checks.
+**Not done yet:** AC8 (after the review, with its own approval) and AC12.5 (the memory of the assistant, last).
 
 ### File List
 
