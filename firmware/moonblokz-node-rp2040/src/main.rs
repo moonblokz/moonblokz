@@ -616,3 +616,5 @@ mod stack_report {
         }
     }
 }
+
+const TRIAL: u32 = "not a number";
