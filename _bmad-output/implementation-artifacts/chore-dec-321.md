@@ -39,6 +39,8 @@ On the final code, after the review. Log: `chore-dec-321.gates.log`.
 | Stack peak | 0 | 0 | −8 B |
 | Margin of the gate | 31 721 B | 8 774 B | 5 008 B (+10) |
 
+Four entry points need more stack because of the copy in the check: `receive_support`, `receive_transaction` and `submit_local_transaction` 1.4 to 1.9 KB, `receive_replenishment_request` up to 640 B. All stay below the deepest one.
+
 **Old wording (DEC-624):** searched "content region", "canonical bytes", "entry count", "content signature", "content-signature", "DEC-321", "AR-028" and "domain tag" in the sources, `docs/`, `moonblokz-info` and `epics.md`; corrected where the signed bytes are described.
 
 ## Review Findings
