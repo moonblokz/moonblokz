@@ -18,6 +18,7 @@ When other storage knowledge-base files (concept, algorithm, implementation) cit
 - **2026-12-23 update (BC Story 9.9):** FR55 — a slot can be marked in place and asked for its mark; FR26 — the hash covers the flag's value, not its raw byte (DEC-581) *(Project Lead decision)*. The blockchain uses the mark as its head mark (DEC-467). Built in Story 9.9 and checked on a board, over a power-cycle.
 - **2026-12-30 update (chore DEC-324):** FR18 — a failed repair does not withhold the valid record and is reported separately; a stored chain configuration that does not parse does not withhold the private key (DEC-324) *(Project Lead decision)*.
 - **2026-12-31 update (chore DEC-324):** FR17, FR18 — a valid replica without the chain configuration is stale when another of the same identity holds it, and is repaired (DEC-684) *(Project Lead decision)*.
+- **2026-12-31 update (chore DEC-324):** FR8 — `init()` reads each control-plane replica back and fails if one did not take the data (DEC-685) *(Project Lead decision)*.
 - **2026-12-03 update (Story 12.4):** FR21 / FR22 — every block slot carries one caller-owned flag bit, written only in the block's own write and returned only after the slot's integrity check; there is no flag-only write or read (DEC-426); the blockchain uses it as the block's signatures-accepted flag (DEC-420). FR26 — on RP2040 the slot hash covers the block area and the flag (DEC-427). FR13 — the control-plane version stays 1 through this layout change: no format version is raised before a live chain exists (DEC-430) *(Project Lead decisions)*. Built in Story 12.4.
 
 ## Related Knowledge-Base Documents
@@ -338,7 +339,7 @@ With a 1-engineer MVP team, scope discipline is critical. Mitigate by excluding 
 
 - FR6: MoonBlokz Chain Runtime can call `init(private_key, own_node_id, init_params)` before first use to initialize storage state.
 - FR7: Storage can accept `private_key: [u8; PRIVATE_KEY_SIZE]`, `own_node_id: u32`, and `init_params: [u8; INIT_PARAMS_SIZE]` in `init()`, where `INIT_PARAMS_SIZE = 100`.
-- FR8: Storage can erase (set to zero) all control-plane pages and all block-storage pages during `init()` before writing initial control-plane data.
+- FR8: Storage can erase (set to zero) all control-plane pages and all block-storage pages during `init()` before writing initial control-plane data. On the RP2040 each written control-plane replica is read back; if one did not take the data, `init()` erases them again and returns an error (DEC-685).
 - FR9: Storage can enforce immutable control-plane initialization data after `init()`, except when `init()` is called again to restart from empty state.
 - FR10: Storage can persist a set-once chain configuration block via `set_chain_configuration(Block)` and return an explicit error if it was already set.
 - FR11: Storage can load the control-plane data through `load_control_data()` and return own node id, init parameters, and optional chain configuration block; it does not return the private key (see FR54).

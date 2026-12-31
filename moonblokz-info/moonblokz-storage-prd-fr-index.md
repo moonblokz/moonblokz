@@ -37,7 +37,7 @@ Search by anchor rather than citing a line: anchors are stable across edits, lin
 | FR14 | Validate persisted size fields against runtime constants |
 | FR15 | Reserve chain-config block space during init() before it is set |
 | FR16 | Write control-plane data to all CONTROL_PLANE_COUNT replicas |
-| FR17 | Read replicas in order, validate CRC32, return first valid, one with the chain configuration before one without |
+| FR17 | Read replicas in order, validate CRC32, return the first valid, or the first of the same identity that holds the chain configuration |
 | FR18 | Best-effort repair of failed control-plane replicas |
 | FR19 | Place control-plane replicas at start of storage region |
 | FR20 | Calculate block-storage slot capacity from remaining storage |

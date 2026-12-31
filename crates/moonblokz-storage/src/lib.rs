@@ -120,7 +120,7 @@ pub(crate) struct ValidReplica {
 
 /// The replica to read and which ones to rewrite from it: the first valid one,
 /// or the first of the same identity that holds the chain configuration. The
-/// configuration is written once and never taken away, so a copy of the same
+/// configuration is written once, and only `init` takes it away, so one of the same
 /// identity without it is older: its write was cut off or lost (DEC-684). A
 /// valid copy of another identity is left alone.
 #[cfg(any(feature = "backend-memory", feature = "backend-rp2040"))]

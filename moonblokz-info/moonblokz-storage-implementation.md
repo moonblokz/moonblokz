@@ -241,7 +241,7 @@ This is a real compatibility-sensitive boundary between the two crates.
 
 ## Replica repair happens in-memory too
 
-The memory backend implements the same “first valid replica, one with the chain configuration before one without (DEC-684), then repair the others” logic as the RP2040 backend.
+The memory backend implements the same “first valid replica, or the first of the same identity that holds the chain configuration (DEC-684), then repair the others” logic as the RP2040 backend.
 
 Engineering consequence:
 

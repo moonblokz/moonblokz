@@ -480,7 +480,9 @@ The RP2040 backend:
 2. computes the flash pages from `data_storage_start_address` to end of configured storage,
 3. erases every one of those pages,
 4. builds a fresh control-plane record with no chain configuration,
-5. writes that record to all control-plane replicas.
+5. writes that record to each control-plane replica and reads it back (DEC-685).
+
+If a replica did not take the record, or its write reports an error, the call erases all control-plane replicas again, as well as it can, and returns the error (`BackendIo` 214 for a difference). So the next start does not find the identity whose `init` failed. A page that cannot be erased keeps what it held: if that is a valid older record, the next start loads it.
 
 ## Section H — Backend I/O Code Map
 
@@ -497,7 +499,7 @@ The current public `BackendIo { code }` map includes:
 - `211` — flash page erase failed
 - `212` — flash page write failed
 - `213` — unexpected RP2040 save-path backend branch or save-path encoding failure branch
-- `214` — a repaired control-plane page reads back differently
+- `214` — a control-plane record written by `init` or by a repair reads back differently
 - `220` — flash page read failed during retrieve path
 
 ### RP2040 mock-flash test codes

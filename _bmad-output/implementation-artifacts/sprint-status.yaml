@@ -700,7 +700,7 @@ development_status:
   chore-dec-326-forbid-unsafe-code: done  # due: before Epic 8 (bundled with DEC-325, retro action 2)
   chore-dec-327-footprint-vm-mnemonic-gate: done  # due: before Epic 8 (bundled with DEC-325, retro action 2)
   chore-dec-321-mbcfg-content-signature-tag: done  # 2026-12-30, chore-dec-321.md, review page read; its PR waits for #11; due: before the Epic 12 radio story
-  chore-dec-324-rp2040-storage-repair-fixes: in-progress  # chore-dec-324.md, open points accepted, review running; due: before the Epic 12 radio story
+  chore-dec-324-rp2040-storage-repair-fixes: in-progress  # chore-dec-324.md, reviews done, RD1-RD6 decided (DEC-683..685), final gates running; next free DEC-686, O-065; due: before the Epic 12 radio story
   chore-dec-622-footprint-probe-all-entrances: done  # node-rp2040 #14, KB #149, merged 2026-12-25; measurements in chore-dec-622-footprint/
   chore-radio-lib-fresh-clone-build: done  # radio-lib #8, merged 2026-12-29 (13bfa83); DEC-605; due: before 11-7 (was 12-6, moved 2026-12-25); adapt rp_lora_sx1262.rs calculate_link_quality to lora-phy's Rssi / Snr types, no version pin (DEC-295)
   chore-dec-528-approval-evidence-large-roster-tests: backlog  # due: before the Epic 12 radio story (12-6); ≥ 11 creators, rank ≥ 8 bitmap, late-list room from the configured limit (N17)

@@ -1,6 +1,6 @@
 # Chore DEC-324: a failed repair no longer hides the node's identity
 
-**Date:** 2026-12-30. **Status:** built and reviewed, patches in; RD1 and RD2 decided and built (DEC-683, DEC-684); RD3 and RD4 accepted; gates running. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
+**Date:** 2026-12-30. **Status:** built and reviewed, patches in; RD1 and RD2 decided and built (DEC-683, DEC-684); RD3 and RD4 accepted; a further independent review of RD1 and RD2: RD5 built (DEC-685), RD6 accepted; gates running. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
 
 ## What changed
 
@@ -11,7 +11,8 @@ The identity (key, node number, chain configuration) is stored in three copies.
 - A repair copies the valid entry as it is instead of decoding and encoding it again.
 - **Genesis does not start** while a copy cannot be repaired (RD1, DEC-683): `StorageRepairFailed`, nothing written, `/G_` can be given again.
 - **A copy without the configuration is stale** when another copy of the same identity has it: that one is read, the stale one is rewritten (RD2, DEC-684).
-- The memory backend follows the same rules; its repair cannot fail.
+- **`/I_` reads the three copies back** (RD5, DEC-685): if one did not take the identity, all are erased again and the command fails.
+- The memory backend follows the same rules for the choice; its writes and repairs cannot fail.
 
 ## Answers that change (DEC-680)
 
@@ -25,6 +26,8 @@ The identity (key, node number, chain configuration) is stored in three copies.
 | The first valid copy misses the configuration, another of the same identity has it: `load_control_data` | no configuration | the configuration; the stale copy is rewritten | no (RD2, DEC-684) |
 | The same: `set_chain_configuration` | written to every copy | `ChainConfigurationAlreadySet`; the stale copy is rewritten | no (RD2, DEC-684) |
 | A later copy misses the configuration, the first has it | the later one stays as it is | it is rewritten | no (RD2, DEC-684) |
+| `init`, a copy did not take the record, no driver error | success | `BackendIo` 214; the copies are erased again | no (RD5, DEC-685) |
+| `init`, the write of a copy reports an error | the error; the copies written before it stay | the error; the copies are erased again | no (RD5, DEC-685) |
 | Stored configuration does not parse: `load_private_key` | `ControlPlaneCorrupted` | the key | yes |
 | The same: `load_control_data` | `ControlPlaneCorrupted` | `ControlPlaneIncompatible` | no |
 | The same: `set_chain_configuration` | `ControlPlaneCorrupted` | rp2040 `ChainConfigurationAlreadySet`, memory `ControlPlaneIncompatible` | no |
@@ -36,14 +39,14 @@ The four cases of a configuration that does not parse cannot occur today: a firs
 
 ## Open points, accepted by the Project Lead (2026-12-30)
 
-- **OP1: the board did not notice a failed repair.** The driver (`embassy-rp` 0.8, `flash.rs`) returns an error for a wrong address, alignment or core, never for a page that did not take the data. **Accepted (a):** after a repair the entry is read back and compared; a difference is `BackendIo` 214. Only the repair does this, not the first write of the identity or of the configuration.
+- **OP1: the board did not notice a failed repair.** The driver (`embassy-rp` 0.8, `flash.rs`) returns an error for a wrong address, alignment or core, never for a page that did not take the data. **Accepted (a):** after a repair the entry is read back and compared; a difference is `BackendIo` 214. Only the repair did this at first; since RD5 the write of the identity does it too, the write of the configuration does not.
 - **OP2: a configuration that does not parse still stops the start.** The firmware needs the node number from `load_control_data` first, so it goes back to provisioning although the key could be read. **Accepted (a):** it stays, since the case cannot occur today.
 - The other rows of the table are accepted too.
 
 ## Checks
 
-- Storage tests, `schnorr`: rp2040 53 passed, memory 32 passed (doctests besides); clippy clean.
-- **Deliberate faults, 21 of 21 found (15 in the rp2040 backend, 3 for RD1, 3 for RD2):** a failed repair ends the pass; the failure not kept; never taken; kept over a later good pass, over `init`, over a configuration write; no repair at a load; none at a refusal; write after a failed erase; no read-back; only the first piece read back; a difference ignored; the whole page compared; the second read of the source unchecked; the rest of the page not zeroed; genesis that ignores the failure; a borrowed storage that does not pass it on; a backend that does not answer it; the first valid copy read whatever it holds; a stale copy not rewritten; the identity not compared.
+- Storage tests, `schnorr`: rp2040 54 passed, memory 32 passed (doctests besides); clippy clean.
+- **Deliberate faults, 25 of 25 found (15 in the rp2040 backend, 3 for RD1, 3 for RD2, 4 for RD5):** a failed repair ends the pass; the failure not kept; never taken; kept over a later good pass, over `init`, over a configuration write; no repair at a load; none at a refusal; write after a failed erase; no read-back; only the first piece read back; a difference ignored; the whole page compared; the second read of the source unchecked; the rest of the page not zeroed; genesis that ignores the failure; a borrowed storage that does not pass it on; a backend that does not answer it; the first valid copy read whatever it holds; a stale copy not rewritten; the identity not compared; `init` that does not read back, hides the failure, leaves the copies after it, or erases only some of them.
 - **Gates** (log: `chore-dec-324.gates.log`): `check.sh` `fmt`, `other`, `miri`, `library`, and `crates`, `blockchain`, `device` in the three schemes, all exit 0. Blockchain 1 376 passed, 1 ignored, for each scheme, with logging off and on. Not run: `simulator` (it does not link these crates).
 - **Emulated:** `schnorr`, 1 960 answers, 0 differ. The BLS schemes were not emulated.
 - **Not run on a board.**
@@ -72,6 +75,12 @@ Code review 2026-12-30/31: Blind Hunter (diff only), Edge Case Hunter (with the 
 - [x] [Review][Patch] P5: `take_repair_failure()` missing from the API lists; no changelog entry; no provenance entry in the storage PRD; two source comments too narrow.
 - [x] [Review][Patch] P6: this record named neither the deliberate faults nor the old-wording search.
 
-Dismissed (3): no test for a configuration that does not parse (it cannot be made); the first writes are not read back (accepted with OP1); a worn page is erased again at each start (so it was before).
+**Further review, 2026-12-31**, of the code of RD1 and RD2 by one independent reviewer, who also cut the power at every step on the simulated flash (3 780 cases: the key was always right, a stored configuration never lost). No fault that today's firmware can reach.
+
+- [x] [Review][Decision] RD5: A page that silently keeps its content through `/I_`. With the same identity on copy 2 or 3, RD2 let the old configured copy overwrite the two fresh ones (new); on copy 1 the old key came back (older), although DEC-684 said it does not. **DECIDED** — Project Lead, 2026-12-31: `init` reads the copies back (DEC-685).
+- [x] [Review][Decision] RD6: `set_chain_configuration` can erase the only good copy when the other two cannot be repaired and the power fails in that moment (older). **ACCEPTED** as a known residual — Project Lead, 2026-12-31; `deferred-work.md`, owner 14.3.
+- [x] [Review][Patch] P7: three documents left out "of the same identity"; two source comments and a variable said "invalid" where stale copies are meant too.
+
+Dismissed (3): no test for a configuration that does not parse (it cannot be made); the write of the configuration is not read back (accepted with OP1); a worn page is erased again at each start (so it was before).
 
 Found by the gates: clippy refused `chunks_exact` with a constant size; gone with P2.
