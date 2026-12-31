@@ -198,8 +198,8 @@ Both backends use `CONTROL_PLANE_COUNT = 3` replicated control-plane records.
 Conceptually, this means the current crate treats control-plane durability as a first-class concern. But the current code goes further than simple fallback:
 
 - it scans replicas in deterministic order,
-- accepts the first valid record,
-- and performs best-effort repair of invalid replicas by rewriting them from the first valid record.
+- accepts the first valid record, one with the chain configuration before one without,
+- and performs best-effort repair of invalid and stale replicas by rewriting them from it.
 
 So the control-plane model is not only “keep backups.” It is **read-valid-first, then repair**.
 

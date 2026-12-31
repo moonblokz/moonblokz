@@ -191,7 +191,7 @@ One further call is a method of each backend struct, not of `StorageTrait`: `loa
 - `init_params: [u8; INIT_PARAMS_SIZE]`
 - `chain_configuration: Option<Block>`
 
-It returns no private key (FR11). `load_private_key() -> Result<[u8; PRIVATE_KEY_SIZE], StorageError>` reads the same first valid replica, with the same replica repair and the same errors, except that a chain configuration that does not parse does not withhold the key (FR54, DEC-324). Inside each backend the key and `ControlPlaneData` travel together in a crate-private record, so replica repair and `set_chain_configuration`'s rewrite keep the key; the persisted layout is unchanged.
+It returns no private key (FR11). `load_private_key() -> Result<[u8; PRIVATE_KEY_SIZE], StorageError>` reads the same replica, with the same replica repair and the same errors, except that a chain configuration that does not parse does not withhold the key (FR54, DEC-324). Inside each backend the key and `ControlPlaneData` travel together in a crate-private record, so replica repair and `set_chain_configuration`'s rewrite keep the key; the persisted layout is unchanged.
 
 ## C3. Public error categories
 
@@ -259,15 +259,15 @@ The current load algorithm for both backends is conceptually:
 
 1. iterate replicas in deterministic replica-index order,
 2. check each replica: checksum, version, sizes; the chain-configuration block is not looked at,
-3. remember the first valid one,
-4. track invalid replica indexes,
+3. choose the first valid one, or the first valid one of the same identity (every byte before the chain configuration) that holds the chain configuration,
+4. track the invalid replicas and the stale ones: valid, of that identity, without the configuration the chosen one holds (DEC-684),
 5. if no valid record exists:
    - return `ControlPlaneUninitialized` if all replicas are uninitialized,
    - otherwise prefer `ControlPlaneIncompatible` if any incompatible replica was seen,
    - otherwise return `ControlPlaneCorrupted`,
 6. if a valid record exists:
    - return that record,
-   - and rewrite invalid replicas from the first valid record as best-effort repair. A repair that fails withholds nothing (DEC-324): the load returns the valid record, the other invalid replicas are still tried, and the rp2040 backend reads each repaired entry back (the flash driver does not report a page that did not take the data) and keeps the last failure of the last pass for `take_repair_failure()`, which the firmware logs when it reads its identity and for which genesis refuses to start (DEC-683).
+   - and rewrite the invalid and the stale replicas from it as best-effort repair. A repair that fails withholds nothing (DEC-324): the load returns the valid record, the other replicas are still tried, and the rp2040 backend reads each repaired entry back (the flash driver does not report a page that did not take the data) and keeps the last failure of the last pass for `take_repair_failure()`, which the firmware logs when it reads its identity and for which genesis refuses to start (DEC-683).
 
 `load_control_data` alone decodes the chain-configuration block. If a block with a valid checksum did not parse, it would answer `ControlPlaneIncompatible` (another firmware wrote it), and `load_private_key` would still return the key. Today every stored block parses.
 
@@ -290,7 +290,7 @@ Both backends write a control-plane record with:
 4. store it as `Some(block)`,
 5. write the updated record to all replicas.
 
-On the rp2040 backend the same result is produced on bytes, with no decoded record and no block copy, to keep it off the node's deepest stack path (Story 12.2, DEC-299): classify every replica with the shared entry validator, re-read the first valid one into the page buffer, validate that read again (a mismatch is `ControlPlaneCorrupted`, nothing written), and zero its page tail; on AlreadySet (or a block that does not parse, 213) repair the invalid replicas with that page, as well as possible, and refuse; otherwise zero the chain-config region, copy the block's bytes, recompute the CRC, and write every replica once (this write leaves a `None` region all zero; the repair of a load copies the valid entry as it is). The persisted bytes are identical.
+On the rp2040 backend the same result is produced on bytes, with no decoded record and no block copy, to keep it off the node's deepest stack path (Story 12.2, DEC-299): classify every replica with the shared entry validator, re-read the chosen one (D4) into the page buffer, validate that read again (a mismatch is `ControlPlaneCorrupted`, nothing written), and zero its page tail; on AlreadySet (or a block that does not parse, 213) repair the invalid replicas with that page, as well as possible, and refuse; otherwise zero the chain-config region, copy the block's bytes, recompute the CRC, and write every replica once (this write leaves a `None` region all zero; the repair of a load copies the valid entry as it is). The persisted bytes are identical.
 
 ## Section E — Memory Backend Formal Model
 

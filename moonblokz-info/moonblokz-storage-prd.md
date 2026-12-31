@@ -17,6 +17,7 @@ When other storage knowledge-base files (concept, algorithm, implementation) cit
 - **2026-11-10 update:** the control-plane `max_block_size` field is `u32`, so a build block capacity above 65 535 B fits it; the control-plane version stays 1 and its layout is redefined in place, because no device holds a chain. A record in the other layout fails its CRC and loads as corrupted, and the node re-initializes destructively; no migration code (DEC-226, BC Story 6.15) *(Project Lead decision)*. Built in Story 6.15.
 - **2026-12-23 update (BC Story 9.9):** FR55 — a slot can be marked in place and asked for its mark; FR26 — the hash covers the flag's value, not its raw byte (DEC-581) *(Project Lead decision)*. The blockchain uses the mark as its head mark (DEC-467). Built in Story 9.9 and checked on a board, over a power-cycle.
 - **2026-12-30 update (chore DEC-324):** FR18 — a failed repair does not withhold the valid record and is reported separately; a stored chain configuration that does not parse does not withhold the private key (DEC-324) *(Project Lead decision)*.
+- **2026-12-31 update (chore DEC-324):** FR17, FR18 — a valid replica without the chain configuration is stale when another of the same identity holds it, and is repaired (DEC-684) *(Project Lead decision)*.
 - **2026-12-03 update (Story 12.4):** FR21 / FR22 — every block slot carries one caller-owned flag bit, written only in the block's own write and returned only after the slot's integrity check; there is no flag-only write or read (DEC-426); the blockchain uses it as the block's signatures-accepted flag (DEC-420). FR26 — on RP2040 the slot hash covers the block area and the flag (DEC-427). FR13 — the control-plane version stays 1 through this layout change: no format version is raised before a live chain exists (DEC-430) *(Project Lead decisions)*. Built in Story 12.4.
 
 ## Related Knowledge-Base Documents
@@ -347,8 +348,8 @@ With a 1-engineer MVP team, scope discipline is critical. Mitigate by excluding 
 - FR14: Storage can validate persisted size fields against runtime constants from the binary and return an explicit error on mismatch.
 - FR15: Storage can reserve and persist chain-configuration block space during `init()` even when no chain configuration is set yet.
 - FR16: Storage can write control-plane data to `CONTROL_PLANE_COUNT` replicated instances on every modifying operation (`init`, `set_chain_configuration`).
-- FR17: Storage can read control-plane replicas in deterministic order, validate CRC32, return the first valid instance, and continue scanning on checksum failure.
-- FR18: Storage can attempt best-effort repair of failed control-plane replicas after reading one valid replica. A failed repair does not withhold the valid record; it is reported separately (DEC-324).
+- FR17: Storage can read control-plane replicas in deterministic order, validate CRC32, return the first valid instance, and continue scanning on checksum failure. A valid instance without the chain configuration is stale when another of the same identity holds it; the first that holds it is returned (DEC-684).
+- FR18: Storage can attempt best-effort repair of failed and stale control-plane replicas after reading one valid replica. A failed repair does not withhold the valid record; it is reported separately (DEC-324).
 - FR19: Storage can place control-plane replicas at the start of storage region (`data_storage_start_address`) and map block-storage addresses after the reserved control-plane area.
 - FR20: Storage can calculate block-storage slot capacity from remaining storage after subtracting reserved replicated control-plane pages.
 

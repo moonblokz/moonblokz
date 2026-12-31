@@ -17,6 +17,7 @@ The format is based on Keep a Changelog and this project uses Semantic Versionin
 - A stored chain configuration that does not parse answers `ControlPlaneIncompatible` (was `ControlPlaneCorrupted`) and no longer withholds the private key.
 
 ### Fixed
+- A control-plane copy that missed the chain configuration is no longer read before one that has it, and is repaired.
 - A failed repair of a control-plane copy no longer withholds the valid record or the reason of a refused `set_chain_configuration`.
 
 ### Removed

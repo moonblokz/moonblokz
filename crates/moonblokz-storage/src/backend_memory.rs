@@ -2,7 +2,7 @@
 
 use crate::{
     CONTROL_PLANE_COUNT, CONTROL_PLANE_VERSION, ControlPlaneData, ControlRecord, INIT_PARAMS_SIZE,
-    StorageError, StorageIndex, StorageTrait, slot_flag,
+    StorageError, StorageIndex, StorageTrait, ValidReplica, choose_replica, slot_flag,
 };
 use moonblokz_chain_types::{Block, BlockView, MAX_BLOCK_SIZE};
 use moonblokz_crypto::PRIVATE_KEY_SIZE;
@@ -266,24 +266,26 @@ impl<const STORAGE_SIZE: usize> MemoryBackend<STORAGE_SIZE> {
         })
     }
 
-    /// The first valid replica; the invalid ones are rewritten from it.
+    /// The chosen valid replica ([`crate::choose_replica`]); the others are
+    /// rewritten from it where they are invalid or stale.
     fn load_primary_entry_and_repair(
         &mut self,
     ) -> Result<[u8; CONTROL_PLANE_ENTRY_SIZE], StorageError> {
         Self::validate_control_plane_capacity()?;
 
-        let mut primary: Option<[u8; CONTROL_PLANE_ENTRY_SIZE]> = None;
-        let mut invalid = [false; CONTROL_PLANE_COUNT];
+        let mut valid = [None; CONTROL_PLANE_COUNT];
         let mut saw_non_uninitialized = false;
         let mut saw_incompatible = false;
-        for (index, is_invalid) in invalid.iter_mut().enumerate() {
+        for (index, replica) in valid.iter_mut().enumerate() {
             let entry = self.read_control_plane_entry(index);
             match Self::validate_control_entry(&entry) {
                 Ok(()) => {
-                    primary.get_or_insert(entry);
+                    *replica = Some(ValidReplica {
+                        identity: Self::crc32(&entry[..CHAIN_CONFIG_OFFSET]),
+                        configured: entry[CHAIN_CONFIG_OFFSET] != 0,
+                    });
                 }
                 Err(error) => {
-                    *is_invalid = true;
                     saw_non_uninitialized |=
                         !matches!(error, StorageError::ControlPlaneUninitialized);
                     saw_incompatible |= matches!(error, StorageError::ControlPlaneIncompatible);
@@ -291,7 +293,7 @@ impl<const STORAGE_SIZE: usize> MemoryBackend<STORAGE_SIZE> {
             }
         }
 
-        let Some(entry) = primary else {
+        let Some((source, rewrite)) = choose_replica(&valid) else {
             return Err(if saw_incompatible {
                 StorageError::ControlPlaneIncompatible
             } else if saw_non_uninitialized {
@@ -300,8 +302,9 @@ impl<const STORAGE_SIZE: usize> MemoryBackend<STORAGE_SIZE> {
                 StorageError::ControlPlaneUninitialized
             });
         };
-        for (index, is_invalid) in invalid.iter().enumerate() {
-            if *is_invalid {
+        let entry = self.read_control_plane_entry(source);
+        for (index, is_rewritten) in rewrite.iter().enumerate() {
+            if *is_rewritten {
                 self.write_control_plane_entry(index, &entry);
             }
         }
@@ -698,6 +701,37 @@ mod tests {
 
         let loaded = backend.load_control_data().unwrap();
         assert!(loaded.chain_configuration.is_some());
+    }
+
+    /// DEC-684, as on the rp2040 backend: a copy without the configuration is
+    /// stale; a configured copy of another identity is not preferred.
+    #[test]
+    fn a_copy_without_the_configuration_is_brought_up_to_date() {
+        for stale in 1..(1usize << CONTROL_PLANE_COUNT) - 1 {
+            let mut backend = initialized_backend::<TEST_STORAGE_SIZE_2_SLOTS>();
+            let old = backend.read_control_plane_entry(0);
+            let config = block_from_len_and_marker(HEADER_SIZE, 3);
+            assert!(backend.set_chain_configuration(&config).is_ok());
+            let new = backend.read_control_plane_entry(0);
+            for index in (0..CONTROL_PLANE_COUNT).filter(|index| stale >> index & 1 == 1) {
+                backend.write_control_plane_entry(index, &old);
+            }
+            let loaded = backend.load_control_data().unwrap();
+            assert!(loaded.chain_configuration.is_some());
+            for index in 0..CONTROL_PLANE_COUNT {
+                assert_eq!(backend.read_control_plane_entry(index), new);
+            }
+
+            assert!(
+                backend
+                    .init([3u8; PRIVATE_KEY_SIZE], 2, TEST_INIT_PARAMS)
+                    .is_ok()
+            );
+            backend.write_control_plane_entry(1, &new);
+            assert_eq!(backend.load_private_key().unwrap(), [3u8; PRIVATE_KEY_SIZE]);
+            let loaded = backend.load_control_data().unwrap();
+            assert!(loaded.chain_configuration.is_none());
+        }
     }
 
     #[test]
