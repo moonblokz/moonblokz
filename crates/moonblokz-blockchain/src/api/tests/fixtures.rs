@@ -1104,11 +1104,13 @@ pub(super) type Chain16<S> = ChainCap<S, 16, TEST_MAX_BLOCKS>;
 /// `TestChain`'s parameters with the window capacity (`SN`, the
 /// `SNAKE_CHAIN_LENGTH_MAX`) and the block table (`MB`, `MAX_BLOCKS`) open:
 /// [`Chain16`], and Story 9.5's `W = 24`, `H = 12` world (review RD4).
-pub(super) type ChainCap<S, const SN: u32, const MB: usize> = Blockchain<
+/// `N` is the node cap (`MAX_NODES`), 16 everywhere but in `large_roster.rs`
+/// (DEC-528).
+pub(super) type ChainCap<S, const SN: u32, const MB: usize, const N: usize = 16> = Blockchain<
     Crypto,
     S,
     TestConfig,
-    16,
+    N,
     SN,
     MB,
     4,
@@ -1197,8 +1199,8 @@ pub(super) fn ready_genesis_w6() -> (Chain16<W6Storage>, Block, Block) {
     (bc, genesis.block_zero, genesis.block_one)
 }
 
-pub(super) fn head_of<S: StorageTrait, const SN: u32, const MB: usize>(
-    bc: &ChainCap<S, SN, MB>,
+pub(super) fn head_of<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
+    bc: &ChainCap<S, SN, MB, N>,
 ) -> (u32, [u8; 32]) {
     let entry = bc.blocks.get(bc.active_chain_head_idx).expect("a head");
     (entry.sequence(), *entry.hash())
@@ -1218,7 +1220,10 @@ pub(super) fn currency_after<S: StorageTrait>(
 
 /// Story 7.6: the currency a deviation `d_idx`'s subgroup seed reads, after
 /// its parent.
-pub(super) fn seed_currency<S: StorageTrait>(bc: &Chain16<S>, d_idx: u32) -> u64 {
+pub(super) fn seed_currency<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
+    bc: &ChainCap<S, SN, MB, N>,
+    d_idx: u32,
+) -> u64 {
     let parent = bc.blocks.get(d_idx).expect("d").parent_ref();
     bc.circulating_currency_at(bc.active_chain_head_idx, parent, true)
         .expect("readable")
@@ -2485,8 +2490,8 @@ pub(super) fn canonical_balance_mined<S: StorageTrait, const SNAKE: u32, const B
 /// the block's parent: real snapshots, `first_voted_node` the top of the
 /// order at `p − 1` (I-09, FR37) — how a node other than the top creates a
 /// valid block there (I-10, Story 8.2). It opens a run (Story 6.7).
-pub(super) fn deviation_on<S: StorageTrait, const SN: u32, const MB: usize>(
-    state: &ChainCap<S, SN, MB>,
+pub(super) fn deviation_on<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
+    state: &ChainCap<S, SN, MB, N>,
     template: &Block,
     creator: u32,
 ) -> Block {
@@ -2506,8 +2511,8 @@ pub(super) fn deviation_on<S: StorageTrait, const SN: u32, const MB: usize>(
 /// the block's parent — the only node whose normal-form block extends it
 /// (I-10, Story 8.2) — signed with its fixture key ([`key_of`]) at its real
 /// snapshot.
-pub(super) fn by_top<S: StorageTrait, const SN: u32, const MB: usize>(
-    state: &ChainCap<S, SN, MB>,
+pub(super) fn by_top<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
+    state: &ChainCap<S, SN, MB, N>,
     template: &Block,
 ) -> Block {
     let top = state.vote_engine.top_creator().expect("a top creator");
@@ -2540,19 +2545,19 @@ pub(super) fn local_node<S: StorageTrait>(local: u32, storage: S) -> Chain16<S> 
 
 /// [`local_node`] at the capacities `SN`, `MB`, declaring that build's
 /// limits.
-pub(super) fn local_node_cap<S: StorageTrait, const SN: u32, const MB: usize>(
+pub(super) fn local_node_cap<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
     local: u32,
     storage: S,
-) -> ChainCap<S, SN, MB> {
+) -> ChainCap<S, SN, MB, N> {
     seeded_node(local, storage, 0)
 }
 
 /// [`local_node_cap`] with the node seed `test_seed(seed)`.
-pub(super) fn seeded_node<S: StorageTrait, const SN: u32, const MB: usize>(
+pub(super) fn seeded_node<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
     local: u32,
     storage: S,
     seed: u64,
-) -> ChainCap<S, SN, MB> {
+) -> ChainCap<S, SN, MB, N> {
     let crypto = Crypto::new([key_of(local); PRIVATE_KEY_SIZE])
         .ok()
         .expect("local key");
@@ -2566,7 +2571,7 @@ pub(super) fn seeded_node<S: StorageTrait, const SN: u32, const MB: usize>(
         &mut slot,
         crypto,
         storage,
-        empty_chain_config(ChainCap::<S, SN, MB>::BUILD_LIMITS),
+        empty_chain_config(ChainCap::<S, SN, MB, N>::BUILD_LIMITS),
         local,
         node_zero,
         crate::test_seed(seed),
@@ -2865,8 +2870,8 @@ pub(super) fn forged(mut message: SupportMessage) -> SupportMessage {
     message
 }
 
-pub(super) fn intake<S: StorageTrait, const SN: u32, const MB: usize>(
-    node: &mut ChainCap<S, SN, MB>,
+pub(super) fn intake<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
+    node: &mut ChainCap<S, SN, MB, N>,
     message: &SupportMessage,
 ) -> ReceiveSupportOutcome {
     let body = body_of(message);
@@ -3070,8 +3075,8 @@ pub(super) fn engine_votes<S: StorageTrait>(bc: &Chain16<S>) -> [u32; 16] {
     core::array::from_fn(|n| bc.vote_engine.accumulated_vote_of(n as u32))
 }
 
-pub(super) fn held<S: StorageTrait, const SN: u32, const MB: usize>(
-    bc: &ChainCap<S, SN, MB>,
+pub(super) fn held<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
+    bc: &ChainCap<S, SN, MB, N>,
 ) -> u8 {
     bc.approval.counts().2
 }

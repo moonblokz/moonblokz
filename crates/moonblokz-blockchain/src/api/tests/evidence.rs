@@ -71,7 +71,11 @@ pub(super) fn evidence_block(seq: u32, prev: [u8; 32], creator: u32, ev: &Eviden
 /// `e` (with `signers` marked) under the same header, its payload
 /// re-assembled after `mutate` and re-signed by its creator: one changed
 /// field of a passing evidence block.
-fn evidence_with(e: &Block, signers: usize, mutate: impl FnOnce(&mut Evidence)) -> Block {
+pub(super) fn evidence_with(
+    e: &Block,
+    signers: usize,
+    mutate: impl FnOnce(&mut Evidence),
+) -> Block {
     let mut ev = evidence_of(e, signers);
     mutate(&mut ev);
     let view = e.view();
@@ -113,7 +117,9 @@ fn aggregate_by(signers: &[u32], proposer: u32, p: u32, hash: &[u8; 32]) -> std:
 
 /// Ready's projection for a direct extension of `bc`'s head: the active-set
 /// counter corrected from the physical tail.
-fn ready_projection<S: StorageTrait>(bc: &Chain16<S>) -> Projection {
+pub(super) fn ready_projection<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
+    bc: &ChainCap<S, SN, MB, N>,
+) -> Projection {
     Projection {
         counter_tail: bc.physical_counter_tail(),
         ..Projection::COMPLETE
@@ -122,7 +128,7 @@ fn ready_projection<S: StorageTrait>(bc: &Chain16<S>) -> Projection {
 
 /// A window-anchored FR3 pass's projection with the anchor `a`: the roster
 /// known and every node's vote seeded unless a test changes it.
-fn window_anchored(anchor: u32) -> Projection {
+pub(super) fn window_anchored(anchor: u32) -> Projection {
     Projection {
         complete: false,
         roster_bounded: true,
@@ -140,8 +146,8 @@ fn window_anchored(anchor: u32) -> Projection {
 /// The evidence check's verdict on `block` as an extension of `bc`'s head
 /// under `projection`, on a scratch entry removed again: `Ok`,
 /// `Err(Some(reason))` (exact evidence) or `Err(None)` (a local fault).
-fn judge_on<S: StorageTrait>(
-    bc: &mut Chain16<S>,
+pub(super) fn judge_on<S: StorageTrait, const SN: u32, const MB: usize, const N: usize>(
+    bc: &mut ChainCap<S, SN, MB, N>,
     block: &Block,
     projection: &Projection,
 ) -> Result<(), Option<ValidationReason>> {
@@ -2014,10 +2020,9 @@ fn a_vote_trusted_evidence_checks_its_late_list_shape() {
 /// The default limit is the build's block capacity, so no block could carry
 /// such a list there; a limit one entry smaller makes the bound reachable.
 /// In this six-node world a list past its room also repeats an id, so the
-/// refusal here does not isolate the room rule (its mutants are equivalent in
-/// the fixture world; story-7-9-review.mutation.log): it pins that such a
-/// list is refused at all, and the room rule stands for networks with more
-/// nodes than the room holds.
+/// refusal here does not isolate the room rule: it pins that such a list is
+/// refused at all. `large_roster.rs` has more late nodes than the room holds
+/// and isolates the rule (DEC-528).
 #[test]
 fn a_vote_trusted_late_list_past_its_room_is_refused() {
     // One late entry below the build capacity: legal under every scheme, and
