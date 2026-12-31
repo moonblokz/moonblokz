@@ -1,0 +1,227 @@
+# Story 12.16: Full Code Review of the Radio Library
+
+Status: ready-for-dev
+
+> **Gate:** D1 to D5 wait for the Project Lead. T1 to T3 do not depend on them. Each ratified decision gets its register number at the start of the dev-story (next free: DEC-686, O-065).
+
+## Story
+
+As the developer who connects the blockchain to the radio in Story 12.6,
+I want every file of `moonblokz-radio-lib` reviewed and its faults corrected, each with a test that fails without the correction,
+so that a fault seen later on the node or in the simulator comes from the wiring and not from the library.
+
+Baseline: `main` 9800d43, Rust 1.101. The create-story read all of `crates/moonblokz-radio-lib/src` outside the test modules once. That is the start of the review, not its result: AC1 asks for the full one.
+
+## What Is Known
+
+### Tests and lints today (measured 2027-01-01)
+
+| Feature set | Tests | Clippy with `-D warnings` |
+|---|---|---|
+| echo, large (`check.sh` runs only its unit tests) | 69 unit, 16 doc tests pass; 12 doc tests ignored | 15 errors: 9 in the library, 6 in tests |
+| echo, small and medium | 1 of 69 fails: `test_connection_matrix_size_constant` expects the large profile | not run |
+| simulator, all three profiles | do not link: `__embassy_time_now` is missing, although `AGENTS.md` names this command | not run |
+| simulator, large, `connection-matrix-logging` | not run | fails |
+| SX1262, medium, `thumbv6m-none-eabi` (what the node will link) | none | 24 errors, 15 of them in no other set |
+
+`deferred-work.md` (593, 625, 1018) speaks of 7 lints. The SX1262 build was never linted. `cargo fmt --check` is clean.
+
+The crate has no `unsafe` code, although the root `AGENTS.md` says so and expects a Miri gate from this story. `#![forbid(unsafe_code)]` compiles for the echo device and for the SX1262 on `thumbv6m`.
+
+### Faults shown by a test
+
+Each was reproduced in a throwaway copy of the crate. The probes are in `_bmad-output/reviews/story-12-16-create/`: copy `src`, `Cargo.toml`, `Cargo.lock` and `.cargo` to an empty folder, run `probe_tests.py <folder>`, then `probe_receive_task.py <folder>`, then `cargo test --lib probe_`. They change the copy, never the crate.
+
+| | Fault | Where | Effect |
+|---|---|---|---|
+| F1 | A payload above 2015 B panics, for a transaction as well as for a block (1024 names only the block) | `add_block_with`, `add_block_with_packet_list`, `add_transaction_with` | reset of the board |
+| F2 | Unused places of the node list hold 0, which is the identifier of node #0. Its messages match the first unused place, and it is never registered | `relay_manager.rs` `process_received_message`, `process_received_packet`, `process_processing_result` | the genesis node is no neighbour; its link values go to the next node that takes the place |
+| F3 | When a node is replaced in the full matrix, its row is cleared and its column is not | `process_received_message` | the new node inherits the links of the old one |
+| F4 | A link quality from a foreign `Echo` or `EchoResult` is stored unmasked | `process_received_message` | a value above 63 sets the age bits; the link disappears at the next echo request |
+| F5 | `sequence()` answers `None` for `AddTransaction` | `radio_message.rs`, `radio_packet.rs` | see D1 |
+| F6 | The packet count is not part of a message's identity and is accepted up to the size of the buffer, not up to `RADIO_MAX_PACKET_COUNT` (11) | `rx_handler.rs`, `add_packet` | one forged packet makes the node drop a block it had received completely |
+| F7 | With a full buffer the oldest message is evicted even if it is the one the new packet belongs to | `rx_handler.rs` | the block being received is lost |
+| F8 | The missing parts are always requested for the same message, once per interval and without an end | `rx_handler.rs` | see D4; two incomplete blocks, 6.5 s, interval 1 s: 0 and 6 requests |
+| F9 | A waiting reply with some parts of a block swallows a later request for the whole block, or for other parts | `wait_pool.rs` `update_message` | the second requester gets only the first one's parts |
+| F10 | The number of parts in a `RequestBlockPart` is not checked against the length of the message | `get_request_block_part_iterator` | a 15-byte message lists 200 parts; an index above 10 also passes, and the simulator's `handle_request_block_part` panics on it |
+| F11 | A timing value of 0 is a division by zero | `RelayManager::with`, `WaitPool`; by reading also `add_echo_response` and `tx_scheduler` | see D5 |
+| F12 | "Has received the message" is `> poor_limit` here and `>=` in the category rule | `wait_pool.rs` `calculate_own_position` | a node exactly at the limit does not count |
+
+### Suspected from reading, to be confirmed or dismissed (T2)
+
+| | Suspicion | Where |
+|---|---|---|
+| S1 | If `prepare_for_tx` fails, the transmit pin stays in its sending state | `rp_lora_sx1262.rs` `send_packet` |
+| S2 | While the channel is busy the radio sleeps 300 to 500 ms without listening (D3) | `rp_lora_sx1262.rs` `run` |
+| S3 | A `RadioDevice` that was never initialised makes `run` loop without waiting; the executor stands still | `rp_lora_sx1262.rs` `run` |
+| S4 | On an idle channel a message goes out without a random delay (D2) | `tx_scheduler.rs` |
+| S5 | Receive states that arrive while a message is being sent are processed late, with the present time, and delay the next message for no reason | `tx_scheduler.rs` |
+| S6 | The pause between messages is counted from handing over to the device, not from the end of transmission, so waiting for a clear channel eats it up. Matters for the duty cycle (Story 13.3) | `tx_scheduler.rs` |
+| S7 | With a full matrix, a message from an unknown weak sender goes to the application without the check for a duplicate; the comment says it is dropped | `process_received_message` |
+| S8 | A message of an unknown type, or one shorter than its header, still registers its "sender" | `process_received_message`, `from_single_packet` |
+| S9 | The random part of the echo interval starts at 0, so the configured minimum is none | `process_timed_tasks` |
+| S10 | An eviction compares the header with the relaying sender, all other places without it: fragments heard from two relays are evicted separately | `rx_handler.rs` |
+| S11 | `EchoResult` holds 35 neighbours; with more, the same first 35 are always reported | `process_timed_tasks` |
+| S12 | A targeted reply is dropped if the link to the requester has not been measured yet | `wait_pool.rs`, score 0 |
+
+### Outside inputs (DEC-621)
+
+Nothing the radio receives is signed at this level. Anyone in range can send every field below.
+
+| Input | What a sender achieves today | Dealt with in |
+|---|---|---|
+| Sender identifier | registers invented nodes; speaks for another node | F2, S8; authenticity is out of scope |
+| `Echo`, `EchoResult`: node and quality | shapes the matrix, and with it who relays; removes links | F4; plausible false values remain |
+| Packet count and index | prevents the assembly of a block, fills the buffer | F6, F7 |
+| `(type, sequence, CRC32C)` of a block | makes a node ignore the real block (AR-024) | Story 12.17 |
+| One fragment of a block that does not exist | a request from every receiver at each interval, until eviction | F8, D4 |
+| `RequestBlockPart`: count and indices | a panic in an application that trusts them | F10 |
+| A steady stream of fragments | the receiver holds back its own messages as long as the stream lasts | residual; report to the Project Lead with a measured bound |
+| `RequestEcho` | one answer each; a full pool answers at once | review |
+
+## Decisions
+
+**D1: Relaying of transactions.** The knowledge base (radio algorithm C2, F5, F6, H7) treats a transaction like a block: identity from type, anchor sequence and checksum. In the code a transaction has no sequence, so a copy heard from a neighbour does not update the waiting item, the same transaction can wait twice, and neither the cache nor the question to the application works for it. A node relays transactions that its neighbours have already relayed.
+- (a) **Recommended.** The code follows the knowledge base. The application then also gets `CheckIfAlreadyHaveMessage` for transactions of several packets; 12.6 has to answer it.
+- (b) Only the wait pool is corrected; no question to the application.
+- (c) The code stays and the knowledge base is corrected. Costs airtime with each transaction.
+
+**D2: Random delay on an idle channel.** The module's documentation promises a random delay before each message; the code adds one only when it waits anyway. Nodes that answer the same event at the same moment then collide.
+- (a) **Recommended.** Always a random delay, up to `tx_maximum_random_delay` (default 200 ms).
+- (b) The code stays, the documentation is corrected.
+
+**D3: Listening while the channel is busy.** The packet that keeps the channel busy may be one the node needs, and it is not received.
+- (a) **Recommended.** The device receives during the pause, and a received packet goes to the queue as usual. Needs a run on two boards.
+- (b) The behavior stays and is recorded as a known residual, to be decided with 12.12.
+
+**D4: An end for the requests of missing parts.**
+- (a) Only take turns: the message whose last request is the longest ago comes first.
+- (b) **Recommended.** Take turns, and drop a message after three requests without a new fragment. One byte per buffered packet. A complete copy can still arrive later.
+- (c) Unchanged.
+
+**D5: Timing values of 0.** All nine values become chain configuration (identifiers 11 to 19), and none of the checks in the configuration specification §6 refuses a 0. A chain founded with one would restart every node again and again.
+- (a) **Recommended.** The library takes 0 as "no random part", and the echo interval as at least one minute. No panic for any value of the type.
+- (b) `initialize` refuses with an error. The node then has no radio.
+- (c) The chain configuration refuses 0, like check 22. Protects only that way in, and changes which chains are valid.
+
+**No decision needed.** The refusal of F1 is `Err(MessageError::MessageSizeOverflow)`, as in `support_with`. The three constructors therefore return a `Result`.
+
+## Acceptance Criteria
+
+**AC1: The whole crate is reviewed.**
+1. Every file in `src/`, both examples, `Cargo.toml`, `README.md`, `AGENTS.md` and `TODO.md` are read in full. The story file gets a table: file, reviewed at commit, findings.
+2. The review asks of each file: panics and endless loops, arithmetic, limits of every buffer, what a cancelled future loses, forged input, agreement with the knowledge base, dead code.
+3. Every finding, F1 to F12 and S1 to S12 included, ends as corrected, as dismissed with a reason, or with an owner in `deferred-work.md`.
+
+**AC2: No received packet and no caller's payload can stop the node.**
+1. A payload above `RADIO_MAX_MESSAGE_SIZE − 13` B is refused with an error by all three constructors; one of exactly 2015 B is accepted.
+2. A test feeds packets of every type with every length from 0 to 215 and with extreme counts and indices through the receive task. No panic, and an intact block sent afterwards is delivered.
+3. No timing value panics (D5).
+4. The device task waits in every pass of its loop, also without an initialised device.
+
+**AC3: The faults F2 to F12 are corrected,** F5, F8 and F11 as ratified.
+1. Node #0 is registered like any other. An unused place matches no identifier, and `connected_nodes_count` is the only limit.
+2. A replaced node leaves no value in row or column.
+3. A forged packet count neither destroys nor delays the assembly of an intact message with the same identity.
+4. The message a packet belongs to is never evicted for that packet.
+5. A request for the whole block, or for other parts, extends a waiting partial reply.
+
+**AC4: The ratified decisions D1 to D4 are built,** each with a test. If D3 (a) is ratified, two boards show that a packet sent during the pause is received.
+
+**AC5: Lints and tests in every form the crate is used in.**
+1. Clippy with `-D warnings` is clean for echo, simulator, `connection-matrix-logging` and SX1262 on `thumbv6m`. An `allow` stands at the item, with its reason.
+2. Unit tests pass with all three profiles for the echo device, and with the simulator device.
+3. `check.sh other` runs AC5.1 and AC5.2; the exception of DEC-670 and its comment are removed. The new steps are seen to fail once on a deliberate fault (DEC-679).
+4. The crate has `#![forbid(unsafe_code)]`; no Miri gate.
+
+**AC6: What depends on the crate still works.** Both examples and the simulator build, and the simulator's tests pass. One simulator scene runs before and after, with the same seed; delivery, number of packets and relays are compared and every difference is explained by a named correction.
+
+**AC7: The cost is known.** Flash and static RAM of the SX1262 build with `memory-config-medium`, before and after. A new field in a buffered item is named with its bytes.
+
+**AC8: Findings on the interface and on buffer sizes** are recorded here and handed to 12.17, not decided.
+
+**AC9: Knowledge base.** `moonblokz-radio-algorythm.md`, `-implementation.md` and `-concept.md` describe the corrected behavior; the root `AGENTS.md` no longer says that the crate has `unsafe` code.
+
+### Tests and mutants (DEC-592)
+
+| AC | Test | Mutant it has to kill |
+|---|---|---|
+| 2.1 | 2015 B accepted, 2016 B refused, for each constructor | the limit one byte too high |
+| 2.2 | all types, lengths, counts and indices, then an intact block | the check of the index removed |
+| 3.1 | node #0 as sender, as neighbour in an `EchoResult`, as sender of a relayed block | the search over the whole list |
+| 3.2 | the matrix after a replacement, own row included | the column not cleared |
+| F4 | quality 255 from `Echo` and `EchoResult` | the mask removed at one of the two |
+| 3.3 | count 12, count 2 and count 200 with the identity of a real block | the count not compared |
+| 3.4 | full buffer, next fragment of the oldest message | the exception removed |
+| 3.5 | parts, then the whole block; parts, then other parts | the first list kept |
+| F10 | count 200 in a message of 15 B; index 11 | the limit taken from the count |
+| F12 | a node exactly at `poor_limit` | `>` for `>=` |
+| 4 (D1) | a second copy updates the waiting transaction; two transactions with one anchor stay apart | the checksum left out |
+| 4 (D2) | idle channel: the time of sending varies with the seed | the delay only while waiting |
+| 4 (D4) | two incomplete blocks take turns; the third request without an answer is the last | the counter not reset by a new fragment |
+
+The receive task needs an Embassy executor in tests: `embassy_futures::block_on` panics on its timers. `probe_receive_task.py` shows a way that works.
+
+## Tasks / Subtasks
+
+- [ ] **T0** Register the ratified decisions (D1 to D5)
+- [ ] **T1** Baseline: `check.sh other`, `simulator` and `library`, size of the SX1262 build, one simulator scene with a fixed seed (AC6, AC7)
+- [ ] **T2** Read every file; confirm or dismiss S1 to S12; complete the tables above (AC1)
+  - [ ] A new finding that changes the behavior on the air goes to the Project Lead before it is built
+- [ ] **T3** Lints, tests for every profile and device, `forbid(unsafe_code)`, `check.sh` (AC5). A commit of its own, without a change of behavior
+  - [ ] The simulator device needs a time driver in tests: `embassy-time` with `std` as a dev-dependency brings a second one for the echo device's users; check with `cargo tree -e features`
+- [ ] **T4** Refusals and limits: F1, F6, F7, F10, F11 (AC2)
+  - [ ] Callers of `add_block_with`: `simulation/network.rs` in the simulator, both examples
+- [ ] **T5** Matrix: F2, F3, F4, and S7, S8 if confirmed (AC3)
+- [ ] **T6** Wait pool and relaying: F5, F9, F12 (AC3, D1)
+- [ ] **T7** Missing parts and scheduler: F8, S4 to S6 (D2, D4)
+- [ ] **T8** Device: S1, S3, D3; run on two boards (AC4)
+- [ ] **T9** Repeat the measurements of T1 and compare (AC6, AC7)
+- [ ] **T10** Knowledge base; search for old wording (DEC-624): "contains `unsafe`", "No clippy for the radio library", "7 lints", "2000 B"; close 593, 625, 1018 and the first half of 1024 in `deferred-work.md` (AC8, AC9)
+- [ ] **T11** Effect of the decisions (DEC-680), test ledger, `story-12-16-review.gates.log`, code review with three reviewers, review page
+
+## Dev Notes
+
+**Order.** T3 goes first and alone: 30 or more mechanical edits would hide the corrections. Then one commit per fault, test and correction together.
+
+**Not in this story**
+- Story 12.17: form of `send_message`, `receive_message` and the processing results; what happens when a queue is full; buffer sizes; the 64 352 B of stack of the receive task (DEC-678); AR-024; the block request with a hash.
+- Story 12.6: the build-time check of the message size against `MAX_BLOCK_SIZE`; the seed of the radio (DEC-377); the checksum items of the mempool request; trying the new LoRa driver on a board beyond what D3 needs.
+- Story 12.11: the simulator's own lints and its `handle_request_block_part`. The panic there ends with F10.
+
+**For 12.17, found while reading.** An echo request or a relayed message is taken out of its place before `try_send`: with a full queue it is lost, and the links have aged for a request that was never sent. A fragment dropped because `tx_packet_queue` is full makes the whole message useless.
+
+**Rules that apply here**
+- The packet format stays: no byte on the air changes. If a correction needs one, stop and ask.
+- No heap, no unbounded queue, no new state without need (system constraints §0). `RadioMessage` is about 2 KB and travels by value; no further copy on the stack.
+- No log line contains the node's own identifier (project context, Log records). The `*TM…*` lines are read by the analyzer and the telemetry tools: do not change their form.
+- `CONNECTION_MATRIX_SIZE` is a constant of the crate and also a generic parameter of `RelayManager`; the arrays use both. Tests with a smaller parameter do not test the matrix they seem to.
+- The receive future of the SX1262 is dropped whenever something is sent. What a dropped future leaves in the chip belongs to T8.
+
+**Users of the crate:** the simulator and the two examples. The firmware does not link it yet.
+
+**Test boards.** They hold a chain in the old format, and DEC-321 changed the format. The Project Lead has agreed to erase them. Look at the content before erasing; T8's radio example overwrites the node firmware.
+
+**Knowledge-base scope.** The operating model has no row for 12.16. The three radio documents and the root `AGENTS.md` change; the configuration specification only with D5 (c).
+
+**From the last chores.** In DEC-528 the tests that existed before found only 3 of 21 deliberate faults: run the mutants early. Cargo starts in the crate's folder. No `Cargo.toml` or `.cargo/config.toml` in the root or in `crates/`.
+
+### References
+
+- `_bmad-output/planning-artifacts/epics.md`, Stories 12.16, 12.17, 12.6
+- `_bmad-output/implementation-artifacts/deferred-work.md`, 587, 593, 625, 1018, 1024
+- `moonblokz-info/moonblokz-radio-algorythm.md` C2, C6, D, E5, F, G, H; `moonblokz-radio-implementation.md`; `moonblokz-configuration-specification.md` §4 (identifiers 11 to 19), §6
+- `moonblokz-info/moonblokz-algorithmic-risk-register.md` AR-024
+- Decisions DEC-234, 326, 377, 419, 429, 592, 621, 643, 670, 678, 679, 680, 682
+
+## Dev Agent Record
+
+### Agent Model Used
+
+### Debug Log References
+
+### Completion Notes List
+
+- Story context created 2027-01-01 (create-story).
+
+### File List
