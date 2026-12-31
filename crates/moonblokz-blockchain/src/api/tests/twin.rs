@@ -206,8 +206,9 @@ fn the_twin_check_verifies_once_and_only_a_same_creator_sibling() {
 /// AC1 — a read that fails is no evidence: nothing is deleted. FR21 ranks
 /// the twin `x` above `a3`, so the switch is attempted (no hold, DEC-503);
 /// `a3`'s first read succeeds and every later one fails, so the switch
-/// leaves the head and both twins as they were. The nine reads of the
+/// leaves the head and both twins as they were. The eight reads of the
 /// receive, in order:
+/// - `a2`'s, for the key of `x`'s creator (node #1, registered in `a2`);
 /// - `x`'s Tier 2 (`tier2_check` → `deviation_run_at` from `x`'s parent):
 ///   `a2`'s header, then `b1`'s, where the walk ends (no open run);
 /// - `connect_judged_side_block` → `walk_side_branch`: `a3`, to value the
@@ -257,8 +258,8 @@ fn a_failed_read_deletes_nothing() {
     );
     assert_eq!(
         bc.storage.reads.get() - reads,
-        7,
-        "a2 + b1 (Tier 2), a3 (walk), x + a3 (switch), x + a3 (the root's one scan, DEC-532)"
+        8,
+        "a2 (the creator's key), a2 + b1 (Tier 2), a3 (walk), x + a3 (switch), x + a3 (the root's one scan, DEC-532)"
     );
 }
 

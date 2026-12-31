@@ -1004,6 +1004,18 @@ fn refused_evidence_case(
     assert_eq!(head_of(&g), (7, e.view().hash()), "the control");
 }
 
+/// Story 11.8 AC3: a signer's key that cannot be read is a local fault, never
+/// `EvidenceAggregate`.
+#[test]
+fn an_unreadable_signers_key_is_no_evidence() {
+    let (mut g, _, e) = evidence_observer(4);
+    let ready = ready_projection(&g);
+    assert_eq!(judge_on(&mut g, &e, &ready), Ok(()));
+    plant_keys(&mut g, 4, &[(3, key_of(3))], false);
+    let ready = ready_projection(&g);
+    assert_eq!(judge_on(&mut g, &e, &ready), Err(None));
+}
+
 /// AC5 step 2: a wrong `m`, or a signer count other than `r_eff` — one
 /// support, or (Story 7.7 AC3, DEC-347) every member's, each with its own valid
 /// aggregate — is `EvidenceSubgroup`.

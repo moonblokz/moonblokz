@@ -9,18 +9,19 @@ use moonblokz_storage::MoonblokzStorage;
 pub const FLASH_SIZE: usize = 2048 * 1024;
 pub type NodeStorage = MoonblokzStorage<FLASH_SIZE>;
 
-// The capacity profile per scheme (DEC-254): a `MAX_NODES` whose static RAM and
-// stacks fit 264 KB, beside the architecture §5 defaults. Story 12.1 re-fitted
-// it to 800 / 240 / 95 against the real rp2040 storage and the blockchain task
-// on Core 0; Story 12.2's stack diet restores 1000 / 258 / 211 exactly, the
-// surplus kept as headroom (DEC-300). Keep in step with the footprint probe's
+// The capacity profile per scheme (DEC-254, DEC-678), chosen from measured
+// values: 264 KB hold the blockchain, both stacks and the linked radio, once
+// Story 12.17 has corrected the stack of the radio's receive task. With
+// 1 000 nodes a build joins a chain with the default `max_node_count`;
+// `bls-min-pk`, whose stack is the deepest, does not fit that many beside the
+// radio's present buffers. Keep in step with the footprint probe's
 // `PROFILE_MAX_NODES`.
 #[cfg(feature = "schnorr")]
 pub const MAX_NODES: usize = 1000;
 #[cfg(feature = "bls-min-sig")]
-pub const MAX_NODES: usize = 258;
+pub const MAX_NODES: usize = 1000;
 #[cfg(feature = "bls-min-pk")]
-pub const MAX_NODES: usize = 211;
+pub const MAX_NODES: usize = 500;
 /// The window capacity (DEC-551) and the block table (DEC-560): the default
 /// window `W = 504`, and `W + 3·H` at the default `H = 50`, so a rival branch
 /// of `2·H` blocks fits beside the active chain and its horizon. The storage

@@ -141,13 +141,15 @@ impl<
                 .flatten()
                 .ok_or(build(CreationFault::MissingKey))?;
             let node = key.1;
+            let public_key = self
+                .key_of(node, None)
+                .map_err(|_| build(CreationFault::Unreadable))?
+                .ok_or(build(CreationFault::MissingKey))?;
             let info = NodeInfo::new(
                 node,
                 self.node_info.balance_of(node),
                 self.vote_engine.accumulated_vote_of(node),
-                self.node_info
-                    .public_key_of(node)
-                    .ok_or(build(CreationFault::MissingKey))?,
+                &public_key,
             );
             builder
                 .add_node_info(&info)

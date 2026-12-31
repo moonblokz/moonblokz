@@ -218,8 +218,8 @@ fn a_size_dependent_reward_is_judged_at_the_pre_state() {
             "balance of {node}"
         );
         assert_eq!(
-            joiner.node_info.public_key_of(node),
-            g.node_info.public_key_of(node),
+            joiner.key_of(node, None),
+            g.key_of(node, None),
             "key of {node}"
         );
     }

@@ -840,7 +840,8 @@ fn every_outcome_leaves_the_projection_as_it_was() {
 /// confirmed transfer's fields under node #1 are a fresh transaction, while
 /// node #0's own re-signing with another vote, or another vote and fee, is
 /// Already-confirmed; a registration matches by its key alone, so the
-/// confirmed key under another initializer is Already-confirmed.
+/// confirmed key under another initializer is Already-confirmed — once that
+/// one's signature holds (DEC-677): badly signed it is Rejected.
 #[test]
 fn a_confirmed_key_matches_its_initializers_resignings_only() {
     let (mut bc, mint) = faulty_utxo_genesis();
@@ -854,7 +855,10 @@ fn a_confirmed_key_matches_its_initializers_resignings_only() {
     assert_eq!(receive(&mut bc, &b5), ReceiveBlockOutcome::AcceptedSilently);
     let other_vote = transfer_by(0, 1, 0, 5, 4, TEST_TRANSFER_FEE, 0, 0);
     let other_vote_and_fee = transfer_by(0, 1, 0, 5, 4, TEST_TRANSFER_FEE + 3, 0, 0);
-    let key_under_node_one = registration_tx(4, 1, 2, NODE_ONE_KEY);
+    let price = TEST_REGISTRATION_PRICE;
+    let under_node_one = |signer| registration_tx_keyed(4, 1, 2, NODE_ONE_KEY, price, 0, signer);
+    let key_under_node_one = under_node_one(NODE_ONE_KEY);
+    assert_eq!(submit(&mut bc, under_node_one(1).as_bytes()), O::Rejected);
     for (case, bytes) in [
         ("another vote", other_vote.as_bytes()),
         ("another vote and fee", other_vote_and_fee.as_bytes()),

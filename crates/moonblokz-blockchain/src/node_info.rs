@@ -1,10 +1,8 @@
 //! `node_info.rs` — FR6, FR50, FR67, FR69.
 //!
 //! Struct-of-arrays per-node derived projection, indexed by `node_id`
-//! (`PUBLIC_KEY_SIZE + 12` B a node — 44 / 108 / 60 B with Schnorr /
-//! `bls-min-sig` / `bls-min-pk`, so 44.0 / 27.9 / 12.7 KB at the RP2040
-//! profiles' `MAX_NODES` 1 000 / 258 / 211):
-//! - `public_keys: [[u8; PUBLIC_KEY_SIZE]; MAX_NODES]` — `node_id → public_key`
+//! (12 B a node with every signature scheme). A node's public key is not held:
+//! its seed source, a stored block, contains it (`api/keys.rs`, DEC-676).
 //! - `balances: [u64; MAX_NODES]` — per-node money balance (FR36)
 //! - `seed_source_idx: [u32; MAX_NODES]` — FR50 per-node seed-source block-table
 //!   index (`NONE_REF` = node not yet seeded in the current pass;
@@ -28,21 +26,19 @@ use crate::blocks::NONE_REF;
 
 /// `seed_source_idx` value of a node that **is** seeded but whose seed-source
 /// block the FR58 horizon release freed (Stories 9.1, 6.14). Distinct from
-/// `NONE_REF` (unseeded), so `is_seeded` / `key_is_registered` still count the
-/// node; never a table slot (`MAX_BLOCKS` is far below it), so it never
+/// `NONE_REF` (unseeded), so `is_seeded` still counts the node, whose key can no
+/// longer be read; never a table slot (`MAX_BLOCKS` is far below it), so it never
 /// matches a reused slot. Story 9.3 keeps the index form (DEC-516): on a
 /// valid chain a node's source is re-seeded before it drops (FR50 trigger
 /// 1 lists every node a dropping source names, DEC-517), so a horizon
 /// release of a node's current source is a local inconsistency only, which
 /// the FR50 generator refuses.
 pub(crate) const SEED_SOURCE_RELEASED: u32 = NONE_REF - 1;
-use moonblokz_crypto::PUBLIC_KEY_SIZE;
 
 /// Per-node derived projection (SoA). See the module doc for the field roles
 /// and the scope split (Stories 5.3, 7.1 and 9.3).
 #[cfg_attr(test, derive(PartialEq, Eq))]
 pub(crate) struct NodeInfoState<const MAX_NODES: usize> {
-    public_keys: [[u8; PUBLIC_KEY_SIZE]; MAX_NODES],
     balances: [u64; MAX_NODES],
     seed_source_idx: [u32; MAX_NODES],
     max_known_node_id: u32,
@@ -64,11 +60,6 @@ impl<const MAX_NODES: usize> NodeInfoState<MAX_NODES> {
         // is non-null, aligned, valid for writes of `Self` and not aliased.
         // Every field is written below; none is read before its write.
         unsafe {
-            // Empty-slot sentinel is the all-zero public key (FR67/FR69: the
-            // trust anchor at slot 0 is non-zero once seeded).
-            let public_keys_ptr = (&raw mut (*p).public_keys).cast::<u8>();
-            public_keys_ptr.write_bytes(0u8, MAX_NODES * PUBLIC_KEY_SIZE);
-
             let balances_ptr = (&raw mut (*p).balances).cast::<u64>();
             balances_ptr.write_bytes(0u8, MAX_NODES);
 
@@ -89,7 +80,6 @@ impl<const MAX_NODES: usize> NodeInfoState<MAX_NODES> {
     #[cfg(test)]
     pub(crate) fn new() -> Self {
         Self {
-            public_keys: [[0u8; PUBLIC_KEY_SIZE]; MAX_NODES],
             balances: [0u64; MAX_NODES],
             seed_source_idx: [NONE_REF; MAX_NODES],
             max_known_node_id: 0,
@@ -99,9 +89,6 @@ impl<const MAX_NODES: usize> NodeInfoState<MAX_NODES> {
     /// Resets to the empty baseline in place (no stack temporary), for the
     /// FR3 "not resumable — clean working set on re-entry" guarantee (AC5).
     pub(crate) fn reset(&mut self) {
-        for key in self.public_keys.iter_mut() {
-            *key = [0u8; PUBLIC_KEY_SIZE];
-        }
         for balance in self.balances.iter_mut() {
             *balance = 0;
         }
@@ -112,27 +99,19 @@ impl<const MAX_NODES: usize> NodeInfoState<MAX_NODES> {
     }
 
     /// Seeds a node's derived state from a balance-block `NodeInfo` entry (FR50):
-    /// public key, balance, and the block-table index of the seeding block.
-    pub(crate) fn seed_node(
-        &mut self,
-        node_id: u32,
-        public_key: &[u8],
-        balance: u64,
-        seed_idx: u32,
-    ) {
+    /// balance, and the block-table index of the seeding block, which holds the
+    /// public key.
+    pub(crate) fn seed_node(&mut self, node_id: u32, balance: u64, seed_idx: u32) {
         let Some(slot) = self.slot(node_id) else {
             return;
         };
-        self.public_keys[slot][..public_key.len().min(PUBLIC_KEY_SIZE)]
-            .copy_from_slice(&public_key[..public_key.len().min(PUBLIC_KEY_SIZE)]);
         self.balances[slot] = balance;
         self.seed_source_idx[slot] = seed_idx;
     }
 
-    /// Seeds a newly-registered node (FR50 registration-as-seed: balance 0,
-    /// public key = `new_public_key`).
-    pub(crate) fn register_node(&mut self, node_id: u32, public_key: &[u8], seed_idx: u32) {
-        self.seed_node(node_id, public_key, 0, seed_idx);
+    /// Seeds a newly-registered node (FR50 registration-as-seed: balance 0).
+    pub(crate) fn register_node(&mut self, node_id: u32, seed_idx: u32) {
+        self.seed_node(node_id, 0, seed_idx);
     }
 
     /// `node_id`'s FR50 seed-source block-table index, or
@@ -161,6 +140,11 @@ impl<const MAX_NODES: usize> NodeInfoState<MAX_NODES> {
         block_idx < SEED_SOURCE_RELEASED && self.seed_source_idx.contains(&block_idx)
     }
 
+    /// Whether the seed source of some node was released: its key cannot be read.
+    pub(crate) fn has_released_source(&self) -> bool {
+        self.seed_source_idx.contains(&SEED_SOURCE_RELEASED)
+    }
+
     /// The snake-chain tail release freed table slot `block_idx` (Story 9.1):
     /// every node seeded from it keeps being seeded, but no longer names the
     /// slot, which the next admission reuses — otherwise the unrelated block
@@ -178,7 +162,6 @@ impl<const MAX_NODES: usize> NodeInfoState<MAX_NODES> {
     /// slot `watermark + 1` was empty by construction (Story 6.0 D1).
     pub(crate) fn clear_node(&mut self, node_id: u32) {
         if let Some(slot) = self.slot(node_id) {
-            self.public_keys[slot] = [0u8; PUBLIC_KEY_SIZE];
             self.balances[slot] = 0;
             self.seed_source_idx[slot] = NONE_REF;
         }
@@ -230,29 +213,6 @@ impl<const MAX_NODES: usize> NodeInfoState<MAX_NODES> {
         self.slot(node_id).map_or(0, |slot| self.balances[slot])
     }
 
-    /// Derived public key of a node, or `None` if the slot is empty / out of range.
-    /// Read surface for the FR6 signature validation (Story 5.4); exercised by
-    /// the Story-5.3 roster tests today.
-    #[cfg_attr(not(test), allow(dead_code))]
-    pub(crate) fn public_key_of(&self, node_id: u32) -> Option<&[u8; PUBLIC_KEY_SIZE]> {
-        let slot = self.slot(node_id)?;
-        if self.public_keys[slot] == [0u8; PUBLIC_KEY_SIZE] {
-            None
-        } else {
-            Some(&self.public_keys[slot])
-        }
-    }
-
-    /// Whether any already-seeded node holds `public_key` — the FR6 registration
-    /// `new_public_key` global-uniqueness check (Story 5.4). Scans only seeded
-    /// slots (`seed_source_idx != NONE_REF`); O(MAX_NODES), bounded.
-    pub(crate) fn key_is_registered(&self, public_key: &[u8]) -> bool {
-        let n = public_key.len().min(PUBLIC_KEY_SIZE);
-        (0..MAX_NODES).any(|slot| {
-            self.seed_source_idx[slot] != NONE_REF && self.public_keys[slot][..n] == public_key[..n]
-        })
-    }
-
     /// FR34 registration-sequence watermark.
     /// Read surface for the FR6 registration-monotonicity validation (Story 5.4);
     /// exercised by the Story-5.3 watermark tests today.
@@ -298,12 +258,10 @@ mod tests {
         let mut slot = core::mem::MaybeUninit::<NodeInfoState<16>>::uninit();
         let ni = NodeInfoState::init(&mut slot);
         let NodeInfoState {
-            public_keys,
             balances,
             seed_source_idx,
             max_known_node_id,
         } = &*ni;
-        assert!(public_keys.iter().all(|k| *k == [0u8; PUBLIC_KEY_SIZE]));
         assert!(balances.iter().all(|&b| b == 0));
         assert!(seed_source_idx.iter().all(|&s| s == NONE_REF));
         assert_eq!(*max_known_node_id, 0);
@@ -316,10 +274,6 @@ mod tests {
         );
         assert!(!ni.is_seeded(15));
         assert_eq!(ni.balance_of(7), 0);
-        assert!(
-            ni.public_key_of(7).is_none(),
-            "empty-slot sentinel is all-zero key"
-        );
     }
 
     /// `init` must produce exactly what the by-value specification `new()`
@@ -330,18 +284,15 @@ mod tests {
         let built = NodeInfoState::init(&mut slot);
         let spec = NodeInfoState::<16>::new();
         let NodeInfoState {
-            public_keys,
             balances,
             seed_source_idx,
             max_known_node_id,
         } = &*built;
         let NodeInfoState {
-            public_keys: spec_public_keys,
             balances: spec_balances,
             seed_source_idx: spec_seed_source_idx,
             max_known_node_id: spec_max_known_node_id,
         } = &spec;
-        assert!(public_keys[..] == spec_public_keys[..]);
         assert!(balances[..] == spec_balances[..]);
         assert!(seed_source_idx[..] == spec_seed_source_idx[..]);
         assert_eq!(max_known_node_id, spec_max_known_node_id);
@@ -350,10 +301,9 @@ mod tests {
     #[test]
     fn seed_credit_debit_watermark_and_reset() {
         let mut ni = make();
-        ni.seed_node(2, &[7u8; PUBLIC_KEY_SIZE], 100, 4);
+        ni.seed_node(2, 100, 4);
         assert!(ni.is_seeded(2));
         assert_eq!(ni.balance_of(2), 100);
-        assert!(ni.public_key_of(2).is_some());
         ni.credit(2, 50);
         ni.debit(2, 30);
         assert_eq!(ni.balance_of(2), 120);
@@ -369,8 +319,7 @@ mod tests {
         ni.clear_node(2);
         assert!(!ni.is_seeded(2));
         assert_eq!(ni.balance_of(2), 0);
-        assert!(ni.public_key_of(2).is_none());
-        ni.seed_node(2, &[7u8; PUBLIC_KEY_SIZE], 120, 4);
+        ni.seed_node(2, 120, 4);
         ni.set_max_known_node_id(9);
         assert_eq!(ni.max_known_node_id(), 9);
 
@@ -379,17 +328,15 @@ mod tests {
         assert_eq!(ni.max_known_node_id(), 0);
         assert!(!ni.is_seeded(2));
         assert_eq!(ni.balance_of(2), 0);
-        assert!(ni.public_key_of(2).is_none());
     }
 
     #[test]
     fn out_of_range_node_id_is_ignored() {
         let mut ni = make();
         // node_id >= MAX_NODES (16) — every accessor is a bounds-checked no-op.
-        ni.seed_node(999, &[1u8; PUBLIC_KEY_SIZE], 5, 0);
+        ni.seed_node(999, 5, 0);
         ni.credit(999, 10);
         assert!(!ni.is_seeded(999));
         assert_eq!(ni.balance_of(999), 0);
-        assert!(ni.public_key_of(999).is_none());
     }
 }

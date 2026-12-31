@@ -55,13 +55,15 @@ LIVE = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 RAM_LIMIT = 264 * 1024
 # The mempool is a field of the blockchain since Story 7.3 (DEC-351): measured
 # inside the task's pool, so it has no row of its own.
+# The node does not link the radio yet. These rows come from a throwaway build
+# that did (Story 11.8, DEC-678; `_bmad-output/reviews/story-11-8-radio/`), with
+# the state of its receive task built in place, which Story 12.17 has to do.
+# Story 12.6 links the radio and removes them. The crypto works on the stack,
+# which is measured: it has no row.
 ESTIMATED_ROWS = {
-    "radio-lib memory-config-medium": 60 * 1024,
-    "crypto-lib scratch": 4 * 1024,
-    # The former 18 KiB "other task stacks" less the 8 KiB CORE1_STACK that
-    # .bss now holds: the radio tasks will share Core 1's stack (DEC-289).
-    # The storage page buffer is measured inside the blockchain task's pool.
-    "Core 1 radio tasks (not linked yet)": 10 * 1024,
+    "radio-lib memory-config-medium and its wiring (static)": 66624,
+    # 1.25 x its deepest task (26 504 B) less the 8 KiB CORE1_STACK in .bss.
+    "Core 1 stack for the radio": 33130 - 8 * 1024,
 }
 # Before Story 12.1 (a node that does not link the blockchain).
 LEGACY_ROWS = {
@@ -81,7 +83,7 @@ TASK_POLL = r"(?:\S*TaskStorage\$LT\$F\$GT\$4poll|_RN\S*11TaskStorage\S*4poll)\S
 NODE_ROOTS = re.compile(
     r"^[0-9a-f]+ <(%s|\S*__blockchain_task_task_inner_function\S*closure\S*)>:$" % TASK_POLL,
     re.M)
-FIT_POINTS = (200, 300)  # node counts the per-node static RAM is measured at
+FIT_POINTS = (500, 1000)  # node counts the per-node static RAM is measured at
 # DEC-327: mnemonics no other node string contains; any one of them in the
 # node's .rodata, or the `instruction` lookup itself, means the table is linked.
 VM_MNEMONICS = (b"JMPNZ", b"PUSH_U64", b"GETCHAININFO")
@@ -298,6 +300,8 @@ def fit(scheme, probe, penv, pelf, node, bc, stack):
              scheme + ",with-chain"], probe, dict(penv, FOOTPRINT_MAX_NODES=str(n)))
         slots.append(symbol_size(pelf, r"\bSLOT\b"))
     per_node = (slots[1] - slots[0]) // (FIT_POINTS[1] - FIT_POINTS[0])
+    # The exact slope: rounded down to whole bytes it promised too many nodes.
+    fits = lambda free: FIT_POINTS[0] + free * (FIT_POINTS[1] - FIT_POINTS[0]) // (slots[1] - slots[0])
     core1 = node["core1_stack"]
     if not node["links_blockchain"]:
         # Before Story 12.1: the blockchain task runs on the Core 1 stack, which
@@ -308,7 +312,7 @@ def fit(scheme, probe, penv, pelf, node, bc, stack):
         return {"limit": RAM_LIMIT, "total": total, "margin": RAM_LIMIT - total,
                 "estimated_rows": LEGACY_ROWS,
                 "slot_per_node": per_node,
-                "max_nodes_fit": FIT_POINTS[0] + (RAM_LIMIT - fixed - slots[0]) // per_node,
+                "max_nodes_fit": fits(RAM_LIMIT - fixed - slots[0]),
                 "core1_required": math.ceil(peak * CORE1_MARGIN / 1024) * 1024,
                 "core1_ok": core1 >= peak * CORE1_MARGIN}
     # Story 12.1 (DEC-289): the blockchain task runs on Core 0's main stack,
@@ -332,7 +336,7 @@ def fit(scheme, probe, penv, pelf, node, bc, stack):
             "stack_required": stack_required,
             "stack_ok": RAM_LIMIT - node["ram_static"] - estimates >= stack_required,
             "slot_per_node": per_node,
-            "max_nodes_fit": FIT_POINTS[0] + (RAM_LIMIT - fixed - slots[0]) // per_node}
+            "max_nodes_fit": fits(RAM_LIMIT - fixed - slots[0])}
 
 
 def base_workspace(ref, scratch):

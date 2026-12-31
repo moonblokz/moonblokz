@@ -1,0 +1,7 @@
+schnorr-log flash 311436 static 175912 radio_task 15296 blockchain_task 30996 rx_handler 26504 tx_scheduler 11360
+schnorr-nolog flash 263436 static 175736 radio_task 15096 blockchain_task 29884 rx_handler 26304 tx_scheduler 11160
+bls-min-pk-log flash 370628 static 162392 radio_task 15296 blockchain_task 58000 rx_handler 26504 tx_scheduler 11360
+bls-min-sig-log flash 374436 static 161128 radio_task 15296 blockchain_task 50016 rx_handler 26504 tx_scheduler 11360
+bls-min-pk-small-log flash 370660 static 134296 radio_task 15296 blockchain_task 58000 rx_handler 26512 tx_scheduler 11360
+bls-min-pk-nolog flash 322916 static 162216 radio_task 15096 blockchain_task 57848 rx_handler 26304 tx_scheduler 11160
+bls-min-sig-nolog flash 326820 static 160952 radio_task 15096 blockchain_task 48864 rx_handler 26304 tx_scheduler 11160

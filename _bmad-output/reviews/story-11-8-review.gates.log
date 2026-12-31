@@ -1,0 +1,24 @@
+# Story 11.8 — gates after the code review, 2026-12-30 (profile of DEC-678, uncommitted tree on a91993f)
+
+./check.sh fmt: exit 0; 0 passed, 0 failed, 0 ignored
+./check.sh other: exit 0; 143 passed, 0 failed, 0 ignored
+./check.sh miri: exit 0; 10 passed, 0 failed, 0 ignored
+./check.sh crates schnorr: exit 0; 658 passed, 0 failed, 4 ignored
+./check.sh blockchain schnorr: exit 0; 2748 passed, 0 failed, 2 ignored
+./check.sh device schnorr: exit 0; 0 passed, 0 failed, 0 ignored
+./check.sh crates bls-min-sig: exit 0; 656 passed, 0 failed, 4 ignored
+./check.sh blockchain bls-min-sig: exit 0; 2748 passed, 0 failed, 2 ignored
+./check.sh device bls-min-sig: exit 0; 0 passed, 0 failed, 0 ignored
+./check.sh crates bls-min-pk: exit 0; 659 passed, 0 failed, 4 ignored
+./check.sh blockchain bls-min-pk: exit 0; 2748 passed, 0 failed, 2 ignored
+./check.sh device bls-min-pk: exit 0; 0 passed, 0 failed, 0 ignored
+schnorr: main: 375 answers, emulated, 0 differ, 58 s
+schnorr: evidence: 72 answers, emulated, 0 differ, 56 s
+schnorr: creation: 635 answers, emulated, 0 differ, 62 s
+schnorr: parity: 878 answers, emulated, 0 differ, 61 s
+bls-min-sig: creation: 639 answers, emulated, 0 differ, 518 s
+bls-min-pk: creation: 631 answers, emulated, 0 differ, 462 s
+
+./check.sh simulator: exit 0, 19 passed, before the review; the review changed nothing it builds.
+`./check.sh library` sees committed files only: to run after the commit.
+Mutants: story-11-8-mutants.py, 29 killed: 25 before the review, the 4 new ones after it.

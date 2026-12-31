@@ -1562,26 +1562,78 @@ pub(super) fn step_reason_obligated<S: StorageTrait>(
     block: &Block,
     run_obligated: Option<bool>,
 ) -> Option<ValidationReason> {
+    let projection = Projection {
+        run_obligated,
+        ..Projection::COMPLETE
+    };
+    match step_error(bc, block, projection) {
+        None => None,
+        Some(ProcessingError::Invalid { reason, .. }) => Some(reason),
+        Some(other) => panic!("not a validation failure: {other:?}"),
+    }
+}
+
+/// [`step_reason`] under `projection`, with the whole error.
+pub(super) fn step_error<S: StorageTrait>(
+    bc: &mut Chain16<S>,
+    block: &Block,
+    mut projection: Projection,
+) -> Option<ProcessingError> {
     let view = block.view();
     let idx = bc.blocks.next_free_index().expect("a free slot");
     let head = bc.active_chain_head_idx;
     let head_hash = *bc.blocks.get(head).expect("head").hash();
     bc.blocks
         .insert_at(idx, BlockEntry::new(view.hash(), head, view.sequence()));
-    let mut projection = Projection {
-        run_obligated,
-        ..Projection::COMPLETE
-    };
-    let reason = match bc.derive_block(&view, idx, Some(head_hash), &mut projection) {
-        Ok(_) => {
-            bc.invert_transactions(&view, idx, usize::MAX);
-            None
-        }
-        Err(ProcessingError::Invalid { reason, .. }) => Some(reason),
-        Err(other) => panic!("not a validation failure: {other:?}"),
-    };
+    let error = bc
+        .derive_block(&view, idx, Some(head_hash), &mut projection)
+        .err();
+    if error.is_none() {
+        bc.invert_transactions(&view, idx, usize::MAX);
+    }
     bc.blocks.delete(idx);
-    reason
+    error
+}
+
+/// A balance block at `seq` listing `entries` (node, key byte), planted with no
+/// parent and made the seed source of every listed node, whose key is then read
+/// from it. `stored == false`: the read of those keys fails. Returns its slot.
+pub(super) fn plant_keys<S: StorageTrait>(
+    bc: &mut Chain16<S>,
+    seq: u32,
+    entries: &[(u32, u8)],
+    stored: bool,
+) -> u32 {
+    use moonblokz_chain_types::NodeInfo;
+    let signer = test_crypto();
+    let header = BlockHeader {
+        version: 1,
+        sequence: seq,
+        creator: 0,
+        mined_amount: 0,
+        payload_type: PAYLOAD_TYPE_BALANCE,
+        consumed_votes: 0,
+        first_voted_node: 0,
+        consumed_votes_from_first_voted_node: 0,
+        previous_hash: [0xEE; 32],
+        signature: [0u8; SIGNATURE_SIZE],
+    };
+    let mut builder = BlockBuilder::new().header(header);
+    for &(node, byte) in entries {
+        let crypto = Crypto::new([byte; PRIVATE_KEY_SIZE]).ok().expect("key");
+        let info = NodeInfo::new(node, 0, 0, crypto.public_key().serialize());
+        builder.add_node_info(&info).ok().expect("add node info");
+    }
+    let last = entries.iter().map(|e| e.0).max().expect("an entry");
+    builder.set_max_node_id(last).ok().expect("max node id");
+    let block = builder.build_signed(&signer).ok().expect("build signed");
+    plant(bc, &block, true, stored);
+    let idx = slot(bc, &block);
+    for &(node, _) in entries {
+        let balance = bc.node_info.balance_of(node);
+        bc.node_info.seed_node(node, balance, idx);
+    }
+    idx
 }
 
 /// A backend that can fail reads of one slot and every block write, over
@@ -2414,7 +2466,10 @@ pub(super) fn canonical_balance_mined<S: StorageTrait, const SNAKE: u32, const B
             n,
             state.node_info.balance_of(n),
             state.vote_engine.accumulated_vote_of(n),
-            state.node_info.public_key_of(n).expect("a seeded key"),
+            &state
+                .key_of(n, None)
+                .expect("readable")
+                .expect("a seeded key"),
         );
         builder.add_node_info(&ni).ok().expect("add node info");
         last = Some(key);
@@ -2963,7 +3018,10 @@ pub(super) fn listed_balance_block<S: StorageTrait>(
             n,
             state.node_info.balance_of(n),
             state.vote_engine.accumulated_vote_of(n),
-            state.node_info.public_key_of(n).expect("a seeded key"),
+            &state
+                .key_of(n, None)
+                .expect("readable")
+                .expect("a seeded key"),
         );
         builder.add_node_info(&ni).ok().expect("add node info");
     }

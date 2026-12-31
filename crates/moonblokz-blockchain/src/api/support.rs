@@ -316,12 +316,12 @@ impl<
                 return Ok(SupportTaken::ApprovalOver);
             }
             // A member is in `A` at `p − 1`, so it created a block and is
-            // registered; a missing key is the node's own inconsistency: not
-            // stored, never evidence.
-            let Some(key) = self.registered_key(support.supporter()) else {
+            // registered; a missing key, or one that cannot be read, is
+            // the node's own fault: not stored, never evidence.
+            let Ok(Some(key)) = self.key_of(support.supporter(), None) else {
                 return Ok(SupportTaken::MissingKey);
             };
-            if !self.support_verifies(support, key) {
+            if !self.support_verifies(support, &key) {
                 return Err(SupportRefusal::SignatureInvalid);
             }
         }
@@ -368,15 +368,6 @@ impl<
             self.support_off_told.forget();
         } else if self.support_off_told.changes_to(()) {
             record!(error, "support-off cause={}", self.active_set.off());
-        }
-    }
-
-    /// The registered key of `node` (node 0's is a construction input).
-    pub(super) fn registered_key(&self, node: u32) -> Option<&[u8; PUBLIC_KEY_SIZE]> {
-        if node == 0 {
-            Some(&self.node_zero_public_key)
-        } else {
-            self.node_info.public_key_of(node)
         }
     }
 
@@ -532,7 +523,7 @@ impl<
         own: bool,
     ) -> Result<(), SupportRefusal> {
         // Ids are contiguous: a supporter in `A` at `p − 1` is at most the
-        // head's watermark. Not `public_key_of`: a pre-seed node has no key.
+        // head's watermark. Not `key_of`: a pre-seed node has no key.
         if supporter > self.node_info.max_known_node_id() {
             return Err(SupportRefusal::UnknownNode);
         }
@@ -688,8 +679,8 @@ impl<
         if supporter > watermark {
             return None;
         }
-        let key = self.registered_key(supporter)?;
-        Some(if self.support_verifies(support, key) {
+        let key = self.key_of(supporter, None).ok()??;
+        Some(if self.support_verifies(support, &key) {
             Ok(())
         } else {
             Err(SupportRefusal::SignatureInvalid)
@@ -747,23 +738,23 @@ impl<
     /// key is derivable (D4): node 0's always; in ready state, any registered
     /// key when the deviation is on the active chain, else a key that is
     /// branch-independent at the tail (DEC-157's rule). `Some(verdict)` when
-    /// verified, `None` when not derivable: deferred.
+    /// verified, `None` when not derivable or not readable: deferred.
     fn support_signature_holds(&self, support: &SupportView<'_>, on_chain: bool) -> Option<bool> {
         let supporter = support.supporter();
-        let key = if supporter == 0 {
-            Some(&self.node_zero_public_key)
-        } else if !self.is_ready() {
-            None
-        } else if on_chain {
-            self.node_info.public_key_of(supporter)
-        } else {
-            self.blocks
-                .get(self.snake_chain_tail_idx)
-                .is_some_and(|tail| self.key_is_branch_independent(supporter, tail.sequence()))
-                .then(|| self.node_info.public_key_of(supporter))
-                .flatten()
-        };
-        Some(self.support_verifies(support, key?))
+        let derivable = supporter == 0
+            || self.is_ready()
+                && (on_chain
+                    || self
+                        .blocks
+                        .get(self.snake_chain_tail_idx)
+                        .is_some_and(|tail| {
+                            self.key_is_branch_independent(supporter, tail.sequence())
+                        }));
+        if !derivable {
+            return None;
+        }
+        let key = self.key_of(supporter, None).ok()??;
+        Some(self.support_verifies(support, &key))
     }
 
     /// FR26 (ii) / FR27 — the support's signature over its 45 B content

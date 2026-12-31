@@ -154,7 +154,8 @@ pub(crate) enum GateClosed {
     /// A deviation run is open at the head.
     OpenRun,
     SequenceCeiling,
-    /// The local node is not registered with the key it signs with.
+    /// The local node is not registered with the key it signs with, or its
+    /// registered key cannot be read.
     KeyNotRegistered,
     /// The head has a stored child the local node created, or one that cannot
     /// be read.
@@ -425,11 +426,12 @@ impl<
     }
 
     /// DEC-446: the local node is registered with the key it signs with — a
-    /// comparison, no verification.
+    /// comparison, no verification. A key that cannot be read counts as not
+    /// registered; the next state-changing call looks again.
     pub(super) fn signs_with_registered_key(&self) -> bool {
-        self.node_info
-            .public_key_of(self.local_node_id)
-            .is_some_and(|key| key == self.crypto.public_key().serialize())
+        self.node_info.is_seeded(self.local_node_id)
+            && matches!(self.key_of(self.local_node_id, None),
+                Ok(Some(key)) if &key == self.crypto.public_key().serialize())
     }
 
     /// DEC-451 (FR70): whether the active head has a stored child the local
@@ -752,6 +754,7 @@ impl<
             self.apply_transaction(
                 &tx,
                 NONE_REF,
+                None,
                 head,
                 s,
                 &Projection::COMPLETE,
@@ -787,7 +790,7 @@ impl<
             }
             let projection = Projection::COMPLETE;
             if let Err(err) =
-                self.apply_transaction(&tx, NONE_REF, head, s, &projection, &mut derivation)
+                self.apply_transaction(&tx, NONE_REF, None, head, s, &projection, &mut derivation)
             {
                 self.mempool.defer_where(|entry| {
                     let failed = entry.as_bytes() == tx.as_bytes();

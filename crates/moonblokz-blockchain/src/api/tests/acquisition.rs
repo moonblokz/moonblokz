@@ -642,8 +642,8 @@ fn fr3_derives_balance_block_seed_and_watermark() {
 
     assert_eq!(bc.node_info.balance_of(1), 500);
     assert_eq!(bc.node_info.balance_of(2), 300);
-    assert!(bc.node_info.public_key_of(1).is_some());
-    assert!(bc.node_info.public_key_of(2).is_some());
+    assert!(matches!(bc.key_of(1, None), Ok(Some(_))));
+    assert!(matches!(bc.key_of(2, None), Ok(Some(_))));
     assert_eq!(
         bc.node_info.max_known_node_id(),
         2,
@@ -684,7 +684,7 @@ fn fr3_derives_registration_and_watermark() {
     bc.run_processing_pass(ri).expect("pass succeeds");
 
     assert!(
-        bc.node_info.public_key_of(2).is_some(),
+        matches!(bc.key_of(2, None), Ok(Some(_))),
         "new node registered"
     );
     assert_eq!(
@@ -1215,7 +1215,7 @@ fn fr5_working_set_is_clean_after_recovery() {
     assert!(!bc.node_info.is_seeded(2));
     assert_eq!(bc.node_info.balance_of(1), 0, "balances reset");
     assert_eq!(bc.node_info.balance_of(2), 0);
-    assert!(bc.node_info.public_key_of(1).is_none(), "key mapping reset");
+    assert_eq!(bc.key_of(1, None), Ok(None), "key mapping reset");
     assert_eq!(bc.node_info.max_known_node_id(), 0, "watermark reset");
     assert_eq!(
         bc.vote_engine.accumulated_vote_of(1),

@@ -302,7 +302,8 @@ impl<
     /// a reference above `h + 1` or a scan that could not read. FR15 skips the
     /// scan except for a scan-pending entry (DEC-373): no other pool entry is
     /// Already-confirmed on the active chain, since every block that joins it
-    /// passes FR32 step (2) (DEC-362).
+    /// passes FR32 step (2) (DEC-362), but a registration held before its
+    /// signature was checked, which the step never lets through (DEC-677).
     pub(super) fn judge_on_chain(
         &mut self,
         tx: &TransactionView<'_>,
@@ -365,34 +366,75 @@ impl<
             signatures_verified: false,
         };
         let projection = Projection::COMPLETE;
-        let (outcome, cause) =
-            match self.apply_transaction(tx, NONE_REF, head, s, &projection, &mut derivation) {
-                Ok(()) => {
-                    self.invert_transaction(tx, head, false);
-                    (Outcome::Created, None)
+        let applied =
+            self.apply_transaction(tx, NONE_REF, None, head, s, &projection, &mut derivation);
+        // DEC-677: a registration of a registered key is Already-confirmed
+        // whatever stops it after its initializer's signature, and is searched
+        // only once that holds — not again where the step, whose last check it
+        // is, has searched it. Stopped before the signature it gets that
+        // answer; held, it can never be promoted: the step refuses its key.
+        let mut scan_fault = scan_fault;
+        if scan
+            && derivation.signatures_verified
+            && let Some(reg) = tx.as_registration()
+        {
+            let registered = match &applied {
+                Ok(()) => Ok(false),
+                Err(ProcessingError::Invalid {
+                    reason: ValidationReason::DuplicatePublicKey,
+                    ..
+                }) => Ok(true),
+                Err(ProcessingError::Invalid { .. }) => {
+                    self.key_is_registered(reg.new_public_key(), None)
                 }
-                Err(err) => {
-                    let outcome = match &err {
-                        ProcessingError::Invalid { reason, .. } => {
-                            let at = FailureContext {
-                                max_known,
-                                failed_utxo_ref: derivation.failed_utxo_ref,
-                                s,
-                                switchable_from: self.verification_horizon().map_or(s, |horizon| {
-                                    h.saturating_sub(horizon).saturating_add(1)
-                                }),
-                            };
-                            outcome_of(reason, tx, &at)
-                        }
-                        // A failed read or an inconsistent ancestry is the
-                        // node's own.
-                        _ => Outcome::Held(HeldReason::NotChecked),
-                    };
-                    (outcome, Some(TxCause::Step(err)))
-                }
+                Err(_) => Err(ProcessingError::StorageRead),
             };
+            match registered {
+                Ok(true) => {
+                    return Judgment::settled((
+                        Outcome::Rejected(R::AlreadyConfirmed),
+                        TxCause::OnChain,
+                    ));
+                }
+                Ok(false) => {}
+                Err(_) => scan_fault = true,
+            }
+        }
+        // The id a confirmed registration names is taken by itself.
+        let id_taken = matches!(
+            applied,
+            Err(ProcessingError::Invalid {
+                reason: ValidationReason::RegistrationWatermark,
+                ..
+            })
+        );
+        let (outcome, cause) = match applied {
+            Ok(()) => {
+                self.invert_transaction(tx, head, false);
+                (Outcome::Created, None)
+            }
+            Err(err) => {
+                let outcome = match &err {
+                    ProcessingError::Invalid { reason, .. } => {
+                        let at = FailureContext {
+                            max_known,
+                            failed_utxo_ref: derivation.failed_utxo_ref,
+                            s,
+                            switchable_from: self
+                                .verification_horizon()
+                                .map_or(s, |horizon| h.saturating_sub(horizon).saturating_add(1)),
+                        };
+                        outcome_of(reason, tx, &at)
+                    }
+                    // A failed read or an inconsistent ancestry is the
+                    // node's own.
+                    _ => Outcome::Held(HeldReason::NotChecked),
+                };
+                (outcome, Some(TxCause::Step(err)))
+            }
+        };
         // A scan that could not read hides the verdict (DEC-620): the outputs of
-        // a confirmed transaction are spent by itself.
+        // a confirmed transaction are spent by itself, its id is taken by itself.
         let (outcome, cause) = match outcome {
             Outcome::Created | Outcome::Held(_) | Outcome::Rejected(R::OutputUnavailable)
                 if scan_fault =>
@@ -402,6 +444,10 @@ impl<
                     Some(TxCause::ScanUnread),
                 )
             }
+            Outcome::Rejected(R::Invalid) if scan_fault && id_taken => (
+                Outcome::Held(HeldReason::NotChecked),
+                Some(TxCause::ScanUnread),
+            ),
             Outcome::Created if future => (
                 Outcome::Held(HeldReason::Waiting),
                 Some(TxCause::FutureReference),
@@ -418,9 +464,9 @@ impl<
 
     /// Whether a transaction with `tx`'s uniqueness key is on the active chain
     /// (ending at `head`) above its inclusion floor and the window's of the
-    /// next block `s` (DEC-349): a registration by its registered key
-    /// (DEC-352); a balance-only one by the window scan; a UTXO-bearing one
-    /// only when every UTXO input's available bit is 0 — an equivalent on the
+    /// next block `s` (DEC-349): a registration when its node holds its
+    /// key (one read; the key under another node is `dry_run`'s, DEC-677); a
+    /// balance-only one by the window scan; a UTXO-bearing one only when every UTXO input's available bit is 0 — an equivalent on the
     /// chain spent them all, so one set bit rules it out with no read
     /// (DEC-353). `Err` when a block could not be read and no other carries it
     /// (DEC-606).
@@ -431,7 +477,10 @@ impl<
         s: u32,
     ) -> Result<bool, ()> {
         if let Some(reg) = tx.as_registration() {
-            return Ok(self.node_info.key_is_registered(reg.new_public_key()));
+            return match self.key_of(reg.new_node_id(), None) {
+                Ok(key) => Ok(key.is_some_and(|key| key[..] == *reg.new_public_key())),
+                Err(_) => Err(()),
+            };
         }
         if !is_balance_only(tx) {
             let Some(cx) = tx.as_complex() else {

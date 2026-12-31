@@ -476,7 +476,7 @@ fn transfer_refused_on_the_switch_replay() {
     let fact = fact_at(&g, s - 1, parent.view().hash(), &y);
     let control = next_by_top(&g, 0);
     let active = (0..16)
-        .filter(|&c| c != top && g.node_info.public_key_of(c).is_some())
+        .filter(|&c| c != top && g.node_info.is_seeded(c))
         .map(|c| balance_deviation(&g, parent, c))
         .find(|d| v(d) < v(&wrong) && v(d) < v(&fact) && v(d) < v(&control))
         .expect("a lower rank whose balance deviation is lighter");
@@ -703,10 +703,10 @@ fn trigger_2_deviation_support() {
     let parent = parent_of_s(&blocks);
     let s = parent.view().sequence() + 1;
     let top = g.vote_engine.top_creator().expect("a top");
-    for c in (1..16).filter(|&c| c != top && g.node_info.public_key_of(c).is_some()) {
+    for c in (1..16).filter(|&c| c != top && g.node_info.is_seeded(c)) {
         let balance = balance_deviation(&g, parent, c);
         let transfer = deviation_after(&g, parent, c, 3);
-        for local in (1..16).filter(|&n| n != c && g.node_info.public_key_of(n).is_some()) {
+        for local in (1..16).filter(|&n| n != c && g.node_info.is_seeded(n)) {
             let mut node = peer_on(local, long_storage(local), &blocks);
             if support_for(&mut node, &balance).is_some() {
                 let mut other = peer_on(local, long_storage(local), &blocks);
@@ -755,7 +755,7 @@ fn trigger_2_sibling_support() {
     let s = parent.view().sequence() + 1;
     let top = g.vote_engine.top_creator().expect("a top");
     let known: std::vec::Vec<u32> = (0..16)
-        .filter(|&c| c != top && g.node_info.public_key_of(c).is_some())
+        .filter(|&c| c != top && g.node_info.is_seeded(c))
         .collect();
     let mut supporters = 0;
     for &deviator in &known {

@@ -640,10 +640,7 @@ fn forward_extension_matches_fr3_restart_and_replay() {
     );
     for node in 0..16 {
         assert_eq!(b.node_info.balance_of(node), a.node_info.balance_of(node));
-        assert_eq!(
-            b.node_info.public_key_of(node),
-            a.node_info.public_key_of(node)
-        );
+        assert_eq!(b.key_of(node, None), a.key_of(node, None));
         assert_eq!(
             b.vote_engine.accumulated_vote_of(node),
             a.vote_engine.accumulated_vote_of(node)

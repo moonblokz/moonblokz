@@ -4307,7 +4307,9 @@ As a node operator on a small device,
 I want the node to read a public key from the stored block that holds it, when it needs the key,
 So that the RAM of the key array is free, a build with either BLS scheme has room for the default 1 000 nodes, and the numbers of supported nodes and stored blocks are chosen on purpose.
 
-**Part 1, before any code: which capacities make sense** *(added 2026-12-29, Project Lead)*. Think through, from what is known today about RAM and code flash, the most sensible number of stored blocks (`MAX_BLOCKS`) and of supported nodes (`MAX_NODES`) for each signature scheme on the RP2040. The two are decided together, because they share the same RAM:
+> **Order changed 2026-12-30 (Project Lead, DEC-676).** Part 2 comes first, with today's capacities. Then Part 1 is done from measured values: the flash kept free above the code as a reserve and for the user's code, the RAM that is left, and from the two the best `MAX_NODES` and `MAX_BLOCKS`. The proposal is discussed, and the result is the new default. Where the text below says otherwise, this note holds.
+
+**Part 1: which capacities make sense** *(added 2026-12-29, Project Lead)*. Think through, from what is known today about RAM and code flash, the most sensible number of stored blocks (`MAX_BLOCKS`) and of supported nodes (`MAX_NODES`) for each signature scheme on the RP2040. The two are decided together, because they share the same RAM:
 
 - **RAM.** A node costs 18–19 B without its key (about 51 / 114 / 66 B today); a block slot costs 52 B in the block table, as much as almost three nodes. The rest is fixed per scheme, mostly the stack.
 - **Flash.** A block slot takes 2 KB. 728 KB are left for code, and the image is 239 216 / 312 780 / 308 444 B (`schnorr` / `bls-min-sig` / `bls-min-pk`, with logging). Today about 494 / 423 / 427 KB is therefore unused, room for at most about 247 / 211 / 213 more slots, which would cost about 11–13 KB of RAM.
@@ -4315,7 +4317,7 @@ So that the RAM of the key array is free, a build with either BLS scheme has roo
 - **What the protocol needs.** `MAX_BLOCKS` is 654 = `W + 3·H` at the defaults `W = 504`, `H = 50` (DEC-560), and a chain is accepted only with `W + 2·H ≤ MAX_BLOCKS`. More slots are useful only with a longer window or horizon, or as room for rival branches. More nodes take more of the window for balance blocks: 1 000 nodes need at least 26 / 63 / 36 blocks of it (39 / 16 / 28 entries a block), 2 400 nodes with `bls-min-sig` 150.
 - **What it costs in time.** A longer window makes a join and the scans over the window longer.
 
-The result is a table of the sensible combinations for each scheme, with one recommended profile and its reserves, and an answer to two questions: do all schemes get the same `MAX_BLOCKS`, and do the chain defaults (`max_node_count` 1 000, `W`, `H`) stay. The Project Lead decides on it before Part 2 starts. The figures without the key array are estimates there; Part 2 measures them, and the profile is confirmed or corrected.
+The result is a table of the sensible combinations for each scheme, with one recommended profile and its reserves, and an answer to two questions: do all schemes get the same `MAX_BLOCKS`, and do the chain defaults (`max_node_count` 1 000, `W`, `H`) stay. The Project Lead decides on it after Part 2, whose measurements it uses (DEC-676).
 
 *(Added 2026-12-29, Project Lead.)* Most users are expected to run their own code beside the node (Story 13.11). The reserve therefore also names a share for that code, and the table shows what it costs in nodes and blocks.
 
@@ -4610,6 +4612,12 @@ To decide at the create-story:
 - does the block request carry the hash (E10-6, moved from 12.6);
 - how the forgeable `AddBlock` relay identity is handled (AR-024, deferred-work 587, moved from 12.6);
 - in what form Story 12.8 will read the connection matrix; the implementation stays in 12.8.
+
+*(Added 2026-12-30, Project Lead, DEC-678; measured in a throwaway build, `_bmad-output/reviews/story-11-8-radio/`.)* The story also has to make room:
+
+- The receive task builds its relay manager on the stack and copies it: 64 352 B of stack, where Core 1 has 8 192 B. Built in place it is 26 504 B. Without this the radio does not run on the node.
+- The goal at the end of Epic 16 is 50 KB of RAM for the user's own code with `schnorr` (1 000 nodes, 654 blocks) and about 25 KB with the BLS schemes. That needs about 28 KB less for the buffers, which is what `memory-config-small` saves; whether such small buffers work is to be shown in the simulator.
+- Afterwards `MAX_NODES` of `bls-min-pk` (500) is looked at again.
 
 The sizes rest on calculation until 12.6 measures the RAM with the radio linked; they are checked under load in the simulator (12.11) and on the four nodes (12.12).
 
