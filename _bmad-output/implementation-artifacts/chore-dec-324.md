@@ -1,12 +1,12 @@
 # Chore DEC-324: a failed repair no longer hides the node's identity
 
-**Date:** 2026-12-30. **Status:** built, the open points accepted; review running. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
+**Date:** 2026-12-30. **Status:** built and reviewed, patches in; four review decisions with the Project Lead; gates on the final code running. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
 
 ## What changed
 
 The identity (key, node number, chain configuration) is stored in three copies.
 
-- **A failed repair withholds nothing.** The rp2040 backend returns the valid copy, tries every bad copy, reads each repaired page back, and keeps the last failure for the new `take_repair_failure()`. The firmware reads it once after loading the identity and logs a warning.
+- **A failed repair withholds nothing.** The rp2040 backend returns the valid copy, tries every bad copy, reads each repaired entry back, and keeps the last failure for the new `take_repair_failure()`. The firmware reads it once after loading the identity and logs a warning.
 - **The configuration block is no longer part of the check of a copy.** Only `load_control_data` decodes it. If it does not parse, that call answers `ControlPlaneIncompatible`; `load_private_key` still returns the key.
 - A repair copies the valid entry as it is instead of decoding and encoding it again.
 - The memory backend follows the same rules; its repair cannot fail.
@@ -22,7 +22,7 @@ The identity (key, node number, chain configuration) is stored in three copies.
 | Stored configuration does not parse: `load_private_key` | `ControlPlaneCorrupted` | the key | yes |
 | The same: `load_control_data` | `ControlPlaneCorrupted` | `ControlPlaneIncompatible` | no |
 | The same: `set_chain_configuration` | `ControlPlaneCorrupted` | rp2040 `ChainConfigurationAlreadySet`, memory `ControlPlaneIncompatible` | no |
-| The first copy's configuration does not parse, another copy's does | the first is overwritten from the other | the first is taken as intact | no |
+| The first copy's configuration does not parse, another copy's does | the data, or `ChainConfigurationAlreadySet`, from the other copy; the first is overwritten | the first is taken as intact: the key, but `ControlPlaneIncompatible` from `load_control_data`; the good copy is not consulted (RD4) | no |
 
 Unchanged: a read error on any copy ends the load. The flash driver reports one only for an address outside the flash.
 
@@ -30,13 +30,34 @@ The four cases of a configuration that does not parse cannot occur today: a firs
 
 ## Open points, accepted by the Project Lead (2026-12-30)
 
-- **OP1: the board did not notice a failed repair.** The driver (`embassy-rp` 0.8, `flash.rs`) returns an error for a wrong address, alignment or core, never for a page that did not take the data. **Accepted (a):** after a repair the page is read back and compared; a difference is `BackendIo` 214. Only the repair does this, not the first write of the identity or of the configuration.
+- **OP1: the board did not notice a failed repair.** The driver (`embassy-rp` 0.8, `flash.rs`) returns an error for a wrong address, alignment or core, never for a page that did not take the data. **Accepted (a):** after a repair the entry is read back and compared; a difference is `BackendIo` 214. Only the repair does this, not the first write of the identity or of the configuration.
 - **OP2: a configuration that does not parse still stops the start.** The firmware needs the node number from `load_control_data` first, so it goes back to provisioning although the key could be read. **Accepted (a):** it stays, since the case cannot occur today.
 - The other rows of the table are accepted too.
 
 ## Checks
 
-- Storage tests, `schnorr`: rp2040 49 passed, memory 31 passed (doctests besides).
-- **Deliberate faults in the rp2040 backend, 11 of 11 found.**
-- Full gates, emulation and sizes: running, not yet recorded here.
+- Storage tests, `schnorr`: rp2040 50 passed, memory 31 passed (doctests besides); clippy clean.
+- **Deliberate faults in the rp2040 backend, 15 of 15 found:** a failed repair ends the pass; the failure not kept; never taken; kept over a later good pass, over `init`, over a configuration write; no repair at a load; none at a refusal; write after a failed erase; no read-back; only the first piece read back; a difference ignored; the whole page compared; the second read of the source unchecked; the rest of the page not zeroed.
+- Full gates, emulation and sizes: running on the final code, not yet recorded here.
 - Not run on a board.
+
+**Old wording (DEC-624):** searched "ControlPlaneCorrupted", "best-effort", "replica repair", "parses successfully" and "same errors" in the sources, `docs/`, `moonblokz-info` and `epics.md`; corrected in the storage algorithm (D2, C1, D4), the storage PRD, README, `error.rs` and a test comment. `crates/moonblokz-storage/docs/` holds older copies of the planning documents and stays.
+
+## Review Findings
+
+Code review 2026-12-30/31: Blind Hunter (diff only), Edge Case Hunter (with the repository), Acceptance Auditor (with the decision and the documents). No layer failed. 18 findings, 13 after merging; none is a severe fault that can occur on today's board.
+
+- [ ] [Review][Decision] RD1: Genesis can stop halfway when one copy refuses its write. Before, the failing repair stopped genesis before it wrote anything; now blocks #0 and #1 are saved first and `set_chain_configuration` then fails. Needs a driver that reports a write error; the present one does not.
+- [ ] [Review][Decision] RD2: Copies that are all valid but differ are never brought together (older than this chore). A power loss while the configuration is written, or a page that silently keeps its old content, leaves a copy without the configuration; if that copy is chosen later, the durable lock is gone without a message. Key and node number are not affected.
+- [ ] [Review][Decision] RD3: A repair that fails after the start, in the blockchain's own reads, is not logged; the next start tries the repair again and tells it.
+- [ ] [Review][Decision] RD4: The last row of the table did not say that the good copy is no longer consulted. Cannot occur today.
+- [x] [Review][Patch] P1: a kept failure outlived a later good repair, `init` or configuration write, so the firmware could warn about a good copy.
+- [x] [Review][Patch] P2: the read-back compared the whole page; a fault behind the entry, which nobody reads, counted as a failure.
+- [x] [Review][Patch] P3: the firmware did not tell the failure when the key could not be read; its text claimed the copy "cannot be repaired".
+- [x] [Review][Patch] P4: condition 7 of the validity list (storage algorithm, D2) still asked for a configuration that parses.
+- [x] [Review][Patch] P5: `take_repair_failure()` missing from the API lists; no changelog entry; no provenance entry in the storage PRD; two source comments too narrow.
+- [x] [Review][Patch] P6: this record named neither the deliberate faults nor the old-wording search.
+
+Dismissed (3): no test for a configuration that does not parse (it cannot be made); the first writes are not read back (accepted with OP1); a worn page is erased again at each start (so it was before).
+
+Found by the gates: clippy refused `chunks_exact` with a constant size; gone with P2.

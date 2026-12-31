@@ -180,6 +180,8 @@ The current public contract exposes exactly these methods:
 7. `set_chain_configuration(block)`
 8. `load_control_data()`
 
+The rp2040 backend also has `take_repair_failure()`: the failed replica repair of the last call that looked for one (D4). Its only caller is the firmware, at the start.
+
 One further call is a method of each backend struct, not of `StorageTrait`: `load_private_key()` returns the persisted key for the node runtime → crypto path (FR54). A consumer that holds only `S: StorageTrait`, such as the blockchain module, cannot call it (BC-FR68; DEC-267).
 
 ## C2. Public return model
@@ -233,8 +235,9 @@ A control-plane replica is accepted only if all of the following hold:
 3. the stored control-plane version equals `CONTROL_PLANE_VERSION`,
 4. the stored private-key-size field matches the current `PRIVATE_KEY_SIZE`,
 5. the stored init-params-size field matches the current `INIT_PARAMS_SIZE`,
-6. the stored `MAX_BLOCK_SIZE` matches the current runtime `MAX_BLOCK_SIZE`,
-7. if a chain-configuration block is present, it parses successfully as `Block`.
+6. the stored `MAX_BLOCK_SIZE` matches the current runtime `MAX_BLOCK_SIZE`.
+
+Whether a stored chain-configuration block parses is no condition: only `load_control_data` decodes it (D4, DEC-324).
 
 This is layout version 1 (`CONTROL_PLANE_VERSION = 1`). The `MAX_BLOCK_SIZE` field was widened from `u16` to `u32` on 2026-11-10 without a version bump, because no device holds a chain (DEC-226). A record in the earlier 2-byte layout, or the reverse, fails condition 2 — its CRC sits at another offset and is checked before the version — so it loads as `ControlPlaneCorrupted`, not `ControlPlaneIncompatible`, and the node re-initializes destructively. Story 12.4's tier change (`MAX_BLOCK_SIZE` 2016 → 2015) also kept version 1: no format version is raised before a live chain exists (DEC-430). The record's size moves with `MAX_BLOCK_SIZE`, so a 2016-era record fails condition 2 the same way, and the node waits for `/I_`, which erases the region; rollback is re-flashing the earlier firmware and re-initializing, with no migration. From the first release the version-1 layout is fixed.
 
@@ -265,7 +268,7 @@ The current load algorithm for both backends is conceptually:
    - otherwise return `ControlPlaneCorrupted`,
 6. if a valid record exists:
    - return that record,
-   - and rewrite invalid replicas from the first valid record as best-effort repair. A repair that fails withholds nothing (DEC-324): the load returns the valid record, the other invalid replicas are still tried, and the rp2040 backend reads each repaired page back (the flash driver does not report a page that did not take the data) and keeps the last failure for `take_repair_failure()`, which the firmware logs after reading its identity.
+   - and rewrite invalid replicas from the first valid record as best-effort repair. A repair that fails withholds nothing (DEC-324): the load returns the valid record, the other invalid replicas are still tried, and the rp2040 backend reads each repaired entry back (the flash driver does not report a page that did not take the data) and keeps the last failure of the last pass for `take_repair_failure()`, which the firmware logs when it reads its identity.
 
 `load_control_data` alone decodes the chain-configuration block. If a block with a valid checksum did not parse, it would answer `ControlPlaneIncompatible` (another firmware wrote it), and `load_private_key` would still return the key. Today every stored block parses.
 
