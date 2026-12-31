@@ -12,7 +12,7 @@ fn expected_members(proposer: u32, a_prime: &[u32], currency: u64) -> std::vec::
     expected_members_at(6, proposer, a_prime, currency)
 }
 
-fn expected_members_at(
+pub(super) fn expected_members_at(
     p: u32,
     proposer: u32,
     a_prime: &[u32],

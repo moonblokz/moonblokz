@@ -1,0 +1,42 @@
+# Chore DEC-528 — gates, 2026-12-31 (code of commit 1e68624)
+
+./check.sh fmt : exit 0
+./check.sh other : exit 0
+./check.sh blockchain schnorr : exit 0
+./check.sh miri : exit 0
+./check.sh blockchain bls-min-pk : exit 0
+./check.sh blockchain bls-min-sig : exit 0
+
+## Tests (passed, failed, ignored)
+bc-min-pk: 2766, 0, 2
+bc-min-sig: 2766, 0, 2
+bc-schnorr: 2766, 0, 2
+miri: 10, 0, 0
+other: 143, 0, 0
+
+## Deliberate faults (Schnorr, four parts side by side)
+unchanged: ([], [])
+builder: every rank in the first byte -> found: ['a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_wrong_vote_anywhere_in_the_late_list_is_refused', 'a_joining_node_judges_the_cut_list_before_its_lock', 'a_high_rank_named_wrongly_is_refused', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted']; earlier tests: 0 []
+validator: second byte read as the first -> found: ['a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_high_rank_named_wrongly_is_refused', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted', 'a_joining_node_judges_the_cut_list_before_its_lock']; earlier tests: 0 []
+validator: the whole list asked for -> found: ['a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_high_rank_named_wrongly_is_refused', 'a_subgroup_of_eight_fills_one_byte', 'a_joining_node_judges_the_cut_list_before_its_lock', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted']; earlier tests: 0 []
+builder: one bitmap byte too many at m = 8 -> found: ['a_subgroup_of_eight_fills_one_byte']; earlier tests: 0 []
+validator: only the first late vote checked -> found: ['a_wrong_vote_anywhere_in_the_late_list_is_refused']; earlier tests: 0 []
+both: room one entry too large -> found: ['a_high_rank_named_wrongly_is_refused', 'a_joining_node_judges_the_cut_list_before_its_lock', 'a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_wrong_vote_anywhere_in_the_late_list_is_refused', 'a_subgroup_of_eight_fills_one_byte', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted']; earlier tests: 2 ['evidence::a_vote_trusted_late_list_past_its_room_is_refused', 'proposer::the_late_list_is_truncated_to_the_room']
+unchanged: ([], [])
+builder: wrong bit in the second byte -> found: ['a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_high_rank_named_wrongly_is_refused', 'a_wrong_vote_anywhere_in_the_late_list_is_refused', 'a_joining_node_judges_the_cut_list_before_its_lock', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted']; earlier tests: 0 []
+validator: second byte one rank off -> found: ['a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_high_rank_named_wrongly_is_refused', 'a_joining_node_judges_the_cut_list_before_its_lock', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted']; earlier tests: 0 []
+validator: a shorter list accepted -> found: ['a_late_list_other_than_the_prefix_that_fits_is_refused']; earlier tests: 1 ['evidence::a_wrong_late_list_is_refused']
+validator: third byte read as the second -> found: ['an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted', 'a_joining_node_judges_the_cut_list_before_its_lock', 'a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_high_rank_named_wrongly_is_refused']; earlier tests: 0 []
+validator: the last late vote not checked -> found: ['a_wrong_vote_anywhere_in_the_late_list_is_refused']; earlier tests: 0 []
+unchanged: ([], [])
+builder: room from the build maximum -> found: ['a_high_rank_named_wrongly_is_refused', 'a_late_list_other_than_the_prefix_that_fits_is_refused', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted', 'a_joining_node_judges_the_cut_list_before_its_lock', 'a_subgroup_of_eight_fills_one_byte']; earlier tests: 0 []
+validator: room from the build maximum (N17) -> found: ['a_subgroup_of_eight_fills_one_byte', 'a_high_rank_named_wrongly_is_refused', 'a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_joining_node_judges_the_cut_list_before_its_lock', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted']; earlier tests: 0 []
+validator: a left-out node accepted -> found: ['a_late_list_other_than_the_prefix_that_fits_is_refused']; earlier tests: 0 []
+validator: only two bitmap bytes read -> found: ['a_high_rank_named_wrongly_is_refused', 'a_late_list_other_than_the_prefix_that_fits_is_refused', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted', 'a_joining_node_judges_the_cut_list_before_its_lock']; earlier tests: 0 []
+validator: room from the limit enforced after the lock (Story 6.7 N17) -> found: ['a_joining_node_judges_the_cut_list_before_its_lock']; earlier tests: 0 []
+unchanged: ([], [])
+builder: a higher node never displaces a listed one -> found: ['a_high_rank_named_wrongly_is_refused', 'a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_joining_node_judges_the_cut_list_before_its_lock', 'a_subgroup_of_eight_fills_one_byte', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted']; earlier tests: 1 ['proposer::the_late_list_is_truncated_to_the_room']
+validator: no room rule without votes -> found: ['a_late_list_other_than_the_prefix_that_fits_is_refused']; earlier tests: 0 []
+builder: only two bitmap bytes -> found: ['a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_wrong_vote_anywhere_in_the_late_list_is_refused', 'a_high_rank_named_wrongly_is_refused', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted', 'a_joining_node_judges_the_cut_list_before_its_lock']; earlier tests: 0 []
+validator: ranks above 7 mixed up -> found: ['a_high_rank_named_wrongly_is_refused', 'a_late_list_other_than_the_prefix_that_fits_is_refused', 'a_wrong_vote_anywhere_in_the_late_list_is_refused', 'a_joining_node_judges_the_cut_list_before_its_lock', 'an_evidence_with_high_ranks_and_a_cut_late_list_is_built_and_accepted']; earlier tests: 0 []
+Tier 1: a bit beyond m only refused in a one-byte bitmap -> found: ['tests']; earlier tests: 0 []
