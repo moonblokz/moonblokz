@@ -1,6 +1,6 @@
 # Chore DEC-324: a failed repair no longer hides the node's identity
 
-**Date:** 2026-12-30. **Status:** built and reviewed, patches in; RD1 and RD2 decided and built (DEC-683, DEC-684); RD3 and RD4 with the Project Lead; gates to run again. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
+**Date:** 2026-12-30. **Status:** built and reviewed, patches in; RD1 and RD2 decided and built (DEC-683, DEC-684); RD3 accepted; RD4 with the Project Lead; gates running. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
 
 ## What changed
 
@@ -63,7 +63,7 @@ Code review 2026-12-30/31: Blind Hunter (diff only), Edge Case Hunter (with the 
 
 - [x] [Review][Decision] RD1: Genesis can stop halfway when one copy refuses its write. Before, the failing repair stopped genesis before it wrote anything; now blocks #0 and #1 are saved first and `set_chain_configuration` then fails. Needs a driver that reports a write error; the present one does not. **DECIDED** — Project Lead, 2026-12-31: genesis refuses when the probe could not repair a copy (DEC-683). With the read-back this also happens on today's board: a permanently worn control-plane page keeps the board from founding a chain.
 - [x] [Review][Decision] RD2: Copies that are all valid but differ are never brought together (older than this chore). A power loss while the configuration is written, or a page that silently keeps its old content, leaves a copy without the configuration; if that copy is chosen later, the durable lock is gone without a message. Key and node number are not affected. **DECIDED** — Project Lead, 2026-12-31: corrected now (DEC-684).
-- [ ] [Review][Decision] RD3: A repair that fails after the start, in the blockchain's own reads, is not logged; the next start tries the repair again and tells it.
+- [x] [Review][Decision] RD3: A repair that fails after the start, in the blockchain's own reads, is not logged; the next start tries the repair again and tells it. Since RD1 this is only the restart's one read, right after the two of the firmware, which tell a page that stays bad. **ACCEPTED** — Project Lead, 2026-12-31.
 - [ ] [Review][Decision] RD4: The last row of the table did not say that the good copy is no longer consulted. Cannot occur today.
 - [x] [Review][Patch] P1: a kept failure outlived a later good repair, `init` or configuration write, so the firmware could warn about a good copy.
 - [x] [Review][Patch] P2: the read-back compared the whole page; a fault behind the entry, which nobody reads, counted as a failure.
