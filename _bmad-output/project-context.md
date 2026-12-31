@@ -41,6 +41,9 @@ The operating model's **Built** columns and rows must track the plan and the cod
 - **A random model run needs a control (DEC-593, from Epic 10 on):** for each property a decision rests on, the story file records an instance with the rule switched off that violates the property, and a directed scenario for each residual the decision accepts. A property that no variant can violate is not cited. A random run uses at least 3 000 samples.
 - **Outside input (DEC-621, from Epic 11 on):** a story that takes input from outside has a table in its create-story: each input and each unsigned field, whether it can be forged, repeated, withheld or reordered, and what the sender achieves. A residual whose trigger a sender controls goes to the Project Lead as a decision.
 - **Old wording (DEC-624, from Epic 11 on):** the last step of the dev-story, before the review: for each rule, name or number the story changed, search the source comments, `moonblokz-info` and `epics.md` for the old wording, and list the searches in the Completion Notes.
+- **A check has to be seen to fail (DEC-679, from Epic 12 on):** DEC-592 also holds for every script, gate and measuring tool a story adds or changes: it is run once against a deliberate fault, which the Completion Notes name, and it fails when it had nothing to check (no test, no answer, no file).
+- **The effect of a decision (DEC-680, from Epic 12 on):** at the end of the dev-story, for each decision that changes what the node answers or does, list from the code every case whose answer changed and compare it with the decision's text. A case the text does not name goes to the Project Lead before the review.
+- **The end of a story (DEC-682, from Epic 12 on):** three independent reviewers (the BMAD code review) → corrections → gates → review page → the Project Lead reads it → pull request ready for approval. Only then is the story `done`.
 
 ## Review conventions (DEC-511, from Epic 9 on)
 
