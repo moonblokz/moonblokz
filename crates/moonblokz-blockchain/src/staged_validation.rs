@@ -1019,6 +1019,11 @@ mod tests {
         // The highest legal rank, `m − 1`, passes.
         let (bytes, len) = evidence_bytes(5, &[0, 2, 4], 0);
         assert_eq!(tier1_of(&bytes[..len]), Ok(()));
+        // The same in the last byte of a longer bitmap (DEC-528).
+        let (bytes, len) = evidence_bytes(11, &[0, 3, 11], 0);
+        assert_eq!(tier1_of(&bytes[..len]), Err(Tier1Failure::MalformedPayload));
+        let (bytes, len) = evidence_bytes(11, &[0, 3, 10], 0);
+        assert_eq!(tier1_of(&bytes[..len]), Ok(()));
         // A full byte (`m = 8`) has no bit beyond `m`.
         let (bytes, len) = evidence_bytes(8, &[0, 7], 0);
         assert_eq!(tier1_of(&bytes[..len]), Ok(()));
