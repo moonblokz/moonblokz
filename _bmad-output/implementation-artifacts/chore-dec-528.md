@@ -1,6 +1,6 @@
 # Chore DEC-528: approval evidence with many creators
 
-**Date:** 2026-12-31. **Status:** built and reviewed, patches in; gates running. Branch `chore-dec-528-late-list-and-evidence-tests`, on top of DEC-324.
+**Date:** 2026-12-31. **Status:** built and reviewed, patches in, gates green; waiting for the Project Lead to read the review page (`reviews/chore-dec-528-review.html`). Branch `chore-dec-528-late-list-and-evidence-tests`, on top of DEC-324.
 
 Tests only: no production code changed, so no answer of the node changes (DEC-680) and the firmware is the same.
 
@@ -32,7 +32,7 @@ The case where no vote is known uses a synthetic projection: a real one judges o
 ## Checks
 
 - **Deliberate faults, 21 of 21 found** by the new tests; the earlier tests find only 3 of them (a higher node never displaces a listed one; a shorter list accepted; the room one entry too large). Run with Schnorr, each against the whole suite of the crate. Log: `chore-dec-528.gates.log`.
-- **Gates:** running.
+- **Gates:** `check.sh` `fmt`, `other`, `miri` and `blockchain` in the three schemes, all exit 0. Blockchain 1 383 passed, 1 ignored, for each scheme, with logging off and on. Not run, because only tests changed: `crates`, `device`, `library`, `simulator`, the emulation, the footprint and a board.
 
 **Old wording (DEC-624):** searched "DEC-528", "N17", "ranks ≥ 8" and "equivalent in" in the blockchain's sources, `moonblokz-info` and `epics.md`; the comment of `a_vote_trusted_late_list_past_its_room_is_refused` no longer calls the room rule untestable.
 
