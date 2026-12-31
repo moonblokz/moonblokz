@@ -179,8 +179,7 @@ The current public contract exposes exactly these methods:
 6. `capacity()`
 7. `set_chain_configuration(block)`
 8. `load_control_data()`
-
-The rp2040 backend also has `take_repair_failure()`: the failed replica repair of the last call that looked for one (D4). Its only caller is the firmware, at the start.
+9. `take_repair_failure() -> Option<StorageError>` — the failed replica repair of the last call that looked for one (D4); a backend whose repair cannot fail keeps the default, none
 
 One further call is a method of each backend struct, not of `StorageTrait`: `load_private_key()` returns the persisted key for the node runtime → crypto path (FR54). A consumer that holds only `S: StorageTrait`, such as the blockchain module, cannot call it (BC-FR68; DEC-267).
 
@@ -268,7 +267,7 @@ The current load algorithm for both backends is conceptually:
    - otherwise return `ControlPlaneCorrupted`,
 6. if a valid record exists:
    - return that record,
-   - and rewrite invalid replicas from the first valid record as best-effort repair. A repair that fails withholds nothing (DEC-324): the load returns the valid record, the other invalid replicas are still tried, and the rp2040 backend reads each repaired entry back (the flash driver does not report a page that did not take the data) and keeps the last failure of the last pass for `take_repair_failure()`, which the firmware logs when it reads its identity.
+   - and rewrite invalid replicas from the first valid record as best-effort repair. A repair that fails withholds nothing (DEC-324): the load returns the valid record, the other invalid replicas are still tried, and the rp2040 backend reads each repaired entry back (the flash driver does not report a page that did not take the data) and keeps the last failure of the last pass for `take_repair_failure()`, which the firmware logs when it reads its identity and for which genesis refuses to start (DEC-683).
 
 `load_control_data` alone decodes the chain-configuration block. If a block with a valid checksum did not parse, it would answer `ControlPlaneIncompatible` (another firmware wrote it), and `load_private_key` would still return the key. Today every stored block parses.
 

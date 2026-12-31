@@ -125,6 +125,8 @@ persistence/retrieval, and control-plane management:
 - `capacity()`
 - `set_chain_configuration(block)`
 - `load_control_data()`
+- `take_repair_failure()` — the failed repair of a control-plane copy in the last
+  call that looked for one; that call itself answers from a good copy
 
 One call is a method of each backend struct, not of `StorageTrait`:
 
@@ -132,10 +134,6 @@ One call is a method of each backend struct, not of `StorageTrait`:
   runtime to hand to the crypto module. A consumer bound only by
   `StorageTrait`, such as the blockchain, cannot call it, so it never receives
   the key.
-
-`Rp2040Backend` alone has `take_repair_failure()`: the failed repair of a
-control-plane copy in the last call that looked for one. That call itself
-answers from a good copy.
 
 The key is persisted in plaintext: the control plane's CRC32 detects bit rot
 only, and physical flash dumps are outside the threat model.

@@ -1,14 +1,15 @@
 # Chore DEC-324: a failed repair no longer hides the node's identity
 
-**Date:** 2026-12-30. **Status:** built and reviewed, patches in; four review decisions with the Project Lead; all gates green on the final code. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
+**Date:** 2026-12-30. **Status:** built and reviewed, patches in; RD1 decided and built (DEC-683); RD2 to RD4 with the Project Lead; gates to run again after RD1. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
 
 ## What changed
 
 The identity (key, node number, chain configuration) is stored in three copies.
 
-- **A failed repair withholds nothing.** The rp2040 backend returns the valid copy, tries every bad copy, reads each repaired entry back, and keeps the last failure for the new `take_repair_failure()`. The firmware reads it once after loading the identity and logs a warning.
+- **A failed repair withholds nothing.** The rp2040 backend returns the valid copy, tries every bad copy, reads each repaired entry back, and keeps the last failure for the new `take_repair_failure()` of `StorageTrait`. The firmware reads it once after loading the identity and logs a warning.
 - **The configuration block is no longer part of the check of a copy.** Only `load_control_data` decodes it. If it does not parse, that call answers `ControlPlaneIncompatible`; `load_private_key` still returns the key.
 - A repair copies the valid entry as it is instead of decoding and encoding it again.
+- **Genesis does not start** while a copy cannot be repaired (RD1, DEC-683): `StorageRepairFailed`, nothing written, `/G_` can be given again.
 - The memory backend follows the same rules; its repair cannot fail.
 
 ## Answers that change (DEC-680)
@@ -19,6 +20,7 @@ The identity (key, node number, chain configuration) is stored in three copies.
 | `set_chain_configuration` that is refused, and a repair fails | `BackendIo` | the refusal; the failure separately | no |
 | Two bad copies, the repair of the first fails | the second is not tried | it is tried | no |
 | A repair that the flash did not take, without a driver error | nothing said | the failure separately (214) | no (OP1) |
+| `/G_` while a copy cannot be repaired | a driver error: `StorageNotInitialized`; no driver error, as on the board: genesis ran | `StorageRepairFailed`, nothing written | no (RD1, DEC-683) |
 | Stored configuration does not parse: `load_private_key` | `ControlPlaneCorrupted` | the key | yes |
 | The same: `load_control_data` | `ControlPlaneCorrupted` | `ControlPlaneIncompatible` | no |
 | The same: `set_chain_configuration` | `ControlPlaneCorrupted` | rp2040 `ChainConfigurationAlreadySet`, memory `ControlPlaneIncompatible` | no |
@@ -37,7 +39,7 @@ The four cases of a configuration that does not parse cannot occur today: a firs
 ## Checks
 
 - Storage tests, `schnorr`: rp2040 50 passed, memory 31 passed (doctests besides); clippy clean.
-- **Deliberate faults in the rp2040 backend, 15 of 15 found:** a failed repair ends the pass; the failure not kept; never taken; kept over a later good pass, over `init`, over a configuration write; no repair at a load; none at a refusal; write after a failed erase; no read-back; only the first piece read back; a difference ignored; the whole page compared; the second read of the source unchecked; the rest of the page not zeroed.
+- **Deliberate faults, 18 of 18 found (15 in the rp2040 backend, 3 for RD1):** a failed repair ends the pass; the failure not kept; never taken; kept over a later good pass, over `init`, over a configuration write; no repair at a load; none at a refusal; write after a failed erase; no read-back; only the first piece read back; a difference ignored; the whole page compared; the second read of the source unchecked; the rest of the page not zeroed; genesis that ignores the failure; a borrowed storage that does not pass it on; a backend that does not answer it.
 - **Gates** (log: `chore-dec-324.gates.log`): `check.sh` `fmt`, `other`, `miri`, `library`, and `crates`, `blockchain`, `device` in the three schemes, all exit 0. Blockchain 1 376 passed, 1 ignored, for each scheme, with logging off and on. Not run: `simulator` (it does not link these crates).
 - **Emulated:** `schnorr`, 1 960 answers, 0 differ. The BLS schemes were not emulated.
 - **Not run on a board.**
@@ -55,7 +57,7 @@ The four cases of a configuration that does not parse cannot occur today: a firs
 
 Code review 2026-12-30/31: Blind Hunter (diff only), Edge Case Hunter (with the repository), Acceptance Auditor (with the decision and the documents). No layer failed. 18 findings, 13 after merging; none is a severe fault that can occur on today's board.
 
-- [ ] [Review][Decision] RD1: Genesis can stop halfway when one copy refuses its write. Before, the failing repair stopped genesis before it wrote anything; now blocks #0 and #1 are saved first and `set_chain_configuration` then fails. Needs a driver that reports a write error; the present one does not.
+- [x] [Review][Decision] RD1: Genesis can stop halfway when one copy refuses its write. Before, the failing repair stopped genesis before it wrote anything; now blocks #0 and #1 are saved first and `set_chain_configuration` then fails. Needs a driver that reports a write error; the present one does not. **DECIDED** — Project Lead, 2026-12-31: genesis refuses when the probe could not repair a copy (DEC-683). With the read-back this also happens on today's board: a permanently worn control-plane page keeps the board from founding a chain.
 - [ ] [Review][Decision] RD2: Copies that are all valid but differ are never brought together (older than this chore). A power loss while the configuration is written, or a page that silently keeps its old content, leaves a copy without the configuration; if that copy is chosen later, the durable lock is gone without a message. Key and node number are not affected.
 - [ ] [Review][Decision] RD3: A repair that fails after the start, in the blockchain's own reads, is not logged; the next start tries the repair again and tells it.
 - [ ] [Review][Decision] RD4: The last row of the table did not say that the good copy is no longer consulted. Cannot occur today.

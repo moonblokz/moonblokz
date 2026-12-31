@@ -454,6 +454,15 @@ pub trait StorageTrait {
     /// Parameters:
     /// - none.
     fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError>;
+
+    /// The failed repair of a control-plane replica in the last call that looked
+    /// for one, if any; taking it clears it (DEC-324). That call returned what it
+    /// would have returned without the failure; until a repair succeeds, the node
+    /// lives on fewer copies of its control plane. A backend whose repair cannot
+    /// fail keeps this default.
+    fn take_repair_failure(&mut self) -> Option<StorageError> {
+        None
+    }
 }
 
 /// A mutable borrow of a storage is a storage: the node runtime hands the
@@ -509,5 +518,9 @@ impl<T: StorageTrait + ?Sized> StorageTrait for &mut T {
 
     fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError> {
         (**self).load_control_data()
+    }
+
+    fn take_repair_failure(&mut self) -> Option<StorageError> {
+        (**self).take_repair_failure()
     }
 }

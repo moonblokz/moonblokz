@@ -1260,3 +1260,7 @@ DEC-119; DEC-402 (Epic 7 retro) deferred the file-wide "Owner: none" triage to t
 ## Deferred from: code review of story-11.8 (2026-12-30)
 
 - RD2, accepted residual: a transient I/O error on a key read loses a support for the own approval (it enters the dedupe cache), leaves a sibling block unsupported by this node, and stops creation until the next call. Not expected on the RP2040; look at it again with the storage of the ESP32-S3 (Owner: Story 14.3, with the other storage-fault items, DEC-623).
+
+## Deferred from: code review of chore-dec-324 (2026-12-31)
+
+- **[Owner: 12.7, genesis recovery (DEC-323)] A genesis cut off between block #1 and the configuration.** DEC-323 names a store with block #0 only. A power loss a moment later leaves both blocks and no configuration in the control plane; 12.7 checks what the restart does with it. By code reading, not tried.

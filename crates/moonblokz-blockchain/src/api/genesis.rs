@@ -424,7 +424,8 @@ impl<
     /// node id is not `0`; the chain is not empty (`StorageNotEmpty` — already
     /// bootstrapped, which after FR54 means the configuration is durably
     /// locked); the storage control plane is not initialized
-    /// (`StorageNotInitialized`); `initial_chain_config_bytes` plus its
+    /// (`StorageNotInitialized`) or has a copy that cannot be repaired
+    /// (`StorageRepairFailed`); `initial_chain_config_bytes` plus its
     /// signature trailer does not fit (`InitialChainConfigTooLarge`); the
     /// configuration module refuses the content (`InitialChainConfigRejected`);
     /// a genesis block exceeds the block-size limit that configuration declares
@@ -490,6 +491,14 @@ impl<
         // non-empty-chain guard above — a node that can never bootstrap.
         if self.load_control_data().is_err() {
             return Err(GenesisRejectReason::StorageNotInitialized);
+        }
+        // The same hazard with one bad copy: the probe answers from a good one,
+        // and the configuration, written after both blocks, would meet the bad
+        // one (DEC-683).
+        if let Some(failure) = self.storage.take_repair_failure() {
+            self.slot_faults
+                .tell::<()>(NONE_REF, Op::ControlWrite, &Err(failure));
+            return Err(GenesisRejectReason::StorageRepairFailed);
         }
 
         // The framed chain-config payload (content + node-#0 signature) must

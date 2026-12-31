@@ -475,6 +475,7 @@ fn genesis_reject_name(reason: &GenesisRejectReason) -> &'static str {
         GenesisRejectReason::InitialChainConfigRejected => "InitialChainConfigRejected",
         GenesisRejectReason::StorageSaveFailed => "StorageSaveFailed",
         GenesisRejectReason::StorageNotInitialized => "StorageNotInitialized",
+        GenesisRejectReason::StorageRepairFailed => "StorageRepairFailed",
         GenesisRejectReason::GenesisBlockExceedsBlockSizeLimit => {
             "GenesisBlockExceedsBlockSizeLimit"
         }

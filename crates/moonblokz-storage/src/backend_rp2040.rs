@@ -716,7 +716,7 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
 
     /// Rewrites the invalid replicas with a valid page, as well as it can: each
     /// is tried and read back. The last failure of this pass, or none, replaces
-    /// what [`Self::take_repair_failure`] returns.
+    /// what [`StorageTrait::take_repair_failure`] returns.
     fn repair_control_replicas(
         &self,
         invalid: &[bool; CONTROL_PLANE_COUNT],
@@ -735,14 +735,6 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
                 }
             }
         }
-    }
-
-    /// The failed repair of a control-plane replica in the last call that looked
-    /// for one, if any; taking it clears it. That call returned what it would
-    /// have returned without the failure; until a repair succeeds, the node
-    /// lives on fewer copies of its control plane.
-    pub fn take_repair_failure(&mut self) -> Option<StorageError> {
-        self.repair_failure.take()
     }
 
     /// Classifies every control replica with the shared entry validator: the
@@ -962,6 +954,10 @@ impl<const RP2040_FLASH_SIZE: usize> StorageTrait for Rp2040Backend<RP2040_FLASH
     fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError> {
         let page = self.load_primary_page_and_repair()?;
         Self::decode_control_data(&page[..])
+    }
+
+    fn take_repair_failure(&mut self) -> Option<StorageError> {
+        self.repair_failure.take()
     }
 }
 
