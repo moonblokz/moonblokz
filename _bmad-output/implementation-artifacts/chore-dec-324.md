@@ -1,6 +1,6 @@
 # Chore DEC-324: a failed repair no longer hides the node's identity
 
-**Date:** 2026-12-30. **Status:** built and reviewed, patches in; RD1 and RD2 decided and built (DEC-683, DEC-684); RD3 and RD4 accepted; a further independent review of RD1 and RD2: RD5 built (DEC-685), RD6 accepted; all gates green on the final code; waiting for the Project Lead to read the review page. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
+**Date:** 2026-12-30. **Status:** built and reviewed, patches in; RD1 and RD2 decided and built (DEC-683, DEC-684); RD3 and RD4 accepted; a further independent review of RD1 and RD2: RD5 built (DEC-685), RD6 accepted; all gates green on the final code; review page (`reviews/chore-dec-324-review.html`) accepted by the Project Lead, 2026-12-31, and the pull request asked for. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
 
 ## What changed
 
