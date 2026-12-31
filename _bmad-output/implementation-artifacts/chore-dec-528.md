@@ -1,6 +1,6 @@
 # Chore DEC-528: approval evidence with many creators
 
-**Date:** 2026-12-31. **Status:** built and reviewed, patches in, gates green; waiting for the Project Lead to read the review page (`reviews/chore-dec-528-review.html`). Branch `chore-dec-528-late-list-and-evidence-tests`, on top of DEC-324.
+**Date:** 2026-12-31. **Status:** done; the Project Lead accepted the review page (`reviews/chore-dec-528-review.html`). Branch `chore-dec-528-late-list-and-evidence-tests`, on top of DEC-324.
 
 Tests only: no production code changed, so no answer of the node changes (DEC-680) and the firmware is the same.
 
