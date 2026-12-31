@@ -1,0 +1,56 @@
+# Chore DEC-324 — gates after the code review, 2026-12-31 (code of commit 96656b2)
+
+./check.sh fmt : exit 0
+./check.sh blockchain schnorr : exit 0
+./check.sh crates schnorr : exit 0
+./check.sh device schnorr : exit 0
+./check.sh blockchain bls-min-sig : exit 0
+./check.sh crates bls-min-sig : exit 0
+./check.sh device bls-min-sig : exit 0
+./check.sh crates bls-min-pk : exit 0
+./check.sh blockchain bls-min-pk : exit 0
+./check.sh device bls-min-pk : exit 0
+./check.sh other : exit 0
+./check.sh miri : exit 0
+./check.sh library : exit 0
+python3 firmware/moonblokz-node-rp2040/tools/bench/bench.py schnorr --emulated : exit 0
+footprint schnorr : exit 0
+footprint bls-min-sig : exit 0
+footprint bls-min-pk : exit 0
+
+## Tests (passed, failed, ignored)
+bc-min-pk: 2752, 0, 2
+bc-min-sig: 2752, 0, 2
+bc-schnorr: 2752, 0, 2
+cr-bls-min-pk: 663, 0, 4
+cr-bls-min-sig: 660, 0, 4
+cr-schnorr: 662, 0, 4
+emu: 1, 0, 0
+miri: 10, 0, 0
+other: 143, 0, 0
+
+## Emulated
+[04:01:54] schnorr: main: 375 answers, emulated, 0 differ, 190 s
+[04:01:54] schnorr: evidence: 72 answers, emulated, 0 differ, 156 s
+[04:01:54] schnorr: creation: 635 answers, emulated, 0 differ, 183 s
+[04:01:54] schnorr: parity: 878 answers, emulated, 0 differ, 177 s
+
+## Deliberate faults (three parts side by side)
+unchanged: []
+old failure kept over a good pass -> ['backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good']
+whole page compared -> ['backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good']
+failure never taken -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+write after failed erase -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+read-back ignores a difference -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+unchanged: []
+init keeps the failure -> ['backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good']
+failed repair withholds -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+no repair -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart', 'backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good', 'backend_rp2040::tests::control_plane_load_repairs_corrupted_replica', 'backend_rp2040::tests::private_key_survives_chain_configuration_and_replica_repair']
+no read-back -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+second read unchecked -> ['backend_rp2040::tests::a_load_refuses_a_disturbed_reread', 'backend_rp2040::tests::chain_config_write_refuses_a_disturbed_reread']
+unchanged: []
+configuration write keeps the failure -> ['backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good']
+failure not kept -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+no repair at refusal -> ['backend_rp2040::tests::chain_config_already_set_still_repairs_invalid_replicas', 'backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+read-back sees first chunk only -> ['backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good', 'backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart', 'backend_rp2040::tests::control_plane_load_repairs_corrupted_replica']
+tail not zeroed -> ['backend_rp2040::tests::chain_config_write_matches_the_record_level_pages', 'backend_rp2040::tests::chain_config_already_set_still_repairs_invalid_replicas']

@@ -1,6 +1,6 @@
 # Chore DEC-324: a failed repair no longer hides the node's identity
 
-**Date:** 2026-12-30. **Status:** built and reviewed, patches in; four review decisions with the Project Lead; gates on the final code running. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
+**Date:** 2026-12-30. **Status:** built and reviewed, patches in; four review decisions with the Project Lead; all gates green on the final code. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
 
 ## What changed
 
@@ -38,8 +38,16 @@ The four cases of a configuration that does not parse cannot occur today: a firs
 
 - Storage tests, `schnorr`: rp2040 50 passed, memory 31 passed (doctests besides); clippy clean.
 - **Deliberate faults in the rp2040 backend, 15 of 15 found:** a failed repair ends the pass; the failure not kept; never taken; kept over a later good pass, over `init`, over a configuration write; no repair at a load; none at a refusal; write after a failed erase; no read-back; only the first piece read back; a difference ignored; the whole page compared; the second read of the source unchecked; the rest of the page not zeroed.
-- Full gates, emulation and sizes: running on the final code, not yet recorded here.
-- Not run on a board.
+- **Gates** (log: `chore-dec-324.gates.log`): `check.sh` `fmt`, `other`, `miri`, `library`, and `crates`, `blockchain`, `device` in the three schemes, all exit 0. Blockchain 1 376 passed, 1 ignored, for each scheme, with logging off and on. Not run: `simulator` (it does not link these crates).
+- **Emulated:** `schnorr`, 1 960 answers, 0 differ. The BLS schemes were not emulated.
+- **Not run on a board.**
+
+| Size (`reviews/chore-dec-324-after/`), against DEC-321 | Schnorr | bls-min-sig | bls-min-pk |
+|---|---:|---:|---:|
+| Flash with / without logging | +240 / +304 B | +232 / +264 B | +232 / +256 B |
+| Static RAM | +8 B | +8 B | +8 B |
+| Stack peak with / without logging | 0 / −516 B | 0 / 0 | 0 / 0 |
+| Margin of the gate | 31 713 B | 8 766 B | 5 000 B (−8 each) |
 
 **Old wording (DEC-624):** searched "ControlPlaneCorrupted", "best-effort", "replica repair", "parses successfully" and "same errors" in the sources, `docs/`, `moonblokz-info` and `epics.md`; corrected in the storage algorithm (D2, C1, D4), the storage PRD, README, `error.rs` and a test comment. `crates/moonblokz-storage/docs/` holds older copies of the planning documents and stays.
 
