@@ -179,6 +179,7 @@ The current public contract exposes exactly these methods:
 6. `capacity()`
 7. `set_chain_configuration(block)`
 8. `load_control_data()`
+9. `take_repair_failure() -> Option<StorageError>` — the failed replica repair of the last call that looked for one (D4); a backend whose repair cannot fail keeps the default, none
 
 One further call is a method of each backend struct, not of `StorageTrait`: `load_private_key()` returns the persisted key for the node runtime → crypto path (FR54). A consumer that holds only `S: StorageTrait`, such as the blockchain module, cannot call it (BC-FR68; DEC-267).
 
@@ -190,7 +191,7 @@ One further call is a method of each backend struct, not of `StorageTrait`: `loa
 - `init_params: [u8; INIT_PARAMS_SIZE]`
 - `chain_configuration: Option<Block>`
 
-It returns no private key (FR11). `load_private_key() -> Result<[u8; PRIVATE_KEY_SIZE], StorageError>` reads the same first valid replica, with the same errors and the same replica repair (FR54). Inside each backend the key and `ControlPlaneData` travel together in a crate-private record, so replica repair and `set_chain_configuration`'s rewrite keep the key; the persisted layout is unchanged.
+It returns no private key (FR11). `load_private_key() -> Result<[u8; PRIVATE_KEY_SIZE], StorageError>` reads the same replica, with the same replica repair and the same errors, except that a chain configuration that does not parse does not withhold the key (FR54, DEC-324). Inside each backend the key and `ControlPlaneData` travel together in a crate-private record, so replica repair and `set_chain_configuration`'s rewrite keep the key; the persisted layout is unchanged.
 
 ## C3. Public error categories
 
@@ -233,8 +234,9 @@ A control-plane replica is accepted only if all of the following hold:
 3. the stored control-plane version equals `CONTROL_PLANE_VERSION`,
 4. the stored private-key-size field matches the current `PRIVATE_KEY_SIZE`,
 5. the stored init-params-size field matches the current `INIT_PARAMS_SIZE`,
-6. the stored `MAX_BLOCK_SIZE` matches the current runtime `MAX_BLOCK_SIZE`,
-7. if a chain-configuration block is present, it parses successfully as `Block`.
+6. the stored `MAX_BLOCK_SIZE` matches the current runtime `MAX_BLOCK_SIZE`.
+
+Whether a stored chain-configuration block parses is no condition: only `load_control_data` decodes it (D4, DEC-324).
 
 This is layout version 1 (`CONTROL_PLANE_VERSION = 1`). The `MAX_BLOCK_SIZE` field was widened from `u16` to `u32` on 2026-11-10 without a version bump, because no device holds a chain (DEC-226). A record in the earlier 2-byte layout, or the reverse, fails condition 2 — its CRC sits at another offset and is checked before the version — so it loads as `ControlPlaneCorrupted`, not `ControlPlaneIncompatible`, and the node re-initializes destructively. Story 12.4's tier change (`MAX_BLOCK_SIZE` 2016 → 2015) also kept version 1: no format version is raised before a live chain exists (DEC-430). The record's size moves with `MAX_BLOCK_SIZE`, so a 2016-era record fails condition 2 the same way, and the node waits for `/I_`, which erases the region; rollback is re-flashing the earlier firmware and re-initializing, with no migration. From the first release the version-1 layout is fixed.
 
@@ -256,16 +258,18 @@ A replica is treated as uninitialized if the serialized record bytes are either:
 The current load algorithm for both backends is conceptually:
 
 1. iterate replicas in deterministic replica-index order,
-2. attempt to deserialize each replica,
-3. remember the first valid record,
-4. track invalid replica indexes,
+2. check each replica: checksum, version, sizes; the chain-configuration block is not looked at,
+3. choose the first valid one, or the first valid one of the same identity (every byte before the chain configuration) that holds the chain configuration,
+4. track the invalid replicas and the stale ones: valid, of that identity, without the configuration the chosen one holds (DEC-684),
 5. if no valid record exists:
    - return `ControlPlaneUninitialized` if all replicas are uninitialized,
    - otherwise prefer `ControlPlaneIncompatible` if any incompatible replica was seen,
    - otherwise return `ControlPlaneCorrupted`,
 6. if a valid record exists:
    - return that record,
-   - and rewrite invalid replicas from the first valid record as best-effort repair.
+   - and rewrite the invalid and the stale replicas from it as best-effort repair. A repair that fails withholds nothing (DEC-324): the load returns the valid record, the other replicas are still tried, and the rp2040 backend reads each repaired entry back (the flash driver does not report a page that did not take the data) and keeps the last failure of the last pass for `take_repair_failure()`, which the firmware logs when it reads its identity and for which genesis refuses to start (DEC-683).
+
+`load_control_data` alone decodes the chain-configuration block. If a block with a valid checksum did not parse, it would answer `ControlPlaneIncompatible` (another firmware wrote it), and `load_private_key` would still return the key. Today every stored block parses.
 
 ## D5. Control-plane write behavior
 
@@ -286,7 +290,7 @@ Both backends write a control-plane record with:
 4. store it as `Some(block)`,
 5. write the updated record to all replicas.
 
-On the rp2040 backend the same result is produced on bytes, with no decoded record and no block copy, to keep it off the node's deepest stack path (Story 12.2, DEC-299): classify every replica with the shared entry validator, re-read the first valid one into the page buffer, validate that read again (a mismatch is `ControlPlaneCorrupted`, nothing written), and zero its page tail; on AlreadySet (or a block that does not parse, 213) repair the invalid replicas with that page and refuse; otherwise zero the chain-config region, copy the block's bytes, recompute the CRC, and write every replica once (a `None` region is written all zero on every path). The persisted bytes are identical.
+On the rp2040 backend the same result is produced on bytes, with no decoded record and no block copy, to keep it off the node's deepest stack path (Story 12.2, DEC-299): classify every replica with the shared entry validator, re-read the chosen one (D4) into the page buffer, validate that read again (a mismatch is `ControlPlaneCorrupted`, nothing written), and zero its page tail; on AlreadySet (or a block that does not parse, 213) repair the invalid replicas with that page, as well as possible, and refuse; otherwise zero the chain-config region, copy the block's bytes, recompute the CRC, and write every replica once (this write leaves a `None` region all zero; the repair of a load copies the valid entry as it is). The persisted bytes are identical.
 
 ## Section E — Memory Backend Formal Model
 
@@ -476,7 +480,9 @@ The RP2040 backend:
 2. computes the flash pages from `data_storage_start_address` to end of configured storage,
 3. erases every one of those pages,
 4. builds a fresh control-plane record with no chain configuration,
-5. writes that record to all control-plane replicas.
+5. writes that record to each control-plane replica and reads it back (DEC-685).
+
+If a replica did not take the record, or its write reports an error, the call erases all control-plane replicas again, as well as it can, and returns the error (`BackendIo` 214 for a difference). So the next start does not find the identity whose `init` failed. A page that cannot be erased keeps what it held: if that is a valid older record, the next start loads it.
 
 ## Section H — Backend I/O Code Map
 
@@ -493,6 +499,7 @@ The current public `BackendIo { code }` map includes:
 - `211` — flash page erase failed
 - `212` — flash page write failed
 - `213` — unexpected RP2040 save-path backend branch or save-path encoding failure branch
+- `214` — a control-plane record written by `init` or by a repair reads back differently
 - `220` — flash page read failed during retrieve path
 
 ### RP2040 mock-flash test codes

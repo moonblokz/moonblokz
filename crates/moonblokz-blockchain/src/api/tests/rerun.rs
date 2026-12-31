@@ -1198,11 +1198,11 @@ fn another_seed_can_make_another_valid_block() {
 /// and before and after a move of the sources (DEC-658). For the 2015 B tier,
 /// the only one whose tests run.
 const DIGEST: &str = if cfg!(feature = "schnorr") {
-    "d4f168058da8173ea96434e4123eff579d1e0cfa3d69471547d4d2b4c3802dac"
+    "aae5d9493836f45c085c46a41aaa5126c21274c77321f794732ac632a1a05b62"
 } else if cfg!(feature = "bls-min-sig") {
-    "cfb6b93846cd820916746b1bf2e47a94dfb346bbaa23cb5d0cdb56d5144a3e72"
+    "e8aa9fbcc82a44d53bc90c06a106a89bb5f21fffc4fa011fd50012e757ad104f"
 } else {
-    "7b3b4d4bf70186d07bd7cb7c180c2cac3a6873b9bbc2db25a755a018d8b8badd"
+    "4d49b79976cca764f3f9ef15dd327a022d75d0f4ae3bb82dae8462f7bed9f41f"
 };
 
 #[test]

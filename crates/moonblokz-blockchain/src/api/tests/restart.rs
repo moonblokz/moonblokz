@@ -821,6 +821,70 @@ fn fr59_a_store_whose_every_slot_is_corrupt_is_refused() {
     assert_eq!(bc.blocks.len(), 0);
 }
 
+/// A configuration block as it was signed before DEC-321: node #0's signature
+/// over the bare content.
+fn untagged_config_block(prev: [u8; 32]) -> Block {
+    let signer = Crypto::new([1u8; PRIVATE_KEY_SIZE])
+        .ok()
+        .expect("test private key");
+    let tagged = chain_config_anchor_block(1, prev);
+    let view = tagged.view();
+    let content = view.chain_config().expect("configuration").content();
+    let mut payload = content.to_vec();
+    payload.extend_from_slice(signer.sign(content).serialize());
+    let header = BlockHeader {
+        version: 1,
+        sequence: 1,
+        creator: 0,
+        mined_amount: 0,
+        payload_type: PAYLOAD_TYPE_CHAIN_CONFIG,
+        consumed_votes: view.consumed_votes(),
+        first_voted_node: 0,
+        consumed_votes_from_first_voted_node: 0,
+        previous_hash: prev,
+        signature: [0u8; SIGNATURE_SIZE],
+    };
+    let mut builder = BlockBuilder::new().header(header);
+    builder
+        .set_chain_config_payload(&payload)
+        .ok()
+        .expect("fits");
+    builder.build_signed(&signer).ok().expect("builds")
+}
+
+/// DEC-321: a node that stores a chain founded before the tag. With the durable
+/// lock the restart is refused; a node that was still collecting, whose
+/// configuration is only in a slot, resumes without a configuration.
+#[test]
+fn a_configuration_signed_without_the_tag_is_not_taken_at_a_restart() {
+    for locked in [true, false] {
+        let (_, mut storage, _) = test_backends();
+        let genesis = genesis_zero_block(1_000);
+        let config = untagged_config_block(genesis.view().hash());
+        storage.save_block(0, &genesis, false).ok().expect("save");
+        storage.save_block(1, &config, false).ok().expect("save");
+        if locked {
+            storage.set_chain_configuration(&config).ok().expect("set");
+        }
+        let crypto = Crypto::new([1u8; PRIVATE_KEY_SIZE])
+            .ok()
+            .expect("test private key");
+        let config = empty_chain_config(TestChain::BUILD_LIMITS);
+        let mut bc = new_chain(crypto, storage, config, 5, 0);
+        let (outcome, _) = bc.initialize_from_storage(0);
+        if locked {
+            assert!(matches!(
+                outcome,
+                InitOutcome::Rejected(RestartRejectReason::ChainConfigUnusable)
+            ));
+        } else {
+            assert!(matches!(outcome, InitOutcome::ResumedCollecting));
+            assert_eq!(bc.blocks.len(), 2);
+            assert_eq!(bc.tentative_config_block_idx, NONE_REF);
+        }
+    }
+}
+
 /// The irrevocable FR8/FR54 lock must not be taken on the control plane's
 /// word alone: the block it carries is verified through the same FR7 gate
 /// the revocable tentative path uses (review decision, 2026-09-21).

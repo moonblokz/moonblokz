@@ -248,7 +248,7 @@ No new input and no format change. What changes is the work an input causes:
   - [x] Write the proposal, then **stop** for the discussion with the Project Lead
   - [x] Register the result, set the new default, run the gates and the footprint again
 - [x] **T9** Knowledge base; search for old wording (DEC-624): `public_keys`, `public_key_of`, `key_is_registered`, "LRU", "258", "211", "44 / 108 / 60" (AC8)
-- [ ] **T10** Test ledger and gates log `story-11-8-review.gates.log` done; the pull request waits for the Project Lead
+- [x] **T10** Test ledger and gates log `story-11-8-review.gates.log` done; pull request #11 merged by the Project Lead, 2026-12-31
 
 ### Review Findings
 

@@ -525,7 +525,7 @@ Algorithmically, a chain-configuration payload is treated as:
 The payload therefore contains:
 
 1. the configuration-content bytes,
-2. and a content-signature by node `#0` over the canonical bytes of that configuration content.
+2. and a content-signature by node `#0` over the ASCII tag `"MBCFG"` followed by the canonical bytes of that configuration content (DEC-321).
 
 This content-signature is distinct from the ordinary block-creator signature in the block header:
 
@@ -548,10 +548,10 @@ config_values      : config_value_count × {
                          value_length : u8      (1 B)
                          value        : value_length bytes
                      }
-content_signature  : [u8; SIGNATURE_SIZE]       (node #0, over the content region)
+content_signature  : [u8; SIGNATURE_SIZE]       (node #0, over "MBCFG" ‖ the content region)
 ```
 
-The **content region** is the count field plus every entry. Its end is **derived** by walking the entries, never read from a fixed offset, which is what makes truncation and trailing padding detectable. The content region is the canonical byte sequence the node-#0 content-signature covers, so every rule that could alter those bytes for a given logical configuration is permanent from the moment a chain exists.
+The **content region** is the count field plus every entry. Its end is **derived** by walking the entries, never read from a fixed offset, which is what makes truncation and trailing padding detectable. The content region is the canonical byte sequence the node-#0 content-signature covers, after the tag `"MBCFG"`; the tag keeps a block signature of node `#0` from passing as a content-signature (DEC-321). So every rule that could alter those bytes for a given logical configuration is permanent from the moment a chain exists.
 
 The **key byte** carries both the parameter identity and the form of the value that follows: bit 7 clear means the value is a literal, bit 7 set means it is a bytecode program for the mini virtual machine, and bits 0–6 are the parameter identifier. `0x00` and `0x80` (identifier zero in either form) are invalid, and `0xFF` is reserved as the escape introducing a multi-byte key — a recorded forward-extension path that is not implemented, and that a current decoder treats as malformed content. Identifier `127` is permanently unallocated, because its bytecode form would be `0xFF` and collide with that escape; the usable identifier range is therefore **1–126**.
 
@@ -973,7 +973,7 @@ The first block is processed differently from later blocks:
 - it bypasses normal fee calculations,
 - the no-self-vote rule and the vote-target validity rule (Section 3 above and Algorithm 13) do not apply to its transactions: at genesis time node `#0` is the only existing node, so its registration transaction and self-transfer carry `vote == 0` (node `#0` votes for itself), and this is the only consistent choice; from block `#2` onward both rules resume in the ordinary way for every other initializer, but two narrow chain-wide exceptions remain in force for the lifetime of the chain — `vote == 0` is always accepted as a valid vote target, and `initializer == 0` with `vote == 0` (a node-`#0` self-vote) never violates the no-self-vote rule, so node `#0` retains a valid vote choice even while it is the only registered node and can therefore issue further registration transactions before any non-genesis node exists,
 - the `max_known_node_id` watermark is initialized to `0` directly at genesis (no balance block exists in the genesis segment to seed it from), the `new_node_id == max_known_node_id + 1` rule of registration validity is replaced for the block `#0` registration by the explicit invariant `new_node_id == 0`, and the watermark is not incremented by the block `#0` registration (post-genesis the watermark equals `0`, matching the highest-known-node-id semantics of `max_node_id` in balance-block payloads),
-- and block `#1` carries a content-signature by node `#0`'s registering key over the canonical configuration-content bytes, distinct from the ordinary block signature in the header.
+- and block `#1` carries a content-signature by node `#0`'s registering key over the tag `"MBCFG"` and the canonical configuration-content bytes, distinct from the ordinary block signature in the header.
 
 ## Algorithm 18: Approval and snake_chain Precedence
 

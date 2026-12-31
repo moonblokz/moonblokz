@@ -569,7 +569,7 @@ development_status:
   # 11.8 added 2026-12-29 (Project Lead): after 11.7, before the retrospective; its decision is registered at its create-story.
   # 11.8 create-story (2026-12-30): D1 RATIFIED (e) -> DEC-676 (remove the key array first, then measure, propose flash reserve / MAX_NODES / MAX_BLOCKS, discuss; the result is the new default); D2 (chain defaults) is taken with it; D3 RATIFIED (a) -> DEC-677 (at intake the initializer's signature first, then the key search). Next free DEC-678, O-065. dev-story started 2026-12-30. Baseline main a91993f. No trial build.
   # 11.8 profile (2026-12-30): RATIFIED -> DEC-678 (1 000 / 1 000 / 500 nodes, 654 blocks, chain defaults stay; 50 / ~25 KB for user code is the goal of 12.17); next free DEC-679, O-065.
-  11-8-capacity-profile-and-public-keys-from-flash: done  # code review 2026-12-30: RD1 (a), RD2 (c), RD3 measured; 9 patches  # first removes the public_keys RAM array, no key cache; then which MAX_BLOCKS / MAX_NODES make sense per scheme, from measured values (DEC-676); replaces the LRU idea of architecture 12.3
+  11-8-capacity-profile-and-public-keys-from-flash: done  # merged 2026-12-31 (#11); code review 2026-12-30: RD1 (a), RD2 (c), RD3 measured; 9 patches  # first removes the public_keys RAM array, no key cache; then which MAX_BLOCKS / MAX_NODES make sense per scheme, from measured values (DEC-676); replaces the LRU idea of architecture 12.3
   epic-11-retrospective: done  # 2026-12-30, epic-11-retro-2026-12-30.md; D1-D4 -> DEC-679..682; next free DEC-683, O-065
 
   # Epic 12 added 2026-11-19 (Project Lead, Story 6.9 D3): AR12 node runtime bridge, owned by no earlier epic.
@@ -699,8 +699,8 @@ development_status:
   chore-dec-325-defensive-branch-review: done  # due: before Epic 8
   chore-dec-326-forbid-unsafe-code: done  # due: before Epic 8 (bundled with DEC-325, retro action 2)
   chore-dec-327-footprint-vm-mnemonic-gate: done  # due: before Epic 8 (bundled with DEC-325, retro action 2)
-  chore-dec-321-mbcfg-content-signature-tag: backlog  # due: before the Epic 12 radio story
-  chore-dec-324-rp2040-storage-repair-fixes: backlog  # due: before the Epic 12 radio story
+  chore-dec-321-mbcfg-content-signature-tag: done  # 2026-12-30, chore-dec-321.md, review page read; due: before the Epic 12 radio story
+  chore-dec-324-rp2040-storage-repair-fixes: done  # chore-dec-324.md, reviews done, RD1-RD6 decided (DEC-683..685), gates green, review page accepted 2026-12-31; next free DEC-686, O-065; due: before the Epic 12 radio story
   chore-dec-622-footprint-probe-all-entrances: done  # node-rp2040 #14, KB #149, merged 2026-12-25; measurements in chore-dec-622-footprint/
   chore-radio-lib-fresh-clone-build: done  # radio-lib #8, merged 2026-12-29 (13bfa83); DEC-605; due: before 11-7 (was 12-6, moved 2026-12-25); adapt rp_lora_sx1262.rs calculate_link_quality to lora-phy's Rssi / Snr types, no version pin (DEC-295)
   chore-dec-528-approval-evidence-large-roster-tests: backlog  # due: before the Epic 12 radio story (12-6); ≥ 11 creators, rank ≥ 8 bitmap, late-list room from the configured limit (N17)

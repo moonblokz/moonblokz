@@ -1,0 +1,67 @@
+{
+  "node": {
+    "flash": 234544,
+    "ram_static": 109296,
+    "core1_stack": 8192,
+    "links_blockchain": true,
+    "chain_pool": 91640,
+    "peak": 30212,
+    "poll_frame": 4104,
+    "vm_mnemonics": []
+  },
+  "node_without_logging": {
+    "flash": 190372,
+    "ram_static": 109120,
+    "chain_pool": 91464,
+    "peak": 29076,
+    "vm_mnemonics": []
+  },
+  "blockchain": {
+    "flash": 143804,
+    "ram": 86976,
+    "stack": {
+      "receive_block": 21012,
+      "initialize_from_storage": 24492,
+      "process_genesis": 17564,
+      "on_tick": 25268,
+      "receive_support": 15916,
+      "receive_transaction": 15804,
+      "submit_local_transaction": 15796,
+      "receive_replenishment_request": 15964,
+      "query_transaction_state": 2448,
+      "query_balance": 40,
+      "query_address_utxos": 2424,
+      "query_block_by_hash": 280,
+      "query_block_by_sequence": 248,
+      "stored_block": 312,
+      "mempool_transaction": 648,
+      "replenishment_snapshot": 664,
+      "getters": 32
+    }
+  },
+  "budget": {
+    "limit": 270336,
+    "total": 238623,
+    "margin": 31713,
+    "estimated_rows": {
+      "radio-lib memory-config-medium and its wiring (static)": 66624,
+      "Core 1 stack for the radio": 24938
+    },
+    "chain_pool": 91640,
+    "pool_overhead": 4664,
+    "task_poll_frame": 4104,
+    "main_stack_available": 69478,
+    "stack_required": 37765,
+    "stack_ok": true,
+    "slot_per_node": 19,
+    "max_nodes_fit": 2668
+  },
+  "estimate": {
+    "flash": 234544,
+    "ram_other": 101104,
+    "stack_reserved": 8192,
+    "stack_peak": 30212,
+    "blockchain_added": false
+  },
+  "scheme": "schnorr"
+}

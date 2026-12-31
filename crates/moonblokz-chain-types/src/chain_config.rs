@@ -9,13 +9,13 @@ config_values      : config_value_count × {
                          value_length : u8
                          value        : value_length bytes
                      }
-content_signature  : [u8; SIGNATURE_SIZE]       (node #0, over the content region)
+content_signature  : [u8; SIGNATURE_SIZE]       (node #0, over "MBCFG" ‖ the content region)
 ```
 
 The **content region** is the count field plus every entry. Its end is
 *derived* by walking the entries, never read from a fixed offset — that is what
 makes truncation and trailing padding detectable, and the content region is the
-canonical byte sequence node #0 signs (FR7), so the framing rules here are
+canonical byte sequence node #0 signs after the tag (FR7), so the framing rules here are
 permanent wire format.
 
 # Why the envelope lives here and the semantics do not
@@ -52,6 +52,54 @@ pub const CONFIG_KEY_BYTECODE_FLAG: u8 = 0x80;
 /// usable range is therefore `1..=126`, and the four key bytes `0x00`, `0x7F`,
 /// `0x80` and `0xFF` are all malformed.
 pub const CONFIG_PARAMETER_ID_MAX: u8 = 126;
+
+/// The domain tag before the content region in what node #0 signs (DEC-321).
+///
+/// Node #0 signs its block preimages with the same key, and one of those can
+/// parse as a content region. A block signature must never verify as a content
+/// signature, and no block preimage starts with these bytes: its first byte is
+/// the block version, which is 1. Nor does any other message a node signs:
+/// transactions start with their type (1 to 3), supports with `MBSUP`, proofs of
+/// possession with `MoonBlokz/pop`.
+const CONTENT_SIGNATURE_TAG: &[u8; 5] = b"MBCFG";
+
+/// Room for the longest signed content: the tag and a content region that fills
+/// its payload.
+pub const SIGNED_CONTENT_MAX: usize = CONTENT_SIGNATURE_TAG.len() + MAX_PAYLOAD_SIZE;
+
+/// Writes what node #0 signs for `content` into `buffer`: the tag, then the
+/// content region. `None` if the content is longer than any payload.
+fn signed_content<'b>(
+    content: &[u8],
+    buffer: &'b mut [u8; SIGNED_CONTENT_MAX],
+) -> Option<&'b [u8]> {
+    let end = CONTENT_SIGNATURE_TAG.len() + content.len();
+    let signed = buffer.get_mut(..end)?;
+    signed[..CONTENT_SIGNATURE_TAG.len()].copy_from_slice(CONTENT_SIGNATURE_TAG);
+    signed[CONTENT_SIGNATURE_TAG.len()..].copy_from_slice(content);
+    Some(signed)
+}
+
+/// Frames `content` in `buffer` as a payload signed with node #0's key (FR7,
+/// DEC-321), and returns the payload: the content region, then the signature.
+///
+/// The one place a content signature is made. The tag stands before the payload
+/// in the same buffer, so signing needs no second copy: genesis on a node signs
+/// at its deepest stack. `None` if the payload would be too long.
+pub fn sign_chain_config_payload<'b, Crypto: CryptoTrait>(
+    crypto: &Crypto,
+    content: &[u8],
+    buffer: &'b mut [u8; SIGNED_CONTENT_MAX],
+) -> Option<&'b [u8]> {
+    let signed = signed_content(content, buffer)?;
+    let content_end = signed.len();
+    let signature = crypto.sign(signed);
+    let end = content_end + moonblokz_crypto::SIGNATURE_SIZE;
+    buffer
+        .get_mut(content_end..end)?
+        .copy_from_slice(signature.serialize());
+    Some(&buffer[CONTENT_SIGNATURE_TAG.len()..end])
+}
 
 /// Extracts the parameter identifier carried by a key byte.
 const fn parameter_id_of(key_byte: u8) -> u8 {
@@ -108,9 +156,17 @@ impl<'a> ChainConfigBlockPayloadView<'a> {
         })
     }
 
-    /// Returns the content region — the canonical bytes node #0 signs (FR7).
+    /// Returns the content region — the canonical bytes node #0 signs after the
+    /// tag (FR7).
     pub fn content(&self) -> &'a [u8] {
         &self.payload[..self.content_len]
+    }
+
+    /// Writes the bytes the content signature covers into `buffer` and returns
+    /// them: [`CONTENT_SIGNATURE_TAG`], then the content region (DEC-321).
+    /// `None` if the content is longer than any payload.
+    pub fn signed_content<'b>(&self, buffer: &'b mut [u8; SIGNED_CONTENT_MAX]) -> Option<&'b [u8]> {
+        signed_content(self.content(), buffer)
     }
 
     /// Returns the node-#0 content signature trailing the content region.
@@ -347,7 +403,8 @@ impl ChainConfigPayloadBuilder {
         Ok(self)
     }
 
-    /// Returns the content region framed so far — what the signature covers.
+    /// Returns the content region framed so far — what the signature covers
+    /// after the tag.
     pub fn content(&self) -> &[u8] {
         &self.payload[..self.content_len]
     }
@@ -358,10 +415,12 @@ impl ChainConfigPayloadBuilder {
     /// a slice of the builder's own buffer; the call writes only the signature
     /// trailer, so repeating it is harmless.
     pub fn build_signed<Crypto: CryptoTrait>(&mut self, crypto: &Crypto) -> &[u8] {
-        let signature = crypto.sign(&self.payload[..self.content_len]);
-        let payload_len = self.content_len + moonblokz_crypto::SIGNATURE_SIZE;
-        self.payload[self.content_len..payload_len].copy_from_slice(signature.serialize());
-        &self.payload[..payload_len]
+        let mut buffer = [0u8; SIGNED_CONTENT_MAX];
+        let Some(payload) = sign_chain_config_payload(crypto, self.content(), &mut buffer) else {
+            unreachable!("`add_entry` keeps the framed payload within its limit");
+        };
+        self.payload[..payload.len()].copy_from_slice(payload);
+        &self.payload[..payload.len()]
     }
 }
 
@@ -445,7 +504,7 @@ mod tests {
     }
 
     #[test]
-    fn content_signature_verifies_over_the_content_region() {
+    fn content_signature_verifies_over_the_tag_and_the_content_region() {
         let crypto = test_crypto();
         let mut builder = ChainConfigPayloadBuilder::new();
         builder.add_literal(10, &[3]).unwrap();
@@ -457,7 +516,27 @@ mod tests {
         let signature = Signature::new(view.content_signature())
             .ok()
             .expect("builder-produced signature should deserialize");
-        assert!(crypto.verify_signature(view.content(), &signature, crypto.public_key()));
+        let mut buffer = [0u8; SIGNED_CONTENT_MAX];
+        let signed = view.signed_content(&mut buffer).expect("fits");
+        assert_eq!(signed, [&b"MBCFG"[..], view.content()].concat());
+        assert!(crypto.verify_signature(signed, &signature, crypto.public_key()));
+        // Without the tag it is no content signature.
+        assert!(!crypto.verify_signature(view.content(), &signature, crypto.public_key()));
+    }
+
+    #[test]
+    fn content_longer_than_a_payload_is_not_signed() {
+        let content = [0u8; MAX_PAYLOAD_SIZE + 1];
+        let mut buffer = [0u8; SIGNED_CONTENT_MAX];
+        let longest = MAX_PAYLOAD_SIZE - SIGNATURE_SIZE;
+        let mut framed = |len: usize| {
+            sign_chain_config_payload(&test_crypto(), &content[..len], &mut buffer)
+                .map(|payload| payload.len())
+        };
+        assert_eq!(framed(longest), Some(MAX_PAYLOAD_SIZE));
+        // No room for the signature, then none for the content itself.
+        assert_eq!(framed(longest + 1), None);
+        assert_eq!(framed(MAX_PAYLOAD_SIZE + 1), None);
     }
 
     #[test]

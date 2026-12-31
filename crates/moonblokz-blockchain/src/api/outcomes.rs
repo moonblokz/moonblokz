@@ -59,6 +59,11 @@ pub enum GenesisRejectReason {
     /// blocks would persist and the configuration would not, leaving a chain
     /// no retry can complete.
     StorageNotInitialized,
+    /// A copy of the control plane is bad and could not be repaired. The
+    /// identity was read from another copy, but the durable configuration would
+    /// have to be written to the bad one too: after both blocks, where a failure
+    /// leaves a partial genesis. Checked **before** any write (DEC-683).
+    StorageRepairFailed,
     /// A genesis block is larger than the block-size limit the genesis
     /// configuration itself declares, so every peer would reject it at Tier 1
     /// and the chain would be unusable from its first block.

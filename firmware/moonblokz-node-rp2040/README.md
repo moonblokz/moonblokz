@@ -41,7 +41,7 @@ Convert `target/thumbv6m-none-eabi/release/moonblokz-node-rp2040` to UF2 (for ex
 
 | Command | When | Effect |
 |---|---|---|
-| `/I_<node_id>_<private_key_hex>_` | not provisioned | Erases all storage and stores the node identity. The key (64 hex digits) is checked for the scheme first (DEC-294). Accepted at once on an uninitialized control plane; otherwise only after `/E_`. |
+| `/I_<node_id>_<private_key_hex>_` | not provisioned | Erases all storage and stores the node identity. The key (64 hex digits) is checked for the scheme first (DEC-294). Accepted at once on an uninitialized control plane; otherwise only after `/E_`. Each of the three copies is read back: `Failed to store the node identity` means that the flash did not take one, and the node stays unprovisioned (DEC-685). |
 | `/E_` | the control plane holds data this firmware cannot use | Arms the erase: the next `/I_` may erase all storage, the stored chain included. |
 | `/G_<initial_total_network_currency>_` | node #0, booted on empty storage | Founds the chain (FR54): blocks #0 and #1. The currency must be positive. Refused anywhere else (DEC-292). |
 

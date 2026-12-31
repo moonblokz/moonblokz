@@ -109,6 +109,36 @@ pub(crate) struct ControlRecord {
     pub(crate) data: ControlPlaneData,
 }
 
+/// What the choice between control-plane replicas needs of a valid one.
+#[cfg(any(feature = "backend-memory", feature = "backend-rp2040"))]
+#[derive(Clone, Copy)]
+pub(crate) struct ValidReplica {
+    /// CRC32 of everything before the chain configuration.
+    pub(crate) identity: u32,
+    pub(crate) configured: bool,
+}
+
+/// The replica to read and which ones to rewrite from it: the first valid one,
+/// or the first of the same identity that holds the chain configuration. The
+/// configuration is written once, and only `init` takes it away, so one of the same
+/// identity without it is older: its write was cut off or lost (DEC-684). A
+/// valid copy of another identity is left alone.
+#[cfg(any(feature = "backend-memory", feature = "backend-rp2040"))]
+pub(crate) fn choose_replica(
+    valid: &[Option<ValidReplica>; CONTROL_PLANE_COUNT],
+) -> Option<(usize, [bool; CONTROL_PLANE_COUNT])> {
+    let first = valid.iter().position(Option::is_some)?;
+    let identity = valid[first]?.identity;
+    let same = |replica: &Option<ValidReplica>, configured: bool| {
+        replica.is_some_and(|r| r.identity == identity && r.configured == configured)
+    };
+    let configured = valid.iter().position(|replica| same(replica, true));
+    let rewrite = core::array::from_fn(|index| {
+        valid[index].is_none() || (configured.is_some() && same(&valid[index], false))
+    });
+    Some((configured.unwrap_or(first), rewrite))
+}
+
 /// A slot's flag byte as stored (DEC-581): bit 0 is the caller's flag, bits
 /// 7..1 are the mark, all ones when the block is written. Marking programs them
 /// to zero, which flash does without an erase.
@@ -454,6 +484,15 @@ pub trait StorageTrait {
     /// Parameters:
     /// - none.
     fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError>;
+
+    /// The failed repair of a control-plane replica in the last call that looked
+    /// for one, if any; taking it clears it (DEC-324). That call returned what it
+    /// would have returned without the failure; until a repair succeeds, the node
+    /// lives on fewer copies of its control plane. A backend whose repair cannot
+    /// fail keeps this default.
+    fn take_repair_failure(&mut self) -> Option<StorageError> {
+        None
+    }
 }
 
 /// A mutable borrow of a storage is a storage: the node runtime hands the
@@ -509,5 +548,9 @@ impl<T: StorageTrait + ?Sized> StorageTrait for &mut T {
 
     fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError> {
         (**self).load_control_data()
+    }
+
+    fn take_repair_failure(&mut self) -> Option<StorageError> {
+        (**self).take_repair_failure()
     }
 }

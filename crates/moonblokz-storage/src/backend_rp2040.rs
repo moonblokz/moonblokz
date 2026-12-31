@@ -2,9 +2,9 @@
 
 use crate::{
     CONTROL_PLANE_COUNT, CONTROL_PLANE_VERSION, ControlPlaneData, ControlRecord, INIT_PARAMS_SIZE,
-    StorageError, StorageIndex, StorageTrait, slot_flag,
+    StorageError, StorageIndex, StorageTrait, ValidReplica, choose_replica, slot_flag,
 };
-use core::cell::RefCell;
+use core::cell::{Cell, RefCell, RefMut};
 use moonblokz_chain_types::{Block, BlockView, HASH_SIZE, MAX_BLOCK_SIZE, calculate_hash};
 use moonblokz_crypto::PRIVATE_KEY_SIZE;
 
@@ -47,6 +47,10 @@ const CP_MAX_BLOCK_SIZE_OFFSET: usize = CP_INIT_PARAMS_OFFSET + INIT_PARAMS_SIZE
 const CP_CHAIN_CONFIG_OFFSET: usize = CP_MAX_BLOCK_SIZE_OFFSET + 4;
 const CP_CRC32_OFFSET: usize = CP_CHAIN_CONFIG_OFFSET + MAX_BLOCK_SIZE;
 const CONTROL_PLANE_ENTRY_SIZE: usize = CP_CRC32_OFFSET + 4;
+
+/// Bytes compared at once when a repaired entry is read back: a small stack
+/// buffer.
+const VERIFY_CHUNK_SIZE: usize = 64;
 
 /// Number of block slots per RP2040 flash page.
 pub const BLOCKS_PER_PAGE: usize = FLASH_PAGE_SIZE / SLOT_SIZE_BYTES;
@@ -110,6 +114,8 @@ pub struct Rp2040Backend<const RP2040_FLASH_SIZE: usize = RP2040_DEFAULT_FLASH_S
     data_storage_start_address: usize,
     max_storage_slots: StorageIndex,
     page_buffer: RefCell<[u8; FLASH_PAGE_SIZE]>,
+    /// The last replica repair that failed (DEC-324), until it is taken.
+    repair_failure: Cell<Option<StorageError>>,
     #[cfg(any(test, not(target_arch = "arm")))]
     flash_mock: RefCell<MockFlash<RP2040_FLASH_SIZE>>,
 }
@@ -151,6 +157,7 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
             data_storage_start_address,
             max_storage_slots,
             page_buffer: RefCell::new([0xFF; FLASH_PAGE_SIZE]),
+            repair_failure: Cell::new(None),
         })
     }
 
@@ -174,6 +181,7 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
             data_storage_start_address,
             max_storage_slots,
             page_buffer: RefCell::new([0xFF; FLASH_PAGE_SIZE]),
+            repair_failure: Cell::new(None),
             flash_mock: RefCell::new(MockFlash::new()),
         })
     }
@@ -198,6 +206,7 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
             data_storage_start_address,
             max_storage_slots,
             page_buffer: RefCell::new([0xFF; FLASH_PAGE_SIZE]),
+            repair_failure: Cell::new(None),
             flash_mock: RefCell::new(MockFlash::new()),
         })
     }
@@ -436,11 +445,8 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
         self.data_storage_start_address + replica_index * FLASH_PAGE_SIZE
     }
 
-    fn read_page(
-        &self,
-        page_address: usize,
-        out: &mut [u8; FLASH_PAGE_SIZE],
-    ) -> Result<(), StorageError> {
+    /// Reads `out.len()` bytes from `page_address`: a page, or a part of one.
+    fn read_page(&self, page_address: usize, out: &mut [u8]) -> Result<(), StorageError> {
         #[cfg(any(test, not(target_arch = "arm")))]
         {
             let flash_mock = self.flash_mock.borrow();
@@ -508,6 +514,26 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
         Err(StorageError::BackendIo { code: 212 })
     }
 
+    /// Compares the entry of a page just written with what the flash holds; the
+    /// rest of the page is never read. The driver reports a wrong address, never
+    /// a worn page that did not take the data (DEC-324).
+    fn verify_entry(
+        &self,
+        page_address: usize,
+        page: &[u8; FLASH_PAGE_SIZE],
+    ) -> Result<(), StorageError> {
+        let mut stored = [0u8; VERIFY_CHUNK_SIZE];
+        let chunks = page[..CONTROL_PLANE_ENTRY_SIZE].chunks(VERIFY_CHUNK_SIZE);
+        for (index, expected) in chunks.enumerate() {
+            let stored = &mut stored[..expected.len()];
+            self.read_page(page_address + index * VERIFY_CHUNK_SIZE, stored)?;
+            if stored != expected {
+                return Err(StorageError::BackendIo { code: 214 });
+            }
+        }
+        Ok(())
+    }
+
     /// CRC32 checksum for error-detection only (bit-rot protection).
     /// This is NOT a cryptographic integrity check and does not provide tamper-resistance.
     fn crc32(bytes: &[u8]) -> u32 {
@@ -558,10 +584,10 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
         out[CP_CRC32_OFFSET..CP_CRC32_OFFSET + 4].copy_from_slice(&crc.to_le_bytes());
     }
 
-    /// The entry checks, in the order `deserialize_control_record` applies them,
-    /// without decoding anything: shared with the byte-level chain-config write
-    /// so both classify a replica alike (Story 12.2, DEC-299). The chain-config
-    /// block is checked through a borrowed view, with no 2 KB copy.
+    /// The entry checks, without decoding anything: shared by the loads and the
+    /// byte-level chain-config write, so all classify a replica alike (Story
+    /// 12.2, DEC-299). The chain-config block is not looked at: a replica whose
+    /// checksum holds is intact, whatever this build makes of the block (DEC-324).
     fn validate_control_entry(bytes: &[u8; CONTROL_PLANE_ENTRY_SIZE]) -> Result<(), StorageError> {
         let all_zero = bytes.iter().all(|v| *v == 0);
         let all_ff = bytes.iter().all(|v| *v == 0xFF);
@@ -592,52 +618,33 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
             return Err(StorageError::ControlPlaneIncompatible);
         }
 
-        if bytes[CP_CHAIN_CONFIG_OFFSET] != 0 {
-            BlockView::from_bytes(
-                &bytes[CP_CHAIN_CONFIG_OFFSET..CP_CHAIN_CONFIG_OFFSET + MAX_BLOCK_SIZE],
-            )
-            .map_err(|_| StorageError::ControlPlaneCorrupted)?;
-        }
         Ok(())
     }
 
-    fn deserialize_control_record(
-        bytes: &[u8; CONTROL_PLANE_ENTRY_SIZE],
-    ) -> Result<ControlRecord, StorageError> {
-        Self::validate_control_entry(bytes)?;
-
-        let mut private_key = [0u8; PRIVATE_KEY_SIZE];
-        private_key.copy_from_slice(
-            &bytes[CP_PRIVATE_KEY_OFFSET..CP_PRIVATE_KEY_OFFSET + PRIVATE_KEY_SIZE],
-        );
-
+    /// Decodes a validated entry, without the private key. A chain-config block
+    /// that this build cannot parse although its checksum holds was written by
+    /// another firmware: `ControlPlaneIncompatible`.
+    fn decode_control_data(entry: &[u8]) -> Result<ControlPlaneData, StorageError> {
         let mut own_node_id_bytes = [0u8; 4];
-        own_node_id_bytes.copy_from_slice(&bytes[CP_OWN_NODE_ID_OFFSET..CP_OWN_NODE_ID_OFFSET + 4]);
-        let own_node_id = u32::from_le_bytes(own_node_id_bytes);
-
+        own_node_id_bytes.copy_from_slice(&entry[CP_OWN_NODE_ID_OFFSET..CP_OWN_NODE_ID_OFFSET + 4]);
         let mut init_params = [0u8; INIT_PARAMS_SIZE];
         init_params.copy_from_slice(
-            &bytes[CP_INIT_PARAMS_OFFSET..CP_INIT_PARAMS_OFFSET + INIT_PARAMS_SIZE],
+            &entry[CP_INIT_PARAMS_OFFSET..CP_INIT_PARAMS_OFFSET + INIT_PARAMS_SIZE],
         );
-
-        let chain_configuration = if bytes[CP_CHAIN_CONFIG_OFFSET] == 0 {
+        let chain_configuration = if entry[CP_CHAIN_CONFIG_OFFSET] == 0 {
             None
         } else {
             Some(
                 Block::from_bytes(
-                    &bytes[CP_CHAIN_CONFIG_OFFSET..CP_CHAIN_CONFIG_OFFSET + MAX_BLOCK_SIZE],
+                    &entry[CP_CHAIN_CONFIG_OFFSET..CP_CHAIN_CONFIG_OFFSET + MAX_BLOCK_SIZE],
                 )
-                .map_err(|_| StorageError::ControlPlaneCorrupted)?,
+                .map_err(|_| StorageError::ControlPlaneIncompatible)?,
             )
         };
-
-        Ok(ControlRecord {
-            private_key,
-            data: ControlPlaneData {
-                own_node_id,
-                init_params,
-                chain_configuration,
-            },
+        Ok(ControlPlaneData {
+            own_node_id: u32::from_le_bytes(own_node_id_bytes),
+            init_params,
+            chain_configuration,
         })
     }
 
@@ -645,32 +652,26 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
     // never a local page: on the node these run under the blockchain task's
     // deepest stack root, and out of line so the replica loop does not stack
     // one frame per replica (Story 12.1 AC3 footprint).
-    #[inline(never)]
-    fn read_control_record_from_replica(
-        &self,
-        replica_index: usize,
-    ) -> Result<ControlRecord, StorageError> {
-        let page_address = self.control_plane_page_address(replica_index);
-        let mut page = self.page_buffer.borrow_mut();
-        self.read_page(page_address, &mut page)?;
-        let entry: &[u8; CONTROL_PLANE_ENTRY_SIZE] = page[..CONTROL_PLANE_ENTRY_SIZE]
-            .try_into()
-            .map_err(|_| StorageError::ControlPlaneCorrupted)?;
-        Self::deserialize_control_record(entry)
-    }
-
     /// Reads one replica into `page_buffer` and classifies its entry, with no
     /// decode (Story 12.2, DEC-299). The borrow ends before returning.
     #[inline(never)]
-    fn classify_control_replica(&self, replica_index: usize) -> Result<(), StorageError> {
+    fn classify_control_replica(&self, replica_index: usize) -> Result<ValidReplica, StorageError> {
         let mut page = self.page_buffer.borrow_mut();
-        self.read_page(self.control_plane_page_address(replica_index), &mut page)?;
+        self.read_page(
+            self.control_plane_page_address(replica_index),
+            &mut page[..],
+        )?;
         let entry: &[u8; CONTROL_PLANE_ENTRY_SIZE] = page[..CONTROL_PLANE_ENTRY_SIZE]
             .try_into()
             .map_err(|_| StorageError::ControlPlaneCorrupted)?;
-        Self::validate_control_entry(entry)
+        Self::validate_control_entry(entry)?;
+        Ok(ValidReplica {
+            identity: Self::crc32(&entry[..CP_CHAIN_CONFIG_OFFSET]),
+            configured: entry[CP_CHAIN_CONFIG_OFFSET] != 0,
+        })
     }
 
+    /// Writes one replica and reads it back (DEC-685).
     #[inline(never)]
     fn write_control_record_to_replica(
         &self,
@@ -685,53 +686,87 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
             .map_err(|_| StorageError::ControlPlaneCorrupted)?;
         Self::serialize_control_record(record, entry);
         self.erase_page(page_address)?;
-        self.write_page(page_address, &page)
+        self.write_page(page_address, &page)?;
+        self.verify_entry(page_address, &page)
     }
 
-    fn load_primary_control_record_and_repair(&self) -> Result<ControlRecord, StorageError> {
-        let (source, invalid) = self.classify_control_replicas()?;
-        let record = self.read_control_record_from_replica(source)?;
-        for (index, is_invalid) in invalid.iter().enumerate() {
-            if *is_invalid {
-                self.write_control_record_to_replica(index, &record)?;
+    /// Reads the chosen valid replica into `page_buffer`, repairs the others
+    /// from it, and returns the page. A repair that fails does not withhold the
+    /// record that was read (ST-FR18, DEC-324).
+    #[inline(never)]
+    fn load_primary_page_and_repair(
+        &self,
+    ) -> Result<RefMut<'_, [u8; FLASH_PAGE_SIZE]>, StorageError> {
+        let (source, rewrite) = self.classify_control_replicas()?;
+        let page = self.read_valid_page(source)?;
+        self.repair_control_replicas(&rewrite, &page);
+        Ok(page)
+    }
+
+    /// Reads a replica that the classification found valid. This second read is
+    /// validated too, so nothing unchecked is used or written to other replicas.
+    /// Past the entry (outside the CRC) the page is zeroed.
+    fn read_valid_page(
+        &self,
+        source: usize,
+    ) -> Result<RefMut<'_, [u8; FLASH_PAGE_SIZE]>, StorageError> {
+        let mut page = self.page_buffer.borrow_mut();
+        self.read_page(self.control_plane_page_address(source), &mut page[..])?;
+        let entry: &[u8; CONTROL_PLANE_ENTRY_SIZE] = page[..CONTROL_PLANE_ENTRY_SIZE]
+            .try_into()
+            .map_err(|_| StorageError::ControlPlaneCorrupted)?;
+        Self::validate_control_entry(entry)?;
+        page[CONTROL_PLANE_ENTRY_SIZE..].fill(0);
+        Ok(page)
+    }
+
+    /// Rewrites the invalid and stale replicas with a valid page: each
+    /// is tried and read back. The last failure of this pass, or none, replaces
+    /// what [`StorageTrait::take_repair_failure`] returns.
+    fn repair_control_replicas(
+        &self,
+        rewrite: &[bool; CONTROL_PLANE_COUNT],
+        page: &[u8; FLASH_PAGE_SIZE],
+    ) {
+        self.repair_failure.set(None);
+        for (index, wanted) in rewrite.iter().enumerate() {
+            if *wanted {
+                let address = self.control_plane_page_address(index);
+                let repaired = self
+                    .erase_page(address)
+                    .and_then(|()| self.write_page(address, page))
+                    .and_then(|()| self.verify_entry(address, page));
+                if let Err(error) = repaired {
+                    self.repair_failure.set(Some(error));
+                }
             }
         }
-        Ok(record)
     }
 
     /// Classifies every control replica with the shared entry validator: the
-    /// first valid one and which are invalid, or, with none valid, the error
-    /// by priority Incompatible > Corrupted > Uninitialized. A read error on
-    /// any replica aborts.
+    /// source ([`crate::choose_replica`]) and which are to be rewritten from it,
+    /// or, with none valid, the error by priority Incompatible > Corrupted >
+    /// Uninitialized. A read error on any replica aborts.
     fn classify_control_replicas(
         &self,
     ) -> Result<(usize, [bool; CONTROL_PLANE_COUNT]), StorageError> {
-        let mut first_valid: Option<usize> = None;
-        let mut invalid = [false; CONTROL_PLANE_COUNT];
+        let mut valid = [None; CONTROL_PLANE_COUNT];
         let mut saw_non_uninitialized = false;
         let mut saw_incompatible = false;
-        for (index, is_invalid) in invalid.iter_mut().enumerate() {
+        for (index, replica) in valid.iter_mut().enumerate() {
             match self.classify_control_replica(index) {
-                Ok(()) => {
-                    if first_valid.is_none() {
-                        first_valid = Some(index);
-                    }
-                }
-                Err(StorageError::ControlPlaneUninitialized) => *is_invalid = true,
+                Ok(found) => *replica = Some(found),
+                Err(StorageError::ControlPlaneUninitialized) => {}
                 Err(StorageError::ControlPlaneIncompatible) => {
                     saw_non_uninitialized = true;
                     saw_incompatible = true;
-                    *is_invalid = true;
                 }
-                Err(StorageError::ControlPlaneCorrupted) => {
-                    saw_non_uninitialized = true;
-                    *is_invalid = true;
-                }
+                Err(StorageError::ControlPlaneCorrupted) => saw_non_uninitialized = true,
                 Err(err) => return Err(err),
             }
         }
-        match first_valid {
-            Some(source) => Ok((source, invalid)),
+        match choose_replica(&valid) {
+            Some(chosen) => Ok(chosen),
             None if saw_incompatible => Err(StorageError::ControlPlaneIncompatible),
             None if saw_non_uninitialized => Err(StorageError::ControlPlaneCorrupted),
             None => Err(StorageError::ControlPlaneUninitialized),
@@ -740,8 +775,10 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
 
     /// Loads the persisted private key, for the node runtime to hand to the
     /// crypto module (FR54). It reads the replica `load_control_data` reads,
-    /// with the same errors and the same best-effort repair. Not part of
-    /// `StorageTrait`, so the blockchain cannot call it (blockchain FR68).
+    /// with the same best-effort repair and the same errors but one: a stored
+    /// chain configuration that does not parse does not withhold the key
+    /// (DEC-324). Not part of `StorageTrait`, so the blockchain cannot call it
+    /// (blockchain FR68).
     ///
     /// The key is stored in plaintext: CRC32 detects bit rot only, and
     /// physical flash dumps are outside the threat model.
@@ -754,11 +791,17 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
     /// let key = storage.load_private_key()?; // handed to the crypto module
     /// ```
     pub fn load_private_key(&mut self) -> Result<[u8; PRIVATE_KEY_SIZE], StorageError> {
-        Ok(self.load_primary_control_record_and_repair()?.private_key)
+        let page = self.load_primary_page_and_repair()?;
+        let mut key = [0u8; PRIVATE_KEY_SIZE];
+        key.copy_from_slice(&page[CP_PRIVATE_KEY_OFFSET..CP_PRIVATE_KEY_OFFSET + PRIVATE_KEY_SIZE]);
+        Ok(key)
     }
 }
 
 impl<const RP2040_FLASH_SIZE: usize> StorageTrait for Rp2040Backend<RP2040_FLASH_SIZE> {
+    /// Every replica is read back. If one did not take the record, the replicas
+    /// are erased again, so no start finds the identity whose `init` failed; a
+    /// page that cannot be erased keeps what it held (DEC-685).
     fn init(
         &mut self,
         private_key: [u8; PRIVATE_KEY_SIZE],
@@ -784,8 +827,15 @@ impl<const RP2040_FLASH_SIZE: usize> StorageTrait for Rp2040Backend<RP2040_FLASH
         };
 
         for replica_index in 0..CONTROL_PLANE_COUNT {
-            self.write_control_record_to_replica(replica_index, &record)?;
+            if let Err(error) = self.write_control_record_to_replica(replica_index, &record) {
+                for index in 0..CONTROL_PLANE_COUNT {
+                    // Best effort: the write's error is the one to report.
+                    let _ = self.erase_page(self.control_plane_page_address(index));
+                }
+                return Err(error);
+            }
         }
+        self.repair_failure.set(None);
 
         Ok(())
     }
@@ -864,19 +914,9 @@ impl<const RP2040_FLASH_SIZE: usize> StorageTrait for Rp2040Backend<RP2040_FLASH
     /// repair, the same refusals in the same order, and a page that equals
     /// `serialize_control_record` of the updated record over a zeroed page.
     fn set_chain_configuration(&mut self, block: &Block) -> Result<(), StorageError> {
-        let (source, invalid) = self.classify_control_replicas()?;
+        let (source, rewrite) = self.classify_control_replicas()?;
 
-        let mut page = self.page_buffer.borrow_mut();
-        self.read_page(self.control_plane_page_address(source), &mut page)?;
-        // The classification validated an earlier read of this page; this one
-        // is validated too, so nothing unchecked is sealed under a fresh CRC.
-        let entry: &[u8; CONTROL_PLANE_ENTRY_SIZE] = page[..CONTROL_PLANE_ENTRY_SIZE]
-            .try_into()
-            .map_err(|_| StorageError::ControlPlaneCorrupted)?;
-        Self::validate_control_entry(entry)?;
-        // The record-level path rewrote pages from a zeroed buffer: past the
-        // entry (outside the CRC) a page is zero.
-        page[CONTROL_PLANE_ENTRY_SIZE..].fill(0);
+        let mut page = self.read_valid_page(source)?;
 
         let bytes = block.serialized_bytes();
         let already_set = page[CP_CHAIN_CONFIG_OFFSET] != 0;
@@ -899,17 +939,11 @@ impl<const RP2040_FLASH_SIZE: usize> StorageTrait for Rp2040Backend<RP2040_FLASH
             page[CP_CRC32_OFFSET..CP_CRC32_OFFSET + 4].copy_from_slice(&crc.to_le_bytes());
         }
 
-        // A refusal still repairs the invalid replicas with the valid page, as
+        // A refusal still repairs the bad and stale replicas with the valid page, as
         // the record-level load did before either check. On success the write
         // below covers them, so each replica is written once.
         if let Some(refusal) = refusal {
-            for (index, is_invalid) in invalid.iter().enumerate() {
-                if *is_invalid {
-                    let address = self.control_plane_page_address(index);
-                    self.erase_page(address)?;
-                    self.write_page(address, &page)?;
-                }
-            }
+            self.repair_control_replicas(&rewrite, &page);
             return Err(refusal);
         }
 
@@ -918,12 +952,18 @@ impl<const RP2040_FLASH_SIZE: usize> StorageTrait for Rp2040Backend<RP2040_FLASH
             self.erase_page(address)?;
             self.write_page(address, &page)?;
         }
+        self.repair_failure.set(None);
 
         Ok(())
     }
 
     fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError> {
-        Ok(self.load_primary_control_record_and_repair()?.data)
+        let page = self.load_primary_page_and_repair()?;
+        Self::decode_control_data(&page[..])
+    }
+
+    fn take_repair_failure(&mut self) -> Option<StorageError> {
+        self.repair_failure.take()
     }
 }
 
@@ -936,6 +976,12 @@ struct MockFlash<const SIZE: usize> {
     flip_read: core::cell::Cell<Option<(usize, usize)>>,
     #[cfg(test)]
     erases: usize,
+    /// Test seam: a worn page, by its address, and how it fails: its erase (211)
+    /// or its write (212) reports an error, or the write is lost silently
+    /// (214), or only the page's last byte is stuck (0), or neither erase nor
+    /// write changes anything, silently (215).
+    #[cfg(test)]
+    worn: Option<(u32, u16)>,
 }
 
 #[cfg(any(test, not(target_arch = "arm")))]
@@ -947,6 +993,8 @@ impl<const SIZE: usize> MockFlash<SIZE> {
             flip_read: core::cell::Cell::new(None),
             #[cfg(test)]
             erases: 0,
+            #[cfg(test)]
+            worn: None,
         }
     }
 
@@ -975,6 +1023,14 @@ impl<const SIZE: usize> MockFlash<SIZE> {
         if from_index > to_index || to_index > SIZE {
             return Err(231);
         }
+        #[cfg(test)]
+        if self.worn == Some((from, 211)) {
+            return Err(211);
+        }
+        #[cfg(test)]
+        if self.worn == Some((from, 215)) {
+            return Ok(());
+        }
         self.data[from_index..to_index].fill(0xFF);
         #[cfg(test)]
         {
@@ -989,9 +1045,19 @@ impl<const SIZE: usize> MockFlash<SIZE> {
         if to_index > SIZE {
             return Err(232);
         }
+        #[cfg(test)]
+        match self.worn {
+            Some((page, 212)) if page == from => return Err(212),
+            Some((page, 214 | 215)) if page == from => return Ok(()),
+            _ => {}
+        }
         // As NOR flash: a program only clears bits, an erase sets them.
         for (stored, byte) in self.data[from_index..to_index].iter_mut().zip(bytes) {
             *stored &= *byte;
+        }
+        #[cfg(test)]
+        if self.worn == Some((from, 0)) {
+            self.data[to_index - 1] = 1;
         }
         Ok(())
     }
@@ -1673,9 +1739,300 @@ mod tests {
         assert!(backend.read_page(replica0_addr, &mut repaired_page).is_ok());
         let mut repaired_entry = [0u8; CONTROL_PLANE_ENTRY_SIZE];
         repaired_entry.copy_from_slice(&repaired_page[..CONTROL_PLANE_ENTRY_SIZE]);
-        let repaired =
-            Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::deserialize_control_record(&repaired_entry);
-        assert!(repaired.is_ok());
+        assert!(
+            Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::validate_control_entry(&repaired_entry)
+                .is_ok()
+        );
+        assert!(backend.take_repair_failure().is_none());
+    }
+
+    /// DEC-324: a replica that cannot be repaired withholds neither the control
+    /// data nor the key, nor the answer of a refused chain-config write. The
+    /// failure is told apart, once, and the other invalid replica is repaired.
+    #[test]
+    fn a_failed_repair_withholds_nothing_and_is_told_apart() {
+        for code in [211, 212, 214] {
+            let mut backend = Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::new_for_tests(0)
+                .unwrap_or_else(|_| unreachable!());
+            let key = [7u8; PRIVATE_KEY_SIZE];
+            assert!(backend.init(key, 42, [9u8; INIT_PARAMS_SIZE]).is_ok());
+            let config = block_from_marker(55);
+            assert!(backend.set_chain_configuration(&config).is_ok());
+            assert!(backend.take_repair_failure().is_none());
+
+            type Call = fn(&mut Rp2040Backend<TEST_FLASH_ONE_BLOCK_PAGE>);
+            let calls: [Call; 3] = [
+                |b| {
+                    let data = b.load_control_data().unwrap();
+                    assert_eq!(data.own_node_id, 42);
+                    assert!(data.chain_configuration.is_some());
+                },
+                |b| assert_eq!(b.load_private_key().unwrap(), [7u8; PRIVATE_KEY_SIZE]),
+                |b| {
+                    assert!(matches!(
+                        b.set_chain_configuration(&block_from_marker(56)),
+                        Err(StorageError::ChainConfigurationAlreadySet)
+                    ))
+                },
+            ];
+            for call in calls {
+                let (worn, other) = (
+                    backend.control_plane_page_address(0),
+                    backend.control_plane_page_address(1),
+                );
+                {
+                    let mut flash = backend.flash_mock.borrow_mut();
+                    flash.data[worn + CP_OWN_NODE_ID_OFFSET] = 0;
+                    flash.data[other + CP_OWN_NODE_ID_OFFSET] = 0;
+                    flash.worn = Some((worn as u32, code));
+                }
+                call(&mut backend);
+                assert!(matches!(
+                    backend.take_repair_failure(),
+                    Some(StorageError::BackendIo { code: told }) if told == code
+                ));
+                assert!(backend.take_repair_failure().is_none());
+                assert!(backend.classify_control_replica(0).is_err());
+                assert!(backend.classify_control_replica(1).is_ok());
+            }
+
+            // The page works again: the next load repairs it.
+            backend.flash_mock.borrow_mut().worn = None;
+            assert!(backend.load_control_data().is_ok());
+            assert!(backend.take_repair_failure().is_none());
+            assert!(backend.classify_control_replica(0).is_ok());
+        }
+    }
+
+    /// Review DEC-324: a kept failure does not outlive its cause, and a fault in
+    /// the part of the page nobody reads is no failure.
+    #[test]
+    fn a_kept_repair_failure_is_gone_once_the_copy_is_good() {
+        type Heal = fn(&mut Rp2040Backend<TEST_FLASH_ONE_BLOCK_PAGE>);
+        let heals: [Heal; 3] = [
+            |b| assert!(b.load_private_key().is_ok()),
+            |b| assert!(b.set_chain_configuration(&block_from_marker(55)).is_ok()),
+            |b| {
+                assert!(
+                    b.init([2u8; PRIVATE_KEY_SIZE], 2, [0u8; INIT_PARAMS_SIZE])
+                        .is_ok()
+                )
+            },
+        ];
+        for heal in heals {
+            let mut backend = Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::new_for_tests(0)
+                .unwrap_or_else(|_| unreachable!());
+            assert!(
+                backend
+                    .init([1u8; PRIVATE_KEY_SIZE], 1, [2u8; INIT_PARAMS_SIZE])
+                    .is_ok()
+            );
+            let fail = |b: &Rp2040Backend<TEST_FLASH_ONE_BLOCK_PAGE>, how| {
+                let mut flash = b.flash_mock.borrow_mut();
+                flash.data[CP_OWN_NODE_ID_OFFSET] ^= 0xFF;
+                flash.worn = Some((0, how));
+            };
+            fail(&backend, 214);
+            assert!(backend.load_control_data().is_ok());
+            assert!(backend.classify_control_replica(0).is_err());
+            backend.flash_mock.borrow_mut().worn = None;
+            heal(&mut backend);
+            assert!(backend.classify_control_replica(0).is_ok());
+            assert!(backend.take_repair_failure().is_none());
+
+            fail(&backend, 0);
+            assert!(backend.load_control_data().is_ok());
+            assert_eq!(backend.flash_mock.borrow().data[FLASH_PAGE_SIZE - 1], 1);
+            assert!(backend.classify_control_replica(0).is_ok());
+            assert!(backend.take_repair_failure().is_none());
+        }
+    }
+
+    /// DEC-684: copies left without the configuration by a write that was cut
+    /// off are stale: every call sees the configuration and rewrites them.
+    #[test]
+    fn a_copy_without_the_configuration_is_brought_up_to_date() {
+        type Call = fn(&mut Rp2040Backend<TEST_FLASH_ONE_BLOCK_PAGE>);
+        let calls: [Call; 3] = [
+            |b| assert!(b.load_control_data().unwrap().chain_configuration.is_some()),
+            |b| assert_eq!(b.load_private_key().unwrap(), [1u8; PRIVATE_KEY_SIZE]),
+            |b| {
+                assert!(matches!(
+                    b.set_chain_configuration(&block_from_marker(56)),
+                    Err(StorageError::ChainConfigurationAlreadySet)
+                ))
+            },
+        ];
+        for call in calls {
+            // Each set of stale copies but none and all of them.
+            for stale in 1..(1usize << CONTROL_PLANE_COUNT) - 1 {
+                let mut backend = Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::new_for_tests(0)
+                    .unwrap_or_else(|_| unreachable!());
+                assert!(
+                    backend
+                        .init([1u8; PRIVATE_KEY_SIZE], 1, [2u8; INIT_PARAMS_SIZE])
+                        .is_ok()
+                );
+                let mut old = [0u8; FLASH_PAGE_SIZE];
+                old.copy_from_slice(&backend.flash_mock.borrow().data[..FLASH_PAGE_SIZE]);
+                assert!(
+                    backend
+                        .set_chain_configuration(&block_from_marker(55))
+                        .is_ok()
+                );
+                const CONTROL: usize = CONTROL_PLANE_COUNT * FLASH_PAGE_SIZE;
+                let mut want = [0u8; CONTROL];
+                want.copy_from_slice(&backend.flash_mock.borrow().data[..CONTROL]);
+                for index in (0..CONTROL_PLANE_COUNT).filter(|index| stale >> index & 1 == 1) {
+                    let at = index * FLASH_PAGE_SIZE;
+                    backend.flash_mock.borrow_mut().data[at..at + FLASH_PAGE_SIZE]
+                        .copy_from_slice(&old);
+                }
+
+                call(&mut backend);
+
+                assert!(backend.take_repair_failure().is_none());
+                assert_eq!(&backend.flash_mock.borrow().data[..CONTROL], &want[..]);
+            }
+        }
+    }
+
+    /// DEC-684: a page that silently keeps its old content does not hide the
+    /// configuration, and is told as a failed repair.
+    #[test]
+    fn a_page_stuck_without_the_configuration_is_told() {
+        let mut backend = Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::new_for_tests(0)
+            .unwrap_or_else(|_| unreachable!());
+        assert!(
+            backend
+                .init([1u8; PRIVATE_KEY_SIZE], 1, [2u8; INIT_PARAMS_SIZE])
+                .is_ok()
+        );
+        backend.flash_mock.borrow_mut().worn = Some((0, 215));
+        assert!(
+            backend
+                .set_chain_configuration(&block_from_marker(55))
+                .is_ok()
+        );
+        let loaded = backend.load_control_data().unwrap();
+        assert!(loaded.chain_configuration.is_some());
+        assert!(matches!(
+            backend.take_repair_failure(),
+            Some(StorageError::BackendIo { code: 214 })
+        ));
+    }
+
+    /// DEC-684: a copy of another identity is not newer because it holds a
+    /// configuration. `init` refuses to leave such a copy (DEC-685), so the test
+    /// puts it back by hand.
+    #[test]
+    fn a_configured_copy_of_another_identity_is_not_preferred() {
+        let mut backend = Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::new_for_tests(0)
+            .unwrap_or_else(|_| unreachable!());
+        assert!(
+            backend
+                .init([1u8; PRIVATE_KEY_SIZE], 1, [2u8; INIT_PARAMS_SIZE])
+                .is_ok()
+        );
+        assert!(
+            backend
+                .set_chain_configuration(&block_from_marker(55))
+                .is_ok()
+        );
+        let second = FLASH_PAGE_SIZE..2 * FLASH_PAGE_SIZE;
+        let old = backend.flash_mock.borrow().data[second.clone()].to_vec();
+        assert!(
+            backend
+                .init([3u8; PRIVATE_KEY_SIZE], 2, [2u8; INIT_PARAMS_SIZE])
+                .is_ok()
+        );
+        backend.flash_mock.borrow_mut().data[second].copy_from_slice(&old);
+        assert_eq!(backend.load_private_key().unwrap(), [3u8; PRIVATE_KEY_SIZE]);
+        let loaded = backend.load_control_data().unwrap();
+        assert_eq!(loaded.own_node_id, 2);
+        assert!(loaded.chain_configuration.is_none());
+    }
+
+    /// DEC-685: `init` over a configured node, with each page worn in each way,
+    /// for the same and for another identity: it answers the failure, and the
+    /// new identity stays in no copy. Only a page that cannot be erased still
+    /// holds the old one. On a good flash the next `init` succeeds.
+    #[test]
+    fn init_reports_a_page_that_did_not_take_the_identity() {
+        const CONTROL: usize = CONTROL_PLANE_COUNT * FLASH_PAGE_SIZE;
+        for key in [1u8, 3] {
+            for page in 0..CONTROL_PLANE_COUNT {
+                for (how, code) in [(211, 211), (212, 212), (214, 214), (215, 214)] {
+                    let mut backend = Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::new_for_tests(0)
+                        .unwrap_or_else(|_| unreachable!());
+                    let init = |b: &mut Rp2040Backend<TEST_FLASH_ONE_BLOCK_PAGE>, key: u8| {
+                        b.init([key; PRIVATE_KEY_SIZE], 1, [2u8; INIT_PARAMS_SIZE])
+                    };
+                    assert!(init(&mut backend, 1).is_ok());
+                    assert!(
+                        backend
+                            .set_chain_configuration(&block_from_marker(55))
+                            .is_ok()
+                    );
+                    let before = backend.flash_mock.borrow().data[..CONTROL].to_vec();
+
+                    let at = page * FLASH_PAGE_SIZE;
+                    backend.flash_mock.borrow_mut().worn = Some((at as u32, how));
+                    let answer = init(&mut backend, key);
+                    assert!(
+                        matches!(answer, Err(StorageError::BackendIo { code: c }) if c == code),
+                        "key {key}, page {page}, {how}"
+                    );
+                    for index in 0..CONTROL_PLANE_COUNT {
+                        let range = index * FLASH_PAGE_SIZE..(index + 1) * FLASH_PAGE_SIZE;
+                        let flash = backend.flash_mock.borrow();
+                        let stored = &flash.data[range.clone()];
+                        // A reported erase failure ends `init` before any write.
+                        let kept = (how == 215 && index == page) || (how == 211 && index >= page);
+                        if kept {
+                            assert_eq!(stored, &before[range]);
+                        } else {
+                            assert!(stored.iter().all(|byte| *byte == 0xFF));
+                        }
+                    }
+
+                    backend.flash_mock.borrow_mut().worn = None;
+                    assert!(init(&mut backend, 3).is_ok());
+                    assert_eq!(backend.load_private_key().unwrap(), [3u8; PRIVATE_KEY_SIZE]);
+                    let loaded = backend.load_control_data().unwrap();
+                    assert!(loaded.chain_configuration.is_none());
+                }
+            }
+        }
+    }
+
+    /// A second read of the chosen replica that differs is refused, and nothing
+    /// is written from it.
+    #[test]
+    fn a_load_refuses_a_disturbed_reread() {
+        let mut backend = Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::new_for_tests(0)
+            .unwrap_or_else(|_| unreachable!());
+        assert!(
+            backend
+                .init([1u8; PRIVATE_KEY_SIZE], 1, [2u8; INIT_PARAMS_SIZE])
+                .is_ok()
+        );
+        let erases = backend.flash_mock.borrow().erases;
+        let disturb = |b: &Rp2040Backend<TEST_FLASH_ONE_BLOCK_PAGE>| {
+            let at = Some((CONTROL_PLANE_COUNT, CP_PRIVATE_KEY_OFFSET));
+            b.flash_mock.borrow().flip_read.set(at);
+        };
+        disturb(&backend);
+        assert!(matches!(
+            backend.load_private_key(),
+            Err(StorageError::ControlPlaneCorrupted)
+        ));
+        disturb(&backend);
+        assert!(matches!(
+            backend.load_control_data(),
+            Err(StorageError::ControlPlaneCorrupted)
+        ));
+        assert_eq!(backend.flash_mock.borrow().erases, erases);
     }
 
     #[test]
@@ -1711,11 +2068,12 @@ mod tests {
         backend.flash_mock.borrow_mut().data[replica0_addr + CP_PRIVATE_KEY_OFFSET] ^= 0xFF;
 
         assert_eq!(backend.load_private_key().unwrap(), key);
-        let repaired = backend
-            .read_control_record_from_replica(0)
-            .unwrap_or_else(|_| unreachable!());
-        assert_eq!(repaired.private_key, key);
-        assert!(repaired.data.chain_configuration.is_some());
+        {
+            let repaired = backend.read_valid_page(0).unwrap();
+            let stored = &repaired[CP_PRIVATE_KEY_OFFSET..CP_PRIVATE_KEY_OFFSET + PRIVATE_KEY_SIZE];
+            assert_eq!(stored, key);
+            assert_eq!(repaired[CP_CHAIN_CONFIG_OFFSET], 55);
+        }
         let loaded = backend.load_control_data().unwrap();
         assert_eq!(loaded.own_node_id, 2);
         assert!(loaded.chain_configuration.is_some());
@@ -1802,7 +2160,8 @@ mod tests {
         ));
     }
 
-    /// `load_private_key` reports the errors `load_control_data` reports.
+    /// `load_private_key` reports the errors `load_control_data` reports, but for
+    /// a configuration that does not parse (DEC-324).
     #[test]
     fn load_private_key_reports_incompatible_and_corrupted_like_control_data() {
         let mut backend = Rp2040Backend::<TEST_FLASH_ONE_BLOCK_PAGE>::new_for_tests(0)

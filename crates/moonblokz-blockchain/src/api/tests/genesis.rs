@@ -327,13 +327,13 @@ fn walking_skeleton_genesis_success() {
     );
     assert!(
         bc.crypto.verify_signature(
-            &initial_chain_config_bytes[..],
+            &[&b"MBCFG"[..], &initial_chain_config_bytes[..]].concat(),
             &Signature::new(block_one_config.content_signature())
                 .ok()
                 .expect("the trailer is a well-formed signature"),
             bc.crypto.public_key(),
         ),
-        "FR54: node #0 signs Block #1's content region"
+        "FR54: node #0 signs the tag and Block #1's content region"
     );
     assert!(
         any_nonzero(block_one.signature()),
@@ -571,6 +571,109 @@ fn walking_skeleton_refuses_uninitialized_storage() {
         "no block reached storage either"
     );
     assert!(!bc.chain_config.is_durable_locked());
+}
+
+/// The test backend with one bad control-plane copy whose repair fails while
+/// `worn`: the loads answer, and the failure is told apart (DEC-324).
+struct WornCopy {
+    inner: MemoryBackend<{ 8 * MAX_BLOCK_SIZE + 8000 }>,
+    worn: bool,
+    failure: Option<StorageError>,
+}
+
+impl StorageTrait for WornCopy {
+    fn init(
+        &mut self,
+        private_key: [u8; PRIVATE_KEY_SIZE],
+        own_node_id: u32,
+        init_params: [u8; INIT_PARAMS_SIZE],
+    ) -> Result<(), StorageError> {
+        self.inner.init(private_key, own_node_id, init_params)
+    }
+
+    fn save_block(&mut self, idx: u32, block: &Block, flag: bool) -> Result<(), StorageError> {
+        self.inner.save_block(idx, block, flag)
+    }
+
+    fn read_block_into(
+        &self,
+        idx: u32,
+        out: &mut [u8; MAX_BLOCK_SIZE],
+    ) -> Result<bool, StorageError> {
+        self.inner.read_block_into(idx, out)
+    }
+
+    fn mark_block(&mut self, idx: u32) -> Result<(), StorageError> {
+        self.inner.mark_block(idx)
+    }
+
+    fn is_marked(&self, idx: u32) -> Result<bool, StorageError> {
+        self.inner.is_marked(idx)
+    }
+
+    fn capacity(&self) -> u32 {
+        self.inner.capacity()
+    }
+
+    fn set_chain_configuration(&mut self, block: &Block) -> Result<(), StorageError> {
+        self.inner.set_chain_configuration(block)
+    }
+
+    fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError> {
+        self.failure = self.worn.then_some(StorageError::BackendIo { code: 214 });
+        self.inner.load_control_data()
+    }
+
+    fn take_repair_failure(&mut self) -> Option<StorageError> {
+        self.failure.take()
+    }
+}
+
+/// DEC-683: with a control-plane copy that cannot be repaired genesis writes
+/// nothing, says why, and can be tried again: it runs once the copy is good.
+/// The chain borrows its storage, as on the node.
+#[test]
+fn genesis_waits_until_every_control_plane_copy_is_good() {
+    let (crypto, inner, chain_config) = test_backends();
+    let node_zero = *crypto.public_key().serialize();
+    let mut storage = WornCopy {
+        inner,
+        worn: true,
+        failure: None,
+    };
+    let mut bc_slot = core::mem::MaybeUninit::<Chain16<&mut WornCopy>>::uninit();
+    let bc = Chain16::<&mut WornCopy>::init(
+        &mut bc_slot,
+        crypto,
+        &mut storage,
+        chain_config,
+        0,
+        node_zero,
+        crate::test_seed(0),
+    );
+
+    logging::listen();
+    for _ in 0..2 {
+        assert!(matches!(
+            bc.process_genesis(1_000_000_000, &BASE_CONFIG_CONTENT),
+            Err(GenesisRejectReason::StorageRepairFailed)
+        ));
+        assert_eq!(bc.blocks.len(), 0, "no block reached the in-memory tree");
+        assert!(bc.storage.read_block(0).is_err(), "nothing was saved");
+        assert!(bc.storage.read_block(1).is_err(), "nothing was saved");
+        assert!(!bc.chain_config.is_durable_locked());
+    }
+    logging::said(
+        &["storage-error"],
+        &["ERROR storage-error slot=none op=control-write kind=backend-io:214"],
+    );
+
+    bc.storage.worn = false;
+    assert!(
+        bc.process_genesis(1_000_000_000, &BASE_CONFIG_CONTENT)
+            .is_ok()
+    );
+    assert!(bc.chain_config.is_durable_locked());
 }
 
 /// FR68 (DEC-293): genesis refuses a crypto instance whose key is not the

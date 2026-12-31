@@ -1021,7 +1021,8 @@ impl<Sink: ConfigChangeSink> ChainConfiguration<Sink> {
         &self.payload[..self.payload_len as usize]
     }
 
-    /// The retained content region: the canonical bytes node #0 signed.
+    /// The retained content region: the canonical bytes node #0 signed after
+    /// the tag `MBCFG`.
     fn retained_content(&self) -> &[u8] {
         &self.payload[..self.content_len as usize]
     }

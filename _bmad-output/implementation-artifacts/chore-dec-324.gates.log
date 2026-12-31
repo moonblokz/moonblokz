@@ -1,0 +1,63 @@
+# Chore DEC-324 — gates on the final code, 2026-12-31 (code of commit e19a105)
+
+./check.sh fmt : exit 0
+./check.sh blockchain schnorr : exit 0
+./check.sh crates schnorr : exit 0
+./check.sh device schnorr : exit 0
+./check.sh blockchain bls-min-sig : exit 0
+./check.sh crates bls-min-sig : exit 0
+./check.sh device bls-min-sig : exit 0
+./check.sh crates bls-min-pk : exit 0
+./check.sh blockchain bls-min-pk : exit 0
+./check.sh device bls-min-pk : exit 0
+./check.sh other : exit 0
+./check.sh miri : exit 0
+./check.sh library : exit 0
+python3 firmware/moonblokz-node-rp2040/tools/bench/bench.py schnorr --emulated : exit 0
+footprint schnorr : exit 0
+footprint bls-min-sig : exit 0
+footprint bls-min-pk : exit 0
+
+## Tests (passed, failed, ignored)
+bc-min-pk: 2754, 0, 2
+bc-min-sig: 2754, 0, 2
+bc-schnorr: 2754, 0, 2
+cr-bls-min-pk: 668, 0, 4
+cr-bls-min-sig: 665, 0, 4
+cr-schnorr: 667, 0, 4
+emu: 1, 0, 0
+miri: 10, 0, 0
+other: 143, 0, 0
+
+## Emulated
+[14:00:05] schnorr: main: 375 answers, emulated, 0 differ, 19 s
+[14:00:05] schnorr: evidence: 72 answers, emulated, 0 differ, 14 s
+[14:00:07] schnorr: creation: 635 answers, emulated, 0 differ, 22 s
+[14:00:07] schnorr: parity: 878 answers, emulated, 0 differ, 19 s
+
+## Deliberate faults (three parts side by side)
+unchanged: []
+old failure kept over a good pass -> ['backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good']
+init leaves the copies after a failure -> ['backend_rp2040::tests::init_reports_a_page_that_did_not_take_the_identity']
+configuration write keeps the failure -> ['backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good']
+failure not kept -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart', 'backend_rp2040::tests::a_page_stuck_without_the_configuration_is_told']
+no repair at refusal -> ['backend_rp2040::tests::chain_config_already_set_still_repairs_invalid_replicas', 'backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart', 'backend_rp2040::tests::a_copy_without_the_configuration_is_brought_up_to_date']
+read-back sees first chunk only -> ['backend_rp2040::tests::a_control_plane_of_the_2016_tier_loads_as_corrupted', 'backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart', 'backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good', 'backend_rp2040::tests::a_load_refuses_a_disturbed_reread', 'backend_rp2040::tests::chain_config_already_set_still_repairs_invalid_replicas', 'backend_rp2040::tests::a_page_stuck_without_the_configuration_is_told', 'backend_rp2040::tests::a_configured_copy_of_another_identity_is_not_preferred', 'backend_rp2040::tests::a_copy_without_the_configuration_is_brought_up_to_date', 'backend_rp2040::tests::chain_config_write_matches_the_record_level_pages', 'backend_rp2040::tests::control_plane_load_repairs_corrupted_replica', 'backend_rp2040::tests::chain_config_write_refuses_a_disturbed_reread', 'backend_rp2040::tests::control_plane_init_and_load_round_trip', 'backend_rp2040::tests::control_plane_layout_matches_pre_split_bytes', 'backend_rp2040::tests::control_plane_set_chain_configuration_is_set_once', 'backend_rp2040::tests::init_reports_a_page_that_did_not_take_the_identity', 'backend_rp2040::tests::load_private_key_reports_incompatible_and_corrupted_like_control_data', 'backend_rp2040::tests::private_key_survives_chain_configuration_and_replica_repair', 'conformance::tests::conformance_a_mark_survives_all_but_its_own_slots_save', 'conformance::tests::conformance_a_mutable_borrow_is_the_same_storage', 'conformance::tests::conformance_empty_slot_reports_block_absent', 'conformance::tests::conformance_save_read_round_trip_returns_exact_saved_block', 'conformance::tests::conformance_startup_scan_returns_typed_outcomes_for_mixed_slots', 'conformance::tests::conformance_the_slot_flag_round_trips_with_its_block', 'conformance::tests::conformance_capacity_boundary_reports_invalid_index_at_upper_bound', 'conformance::tests::conformance_invalid_index_reports_invalid_index_for_read_and_save', 'conformance::tests::conformance_private_key_is_loaded_apart_from_control_data']
+tail not zeroed -> ['backend_rp2040::tests::chain_config_already_set_still_repairs_invalid_replicas', 'backend_rp2040::tests::chain_config_write_matches_the_record_level_pages']
+first valid copy read -> ['backend_rp2040::tests::a_copy_without_the_configuration_is_brought_up_to_date', 'backend_rp2040::tests::a_page_stuck_without_the_configuration_is_told', 'backend_rp2040::tests::chain_config_already_set_still_repairs_invalid_replicas', 'backend_rp2040::tests::chain_config_write_matches_the_record_level_pages']
+unchanged: []
+init keeps the failure -> ['backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good']
+init erases only the failed copy -> ['backend_rp2040::tests::init_reports_a_page_that_did_not_take_the_identity']
+whole page compared -> ['backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good']
+failure never taken -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart', 'backend_rp2040::tests::a_page_stuck_without_the_configuration_is_told']
+write after failed erase -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+read-back ignores a difference -> ['backend_rp2040::tests::a_page_stuck_without_the_configuration_is_told', 'backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart', 'backend_rp2040::tests::init_reports_a_page_that_did_not_take_the_identity']
+stale copy not rewritten -> ['backend_rp2040::tests::a_copy_without_the_configuration_is_brought_up_to_date', 'backend_rp2040::tests::a_page_stuck_without_the_configuration_is_told', 'backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart', 'backend_rp2040::tests::init_reports_a_page_that_did_not_take_the_identity']
+unchanged: []
+init not read back -> ['backend_rp2040::tests::init_reports_a_page_that_did_not_take_the_identity']
+init hides the failure -> ['backend_rp2040::tests::init_reports_a_page_that_did_not_take_the_identity']
+failed repair withholds -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+no repair -> ['backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart', 'backend_rp2040::tests::a_kept_repair_failure_is_gone_once_the_copy_is_good', 'backend_rp2040::tests::a_copy_without_the_configuration_is_brought_up_to_date', 'backend_rp2040::tests::a_page_stuck_without_the_configuration_is_told', 'backend_rp2040::tests::control_plane_load_repairs_corrupted_replica', 'backend_rp2040::tests::private_key_survives_chain_configuration_and_replica_repair']
+no read-back -> ['backend_rp2040::tests::a_page_stuck_without_the_configuration_is_told', 'backend_rp2040::tests::a_failed_repair_withholds_nothing_and_is_told_apart']
+second read unchecked -> ['backend_rp2040::tests::a_load_refuses_a_disturbed_reread', 'backend_rp2040::tests::chain_config_write_refuses_a_disturbed_reread']
+identity ignored -> ['backend_rp2040::tests::chain_config_write_refuses_a_disturbed_reread', 'backend_rp2040::tests::a_load_refuses_a_disturbed_reread', 'backend_rp2040::tests::a_configured_copy_of_another_identity_is_not_preferred']

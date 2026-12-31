@@ -906,7 +906,7 @@ So that a node adopts a chain-config only when it is authentically node-zero-sig
 
 **Given** a chain-config block on the candidate chain
 **When** the FR7 commitment gate evaluates it
-**Then** it verifies the chain-config **content signature** against `node_zero_public_key` via the AR13 `CryptoTrait`, over the content region the Story 5.7 payload view exposes — this is an FR9 Tier-1 trust-anchor check that runs on every chain-config block irrespective of configuration state, which is precisely why the content/signature split lives in chain-types and not behind the configuration module — rejecting any config whose signature does not validate.
+**Then** it verifies the chain-config **content signature** against `node_zero_public_key` via the AR13 `CryptoTrait`, over the content region the Story 5.7 payload view exposes (since DEC-321 after the tag `"MBCFG"`) — this is an FR9 Tier-1 trust-anchor check that runs on every chain-config block irrespective of configuration state, which is precisely why the content/signature split lives in chain-types and not behind the configuration module — rejecting any config whose signature does not validate.
 
 **Given** a signature-valid chain-config in the Collecting / Processing phases
 **When** it is loaded
@@ -2093,8 +2093,8 @@ Run per DEC-119 and Epic 6 retro action 3, after Stories 12.1 / 12.2 (DEC-285). 
   - the `footprint.py` VM-mnemonic gate (DEC-327).
 - **Before Epic 8:** the 6.7 defensive-branch review (DEC-325).
 - **Before the Epic 12 radio story:**
-  - the `"MBCFG"` content-signature domain tag (DEC-321, AR-028);
-  - the rp2040 storage repair / unparseable-config fixes (DEC-324);
+  - the `"MBCFG"` content-signature domain tag (DEC-321, AR-028; built 2026-12-30);
+  - the rp2040 storage repair / unparseable-config fixes (DEC-324; built 2026-12-30);
   - the restart-latency mitigation ruling (DEC-319).
 - **Epic 12 remainder:** watchdog + `HardFault` reset + boot-loop counter (DEC-322; built in Story 12.4, DEC-431); re-genesis over a partial genesis (DEC-323).
 - **Epic 9 re-reconciliation:** O-026's release-and-re-fetch (DEC-320) gets its owner, 9.6 or 9.7.
@@ -4375,7 +4375,7 @@ The schemes still differ because their stack needs differ. These are RAM limits,
 
 > **Epic 7 retrospective, 2026-12-01 (DEC-401):** Story 12.3, the RP2040 per-block timing bench, runs after the Epic 8 epic-start pass and before Story 8.1's create-story. It takes over the per-block timing list that Epic 7 parked on the radio story and the DEC-319 restart count and ruling; the radio mapping and the `NextCall` loop stay after Story 8.4.
 
-> **Epic 7 reconciliation, 2026-11-26:** the Epic 12 remainder owns the watchdog, the resetting `HardFault` handler and a boot-loop counter (DEC-322; built in Story 12.4 at the Project Lead's request, DEC-431), and re-genesis over a partial genesis (DEC-323). Before the radio story: the `"MBCFG"` content-signature tag (DEC-321), the rp2040 storage repair fixes (DEC-324) and the full-store restart-latency ruling (DEC-319, O-048). The radio story also takes the E7-11 parse mapping (DEC-313) and AR-024's rating.
+> **Epic 7 reconciliation, 2026-11-26:** the Epic 12 remainder owns the watchdog, the resetting `HardFault` handler and a boot-loop counter (DEC-322; built in Story 12.4 at the Project Lead's request, DEC-431), and re-genesis over a partial genesis (DEC-323). Before the radio story: the `"MBCFG"` content-signature tag (DEC-321; built 2026-12-30), the rp2040 storage repair fixes (DEC-324; built 2026-12-30) and the full-store restart-latency ruling (DEC-319, O-048). The radio story also takes the E7-11 parse mapping (DEC-313) and AR-024's rating.
 
 ### Story 12.1: Node Boot Path — Control Plane, Signing-Key Handoff, Blockchain Task on Core 0 (AR12; FR68, FR59, FR54)
 

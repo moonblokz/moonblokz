@@ -257,9 +257,7 @@ mod tests {
         Block, BlockBuilder, BlockHeader, MAX_BLOCK_SIZE, NodeTransfer, PAYLOAD_TYPE_TRANSACTION,
     };
     use moonblokz_configuration::{ChainConfiguration, NoopConfigChangeSink, parameter};
-    use moonblokz_crypto::{
-        Crypto, PRIVATE_KEY_SIZE, PublicKeyTrait, SIGNATURE_SIZE, SignatureTrait,
-    };
+    use moonblokz_crypto::{Crypto, PRIVATE_KEY_SIZE, PublicKeyTrait, SIGNATURE_SIZE};
     use moonblokz_storage::backend_memory::MemoryBackend;
 
     type TestConfig = ChainConfiguration<NoopConfigChangeSink>;
@@ -362,13 +360,15 @@ mod tests {
     ];
 
     /// Frames `content` as a chain-config payload: the content region followed
-    /// by node #0's signature over it (the Story 5.7 envelope).
+    /// by node #0's signature over the tag and it (the Story 5.7 envelope).
     fn framed_config_payload(content: &[u8]) -> ([u8; CFG_PAYLOAD_BUF], usize) {
+        let mut buffer = [0u8; moonblokz_chain_types::SIGNED_CONTENT_MAX];
+        let framed =
+            moonblokz_chain_types::sign_chain_config_payload(&crypto(), content, &mut buffer)
+                .expect("fits");
         let mut payload = [0u8; CFG_PAYLOAD_BUF];
-        let payload_len = content.len() + SIGNATURE_SIZE;
-        payload[..content.len()].copy_from_slice(content);
-        payload[content.len()..payload_len].copy_from_slice(crypto().sign(content).serialize());
-        (payload, payload_len)
+        payload[..framed.len()].copy_from_slice(framed);
+        (payload, framed.len())
     }
 
     /// A configuration module, optionally already durably locked on `content`.

@@ -2,7 +2,7 @@
 
 use crate::{
     CONTROL_PLANE_COUNT, CONTROL_PLANE_VERSION, ControlPlaneData, ControlRecord, INIT_PARAMS_SIZE,
-    StorageError, StorageIndex, StorageTrait, slot_flag,
+    StorageError, StorageIndex, StorageTrait, ValidReplica, choose_replica, slot_flag,
 };
 use moonblokz_chain_types::{Block, BlockView, MAX_BLOCK_SIZE};
 use moonblokz_crypto::PRIVATE_KEY_SIZE;
@@ -198,9 +198,9 @@ impl<const STORAGE_SIZE: usize> MemoryBackend<STORAGE_SIZE> {
         out
     }
 
-    fn deserialize_record(
-        bytes: &[u8; CONTROL_PLANE_ENTRY_SIZE],
-    ) -> Result<ControlRecord, StorageError> {
+    /// The entry checks. The chain-config block is not looked at: a replica whose
+    /// checksum holds is intact, whatever this build makes of the block (DEC-324).
+    fn validate_control_entry(bytes: &[u8; CONTROL_PLANE_ENTRY_SIZE]) -> Result<(), StorageError> {
         if bytes.iter().all(|value| *value == 0) {
             return Err(StorageError::ControlPlaneUninitialized);
         }
@@ -233,10 +233,15 @@ impl<const STORAGE_SIZE: usize> MemoryBackend<STORAGE_SIZE> {
             return Err(StorageError::ControlPlaneIncompatible);
         }
 
-        let mut private_key = [0u8; PRIVATE_KEY_SIZE];
-        private_key
-            .copy_from_slice(&bytes[PRIVATE_KEY_OFFSET..PRIVATE_KEY_OFFSET + PRIVATE_KEY_SIZE]);
+        Ok(())
+    }
 
+    /// Decodes a validated entry, without the private key. A chain-config block
+    /// that this build cannot parse although its checksum holds was written by
+    /// another firmware: `ControlPlaneIncompatible`.
+    fn decode_control_data(
+        bytes: &[u8; CONTROL_PLANE_ENTRY_SIZE],
+    ) -> Result<ControlPlaneData, StorageError> {
         let mut own_node_id_bytes = [0u8; 4];
         own_node_id_bytes.copy_from_slice(&bytes[OWN_NODE_ID_OFFSET..OWN_NODE_ID_OFFSET + 4]);
         let own_node_id = u32::from_le_bytes(own_node_id_bytes);
@@ -251,80 +256,65 @@ impl<const STORAGE_SIZE: usize> MemoryBackend<STORAGE_SIZE> {
             let mut value = [0u8; MAX_BLOCK_SIZE];
             value
                 .copy_from_slice(&bytes[CHAIN_CONFIG_OFFSET..CHAIN_CONFIG_OFFSET + MAX_BLOCK_SIZE]);
-            Some(Block::from_bytes(&value).map_err(|_| StorageError::ControlPlaneCorrupted)?)
+            Some(Block::from_bytes(&value).map_err(|_| StorageError::ControlPlaneIncompatible)?)
         };
 
-        Ok(ControlRecord {
-            private_key,
-            data: ControlPlaneData {
-                own_node_id,
-                init_params,
-                chain_configuration,
-            },
+        Ok(ControlPlaneData {
+            own_node_id,
+            init_params,
+            chain_configuration,
         })
     }
 
-    fn load_primary_record_and_repair(&mut self) -> Result<ControlRecord, StorageError> {
+    /// The chosen valid replica ([`crate::choose_replica`]); the others are
+    /// rewritten from it where they are invalid or stale.
+    fn load_primary_entry_and_repair(
+        &mut self,
+    ) -> Result<[u8; CONTROL_PLANE_ENTRY_SIZE], StorageError> {
         Self::validate_control_plane_capacity()?;
 
-        let mut first_valid_index: Option<usize> = None;
-        let mut first_valid_record: Option<ControlRecord> = None;
-        let mut invalid_indexes = [usize::MAX; CONTROL_PLANE_COUNT];
-        let mut invalid_len = 0usize;
-        let mut saw_non_zero = false;
+        let mut valid = [None; CONTROL_PLANE_COUNT];
+        let mut saw_non_uninitialized = false;
         let mut saw_incompatible = false;
-        let mut saw_corrupted = false;
-
-        for index in 0..CONTROL_PLANE_COUNT {
+        for (index, replica) in valid.iter_mut().enumerate() {
             let entry = self.read_control_plane_entry(index);
-            if entry.iter().any(|value| *value != 0) {
-                saw_non_zero = true;
-            }
-
-            match Self::deserialize_record(&entry) {
-                Ok(record) => {
-                    if first_valid_index.is_none() {
-                        first_valid_index = Some(index);
-                        first_valid_record = Some(record);
-                    }
+            match Self::validate_control_entry(&entry) {
+                Ok(()) => {
+                    *replica = Some(ValidReplica {
+                        identity: Self::crc32(&entry[..CHAIN_CONFIG_OFFSET]),
+                        configured: entry[CHAIN_CONFIG_OFFSET] != 0,
+                    });
                 }
-                Err(err) => {
-                    if matches!(err, StorageError::ControlPlaneIncompatible) {
-                        saw_incompatible = true;
-                    }
-                    if matches!(err, StorageError::ControlPlaneCorrupted) {
-                        saw_corrupted = true;
-                    }
-                    invalid_indexes[invalid_len] = index;
-                    invalid_len += 1;
+                Err(error) => {
+                    saw_non_uninitialized |=
+                        !matches!(error, StorageError::ControlPlaneUninitialized);
+                    saw_incompatible |= matches!(error, StorageError::ControlPlaneIncompatible);
                 }
             }
         }
 
-        let record = match first_valid_record {
-            Some(value) => value,
-            None => {
-                if !saw_non_zero {
-                    return Err(StorageError::ControlPlaneUninitialized);
-                }
-                if saw_incompatible {
-                    return Err(StorageError::ControlPlaneIncompatible);
-                }
-                if saw_corrupted {
-                    return Err(StorageError::ControlPlaneCorrupted);
-                }
-                return Err(StorageError::ControlPlaneCorrupted);
-            }
+        let Some((source, rewrite)) = choose_replica(&valid) else {
+            return Err(if saw_incompatible {
+                StorageError::ControlPlaneIncompatible
+            } else if saw_non_uninitialized {
+                StorageError::ControlPlaneCorrupted
+            } else {
+                StorageError::ControlPlaneUninitialized
+            });
         };
-
-        let encoded = Self::serialize_record(&record);
-        for &target in invalid_indexes.iter().take(invalid_len) {
-            if Some(target) != first_valid_index {
-                self.write_control_plane_entry(target, &encoded);
+        let entry = self.read_control_plane_entry(source);
+        for (index, is_rewritten) in rewrite.iter().enumerate() {
+            if *is_rewritten {
+                self.write_control_plane_entry(index, &entry);
             }
         }
+        Ok(entry)
+    }
 
-        Ok(record)
+    fn private_key_of(entry: &[u8; CONTROL_PLANE_ENTRY_SIZE]) -> [u8; PRIVATE_KEY_SIZE] {
+        let mut key = [0u8; PRIVATE_KEY_SIZE];
+        key.copy_from_slice(&entry[PRIVATE_KEY_OFFSET..PRIVATE_KEY_OFFSET + PRIVATE_KEY_SIZE]);
+        key
     }
 
     fn write_record_to_all_replicas(&mut self, record: &ControlRecord) -> Result<(), StorageError> {
@@ -338,8 +328,10 @@ impl<const STORAGE_SIZE: usize> MemoryBackend<STORAGE_SIZE> {
 
     /// Loads the persisted private key, for the node runtime to hand to the
     /// crypto module (FR54). It reads the replica `load_control_data` reads,
-    /// with the same errors and the same best-effort repair. Not part of
-    /// `StorageTrait`, so the blockchain cannot call it (blockchain FR68).
+    /// with the same best-effort repair and the same errors but one: a stored
+    /// chain configuration that does not parse does not withhold the key
+    /// (DEC-324). Not part of `StorageTrait`, so the blockchain cannot call it
+    /// (blockchain FR68).
     ///
     /// The key is stored in plaintext: CRC32 detects bit rot only, and
     /// physical flash dumps are outside the threat model.
@@ -356,7 +348,7 @@ impl<const STORAGE_SIZE: usize> MemoryBackend<STORAGE_SIZE> {
     /// assert!(matches!(storage.load_private_key(), Ok(loaded) if loaded == key));
     /// ```
     pub fn load_private_key(&mut self) -> Result<[u8; PRIVATE_KEY_SIZE], StorageError> {
-        Ok(self.load_primary_record_and_repair()?.private_key)
+        Ok(Self::private_key_of(&self.load_primary_entry_and_repair()?))
     }
 }
 
@@ -436,7 +428,11 @@ impl<const STORAGE_SIZE: usize> StorageTrait for MemoryBackend<STORAGE_SIZE> {
     }
 
     fn set_chain_configuration(&mut self, block: &Block) -> Result<(), StorageError> {
-        let mut record = self.load_primary_record_and_repair()?;
+        let entry = self.load_primary_entry_and_repair()?;
+        let mut record = ControlRecord {
+            private_key: Self::private_key_of(&entry),
+            data: Self::decode_control_data(&entry)?,
+        };
         if record.data.chain_configuration.is_some() {
             return Err(StorageError::ChainConfigurationAlreadySet);
         }
@@ -451,7 +447,7 @@ impl<const STORAGE_SIZE: usize> StorageTrait for MemoryBackend<STORAGE_SIZE> {
     }
 
     fn load_control_data(&mut self) -> Result<ControlPlaneData, StorageError> {
-        Ok(self.load_primary_record_and_repair()?.data)
+        Self::decode_control_data(&self.load_primary_entry_and_repair()?)
     }
 }
 
@@ -631,12 +627,10 @@ mod tests {
         backend.write_control_plane_entry(0, &replica);
 
         assert_eq!(backend.load_private_key().unwrap(), key);
-        let repaired = MemoryBackend::<TEST_STORAGE_SIZE_2_SLOTS>::deserialize_record(
-            &backend.read_control_plane_entry(0),
-        )
-        .unwrap_or_else(|_| unreachable!());
-        assert_eq!(repaired.private_key, key);
-        assert!(repaired.data.chain_configuration.is_some());
+        assert_eq!(
+            backend.read_control_plane_entry(0),
+            backend.read_control_plane_entry(1)
+        );
         let loaded = backend.load_control_data().unwrap();
         assert_eq!(loaded.own_node_id, TEST_NODE_ID);
         assert!(loaded.chain_configuration.is_some());
@@ -709,6 +703,37 @@ mod tests {
         assert!(loaded.chain_configuration.is_some());
     }
 
+    /// DEC-684, as on the rp2040 backend: a copy without the configuration is
+    /// stale; a configured copy of another identity is not preferred.
+    #[test]
+    fn a_copy_without_the_configuration_is_brought_up_to_date() {
+        for stale in 1..(1usize << CONTROL_PLANE_COUNT) - 1 {
+            let mut backend = initialized_backend::<TEST_STORAGE_SIZE_2_SLOTS>();
+            let old = backend.read_control_plane_entry(0);
+            let config = block_from_len_and_marker(HEADER_SIZE, 3);
+            assert!(backend.set_chain_configuration(&config).is_ok());
+            let new = backend.read_control_plane_entry(0);
+            for index in (0..CONTROL_PLANE_COUNT).filter(|index| stale >> index & 1 == 1) {
+                backend.write_control_plane_entry(index, &old);
+            }
+            let loaded = backend.load_control_data().unwrap();
+            assert!(loaded.chain_configuration.is_some());
+            for index in 0..CONTROL_PLANE_COUNT {
+                assert_eq!(backend.read_control_plane_entry(index), new);
+            }
+
+            assert!(
+                backend
+                    .init([3u8; PRIVATE_KEY_SIZE], 2, TEST_INIT_PARAMS)
+                    .is_ok()
+            );
+            backend.write_control_plane_entry(1, &new);
+            assert_eq!(backend.load_private_key().unwrap(), [3u8; PRIVATE_KEY_SIZE]);
+            let loaded = backend.load_control_data().unwrap();
+            assert!(loaded.chain_configuration.is_none());
+        }
+    }
+
     #[test]
     fn load_repairs_corrupted_control_plane_replica() {
         let mut backend = initialized_backend::<TEST_STORAGE_SIZE_2_SLOTS>();
@@ -718,10 +743,10 @@ mod tests {
 
         let loaded = backend.load_control_data();
         assert!(loaded.is_ok());
-        let repaired = MemoryBackend::<TEST_STORAGE_SIZE_2_SLOTS>::deserialize_record(
-            &backend.read_control_plane_entry(1),
+        assert_eq!(
+            backend.read_control_plane_entry(1),
+            backend.read_control_plane_entry(0)
         );
-        assert!(repaired.is_ok());
     }
 
     #[test]

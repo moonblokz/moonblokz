@@ -690,11 +690,11 @@ The move changed no code; these were seen during it and left as they are (Story 
 
 ## Deferred from: code review of 6-9-signing-key-boundary-storage-control-plane-split (2026-11-19)
 
-- **An rp2040 repair-write failure withholds the control plane and the key.**
+- [RESOLVED 2026-12-31, `chore-dec-324.md`] **An rp2040 repair-write failure withholds the control plane and the key.**
   - `load_primary_control_record_and_repair` returns the error of a failed erase / write on a stale replica, even after a valid replica was read.
   - So `load_control_data` / `load_private_key` answer `BackendIo` instead of the valid record.
   - **[Owner chore-dec-324 — Epic 9 reconciliation, 2026-12-19]** Pre-existing (the same before 6.9). Owner: none yet; candidate for a storage robustness story.
-- **A stored chain-config block that no longer parses hides the key.**
+- [RESOLVED 2026-12-31, `chore-dec-324.md`] **A stored chain-config block that no longer parses hides the key.** (Known remainder, accepted 2026-12-30: `load_control_data` still fails for such a block, so the firmware does not start with it; the case cannot occur today.)
   - `deserialize_*` decodes the chain-config block with `Block::from_bytes` after the CRC check. If chain-types validation ever rejects a persisted block, every replica is `ControlPlaneCorrupted`, and `load_private_key` fails with it, so the node can only re-initialize.
   - **[Owner chore-dec-324 — Epic 9 reconciliation, 2026-12-19]** Pre-existing in effect (before 6.9 the key came through the same call). Owner: none yet.
 - **Key bytes in the `load_control_data` caller's frame.**
@@ -842,7 +842,7 @@ DEC-119 and Epic 6 retro action 3. Every item recorded after the Epic 6 table (l
 | **7-byte empty complex transaction** (557) | **Ratified, DEC-308:** 7.1 refuses it at Tier 1; 7.3 reuses the predicate at intake | Defer to 9.5 |
 | **65536-tier suite** (558, 622) | Won't-do until O-038 (a high-bandwidth build is targeted); the gate stays `cargo build --lib --tests` | Shrinking the suite's fixtures for a tier nothing ships |
 | **rp2040 repair-write failure** (691), with the unparseable stored chain-config hiding the key (695) | **Ratified 2026-11-26, DEC-324:** storage chore — return the valid record and report the repair failure separately (ST-FR18 / NFR12); before the Epic 12 radio story; 695 in the same PR | Leaving it to the radio story (the boot path is not that story's scope) |
-| **90 B twin preimage parses as chain-config content** (723): node #0 signs both with one key and no domain tag | **Ratified 2026-11-26, DEC-321 / AR-028:** the content signature covers `"MBCFG" ‖ content`; a chain-types / configuration / `config-encoder` chore before the Epic 12 radio story, because it is a wire change. Not reachable before sequence ≈ 5.6 M, but it is a cross-protocol signature class | Accepting it unrated |
+| **[BUILT 2026-12-30, `chore-dec-321.md`] 90 B twin preimage parses as chain-config content** (723): node #0 signs both with one key and no domain tag | **Ratified 2026-11-26, DEC-321 / AR-028:** the content signature covers `"MBCFG" ‖ content`; a chain-types / configuration / `config-encoder` chore before the Epic 12 radio story, because it is a wire change. Not reachable before sequence ≈ 5.6 M, but it is a cross-protocol signature class | Accepting it unrated |
 | **M32** — the "returned" half of the twin `A`-at-`P` correction is untested (738) [MOOT 2026-12-15 — Story 8.7 / DEC-503] | 9.3, the first story whose fixtures carry both replay kinds (re-check at the Epic 9 pass whether 9.2 suffices) | — |
 | **AR-019** | Already rated Low, accepted by DEC-191 — close | — |
 | **AR-023** (unverified off-chain support relay; not rated; accepted DEC-232) with **AR-007** (586, 596, 597) | **Ratified 2026-11-26, DEC-328:** Low; the airtime figure is confirmed in 11.5's simulator run with AR-007's | Leaving it unrated |
@@ -1260,3 +1260,8 @@ DEC-119; DEC-402 (Epic 7 retro) deferred the file-wide "Owner: none" triage to t
 ## Deferred from: code review of story-11.8 (2026-12-30)
 
 - RD2, accepted residual: a transient I/O error on a key read loses a support for the own approval (it enters the dedupe cache), leaves a sibling block unsupported by this node, and stops creation until the next call. Not expected on the RP2040; look at it again with the storage of the ESP32-S3 (Owner: Story 14.3, with the other storage-fault items, DEC-623).
+
+## Deferred from: code review of chore-dec-324 (2026-12-31)
+
+- **[Owner: 12.7, genesis recovery (DEC-323)] A genesis cut off between block #1 and the configuration.** DEC-323 names a store with block #0 only. A power loss a moment later leaves both blocks and no configuration in the control plane; 12.7 checks what the restart does with it. By code reading, not tried.
+- **[Owner: Story 14.3, with the other storage-fault items (DEC-623)] The write of the configuration can erase the only good copy.** Accepted residual (Project Lead, 2026-12-31). `set_chain_configuration` rewrites the copies in order. If copy 1 is the only good one, the other two cannot be repaired, and the power fails while copy 1 is written, key, node number and configuration are lost. Older than this chore. Genesis is safe (DEC-683); a joining node that takes the configuration from the network is not. Tried on the simulated flash.

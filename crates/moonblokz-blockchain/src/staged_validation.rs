@@ -33,8 +33,8 @@
 
 use moonblokz_chain_types::{
     ApprovalView, BlockView, ComplexTransactionView, PAYLOAD_TYPE_APPROVAL, PAYLOAD_TYPE_BALANCE,
-    PAYLOAD_TYPE_CHAIN_CONFIG, PAYLOAD_TYPE_TRANSACTION, PAYLOAD_TYPE_TWIN_FACT, TransactionView,
-    TwinFactView,
+    PAYLOAD_TYPE_CHAIN_CONFIG, PAYLOAD_TYPE_TRANSACTION, PAYLOAD_TYPE_TWIN_FACT,
+    SIGNED_CONTENT_MAX, TransactionView, TwinFactView,
 };
 use moonblokz_configuration::ChainConfigError;
 use moonblokz_crypto::{
@@ -663,15 +663,14 @@ fn tier1_balance_block(
     Ok(())
 }
 
-/// FR69 (iii) / FR7 chain-config content-signature verification — **DEFERRED**.
-///
 /// FR7 / FR69 (iii) chain-config content-signature gate (Story 5.9).
 ///
-/// Verifies the envelope's content signature over the **content region** against
-/// `node_zero_public_key`, the FR69 trust anchor. Two properties make this the
+/// Verifies the envelope's content signature over the tag `"MBCFG"` and the
+/// **content region** (DEC-321) against `node_zero_public_key`, the FR69 trust
+/// anchor. The tag keeps node #0's block signatures from passing here. Two properties make this the
 /// whole of FR7's "canonical bytes" requirement:
 ///
-/// - The preimage is the envelope view's `content()` — the *unmodified
+/// - After the tag, the preimage is the envelope view's `content()` — the *unmodified
 ///   wire bytes* of the region, never a re-serialization. So the bytes verified
 ///   here are byte-for-byte the bytes node #0 signed, and FR7's replay
 ///   byte-identity (FR49) holds trivially rather than by a canonicalization rule
@@ -688,17 +687,24 @@ fn tier1_balance_block(
 /// no signature to test in the first place.
 ///
 /// The FR6 block-creator signature requirement is independent of this check and
-/// unchanged: a chain-config block carries node #0's signature over the content
+/// unchanged: a chain-config block carries node #0's signature over tag and content
 /// *and* its creator's signature over the block.
+///
+/// Out of line: the copy of the content lives in this frame.
+#[inline(never)]
 pub(crate) fn tier1_chain_config_block<C: CryptoTrait>(
     block: &BlockView,
     node_zero_public_key: &[u8; PUBLIC_KEY_SIZE],
     crypto: &C,
 ) -> Result<(), Tier1Failure> {
     let view = block.chain_config().ok_or(Tier1Failure::MalformedPayload)?;
+    let mut buffer = [0u8; SIGNED_CONTENT_MAX];
+    let signed = view
+        .signed_content(&mut buffer)
+        .ok_or(Tier1Failure::MalformedPayload)?;
     if !verify_signature_bytes(
         crypto,
-        view.content(),
+        signed,
         view.content_signature(),
         node_zero_public_key,
     ) {
@@ -1074,20 +1080,65 @@ mod tests {
     const EMPTY_CONFIG_CONTENT: [u8; 2] = [0, 0];
 
     /// Frames `content` as a chain-config block payload — the content region
-    /// followed by `signer`'s signature over exactly those bytes — and builds a
+    /// followed by `signer`'s signature over the tag and those bytes — and builds a
     /// `payload_type=3` block around it.
     fn chain_config_block(seq: u32, content: &[u8], signer: &Crypto) -> Block {
-        let mut payload = [0u8; MAX_PAYLOAD_SIZE];
-        let end = content.len() + SIGNATURE_SIZE;
-        payload[..content.len()].copy_from_slice(content);
-        payload[content.len()..end].copy_from_slice(signer.sign(content).serialize());
+        let mut buffer = [0u8; SIGNED_CONTENT_MAX];
+        let payload =
+            moonblokz_chain_types::sign_chain_config_payload(signer, content, &mut buffer)
+                .expect("fits");
         let mut b = BlockBuilder::new().header(header(seq, PAYLOAD_TYPE_CHAIN_CONFIG));
-        b.set_chain_config_payload(&payload[..end])
+        b.set_chain_config_payload(payload)
             .ok()
             .expect("payload fits");
         b.build_signed(signer)
             .ok()
             .expect("chain-config block builds")
+    }
+
+    /// DEC-321: a signature of node #0 over the bare content, which is what its
+    /// signature over a block preimage that parses as content would be, is no
+    /// content signature. The preimage is a real one, at sequence 86·2^16 + 2^8: its
+    /// bytes read as one entry with an 86-byte value.
+    #[test]
+    fn a_block_signature_of_node_zero_is_no_content_signature() {
+        let c = crypto(1);
+        let mut h = header((86 << 16) | (1 << 8), PAYLOAD_TYPE_TRANSACTION);
+        h.previous_hash = [7; 32];
+        let block = BlockBuilder::new()
+            .header(h)
+            .build_signed(&c)
+            .ok()
+            .expect("block builds");
+        let preimage = block.view().signing_preimage();
+        let preimage = &preimage[..];
+        let mut payload = [0u8; MAX_PAYLOAD_SIZE];
+        let end = preimage.len() + SIGNATURE_SIZE;
+        payload[..preimage.len()].copy_from_slice(preimage);
+        payload[preimage.len()..end].copy_from_slice(block.view().signature());
+        let mut b = BlockBuilder::new().header(header(5, PAYLOAD_TYPE_CHAIN_CONFIG));
+        b.set_chain_config_payload(&payload[..end])
+            .ok()
+            .expect("payload fits");
+        let forged = b.build_signed(&c).ok().expect("block builds");
+        assert_eq!(
+            forged
+                .view()
+                .chain_config()
+                .expect("parses as content")
+                .count(),
+            1
+        );
+        assert!(verify_signature_bytes(
+            &c,
+            preimage,
+            block.view().signature(),
+            &pubkey_bytes(&c)
+        ));
+        assert_eq!(
+            tier1_chain_config_block(&forged.view(), &pubkey_bytes(&c), &c),
+            Err(Tier1Failure::ChainConfigContentSignatureInvalid)
+        );
     }
 
     #[test]
@@ -1128,10 +1179,10 @@ mod tests {
 
     #[test]
     fn tier1_rejects_chain_config_with_tampered_content() {
-        // The signature is over the content region, so a single flipped content
+        // The signature is over the tag and the content region, so a single flipped content
         // byte invalidates it — this is what makes FR7's "canonical bytes"
-        // requirement hold without a canonicalization rule: the verified preimage
-        // *is* the wire bytes.
+        // requirement hold without a canonicalization rule: after the tag the
+        // verified preimage *is* the wire bytes.
         let c = crypto(1);
         let block = chain_config_block(5, &EMPTY_CONFIG_CONTENT, &c);
         let mut bytes = [0u8; HEADER_SIZE + 2 + SIGNATURE_SIZE];

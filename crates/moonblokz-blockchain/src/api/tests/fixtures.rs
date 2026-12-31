@@ -401,8 +401,8 @@ pub(super) fn w6_config_anchor_block(seq: u32, prev: [u8; 32]) -> Block {
 }
 
 /// A chain-config block at `seq`, chained to `prev`, carrying whatever
-/// content `payload_builder` has framed, signed by node #0 over exactly that
-/// content region.
+/// content `payload_builder` has framed, signed by node #0 over the tag
+/// and that content region.
 ///
 /// Takes the builder by `&mut` because `build_signed` returns a slice of the
 /// builder's own buffer; the caller owns the builder so the borrow outlives

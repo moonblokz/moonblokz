@@ -22,8 +22,8 @@ use moonblokz_chain_types::{
     ComplexTransactionView, HASH_SIZE, HEADER_SIZE, MAX_BLOCK_SIZE, MAX_PAYLOAD_SIZE,
     MAX_TRANSACTION_SIZE, NODE_INFO_SIZE, NodeTransfer, PAYLOAD_TYPE_APPROVAL,
     PAYLOAD_TYPE_BALANCE, PAYLOAD_TYPE_CHAIN_CONFIG, PAYLOAD_TYPE_TRANSACTION,
-    PAYLOAD_TYPE_TWIN_FACT, REGISTRATION_SIZE, Registration, TransactionView, TwinFactView,
-    UTXO_OUTPUT_SIZE,
+    PAYLOAD_TYPE_TWIN_FACT, REGISTRATION_SIZE, Registration, SIGNED_CONTENT_MAX, TransactionView,
+    TwinFactView, UTXO_OUTPUT_SIZE, sign_chain_config_payload,
 };
 use moonblokz_configuration::{
     BuildLimits, ChainConfigTrait, ChainInfoSource, chain_info, clean_slot_spacing,
@@ -32,7 +32,7 @@ use moonblokz_configuration::{
 use moonblokz_crypto::{
     AggregatedSignature, AggregatedSignatureTrait, CryptoTrait, MAX_AGGREGATED_SIGNATURES,
     MULTI_SIGNATURE_SIZE, MultiSignature, MultiSignatureTrait, PUBLIC_KEY_SIZE, PublicKey,
-    PublicKeyTrait, SIGNATURE_SIZE, SignatureTrait,
+    PublicKeyTrait, SIGNATURE_SIZE,
 };
 use moonblokz_mempool::{AddResult, Mempool};
 use moonblokz_storage::{StorageError, StorageTrait};

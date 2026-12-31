@@ -184,7 +184,7 @@ by node #0.
 |---|---|---|
 | `config_value_count` | `u16` | Number of override entries. Bounded by the protocol, not the block: duplicate identifiers are refused, so at most 126 entries. |
 | `config_values` | `count × entry` | The entries, back-to-back with no padding. |
-| `content_signature` | `[u8; SIGNATURE_SIZE]` | Node #0's signature over the content region. |
+| `content_signature` | `[u8; SIGNATURE_SIZE]` | Node #0's signature over the ASCII tag `MBCFG` followed by the content region (the first two fields). The tag is not in the payload. |
 
 **Per entry:**
 
@@ -195,7 +195,7 @@ by node #0.
 | `value` | `value_length` bytes | Literal value (little-endian scalars, arrays verbatim) or bytecode program. |
 
 The **content region** is `config_value_count` plus every entry —
-`payload[..content_end]` — and is the canonical byte sequence node #0 signs.
+`payload[..content_end]` — and is the canonical byte sequence node #0 signs, after the tag `MBCFG`.
 `content_end` is *derived* by walking the entries, never read from a fixed
 offset; that is what makes truncation and trailing padding detectable.
 

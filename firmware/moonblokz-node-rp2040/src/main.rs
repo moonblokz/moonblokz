@@ -354,7 +354,16 @@ fn load_identity(storage: &mut NodeStorage) -> Result<(u32, Crypto, [u8; 32]), b
     };
     // The console writes it in front of every line from here on (DEC-626).
     rp_usb_console::set_log_prefix(format_args!("[{}] ", own_node_id));
-    let key = match storage.load_private_key() {
+    let key = storage.load_private_key();
+    // Told also when the key cannot be read. Both loads try the repair, so this
+    // is what the last one left (DEC-324).
+    if let Some(StorageError::BackendIo { code }) = storage.take_repair_failure() {
+        log::warn!(
+            "A copy of the node's identity could not be repaired (BackendIo {}): the flash may be wearing out",
+            code
+        );
+    }
+    let key = match key {
         Ok(key) => key,
         Err(error) => {
             log_storage_error("Signing key unreadable", &error);

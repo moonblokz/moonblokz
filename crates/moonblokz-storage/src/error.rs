@@ -19,7 +19,8 @@ pub enum StorageError {
     ChainConfigurationAlreadySet,
     /// Control-plane data failed CRC or structural validation.
     ControlPlaneCorrupted,
-    /// Persisted control-plane constants are incompatible with current binary constants.
+    /// Persisted control-plane constants are incompatible with current binary constants,
+    /// or the intact stored chain configuration does not parse in this binary.
     ControlPlaneIncompatible,
     /// Backend configuration is invalid for required flash geometry constraints.
     InvalidConfiguration,
@@ -33,6 +34,7 @@ pub enum StorageError {
     /// - `211`: RP2040 flash page erase failed.
     /// - `212`: RP2040 flash page write failed.
     /// - `213`: RP2040 save path reached an unreachable backend branch.
+    /// - `214`: an RP2040 control-plane entry written by `init` or a repair reads back differently.
     /// - `220`: RP2040 flash page read failed during retrieve path.
     ///
     /// Test-only codes (RP2040 mock flash):

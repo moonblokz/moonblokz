@@ -198,8 +198,8 @@ Both backends use `CONTROL_PLANE_COUNT = 3` replicated control-plane records.
 Conceptually, this means the current crate treats control-plane durability as a first-class concern. But the current code goes further than simple fallback:
 
 - it scans replicas in deterministic order,
-- accepts the first valid record,
-- and performs best-effort repair of invalid replicas by rewriting them from the first valid record.
+- accepts the first valid record, or the first of the same identity that holds the chain configuration when that one does not,
+- and performs best-effort repair of invalid and stale replicas by rewriting them from it.
 
 So the control-plane model is not only “keep backups.” It is **read-valid-first, then repair**.
 
@@ -305,7 +305,7 @@ That distinction matters because it explains why the RP2040 backend can detect c
 The current code makes `init(...)` strongly destructive.
 
 - Memory backend: fills the entire byte array with zeroes before writing the initial control-plane record.
-- RP2040 backend: erases every page from the configured storage start to the end of the reserved flash region before writing control-plane replicas.
+- RP2040 backend: erases every page from the configured storage start to the end of the reserved flash region before writing control-plane replicas. It reads each replica back; if one did not take the record, it erases them all again and returns an error (DEC-685).
 
 Conceptually, `init()` is therefore not an incremental setup call. It is a **reset-and-reseed operation** that establishes a clean storage state.
 
