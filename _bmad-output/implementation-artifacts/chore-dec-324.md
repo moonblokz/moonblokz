@@ -1,6 +1,6 @@
 # Chore DEC-324: a failed repair no longer hides the node's identity
 
-**Date:** 2026-12-30. **Status:** built and reviewed, patches in; RD1 and RD2 decided and built (DEC-683, DEC-684); RD3 and RD4 accepted; a further independent review of RD1 and RD2: RD5 built (DEC-685), RD6 accepted; gates running. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
+**Date:** 2026-12-30. **Status:** built and reviewed, patches in; RD1 and RD2 decided and built (DEC-683, DEC-684); RD3 and RD4 accepted; a further independent review of RD1 and RD2: RD5 built (DEC-685), RD6 accepted; all gates green on the final code; waiting for the Project Lead to read the review page. Branch `chore-dec-324-storage-repair`, on top of DEC-321.
 
 ## What changed
 
@@ -47,13 +47,13 @@ The four cases of a configuration that does not parse cannot occur today: a firs
 
 - Storage tests, `schnorr`: rp2040 54 passed, memory 32 passed (doctests besides); clippy clean.
 - **Deliberate faults, 25 of 25 found (15 in the rp2040 backend, 3 for RD1, 3 for RD2, 4 for RD5):** a failed repair ends the pass; the failure not kept; never taken; kept over a later good pass, over `init`, over a configuration write; no repair at a load; none at a refusal; write after a failed erase; no read-back; only the first piece read back; a difference ignored; the whole page compared; the second read of the source unchecked; the rest of the page not zeroed; genesis that ignores the failure; a borrowed storage that does not pass it on; a backend that does not answer it; the first valid copy read whatever it holds; a stale copy not rewritten; the identity not compared; `init` that does not read back, hides the failure, leaves the copies after it, or erases only some of them.
-- **Gates** (log: `chore-dec-324.gates.log`): `check.sh` `fmt`, `other`, `miri`, `library`, and `crates`, `blockchain`, `device` in the three schemes, all exit 0. Blockchain 1 376 passed, 1 ignored, for each scheme, with logging off and on. Not run: `simulator` (it does not link these crates).
+- **Gates** (log: `chore-dec-324.gates.log`): `check.sh` `fmt`, `other`, `miri`, `library`, and `crates`, `blockchain`, `device` in the three schemes, all exit 0. Blockchain 1 377 passed, 1 ignored, for each scheme, with logging off and on. Not run: `simulator` (it does not link these crates).
 - **Emulated:** `schnorr`, 1 960 answers, 0 differ. The BLS schemes were not emulated.
 - **Not run on a board.**
 
 | Size (`reviews/chore-dec-324-after/`), against DEC-321 | Schnorr | bls-min-sig | bls-min-pk |
 |---|---:|---:|---:|
-| Flash with / without logging | +240 / +304 B | +232 / +264 B | +232 / +256 B |
+| Flash with / without logging | +552 / +616 B | +576 / +600 B | +544 / +560 B |
 | Static RAM | +8 B | +8 B | +8 B |
 | Stack peak with / without logging | 0 / −516 B | 0 / 0 | 0 / 0 |
 | Margin of the gate | 31 713 B | 8 766 B | 5 000 B (−8 each) |

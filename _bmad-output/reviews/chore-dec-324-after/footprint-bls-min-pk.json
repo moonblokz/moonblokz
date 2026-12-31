@@ -1,6 +1,6 @@
 {
   "node": {
-    "flash": 293824,
+    "flash": 294136,
     "ram_static": 101264,
     "core1_stack": 8192,
     "links_blockchain": true,
@@ -10,7 +10,7 @@
     "vm_mnemonics": []
   },
   "node_without_logging": {
-    "flash": 249844,
+    "flash": 250148,
     "ram_static": 101088,
     "chain_pool": 83432,
     "peak": 57840,
@@ -57,7 +57,7 @@
     "max_nodes_fit": 763
   },
   "estimate": {
-    "flash": 293824,
+    "flash": 294136,
     "ram_other": 93072,
     "stack_reserved": 8192,
     "stack_peak": 58008,
