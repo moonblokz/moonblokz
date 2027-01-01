@@ -406,7 +406,7 @@ The current codebase contains three backend implementations:
    - if busy, receive for `300 ms + random(0..200 ms)` and retry,
    - if clear, transmit packet.
 
-The device also receives during that pause (DEC-688); received packets go to the RX queue as usual and do not extend it. A packet still arriving when the pause ends is lost. A full packet takes about 340 ms on the air at SF7 and 125 kHz, so only one that starts early in the pause gets through, and at SF8 and above only shorter ones do. That reception works on hardware is shown in Story 12.12. A device that was never initialized stays silent and lets the other tasks run.
+The device also receives during that pause (DEC-688); received packets go to the RX queue as usual and do not extend it. A packet still arriving when the pause ends is lost. A full packet takes about 340 ms on the air at SF7 and 125 kHz, so only one that starts early in the pause gets through, and at SF8 and above only shorter ones do. Story 12.12 changes this: a packet that has begun is then received to its end, once for each pause (DEC-691). That reception works on hardware is shown there too. A device that was never initialized stays silent and lets the other tasks run.
 
 ## E6. CAD timeout workaround
 

@@ -4575,6 +4575,8 @@ Scope: a distinct USB serial number per board (`rp-usb-console` reports the same
 
 *(From Story 12.16, DEC-688.)* Shows on two boards that a packet sent while the other node waits for a clear channel is received.
 
+*(From Story 12.16, DEC-691.)* Builds: when the pause after a busy channel ends while a packet is arriving, the device waits for the end of that one packet. Needs the chip's signal for the start of a packet. Shown on two boards with a full packet of 215 B.
+
 ### Story 12.13: Node View in the Simulator
 
 *(Added 2026-12-24, DEC-612; the ACs are settled at its create-story.)*

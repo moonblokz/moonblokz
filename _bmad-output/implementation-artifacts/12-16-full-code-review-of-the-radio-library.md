@@ -107,7 +107,7 @@ How it is built: the random part is drawn once per message, not again at each re
 
 **RATIFIED (a)** — Project Lead, 2027-01-01 → DEC-688. Showing the reception on hardware needs two boards; there is one. That part goes to Story 12.12.
 
-How it is built: in `run` of `rp_lora_sx1262.rs` the plain wait becomes a reception that ends with the pause, after each of the three causes (busy, error, timeout of the channel check). The handling of a received packet moves into one function for both places. After a packet the device listens for the rest of the pause. The pause is not extended: with steady traffic the node would never send. Residual: a packet still arriving when the pause ends is lost.
+How it is built: in `run` of `rp_lora_sx1262.rs` the plain wait becomes a reception that ends with the pause, after each of the three causes (busy, error, timeout of the channel check). The handling of a received packet moves into one function for both places. After a packet the device listens for the rest of the pause. The pause is not extended: with steady traffic the node would never send. Residual: a packet still arriving when the pause ends is lost; ends with Story 12.12 (DEC-691).
 
 **D4: An end for the requests of missing parts.**
 - (a) Only take turns: the message that was requested least often comes first.
@@ -317,7 +317,7 @@ Fewer collisions come from D2: echo answers are planned in whole seconds, so sev
 |---|---|
 | D1 | each heard copy of a transaction draws the time of its relay again, as with blocks |
 | D2 | the end of a reception does not restart the random delay; a reply without packets costs no pause |
-| D3 | the pause (300 to 499 ms) is mostly too short for a full packet (350 ms): **open, Project Lead** |
+| D3 | the pause (300 to 499 ms) is mostly too short for a full packet (350 ms). Decided by the Project Lead: a packet that has begun is received to its end, built in Story 12.12 (DEC-691) |
 | D4 | all exhausted blocks go at the next check, not each at its own turn |
 | AC3.5 | a reply keeps every node that asked, and stays for them when it is no longer worth relaying to everyone |
 | AC3.5 | some parts of a block do not answer a request for all of it |
