@@ -33,6 +33,7 @@ use crate::common::connection_matrix::ConnectionMatrix;
 use crate::control::LogLevel;
 use crate::simulation::Obstacle;
 use crate::simulation::Point;
+use crate::simulation::collector::Events;
 
 /// Duration (in milliseconds) that a radio transmission indicator remains visible on the map.
 /// The indicator fades from full opacity to transparent over this period.
@@ -141,7 +142,9 @@ pub struct AppState {
     /// Receiver for UI refresh messages from the simulation.
     pub ui_refresh_rx: crate::UIRefreshQueueReceiver,
     /// Sender for commands from the UI to the simulation.
-    pub ui_command_tx: crate::UICommandQueueSender,
+    pub ui_command_tx: crate::runner::CommandSender,
+    /// The simulation, once it has started: its collector knows more than the events tell.
+    pub simulation: Option<Events>,
 
     // Mode selection state
     /// Mode selector component for choosing simulation/tracking/log mode.
@@ -167,7 +170,7 @@ pub struct AppState {
     /// Simulation start time (virtual time, scaled by time driver).
     pub start_time: embassy_time::Instant,
     /// Last time the node info was refreshed (real time, for throttling updates).
-    pub last_node_info_update: Instant,
+    pub last_node_info_update: std::time::Instant,
     /// Total packets sent across all nodes.
     pub total_sent_packets: u64,
     /// Total packets successfully received across all nodes.
@@ -204,12 +207,6 @@ pub struct AppState {
     // Statistics
     /// Count of echo result messages observed.
     pub echo_result_count: u32,
-
-    // Speed control
-    /// Current simulation speed as a percentage (100 = real-time, 200 = 2x, etc.).
-    pub speed_percent: u32,
-    /// Whether automatic speed adjustment is enabled.
-    pub auto_speed_enabled: bool,
 
     // Measurement milestones
     /// Virtual time when 50% of nodes were reached (seconds).
@@ -304,7 +301,7 @@ impl AppState {
     /// A fully initialized AppState ready for rendering.
     pub fn new(
         rx: crate::UIRefreshQueueReceiver,
-        tx: crate::UICommandQueueSender,
+        tx: crate::runner::CommandSender,
         storage: Option<&dyn eframe::Storage>,
     ) -> Self {
         // Load persisted settings if available
@@ -316,6 +313,7 @@ impl AppState {
             alert: None,
             ui_refresh_rx: rx,
             ui_command_tx: tx,
+            simulation: None,
             mode_selector: mode_selector::ModeSelector::new(),
             mode_selected: false,
             selected: None,
@@ -325,7 +323,7 @@ impl AppState {
             node_info: None,
             inspector_tab: InspectorTab::default(),
             start_time: embassy_time::Instant::now(),
-            last_node_info_update: Instant::now(),
+            last_node_info_update: std::time::Instant::now(),
             total_sent_packets: 0,
             total_received_packets: 0,
             total_collision: 0,
@@ -340,8 +338,6 @@ impl AppState {
             last_open_dir_logvis_scene: persisted.last_open_dir_logvis_scene,
             last_open_dir_logvis_log: persisted.last_open_dir_logvis_log,
             echo_result_count: 0,
-            speed_percent: crate::time_driver::get_simulation_speed_percent(),
-            auto_speed_enabled: false,
             measurement_50_time: 0,
             measurement_90_time: 0,
             measurement_100_time: 0,
@@ -370,6 +366,69 @@ impl AppState {
             log_level_filter: log::LevelFilter::Info,
             control_available: false,
             control_modal: ControlModalState::default(),
+        }
+    }
+
+    /// Hands a command to the run loop and says so if it takes none.
+    fn send(&mut self, command: UICommand) {
+        if let Err(error) = self.ui_command_tx.try_send(command) {
+            self.alert = Some(format!("The command was not taken: {error}"));
+        }
+    }
+
+    /// Takes what the collector knows: it misses nothing, while events get lost
+    /// when the window is not drawn.
+    fn read_collector(&mut self) {
+        let Some(simulation) = &self.simulation else {
+            return;
+        };
+        let collector = simulation.collector();
+        self.total_sent_packets = collector.sent;
+        self.total_received_packets = collector.received;
+        self.total_collision = collector.collided;
+        let echo_result = moonblokz_radio_lib::MessageType::EchoResult as u8;
+        let echo_results = collector.sent_by_type.get(&echo_result).copied();
+        self.echo_result_count = echo_results.unwrap_or(0) as u32;
+        let wanted = self.connection_matrix_pending.iter();
+        let wanted: Vec<u32> = wanted
+            .chain(self.connection_matrices.keys())
+            .copied()
+            .collect();
+        for node in wanted {
+            let known = self.connection_matrices.get(&node).map(|m| m.timestamp);
+            if let Some(matrix) = collector.matrices.get(&node)
+                && known != Some(matrix.timestamp)
+            {
+                self.connection_matrices.insert(node, matrix.clone());
+                self.connection_matrix_pending.remove(&node);
+            }
+        }
+        let Some(measurement) = collector.measurements.get(&self.measurement_identifier) else {
+            return;
+        };
+        self.measurement_start_time = measurement.started;
+        self.reached_nodes = measurement.reached.iter().map(|(node, _)| *node).collect();
+        self.measurement_total_message_count = measurement.packets;
+        let after = |time: Instant| (time - measurement.started).as_secs();
+        self.measurement_total_time = after(measurement.last_packet);
+        let [half, most, all] = measurement
+            .milestones
+            .map(|milestone| milestone.map_or((0, 0), |(time, packets)| (after(time), packets)));
+        (self.measurement_50_time, self.measurement_50_message_count) = half;
+        (self.measurement_90_time, self.measurement_90_message_count) = most;
+        (
+            self.measurement_100_time,
+            self.measurement_100_message_count,
+        ) = all;
+    }
+
+    /// Asks for a file and has the recording of the run written into it.
+    pub fn save_recording(&mut self) {
+        let dialog = rfd::FileDialog::new()
+            .add_filter("Recording", &["json"])
+            .set_file_name("recording.json");
+        if let Some(file) = dialog.save_file() {
+            self.send(UICommand::SaveRecording(file.to_string_lossy().to_string()));
         }
     }
 
@@ -427,7 +486,7 @@ impl AppState {
         let files = dialog.pick_file();
         if let Some(file) = files {
             let scene_path = file.to_str().unwrap().to_string();
-            let _ = self.ui_command_tx.try_send(UICommand::StartMode {
+            self.send(UICommand::StartMode {
                 mode: OperatingMode::Simulation,
                 scene_path,
                 log_path: None,
@@ -975,6 +1034,177 @@ impl eframe::App for AppState {
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // Repaint periodically so background updates are visible without input
+        ctx.request_repaint_after(std::time::Duration::from_millis(20));
+
+        if self.last_node_info_update.elapsed() > std::time::Duration::from_secs(1) {
+            if let Some(node_info) = &self.node_info {
+                self.last_node_info_update = std::time::Instant::now();
+                _ = self
+                    .ui_command_tx
+                    .try_send(UICommand::RequestNodeInfo(node_info.node_id));
+            }
+        }
+
+        // Clean up expired radio transfer indicators to prevent unbounded HashMap growth
+        let now = Instant::now();
+        self.node_radio_transfer_indicators
+            .retain(|_, (expiry_time, _, _)| *expiry_time > now);
+
+        while let Ok(msg) = self.ui_refresh_rx.try_receive() {
+            match msg {
+                UIRefreshState::Alert(alert_msg) => {
+                    self.alert = Some(alert_msg);
+                }
+                UIRefreshState::NodeUpdated(node) => {
+                    if let Some(existing) =
+                        self.nodes.iter_mut().find(|n| n.node_id == node.node_id)
+                    {
+                        *existing = node;
+                    } else {
+                        self.nodes.push(node);
+                    }
+                }
+                UIRefreshState::NodesUpdated(nodes) => {
+                    self.nodes = nodes;
+                    self.connection_matrices.clear();
+                    self.connection_matrix_pending.clear();
+                }
+                UIRefreshState::ObstaclesUpdated(obstacles) => {
+                    self.obstacles = obstacles;
+                }
+                UIRefreshState::NodeSentRadioMessage(node_id, message_type, distance) => {
+                    self.node_radio_transfer_indicators.insert(
+                        node_id,
+                        (
+                            Instant::now() + NODE_RADIO_TRANSFER_INDICATOR_DURATION,
+                            message_type,
+                            distance,
+                        ),
+                    );
+                    if self.simulation.is_none()
+                        && message_type == moonblokz_radio_lib::MessageType::EchoResult as u8
+                    {
+                        self.echo_result_count += 1;
+                    }
+                }
+                UIRefreshState::NodeInfo(node_info) => {
+                    self.node_info = Some(node_info);
+                }
+                UIRefreshState::RadioMessagesCountUpdated(
+                    total_sent_packets,
+                    total_received_packets,
+                    total_collision,
+                ) => {
+                    self.total_sent_packets = total_sent_packets;
+                    self.total_received_packets = total_received_packets;
+                    self.total_collision = total_collision;
+                }
+                UIRefreshState::SimulationDelayWarningChanged(delay) => {
+                    self.simulation_delay = delay;
+                }
+                UIRefreshState::NodeReachedInMeasurement(node_id, measurement_id) => {
+                    if self.measurement_identifier == measurement_id {
+                        self.reached_nodes.insert(node_id);
+                    }
+                }
+                UIRefreshState::SendMessageInMeasurement(measurement_id) => {
+                    if self.measurement_identifier == measurement_id {
+                        self.measurement_total_message_count += 1;
+                        self.measurement_total_time =
+                            self.measurement_start_time.elapsed().as_secs();
+                    }
+                }
+                UIRefreshState::PoorAndExcellentLimits(poor, excellent) => {
+                    self.poor_limit = poor;
+                    self.excellent_limit = excellent;
+                }
+                UIRefreshState::SceneDimensionsUpdated(top_left, bottom_right, width, height) => {
+                    self.world_top_left = top_left;
+                    self.world_bottom_right = bottom_right;
+                    self.width = width;
+                    self.height = height;
+                }
+                UIRefreshState::BackgroundImageUpdated(image_path) => {
+                    self.background_image = image_path.clone();
+                    if let Some(ref path) = image_path {
+                        self.background_image_texture = Self::load_background_image(ctx, path);
+                    } else {
+                        self.background_image_texture = None;
+                    }
+                }
+                UIRefreshState::AnalyzerDelay(delay_ms) => {
+                    self.analyzer_delay = delay_ms;
+                }
+                UIRefreshState::VisualizationEnded => {
+                    self.visualization_ended = true;
+                }
+                UIRefreshState::ModeChanged(mode) => {
+                    self.operating_mode = mode;
+                    self.mode_selected = true;
+                    self.scene_file_selected = true;
+                    self.connection_matrices.clear();
+                    self.connection_matrix_pending.clear();
+                }
+                // also when the control port has loaded the scene
+                UIRefreshState::SimulationStarted(simulation) => {
+                    self.operating_mode = OperatingMode::Simulation;
+                    self.mode_selected = true;
+                    self.scene_file_selected = true;
+                    self.simulation = Some(simulation);
+                }
+                UIRefreshState::StartFailed => self.reset_to_mode_selector(),
+                UIRefreshState::TimeUpdated(time) => {
+                    let current_epoch = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .unwrap()
+                        .as_secs();
+                    let current_instant = embassy_time::Instant::from_secs(current_epoch);
+                    self.last_simulation_time = Some(time);
+                    if time < current_instant {
+                        self.simulation_delay = current_instant.duration_since(time);
+                    } else {
+                        self.simulation_delay = Duration::from_millis(0);
+                    }
+                }
+                UIRefreshState::ControlAvailable(available) => {
+                    self.control_available = available;
+                }
+                UIRefreshState::ConnectionMatrixUpdated(matrix) => {
+                    let requester = matrix.requester_node_id;
+                    self.connection_matrices.insert(requester, matrix);
+                    self.connection_matrix_pending.remove(&requester);
+                }
+            }
+        }
+
+        self.read_collector();
+        if crate::runner::has_stopped() {
+            self.alert = Some(
+                "The simulator has stopped because of an error; start the program again."
+                    .to_string(),
+            );
+        }
+
+        if self.alert.is_some() {
+            egui::Window::new("Alert")
+                .collapsible(false)
+                .resizable(false)
+                .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+                .show(ctx, |ui| {
+                    ui.vertical_centered(|ui| {
+                        ui.add_space(20.0);
+                        ui.label(self.alert.as_ref().unwrap());
+                        ui.add_space(20.0);
+
+                        if ui.button("OK").clicked() {
+                            self.alert = None; // Reset alert state
+                        }
+                        ui.add_space(10.0);
+                    });
+                });
+        }
+
         // Show mode selector first if mode not yet selected
         if !self.mode_selected {
             if let Some(selection) = self.mode_selector.render(ctx) {
@@ -1046,160 +1276,6 @@ impl eframe::App for AppState {
         if !self.scene_file_selected {
             // File selector dialog is non-blocking, so we just wait for it to complete
             return;
-        }
-
-        // Repaint periodically so background updates are visible without input
-        ctx.request_repaint_after(std::time::Duration::from_millis(20));
-
-        if self.last_node_info_update.elapsed() > Duration::from_secs(1) {
-            if let Some(node_info) = &self.node_info {
-                self.last_node_info_update = Instant::now();
-                _ = self
-                    .ui_command_tx
-                    .try_send(UICommand::RequestNodeInfo(node_info.node_id));
-            }
-        }
-
-        // Clean up expired radio transfer indicators to prevent unbounded HashMap growth
-        let now = Instant::now();
-        self.node_radio_transfer_indicators
-            .retain(|_, (expiry_time, _, _)| *expiry_time > now);
-
-        while let Ok(msg) = self.ui_refresh_rx.try_receive() {
-            match msg {
-                UIRefreshState::Alert(alert_msg) => {
-                    self.alert = Some(alert_msg);
-                }
-                UIRefreshState::NodeUpdated(node) => {
-                    if let Some(existing) =
-                        self.nodes.iter_mut().find(|n| n.node_id == node.node_id)
-                    {
-                        *existing = node;
-                    } else {
-                        self.nodes.push(node);
-                    }
-                }
-                UIRefreshState::NodesUpdated(nodes) => {
-                    self.nodes = nodes;
-                    self.connection_matrices.clear();
-                    self.connection_matrix_pending.clear();
-                }
-                UIRefreshState::ObstaclesUpdated(obstacles) => {
-                    self.obstacles = obstacles;
-                }
-                UIRefreshState::NodeSentRadioMessage(node_id, message_type, distance) => {
-                    self.node_radio_transfer_indicators.insert(
-                        node_id,
-                        (
-                            Instant::now() + NODE_RADIO_TRANSFER_INDICATOR_DURATION,
-                            message_type,
-                            distance,
-                        ),
-                    );
-                    if message_type == moonblokz_radio_lib::MessageType::EchoResult as u8 {
-                        self.echo_result_count += 1;
-                    }
-                }
-                UIRefreshState::NodeInfo(node_info) => {
-                    self.node_info = Some(node_info);
-                }
-                UIRefreshState::RadioMessagesCountUpdated(
-                    total_sent_packets,
-                    total_received_packets,
-                    total_collision,
-                ) => {
-                    self.total_sent_packets = total_sent_packets;
-                    self.total_received_packets = total_received_packets;
-                    self.total_collision = total_collision;
-                }
-                UIRefreshState::SimulationDelayWarningChanged(delay) => {
-                    self.simulation_delay = delay;
-                }
-                UIRefreshState::NodeReachedInMeasurement(node_id, measurement_id) => {
-                    if self.measurement_identifier == measurement_id {
-                        self.reached_nodes.insert(node_id);
-                    }
-                }
-                UIRefreshState::SimulationSpeedChanged(new_speed) => {
-                    self.speed_percent = new_speed;
-                }
-                UIRefreshState::SendMessageInMeasurement(measurement_id) => {
-                    if self.measurement_identifier == measurement_id {
-                        self.measurement_total_message_count += 1;
-                        self.measurement_total_time =
-                            self.measurement_start_time.elapsed().as_secs();
-                    }
-                }
-                UIRefreshState::PoorAndExcellentLimits(poor, excellent) => {
-                    self.poor_limit = poor;
-                    self.excellent_limit = excellent;
-                }
-                UIRefreshState::SceneDimensionsUpdated(top_left, bottom_right, width, height) => {
-                    self.world_top_left = top_left;
-                    self.world_bottom_right = bottom_right;
-                    self.width = width;
-                    self.height = height;
-                }
-                UIRefreshState::BackgroundImageUpdated(image_path) => {
-                    self.background_image = image_path.clone();
-                    if let Some(ref path) = image_path {
-                        self.background_image_texture = Self::load_background_image(ctx, path);
-                    } else {
-                        self.background_image_texture = None;
-                    }
-                }
-                UIRefreshState::AnalyzerDelay(delay_ms) => {
-                    self.analyzer_delay = delay_ms;
-                }
-                UIRefreshState::VisualizationEnded => {
-                    self.visualization_ended = true;
-                }
-                UIRefreshState::ModeChanged(mode) => {
-                    self.operating_mode = mode;
-                    self.connection_matrices.clear();
-                    self.connection_matrix_pending.clear();
-                }
-                UIRefreshState::TimeUpdated(time) => {
-                    let current_epoch = std::time::SystemTime::now()
-                        .duration_since(std::time::UNIX_EPOCH)
-                        .unwrap()
-                        .as_secs();
-                    let current_instant = embassy_time::Instant::from_secs(current_epoch);
-                    self.last_simulation_time = Some(time);
-                    if time < current_instant {
-                        self.simulation_delay = current_instant.duration_since(time);
-                    } else {
-                        self.simulation_delay = Duration::from_millis(0);
-                    }
-                }
-                UIRefreshState::ControlAvailable(available) => {
-                    self.control_available = available;
-                }
-                UIRefreshState::ConnectionMatrixUpdated(matrix) => {
-                    let requester = matrix.requester_node_id;
-                    self.connection_matrices.insert(requester, matrix);
-                    self.connection_matrix_pending.remove(&requester);
-                }
-            }
-        }
-
-        if self.alert.is_some() {
-            egui::Window::new("Alert")
-                .collapsible(false)
-                .resizable(false)
-                .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
-                .show(ctx, |ui| {
-                    ui.vertical_centered(|ui| {
-                        ui.add_space(20.0);
-                        ui.label(self.alert.as_ref().unwrap());
-                        ui.add_space(20.0);
-
-                        if ui.button("OK").clicked() {
-                            self.alert = None; // Reset alert state
-                        }
-                        ui.add_space(10.0);
-                    });
-                });
         }
 
         // Panels layout: top (fixed), right (fixed), map fills the remaining using CentralPanel

@@ -13,7 +13,7 @@ Its purpose is to capture:
 - the current signal-propagation and reception rules,
 - the analyzer-side log replay and real-time tracking behavior,
 - the UI-facing update contract,
-- the current time-scaling algorithm,
+- the stepped clock, speed and recordings,
 - and the exact boundaries of what the codebase still does not model.
 
 This file is the primary knowledge-base document for the current **formal simulator and analyzer behavior**.
@@ -32,7 +32,8 @@ This document is grounded primarily in the current `moonblokz-radio-simulator` c
 - `src/analyzer/*`
 - `src/control/*`
 - `src/ui/*`
-- `src/time_driver.rs`
+- `src/time_driver.rs`, `src/runner.rs`
+- `src/remote/*`
 
 Where earlier article-era descriptions differ from the current code, this document treats the code as authoritative.
 
@@ -80,7 +81,7 @@ The current application must solve the following combined problem:
 3. either simulate many live nodes or reconstruct their activity from logs,
 4. expose a common UI contract for map, metrics, node streams, measurements, and connection-matrix inspection,
 5. optionally send remote out-of-band control commands in real-time tracking mode,
-6. and maintain deterministic, bounded behavior despite host-side scaling and many concurrent events.
+6. and maintain deterministic, bounded behavior at any speed and with many concurrent events.
 
 ## Section A — Top-Level Runtime Structure
 
@@ -93,24 +94,34 @@ The current application runs two main execution domains:
 
 ## A2. UI–executor channels
 
-The application creates exactly two main bounded channels between UI and async runtime:
+- `UIRefreshChannel` with capacity `500`, used runtime → UI. The runtime never waits for it: what does not fit is lost for the window.
+- The command queue with capacity `100` (`CommandSender`), used UI → runtime and control port → runtime.
 
-- `UIRefreshChannel` with capacity `500`, used runtime → UI,
-- `UICommandChannel` with capacity `100`, used UI → runtime.
+The collector (`simulation/collector.rs`) gets every event of a simulation before the window does and loses none. It holds the bounded histories, the counters and the measurements; the window and the control port read them there, without asking a task of the simulation.
 
-These channels are intentionally heap-allocated and leaked for `'static` lifetime.
+## A3. Run loop
 
-## A3. Mode dispatcher rule
+`Runner::run` (`src/runner.rs`) runs on the executor thread and owns the mode. It repeats:
 
-At startup, a mode dispatcher task waits for a `UICommand::StartMode` or legacy `LoadFile` command.
+1. poll the tasks until none has work left,
+2. if somebody waits for the present virtual time, wake them and go back to 1,
+3. file the captured log lines; answer waits whose moment has come; carry out the next command of a recording that is due; else take one command from the queue, and go back to 1 after any of these,
+4. move virtual time (Section E), or sleep until the next deadline is due or a command comes.
 
-Depending on the selected mode it spawns exactly one of:
+`UICommand::StartMode` and the command `load` start one mode: the simulation (`network::start`) or the analyzer (`analyzer::start`). Scene and log are read first; if that fails nothing is started and the window asks again. A second scene needs a second program.
 
-- `simulation::network_task` for **Simulation**,
-- `analyzer::analyzer_task` for **RealtimeTracking**,
-- `analyzer::analyzer_task` for **LogVisualization**.
+## A4. Start options and control port
 
-Once one of these tasks is spawned, the dispatcher returns.
+`--port <n>` opens the control port on 127.0.0.1 (0: a free one; the number is the only line on standard output), `--headless` runs without a window, `--seed <n>` sets the seed, `--replay <file>` repeats a recording. The port takes one JSON command per line and answers each with one line, `{"ok":…}` or `{"error":"…"}`. The commands are listed in the README of the simulator. Rules:
+
+- a line has at most 64 KiB, there are at most 8 connections, and the first line that is not a command ends the connection; a web page can therefore not control the simulator with an HTTP request,
+- the analyzer modes are not controlled from outside (DEC-693); while one is active the port answers only `status` and `quit` (DEC-698),
+- a `wait` ends when its client closes the connection, or its sending half,
+- without a window virtual time stands still after loading; `wait` lets it run for a time or until a measurement has reached a share of the nodes, and stops it there (DEC-695).
+
+## A5. Recording
+
+Seed, scene (path and FNV-1a checksum) and the commands that act on the network (`measure`, `matrix`) with their virtual times in µs are the recording of a run. It is always kept. `--replay` carries the commands out at the same times. A new command that acts on the network ends the replay: the rest is dropped and the run goes on as a new one. Speed, pause and looking at a node are not part of it and do not change the run.
 
 ## Section B — Scene File Model
 
@@ -156,7 +167,7 @@ Analyzer mode uses these effective distances for map visualization rather than r
 
 The shared scene loader currently validates at least the following:
 
-- node count must be between 1 and 10000,
+- node count must be between 1 and 10000 in analyzer mode, between 1 and `MAX_NODE_COUNT` (1000) in a simulation: the radio library has tasks for so many,
 - node IDs must be unique,
 - node positions must remain within configured world bounds,
 - in simulation mode, radio strength must stay within realistic range `[-50, 50] dBm`,
@@ -183,14 +194,16 @@ These are later used for world-distance calculations and map rendering.
 
 ## C1. Node initialization algorithm
 
-When the simulation scene is loaded, the network task:
+When the simulation scene is loaded, `network::start`:
 
 1. publishes link-quality thresholds to the UI using the encoded scoring matrix,
 2. computes each node’s effective distance with `calculate_effective_distance(...)`,
 3. publishes initial node positions and obstacles to the UI,
 4. creates one `NodeInputQueue` per node,
 5. spawns one `node_task` per node,
-6. stores node runtime state in a `HashMap<u32, Node>`.
+6. stores node runtime state in a `BTreeMap<u32, Node>`: the nodes are always visited in the same order.
+
+All random numbers come from the seed of the run (DEC-694): the channel has one generator (`StdRng`), and each node a seed mixed from the seed of the run and its identifier.
 
 ## C2. Node task structure
 
@@ -217,8 +230,7 @@ The current `NodeOutputPayload` set is:
 - `MessageReceived(RadioMessage)`
 - `RequestCAD`
 - `NodeReachedInMeasurement(u32)`
-- `FullMessageReceived { ... }`
-- `FullMessageSent { ... }`
+- `FullMessage(FullMessage)`, received or sent
 
 ## C5. Node-level AddBlock handling rule
 
@@ -230,14 +242,14 @@ For incoming `AddBlock` messages:
 2. if already present, treat as duplicate and stop,
 3. otherwise store the message,
 4. emit `NodeReachedInMeasurement(sequence)`,
-5. emit `FullMessageReceived { message_type: AddBlock, ... }`,
+5. emit `FullMessage` with `is_outgoing: false`,
 6. report `MessageProcessingResult::NewBlockAdded` back to the radio manager.
 
 For outgoing `AddBlock` sends:
 
 1. extract sequence,
 2. store it in `arrived_messages`,
-3. emit `FullMessageSent { ... }`,
+3. emit `FullMessage` with `is_outgoing: true`,
 4. forward the message into the radio manager.
 
 ## C6. RequestBlockPart response rule
@@ -256,12 +268,10 @@ When a node receives `RequestBlockPart`:
 The simulation `network_task` repeatedly:
 
 1. computes the next interesting event time from all airtime and CAD windows,
-2. computes a 10 ms UI-responsiveness tick deadline,
-3. waits on a three-way select among:
-   - next node output event,
-   - next UI command,
-   - timer at the earlier deadline,
-4. processes exactly one branch per iteration.
+2. waits on a three-way select among the next node output event, the next command (`NetworkCommand`) and the event time,
+3. processes exactly one branch per iteration.
+
+It never waits for a node: what does not fit into the input queue of a node is kept in order (at most 1000 entries) and handed over later. Otherwise node and network task could wait for each other for ever.
 
 ## Section D — Propagation and Reception Algorithm
 
@@ -269,12 +279,11 @@ The simulation `network_task` repeatedly:
 
 When a node emits `NodeOutputPayload::RadioTransfer(packet)`, the network task:
 
-1. logs the packet into the sender node’s radio history,
+1. reports the packet to the collector, which files and counts it,
 2. creates a self-airtime entry marked `processed = true`,
-3. increments total sent packet count,
-4. notifies the UI about the transmission,
-5. finds all target nodes within effective distance and with no blocking obstacle,
-6. queues one `AirtimeWaitingPacket` per target node.
+3. notifies the UI about the transmission,
+4. finds all target nodes within effective distance and with no blocking obstacle,
+5. queues one `AirtimeWaitingPacket` per target node.
 
 ## D2. Target-node prefilter rule
 
@@ -317,13 +326,13 @@ When a node emits `RequestCAD`, the network task records a `CadItem` with:
 
 ## D6. CAD completion rule
 
-When CAD items expire, the network task declares channel activity if any airtime packet overlaps the CAD window and sends `NodeInputMessage::CADResponse(activity)` to the node.
+When a CAD window ends (`end_time <= now`; the clock stops exactly there), the network task declares channel activity if any airtime packet overlaps the CAD window and sends `NodeInputMessage::CADResponse(activity)` to the node.
 
 ## D7. Packet reception timing rule
 
 A queued `AirtimeWaitingPacket` is evaluated only when its airtime window has ended.
 
-The network task processes at most one unprocessed packet per node per event cycle to preserve reasonable ordering and bounded work.
+Of several packets that have ended, the one that ended first is evaluated first. What is still on the air is not evaluated: a packet that starts before its end can still destroy it. Until 2027-01-01 about a third of the packets was evaluated too early.
 
 ## D8. Noise accumulation rule
 
@@ -355,17 +364,15 @@ The decode threshold currently depends only on spreading factor:
 
 ## D10. Collision and capture rule
 
-The simulator currently uses two simplified destructive-collision rules.
+A receiver stays with the packet it is locked to (DEC-696). For two packets that overlap at a receiver:
 
-### Earlier-packet dominance rule
+- **Lock.** The earlier packet destroys the later one if it can be received at all (`rssi - noise_floor > snr_limit`), unless the later one is more than `CAPTURE_THRESHOLD = 6 dB` stronger.
+- **Capture.** The later packet destroys the earlier one if it is more than 6 dB stronger.
+- **Same moment** (DEC-697). Of two that start together only one that is more than 6 dB stronger is received.
 
-If an overlapping earlier packet exists and its RSSI is above the SNR limit, the later packet is considered destructively collided.
+A node's own transmission counts as a packet of the highest strength, so nothing is received during it.
 
-### Capture-threshold rule
-
-If the currently evaluated packet is stronger than a later overlapping packet by more than `CAPTURE_THRESHOLD = 6 dB`, the code marks a destructive collision condition.
-
-The current code should therefore be read as implementing a simplified capture/collision heuristic rather than a fully realistic modem model.
+This is a simplified heuristic, not a modem model, and the 6 dB are not measured on hardware. Results of simulations made before 2027-01-01 cannot be compared with later ones: until then a packet was destroyed for being the stronger one, and the lock compared dBm with dB. With the finished program the collisions rise from 398 to 1140 on average (100 nodes, 40 seeds); the median time to half of the nodes hardly changes, 17.4 s before and 16.6 s after.
 
 ## D11. Successful reception rule
 
@@ -377,79 +384,49 @@ A packet is delivered to the receiver node only if:
 On success the network task:
 
 1. computes link quality via `moonblokz_radio_lib::calculate_link_quality(packet_rssi, sinr)`,
-2. sends `NodeInputMessage::RadioTransfer(ReceivedPacket { packet, link_quality })`,
-3. records a non-collision `NodeMessage`,
-4. increments total received packet count.
+2. records a non-collision `NodeMessage` with the collector, which counts it,
+3. hands `NodeInputMessage::RadioTransfer(ReceivedPacket { packet, link_quality })` to the node.
 
 ## D12. Collision-record rule
 
 If the packet was involved in collision and failed reception, the network task:
 
-1. records a collision `NodeMessage`,
-2. increments total collision count,
-3. does not deliver the packet to the node.
+1. records a collision `NodeMessage` with the collector, which counts it,
+2. does not deliver the packet to the node.
 
 ## Section E — Time Model
 
-## E1. Global scaled-time driver
+## E1. Stepped clock
 
-The application registers a custom Embassy time driver using `time_driver_impl!`.
+The application registers a custom Embassy time driver. Virtual time does not follow the computer's clock (DEC-694): it stands still while any task has work, and then jumps to the next deadline. The time a computation takes on the computer is never part of a virtual time. The same seed, scene and commands at the same virtual times therefore give the same run, with and without the window.
 
-This driver maps host time to virtual time with a Q32.32 fixed-point speed factor.
+Consequence: the computing time of a node counts as zero. Code whose computing time matters needs an explicit delay.
 
-## E2. Public speed interface
+## E2. Speed
 
-The UI-facing speed functions are:
+`set_speed` takes percent of real time (`1..=1000`) or `Max`. With percent, a jump waits until it is due in real time. Until then the present time moves along up to just before the deadline, in slices of at most 20 ms, so that the window moves and a command gets a present time; no task runs meanwhile. With `Max` nothing is held back.
 
-- `set_simulation_speed_percent(percent)`
-- `get_simulation_speed_percent()`
+## E3. Change of speed, pause
 
-Allowed values are clamped to `1..=1000`.
+Only the run loop moves the present time. A change of speed or a pause takes a new pair of real and virtual time as its starting point; time never goes back.
 
-## E3. Continuity-preserving speed-change rule
+## E4. A computer that is too slow
 
-When simulation speed changes:
+If a jump comes more than 20 ms too late, the loss is counted and the starting point moved: the simulation runs slower and its result stays the same. The window shows the time lost in the last second.
 
-1. the code computes current virtual time under the old mapping,
-2. updates only the real-time origin while keeping virtual origin fixed,
-3. changes the scale factor,
-4. bumps a scheduler epoch counter,
-5. wakes the scheduler thread.
-
-This preserves virtual-time continuity and prevents already-scheduled deadlines from wrapping into the past.
-
-## E4. Scheduler wake rule
-
-The scheduler thread:
-
-- tracks the earliest queued virtual wakeup,
-- maps it back to real time,
-- slices waits to at most 25 ms,
-- and re-evaluates promptly when epoch changes occur.
-
-## E5. Auto-speed rule in simulation mode
-
-If auto-speed is enabled, the network task measures delay relative to the next scheduled event.
-
-Current heuristic:
-
-- if delay is under 8 ms repeatedly, increase speed slowly,
-- if delay exceeds 8 ms, decrease speed,
-- do not go below 20%,
-- do not exceed 1000%.
+If no task waits for anything, as at the end of a visualized log, time still follows the chosen speed.
 
 ## Section F — Analyzer Algorithm
 
 ## F1. Scene and control initialization rule
 
-When analyzer mode starts, the analyzer task:
+`analyzer::start` loads the scene in `SceneMode::Analyzer` and opens the log; if one fails, nothing is started. The speed is set to 100 %. The analyzer task then:
 
-1. loads the scene in `SceneMode::Analyzer`,
-2. builds a `node_id -> effective_distance` map,
-3. if in Real-time Tracking mode (`RealtimeTracking`), looks for `config.toml` next to the selected scene,
-4. if config exists and loads successfully, creates a `TelemetryClient`,
-5. publishes control availability to the UI,
-6. initializes UI nodes, obstacles, dimensions, and mode.
+1. builds a `node_id -> effective_distance` map,
+2. if in Real-time Tracking mode (`RealtimeTracking`), looks for `config.toml` next to the selected scene,
+3. if config exists and loads successfully, creates a `TelemetryClient`,
+4. publishes control availability to the UI,
+5. initializes UI nodes, obstacles, dimensions, and mode.
 
 ## F2. LogLoader behavior
 
@@ -476,8 +453,8 @@ The analyzer main loop waits on a two-way select between:
 
 If a log line must be delayed to preserve playback timing, it enters a second select between:
 
-- `Timer::after(remaining_wait)`,
-- next UI command.
+- `Timer::at(end of the wait)`,
+- next UI command; after it the wait goes on and the event is not lost.
 
 ## F4. Raw-log capture rule
 
@@ -512,7 +489,7 @@ The analyzer maintains a sliding window of the last 100 delay samples.
 For each parsed log event after the first one:
 
 1. compute time difference between current and previous log timestamps,
-2. compute real elapsed wall-clock time since the previous processed event,
+2. compute the virtual time elapsed since the previous processed event,
 3. derive current delay,
 4. update average delay,
 5. if average delay is lower than current delay, reduce the next wait to 90% to catch up gradually.
@@ -621,12 +598,14 @@ The UI records milestone times and packet counts automatically when current reac
 - 90%
 - 99.9% (treated as 100%)
 
+In a simulation the times come from the collector and are exact; in the analyzer modes the window measures them when it is drawn.
+
 ## H4. Connection matrix query rule
 
 In Simulation mode or Real-time Tracking mode (`RealtimeTracking`) with control available:
 
-- opening the Connection Matrix tab for a node triggers a request if no matrix is already cached,
-- simulation mode requests it directly from the node task,
+- in Real-time Tracking mode opening the Connection Matrix tab for a node triggers a request if no matrix is already cached; in a simulation only the button does, because the request is part of the run,
+- simulation mode requests it from the node task, which writes it into its log (`*TM9*`); these lines are produced whatever log level is shown,
 - analyzer mode requests it by sending `/CM` through Telemetry Hub.
 
 ## Main Algorithmic Conclusions
@@ -638,7 +617,7 @@ From the perspective of the MoonBlokz knowledge base, the current codebase estab
 3. simulation mode runs many real radio-library instances inside one process through node tasks and a central network task,
 4. propagation uses effective-distance prefiltering, obstacle rejection, sampled path loss, LoRa-style airtime, SNR limits, and simplified collision heuristics,
 5. replay and real-time tracking are first-class analyzer algorithms, not just future ideas,
-6. time scaling is implemented as a continuity-preserving global virtual clock rather than a simple sleep multiplier,
+6. virtual time is stepped from deadline to deadline, so a run can be repeated, and is only held back to the chosen speed,
 7. connection-matrix reconstruction and visualization are now part of the formal runtime behavior,
 8. remote control is explicitly out-of-band and Telemetry-Hub-based,
 9. all important histories and queues remain bounded by design.

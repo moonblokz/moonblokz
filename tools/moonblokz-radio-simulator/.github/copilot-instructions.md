@@ -14,44 +14,27 @@ This is a **desktop simulator** for the MoonBlokz mesh radio network. It runs th
 
 ## Critical Architecture Rules
 
-### 1. Lock Ordering (DEADLOCK PREVENTION)
+### 1. Runs that can be repeated
 
-**ALWAYS acquire locks in this order**: `CLOCK` → `SCHED` (never reversed)
-
-```rust
-// ✅ CORRECT: Acquire CLOCK first, extract data, drop, then SCHED
-let data = { let c = clock().lock().unwrap(); extract(&c) };
-let mut s = sched().lock().unwrap();
-
-// ❌ WRONG: SCHED before CLOCK = DEADLOCK RISK
-let s = sched().lock().unwrap();
-let c = clock().lock().unwrap();  // DEADLOCK!
-```
-
-See `src/time_driver.rs` module-level docs for full rationale. This is enforced throughout the codebase.
+The same seed, scene and commands give the same run (DEC-694), and `tests/control.rs` checks it. Inside the simulation: no `thread_rng`, no `std::time`, no iteration over a `HashMap`, no reading of the window's state. Commands that act on the network go through `Runner::act`, which records them.
 
 ### 2. Thread Architecture
 
 - **Main thread**: egui/eframe UI loop (required for macOS AppKit)
-- **Embassy executor thread**: 192MB stack, runs `network_task` + all `node_task`s
-- **Communication**: `UIRefreshChannel` (500 capacity, network→UI) and `UICommandChannel` (100 capacity, UI→network)
+- **Run loop thread** (`src/runner.rs`): 192MB stack, polls the executor with `network_task` + all `node_task`s, carries out commands, steps the clock
+- **Communication**: `UIRefreshChannel` (500 capacity, network→UI), `command_queue()` (100 capacity, window and control port→run loop) and the shared `Collector` (history, counters)
 
-Both channels are `Box::leak`ed to satisfy `'static` lifetime requirements—intentional, safe, cleaned up on process exit.
+The refresh channel is `Box::leak`ed to satisfy `'static` lifetime requirements: intentional, safe, cleaned up on process exit.
 
-### 3. Time Scaling System
+### 3. The stepped clock
 
-Virtual time can scale 1-1000% of real-time with **continuity preservation**:
-- Speed changes rebase `origin_real` but keep `origin_virtual_ticks` fixed
-- Prevents scheduled timers from "bursting" into the past
-- Uses Q32.32 fixed-point math (`ONE_Q32 = 1<<32`) to avoid float drift
-
-API: `time_driver::set_simulation_speed_percent(u32)` / `get_simulation_speed_percent() -> u32`
+`src/time_driver.rs`: virtual time jumps to the next deadline once no task has work left. Speed 1 to 1000 % holds it back to the computer's clock; `max` does not. Only the run loop moves the clock.
 
 ## Critical Module Boundaries
 
 ### `src/simulation/network.rs`
 Central event loop:
-1. Computes next deadline (CAD/airtime end + 10ms UI pulse)
+1. Computes next deadline (CAD/airtime end)
 2. `select3` waits for: node events, UI commands, or deadline
 3. On deadlines: evaluates CAD windows, processes one queued packet per node, computes SINR/collisions, delivers RX
 
@@ -117,9 +100,9 @@ JSON with 4 sections:
 
 ### Memory Management
 - Embassy executor stack: 192MB (via `thread::Builder`)
-- Per-node message history: ring buffer (1000 entries, `NODE_MESSAGES_CAPACITY`)
+- Per-node message history: in the `Collector`, bounded
 - Channel capacities: UIRefresh=500, UICommand=100, NodeInput=50, NodeOutput=100
-- Leaked allocations: Only `Executor`, `UIRefreshQueue`, `UICommandQueue` (all `'static` lifetime, process-scoped)
+- Leaked allocations: Only `Executor`, `UIRefreshQueue` (all `'static` lifetime, process-scoped)
 
 ### Error Handling
 - Scene loading: Errors sent as `UIRefreshState::Alert(String)` for modal display
@@ -151,13 +134,8 @@ JSON with 4 sections:
 2. Update corresponding unit tests (11 existing tests provide coverage baseline)
 3. Verify with example scenes (especially `labyrinth.json` for convergence behavior)
 
-### Debugging Lock Issues
-1. Check lock acquisition order in stack traces
-2. Use `RUST_LOG=debug` to see time driver epoch bumps
-3. Verify scheduler waits are sliced (≤25ms per `time_driver.rs` L304-L316)
-
 ### Performance Profiling
-- Auto-speed mode tracks simulation delay (real time ahead of virtual time)
+- If the computer is too slow for the chosen speed, the window shows the time lost
 - Warnings appear in logs when node queues fill (e.g., `outgoing_message_queue full`)
 - CPU profiling: Use `cargo flamegraph --release` on simulation loop
 
@@ -192,9 +170,9 @@ Single TODO comment in code (`src/simulation/network.rs:864`): "handle message r
 **Unit tests** cover math-heavy modules:
 - `geometry.rs`: Line-circle/rectangle intersections, collinear segments
 - `signal_calculations.rs`: RSSI, airtime, CAD duration, SNR limits
-- `time_driver.rs`: Q32.32 conversions, continuity on speed changes
+- `time_driver.rs`: order of deadlines, speed, pause
 
-**No integration tests**: Simulator is the integration test—load scenes, observe convergence visually or via logs.
+**Integration tests**: `tests/control.rs` starts the program and controls it through its port.
 
 ## References
 
@@ -205,4 +183,4 @@ Single TODO comment in code (`src/simulation/network.rs:864`): "handle message r
 
 ---
 
-**Quick Start for AI Agents**: Read the mentioned Medium articles, Read `README.md` first for high-level architecture, then `src/main.rs` module docs for threading model, then `src/simulation/network.rs` for event loop mechanics. Always check `time_driver.rs` lock ordering rules before modifying timing code.
+**Quick Start for AI Agents**: Read the mentioned Medium articles, Read `README.md` first for high-level architecture, then `src/main.rs` module docs for threading model, then `src/simulation/network.rs` for event loop mechanics. Read `src/runner.rs` before modifying timing code.

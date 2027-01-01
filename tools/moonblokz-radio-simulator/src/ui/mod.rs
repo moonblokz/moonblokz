@@ -93,8 +93,6 @@ pub enum UIRefreshState {
     SimulationDelayWarningChanged(Duration),
     /// A node was reached during a measurement. Parameters: node ID, measurement ID.
     NodeReachedInMeasurement(u32, u32),
-    /// The simulation speed percentage changed (e.g., via auto-speed control).
-    SimulationSpeedChanged(u32),
     /// A message was sent during an active measurement. Parameter: sequence number.
     SendMessageInMeasurement(u32),
     /// Link quality thresholds from the scoring matrix. Parameters: poor limit, excellent limit.
@@ -105,8 +103,12 @@ pub enum UIRefreshState {
     AnalyzerDelay(u64),
     /// Log visualization has reached end of file.
     VisualizationEnded,
-    /// Current operating mode changed.
+    /// An analyzer mode has started.
     ModeChanged(OperatingMode),
+    /// A simulation has started; its collector can be asked here.
+    SimulationStarted(crate::simulation::collector::Events),
+    /// What was asked for could not be started. An alert says why.
+    StartFailed,
     TimeUpdated(Instant),
     /// Indicates whether control commands are available (config loaded successfully).
     ControlAvailable(bool),
@@ -135,14 +137,16 @@ pub struct NodeUIState {
 /// the network task's main loop.
 #[derive(Debug)]
 pub enum UICommand {
-    /// Load a scene configuration file at the given path.
-    LoadFile(String),
     /// Request detailed information about a specific node.
     RequestNodeInfo(u32),
     /// Start a measurement from a specific node. Parameters: node ID, measurement identifier.
     StartMeasurement(u32, u32),
-    /// Enable or disable automatic speed adjustment.
-    SetAutoSpeed(bool),
+    /// Stop virtual time or let it run.
+    SetPaused(bool),
+    /// Write the recording of the run into this file.
+    SaveRecording(String),
+    /// A command of the control port.
+    Remote(crate::remote::command::Request),
     /// Start the application in a specific mode with file paths.
     StartMode {
         mode: OperatingMode,

@@ -3,11 +3,12 @@
 //! This module renders the fixed-height top panel displaying:
 //! - Column 1: Core system metrics (sim time, node count, throughput, collision rate)
 //! - Column 2: Measurement data (distribution percentage, milestone times, packets/node ratio)
-//! - Column 3: Simulation controls (speed slider, auto-speed checkbox, node ID display)
+//! - Column 3: Simulation controls (speed slider, pause, recording, node ID display)
 //!
 //! The panel uses a 3-column layout to organize information clearly and provides
 //! real-time feedback on simulation performance and network behavior.
 
+use crate::time_driver::{SPEED_RANGE, Speed, set_speed};
 use crate::ui::{AppState, OperatingMode, UICommand};
 use chrono::{Local, TimeZone};
 use eframe::egui;
@@ -166,19 +167,22 @@ fn render_measured_data(ui: &mut egui::Ui, state: &mut AppState) {
             "-".into()
         };
 
-    if distribution_percentage >= 50.0 && state.measurement_50_time == 0 {
-        state.measurement_50_time = state.measurement_start_time.elapsed().as_secs();
-        state.measurement_50_message_count = state.measurement_total_message_count;
-    }
+    // In a simulation the collector knows the times exactly.
+    if state.simulation.is_none() {
+        if distribution_percentage >= 50.0 && state.measurement_50_time == 0 {
+            state.measurement_50_time = state.measurement_start_time.elapsed().as_secs();
+            state.measurement_50_message_count = state.measurement_total_message_count;
+        }
 
-    if distribution_percentage >= 90.0 && state.measurement_90_time == 0 {
-        state.measurement_90_time = state.measurement_start_time.elapsed().as_secs();
-        state.measurement_90_message_count = state.measurement_total_message_count;
-    }
+        if distribution_percentage >= 90.0 && state.measurement_90_time == 0 {
+            state.measurement_90_time = state.measurement_start_time.elapsed().as_secs();
+            state.measurement_90_message_count = state.measurement_total_message_count;
+        }
 
-    if distribution_percentage >= 99.9 && state.measurement_100_time == 0 {
-        state.measurement_100_time = state.measurement_start_time.elapsed().as_secs();
-        state.measurement_100_message_count = state.measurement_total_message_count;
+        if distribution_percentage >= 99.9 && state.measurement_100_time == 0 {
+            state.measurement_100_time = state.measurement_start_time.elapsed().as_secs();
+            state.measurement_100_message_count = state.measurement_total_message_count;
+        }
     }
 
     let measurement_50_time_string = if state.measurement_50_time > 0 {
@@ -282,19 +286,65 @@ fn render_measured_data(ui: &mut egui::Ui, state: &mut AppState) {
     });
 }
 
+/// Render the speed of virtual time; a simulation can also be stopped and recorded.
+///
+/// What is shown is read from the clock: the control port can change it too.
+fn render_speed(ui: &mut egui::Ui, state: &mut AppState) {
+    let clock = crate::time_driver::clock();
+    let (speed, paused) = (clock.speed(), clock.is_paused());
+    drop(clock);
+    ui.horizontal(|ui| {
+        ui.label("Speed:");
+        let mut percent = match speed {
+            Speed::Percent(percent) => percent,
+            Speed::Max => 1000,
+        };
+        let slider = egui::Slider::new(&mut percent, SPEED_RANGE)
+            .logarithmic(true)
+            .suffix("%");
+        if ui.add_enabled(speed != Speed::Max, slider).changed() {
+            set_speed(Speed::Percent(percent));
+        }
+    });
+    ui.horizontal(|ui| {
+        if state.operating_mode == OperatingMode::Simulation {
+            let mut fastest = speed == Speed::Max;
+            if ui.checkbox(&mut fastest, "As fast as possible").changed() {
+                set_speed(if fastest {
+                    Speed::Max
+                } else {
+                    Speed::Percent(100)
+                });
+            }
+            if ui.button(if paused { "Run" } else { "Pause" }).clicked() {
+                let _ = state.ui_command_tx.try_send(UICommand::SetPaused(!paused));
+            }
+        }
+        if ui.button("Reset").clicked() {
+            set_speed(Speed::Percent(100));
+        }
+        if state.operating_mode == OperatingMode::Simulation
+            && ui
+                .button("Save recording")
+                .on_hover_text("Seed, scene and commands of this run, to repeat it with --replay")
+                .clicked()
+        {
+            state.save_recording();
+        }
+    });
+}
+
 /// Render the controls column.
 ///
 /// Provides interactive widgets for:
-/// - Speed slider (20% - 1000%): Adjust simulation time scaling
-/// - Auto speed checkbox: Enable automatic speed adjustment based on CPU load
-/// - Reset button: Return speed to 100% (real-time)
+/// - Speed, pause and recording: see [`render_speed`]
 /// - Show node IDs checkbox: Toggle node ID labels on the map
-/// - Delay warning: Display if simulation is running behind schedule
+/// - Delay warning: Display if the computer is too slow for the chosen speed
 ///
 /// Controls adapt based on operating mode:
-/// - Simulation: Full controls with auto-speed
+/// - Simulation: Full controls
 /// - Real-time Tracking: Hide speed controls, show delay indicator
-/// - Log Visualization: Show speed slider but hide auto-speed
+/// - Log Visualization: Show the speed only
 ///
 /// # Parameters
 ///
@@ -316,30 +366,7 @@ fn render_controls(ui: &mut egui::Ui, state: &mut AppState) {
                     state.show_node_ids = show_ids;
                 }
             });
-            ui.horizontal(|ui| {
-                ui.label("Speed:");
-                let mut speed = state.speed_percent as f64;
-                if ui
-                    .add(egui::Slider::new(&mut speed, 20.0..=1000.0).suffix("%"))
-                    .changed()
-                {
-                    state.speed_percent = speed.round() as u32;
-                    crate::time_driver::set_simulation_speed_percent(state.speed_percent);
-                }
-            });
-            ui.horizontal(|ui| {
-                let mut auto = state.auto_speed_enabled;
-                if ui.checkbox(&mut auto, "Auto speed").changed() {
-                    state.auto_speed_enabled = auto;
-                    let _ = state
-                        .ui_command_tx
-                        .try_send(UICommand::SetAutoSpeed(state.auto_speed_enabled));
-                }
-                if ui.button("Reset").clicked() {
-                    state.speed_percent = 100;
-                    crate::time_driver::set_simulation_speed_percent(state.speed_percent);
-                }
-            });
+            render_speed(ui, state);
             ui.horizontal(|ui| {
                 ui.label("Log level:");
                 egui::ComboBox::from_id_source("log_level_selector")
@@ -360,7 +387,7 @@ fn render_controls(ui: &mut egui::Ui, state: &mut AppState) {
                                 )
                                 .changed()
                             {
-                                log::set_max_level(state.log_level_filter);
+                                crate::simulation::log_capture::show_level(state.log_level_filter);
                             }
                         }
                     });
@@ -437,7 +464,7 @@ fn render_controls(ui: &mut egui::Ui, state: &mut AppState) {
             });
         }
         OperatingMode::LogVisualization => {
-            // Log visualization: speed controls but no auto-speed
+            // Log visualization: speed controls only
             ui.horizontal(|ui| {
                 ui.label("Mode:");
                 ui.label(egui::RichText::new("Log Visualization").strong());
@@ -447,34 +474,19 @@ fn render_controls(ui: &mut egui::Ui, state: &mut AppState) {
                     state.show_node_ids = show_ids;
                 }
             });
-            ui.horizontal(|ui| {
-                ui.label("Speed:");
-                let mut speed = state.speed_percent as f64;
-                if ui
-                    .add(egui::Slider::new(&mut speed, 20.0..=1000.0).suffix("%"))
-                    .changed()
-                {
-                    state.speed_percent = speed.round() as u32;
-                    crate::time_driver::set_simulation_speed_percent(state.speed_percent);
-                }
-            });
-            ui.horizontal(|ui| {
-                if ui.button("Reset").clicked() {
-                    state.speed_percent = 100;
-                    crate::time_driver::set_simulation_speed_percent(state.speed_percent);
-                }
-            });
+            render_speed(ui, state);
         }
     }
 
     // Show delay warning for simulation mode
     if state.operating_mode == OperatingMode::Simulation
-        && state.simulation_delay > Duration::from_millis(10)
+        && state.simulation_delay > Duration::from_ticks(0)
     {
         ui.separator();
         let warn_text = format!(
-            "Warning! Simulation delay is more than 10 milliseconds ({} ms)",
-            state.simulation_delay
+            "The computer is too slow for this speed: {} ms lost in the last second. \
+             The simulation runs slower, its result stays the same.",
+            state.simulation_delay.as_millis()
         );
         ui.label(egui::RichText::new(warn_text).color(egui::Color32::RED));
     }

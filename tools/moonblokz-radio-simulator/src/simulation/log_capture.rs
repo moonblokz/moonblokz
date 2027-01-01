@@ -6,10 +6,11 @@
 //! the line for that node's log history.
 
 use embassy_time::Instant;
-use log::{Level, Log, Metadata, Record};
+use log::{Level, LevelFilter, Log, Metadata, Record};
 use moonblokz_radio_lib::node_scope::current_node;
 use std::collections::VecDeque;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 
 use super::types::LogLevel;
 
@@ -23,10 +24,31 @@ pub struct CapturedLogEntry {
     pub timestamp: Instant,
     pub content: String,
     pub level: LogLevel,
+    /// Whether the level chosen by the user lets the line through.
+    pub shown: bool,
 }
 
 /// Global buffer for captured log entries.
 static CAPTURED_LOGS: Mutex<Option<VecDeque<CapturedLogEntry>>> = Mutex::new(None);
+
+/// Lines that were dropped because nobody took them in time.
+static LOST_LINES: AtomicU64 = AtomicU64::new(0);
+
+pub fn lost_lines() -> u64 {
+    LOST_LINES.load(Ordering::Relaxed)
+}
+
+/// The most detailed level that is shown, as a number of [`LevelFilter`].
+static SHOWN_LEVEL: AtomicU8 = AtomicU8::new(LevelFilter::Info as u8);
+
+/// Chooses which lines are printed and kept.
+///
+/// Lines up to Info are produced whatever is chosen: the connection matrix
+/// travels in them.
+pub fn show_level(level: LevelFilter) {
+    SHOWN_LEVEL.store(level as u8, Ordering::Relaxed);
+    log::set_max_level(level.max(LevelFilter::Info));
+}
 
 /// Initialize the log capture buffer.
 pub fn init_log_capture() {
@@ -44,12 +66,21 @@ pub fn drain_captured_logs() -> Vec<CapturedLogEntry> {
     }
 }
 
+/// The buffer belongs to the whole program, so tests that fill or drain it take turns.
+#[cfg(test)]
+pub fn buffer_for_test() -> std::sync::MutexGuard<'static, ()> {
+    static TURN: Mutex<()> = Mutex::new(());
+    TURN.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 /// Push a captured log entry to the buffer.
 fn push_log_entry(entry: CapturedLogEntry) {
     let mut guard = CAPTURED_LOGS.lock().unwrap();
     if let Some(buffer) = guard.as_mut() {
         if buffer.len() >= LOG_BUFFER_CAPACITY {
             buffer.pop_front();
+            LOST_LINES.fetch_add(1, Ordering::Relaxed);
         }
         buffer.push_back(entry);
     }
@@ -88,20 +119,27 @@ impl Log for TeeLogger {
     }
 
     fn log(&self, record: &Record) {
+        let shown = record.level() as u8 <= SHOWN_LEVEL.load(Ordering::Relaxed);
         let Some(node_id) = current_node() else {
-            return self.inner.log(record);
+            if shown {
+                self.inner.log(record);
+            }
+            return;
         };
-        self.inner.log(
-            &Record::builder()
-                .metadata(record.metadata().clone())
-                .args(format_args!("[{}] {}", node_id, record.args()))
-                .build(),
-        );
+        if shown {
+            self.inner.log(
+                &Record::builder()
+                    .metadata(record.metadata().clone())
+                    .args(format_args!("[{}] {}", node_id, record.args()))
+                    .build(),
+            );
+        }
         push_log_entry(CapturedLogEntry {
             node_id,
             timestamp: Instant::now(),
             content: record.args().to_string(),
             level: convert_level(record.level()),
+            shown,
         });
     }
 
@@ -133,6 +171,7 @@ mod tests {
     /// one beside it, and a line outside a node has none.
     #[test]
     fn a_nodes_line_is_printed_with_its_identifier_and_captured() {
+        let _turn = buffer_for_test();
         init_log_capture();
         let printed = Printed::default();
         let logger = TeeLogger::new(

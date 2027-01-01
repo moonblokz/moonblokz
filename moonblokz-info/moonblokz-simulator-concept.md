@@ -118,7 +118,7 @@ Node placement, world dimensions, obstacles, and precomputed effective distances
 
 ### Timing reality
 
-Embassy-based async execution, CAD windows, packet airtime, inter-packet delays, and scaled virtual time preserve meaningful timing relationships even though the environment is synthetic.
+Embassy-based async execution, CAD windows, packet airtime, inter-packet delays, and virtual time preserve meaningful timing relationships even though the environment is synthetic.
 
 ### Message-history reality
 
@@ -164,7 +164,11 @@ But it still omits:
 
 ### Host-time control remains synthetic
 
-The time driver preserves meaningful virtual timing but it is still a software-controlled host-side clock, not a reproduction of independent oscillator drift across all nodes.
+One virtual clock serves all nodes. It steps from deadline to deadline, so that a run with the same seed and the same commands can be repeated exactly (DEC-694), also from another program through a local port. It is not a reproduction of independent oscillator drift, and the computing time of a node counts as zero.
+
+### Comparing measurements
+
+The rules of the channel were corrected on 2027-01-01 (DEC-696). Measurements made before cannot be compared with later ones.
 
 ## Architect View: The Current Simulator as Four Coordinated Subsystems
 

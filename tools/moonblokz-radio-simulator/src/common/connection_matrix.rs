@@ -16,13 +16,20 @@ pub struct ConnectionMatrix {
     pub values: Vec<Vec<u8>>,
 }
 
+/// A matrix of which the end has not been read yet.
+#[derive(Debug, Default)]
+struct Unfinished {
+    node_count: usize,
+    /// Rows in the order in which they came; a long row comes in several lines.
+    rows: Vec<(u32, Vec<u8>)>,
+}
+
 /// Stateful parser for *TM9* connection matrix logs.
+///
+/// The lines of several nodes may be mixed: each node has its own state.
 #[derive(Debug, Default)]
 pub struct ConnectionMatrixParser {
-    active_requester: Option<u32>,
-    node_count: Option<usize>,
-    row_buffers: HashMap<u32, Vec<u8>>,
-    row_order: Vec<u32>,
+    unfinished: HashMap<u32, Unfinished>,
 }
 
 impl ConnectionMatrixParser {
@@ -30,15 +37,10 @@ impl ConnectionMatrixParser {
         Self::default()
     }
 
-    pub fn reset(&mut self) {
-        self.active_requester = None;
-        self.node_count = None;
-        self.row_buffers.clear();
-        self.row_order.clear();
-    }
-
     /// Handle a single log content line (after the [node_id] prefix).
-    /// Returns a completed ConnectionMatrix when an end line is parsed.
+    ///
+    /// Returns the matrix when its end line is read. A matrix with a missing or
+    /// damaged row is dropped: its columns are named by the order of the rows.
     pub fn handle_line(
         &mut self,
         requester_node_id: u32,
@@ -50,67 +52,33 @@ impl ConnectionMatrixParser {
         }
 
         if let Some(node_count) = parse_start_line(content) {
-            self.reset();
-            self.active_requester = Some(requester_node_id);
-            self.node_count = Some(node_count);
-            return None;
-        }
-
-        if let Some((row_node_id, values_chunk)) = parse_row_line(content) {
-            if self.active_requester != Some(requester_node_id) {
+            let rows = Vec::new();
+            self.unfinished
+                .insert(requester_node_id, Unfinished { node_count, rows });
+        } else if let Some((row_node_id, values_chunk)) = parse_row_line(content) {
+            let rows = &mut self.unfinished.get_mut(&requester_node_id)?.rows;
+            let values = decode_chunk(values_chunk)?;
+            match rows.iter_mut().find(|(id, _)| *id == row_node_id) {
+                Some((_, row)) => row.extend(values),
+                None => rows.push((row_node_id, values)),
+            }
+        } else if is_end_line(content) {
+            let Unfinished { node_count, rows } = self.unfinished.remove(&requester_node_id)?;
+            if node_count == 0
+                || rows.len() != node_count
+                || rows.iter().any(|(_, row)| row.len() != node_count)
+            {
                 return None;
             }
-            if self.node_count.is_none() {
-                return None;
-            }
-
-            let decoded = decode_chunk(values_chunk)?;
-            let entry = self.row_buffers.entry(row_node_id).or_insert_with(|| {
-                self.row_order.push(row_node_id);
-                Vec::new()
-            });
-            entry.extend(decoded);
-            return None;
-        }
-
-        if is_end_line(content) {
-            if self.active_requester != Some(requester_node_id) {
-                self.reset();
-                return None;
-            }
-            let node_count = self.node_count.unwrap_or(0);
-            if node_count == 0 {
-                self.reset();
-                return None;
-            }
-
-            let mut values: Vec<Vec<u8>> = Vec::with_capacity(self.row_order.len());
-            for row_id in &self.row_order {
-                let row = match self.row_buffers.get(row_id) {
-                    Some(r) => r,
-                    None => {
-                        self.reset();
-                        return None;
-                    }
-                };
-                if row.len() != node_count {
-                    self.reset();
-                    return None;
-                }
-                values.push(row.clone());
-            }
-
-            let matrix = ConnectionMatrix {
+            let (node_ids, values) = rows.into_iter().unzip();
+            return Some(ConnectionMatrix {
                 requester_node_id,
                 node_count,
                 timestamp,
-                node_ids: self.row_order.clone(),
+                node_ids,
                 values,
-            };
-            self.reset();
-            return Some(matrix);
+            });
         }
-
         None
     }
 }
@@ -161,5 +129,47 @@ mod tests {
     fn decode_values() {
         let v = decode_chunk("Aa0-_").unwrap();
         assert_eq!(v, vec![0, 26, 52, 62, 63]);
+    }
+
+    fn parse(lines: &[(u32, &str)]) -> Vec<ConnectionMatrix> {
+        let mut parser = ConnectionMatrixParser::new();
+        lines
+            .iter()
+            .filter_map(|(node, line)| {
+                parser.handle_line(*node, Instant::MIN, &format!("*TM9* {line}"))
+            })
+            .collect()
+    }
+
+    const START: &str = "Logging Connection Matrix, node_count: 2";
+    const END: &str = "Logging Connection Matrix ended";
+
+    #[test]
+    fn matrices_of_two_nodes_may_be_mixed() {
+        let found = parse(&[
+            (1, START),
+            (2, START),
+            (1, "connection_matrix_row: 1, values: _A"),
+            (2, "connection_matrix_row: 2, values: _B"),
+            (1, "connection_matrix_row: 2, values: C_"),
+            (1, END),
+            (2, "connection_matrix_row: 1, values: D_"),
+            (2, END),
+        ]);
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[0].node_ids, [1, 2]);
+        assert_eq!(found[0].values, [[63, 0], [2, 63]]);
+        assert_eq!(found[1].node_ids, [2, 1]);
+        assert_eq!(found[1].values, [[63, 1], [3, 63]]);
+    }
+
+    #[test]
+    fn a_matrix_with_a_missing_row_is_dropped() {
+        let lines = [
+            (1, START),
+            (1, "connection_matrix_row: 1, values: _A"),
+            (1, END),
+        ];
+        assert!(parse(&lines).is_empty());
     }
 }

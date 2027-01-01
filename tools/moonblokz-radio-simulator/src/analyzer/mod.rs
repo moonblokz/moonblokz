@@ -11,5 +11,5 @@ pub mod log_parser;
 pub mod task;
 pub mod types;
 
-pub use task::analyzer_task;
+pub use task::start;
 pub use types::{AnalyzerMode, LogEvent, NodePacketRecord};
