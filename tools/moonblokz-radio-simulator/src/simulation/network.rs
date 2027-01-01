@@ -660,8 +660,8 @@ fn find_next_packet_to_process(node: &mut Node) -> Option<(usize, Instant, Insta
         .iter()
         .enumerate()
         .map(|(i, p)| (i, p, p.start_time + p.airtime))
-        .filter(|(_, p, end)| !p.processed)
-        .next()
+        .filter(|(_, p, end)| !p.processed && *end <= now)
+        .min_by_key(|(_, _, end)| *end)
         .map(|(i, p, end)| (i, p.start_time, end, p.rssi))
 }
 
