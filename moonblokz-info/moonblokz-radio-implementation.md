@@ -369,7 +369,7 @@ The code in `rx_handler.rs` currently handles:
 - single-packet fast-path processing,
 - multi-packet buffering and assembly,
 - duplicate suppression through recent-message cache,
-- application-assisted duplicate suppression for multi-packet messages,
+- application-assisted duplicate suppression for blocks of several packets,
 - packet-buffer eviction by oldest-message age, never of the message being received,
 - CRC validation for full `AddBlock` and `AddTransaction` payloads,
 - periodic missing-packet scan with at most three requests per block (DEC-689).
@@ -424,7 +424,7 @@ The wait pool currently:
 
 ### Important implementation nuance
 
-Targeted replies use `requestor_index` and are scored only against the requester connection rather than the whole visible network.
+A targeted reply keeps the set of nodes that asked for it, one bit for each place in the connection matrix, and is scored only against their connections rather than the whole visible network.
 
 ## Radio Device Backend Inventory
 

@@ -93,15 +93,19 @@ pub(crate) struct WaitPoolItem<const CONNECTION_MATRIX_SIZE: usize> {
     /// Aggregated connection qualities from the known relay events from the same message until now
     message_connections: ConnectionMatrixRow,
 
-    /// Index of the node that requested this message (if any)
-    ///
-    /// Used for messages like RequestBlockPart where only the requestor
-    /// should receive the relay, not the entire network.
-    requestor_index: Option<usize>,
+    /// Whether it is for every node, and not only for the requestors
+    for_everyone: bool,
+
+    /// The nodes that asked for it, one bit for each place in the connection matrix
+    requestors: u128,
 }
 
-#[allow(dead_code)]
-const _ASSERT_CONNECTION_MATRIX_SCORE_FITS_U32: () = assert!(
+const _: () = assert!(
+    crate::CONNECTION_MATRIX_SIZE <= u128::BITS as usize,
+    "a requestor needs a bit for its place"
+);
+
+const _: () = assert!(
     crate::CONNECTION_MATRIX_SIZE * 15 <= u32::MAX as usize,
     "CONNECTION_MATRIX_SIZE * max_score (15) must fit in u32"
 );
@@ -115,8 +119,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize> WaitPoolItem<CONNECTION_MATRIX_SIZE> {
     ///
     /// # Scoring Logic
     ///
-    /// If there's a specific requestor, only that connection is scored.
-    /// Otherwise, all known connections are scored and summed.
+    /// A message for everyone sums the scores of all known connections, any other one only
+    /// those of its requestors.
     ///
     /// For each connection:
     /// 1. Categorize the aggregated previous relayers quality to that node
@@ -137,41 +141,47 @@ impl<const CONNECTION_MATRIX_SIZE: usize> WaitPoolItem<CONNECTION_MATRIX_SIZE> {
         scoring_matrix: &ScoringMatrix,
     ) -> u32 {
         let mut score: u32 = 0;
-        if let Some(requestor_index) = self.requestor_index {
+        for (i, (network_quality, own_quality)) in self
+            .message_connections
+            .iter()
+            .zip(own_connections.iter())
+            .enumerate()
+            .take(CONNECTION_MATRIX_SIZE)
+        {
+            if !self.for_everyone && self.requestors >> i & 1 == 0 {
+                continue;
+            }
             let network_category = calc_category(
-                self.message_connections[requestor_index],
+                *network_quality,
                 scoring_matrix.poor_limit,
                 scoring_matrix.excellent_limit,
             );
             let own_category = calc_category(
-                own_connections[requestor_index],
+                *own_quality,
                 scoring_matrix.poor_limit,
                 scoring_matrix.excellent_limit,
             );
             //because of the limited number of nodes, the score won't overflow u32
             score += scoring_matrix.matrix[network_category as usize][own_category as usize] as u32;
-        } else {
-            for (network_quality, own_quality) in self
-                .message_connections
-                .iter()
-                .zip(own_connections.iter())
-                .take(CONNECTION_MATRIX_SIZE)
-            {
-                let network_category = calc_category(
-                    *network_quality,
-                    scoring_matrix.poor_limit,
-                    scoring_matrix.excellent_limit,
-                );
-                let own_category = calc_category(
-                    *own_quality,
-                    scoring_matrix.poor_limit,
-                    scoring_matrix.excellent_limit,
-                );
-                score +=
-                    scoring_matrix.matrix[network_category as usize][own_category as usize] as u32;
-            }
         }
         score
+    }
+
+    /// Whether this node still has to send the message
+    ///
+    /// A message for everyone needs the relay limit. Below it, the message stays for those who
+    /// asked for it, and a reply needs only one requestor that this node can still serve.
+    fn is_needed(
+        &mut self,
+        own_connections: &ConnectionMatrixRow,
+        scoring_matrix: &ScoringMatrix,
+    ) -> bool {
+        let mut score = self.calculate_score(own_connections, scoring_matrix);
+        if self.for_everyone && score < scoring_matrix.relay_score_limit as u32 {
+            self.for_everyone = false;
+            score = self.calculate_score(own_connections, scoring_matrix);
+        }
+        score > 0
     }
 
     /// Calculates this node's position among potential relays
@@ -211,12 +221,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize> WaitPoolItem<CONNECTION_MATRIX_SIZE> {
         let mut own_position = 0;
         for i in 1..CONNECTION_MATRIX_SIZE {
             // Received it: at least a fair connection to a node that sent it
-            let category = calc_category(
-                item_connections[i],
-                scoring_matrix.poor_limit,
-                scoring_matrix.excellent_limit,
-            );
-            if category >= 2 {
+            let quality = item_connections[i] & QUALITY_MASK;
+            if quality != 0 && quality >= scoring_matrix.poor_limit {
                 let score = self.calculate_score(&connection_matrix[i], scoring_matrix);
                 if score > own_score {
                     own_position += 1;
@@ -379,10 +385,7 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
             *message_conn = max(*message_conn, sender_conn & QUALITY_MASK);
         }
 
-        let score = item.calculate_score(own_connections, &self.scoring_matrix);
-        if (score < self.scoring_matrix.relay_score_limit as u32 && item.requestor_index.is_none())
-            || score == 0
-        {
+        if !item.is_needed(own_connections, &self.scoring_matrix) {
             log!(
                 log::Level::Trace,
                 "Message removed from wait pool: sequence: {}",
@@ -439,7 +442,7 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
     /// Where:
     /// - `position` = number of nodes better positioned to relay
     /// - `relay_position_delay` = seconds per position (typically 1-3 seconds)
-    /// - `random_jitter` = 0 to relay_position_delay seconds (for new messages)
+    /// - `random_jitter` = 0 to half of relay_position_delay
     ///
     /// # Capacity Management
     ///
@@ -471,17 +474,12 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
             {
                 // The waiting copy also serves the new request: it sends the packets of both
                 item.message.extend_packets_to_send(&message);
-                if let Some(requestor) = requestor_index {
-                    item.message_connections[requestor] = 0; // it asks, so it has not received it
-                }
-                if item.requestor_index != requestor_index {
-                    // Meant for more than one node now, unless that would drop it
-                    let only_requestor = item.requestor_index.take();
-                    if item.calculate_score(own_connections, &self.scoring_matrix)
-                        < self.scoring_matrix.relay_score_limit as u32
-                    {
-                        item.requestor_index = only_requestor;
+                match requestor_index {
+                    Some(requestor) => {
+                        item.requestors |= 1 << requestor;
+                        item.message_connections[requestor] = 0; // it asks, so it lacks it
                     }
+                    None => item.for_everyone = true,
                 }
                 self.update_item(
                     index,
@@ -497,7 +495,8 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
             message,
             activation_time: Instant::now(),
             message_connections: [0; crate::CONNECTION_MATRIX_SIZE],
-            requestor_index,
+            for_everyone: requestor_index.is_none(),
+            requestors: requestor_index.map_or(0, |requestor| 1 << requestor),
         };
 
         for (message_conn, sender_conn) in new_item
@@ -510,17 +509,12 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
         }
         new_item.message_connections[0] = 63; //own connection is always 63, because we already received the message
 
-        let score = new_item.calculate_score(own_connections, &self.scoring_matrix);
-
-        if (score < self.scoring_matrix.relay_score_limit as u32 && requestor_index.is_none())
-            || score == 0
-        {
+        if !new_item.is_needed(own_connections, &self.scoring_matrix) {
             //do not add low score items
             log!(
                 log::Level::Trace,
-                "Message not added to wait pool due to low score: sequence: {}, score: {}",
-                new_item.message.sequence().unwrap_or(0),
-                score
+                "Message not added to wait pool due to low score: sequence: {}",
+                new_item.message.sequence().unwrap_or(0)
             );
 
             return;
@@ -639,7 +633,7 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
     ///
     /// # Special Handling for Requestor-Targeted Messages
     ///
-    /// If a wait pool item has a requestor (targeted relay), and that requestor's
+    /// If a wait pool item has only requestors (targeted relay), and the last requestor's
     /// connection is the one that changed, the entire item is removed. This is because
     /// targeted relays are only meaningful if we can reach the requestor.
     ///
@@ -649,12 +643,11 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
     pub(crate) fn connection_matrix_item_changed(&mut self, index: usize) {
         for item_opt in self.items.iter_mut() {
             if let Some(item) = item_opt {
-                if let Some(requestor_idx) = item.requestor_index {
-                    if requestor_idx == index {
-                        // If the requestor's connection is dropped, remove the item
-                        *item_opt = None;
-                        continue;
-                    }
+                item.requestors &= !(1 << index);
+                if !item.for_everyone && item.requestors == 0 {
+                    // Nobody is left who asked for it
+                    *item_opt = None;
+                    continue;
                 }
                 item.message_connections[index] = 0;
             }
@@ -842,8 +835,64 @@ mod tests {
         assert_eq!((pooled(&pool), waiting_packets(&pool)), (1, 5));
         pool.add_or_update_message(parts(&[0]), &NO_LINKS, &own, &NONE, Some(1));
         assert_eq!(waiting_packets(&pool), 5, "a whole block stays whole");
+        pool.update_message(|w| w == &heard, &NO_LINKS, &own, &links(&[1, 2]));
+        assert_eq!(pooled(&pool), 0, "nobody is left");
+    }
+
+    #[test]
+    fn a_reply_waits_until_every_requestor_has_it() {
+        // No general relay reaches the limit here
+        let mut pool = selective_pool(200);
+        let own = links(&[1, 2, 3]);
+        let heard = whole();
+        pool.add_or_update_message(parts(&[1]), &NO_LINKS, &own, &NONE, Some(1));
+        pool.add_or_update_message(parts(&[3]), &NO_LINKS, &own, &NONE, Some(2));
+        pool.update_message(|w| w == &heard, &NO_LINKS, &own, &links(&[1, 3]));
+        assert_eq!(pooled(&pool), 1, "node 2 still waits");
+        pool.update_message(|w| w == &heard, &NO_LINKS, &own, &links(&[2]));
+        assert_eq!(pooled(&pool), 0);
+
+        // A requestor that loses its place takes only its own request along
+        pool.add_or_update_message(parts(&[1]), &NO_LINKS, &own, &NONE, Some(1));
+        pool.add_or_update_message(parts(&[3]), &NO_LINKS, &own, &NONE, Some(2));
+        pool.connection_matrix_item_changed(1);
+        assert_eq!(pooled(&pool), 1);
+        pool.connection_matrix_item_changed(2);
+        assert_eq!(pooled(&pool), 0);
+    }
+
+    #[test]
+    fn a_reply_to_requestors_survives_the_end_of_the_general_relay() {
+        let mut pool = selective_pool(7);
+        let own = links(&[1, 2, 3, 4]);
+        pool.add_or_update_message(whole(), &NO_LINKS, &own, &NONE, None);
+        pool.add_or_update_message(parts(&[1]), &NO_LINKS, &own, &NONE, Some(1));
+        let heard = whole();
+        pool.update_message(|w| w == &heard, &NO_LINKS, &own, &links(&[3, 4]));
+        assert_eq!(pooled(&pool), 1, "below the limit, but node 1 asked");
         pool.update_message(|w| w == &heard, &NO_LINKS, &own, &links(&[1]));
-        assert_eq!(pooled(&pool), 1, "the whole block is for everyone");
+        assert_eq!(pooled(&pool), 0);
+    }
+
+    #[test]
+    fn a_targeted_reply_becomes_one_for_everyone_when_the_block_is_relayed() {
+        let mut pool = selective_pool(1);
+        let own = links(&[1, 2]);
+        pool.add_or_update_message(parts(&[1]), &NO_LINKS, &own, &NONE, Some(1));
+        pool.add_or_update_message(whole(), &NO_LINKS, &own, &NONE, None);
+        let heard = whole();
+        pool.update_message(|w| w == &heard, &NO_LINKS, &own, &links(&[1]));
+        assert_eq!(pooled(&pool), 1, "node 2 never asked, but lacks it");
+    }
+
+    #[test]
+    fn some_parts_of_a_block_do_not_answer_a_request_for_all_of_it() {
+        let request = RadioMessage::request_full_block_with(9, 5);
+        for (reply, answers) in [(parts(&[1]), false), (whole(), true)] {
+            let mut pool = selective_pool(0);
+            pool.add_or_update_message(reply, &NO_LINKS, &links(&[1]), &NONE, Some(1));
+            assert_eq!(pool.contains_message_or_reply(&request), answers);
+        }
     }
 
     #[test]

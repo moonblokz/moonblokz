@@ -96,6 +96,7 @@ case $group in
       run crates/moonblokz-radio-lib cargo test --lib --no-default-features --features "$features"
       run crates/moonblokz-radio-lib cargo clippy --all-targets --no-default-features --features "$features" -- -D warnings
     done
+    run crates/moonblokz-radio-lib cargo test --doc --no-default-features --features radio-device-echo,memory-config-large
     for profile in small medium large; do
       run crates/moonblokz-radio-lib cargo clippy --lib --target $THUMB --no-default-features \
         --features "radio-device-rp-lora-sx1262,memory-config-$profile" -- -D warnings

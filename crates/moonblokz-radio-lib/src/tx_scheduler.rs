@@ -34,7 +34,7 @@
 #![allow(clippy::too_many_arguments)]
 
 use crate::node_scope::in_node;
-use core::cmp::max;
+use core::cmp::{max, min};
 use core::future::Future;
 use embassy_futures::select::{select, Either};
 use embassy_time::{Duration, Instant, Timer};
@@ -75,7 +75,8 @@ fn calculate_rx_state_delay_timeout(
                 log::Level::Trace,
                 "Multi-packet RX ended, clearing TX delay"
             );
-            Instant::now()
+            // A hold that is over already stays over: the random delay counts from its end
+            min(rx_state_delay_timeout, Instant::now())
         }
     }
 }
@@ -90,7 +91,7 @@ struct RxHold {
 impl RxHold {
     /// Waits until `deadline`, or until a receive state changes the hold; `true` at the deadline
     ///
-    /// Every wait of the scheduler goes through here: a receive state that waited in the queue
+    /// The scheduler takes receive states while it waits too: one that stayed in the queue
     /// would count from the time it is read, and hold back the next message for no reason.
     async fn wait(&mut self, deadline: Instant) -> bool {
         match select(Timer::at(deadline), self.rx_state_queue_receiver.receive()).await {
@@ -229,6 +230,8 @@ async fn tx_scheduler(
         )
         .await
         {
+            // A reply of which no packet exists: nothing to send and nothing to wait for
+            Either::First(message) if message.get_packet_count() == 0 => {}
             Either::First(message) => {
                 // Drawn once per message and added to every wait, also to none: nodes that
                 // answer the same event would otherwise start at the same moment
@@ -281,6 +284,21 @@ mod tests {
         seed: u64,
         test: impl FnOnce(Rig) -> F,
     ) -> F::Output {
+        scheduler_beside(packet_delay, 0, random, seed, test).await
+    }
+
+    /// The same with a pause between messages, in seconds
+    async fn with_pause<F: Future>(pause: u8, test: impl FnOnce(Rig) -> F) -> F::Output {
+        scheduler_beside(0, pause, 0, 1, test).await
+    }
+
+    async fn scheduler_beside<F: Future>(
+        packet_delay: u16,
+        pause: u8,
+        random: u16,
+        seed: u64,
+        test: impl FnOnce(Rig) -> F,
+    ) -> F::Output {
         let rig = Rig {
             out: leak(OutgoingMessageQueue::new()),
             state: leak(RxStateQueue::new()),
@@ -291,7 +309,7 @@ mod tests {
             rig.state.receiver(),
             rig.tx.sender(),
             packet_delay,
-            0,
+            pause,
             random,
             seed,
         );
@@ -354,5 +372,37 @@ mod tests {
             })
         });
         assert!(elapsed < 200, "{elapsed} ms");
+    }
+
+    #[test]
+    fn the_end_of_a_reception_does_not_restart_the_random_delay() {
+        let sent = run(|| {
+            with_scheduler(1, 400, 3, |rig| async move {
+                rig.out.send(RadioMessage::request_echo_with(1)).await;
+                for _ in 0..60 {
+                    Timer::after_millis(20).await;
+                    rig.state.send(RxState::PacketedRxEnded).await;
+                }
+                rig.tx.try_receive().is_ok()
+            })
+        });
+        assert!(sent);
+    }
+
+    #[test]
+    fn a_message_without_packets_takes_no_time() {
+        let elapsed = run(|| {
+            with_pause(2, |rig| async move {
+                let start = Instant::now();
+                let nothing = [false; crate::RADIO_MAX_PACKET_COUNT];
+                let empty = RadioMessage::add_block_with_packet_list(1, 5, &[7; 300], nothing);
+                // The start counts as a transmission: both messages wait for the same moment
+                rig.out.send(empty.unwrap()).await;
+                rig.out.send(RadioMessage::request_echo_with(1)).await;
+                rig.tx.receive().await;
+                start.elapsed().as_millis()
+            })
+        });
+        assert!(elapsed < 3500, "{elapsed} ms");
     }
 }

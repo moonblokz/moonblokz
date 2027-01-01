@@ -609,13 +609,15 @@ impl RadioDevice {
 
     /// Receives during the pause before the next channel check
     ///
-    /// Packets that start meanwhile would otherwise be lost, for example the next ones of the
-    /// block that keeps the channel busy. A received packet does not extend the pause: with
-    /// steady traffic the node would never send.
+    /// A packet that starts early enough to end within the pause is not lost, for example a short
+    /// one. The pause is not extended: with steady traffic the node would never send.
     async fn receive_for(&mut self, wait_ms: u64, rx_sender: &RxPacketQueueSender) {
         let end = Instant::now() + Duration::from_millis(wait_ms);
-        while let Either::First(rx_result) = select(self.receive_packet(), Timer::at(end)).await {
-            Self::deliver(rx_result, rx_sender);
+        // The time is checked here too: a reception that fails at once never lets the timer run
+        while Instant::now() < end {
+            if let Either::First(rx_result) = select(self.receive_packet(), Timer::at(end)).await {
+                Self::deliver(rx_result, rx_sender);
+            }
         }
     }
 

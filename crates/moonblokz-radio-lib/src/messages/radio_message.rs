@@ -1455,7 +1455,8 @@ impl RadioMessage {
             if message.message_type() != MessageType::RequestFullBlock as u8 {
                 return false; // Only AddBlock messages can reply to RequestFullBlock
             }
-            return message.sequence() == self.sequence();
+            // Some of its packets do not answer a request for all of them
+            return self.packets_to_send.is_none() && message.sequence() == self.sequence();
         }
 
         if self.message_type() == MessageType::AddTransaction as u8 {

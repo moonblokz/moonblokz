@@ -36,7 +36,7 @@ The library runs three independent async tasks connected via bounded queues:
 2. **Radio Device** (`src/radio_devices/`)
    - Low-level manager for physical radio (constrained to ONE action at a time: TX or RX or CAD)
    - Default mode: always listening for packets
-   - When packet ready to send: stops listening → CAD check → transmit if clear → resume listening
+   - When packet ready to send: CAD check → transmit if clear; if busy, receive for 300 to 500 ms and check again
    - **State Machine**: Coordinates between listening, CAD, and transmission states
    - **Hardware Implementations**:
      - `rp_lora_sx1262.rs` - RP2040 + Semtech SX1262 LoRa chip (production, configurable pins/TCXO)
@@ -119,7 +119,7 @@ link_quality = 0.7 × SNR(normalized) + 0.3 × RSSI(normalized)
 - Increments to 1 after first missed `request_echo`
 - Increments to 2 after second miss
 - At 3 (MAX_DIRTY_COUNT): connection zeroed and considered lost
-- **Survival**: Connections survive one missed echo cycle but are zeroed after two consecutive misses
+- **Survival**: Connections survive three missed echo cycles and are zeroed at the fourth
 
 **Continuous Updates**: Matrix also updated from ANY received radio packet (not just echo messages), keeping quality values current.
 
@@ -197,7 +197,7 @@ MoonBlokz nodes exchange seven core message types for blockchain synchronization
 **Missing Packet Recovery**:
 - Periodic scan for incomplete messages in RX buffer
 - Identifies messages with most-recently-received packet older than timeout (default 60 seconds)
-- Selects youngest incomplete message beyond threshold (prevents endless loops)
+- Requests the incomplete block that was requested least often, at most three times without a new fragment; then its fragments are dropped
 - Creates `request_block_part` message listing missing packet indices
 - Other nodes respond with compact `add_block` reply containing only requested packets
 - Improves efficiency: ~90% receive on first broadcast, remaining 10% catch up via targeted requests

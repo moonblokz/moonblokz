@@ -631,7 +631,12 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 let mut lowest_quality_index = CONNECTION_MATRIX_SIZE;
                 let mut lowest_quality = 255;
                 for (i, cell) in self.connection_matrix[0].iter().enumerate().skip(1) {
-                    let value = cell & QUALITY_MASK; // Get the sending link quality from the connection matrix
+                    // The sending link quality; for a node that has not reported it yet, what
+                    // was measured here
+                    let value = match cell & QUALITY_MASK {
+                        0 => self.connection_matrix[i][0] & QUALITY_MASK,
+                        quality => quality,
+                    };
                     if value < lowest_quality || lowest_quality_index == CONNECTION_MATRIX_SIZE {
                         lowest_quality = value;
                         lowest_quality_index = i;
@@ -656,6 +661,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                         row[lowest_quality_index] = 0;
                     }
                     self.connection_matrix[lowest_quality_index][lowest_quality_index] = 63;
+                    self.connection_matrix[lowest_quality_index][0] = last_link_quality;
                 }
             }
         }
@@ -1231,24 +1237,51 @@ mod tests {
         );
     }
 
+    /// Scores only the links which the own node has and the message does not yet
+    fn selective_manager() -> FullManager {
+        let weights = [[0, 1, 2, 3], [0; 4], [0; 4], [0; 4]];
+        RelayManager::with(
+            1,
+            1,
+            1,
+            1,
+            ScoringMatrix::new(weights, 16, 48, 1),
+            OWN_ID,
+            42,
+        )
+    }
+
     #[test]
     fn an_unknown_node_zero_has_no_links_as_relay_or_packet_sender() {
-        let mut rm = full_manager();
+        let mut rm = selective_manager();
+        rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
         let block = RadioMessage::add_block_with(0, 5, &[9]).unwrap();
         // The first unused place must not stand for node #0
         rm.process_received_packet(&block.get_packet(0).unwrap(), 33);
-        assert_eq!(rm.connection_matrix[1][0], 0);
-        rm.connection_matrix[1][2] = 55;
+        assert_eq!(rm.connection_matrix[2][0], 0);
+        rm.connection_matrix[2][1] = 55;
         rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block));
-        // No link of the sender is taken as covered, so a requestor-free score remains
-        assert_eq!(rm.index_of(0), None);
+        // Taken for a neighbour of node #2, the sender would have left nobody to reach
+        let block = RadioMessage::add_block_with(0, 5, &[9]).unwrap();
+        assert!(rm.wait_pool.contains_message_or_reply(&block));
+    }
+
+    #[test]
+    fn a_new_node_in_a_full_matrix_is_not_displaced_by_a_weaker_one() {
+        let mut rm = full_manager();
+        for id in 2..=(crate::CONNECTION_MATRIX_SIZE as u32) {
+            rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 20), 20);
+        }
+        rm.process_received_message(&RadioMessage::request_echo_with(9999), 60);
+        rm.process_received_message(&RadioMessage::request_echo_with(8888), 10);
+        assert!(rm.index_of(9999).is_some() && rm.index_of(8888).is_none());
+        rm.process_received_message(&RadioMessage::request_echo_with(7777), 30);
+        assert!(rm.index_of(9999).is_some() && rm.index_of(7777).is_some());
     }
 
     #[test]
     fn a_heard_packet_ends_only_the_transaction_it_belongs_to() {
-        let weights = [[0, 1, 2, 3], [0; 4], [0; 4], [0; 4]];
-        let scoring = ScoringMatrix::new(weights, 16, 48, 1);
-        let mut rm: FullManager = RelayManager::with(1, 1, 1, 1, scoring, OWN_ID, 42);
+        let mut rm = selective_manager();
         for id in [2, 3] {
             rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 50), 50);
         }
@@ -1287,6 +1320,8 @@ mod tests {
         for i in 0..size {
             let expected = if i == new { 63 } else { 0 };
             assert_eq!(rm.connection_matrix[i][new], expected, "column {i}");
+            // Only what was just measured is known of the new node
+            let expected = if i == 0 { 60 } else { expected };
             assert_eq!(rm.connection_matrix[new][i], expected, "row {i}");
         }
     }

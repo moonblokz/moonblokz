@@ -330,8 +330,10 @@ Before sending a new message:
 1. compute remaining inter-message delay,
 2. compute remaining RX-state delay,
 3. take the maximum of the two,
-4. add random jitter up to `tx_maximum_random_delay`,
-5. wait unless interrupted by another RX state update.
+4. add a random delay up to `tx_maximum_random_delay`. It is drawn once per message and also applies when nothing else has to be waited for (DEC-687): nodes that answer the same event would otherwise start together,
+5. wait; an RX state update meanwhile moves the end of step 2. The end of a reception that no longer holds anything back changes nothing.
+
+A message without packets (a reply to a request for parts that do not exist) is dropped and costs no pause.
 
 ## D3. Packet send rule
 
@@ -404,7 +406,7 @@ The current codebase contains three backend implementations:
    - if busy, receive for `300 ms + random(0..200 ms)` and retry,
    - if clear, transmit packet.
 
-The device also receives during that pause (DEC-688); received packets go to the RX queue as usual and do not extend it. A packet still arriving when the pause ends is lost. That reception works on hardware is shown in Story 12.12. A device that was never initialized stays silent and lets the other tasks run.
+The device also receives during that pause (DEC-688); received packets go to the RX queue as usual and do not extend it. A packet still arriving when the pause ends is lost. A full packet takes about 340 ms on the air at SF7 and 125 kHz, so only one that starts early in the pause gets through, and at SF8 and above only shorter ones do. That reception works on hardware is shown in Story 12.12. A device that was never initialized stays silent and lets the other tasks run.
 
 ## E6. CAD timeout workaround
 
@@ -459,7 +461,7 @@ When `total_packet_count() > 1`:
 3. notify relay manager through `process_received_packet`,
 4. reject duplicate packet index if already buffered,
 5. if this is the first packet of the message:
-   - check the recent-message cache,
+   - check the recent-message cache, and drop the packet if the message is known,
    - if unknown, send `CheckIfAlreadyHaveMessage` to the application queue,
 6. if no empty packet-buffer slot exists, evict the oldest other message group (F4),
 7. store packet with arrival timestamp,
@@ -467,11 +469,11 @@ When `total_packet_count() > 1`:
 9. if complete:
    - build a new `RadioMessage`,
    - add each packet via `add_packet`,
-   - clear the fragments from the packet buffer; if the payload checksum is right, also those with the same identity and another packet count,
+   - clear the fragments from the packet buffer,
    - set sender node ID,
    - call `process_message(...)`.
 
-Fragments belong together when type, sequence, payload checksum **and packet count** agree; the relay sender is left out. The count is not covered by the message's identity, so a forged one collects its own group and neither destroys nor delays the real message.
+Fragments belong together when type, sequence, payload checksum **and packet count** agree; the relay sender is left out. The count is not covered by the message's identity, so a forged one collects its own group and does not disturb the assembly of the real message. It does take turns with it in F11.
 
 ## F4. Packet-buffer eviction rule
 
@@ -539,7 +541,7 @@ and relay manager did not declare it already known, enqueue `IncomingMessageItem
 
 When a `MessageProcessingResult` arrives:
 
-- `NewBlockAdded` is stored in the recent-message cache and forwarded; `NewTransactionAdded` is forwarded (F5),
+- `NewBlockAdded` and `NewTransactionAdded` clear all fragments with the identity of the message and are forwarded; a block is also stored in the recent-message cache (F5),
 - `AlreadyHaveMessage` clears buffered fragments and updates recent-message cache,
 - all other results are forwarded into `relay_manager.process_processing_result(...)`.
 
@@ -548,10 +550,10 @@ When a `MessageProcessingResult` arrives:
 At each retry interval:
 
 1. consider the incomplete messages whose newest fragment is at least one retry interval old (the interval counts as at least 1 second),
-2. count one round for each incomplete transaction among them, and drop its fragments after three; there is no request for the parts of a transaction,
-3. of the incomplete blocks take the one requested least often,
-4. if it was requested three times without a new fragment, drop its fragments and take the next one,
-5. otherwise construct `RequestBlockPart` with all missing packet indices and enqueue it into `outgoing_message_queue`; the request counts only if the queue took it.
+2. drop those that were requested three times without a new fragment,
+3. count one round for each remaining incomplete transaction instead of a request: there is none for the parts of a transaction,
+4. of the incomplete blocks take the one requested least often,
+5. construct `RequestBlockPart` with all missing packet indices and enqueue it into `outgoing_message_queue`; the request counts only if the queue took it.
 
 Each buffered fragment carries the number of requests since it arrived; the count of a message is the lowest of its fragments, so a new fragment restarts it. Blocks therefore take turns, and a block that nobody has costs three requests (DEC-689). The number three is an estimate. A complete copy can still arrive later.
 
@@ -585,7 +587,7 @@ Each matrix cell is a `u8`:
 
 `connection_matrix_nodes` maps matrix indices to node IDs. Only the first `connected_nodes_count` places are in use; the others match no node, not even node #0.
 
-If a new node is discovered when the matrix is full, the library may replace the currently weakest sender-visible node if the new node’s most recent quality is stronger. Row and column of the replaced node are cleared. A message from a node that finds no place is still recognised as a copy of a waiting one.
+If a new node is discovered when the matrix is full, the library may replace the currently weakest sender-visible node if the new node’s most recent quality is stronger. A node that has not reported our link to it counts with the quality measured here. Row and column of the replaced node are cleared; of the new one only the quality just measured is known. A message from a node that finds no place is still recognised as a copy of a waiting one.
 
 ## G4. Timed task rule
 
@@ -703,7 +705,7 @@ For each message in the wait pool:
 2. map both sides into quality classes,
 3. sum the category-to-category scores from the scoring matrix.
 
-If `requestor_index` is set, score only the requestor connection.
+A targeted reply scores only the connections of the nodes that asked for it.
 
 ## H5. Position calculation rule
 
@@ -743,7 +745,7 @@ When a message already in the pool is seen again:
 4. otherwise recalculate position,
 5. update activation time accordingly.
 
-When the application hands over a message that is already waiting (for example a second request for the same block), the waiting item also takes up what the new one asks for: it sends the packets of both, and if the two are not for the same requestor it becomes a message for everyone, unless its score would then drop it.
+When the application hands over a message that is already waiting (for example a second request for the same block), the waiting item also takes up what the new one asks for: it sends the packets of both and keeps every node that asked. A targeted reply waits until each of them has it. An item that is for everyone and falls below `relay_score_limit` stays for those who asked. A waiting reply with only some packets of a block does not count as the answer to a `RequestFullBlock`.
 
 ## H8. Activation rule
 
@@ -755,7 +757,7 @@ A message becomes relay-ready when `Instant::now() >= activation_time`.
 
 If a tracked node is removed from the connection matrix, the wait pool clears that index from all `message_connections`.
 
-If the removed node was a targeted requestor for an item, that wait-pool item is removed entirely.
+If the removed node was the last requestor of a targeted item, that wait-pool item is removed entirely.
 
 ## Relationship to the Radio Simulator Documents
 
