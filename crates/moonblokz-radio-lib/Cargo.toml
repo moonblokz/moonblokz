@@ -49,6 +49,8 @@ radio-device-simulator = ["std"]
 
 [dev-dependencies]
 futures = "0.3"
+# The time driver of the tests. Programs that use the simulator device bring their own.
+embassy-time = { version = "0.5", features = ["std"] }
 
 [profile.test]
 opt-level = 0

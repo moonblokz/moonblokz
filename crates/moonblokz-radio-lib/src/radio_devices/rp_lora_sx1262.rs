@@ -202,6 +202,20 @@ fn checksum16(data: &[u8]) -> u16 {
     crc
 }
 
+/// The LoRa driver on SPI1 with an SX1262
+type LoRaChip = LoRa<
+    Sx126x<
+        ExclusiveDevice<
+            Spi<'static, embassy_rp::peripherals::SPI1, embassy_rp::spi::Async>,
+            Output<'static>,
+            Delay,
+        >,
+        GenericSx126xInterfaceVariant<Output<'static>, Input<'static>>,
+        Sx1262,
+    >,
+    Delay,
+>;
+
 /// State of the radio device
 ///
 /// This enum ensures type safety by preventing operations on uninitialized hardware.
@@ -215,18 +229,7 @@ enum RadioDeviceState {
         /// Optional transmit enable pin for PA control
         transmit_enable: Option<Output<'static>>,
         /// LoRa PHY instance with SX1262 configuration
-        lora: LoRa<
-            Sx126x<
-                ExclusiveDevice<
-                    Spi<'static, embassy_rp::peripherals::SPI1, embassy_rp::spi::Async>,
-                    Output<'static>,
-                    Delay,
-                >,
-                GenericSx126xInterfaceVariant<Output<'static>, Input<'static>>,
-                Sx1262,
-            >,
-            Delay,
-        >,
+        lora: LoRaChip,
         /// Modulation parameters (spreading factor, bandwidth, coding rate)
         mdltn_params: ModulationParams,
         /// Transmit packet parameters
@@ -301,6 +304,13 @@ pub struct RadioDevice {
     /// Buffer for receiving radio packets
     receive_buffer: [u8; RADIO_PACKET_SIZE + 2], // Use consistent constant
 }
+
+impl Default for RadioDevice {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RadioDevice {
     /// Create a new uninitialized radio device
     ///
@@ -359,6 +369,8 @@ impl RadioDevice {
     /// # Ok(())
     /// # }
     /// ```
+    // One argument per pin and radio setting of the board.
+    #[allow(clippy::too_many_arguments)]
     pub async fn initialize(
         &mut self,
         spi_nss_pin: Peri<'static, AnyPin>,
@@ -382,11 +394,8 @@ impl RadioDevice {
         let reset = Output::new(reset_pin, Level::High);
         let dio1 = Input::new(dio1_pin, Pull::None);
         let busy = Input::new(busy_pin, Pull::None);
-        let transmit_enable = if let Some(transmit_pin) = transmit_pin_option {
-            Some(Output::new(transmit_pin, Level::High))
-        } else {
-            None
-        };
+        let transmit_enable =
+            transmit_pin_option.map(|transmit_pin| Output::new(transmit_pin, Level::High));
         log::trace!("Initializing spi_device");
         let spi = Spi::new(
             spi,
@@ -406,7 +415,7 @@ impl RadioDevice {
 
         let config = sx126x::Config {
             chip: Sx1262,
-            tcxo_ctrl: tcxo_ctrl,
+            tcxo_ctrl,
             use_dcdc: true,
             rx_boost: true,
         };
@@ -664,14 +673,15 @@ impl RadioDevice {
                 lora,
                 mdltn_params,
                 tx_pkt_params,
-                rx_pkt_params: _,
                 ..
             } => {
                 if packet.length == 0 || packet.length > RADIO_PACKET_SIZE {
                     return Err(RadioDeviceError::TransmissionFailed);
                 }
 
-                transmit_enable.as_mut().map(|te| te.set_low());
+                if let Some(te) = transmit_enable.as_mut() {
+                    te.set_low()
+                }
                 #[cfg(feature = "soft-packet-crc")]
                 {
                     let mut output_buffer = [0u8; RADIO_PACKET_SIZE + 2];
@@ -709,14 +719,18 @@ impl RadioDevice {
 
                 match lora.tx().await {
                     Ok(()) => {
-                        transmit_enable.as_mut().map(|te| te.set_high());
-                        return Ok(());
+                        if let Some(te) = transmit_enable.as_mut() {
+                            te.set_high()
+                        }
+                        Ok(())
                     }
                     Err(_err) => {
-                        transmit_enable.as_mut().map(|te| te.set_high());
-                        return Err(RadioDeviceError::TransmissionFailed);
+                        if let Some(te) = transmit_enable.as_mut() {
+                            te.set_high()
+                        }
+                        Err(RadioDeviceError::TransmissionFailed)
                     }
-                };
+                }
             }
         }
     }
@@ -755,7 +769,7 @@ impl RadioDevice {
                 ..
             } => {
                 match lora
-                    .prepare_for_rx(RxMode::Continuous, &mdltn_params, &rx_pkt_params)
+                    .prepare_for_rx(RxMode::Continuous, mdltn_params, rx_pkt_params)
                     .await
                 {
                     Ok(()) => {}
@@ -880,7 +894,7 @@ impl RadioDevice {
                 lora.prepare_for_cad(mdltn_params)
                     .await
                     .map_err(|_| RadioDeviceError::CADFailed)?;
-                match lora.cad(&mdltn_params).await {
+                match lora.cad(mdltn_params).await {
                     Ok(cad_result) => Ok(cad_result),
                     Err(_err) => Err(RadioDeviceError::CADFailed), // Use correct error type
                 }

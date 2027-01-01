@@ -49,6 +49,7 @@
 //! minimizes radio traffic and maximizes network efficiency, which is critical on the LoRa networks.
 
 #![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
 #![allow(async_fn_in_trait)]
 
 #[cfg(any(
@@ -171,7 +172,6 @@ const CONNECTION_MATRIX_SIZE: usize = 100;
 ///
 /// Larger values allow more concurrent multi-packet message reconstructions
 /// but consume more memory.
-
 #[cfg(feature = "memory-config-small")]
 const INCOMING_PACKET_BUFFER_SIZE: usize = 20;
 
@@ -182,7 +182,6 @@ const INCOMING_PACKET_BUFFER_SIZE: usize = 30;
 const INCOMING_PACKET_BUFFER_SIZE: usize = 50;
 
 /// Number of messages that can wait for relaying simultaneously
-
 #[cfg(feature = "memory-config-small")]
 const WAIT_POOL_SIZE: usize = 5;
 
@@ -193,7 +192,6 @@ const WAIT_POOL_SIZE: usize = 10;
 const WAIT_POOL_SIZE: usize = 20;
 
 /// Number of concurrent echo responses that can be handled simultaneously
-
 #[cfg(feature = "memory-config-small")]
 const ECHO_RESPONSES_WAIT_POOL_SIZE: usize = 3;
 
@@ -207,7 +205,6 @@ const ECHO_RESPONSES_WAIT_POOL_SIZE: usize = 10;
 ///
 /// Prevents reprocessing of messages already seen. Larger values improve
 /// duplicate detection at the cost of memory.
-
 #[cfg(feature = "memory-config-small")]
 const LAST_RECEIVED_MESSAGE_BUFFER_SIZE: usize = 10;
 
@@ -455,7 +452,6 @@ static OUTGOING_MESSAGE_QUEUE: OutgoingMessageQueue = Channel::new();
 /// Size of the incoming message queue
 ///
 /// Received and validated messages are buffered here for application processing.
-
 #[cfg(feature = "memory-config-small")]
 const INCOMING_MESSAGE_QUEUE_SIZE: usize = 2;
 #[cfg(feature = "memory-config-medium")]
@@ -495,7 +491,6 @@ static INCOMING_MESSAGE_QUEUE: IncomingMessageQueue = Channel::new();
 /// Packets ready for transmission are buffered here before being sent
 /// to the radio device. Larger than message queues since messages can
 /// be fragmented into multiple packets.
-
 #[cfg(feature = "memory-config-small")]
 const TX_PACKET_QUEUE_SIZE: usize = 16;
 
@@ -533,7 +528,6 @@ static TX_PACKET_QUEUE: TXPacketQueue = Channel::new();
 ///
 /// Packets received from the radio device are buffered here before
 /// being processed and assembled into messages by the RX handler.
-
 #[cfg(feature = "memory-config-small")]
 const RX_PACKET_QUEUE_SIZE: usize = 2;
 
@@ -593,7 +587,6 @@ static RX_STATE_QUEUE: RxStateQueue = Channel::new();
 ///
 /// The application reports message processing results through this queue,
 /// enabling the RX handler to coordinate responses and relay decisions.
-
 #[cfg(feature = "memory-config-small")]
 const PROCESS_RESULT_QUEUE_SIZE: usize = 2;
 
@@ -950,6 +943,12 @@ pub struct RadioCommunicationManager {
     state: RadioCommunicationManagerState,
 }
 
+impl Default for RadioCommunicationManager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RadioCommunicationManager {
     /// Creates a new uninitialized RadioCommunicationManager
     ///
@@ -1002,7 +1001,7 @@ impl RadioCommunicationManager {
         own_node_id: u32,
         rng_seed: u64,
     ) -> Result<(), RadioInitError> {
-        return self.initialize_common(
+        self.initialize_common(
             radio_config,
             spawner,
             radio_device,
@@ -1014,7 +1013,7 @@ impl RadioCommunicationManager {
             &RX_STATE_QUEUE,
             own_node_id,
             rng_seed,
-        );
+        )
     }
 
     /// Initializes the radio communication system for standard library targets
@@ -1524,14 +1523,11 @@ mod tests {
     #[test]
     fn test_radio_packet_size_constant() {
         assert_eq!(RADIO_PACKET_SIZE, 215);
-        assert!(RADIO_PACKET_SIZE > 50);
-        assert!(RADIO_PACKET_SIZE < 1024);
     }
 
     #[test]
     fn test_radio_max_message_size_constant() {
         assert_eq!(RADIO_MAX_MESSAGE_SIZE, 2028);
-        assert!(RADIO_MAX_MESSAGE_SIZE > RADIO_PACKET_SIZE);
     }
 
     #[test]
@@ -1545,13 +1541,15 @@ mod tests {
     }
 
     #[test]
-    fn test_max_packet_count_fits_in_u8() {
-        assert!(RADIO_MAX_PACKET_COUNT <= 255);
-    }
-
-    #[test]
     fn test_connection_matrix_size_constant() {
-        assert_eq!(CONNECTION_MATRIX_SIZE, 100);
+        let expected = if cfg!(feature = "memory-config-small") {
+            10
+        } else if cfg!(feature = "memory-config-medium") {
+            30
+        } else {
+            100
+        };
+        assert_eq!(CONNECTION_MATRIX_SIZE, expected);
     }
 
     // ============================================================================

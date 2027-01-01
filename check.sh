@@ -89,9 +89,17 @@ case $group in
   other)
     run crates/moonblokz-vm cargo test --workspace
     run crates/moonblokz-vm cargo clippy --workspace --all-targets -- -D warnings
-    # No clippy for the radio library yet: it has known errors, which wait for
-    # the review of the whole crate.
-    run crates/moonblokz-radio-lib cargo test-all
+    # The radio library in every form it is used in: each memory profile, the
+    # two devices of a computer, and the device of the board.
+    for features in radio-device-echo,memory-config-{small,medium,large} \
+      radio-device-simulator,memory-config-large,connection-matrix-logging; do
+      run crates/moonblokz-radio-lib cargo test --lib --no-default-features --features "$features"
+      run crates/moonblokz-radio-lib cargo clippy --all-targets --no-default-features --features "$features" -- -D warnings
+    done
+    for profile in small medium large; do
+      run crates/moonblokz-radio-lib cargo clippy --lib --target $THUMB --no-default-features \
+        --features "radio-device-rp-lora-sx1262,memory-config-$profile" -- -D warnings
+    done
     run crates/moonblokz-storage ./scripts/check_backend_features.sh
     run firmware/moonblokz-node-rp2040 python3 tools/bench/test_bench.py
     ;;

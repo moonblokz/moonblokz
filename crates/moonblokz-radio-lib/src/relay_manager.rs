@@ -120,6 +120,11 @@ const _: () = assert!(
 /// connection accumulation.
 const MAX_DIRTY_COUNT: u8 = 3;
 
+const _: () = assert!(
+    crate::CONNECTION_MATRIX_SIZE * crate::CONNECTION_MATRIX_SIZE <= u32::MAX as usize,
+    "CONNECTION_MATRIX_SIZE^2 must fit in u32"
+);
+
 /// Result of evaluating whether to relay a message
 ///
 /// Returned by the relay manager to indicate the decision on forwarding
@@ -319,10 +324,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             min_timeout = min(min_timeout, timeout);
         }
 
-        for i in 0..self.echo_responses_wait_pool.len() {
-            if let Some(item) = &self.echo_responses_wait_pool[i] {
-                min_timeout = min(min_timeout, item.send_time);
-            }
+        for item in self.echo_responses_wait_pool.iter().flatten() {
+            min_timeout = min(min_timeout, item.send_time);
         }
         min_timeout
     }
@@ -361,8 +364,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
         // Because the code runs on single-threaded executor we can assume every slot is filled
         let mut next_index = 0;
         let mut next_end_time = Instant::now();
-        for i in 0..self.echo_responses_wait_pool.len() {
-            if let Some(item) = &self.echo_responses_wait_pool[i] {
+        for (i, slot) in self.echo_responses_wait_pool.iter().enumerate() {
+            if let Some(item) = slot {
                 if i == 0 || item.send_time < next_end_time {
                     next_end_time = item.send_time;
                     next_index = i;
@@ -408,13 +411,6 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     /// - Echo results: After echo_gathering_timeout window
     /// - Wait pool: Per-message calculated delay based on relay position
     /// - Echo responses: Random delay up to the half of echo_gathering_timeout
-
-    #[allow(dead_code)]
-    const _ASSERT_CONNECTION_MATRIX_SQUARE_FITS_U32: () = assert!(
-        CONNECTION_MATRIX_SIZE * CONNECTION_MATRIX_SIZE <= u32::MAX as usize,
-        "CONNECTION_MATRIX_SIZE^2 must fit in u32"
-    );
-
     pub(crate) fn process_timed_tasks(&mut self) -> RelayResult {
         //send a request_echo periodically
         if Instant::now() >= self.next_echo_request_time {
@@ -494,18 +490,16 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 if (send_link_matrix_item & DIRTY_MASK == 0
                     || receive_link_matrix_item & DIRTY_MASK == 0)
                     && (send_link_quality != 0 || receive_link_quality != 0)
-                {
-                    if echo_result
+                    && echo_result
                         .add_echo_result_item(
                             neighbor_node,
                             send_link_quality,
                             receive_link_quality,
                         )
                         .is_err()
-                    {
-                        log::warn!("Echo result message full, cannot add more items");
-                        break;
-                    }
+                {
+                    log::warn!("Echo result message full, cannot add more items");
+                    break;
                 }
             }
             return RelayResult::SendMessage(echo_result);
@@ -639,8 +633,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 //find the node with the lowest link quality and replace it
                 let mut lowest_quality_index = CONNECTION_MATRIX_SIZE;
                 let mut lowest_quality = 255;
-                for i in 1..CONNECTION_MATRIX_SIZE {
-                    let value = self.connection_matrix[0][i] & QUALITY_MASK; // Get the sending link quality from the connection matrix
+                for (i, cell) in self.connection_matrix[0].iter().enumerate().skip(1) {
+                    let value = cell & QUALITY_MASK; // Get the sending link quality from the connection matrix
                     if value < lowest_quality || lowest_quality_index == CONNECTION_MATRIX_SIZE {
                         lowest_quality = value;
                         lowest_quality_index = i;
@@ -950,13 +944,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
         const MAX_VALUES_PER_LINE: usize = 100;
 
         /// Encoder table: maps 0-63 to safe characters (A-Z, a-z, 0-9, -, _)
-        const ENCODER_TABLE: [u8; 64] = [
-            b'A', b'B', b'C', b'D', b'E', b'F', b'G', b'H', b'I', b'J', b'K', b'L', b'M', b'N',
-            b'O', b'P', b'Q', b'R', b'S', b'T', b'U', b'V', b'W', b'X', b'Y', b'Z', b'a', b'b',
-            b'c', b'd', b'e', b'f', b'g', b'h', b'i', b'j', b'k', b'l', b'm', b'n', b'o', b'p',
-            b'q', b'r', b's', b't', b'u', b'v', b'w', b'x', b'y', b'z', b'0', b'1', b'2', b'3',
-            b'4', b'5', b'6', b'7', b'8', b'9', b'-', b'_',
-        ];
+        const ENCODER_TABLE: [u8; 64] =
+            *b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
         log::info!(
             "*TM9* Logging Connection Matrix, node_count: {}",
@@ -1234,10 +1223,6 @@ mod tests {
         let matrix: ConnectionMatrix =
             [[255; crate::CONNECTION_MATRIX_SIZE]; crate::CONNECTION_MATRIX_SIZE];
 
-        for i in 0..crate::CONNECTION_MATRIX_SIZE {
-            for j in 0..crate::CONNECTION_MATRIX_SIZE {
-                assert_eq!(matrix[i][j], 255);
-            }
-        }
+        assert!(matrix.iter().flatten().all(|&cell| cell == 255));
     }
 }

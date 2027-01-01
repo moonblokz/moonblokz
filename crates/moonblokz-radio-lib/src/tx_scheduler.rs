@@ -30,6 +30,9 @@
 //! - `delay_between_tx_messages`: Delay in seconds between complete messages
 //! - Random jitter is added to prevent systematic collisions
 
+// The task macro copies the parameter list, so an `allow` on the item does not reach it.
+#![allow(clippy::too_many_arguments)]
+
 use crate::node_scope::in_node;
 use core::cmp::max;
 use core::future::Future;

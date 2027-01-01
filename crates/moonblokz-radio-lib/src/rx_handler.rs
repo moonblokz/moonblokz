@@ -536,7 +536,7 @@ async fn rx_handler(
                         for packet_index in packet_check_buffer.iter().take(total_packet_count) {
                             if let Some(packet_item) = &packet_buffer[*packet_index as usize] {
                                 // Add the packet to the RadioMessage
-                                if let Err(_) = radio_message.add_packet(&packet_item.packet) {
+                                if radio_message.add_packet(&packet_item.packet).is_err() {
                                     log!(
                                         Level::Error,
                                         "Failed to add packet index {} to message",
