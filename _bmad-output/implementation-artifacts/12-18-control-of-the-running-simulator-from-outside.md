@@ -1,6 +1,6 @@
 # Story 12.18: Control of the Running Simulator from Outside
 
-Status: review
+Status: done
 
 > D1 to D4 are ratified (DEC-694, 695, 696, 693), Project Lead, 2027-01-01. Next free: DEC-697, O-065.
 
@@ -281,9 +281,9 @@ Finished program, 40 seeds each (`reviews/story-12-18-after/channel-before-after
 | DEC-694, clock | 120 runs of about 400 virtual seconds take a few seconds; the same run with the window, without it and as a replay (`window.txt`) | yes |
 | DEC-694, recordings | a request for a connection matrix acts on the network, so in a simulation it is no longer sent by opening the tab, only by the button | **new**, found in the review |
 | DEC-695, pause | a script gives the same run each time. A `wait` whose client has gone ends, otherwise time would run on | **new**, found in the review |
-| DEC-693, analyzer | the port refuses everything but `status` and `quit`; the decision does not name these two. A speed set before does not apply to the analyzer | `status` and `quit`: **to be confirmed** |
+| DEC-693, analyzer | the port refuses everything but `status` and `quit`; the decision does not name these two. A speed set before does not apply to the analyzer | `status` and `quit`: confirmed, DEC-698 |
 | DEC-696, channel | collisions 398 → 1140, decided on 397 → 1075 (probe). F3 alone: +78 %, decided on "two thirds". Spreading to half hardly changes | yes |
-| DEC-696, gap | two packets that start at the same moment: both are lost unless one is more than 6 dB stronger. The decision does not name the case | **to be confirmed** |
+| DEC-696, gap | two packets that start at the same moment: both are lost unless one is more than 6 dB stronger. The decision does not name the case | confirmed, DEC-697 |
 
 ### Test ledger
 
@@ -306,7 +306,7 @@ Finished program, 40 seeds each (`reviews/story-12-18-after/channel-before-after
 | 6b | 4, 6: `a_busy_node_gets_everything_later`; 5: `a_scene_has_at_most…`; 14, 26 and the clock: `time_driver.rs`; 18: `what_the_window_sees`; 20, 21: `connection_matrix.rs`; 22: `a_matrix_does_not_depend_on_the_level_shown`. By reading only: 7, 8, 19 |
 | 7 | c `the_client_tells_by_its_exit_code` |
 
-45 of 45 deliberate faults found (`reviews/story-12-18-after/mutants.txt`). Gates on commit 770e86a: `check.sh fmt`, `library`, `simulator`, `other`, all without an error (`reviews/story-12-18-review.gates.log`). After it only documents changed.
+45 of 45 deliberate faults found (`reviews/story-12-18-after/mutants.txt`). Gates on commit 770e86a: `check.sh fmt`, `library`, `simulator`, `other`, all without an error (`reviews/story-12-18-review.gates.log`). After it only documents and one test lock changed: GitHub showed that two unit tests used the log buffer at the same time (84 of 300 runs failed on this computer, 0 of 300 with the lock). That test therefore appears by chance beside other finders in `mutants.txt`; no fault was found by it alone.
 
 ### Reviews and corrections
 
@@ -329,6 +329,7 @@ Not built as planned: clock, collector and port are one commit, because the loop
 ### Completion Notes List
 
 - Story context created 2027-01-01 (create-story).
+- Review page accepted by the Project Lead 2027-01-01; the wait for missing packets goes to Story 12.17.
 - Built and reviewed 2027-01-01. The cause of the slow runs (AC8) is found, `reviews/story-12-18-after/README.md`: it lies in the radio library and is no fault of the simulator.
 - `reset_to_mode_selector` no longer leaves a running simulation behind: it is called only when nothing was started.
 

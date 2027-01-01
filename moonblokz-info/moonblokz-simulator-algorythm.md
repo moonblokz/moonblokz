@@ -115,7 +115,7 @@ The collector (`simulation/collector.rs`) gets every event of a simulation befor
 `--port <n>` opens the control port on 127.0.0.1 (0: a free one; the number is the only line on standard output), `--headless` runs without a window, `--seed <n>` sets the seed, `--replay <file>` repeats a recording. The port takes one JSON command per line and answers each with one line, `{"ok":…}` or `{"error":"…"}`. The commands are listed in the README of the simulator. Rules:
 
 - a line has at most 64 KiB, there are at most 8 connections, and the first line that is not a command ends the connection; a web page can therefore not control the simulator with an HTTP request,
-- the analyzer modes are not controlled from outside (DEC-693); while one is active the port answers only `status` and `quit`,
+- the analyzer modes are not controlled from outside (DEC-693); while one is active the port answers only `status` and `quit` (DEC-698),
 - a `wait` ends when its client closes the connection, or its sending half,
 - without a window virtual time stands still after loading; `wait` lets it run for a time or until a measurement has reached a share of the nodes, and stops it there (DEC-695).
 
@@ -368,7 +368,7 @@ A receiver stays with the packet it is locked to (DEC-696). For two packets that
 
 - **Lock.** The earlier packet destroys the later one if it can be received at all (`rssi - noise_floor > snr_limit`), unless the later one is more than `CAPTURE_THRESHOLD = 6 dB` stronger.
 - **Capture.** The later packet destroys the earlier one if it is more than 6 dB stronger.
-- **Same moment.** Of two that start together only one that is more than 6 dB stronger is received.
+- **Same moment** (DEC-697). Of two that start together only one that is more than 6 dB stronger is received.
 
 A node's own transmission counts as a packet of the highest strength, so nothing is received during it.
 

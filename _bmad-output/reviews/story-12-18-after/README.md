@@ -25,4 +25,4 @@ The slow run of Story 12.16 (92 s) and the one of the probe (94 s) fit this, but
 
 In the simulator all nodes start at the same moment and therefore ask at the same moment. Real nodes do not; the wait of 60 to 120 s is the same. How long a run takes depends on when the block starts within the 60 s; therefore `seeds.py` spreads the starts.
 
-Whether the library should ask earlier is a question for the radio, not for this story (`deferred-work.md`).
+Whether the library should ask earlier is decided in Story 12.17.

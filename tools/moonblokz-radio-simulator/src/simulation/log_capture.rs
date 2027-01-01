@@ -66,6 +66,14 @@ pub fn drain_captured_logs() -> Vec<CapturedLogEntry> {
     }
 }
 
+/// The buffer belongs to the whole program, so tests that fill or drain it take turns.
+#[cfg(test)]
+pub fn buffer_for_test() -> std::sync::MutexGuard<'static, ()> {
+    static TURN: Mutex<()> = Mutex::new(());
+    TURN.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 /// Push a captured log entry to the buffer.
 fn push_log_entry(entry: CapturedLogEntry) {
     let mut guard = CAPTURED_LOGS.lock().unwrap();
@@ -163,6 +171,7 @@ mod tests {
     /// one beside it, and a line outside a node has none.
     #[test]
     fn a_nodes_line_is_printed_with_its_identifier_and_captured() {
+        let _turn = buffer_for_test();
         init_log_capture();
         let printed = Printed::default();
         let logger = TeeLogger::new(

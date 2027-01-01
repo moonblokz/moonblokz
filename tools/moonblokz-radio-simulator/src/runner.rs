@@ -1005,6 +1005,7 @@ mod tests {
     /// One test, because clock and signal belong to the whole program.
     #[test]
     fn what_the_window_sees() {
+        let _turn = crate::simulation::log_capture::buffer_for_test();
         a_failed_start_asks_again();
         the_window_keeps_up_with_what_comes_from_outside();
         an_analyzer_is_not_controlled_by_the_port();

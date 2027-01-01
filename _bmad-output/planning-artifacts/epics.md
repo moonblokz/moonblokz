@@ -4616,7 +4616,8 @@ To decide at the create-story:
 - does the block request carry the hash (E10-6, moved from 12.6);
 - how the forgeable `AddBlock` relay identity is handled (AR-024, deferred-work 587, moved from 12.6);
 - whether the recent-message cache and `CheckIfAlreadyHaveMessage` also serve transactions of several packets (DEC-686, from 12.16; together with AR-024);
-- in what form Story 12.8 will read the connection matrix; the implementation stays in 12.8.
+- in what form Story 12.8 will read the connection matrix; the implementation stays in 12.8;
+- whether a node asks for missing packets sooner than after 60 to 120 s (added 2027-01-01, Project Lead, from 12.18; deferred-work, measured in `_bmad-output/reviews/story-12-18-after/`).
 
 *(Added 2026-12-30, Project Lead, DEC-678; measured in a throwaway build, `_bmad-output/reviews/story-11-8-radio/`.)* The story also has to make room:
 
