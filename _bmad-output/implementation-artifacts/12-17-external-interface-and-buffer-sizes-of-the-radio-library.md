@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 is ratified (DEC-699), Project Lead, 2027-01-01; its row in the register is written in T0. D2 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-700, O-065.
+> D1 and D2 are ratified (DEC-699, DEC-700), Project Lead, 2027-01-01; their rows in the register are written in T0. D3 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-701, O-065.
 
 ## Story
 
@@ -20,7 +20,7 @@ Measured 2027-01-01 with the simulator of Story 12.18 in a throwaway copy; scrip
 
 Sizes of the types, read from a build for `thumbv6m-none-eabi`. `RadioMessage` has 2 044 B, `RadioPacket` 220 B.
 
-| | small | medium | large | D2 (calculated) |
+| | small | medium | large | D2 (b), calculated |
 |---|---|---|---|---|
 | outgoing queue | 4 120 | 6 164 | 16 384 | 4 120 |
 | incoming queue | 4 120 | 6 164 | 20 472 | 4 120 |
@@ -31,7 +31,7 @@ Sizes of the types, read from a build for `thumbv6m-none-eabi`. `RadioMessage` h
 | fragments | 4 800 | 7 200 | 12 000 | 7 200 |
 | **together** | **31 996** | **59 952** | **139 012** | **about 32 560** |
 
-D2 saves about 27 390 B against medium; the goal of DEC-678 is about 28 KB. A linked build with these sizes has 27 360 B less static RAM.
+D2 (b) saves about 27 390 B against medium; a linked build has 27 360 B less static RAM. The ratified D2 (c) has one more outgoing and one more incoming place: about 36 640 B together, 23 300 B less than medium. The goal of DEC-678 is about 28 KB; the rest comes from the stack (D10).
 
 ### Static memory and stack
 
@@ -68,14 +68,14 @@ Linked builds of the whole node, `schnorr` with records, 2027-01-01 (`stack/` be
 | medium | 60/60, 100.9 | 276, 159.2 | 3 614, 156.9 |
 | small (matrix 10) | 60/60, 79.7 | 251, 132.0 | 3 372, 174.0 |
 | small, matrix 30 | 60/60, 105.3 | 232, 160.1 | 3 472, 175.9 |
-| sizes of D2 and rule D3 | 60/60, 102.6 | 273, 150.8 | 3 416, 141.4 |
+| sizes of D2 (b) and rule D3 | 60/60, 102.6 | 273, 150.8 | 3 416, 141.4 |
 | **the same and D4** | **60/60, 47.6** | **300, 105.2** | **3 378, 127.2** |
 
 - **The matrix of 10 costs airtime.** One block takes 588 block packets instead of 407, and there are 1 846 collisions instead of 1 092.
 - **Twenty fragment places are too few** for several blocks at once: about 18 packets per run are lost; with 30 it is 0.6.
 - **The queue of packets to send is not needed at its size.** With 2 places and a scheduler that waits, results stay within the scatter.
 - **More places bring little.** A third incoming place: +0.4 % supports. Wait pool 7 or 10 instead of 5: none. A third outgoing place: +5 % supports, for 2 044 B.
-- **Price of D2:** in a support round about 6.5 % fewer supports arrive than with medium. All blocks still reach all nodes.
+- **Price of D2 (b):** in a support round about 6.5 % fewer supports arrive than with medium. All blocks still reach all nodes.
 - **Labyrinth** (300 nodes, one block, 60 seeds): medium 58/60 and 201.5 s, D2 to D4 60/60 and 180.9 s.
 
 **With BLS buffers do not help.** If each new block and support occupies the application for 14 s, a support round stops working with every size: even large reaches all nodes in 1 of 60 runs. 40 supports are then over nine minutes of computing. This belongs to Stories 12.6 and 12.11, not to the size of a queue.
@@ -122,17 +122,28 @@ Below 30 s the requests become a load of their own when several blocks are under
 
 **D2: Sizes of `memory-config-medium`.**
 - (a) As today.
-- (b) Outgoing 2, incoming 2, results 2, wait pool 5, fragments 30, packets to send 2, received packets 3, matrix 30.
-- (c) As (b) with 3 outgoing places: +2 044 B, 5 % more supports.
+- (b) Outgoing 2, incoming 2, results 2, wait pool 5, fragments 30, packets to send 2, received packets 3, matrix 30: 27 390 B less.
+- (c) As (b) with 3 outgoing and 3 incoming places: about 23 300 B less.
 - (d) `memory-config-small` as it is: slightly smaller than (b), but with the matrix of 10 and 20 fragments.
 
-**Recommended (b).** `small` and `large` stay. The node uses `medium`.
+**RATIFIED (c)** — Project Lead, 2027-01-01 → DEC-700. The third outgoing place brings the supports back to the level of today's medium (90 % of all arrive within 300 s, 85 % with two; `outgoing.txt`). The third incoming place covers an application that is busy for longer than one check: at 1 s a support round loses 267 instead of 794 copies of supports (`incoming.txt`). Five incoming places change no result up to 3 s. `small` and `large` stay. With BLS more places help the blocks, not the support round; that is looked at again in 12.6 and 12.11.
 
 **D3: A full queue.**
 - (a) As today: the message is lost, with a line in the log.
 - (b) Nothing is taken out before there is room. A due relay or echo request stays in its place; the scheduler waits for room for the next packet; a question is only asked if a place for a message stays free; the two calls of the application give the message back with the error.
 
-**Recommended (b).** The rule for questions is not measured yet (AC7).
+- (c) As (b), and a complete message of several packets stays among the fragments while the incoming queue is full. It is handed over as soon as there is a place. Nobody asks for its packets meanwhile.
+
+**Recommended (c).** No further memory. Measured with the sizes of D2, 30 seeds (`full-incoming.txt`):
+
+| Application busy for | Load | (b) without the rule for questions: blocks at all nodes, copies of blocks lost | with it | (c) |
+|---|---|---|---|---|
+| 1 s | support round | 30/30, 0.3 | 30/30, 0.3 | 30/30, 0 |
+| 3 s | support round | 29/30, 13.2 | 30/30, 12.4 | 30/30, 0 |
+| 14 s | five blocks | 148/150, 73 | 149/150, 36 | 149/150, 0 |
+| 14 s | support round | 0/30, 133 | 0/30, 126 | **22/30**, 0 |
+
+In the last row a block reaches 99 nodes on average instead of 78. Supports have one packet and never lie among the fragments: they are still lost when the queue is full (about 6 600 copies per run in that row). Price: a waiting block holds up to 11 of the 30 places.
 
 **D4: Missing packets.**
 - (a) As today, 60 to 120 s.
@@ -194,6 +205,7 @@ Written for the recommendations; T0 adapts them.
 3. A question is asked only if a place for a message stays free afterwards.
 4. `send_message` and `report_message_processing_status` return the message when the queue is full.
 5. Waiting for room neither blocks reception nor keeps a task running in a loop.
+6. A complete message of several packets is not lost because the incoming queue is full (D3 (c)). It waits among the fragments, is handed over once, and no request for its packets is sent.
 
 **AC4: Missing packets.** A message is asked for once its newest packet is as old as the interval, at most 1 s late; then again after the interval; at most three times. Default 30 s in the configuration, its document and the scenes that use the default. A 0 still counts as 1 s (DEC-690).
 
@@ -216,6 +228,7 @@ Written for the recommendations; T0 adapts them.
 | 3.2 | a message of 11 packets, a device that takes one per second | `try_send` without waiting |
 | 3.3 | one place free: no question, the block arrives | `>= 1` for `> 1` |
 | 3.4 | full queue: the same message comes back | an empty message returned |
+| 3.6 | incoming queue full, a block becomes complete; then one place; its last packet heard again; the interval of D4 passes | fragments removed before the hand-over; handed over twice; a request for a complete message |
 | 3.5 | packets arrive while the outgoing queue stays full | waiting inside the receive loop |
 | 4 | newest packet 29 s, 30 s and 31 s old; a later packet; the fourth request | the fixed grid; age of the first packet; no limit |
 | 5 | same sequence, two hashes; lengths 9, 40, 41, 42; no checksum read | comparison by sequence; `RequestFullBlock` left in `payload_checksum` |

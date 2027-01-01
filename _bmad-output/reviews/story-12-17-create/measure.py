@@ -2,7 +2,7 @@
 
   python3 -I measure.py <probe simulator> <scene> <load> <seeds> <setting> ...
 Load: `one` (one block), `five` (five blocks from five nodes, 5 s apart), `round` (one block that 40 nodes support).
-Setting: name:key=value:key=value, keys L (limits), V (ms to verify), T (tick, s), R (redraw rule), H (hold), W (scheduler waits), I (interval of the scene, s).
+Setting: name:key=value:key=value, keys L (limits), V (ms to verify), T (tick, s), R (redraw rule), H (hold), W (scheduler waits), A (ask), K (keep), I (interval of the scene, s).
 Start and seeds as in reviews/story-12-18-after/seeds.py. Each run is followed for 300 virtual seconds
 after the first block. Prints per setting: blocks, times, traffic, and for each buffer the places taken
 at the 99.9th percentile and at most, and what was lost by message type (5 part request, 6 block, 9 support, 15 question).
@@ -37,7 +37,7 @@ def run(job):
         changed["radio_module_config"]["retry_interval_for_missing_packets"] = int(s["I"])
         json.dump(changed, open(path, "w"))
     out = os.path.join(WORK, f"{name}-{seed}.out")
-    env = dict(os.environ, PROBE_OUT=out, PROBE_VERIFY_MS=s.get("V", "0"), PROBE_TICK_S=s.get("T", "0"), PROBE_REDRAW=s.get("R", "0"), PROBE_HOLD=s.get("H", "0"), PROBE_TXWAIT=s.get("W", "0"))
+    env = dict(os.environ, PROBE_OUT=out, PROBE_VERIFY_MS=s.get("V", "0"), PROBE_TICK_S=s.get("T", "0"), PROBE_REDRAW=s.get("R", "0"), PROBE_HOLD=s.get("H", "0"), PROBE_TXWAIT=s.get("W", "0"), PROBE_ASK=s.get("A", "0"), PROBE_KEEP=s.get("K", "0"))
     if "L" in s:
         env["PROBE_LIMITS"] = s["L"]
     p = subprocess.Popen([SIM, "--headless", "--port", "0", "--seed", str(seed)], env=env,

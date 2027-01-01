@@ -9,6 +9,8 @@ Changes the copy only. Then `cargo build --release` in its simulator. Settings b
   PROBE_REDRAW  1: a heard copy moves a waiting relay only if it reached a further node
   PROBE_HOLD  1: a relay that is due stays in the wait pool while the outgoing queue is full
   PROBE_TXWAIT  1: the scheduler waits for a place among the packets to send instead of dropping one
+  PROBE_ASK  1: a question is asked only if a place for a message stays free
+  PROBE_KEEP  1: while the incoming queue is full, the last packet of a complete message waits beside the fragments
   PROBE_OUT  file for the occupancy and the losses, written at `quit`
 A block with a number from 500000 on is supported by 40 of 100 nodes (identifier mod 100 below 40).
 """
@@ -44,6 +46,8 @@ pub fn tick() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init
 pub fn redraw() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_init(|| env("PROBE_REDRAW") == 1) }
 pub fn hold() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_init(|| env("PROBE_HOLD") == 1) }
 pub fn txwait() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_init(|| env("PROBE_TXWAIT") == 1) }
+pub fn ask() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_init(|| env("PROBE_ASK") == 1) }
+pub fn keep() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_init(|| env("PROBE_KEEP") == 1) }
 pub fn verify_ms() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init(|| env("PROBE_VERIFY_MS")) }
 /// Places taken, the new one included
 pub fn seen(i: usize, n: usize) { SEEN[i][n.min(127)].fetch_add(1, Relaxed); }
@@ -73,6 +77,23 @@ change(LIB + "lib.rs",
        ("outgoing_message_queue_sender.try_send(message)?;", "crate::probe::try_send(outgoing_message_queue_sender, crate::probe::OUT, message)?;", 1),
        ("process_result_queue_sender.try_send(message_processing_result)?;", "crate::probe::try_send(process_result_queue_sender, crate::probe::RES, message_processing_result)?;", 1))
 change(LIB + "rx_handler.rs",
+       ("    loop {\n        match select4(\n            rx_packet_queue_receiver.receive(),", """    let mut stash: Vec<crate::ReceivedPacket> = Vec::new();
+    loop {
+        match select4(
+            async {
+                loop {
+                    if !stash.is_empty() && incoming_message_queue_sender.len() < crate::probe::limit(crate::probe::IN) { return stash.remove(0); }
+                    if stash.is_empty() { return rx_packet_queue_receiver.receive().await; }
+                    if let embassy_futures::select::Either::First(p) = embassy_futures::select::select(rx_packet_queue_receiver.receive(), Timer::after(Duration::from_millis(50))).await { return p; }
+                }
+            },""", 1),
+       ("                    packet_buffer.store(rx_packet.clone());\n", """                    if crate::probe::keep() && incoming_message_queue_sender.len() >= crate::probe::limit(crate::probe::IN)
+                        && packet_buffer.slots_of(&rx_packet)[..total_packet_count].iter().filter(|s| s.is_none()).count() == 1 {
+                        if !stash.iter().any(|p| p.packet.same_fragments(&rx_packet)) { stash.push(crate::ReceivedPacket { packet: rx_packet, link_quality: received_packet.link_quality }); }
+                        continue;
+                    }
+                    packet_buffer.store(rx_packet.clone());\n""", 1),
+       ("                            if let (Some(sequence), Some(payload_checksum)) =\n                                (rx_packet.sequence(), rx_packet.payload_checksum())\n", "                            if let (Some(sequence), Some(payload_checksum), true) =\n                                (rx_packet.sequence(), rx_packet.payload_checksum(), !crate::probe::ask() || incoming_message_queue_sender.len() + 1 < crate::probe::limit(crate::probe::IN))\n", 1),
        ("Timer::at(relay_manager.calculate_next_timeout()),", "Timer::at(if crate::probe::hold() && outgoing_message_queue_sender.len() >= crate::probe::limit(crate::probe::OUT) { relay_manager.calculate_next_timeout().max(Instant::now() + Duration::from_millis(200)) } else { relay_manager.calculate_next_timeout() }),", 1),
        ("            Either4::Third(_) => {\n", "            Either4::Third(_) => {\n                if crate::probe::hold() && outgoing_message_queue_sender.len() >= crate::probe::limit(crate::probe::OUT) { continue; }\n", 1),
        ("outgoing_message_queue_sender.try_send(response_message)", "crate::probe::try_send(&outgoing_message_queue_sender, crate::probe::OUT, response_message)", 1),
