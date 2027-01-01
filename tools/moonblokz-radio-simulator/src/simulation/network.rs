@@ -676,7 +676,7 @@ fn is_destroyed_by(
     snr_limit: f32,
 ) -> bool {
     if other_start < start {
-        other_rssi > snr_limit
+        other_rssi - noise_floor > snr_limit && rssi - other_rssi <= CAPTURE_THRESHOLD
     } else {
         other_rssi - rssi > CAPTURE_THRESHOLD
     }
