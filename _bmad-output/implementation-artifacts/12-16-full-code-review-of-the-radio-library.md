@@ -1,8 +1,8 @@
 # Story 12.16: Full Code Review of the Radio Library
 
-Status: ready-for-dev
+Status: in-progress
 
-> **Gate:** D1 to D4 are ratified (DEC-686 to DEC-689); D5 waits for the Project Lead. T1 to T3 do not depend on it. Next free: DEC-690, O-065.
+> D1 to D5 are ratified (DEC-686 to DEC-690, Project Lead, 2027-01-01). Next free: DEC-691, O-065.
 
 ## Story
 
@@ -123,9 +123,13 @@ How it is built: each buffered packet has a counter of one byte; the count of a 
 - An incomplete transaction cannot be requested. It is counted and dropped in the same way and does not use up the turn of a block. Today nothing is requested in a round in which a transaction is chosen (from reading, not tested).
 
 **D5: Timing values of 0.** All nine values become chain configuration (identifiers 11 to 19), and none of the checks in the configuration specification §6 refuses a 0. A chain founded with one would restart every node again and again.
-- (a) **Recommended.** The library takes 0 as "no random part", and the echo interval as at least one minute. No panic for any value of the type.
+- (a) The library takes 0 as "no random part", and the two repeat intervals as at least their smallest value. No panic for any value of the type.
 - (b) `initialize` refuses with an error. The node then has no radio.
-- (c) The chain configuration refuses 0, like check 22. Protects only that way in, and changes which chains are valid.
+- (c) The chain configuration refuses 0, like check 22. Protects only that way in.
+
+**RATIFIED (a) and, for identifiers 11 and 18, (c)** — Project Lead, 2027-01-01 → DEC-690. (a) alone corrects a wrong value in silence; (c) tells the founder while it can still be changed, and no live chain exists yet. Both values are repeat intervals of the kind check 22 already covers. For 13, 16 and 19 a 0 has a meaning (no random part, no delay) and stays allowed.
+
+How it is built: one function draws a random number below a limit and answers 0 for the limit 0; it replaces every `%` by a timing value. The echo interval counts as at least 1 minute, the interval for missing parts as at least 1 second (at 0 the receive task would never rest). `moonblokz-configuration`: check 22 also covers identifiers 11 and 18.
 
 **No decision needed.** The refusal of F1 is `Err(MessageError::MessageSizeOverflow)`, as in `support_with`. The three constructors therefore return a `Result`.
 
@@ -139,7 +143,7 @@ How it is built: each buffered packet has a counter of one byte; the count of a 
 **AC2: No received packet and no caller's payload can stop the node.**
 1. A payload above `RADIO_MAX_MESSAGE_SIZE − 13` B is refused with an error by all three constructors; one of exactly 2015 B is accepted.
 2. A test feeds packets of every type with every length from 0 to 215 and with extreme counts and indices through the receive task. No panic, and an intact block sent afterwards is delivered.
-3. No timing value panics (D5).
+3. No timing value panics or keeps a task busy without a rest (D5). The chain configuration refuses 0 for identifiers 11 and 18, in all three schemes.
 4. The device task waits in every pass of its loop, also without an initialised device.
 
 **AC3: The faults F2 to F12 are corrected,** F5, F8 and F11 as ratified.
@@ -178,6 +182,7 @@ How it is built: each buffered packet has a counter of one byte; the count of a 
 | 3.4 | full buffer, next fragment of the oldest message | the exception removed |
 | 3.5 | parts, then the whole block; parts, then other parts | the first list kept |
 | F10 | count 200 in a message of 15 B; index 11 | the limit taken from the count |
+| 2.3 | all nine values at 0 through start, sending, relaying and echo; identifiers 11 and 18 at 0 refused, at 1 accepted, 13, 16 and 19 at 0 accepted | the limit 0 not handled; one identifier left out of check 22 |
 | F12 | a node exactly at `poor_limit` | `>` for `>=` |
 | 4 (D1) | a second copy updates the waiting transaction and adds none, as a message and as a packet; a copy that leaves nobody to reach removes it; two transactions with one anchor stay apart | the search by `sequence()`; the checksum left out |
 | 4 (D2) | idle channel: the time of sending varies with the seed and stays within the maximum | the delay only while waiting |
@@ -187,7 +192,7 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Register the ratified decisions (D1 to D4: done, DEC-686 to DEC-689; D5)
+- [x] **T0** Register the ratified decisions (D1 to D5: DEC-686 to DEC-690)
 - [ ] **T1** Baseline: `check.sh other`, `simulator` and `library`, size of the SX1262 build, one simulator scene with a fixed seed (AC6, AC7)
 - [ ] **T2** Read every file; confirm or dismiss S1 to S12; complete the tables above (AC1)
   - [ ] A new finding that changes the behavior on the air goes to the Project Lead before it is built
@@ -227,7 +232,7 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 
 **Test board.** There is one. It was erased on 2027-01-01 and holds no firmware. One board can show that the device starts, sends and runs CAD; receiving needs a second sender.
 
-**Knowledge-base scope.** The operating model has no row for 12.16. The three radio documents and the root `AGENTS.md` change; the configuration specification only with D5 (c).
+**Knowledge-base scope.** The operating model has no row for 12.16. The three radio documents and the root `AGENTS.md` change; the configuration specification changes in check 22 (D5).
 
 **From the last chores.** In DEC-528 the tests that existed before found only 3 of 21 deliberate faults: run the mutants early. Cargo starts in the crate's folder. No `Cargo.toml` or `.cargo/config.toml` in the root or in `crates/`.
 
