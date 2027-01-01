@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> **Gate:** D1 is ratified (DEC-686); D2 to D5 wait for the Project Lead. T1 to T3 do not depend on them. Next free: DEC-687, O-065.
+> **Gate:** D1 and D2 are ratified (DEC-686, DEC-687); D3 to D5 wait for the Project Lead. T1 to T3 do not depend on them. Next free: DEC-688, O-065.
 
 ## Story
 
@@ -94,10 +94,14 @@ How it is built: `update_message` finds its item by comparing messages, not by `
 - `sequence()` stays as it is. With an answer for transactions it would switch on (a) and change the form of the `*TM1*` and `*TM2*` lines.
 
 **D2: Random delay on an idle channel.** The module's documentation promises a random delay before each message; the code adds one only when it waits anyway. Nodes that answer the same event at the same moment then collide.
-- (a) **Recommended.** Always a random delay, up to `tx_maximum_random_delay` (default 200 ms).
+- (a) Always a random delay, up to `tx_maximum_random_delay` (default 200 ms).
 - (b) The code stays, the documentation is corrected.
 
-**D3: Listening while the channel is busy.** The packet that keeps the channel busy may be one the node needs, and it is not received.
+**RATIFIED (a)** — Project Lead, 2027-01-01 → DEC-687.
+
+How it is built: the random part is drawn once per message, not again at each receive state. The message goes out at the end of the required wait, or at once if there is none, plus the random part. A receive state that arrives meanwhile extends the wait as today.
+
+**D3: Listening while the channel is busy.** The packet that keeps the channel busy is mostly lost anyway: its preamble is over when the channel check reports it. But the packets that start during the pause are lost too, for example the next ones of the same block.
 - (a) **Recommended.** The device receives during the pause, and a received packet goes to the queue as usual. Showing it on hardware needs two boards; there is one (see Dev Notes).
 - (b) The behavior stays and is recorded as a known residual, to be decided with 12.12.
 
@@ -164,14 +168,14 @@ How it is built: `update_message` finds its item by comparing messages, not by `
 | F10 | count 200 in a message of 15 B; index 11 | the limit taken from the count |
 | F12 | a node exactly at `poor_limit` | `>` for `>=` |
 | 4 (D1) | a second copy updates the waiting transaction and adds none, as a message and as a packet; a copy that leaves nobody to reach removes it; two transactions with one anchor stay apart | the search by `sequence()`; the checksum left out |
-| 4 (D2) | idle channel: the time of sending varies with the seed | the delay only while waiting |
+| 4 (D2) | idle channel: the time of sending varies with the seed and stays within the maximum | the delay only while waiting |
 | 4 (D4) | two incomplete blocks take turns; the third request without an answer is the last | the counter not reset by a new fragment |
 
 The receive task needs an Embassy executor in tests: `embassy_futures::block_on` panics on its timers. `probe_receive_task.py` shows a way that works.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Register the ratified decisions (D1: done, DEC-686; D2 to D5)
+- [ ] **T0** Register the ratified decisions (D1, D2: done, DEC-686, DEC-687; D3 to D5)
 - [ ] **T1** Baseline: `check.sh other`, `simulator` and `library`, size of the SX1262 build, one simulator scene with a fixed seed (AC6, AC7)
 - [ ] **T2** Read every file; confirm or dismiss S1 to S12; complete the tables above (AC1)
   - [ ] A new finding that changes the behavior on the air goes to the Project Lead before it is built
