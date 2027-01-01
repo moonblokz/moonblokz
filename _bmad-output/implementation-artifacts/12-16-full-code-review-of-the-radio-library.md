@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> **Gate:** D1 to D3 are ratified (DEC-686 to DEC-688); D4 and D5 wait for the Project Lead. T1 to T3 do not depend on them. Next free: DEC-689, O-065.
+> **Gate:** D1 to D4 are ratified (DEC-686 to DEC-689); D5 waits for the Project Lead. T1 to T3 do not depend on it. Next free: DEC-690, O-065.
 
 ## Story
 
@@ -110,9 +110,17 @@ How it is built: the random part is drawn once per message, not again at each re
 How it is built: in `run` of `rp_lora_sx1262.rs` the plain wait becomes a reception that ends with the pause, after each of the three causes (busy, error, timeout of the channel check). The handling of a received packet moves into one function for both places. After a packet the device listens for the rest of the pause. The pause is not extended: with steady traffic the node would never send. Residual: a packet still arriving when the pause ends is lost.
 
 **D4: An end for the requests of missing parts.**
-- (a) Only take turns: the message whose last request is the longest ago comes first.
-- (b) **Recommended.** Take turns, and drop a message after three requests without a new fragment. One byte per buffered packet. A complete copy can still arrive later.
+- (a) Only take turns: the message that was requested least often comes first.
+- (b) Take turns, and drop a message after three requests without a new fragment. A complete copy can still arrive later.
 - (c) Unchanged.
+
+**RATIFIED (b), three requests** — Project Lead, 2027-01-01 → DEC-689. The number three is an estimate, not a measurement; the simulator can refine it.
+
+How it is built: each buffered packet has a counter of one byte; the count of a message is the lowest of its packets.
+- A new fragment starts at 0, so it restarts the count without further code.
+- Among the messages whose newest fragment is older than the interval, the one with the lowest count is next. A request raises the counter of all its packets, but only if the outgoing queue took it.
+- A message with count 3 is dropped at its next turn instead of being requested.
+- An incomplete transaction cannot be requested. It is counted and dropped in the same way and does not use up the turn of a block. Today nothing is requested in a round in which a transaction is chosen (from reading, not tested).
 
 **D5: Timing values of 0.** All nine values become chain configuration (identifiers 11 to 19), and none of the checks in the configuration specification §6 refuses a 0. A chain founded with one would restart every node again and again.
 - (a) **Recommended.** The library takes 0 as "no random part", and the echo interval as at least one minute. No panic for any value of the type.
@@ -173,13 +181,13 @@ How it is built: in `run` of `rp_lora_sx1262.rs` the plain wait becomes a recept
 | F12 | a node exactly at `poor_limit` | `>` for `>=` |
 | 4 (D1) | a second copy updates the waiting transaction and adds none, as a message and as a packet; a copy that leaves nobody to reach removes it; two transactions with one anchor stay apart | the search by `sequence()`; the checksum left out |
 | 4 (D2) | idle channel: the time of sending varies with the seed and stays within the maximum | the delay only while waiting |
-| 4 (D4) | two incomplete blocks take turns; the third request without an answer is the last | the counter not reset by a new fragment |
+| 4 (D4) | two incomplete blocks take turns; the third request without an answer is the last, then the fragments are gone; a new fragment restarts the count; an incomplete transaction beside a block does not stop its requests | the highest counter of the message instead of the lowest; the transaction uses up the turn |
 
 The receive task needs an Embassy executor in tests: `embassy_futures::block_on` panics on its timers. `probe_receive_task.py` shows a way that works.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Register the ratified decisions (D1 to D3: done, DEC-686 to DEC-688; D4, D5)
+- [ ] **T0** Register the ratified decisions (D1 to D4: done, DEC-686 to DEC-689; D5)
 - [ ] **T1** Baseline: `check.sh other`, `simulator` and `library`, size of the SX1262 build, one simulator scene with a fixed seed (AC6, AC7)
 - [ ] **T2** Read every file; confirm or dismiss S1 to S12; complete the tables above (AC1)
   - [ ] A new finding that changes the behavior on the air goes to the Project Lead before it is built
