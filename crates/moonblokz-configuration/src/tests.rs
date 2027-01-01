@@ -2262,6 +2262,28 @@ fn a_repeat_interval_may_not_be_zero() {
     }
 }
 
+/// §6 check 22 for the radio (DEC-690). These parameters are literal-only, so there
+/// is no computed zero. The other radio times keep accepting zero: no delay, or no
+/// random part.
+#[test]
+fn a_radio_repeat_interval_may_not_be_zero() {
+    let accepts = |id, value: &[u8]| {
+        let payload = frame(&[Entry::Literal(id, value)]);
+        match accept_content(payload.as_slice()) {
+            Ok(_) => true,
+            Err(ChainConfigError::BoundViolation(refused)) if refused == id => false,
+            Err(_) => panic!("ID {id}: another refusal"),
+        }
+    };
+    let echo = parameter::ECHO_REQUEST_MINIMAL_INTERVAL;
+    let missing = parameter::RETRY_INTERVAL_FOR_MISSING_PACKETS;
+    assert!(accepts(echo, &[1, 0]) && !accepts(echo, &[0, 0]));
+    assert!(accepts(missing, &[1]) && !accepts(missing, &[0]));
+    for (id, width) in [(13, 1), (16, 1), (19, 2)] {
+        assert!(accepts(id, &[0; 2][..width]), "ID {id} accepts 0");
+    }
+}
+
 #[test]
 fn a_computed_zero_repeat_interval_falls_back_to_its_default() {
     let zero = push_u8_program(0);

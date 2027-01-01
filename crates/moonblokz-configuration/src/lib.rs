@@ -1829,7 +1829,11 @@ fn check_bound(id: u8, declared: u64) -> Result<(), ChainConfigError> {
         // call back at once after every emission (FR46, NFR3); ID 8 or ID 27
         // would be safe only through another mechanism. IDs 1, 2 and 31 are waits
         // before a one-time event and keep accepting zero (DEC-411).
-        parameter::PARENT_RECOVERY_PER_HEAD_RETRY_INTERVAL_MS
+        // IDs 11 and 18 are the repeat intervals of the radio (DEC-690). The other
+        // radio times are a delay or the range of a random one, where 0 means none.
+        parameter::ECHO_REQUEST_MINIMAL_INTERVAL
+        | parameter::RETRY_INTERVAL_FOR_MISSING_PACKETS
+        | parameter::PARENT_RECOVERY_PER_HEAD_RETRY_INTERVAL_MS
         | parameter::PARENT_RECOVERY_MIN_EMIT_INTERVAL_MS
         | parameter::MEMPOOL_REPLENISHMENT_INTERVAL_MS
         | parameter::DEVIATION_REPLAY_INSERTION_DELAY_MS => declared >= 1,
