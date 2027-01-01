@@ -12,7 +12,7 @@
 //! - Distance: meters in the physical model; world units are interpreted by the caller
 
 use embassy_time::Duration;
-use rand::thread_rng;
+use rand::Rng;
 use rand_distr::{Distribution, Normal};
 use serde::Deserialize;
 
@@ -95,7 +95,11 @@ pub(crate) struct LoraParameters {
 /// - For distances < 1.0 meter, returns the reference path loss without further attenuation
 /// - The shadowing term introduces randomness to model environmental variations and multipath effects
 /// - Each call samples a new shadowing value, so repeated calls with the same distance yield different results
-pub(crate) fn calculate_path_loss(distance: f32, params: &PathLossParameters) -> f32 {
+pub(crate) fn calculate_path_loss(
+    distance: f32,
+    params: &PathLossParameters,
+    rng: &mut impl Rng,
+) -> f32 {
     if distance < 1.0 {
         return params.path_loss_at_reference_distance;
     }
@@ -104,8 +108,7 @@ pub(crate) fn calculate_path_loss(distance: f32, params: &PathLossParameters) ->
     // Sample log-normal shadowing as a Normal(0, sigma) in dB
     let shadowing = if params.shadowing_sigma > 0.0 {
         let normal = Normal::new(0.0_f32, params.shadowing_sigma).expect("invalid normal sigma");
-        let mut rng = thread_rng();
-        normal.sample(&mut rng)
+        normal.sample(rng)
     } else {
         0.0
     };
@@ -236,8 +239,13 @@ pub(crate) fn calculate_air_time(lora_parameters: &LoraParameters, payload_size:
 /// Note: Because `calculate_path_loss` includes a random shadowing term, the
 /// returned RSSI is a stochastic sample. For a deterministic estimate, consider
 /// using the reference path loss without shadowing.
-pub(crate) fn calculate_rssi(distance: f32, tx_power_dbm: f32, params: &PathLossParameters) -> f32 {
-    let path_loss_db = calculate_path_loss(distance, params);
+pub(crate) fn calculate_rssi(
+    distance: f32,
+    tx_power_dbm: f32,
+    params: &PathLossParameters,
+    rng: &mut impl Rng,
+) -> f32 {
+    let path_loss_db = calculate_path_loss(distance, params, rng);
     tx_power_dbm - path_loss_db
 }
 

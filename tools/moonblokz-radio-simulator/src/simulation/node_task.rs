@@ -8,6 +8,7 @@
 
 use embassy_executor::Spawner;
 use embassy_futures::select::{Either3, select3};
+use embassy_time::Instant;
 use moonblokz_radio_lib::{
     IncomingMessageItem, MAX_NODE_COUNT, MessageType, RADIO_MAX_PACKET_COUNT,
     RadioCommunicationManager,
@@ -19,7 +20,7 @@ use moonblokz_radio_lib::{
 use std::collections::HashMap;
 
 use super::types::{
-    NodeInputMessage, NodeInputQueueReceiver, NodeOutputMessage, NodeOutputPayload,
+    FullMessage, NodeInputMessage, NodeInputQueueReceiver, NodeOutputMessage, NodeOutputPayload,
     NodesOutputQueueSender, RadioModuleConfig,
 };
 
@@ -38,6 +39,7 @@ impl NodeContext {
         spawner: Spawner,
         radio_module_config: RadioModuleConfig,
         node_id: u32,
+        seed: u64,
         out_tx: NodesOutputQueueSender,
     ) -> (Self, RadioOutputQueueReceiver) {
         // INTENTIONAL LEAK: Box::leak provides 'static lifetimes for Embassy radio device channels.
@@ -73,13 +75,7 @@ impl NodeContext {
             tx_maximum_random_delay: radio_module_config.tx_maximum_random_delay,
         };
 
-        let _ = manager.initialize(
-            radio_config,
-            &spawner,
-            radio_device,
-            node_id,
-            node_id as u64,
-        );
+        let _ = manager.initialize(radio_config, &spawner, radio_device, node_id, seed);
 
         let context = Self {
             node_id,
@@ -121,12 +117,14 @@ impl NodeContext {
             .out_tx
             .send(NodeOutputMessage {
                 node_id: self.node_id,
-                payload: NodeOutputPayload::FullMessageReceived {
+                payload: NodeOutputPayload::FullMessage(FullMessage {
+                    timestamp: Instant::now(),
                     message_type: MessageType::AddBlock as u8,
                     sender_node: msg.sender_node_id(),
                     sequence,
                     length: msg.payload().len(),
-                },
+                    is_outgoing: false,
+                }),
             })
             .await;
 
@@ -232,12 +230,14 @@ impl NodeContext {
                         .out_tx
                         .send(NodeOutputMessage {
                             node_id: self.node_id,
-                            payload: NodeOutputPayload::FullMessageSent {
+                            payload: NodeOutputPayload::FullMessage(FullMessage {
+                                timestamp: Instant::now(),
                                 message_type: MessageType::AddBlock as u8,
                                 sender_node: self.node_id,
                                 sequence,
                                 length: msg.payload().len(),
-                            },
+                                is_outgoing: true,
+                            }),
                         })
                         .await;
                 }
@@ -305,13 +305,14 @@ pub async fn node_task(
     spawner: Spawner,
     radio_module_config: RadioModuleConfig,
     node_id: u32,
+    seed: u64,
     out_tx: NodesOutputQueueSender,
     in_rx: NodeInputQueueReceiver,
 ) {
     // The log lines of the calls made here belong to the node (DEC-626).
     in_node(
         node_id,
-        run_node(spawner, radio_module_config, node_id, out_tx, in_rx),
+        run_node(spawner, radio_module_config, node_id, seed, out_tx, in_rx),
     )
     .await
 }
@@ -320,11 +321,12 @@ async fn run_node(
     spawner: Spawner,
     radio_module_config: RadioModuleConfig,
     node_id: u32,
+    seed: u64,
     out_tx: NodesOutputQueueSender,
     in_rx: NodeInputQueueReceiver,
 ) {
     let (mut context, radio_output_queue_receiver) =
-        NodeContext::initialize(spawner, radio_module_config, node_id, out_tx);
+        NodeContext::initialize(spawner, radio_module_config, node_id, seed, out_tx);
 
     loop {
         match select3(

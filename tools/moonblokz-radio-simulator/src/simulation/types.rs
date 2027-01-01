@@ -7,16 +7,16 @@
 //! - Communication channels and queues
 
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
+use embassy_sync::channel::TrySendError;
 use embassy_time::{Duration, Instant};
 use moonblokz_radio_lib::{RadioMessage, RadioPacket};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
 use super::signal_calculations::{LoraParameters, PathLossParameters};
 
-/// Minimum RSSI dominance (dB) for the capture effect to destroy a later
-/// overlapping packet. If the in-progress packet is stronger by this margin,
-/// the overlapping (later-starting) one is treated as destructively colliding.
+/// How much stronger (dB) a later packet has to be to take the receiver away
+/// from the packet it is locked to (DEC-696).
 ///
 /// Note: This is a simplification; real capture behavior depends on timing,
 /// coding/interleaving, and receiver implementation.
@@ -44,6 +44,38 @@ pub type NodeInputQueueSender = embassy_sync::channel::Sender<
     CriticalSectionRawMutex,
     NodeInputMessage,
     NODE_INPUT_QUEUE_SIZE,
+>;
+
+/// What is kept for a node whose queue is full.
+pub const NODE_BACKLOG_CAPACITY: usize = 1000;
+
+/// What the network task is asked to do. These are the commands that act on the
+/// network; a run is repeated from them, the scene and the seed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "cmd", rename_all = "lowercase")]
+pub enum NetworkCommand {
+    /// Node `node` sends a block with the sequence `id`.
+    Measure { node: u32, id: u32 },
+    /// Node `node` writes its connection matrix into its log.
+    Matrix { node: u32 },
+}
+pub const NETWORK_COMMAND_QUEUE_SIZE: usize = 4;
+pub type NetworkCommandQueue = embassy_sync::channel::Channel<
+    CriticalSectionRawMutex,
+    NetworkCommand,
+    NETWORK_COMMAND_QUEUE_SIZE,
+>;
+pub type NetworkCommandReceiver = embassy_sync::channel::Receiver<
+    'static,
+    CriticalSectionRawMutex,
+    NetworkCommand,
+    NETWORK_COMMAND_QUEUE_SIZE,
+>;
+pub type NetworkCommandSender = embassy_sync::channel::Sender<
+    'static,
+    CriticalSectionRawMutex,
+    NetworkCommand,
+    NETWORK_COMMAND_QUEUE_SIZE,
 >;
 
 /// Depth of the global output channel (nodes→network task). Also intentionally
@@ -148,14 +180,12 @@ pub struct CadItem {
 /// Node structure with position and radio strength
 ///
 /// Runtime-only fields are skipped from serde and initialized at scene load:
-/// - `node_radio_packets`: bounded ring buffer for radio packet history (Radio Stream tab).
-/// - `full_messages`: bounded ring buffer for full message history (Message Stream tab).
-/// - `log_lines`: bounded ring buffer for log lines (Log Stream tab).
+/// - `backlog`: input the node has no place for yet; see [`Node::deliver`].
 /// - `airtime_waiting_packets` and `cad_waiting_list`: event queues processed
 ///   by `network_task`.
 /// - `cached_effective_distance`: per-node cache to avoid recomputing the same
 ///   range value for each candidate receiver.
-#[derive(Deserialize, Clone)]
+#[derive(Deserialize)]
 pub struct Node {
     pub node_id: u32,
     pub position: Point,
@@ -163,11 +193,7 @@ pub struct Node {
     #[serde(skip)]
     pub node_input_queue_sender: Option<NodeInputQueueSender>,
     #[serde(skip)]
-    pub node_radio_packets: VecDeque<NodeMessage>,
-    #[serde(skip)]
-    pub full_messages: VecDeque<FullMessage>,
-    #[serde(skip)]
-    pub log_lines: VecDeque<LogLine>,
+    pub backlog: VecDeque<NodeInputMessage>,
     #[serde(skip)]
     pub airtime_waiting_packets: Vec<AirtimeWaitingPacket>,
     #[serde(skip)]
@@ -252,20 +278,8 @@ pub enum NodeOutputPayload {
     RequestCAD,
     /// A node reached during a measurement (by sequence/measurement ID).
     NodeReachedInMeasurement(u32), // measurement ID
-    /// A full message was received by the node (e.g., complete AddBlock).
-    FullMessageReceived {
-        message_type: u8,
-        sender_node: u32,
-        sequence: u32,
-        length: usize,
-    },
-    /// A full message was sent by the node (e.g., AddBlock).
-    FullMessageSent {
-        message_type: u8,
-        sender_node: u32,
-        sequence: u32,
-        length: usize,
-    },
+    /// A full message was received or sent by the node (e.g., complete AddBlock).
+    FullMessage(FullMessage),
 }
 
 /// Envelope for events emitted by node tasks into the network loop.
@@ -342,29 +356,31 @@ pub const MAX_AIRTIME_WAITING_PACKETS: usize = 500;
 const AIRTIME_CAPACITY_WARNING_THRESHOLD: f32 = 0.8; // 80%
 
 impl Node {
-    /// Push a radio packet into this node's bounded history, popping the oldest if
-    /// at capacity.
-    pub fn push_radio_packet(&mut self, msg: NodeMessage) {
-        if self.node_radio_packets.len() >= NODE_MESSAGES_CAPACITY {
-            self.node_radio_packets.pop_front();
+    /// Hands a message to the node without waiting for a place in its queue.
+    ///
+    /// The node may itself wait for a place in the queue of the network task, so
+    /// waiting here could stop both for good. What does not fit is kept, in order.
+    pub fn deliver(&mut self, message: NodeInputMessage) {
+        if self.backlog.len() >= NODE_BACKLOG_CAPACITY {
+            log::error!("Node {} takes no input, message dropped", self.node_id);
+            return;
         }
-        self.node_radio_packets.push_back(msg);
+        self.backlog.push_back(message);
+        self.flush_backlog();
     }
 
-    /// Push a full message into this node's bounded history.
-    pub fn push_full_message(&mut self, msg: FullMessage) {
-        if self.full_messages.len() >= NODE_FULL_MESSAGES_CAPACITY {
-            self.full_messages.pop_front();
+    /// Hands over what was kept. Returns whether something is still waiting.
+    pub fn flush_backlog(&mut self) -> bool {
+        let Some(sender) = &self.node_input_queue_sender else {
+            return false;
+        };
+        while let Some(message) = self.backlog.pop_front() {
+            if let Err(TrySendError::Full(message)) = sender.try_send(message) {
+                self.backlog.push_front(message);
+                return true;
+            }
         }
-        self.full_messages.push_back(msg);
-    }
-
-    /// Push a log line into this node's bounded history.
-    pub fn push_log_line(&mut self, line: LogLine) {
-        if self.log_lines.len() >= NODE_LOG_LINES_CAPACITY {
-            self.log_lines.pop_front();
-        }
-        self.log_lines.push_back(line);
+        false
     }
 
     /// Push an airtime waiting packet with capacity checking and overflow warning.

@@ -9,17 +9,17 @@
 //!
 //! The main loop uses a two-phase select approach:
 //! 1. Wait for log line OR UI command
-//! 2. If log line needs delay, wait for remaining time OR UI command
+//! 2. If log line needs delay, wait for the remaining time, and answer commands meanwhile
 //!
 //! This provides stable delay visualization while allowing the system to
 //! gradually catch up when the average network latency is better than spikes.
 
 use chrono::{DateTime, Utc};
+use embassy_executor::Spawner;
 use embassy_futures::select::{Either, select};
-use embassy_time::{Duration, Timer};
+use embassy_time::{Duration, Instant, Timer};
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
-use std::time::Instant;
 
 use crate::common::connection_matrix::ConnectionMatrixParser;
 use crate::common::scene::{Scene, SceneMode, load_scene};
@@ -67,14 +67,7 @@ impl DelayTracker {
     }
 }
 
-/// Main analyzer task that runs on the Embassy executor.
-///
-/// Uses a two-phase select approach:
-/// 1. Wait for log line OR UI command
-/// 2. If log line needs time sync delay, wait for remaining time OR UI command
-///
-/// The delay tracking system maintains stable visualization while allowing
-/// gradual catch-up when network performance is better than observed spikes.
+/// Reads the scene, opens the log and starts the analyzer.
 ///
 /// # Parameters
 ///
@@ -83,31 +76,49 @@ impl DelayTracker {
 /// * `log_path` - Path to the log file
 /// * `ui_refresh_tx` - Channel for sending UI updates
 /// * `ui_command_rx` - Channel for receiving UI commands
-#[embassy_executor::task]
-pub async fn analyzer_task(
+pub fn start(
+    spawner: Spawner,
     mode: AnalyzerMode,
+    scene_path: &str,
+    log_path: &str,
+    ui_refresh_tx: UIRefreshQueueSender,
+    ui_command_rx: UICommandQueueReceiver,
+) -> Result<(), String> {
+    log::info!("Analyzer in {mode:?} mode, scene: {scene_path}, log: {log_path}");
+    let scene = load_scene(scene_path, SceneMode::Analyzer)
+        .map_err(|e| format!("Failed to load scene: {e}"))?;
+    let log_loader =
+        LogLoader::new(log_path, mode).map_err(|e| format!("Failed to open log file: {e}"))?;
+    spawner
+        .spawn(analyzer_task(
+            mode,
+            scene,
+            scene_path.to_string(),
+            log_loader,
+            ui_refresh_tx,
+            ui_command_rx,
+        ))
+        .map_err(|_| "The analyzer is already running".to_string())
+}
+
+/// Main analyzer task that runs on the Embassy executor.
+///
+/// Uses a two-phase select approach:
+/// 1. Wait for log line OR UI command
+/// 2. If log line needs time sync delay, wait for the remaining time; commands
+///    that come meanwhile are answered
+///
+/// The delay tracking system maintains stable visualization while allowing
+/// gradual catch-up when network performance is better than observed spikes.
+#[embassy_executor::task]
+async fn analyzer_task(
+    mode: AnalyzerMode,
+    scene: Scene,
     scene_path: String,
-    log_path: String,
+    mut log_loader: LogLoader,
     ui_refresh_tx: UIRefreshQueueSender,
     ui_command_rx: UICommandQueueReceiver,
 ) {
-    log::info!("Analyzer task started in {:?} mode", mode);
-    log::info!("Scene: {}, Log: {}", scene_path, log_path);
-
-    // Load and validate scene
-    let scene = match load_scene(&scene_path, SceneMode::Analyzer) {
-        Ok(s) => s,
-        Err(e) => {
-            let _ = ui_refresh_tx
-                .send(UIRefreshState::Alert(format!(
-                    "Failed to load scene: {}",
-                    e
-                )))
-                .await;
-            return;
-        }
-    };
-
     // Build node effective distances map for radio message visualization
     let node_effective_distances: HashMap<u32, u32> = scene
         .nodes
@@ -160,20 +171,6 @@ pub async fn analyzer_task(
     let _ = ui_refresh_tx
         .send(UIRefreshState::ModeChanged(operating_mode))
         .await;
-
-    // Open log file
-    let mut log_loader = match LogLoader::new(&log_path, mode) {
-        Ok(l) => l,
-        Err(e) => {
-            let _ = ui_refresh_tx
-                .send(UIRefreshState::Alert(format!(
-                    "Failed to open log file: {}",
-                    e
-                )))
-                .await;
-            return;
-        }
-    };
 
     // Initialize analyzer state
     let mut state = AnalyzerState::new();
@@ -256,63 +253,35 @@ pub async fn analyzer_task(
                                 let remaining_wait_ms = log_line_diff_ms - real_elapsed_ms;
 
                                 if remaining_wait_ms > 0 && mode == AnalyzerMode::LogVisualization {
-                                    // Phase 2: Wait for remaining time OR UI command
-                                    let wait_duration =
-                                        Duration::from_millis(remaining_wait_ms as u64);
-                                    match select(
-                                        Timer::after(wait_duration),
-                                        ui_command_rx.receive(),
-                                    )
-                                    .await
+                                    // Phase 2: wait for the remaining time and answer commands
+                                    let due = Instant::now()
+                                        + Duration::from_millis(remaining_wait_ms as u64);
+                                    while let Either::Second(cmd) =
+                                        select(Timer::at(due), ui_command_rx.receive()).await
                                     {
-                                        Either::First(_) => {
-                                            // Timer expired - process the event
-                                            last_log_timestamp = Some(timestamp);
-                                            last_process_time = Some(Instant::now());
-
-                                            process_event(
-                                                &event,
-                                                timestamp,
-                                                &mut state,
-                                                &ui_refresh_tx,
-                                                &mut total_sent,
-                                                &mut total_received,
-                                                &node_effective_distances,
-                                            )
-                                            .await;
-
-                                            state.last_processed_timestamp = Some(timestamp);
-                                        }
-                                        Either::Second(cmd) => {
-                                            // UI command arrived during wait - handle it
-                                            // The event is lost in this case (spec says start next iteration)
-                                            handle_ui_command(
-                                                cmd,
-                                                &state,
-                                                &ui_refresh_tx,
-                                                &telemetry_client,
-                                            );
-                                            continue;
-                                        }
+                                        handle_ui_command(
+                                            cmd,
+                                            &state,
+                                            &ui_refresh_tx,
+                                            &telemetry_client,
+                                        );
                                     }
-                                } else {
-                                    // No wait needed or in real-time mode - process immediately
-                                    last_log_timestamp = Some(timestamp);
-                                    last_process_time = Some(Instant::now());
-
-                                    process_event(
-                                        &event,
-                                        timestamp,
-                                        &mut state,
-                                        &ui_refresh_tx,
-                                        &mut total_sent,
-                                        &mut total_received,
-                                        &node_effective_distances,
-                                    )
-                                    .await;
-
-                                    state.last_processed_timestamp = Some(timestamp);
                                 }
+                                last_log_timestamp = Some(timestamp);
+                                last_process_time = Some(Instant::now());
+
+                                process_event(
+                                    &event,
+                                    timestamp,
+                                    &mut state,
+                                    &ui_refresh_tx,
+                                    &mut total_sent,
+                                    &mut total_received,
+                                    &node_effective_distances,
+                                )
+                                .await;
+
+                                state.last_processed_timestamp = Some(timestamp);
                             }
                         }
                         // If parsing fails, continue to next iteration

@@ -15,18 +15,20 @@
 //!
 //! 1. **UI Thread (main)**: Runs the egui/eframe GUI on the main thread (required for macOS).
 //!    Displays:
-//!    - Top panel: System metrics and simulation controls (speed, auto-speed)
+//!    - Top panel: System metrics and simulation controls (speed, pause)
 //!    - Right panel: Node inspector showing detailed message streams
 //!    - Central map: Visual representation of nodes, obstacles, and radio transmissions
 //!
-//! 2. **Embassy Executor Thread**: Runs the async simulation tasks using Embassy runtime.
-//!    Manages all simulated nodes and the central network coordination task.
+//! 2. **Embassy Executor Thread**: Runs the async simulation tasks and steps their clock
+//!    (`runner.rs`). Manages all simulated nodes and the central network coordination task.
+//!
+//! With `--port` a control port is open (`remote`); with `--headless` there is no window.
 //!
 //! ## Communication Channels
 //!
 //! Two bounded channels coordinate between the UI and simulation:
 //! - `UIRefreshChannel`: Network → UI updates (node states, metrics, events)
-//! - `UICommandChannel`: UI → Network commands (load scene, select node, start measurement)
+//! - `CommandSender`: UI and control port → run loop (load scene, select node, start measurement)
 //!
 //! ## Design Rationale
 //!
@@ -36,18 +38,22 @@
 //! controlled experiments with arbitrary topologies without deploying physical hardware.
 
 use eframe::egui;
-use embassy_executor::{Executor, Spawner};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use env_logger::Builder;
 use log::{LevelFilter, error, info};
+use std::process::ExitCode;
 use std::thread;
 
 mod analyzer;
 mod common;
 mod control;
+mod remote;
+mod runner;
 mod simulation;
 mod time_driver;
 mod ui;
+
+use runner::{Recording, Runner};
 
 /// Capacity of the UI refresh channel (network → UI).
 /// Large enough to handle bursts of node updates without blocking the simulation.
@@ -73,10 +79,10 @@ pub type UIRefreshQueueSender = embassy_sync::channel::Sender<
     UI_REFRESH_CHANNEL_SIZE,
 >;
 
-/// Capacity of the UI command channel (UI → network).
+/// Capacity of the analyzer's command channel (run loop → analyzer).
 /// Smaller than refresh channel as user commands are infrequent.
 pub const UI_COMMAND_CHANNEL_SIZE: usize = 100;
-/// Bounded channel for sending commands from the UI to the network task.
+/// Bounded channel for handing commands of the UI to the analyzer.
 pub type UICommandQueue =
     embassy_sync::channel::Channel<CriticalSectionRawMutex, ui::UICommand, UI_COMMAND_CHANNEL_SIZE>;
 /// Receiver side of the UI command channel.
@@ -93,116 +99,6 @@ pub type UICommandQueueSender = embassy_sync::channel::Sender<
     ui::UICommand,
     UI_COMMAND_CHANNEL_SIZE,
 >;
-
-/// Initialize the Embassy executor and spawn the mode dispatcher task.
-///
-/// This function is called once the Embassy executor is running on its dedicated thread.
-/// It spawns a dispatcher that waits for mode selection from the UI, then spawns
-/// either the simulation network_task or the analyzer_task based on the selected mode.
-///
-/// # Parameters
-///
-/// * `spawner` - Embassy spawner for creating async tasks
-/// * `ui_refresh_tx` - Channel sender for pushing UI updates
-/// * `ui_command_rx` - Channel receiver for receiving UI commands
-fn embassy_init(
-    spawner: Spawner,
-    ui_refresh_tx: UIRefreshQueueSender,
-    ui_command_rx: UICommandQueueReceiver,
-) {
-    let _ = spawner.spawn(mode_dispatcher_task(spawner, ui_refresh_tx, ui_command_rx));
-}
-
-/// Mode dispatcher task that waits for mode selection and spawns the appropriate task.
-///
-/// This task runs on the Embassy executor and waits for a `StartMode` command from the UI.
-/// Depending on the selected mode, it spawns either:
-/// - `network_task` for Simulation mode
-/// - `analyzer_task` for RealtimeTracking or LogVisualization modes
-#[embassy_executor::task]
-async fn mode_dispatcher_task(
-    spawner: Spawner,
-    ui_refresh_tx: UIRefreshQueueSender,
-    ui_command_rx: UICommandQueueReceiver,
-) {
-    log::info!("Mode dispatcher waiting for mode selection...");
-
-    loop {
-        let cmd = ui_command_rx.receive().await;
-        match cmd {
-            ui::UICommand::StartMode {
-                mode,
-                scene_path,
-                log_path,
-            } => {
-                log::info!("Mode selected: {:?}", mode);
-                match mode {
-                    ui::OperatingMode::Simulation => {
-                        // Simulation mode: spawn network_task with scene path
-                        let _ = ui_refresh_tx
-                            .send(ui::UIRefreshState::ModeChanged(mode))
-                            .await;
-                        let _ = spawner.spawn(simulation::network_task(
-                            spawner,
-                            ui_refresh_tx,
-                            ui_command_rx,
-                            Some(scene_path.clone()),
-                        ));
-                        log::info!("Simulation mode started, scene: {}", scene_path);
-                        return;
-                    }
-                    ui::OperatingMode::RealtimeTracking | ui::OperatingMode::LogVisualization => {
-                        // Analyzer modes: spawn analyzer_task
-                        let log_path = log_path.expect("Log path required for analyzer modes");
-                        let analyzer_mode = match mode {
-                            ui::OperatingMode::RealtimeTracking => {
-                                analyzer::AnalyzerMode::RealtimeTracking
-                            }
-                            ui::OperatingMode::LogVisualization => {
-                                analyzer::AnalyzerMode::LogVisualization
-                            }
-                            _ => unreachable!(),
-                        };
-                        let _ = ui_refresh_tx
-                            .send(ui::UIRefreshState::ModeChanged(mode))
-                            .await;
-                        let _ = spawner.spawn(analyzer::analyzer_task(
-                            analyzer_mode,
-                            scene_path,
-                            log_path,
-                            ui_refresh_tx,
-                            ui_command_rx,
-                        ));
-                        log::info!("Analyzer mode started");
-                        return;
-                    }
-                }
-            }
-            ui::UICommand::LoadFile(path) => {
-                // Legacy path: Simulation mode with direct LoadFile
-                // This happens when user selects Simulation and picks a scene file (old behavior)
-                log::info!("Direct LoadFile received (Simulation mode): {}", path);
-                let _ = ui_refresh_tx
-                    .send(ui::UIRefreshState::ModeChanged(
-                        ui::OperatingMode::Simulation,
-                    ))
-                    .await;
-                // Spawn the network_task with the scene path
-                let _ = spawner.spawn(simulation::network_task(
-                    spawner,
-                    ui_refresh_tx,
-                    ui_command_rx,
-                    Some(path),
-                ));
-                return;
-            }
-            _ => {
-                // Ignore other commands before mode is selected
-                log::debug!("Ignoring command before mode selection: {:?}", cmd);
-            }
-        }
-    }
-}
 
 /// Embedded PNG icon data for the application window.
 const APP_ICON_BYTES: &[u8] = include_bytes!("../icons/moonblokz_icon.png");
@@ -231,7 +127,87 @@ fn load_app_icon() -> Option<egui::IconData> {
     }
 }
 
-fn main() {
+const USAGE: &str = "\
+moonblokz-radio-simulator [--port <n> [--headless]] [--seed <n>] [--replay <file>]
+moonblokz-radio-simulator send [--port <n>] '<command>' ...
+
+  --port <n>       open the control port on 127.0.0.1; 0 takes a free one and prints it
+  --headless       no window; needs --port
+  --seed <n>       seed of the simulation; without it one is drawn
+  --replay <file>  repeat a recording
+  send             send commands to a running simulator (port 7440 if none is named)";
+
+/// How the program was asked to run.
+#[derive(Debug, Default, PartialEq)]
+struct Options {
+    port: Option<u16>,
+    headless: bool,
+    seed: Option<u64>,
+    replay: Option<String>,
+}
+
+impl Options {
+    fn read(mut arguments: impl Iterator<Item = String>) -> Result<Self, String> {
+        fn value<T: std::str::FromStr>(
+            option: &str,
+            arguments: &mut impl Iterator<Item = String>,
+        ) -> Result<Option<T>, String> {
+            let value = arguments.next().and_then(|text| text.parse().ok());
+            value
+                .map(Some)
+                .ok_or_else(|| format!("{option} needs a valid value"))
+        }
+        let mut options = Self::default();
+        while let Some(option) = arguments.next() {
+            match option.as_str() {
+                "--port" => options.port = value("--port", &mut arguments)?,
+                "--headless" => options.headless = true,
+                "--seed" => options.seed = value("--seed", &mut arguments)?,
+                "--replay" => options.replay = value("--replay", &mut arguments)?,
+                other => return Err(format!("Unknown option {other}")),
+            }
+        }
+        if options.headless && options.port.is_none() {
+            return Err("--headless needs --port: nothing could control it".to_string());
+        }
+        if options.replay.is_some() && options.seed.is_some() {
+            return Err("--replay brings its own seed".to_string());
+        }
+        Ok(options)
+    }
+}
+
+/// Sends commands to another running simulator.
+fn send(mut arguments: Vec<String>) -> ExitCode {
+    let mut port = remote::client::DEFAULT_PORT;
+    if arguments.first().is_some_and(|first| first == "--port") {
+        let Some(number) = arguments.get(1).and_then(|text| text.parse().ok()) else {
+            return failed("--port needs a valid value");
+        };
+        port = number;
+        arguments.drain(..2);
+    }
+    if arguments.is_empty() {
+        return failed(USAGE);
+    }
+    remote::client::send(port, &arguments)
+}
+
+fn main() -> ExitCode {
+    let mut arguments = std::env::args().skip(1).peekable();
+    match arguments.peek().map(String::as_str) {
+        Some("send") => return send(arguments.skip(1).collect()),
+        Some("--help" | "-h") => {
+            println!("{USAGE}");
+            return ExitCode::SUCCESS;
+        }
+        _ => {}
+    }
+    let options = match Options::read(arguments) {
+        Ok(options) => options,
+        Err(error) => return failed(&format!("{error}\n\n{USAGE}")),
+    };
+
     // Initialize log capture buffer before setting up the logger
     simulation::log_capture::init_log_capture();
 
@@ -252,33 +228,45 @@ fn main() {
 
     info!("Starting up");
 
-    // Create communication channels using Box::leak to satisfy 'static lifetime requirements.
-    // These channels coordinate between the UI thread and the Embassy executor thread.
-    // The leak is intentional and safe here: these channels live for the entire program lifetime
-    // and are automatically cleaned up when the process terminates. This solution is required to
-    // satisfy the 'static lifetime constraints of the Embassy executor and UI tasks.
-    let ui_refresh_channel: &'static UIRefreshQueue = Box::leak(Box::new(UIRefreshQueue::new()));
-    let ui_command_channel: &'static UICommandQueue = Box::leak(Box::new(UICommandQueue::new()));
+    let replay = match options.replay.as_deref().map(Recording::read).transpose() {
+        Ok(replay) => replay,
+        Err(error) => return failed(&error),
+    };
 
-    let ui_refresh_tx = ui_refresh_channel.sender();
-    let ui_refresh_rx = ui_refresh_channel.receiver();
-    let ui_command_tx = ui_command_channel.sender();
-    let ui_command_rx = ui_command_channel.receiver();
+    // INTENTIONAL LEAK: the channel between the run loop and the window lives as
+    // long as the program; Embassy needs it to be 'static.
+    let window = (!options.headless).then(|| {
+        let channel: &'static UIRefreshQueue = Box::leak(Box::new(UIRefreshQueue::new()));
+        channel
+    });
+    let window_tx = window.map(|channel| channel.sender());
+    let (command_tx, command_rx) = runner::command_queue();
 
-    // Spawn Embassy executor on a dedicated background thread.
+    if let Some(port) = options.port {
+        match remote::port::open(port, command_tx.clone()) {
+            // the only line on standard output: a script reads the number
+            Ok(port) => println!("{port}"),
+            Err(error) => return failed(&format!("The control port {port} is not free: {error}")),
+        }
+    }
+
+    let seed = options.seed.unwrap_or_else(rand::random);
     // Large stack size (192 MB) is needed to accommodate the state of hundreds or thousands
     // of simulated nodes, each with their own async tasks and queues.
-    let _embassy_handle = thread::Builder::new()
+    let run_loop = thread::Builder::new()
         .stack_size(192 * 1024 * 1024)
         .name("embassy-executor".to_string())
         .spawn(move || {
-            // INTENTIONAL LEAK: Box::leak provides 'static lifetime for Embassy executor.
-            // This allows the embedded moonblokz-radio-lib code to run unmodified in the simulator.
-            // The executor lives for the entire program lifetime and is cleaned up on process exit.
-            let executor: &'static mut Executor = Box::leak(Box::new(Executor::new()));
-            executor.run(|spawner| embassy_init(spawner, ui_refresh_tx, ui_command_rx));
+            Runner::run(command_rx, window_tx, seed, replay);
         })
         .expect("failed to spawn embassy thread");
+
+    let Some(window) = window else {
+        // it ends only with a panic, which has printed its message
+        let _ = run_loop.join();
+        return ExitCode::FAILURE;
+    };
+    let ui_refresh_rx = window.receiver();
 
     // Start the GUI on the main thread (required on macOS for AppKit integration).
     // Configure the window with minimum size and custom icon.
@@ -291,15 +279,63 @@ fn main() {
         ..Default::default()
     };
     // Run the eframe event loop with our AppState managing UI updates
-    let _ = eframe::run_native(
+    let ended = eframe::run_native(
         "MoonBlokz Radio Simulator/Analyzer",
         native_options,
         Box::new(move |cc| {
             Ok::<_, Box<dyn std::error::Error + Send + Sync>>(Box::new(ui::AppState::new(
                 ui_refresh_rx,
-                ui_command_tx,
+                command_tx,
                 cc.storage,
             )))
         }),
     );
+    if let Err(error) = ended {
+        return failed(&format!("The window could not be opened: {error}"));
+    }
+    ExitCode::SUCCESS
+}
+
+fn failed(error: &str) -> ExitCode {
+    eprintln!("{error}");
+    ExitCode::FAILURE
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn read(line: &str) -> Result<Options, String> {
+        Options::read(line.split_whitespace().map(str::to_string))
+    }
+
+    #[test]
+    fn options_are_read() {
+        assert_eq!(read(""), Ok(Options::default()));
+        let all = Options {
+            port: Some(0),
+            headless: true,
+            seed: Some(u64::MAX),
+            replay: None,
+        };
+        assert_eq!(
+            read("--headless --seed 18446744073709551615 --port 0"),
+            Ok(all)
+        );
+    }
+
+    #[test]
+    fn what_makes_no_sense_is_refused() {
+        for line in [
+            "--headless",
+            "--port",
+            "--port 65536",
+            "--seed x",
+            "--prot 1",
+            "--replay",
+            "--replay a.json --seed 1",
+        ] {
+            assert!(read(line).is_err(), "{line}");
+        }
+    }
 }

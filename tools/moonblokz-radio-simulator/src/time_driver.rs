@@ -1,419 +1,382 @@
-//! Scaled virtual time driver for Embassy.
+//! The stepped clock: virtual time of the whole program (DEC-694).
 //!
-//! This module implements a global `embassy_time_driver::Driver` that maps
-//! real (host) time to a virtual clock whose speed can be adjusted at runtime
-//! via a percentage slider. The mapping preserves virtual-time continuity when
-//! the speed changes and avoids timer "bursts" or starvation by:
+//! Virtual time does not follow the computer's clock. It stands still while any
+//! task has work, and then jumps to the next deadline. The time a computation
+//! takes on this computer is therefore never part of a virtual time, and a run
+//! with the same seed and the same commands is the same run.
 //!
-//! - Rebasing only the real origin on speed changes, keeping the virtual origin
-//!   fixed so scheduled deadlines never wrap into the past.
-//! - Slicing scheduler waits (<= 25 ms) and bumping an epoch flag on speed
-//!   updates so the scheduler re-evaluates promptly.
-//! - Guarding conversions between real/virtual to avoid under/overflow.
+//! With a speed in percent the jump waits until it is due in real time. Between
+//! two deadlines time then moves on in small steps, so that the window and the
+//! arrival of a command see a present time. No task sees these steps: a task
+//! runs only when a deadline or a command wakes it.
 //!
-//! Public helpers `set_simulation_speed_percent` and
-//! `get_simulation_speed_percent` provide an exact set/get contract (no FP
-//! drift). The driver is registered with `time_driver_impl!` and is used by
-//! embassy-time throughout the app.
+//! If the computer is too slow for the chosen speed, the simulation runs slower.
+//! It does not try to catch up.
 //!
-//! ## Lock Ordering Rules (CRITICAL for deadlock prevention)
-//!
-//! To prevent lock inversion deadlocks, all code MUST follow this strict ordering:
-//!
-//! 1. **CLOCK** must always be acquired BEFORE **SCHED** (never the reverse)
-//! 2. Never hold both locks simultaneously if possible
-//! 3. If both are needed, acquire CLOCK first, extract needed data, drop it, then acquire SCHED
-//!
-//! Example of CORRECT ordering:
-//! ```rust
-//! let data = { let c = clock().lock().unwrap(); extract_data(&c) }; // CLOCK acquired & dropped
-//! let mut s = sched().lock().unwrap(); // Now safe to acquire SCHED
-//! use_data(&mut s, data);
-//! ```
-//!
-//! Example of INCORRECT ordering (DEADLOCK RISK):
-//! ```rust
-//! let s = sched().lock().unwrap();  // SCHED acquired first
-//! let c = clock().lock().unwrap();  // CLOCK acquired second - DEADLOCK!
-//! ```
+//! The loop that steps the clock is in `runner.rs`.
 
 use core::task::Waker;
 use embassy_time_driver::{Driver, TICK_HZ, time_driver_impl};
 use std::collections::BTreeMap;
-use std::sync::{Condvar, Mutex, OnceLock};
+use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant as StdInstant};
 
-// Fixed-point Q32.32 for speed scaling. 1.0 == 1<<32
-const ONE_Q32: u64 = 1u64 << 32;
+/// A jump that comes later than this counts as lost time.
+const TOLERANCE: Duration = Duration::from_millis(20);
+/// The fastest and the slowest speed in percent of real time.
+pub const SPEED_RANGE: std::ops::RangeInclusive<u32> = 1..=1000;
 
-#[derive(Debug)]
-struct ScaledClock {
-    /// Host reference time corresponding to `origin_virtual_ticks`.
-    origin_real: StdInstant,
-    /// Virtual time origin in Embassy ticks (monotonic, wraps on u64).
-    origin_virtual_ticks: u64,
-    /// Q32.32 scale: virtual_dt = real_dt * scale_q32.
-    /// Example: 0.5x speed => 0.5 * ONE_Q32.
-    scale_q32: u64,
-    /// Last exact percent set by the UI; returned verbatim by `get_…` to
-    /// avoid floating-point roundoff surprises.
-    last_set_percent: u32,
+/// How fast virtual time runs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Speed {
+    /// Percent of real time.
+    Percent(u32),
+    /// Not held back at all.
+    Max,
 }
 
-#[derive(Default)]
-struct SchedulerState {
-    // Map of virtual-timestamp -> list of wakers
+/// What [`Clock::advance`] did.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Step {
+    /// Time has jumped to the next deadline or to the limit.
+    Moved,
+    /// The next deadline is not due yet; it will be after this real time.
+    Wait(Duration),
+    /// Time stands still, or nobody waits for anything.
+    Idle,
+}
+
+pub struct Clock {
+    now: u64,
+    /// Who waits for which deadline. Within a deadline in order of registration.
     queue: BTreeMap<u64, Vec<Waker>>,
-    // Bumped on speed changes to help the scheduler re-evaluate waits promptly
-    epoch: u64,
+    speed: Speed,
+    paused: bool,
+    /// A real time and the virtual time that belongs to it.
+    anchor: Option<(StdInstant, u64)>,
+    /// Real time the computer was too slow by, since it was last asked for.
+    lost: Duration,
 }
 
-// Global singletons initialized lazily at first use
-static CLOCK: OnceLock<Mutex<ScaledClock>> = OnceLock::new();
-static SCHED: OnceLock<Mutex<SchedulerState>> = OnceLock::new();
-static CV: OnceLock<Condvar> = OnceLock::new();
-static SCHEDULER_STARTED: OnceLock<()> = OnceLock::new();
-
-fn clock() -> &'static Mutex<ScaledClock> {
-    CLOCK.get_or_init(|| {
-        Mutex::new(ScaledClock {
-            origin_real: StdInstant::now(),
-            origin_virtual_ticks: 0,
-            scale_q32: ONE_Q32,
-            last_set_percent: 100,
-        })
-    })
-}
-
-fn sched() -> &'static Mutex<SchedulerState> {
-    SCHED.get_or_init(|| Mutex::new(SchedulerState::default()))
-}
-
-fn cv() -> &'static Condvar {
-    CV.get_or_init(Condvar::new)
-}
-
-fn tick_hz() -> u64 {
-    TICK_HZ as u64
-}
-
-fn real_now() -> StdInstant {
-    StdInstant::now()
-}
-
-/// Map a real (host) timestamp to virtual Embassy ticks using the current
-/// scale and origins. Preserves continuity across speed changes by construction.
-///
-/// The mapping formula is:
-/// ```text
-/// virtual_ticks = origin_virtual + (real_elapsed_ticks * scale)
-/// ```
-///
-/// This ensures that changing the speed scale only affects future time advancement,
-/// not already-scheduled deadlines (origin_virtual remains fixed during speed changes).
-///
-/// ## Lock Safety
-/// Acquires CLOCK lock only. Safe to call while holding SCHED lock per lock ordering rules.
-fn map_real_to_virtual(r: StdInstant) -> u64 {
-    // LOCK ORDERING: CLOCK only (safe to call from any context)
-    let clock_lock = clock().lock().unwrap();
-    let real_dt = r.saturating_duration_since(clock_lock.origin_real);
-    let real_ticks = (real_dt.as_nanos() as u128 * tick_hz() as u128 / 1_000_000_000u128) as u64;
-    let scaled = ((real_ticks as u128) * (clock_lock.scale_q32 as u128) / (ONE_Q32 as u128)) as u64;
-    clock_lock.origin_virtual_ticks.wrapping_add(scaled)
-}
-
-/// Map a virtual Embassy tick target back to a real (host) timestamp.
-///
-/// Inverse operation of `map_real_to_virtual`. The formula is:
-/// ```text
-/// real_time = origin_real + (virtual_delta / scale)
-/// ```
-///
-/// If the target is before the current virtual origin (due to a rebase), it is
-/// treated as "due now" to avoid underflow and absurd waits.
-///
-/// This can happen when speed changes move origin_virtual past old deadlines,
-/// but we intentionally keep origin_virtual fixed and only adjust origin_real
-/// to preserve continuity and prevent negative virtual deltas.
-///
-/// ## Lock Safety
-/// Acquires CLOCK lock only. Safe to call while holding SCHED lock per lock ordering rules.
-fn map_virtual_to_real(v_target: u64) -> StdInstant {
-    // LOCK ORDERING: CLOCK only (safe to call from any context)
-    let clock_lock = clock().lock().unwrap();
-    // If rebasing moved origin_virtual_ticks past v_target, treat it as due now instead of wrapping
-    // (wrapping would create an enormous virt_dt and thus absurd wait durations).
-    let virt_dt = match v_target.checked_sub(clock_lock.origin_virtual_ticks) {
-        Some(dt) => dt,
-        None => return clock_lock.origin_real, // already due
-    };
-    let real_ticks =
-        ((virt_dt as u128) * (ONE_Q32 as u128) / (clock_lock.scale_q32 as u128)) as u64;
-    let real_ns = (real_ticks as u128) * 1_000_000_000u128 / (tick_hz() as u128);
-    // Clamp to avoid potential u128 -> u64 truncation on very long durations
-    let real_ns_u64 = real_ns.min(u64::MAX as u128) as u64;
-    clock_lock.origin_real + Duration::from_nanos(real_ns_u64)
-}
-
-/// Start the dedicated scheduler thread once. Safe to call repeatedly.
-///
-/// The scheduler thread is responsible for waking Embassy async tasks when their
-/// virtual deadlines are reached. It runs in a loop, waiting for the next due time
-/// and waking all tasks scheduled for that time.
-fn ensure_scheduler_thread() {
-    SCHEDULER_STARTED.get_or_init(|| {
-        std::thread::Builder::new()
-            .name("embassy-time-scheduler".into())
-            .spawn(move || scheduler_thread())
-            .expect("failed to start embassy-time scheduler thread");
-    });
-}
-
-/// Waits for the next due virtual deadline and wakes registered wakers.
-///
-/// Key properties:
-/// - Strictly follows CLOCK-before-SCHED lock ordering to prevent deadlocks.
-/// - Never holds both locks simultaneously - extracts data from one before acquiring the other.
-/// - Waits are sliced (<= MAX_WAIT_SLICE) so speed changes reflect quickly
-///   even if a notify is missed.
-/// - Uses an `epoch` counter to detect speed changes between wait and wakeup.
-///
-/// ## Lock Ordering Safety
-/// This function carefully respects the CLOCK → SCHED ordering:
-/// 1. Acquires SCHED, extracts virtual deadline, releases SCHED
-/// 2. Calls map_virtual_to_real (which acquires CLOCK independently)
-/// 3. Re-acquires SCHED for timed wait if needed
-/// This pattern prevents SCHED → CLOCK inversion which would deadlock.
-fn scheduler_thread() {
-    // Maximum slice to wait so scale changes apply promptly even if a notify is missed
-    // 25ms chosen to balance UI responsiveness vs CPU overhead from frequent wake-ups
-    const MAX_WAIT_SLICE: Duration = Duration::from_millis(25);
-    loop {
-        // STEP 1: Extract next deadline from SCHED without holding lock during CLOCK access
-        // LOCK ORDERING: Acquire SCHED, extract data, drop SCHED before calling map_virtual_to_real
-        let (next_at, snapshot_epoch) = loop {
-            let guard = sched().lock().unwrap();
-            if guard.queue.is_empty() {
-                // Wait for new items to be scheduled
-                let guard = cv().wait(guard).unwrap();
-                drop(guard);
-                continue;
-            }
-            let (&next_at, _) = guard.queue.iter().next().unwrap();
-            let snapshot_epoch = guard.epoch;
-            drop(guard); // CRITICAL: Release SCHED before calling map_virtual_to_real
-            break (next_at, snapshot_epoch);
-        };
-
-        // STEP 2: Convert virtual to real time (acquires CLOCK internally, but SCHED is released)
-        // LOCK ORDERING: SCHED was released above, so map_virtual_to_real can safely acquire CLOCK
-        let real_target = map_virtual_to_real(next_at);
-        let now_r = real_now();
-
-        if real_target > now_r {
-            let mut wait_dur = real_target - now_r;
-            if wait_dur > MAX_WAIT_SLICE {
-                wait_dur = MAX_WAIT_SLICE;
-            }
-            // STEP 3: Timed wait (safe because we're not calling any functions that acquire CLOCK)
-            // LOCK ORDERING: Re-acquire SCHED for timed wait only - no CLOCK access during this hold
-            let mut guard = sched().lock().unwrap();
-            let (new_guard, _timeout_res) = cv().wait_timeout(guard, wait_dur).unwrap();
-            guard = new_guard;
-            // If epoch changed (speed slider moved) or we were notified, iterate again
-            if guard.epoch != snapshot_epoch {
-                drop(guard);
-                continue;
-            }
-            drop(guard);
-            continue;
+impl Clock {
+    const fn new() -> Self {
+        Self {
+            now: 0,
+            queue: BTreeMap::new(),
+            speed: Speed::Percent(100),
+            paused: true,
+            anchor: None,
+            lost: Duration::ZERO,
         }
+    }
 
-        // STEP 4: Drain all due wakers
-        // LOCK ORDERING: Compute virtual "now" BEFORE acquiring SCHED (CLOCK → SCHED order)
-        // CRITICAL: map_real_to_virtual() acquires and releases CLOCK internally.
-        // We MUST ensure CLOCK is fully released before acquiring SCHED below.
-        // Any modification to map_real_to_virtual that holds CLOCK past return
-        // will cause a deadlock here.
-        let now_v = map_real_to_virtual(real_now()); // Acquires & releases CLOCK
-        let mut ready: Vec<Waker> = Vec::new();
+    pub fn now(&self) -> u64 {
+        self.now
+    }
+
+    pub fn speed(&self) -> Speed {
+        self.speed
+    }
+
+    pub fn is_paused(&self) -> bool {
+        self.paused
+    }
+
+    /// Changes the speed, or stops and starts time.
+    ///
+    /// The window does this from its own thread, perhaps while a task runs. So the
+    /// present time does not move here: only the run loop moves it.
+    fn set(&mut self, speed: Speed, paused: bool) {
+        self.speed = speed;
+        self.paused = paused;
+        self.anchor = None;
+    }
+
+    /// Whether somebody waits for the present time or for an earlier one.
+    pub fn is_due(&self) -> bool {
+        self.queue.keys().next().is_some_and(|at| *at <= self.now)
+    }
+
+    /// Takes everybody who waits for the present time or for an earlier one.
+    fn take_due(&mut self) -> Vec<Waker> {
+        let mut due = Vec::new();
+        while let Some(entry) = self.queue.first_entry()
+            && *entry.key() <= self.now
         {
-            // Now safe to acquire SCHED since CLOCK was fully released above
-            let mut guard = sched().lock().unwrap();
-            let mut to_remove = Vec::new();
-            for (&ts, ws) in guard.queue.iter() {
-                if ts <= now_v {
-                    ready.extend(ws.iter().cloned());
-                    to_remove.push(ts);
-                } else {
-                    break;
-                }
-            }
-            for ts in to_remove {
-                guard.queue.remove(&ts);
-            }
-        } // SCHED lock dropped here
-
-        // STEP 5: Wake all ready tasks (no locks held during wake to prevent blocking)
-        for w in ready.into_iter() {
-            w.wake();
+            due.append(&mut entry.remove());
         }
-    }
-}
-
-struct ScaledDriver;
-
-impl Driver for ScaledDriver {
-    /// Returns the current virtual time in Embassy ticks.
-    fn now(&self) -> u64 {
-        let v = map_real_to_virtual(real_now());
-        v
+        due
     }
 
-    /// Schedule a wakeup for a given virtual-tick timestamp.
-    fn schedule_wake(&self, at: u64, waker: &Waker) {
-        ensure_scheduler_thread();
-        let mut guard = sched().lock().unwrap();
-        guard.queue.entry(at).or_default().push(waker.clone());
-        drop(guard);
-        cv().notify_all();
-    }
-}
-
-// Register as the global time driver for embassy-time
-time_driver_impl!(static DRIVER: ScaledDriver = ScaledDriver);
-
-// Public UI helpers
-/// Set the simulation speed in percent (1..=1000). Preserves virtual-time
-/// continuity and updates the scheduler epoch for prompt responsiveness.
-///
-/// ## Lock Ordering
-/// Acquires CLOCK then SCHED (correct ordering). Never acquires both simultaneously.
-pub fn set_simulation_speed_percent(percent: u32) {
-    let percent = percent.clamp(1, 1000);
-    // Fast path: no-op if unchanged
-    let current_pct = get_simulation_speed_percent();
-    if current_pct == percent {
-        return;
-    }
-    let r_now = real_now();
-    // Virtual 'now' under the OLD mapping (before mutation)
-    let v_now_old = map_real_to_virtual(r_now); // Acquires CLOCK internally
-    let new_scale_q32 = ((percent as u128) * (ONE_Q32 as u128) / 100u128) as u64;
-
-    // Adjust ONLY origin_real to preserve continuity, keeping origin_virtual_ticks unchanged so
-    // existing queued deadlines never become "in the past" via an origin shift (which previously
-    // caused wrapping_sub underflow and gigantic wait durations).
-    // LOCK ORDERING: CLOCK first (step 1 of 2)
-    {
-        let mut c = clock().lock().unwrap();
-        let origin_virtual = c.origin_virtual_ticks; // unchanged
-        let delta_v = v_now_old.saturating_sub(origin_virtual) as u128; // ticks
-        // real_elapsed_new_ticks = delta_v / new_scale  (since v = origin + real*scale)
-        let real_elapsed_new_ticks = if new_scale_q32 == 0 {
-            0
-        } else {
-            delta_v * (ONE_Q32 as u128) / (new_scale_q32 as u128)
+    /// Moves time towards the next deadline, but never beyond `limit`.
+    pub fn advance(&mut self, limit: Option<u64>, real: StdInstant) -> Step {
+        // `u64::MAX` is how a task waits for nothing
+        let deadline = self
+            .queue
+            .keys()
+            .next()
+            .copied()
+            .filter(|at| *at < u64::MAX);
+        let Some(target) = deadline.into_iter().chain(limit).min() else {
+            return Step::Idle;
         };
-        let real_elapsed_new_ns = real_elapsed_new_ticks * 1_000_000_000u128 / (tick_hz() as u128);
-        let dur = Duration::from_nanos(real_elapsed_new_ns.min(u64::MAX as u128) as u64);
-        // Set new origin_real = r_now - dur (checked to avoid panic if dur > r_now elapsed span)
-        if let Some(new_origin_real) = r_now.checked_sub(dur) {
-            c.origin_real = new_origin_real;
-        } else {
-            // Fallback: if subtraction underflows (extremely large dur), just anchor at now.
-            c.origin_real = r_now;
+        if self.paused {
+            return Step::Idle;
         }
-        c.scale_q32 = new_scale_q32;
-        c.last_set_percent = percent; // record exact requested percent
-    } // CLOCK lock dropped here
+        if let Speed::Percent(percent) = self.speed {
+            let (anchor_real, anchor_virtual) = *self.anchor.get_or_insert((real, self.now));
+            let due = anchor_real + real_duration(target.saturating_sub(anchor_virtual), percent);
+            if due > real {
+                let before = self.now;
+                self.drift(real);
+                // just before the target: reaching it belongs to the jump
+                self.now = self.now.min(target.saturating_sub(1)).max(before);
+                return Step::Wait(due - real);
+            }
+            let late = real - due;
+            if late > TOLERANCE {
+                self.lost += late;
+                self.anchor = Some((real, target));
+            }
+        }
+        self.now = self.now.max(target);
+        Step::Moved
+    }
 
-    // LOCK ORDERING: SCHED second (step 2 of 2) - CLOCK was already released above
-    // Epoch bump so scheduler re-evaluates earliest deadline with new mapping immediately.
-    {
-        let mut s = sched().lock().unwrap();
-        s.epoch = s.epoch.wrapping_add(1);
-    } // SCHED lock dropped here
+    /// Lets time follow real time up to just before the next deadline.
+    fn drift(&mut self, real: StdInstant) {
+        let (Speed::Percent(percent), false, Some((anchor_real, anchor_virtual))) =
+            (self.speed, self.paused, self.anchor)
+        else {
+            return;
+        };
+        let elapsed = real.saturating_duration_since(anchor_real).as_nanos();
+        let ticks = elapsed * u128::from(percent) * u128::from(TICK_HZ) / 100_000_000_000;
+        let before_next = self
+            .queue
+            .keys()
+            .next()
+            .map_or(u64::MAX, |at| at.saturating_sub(1));
+        self.now = self
+            .now
+            .max((anchor_virtual + ticks as u64).min(before_next));
+    }
 
-    cv().notify_all();
+    /// The time lost since the last call.
+    pub fn take_lost(&mut self) -> Duration {
+        std::mem::take(&mut self.lost)
+    }
+
+    fn wait_for(&mut self, at: u64, waker: &Waker) {
+        let waiting = self.queue.entry(at).or_default();
+        if !waiting.iter().any(|known| known.will_wake(waker)) {
+            waiting.push(waker.clone());
+        }
+    }
 }
 
-/// Get the simulation speed as last set by `set_simulation_speed_percent`.
-/// This returns the exact UI-facing value without floating-point rounding.
-pub fn get_simulation_speed_percent() -> u32 {
-    let clock_lock = clock().lock().unwrap();
-    let pct = clock_lock.last_set_percent;
-    pct
+/// How long so many ticks take at a speed in percent.
+fn real_duration(ticks: u64, percent: u32) -> Duration {
+    let nanos = u128::from(ticks) * 100_000_000_000 / (u128::from(TICK_HZ) * u128::from(percent));
+    Duration::from_nanos(u64::try_from(nanos).unwrap_or(u64::MAX))
 }
+
+static CLOCK: Mutex<Clock> = Mutex::new(Clock::new());
+
+/// The clock of the program.
+pub fn clock() -> MutexGuard<'static, Clock> {
+    CLOCK.lock().unwrap()
+}
+
+/// Wakes everybody whose deadline has come. Without the lock: waking may ask the time.
+pub fn wake_due() {
+    let due = clock().take_due();
+    due.into_iter().for_each(Waker::wake);
+}
+
+/// Sets the speed; time that stands still goes on standing still.
+pub fn set_speed(speed: Speed) {
+    let mut clock = clock();
+    let paused = clock.is_paused();
+    clock.set(speed, paused);
+    drop(clock);
+    crate::runner::notify();
+}
+
+/// Stops time or lets it run.
+pub fn set_paused(paused: bool) {
+    let mut clock = clock();
+    let speed = clock.speed();
+    clock.set(speed, paused);
+    drop(clock);
+    crate::runner::notify();
+}
+
+struct SteppedDriver;
+
+impl Driver for SteppedDriver {
+    fn now(&self) -> u64 {
+        clock().now()
+    }
+
+    fn schedule_wake(&self, at: u64, waker: &Waker) {
+        clock().wait_for(at, waker);
+    }
+}
+
+time_driver_impl!(static DRIVER: SteppedDriver = SteppedDriver);
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex as StdMutex;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicU32, Ordering};
 
-    // Serialize tests touching global clock/scheduler state
-    static TEST_GUARD: StdMutex<()> = StdMutex::new(());
+    struct Counter(AtomicU32);
+    impl std::task::Wake for Counter {
+        fn wake(self: Arc<Self>) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    fn waker() -> (Arc<Counter>, Waker) {
+        let counter = Arc::new(Counter(AtomicU32::new(0)));
+        (counter.clone(), Waker::from(counter))
+    }
+
+    fn running(speed: Speed) -> Clock {
+        let mut clock = Clock::new();
+        clock.set(speed, false);
+        clock
+    }
 
     #[test]
-    fn continuity_on_speed_change_preserves_mapping() {
-        let _g = TEST_GUARD.lock().unwrap();
-        // Reset to a known speed
-        set_simulation_speed_percent(100);
-        let anchor = real_now();
-        let v_before = map_real_to_virtual(anchor);
-        // Change speed and ensure mapping of the SAME real instant is (nearly) identical
-        set_simulation_speed_percent(400);
-        let v_after = map_real_to_virtual(anchor);
-        // Allow tiny tolerance in ticks due to integer rounding
-        let diff = if v_after > v_before {
-            v_after - v_before
-        } else {
-            v_before - v_after
-        };
-        assert!(
-            diff <= tick_hz() / 100,
-            "virtual mapping changed too much on speed change: diff={} ticks",
-            diff
+    fn time_jumps_from_deadline_to_deadline() {
+        let real = StdInstant::now();
+        let mut clock = running(Speed::Max);
+        for at in [300, 100, 200] {
+            clock.wait_for(at, &waker().1);
+        }
+        for at in [100, 200, 300] {
+            assert_eq!(clock.advance(None, real), Step::Moved);
+            assert_eq!(clock.now(), at);
+            assert_eq!(clock.take_due().len(), 1);
+        }
+        assert_eq!(clock.advance(None, real), Step::Idle);
+    }
+
+    /// Time never goes back, and a deadline in the past is due at once.
+    #[test]
+    fn a_deadline_in_the_past_is_due_now() {
+        let real = StdInstant::now();
+        let mut clock = running(Speed::Max);
+        assert_eq!(clock.advance(Some(500), real), Step::Moved);
+        clock.wait_for(200, &waker().1);
+        assert!(clock.is_due());
+        assert_eq!(clock.take_due().len(), 1);
+        assert_eq!(clock.now(), 500);
+    }
+
+    #[test]
+    fn a_limit_stops_before_the_next_deadline() {
+        let real = StdInstant::now();
+        let mut clock = running(Speed::Max);
+        clock.wait_for(1000, &waker().1);
+        assert_eq!(clock.advance(Some(400), real), Step::Moved);
+        assert_eq!(clock.now(), 400);
+        assert!(!clock.is_due());
+    }
+
+    #[test]
+    fn nobody_is_waited_for_at_the_end_of_time() {
+        let real = StdInstant::now();
+        let mut clock = running(Speed::Max);
+        clock.wait_for(u64::MAX, &waker().1);
+        assert_eq!(clock.advance(None, real), Step::Idle);
+        assert_eq!(clock.now(), 0);
+    }
+
+    #[test]
+    fn time_stands_still_while_paused() {
+        let real = StdInstant::now();
+        let mut clock = running(Speed::Percent(100));
+        clock.wait_for(1_000_000, &waker().1);
+        clock.advance(None, real);
+        clock.advance(None, real + Duration::from_millis(300));
+        clock.set(Speed::Percent(100), true);
+        assert_eq!(clock.now(), 300_000);
+        let later = real + Duration::from_secs(9);
+        assert_eq!(clock.advance(None, later), Step::Idle);
+        clock.set(Speed::Percent(100), false);
+        assert_eq!(
+            clock.advance(None, later),
+            Step::Wait(Duration::from_millis(700))
         );
+        assert_eq!(clock.now(), 300_000);
+    }
+
+    /// At 200 % a second takes half a second, and up to the deadline time moves along.
+    #[test]
+    fn a_speed_holds_the_jump_back() {
+        let real = StdInstant::now();
+        let mut clock = running(Speed::Percent(200));
+        clock.wait_for(1_000_000, &waker().1);
+        assert_eq!(
+            clock.advance(None, real),
+            Step::Wait(Duration::from_millis(500))
+        );
+        clock.advance(None, real + Duration::from_millis(100));
+        assert_eq!(clock.now(), 200_000);
+        assert!(!clock.is_due());
+        let due = real + Duration::from_millis(500);
+        assert_eq!(clock.advance(None, due), Step::Moved);
+        assert_eq!(clock.now(), 1_000_000);
+        assert_eq!(clock.take_lost(), Duration::ZERO);
+    }
+
+    /// A change of speed does not move the present time, in either direction.
+    #[test]
+    fn a_change_of_speed_keeps_the_time() {
+        let real = StdInstant::now();
+        let mut clock = running(Speed::Percent(1000));
+        clock.wait_for(3_600_000_000, &waker().1);
+        clock.advance(None, real);
+        let change = real + Duration::from_secs(60);
+        clock.advance(None, change);
+        clock.set(Speed::Percent(1), false);
+        assert_eq!(clock.now(), 600_000_000);
+        clock.advance(None, change);
+        clock.advance(None, change + Duration::from_secs(1));
+        assert_eq!(clock.now(), 600_010_000);
+    }
+
+    /// The computer was busy for 2 s: the next deadline is not already due.
+    #[test]
+    fn a_slow_computer_makes_the_simulation_slower_not_late() {
+        let real = StdInstant::now();
+        let mut clock = running(Speed::Percent(100));
+        clock.wait_for(100_000, &waker().1);
+        clock.wait_for(600_000, &waker().1);
+        clock.advance(None, real);
+        let late = real + Duration::from_millis(2100);
+        assert_eq!(clock.advance(None, late), Step::Moved);
+        assert_eq!(clock.now(), 100_000);
+        clock.take_due();
+        assert_eq!(
+            clock.advance(None, late),
+            Step::Wait(Duration::from_millis(500))
+        );
+        assert_eq!(clock.take_lost(), Duration::from_secs(2));
     }
 
     #[test]
-    fn virtual_to_real_scales_inverse_with_speed() {
-        let _g = TEST_GUARD.lock().unwrap();
-        // Reset to a known speed then set desired
-        set_simulation_speed_percent(100);
-        set_simulation_speed_percent(200); // x2 virtual vs real
-        let now_r = real_now();
-        let now_v = map_real_to_virtual(now_r);
-        // Target +0.2 virtual seconds
-        let dt_v_ticks = (tick_hz() as f64 * 0.2) as u64;
-        let target_v = now_v.wrapping_add(dt_v_ticks);
-        let target_r = map_virtual_to_real(target_v);
-        let real_dt = target_r.duration_since(now_r);
-        let expected_secs = 0.2 / 2.0; // half a real second factor since 200%
-        let diff = (real_dt.as_secs_f64() - expected_secs).abs();
-        assert!(diff < 0.01, "expected ~{expected_secs}s, got {:?}", real_dt);
-    }
-
-    #[test]
-    fn map_virtual_to_real_handles_past_targets() {
-        let _g = TEST_GUARD.lock().unwrap();
-        set_simulation_speed_percent(100);
-        let c = clock().lock().unwrap();
-        let origin_v = c.origin_virtual_ticks;
-        let origin_r = c.origin_real;
-        drop(c);
-        // v_target just before origin_virtual should be treated as due now (origin_real).
-        // Use saturating_sub to avoid wrap-around when origin_v == 0.
-        let v_target = origin_v.saturating_sub(1);
-        let r = map_virtual_to_real(v_target);
-        // Within small ns tolerance
-        let d = if r > origin_r {
-            r - origin_r
-        } else {
-            origin_r - r
-        };
-        assert!(d < Duration::from_millis(1));
+    fn one_waiter_is_woken_once() {
+        let (counter, waker) = waker();
+        let mut clock = running(Speed::Max);
+        clock.wait_for(5, &waker);
+        clock.wait_for(5, &waker);
+        clock.advance(None, StdInstant::now());
+        clock.take_due().into_iter().for_each(Waker::wake);
+        assert_eq!(counter.0.load(Ordering::SeqCst), 1);
     }
 }
