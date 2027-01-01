@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D4 is ratified (DEC-693, Project Lead, 2027-01-01). D1 to D3 wait for the Project Lead; the dev-story does not start before they are ratified. Next free: DEC-694, O-065.
+> D1 (DEC-694) and D4 (DEC-693) are ratified, Project Lead, 2027-01-01. D2 and D3 wait for the Project Lead; the dev-story does not start before they are ratified. Next free: DEC-695, O-065.
 
 ## Story
 
@@ -77,7 +77,11 @@ The port listens on 127.0.0.1 only. Every program of this computer can connect; 
 - (b) Stepped clock without the window, today's clock with it. Two clocks to maintain, and a run seen in the window cannot be repeated without it, or the reverse.
 - (c) One stepped clock for both. With the window it is held back to the chosen speed. A run is the same with and without the window as long as the same commands come at the same virtual times.
 
-Recommended: **(c)**. It was measured, and the thread and the locks of `time_driver.rs` go away. Consequences:
+**RATIFIED (c), with recordings** — Project Lead, 2027-01-01 → DEC-694. Both matter: a run can be repeated, and the window can intervene in it. (a) gives only the second, (b) the first only without the window.
+
+**Recordings.** The program always keeps the commands that act on the network (`measure`, `matrix`), from the window and from the port, with their virtual times. Seed, scene (path and checksum) and commands together are the recording. It is kept from the start, because one sees only afterwards that a run was worth keeping. Speed, pause and looking at a node are not part of it: they must not change the result.
+
+Other consequences:
 - If the computer is too slow for the chosen speed, the simulation runs slower; today its events come late and the result changes. The delay warning then shows how far it is behind. "Auto speed" becomes "as fast as possible".
 - The computing time of a node counts as zero. That is right for the radio. The blockchain (Story 12.11) then needs its computing times as explicit delays; today they would be those of a desktop computer, multiplied by the speed.
 - The loop of the executor becomes the simulator's own (`raw::Executor`). This needs two `unsafe` places (`poll` and the name `__pender`), and the feature `std` of `moonblokz-radio-lib` no longer brings Embassy's desktop executor: a program that uses the library on a computer names it itself.
@@ -105,7 +109,7 @@ Recommended: **(a)**, as a commit of its own. Story 12.17 chooses buffer sizes b
 
 ## Acceptance Criteria
 
-Written for D4 as ratified and the recommended options of D1 to D3; adapted if the Project Lead decides otherwise.
+Written for D1 and D4 as ratified and the recommended options of D2 and D3; adapted if the Project Lead decides otherwise.
 
 **AC1: Start.**
 1. `--port <n>` opens the control port; without it nothing listens. `--headless` starts without a window and needs `--port`. `--seed <n>` sets the seed. An unknown option or a port in use ends the program with a message and an exit code other than 0.
@@ -136,6 +140,9 @@ Written for D4 as ratified and the recommended options of D1 to D3; adapted if t
 2. A run with the window and one without give the same trace for the same commands at the same virtual times.
 3. Every random number of the simulation comes from the seed: the channel, and each node's seed from it and the node's identifier. Without `--seed` one is drawn; `status` and the log name it.
 4. A test shows AC5.1 and is part of `check.sh simulator`.
+5. Changing the speed, pausing, and selecting or reading a node do not change the trace.
+6. `--replay <file>` repeats a recording with or without the window, with the same trace. The window saves one with a button; the port returns it as an answer (`recording`) and writes no file. If the checksum of the scene differs, or a line is not valid, the replay is refused with a message.
+7. During a replay the window can still change the speed, pause and look at nodes. A command that acts on the network ends the replay there: the rest of the recording is dropped, the window says so, and the run goes on as a new one with a recording of its own.
 
 **AC6: The channel.**
 1. No packet is evaluated before the end of its airtime, and packets that start in the meantime count as interference (F1).
@@ -161,6 +168,7 @@ Written for D4 as ratified and the recommended options of D1 to D3; adapted if t
 | `measurement` | `id` | AC3.2 |
 | `node` | `node`, optional `last` (default 100) | position, packets, messages, log lines, links |
 | `matrix` | `node` | identifiers and values |
+| `recording` | | seed, scene with checksum, commands with their times |
 | `quit` | | answer first, then the end of the program |
 
 Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the start.
@@ -178,6 +186,9 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 | 4.3 | reading a node leaves the window's events without a `NodeInfo` | the answer sent as `UIRefreshState::NodeInfo` |
 | 5.1 | same seed, other seed | `HashMap` for the nodes; `thread_rng` in the channel |
 | 5.3 | two nodes of one scene, one node under two seeds | the node's seed from its identifier alone |
+| 5.5 | one run undisturbed, one with changes of speed, pauses and node queries: same trace | the query handled in the loop of the network |
+| 5.6 | record a run with two measurements, replay it; a changed scene; a broken line | the time of a command rounded; the checksum not compared |
+| 5.7 | a measurement during a replay | the rest of the recording still carried out |
 | 6.1 | a packet of 100 ms, an event of another node after 50 ms, an interferer after 60 ms | the end of the airtime not checked |
 | 6.2 | pairs just above and just below 6 dB, earlier and later | each comparison turned round |
 | clock | deadlines in order; a deadline in the past; a channel check that ends exactly now | `<` for `<=` in `process_cad_requests` |
@@ -185,7 +196,7 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D1 to D3 (D4 done: DEC-693), rows in the decision register; adapt the criteria
+- [ ] **T0** Ratification of D2 and D3 (D1, D4 done: DEC-694, DEC-693), rows in the decision register; adapt the criteria
 - [ ] **T1** Clock and order (AC5, D1). A commit of its own
   - [ ] `time_driver.rs`: `now`, `schedule_wake`, step; own loop with `raw::Executor` and pender
   - [ ] `moonblokz-radio-lib`: `arch-std` and `executor-thread` out of `std`, into the dev-dependencies (`test_support.rs` uses the executor); check both examples and `check.sh library`
@@ -195,7 +206,8 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 - [ ] **T2** Channel: F1, then F2 and F3, each with its measurement (AC6). A commit each
 - [ ] **T3** Collector in front of the window's queue (AC3)
 - [ ] **T4** Port and commands (AC2), start options (AC1), without a window (D2)
-- [ ] **T5** Window: a scene from outside, the speed, no foreign selection (AC4). Seen once in the real window
+- [ ] **T5** Recording and replay (AC5.5 to AC5.7)
+- [ ] **T5b** Window: a scene from outside, the speed, pause, saving a recording, no foreign selection (AC4). Seen once in the real window
 - [ ] **T6** Client (AC7)
 - [ ] **T7** `check.sh simulator` runs the repeat test; seen to fail on a deliberate fault (DEC-679)
 - [ ] **T8** First use (AC8)
