@@ -1,6 +1,6 @@
 # Story 12.18: Control of the Running Simulator from Outside
 
-Status: in-progress
+Status: review
 
 > D1 to D4 are ratified (DEC-694, 695, 696, 693), Project Lead, 2027-01-01. Next free: DEC-697, O-065.
 
@@ -216,7 +216,7 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 - [x] **T7** `check.sh simulator` runs the repeat test; seen to fail on a deliberate fault (DEC-679)
 - [x] **T8** First use (AC8)
 - [x] **T9** Knowledge base and documents (AC9); search for old wording (DEC-624): "scaled", "host time", "scheduler thread", "auto-speed", "CLOCK"
-- [ ] **T10** Effect of the decisions (DEC-680), test ledger, gates log, three reviewers, review page (DEC-682)
+- [x] **T10** Effect of the decisions (DEC-680), test ledger, gates log, three reviewers, review page (DEC-682)
 
 ## Dev Notes
 
@@ -306,7 +306,7 @@ Finished program, 40 seeds each (`reviews/story-12-18-after/channel-before-after
 | 6b | 4, 6: `a_busy_node_gets_everything_later`; 5: `a_scene_has_at_most…`; 14, 26 and the clock: `time_driver.rs`; 18: `what_the_window_sees`; 20, 21: `connection_matrix.rs`; 22: `a_matrix_does_not_depend_on_the_level_shown`. By reading only: 7, 8, 19 |
 | 7 | c `the_client_tells_by_its_exit_code` |
 
-MUTANTS_LINE
+45 of 45 deliberate faults found (`reviews/story-12-18-after/mutants.txt`). Gates on commit 770e86a: `check.sh fmt`, `library`, `simulator`, `other`, all without an error (`reviews/story-12-18-review.gates.log`). After it only documents changed.
 
 ### Reviews and corrections
 
@@ -332,9 +332,13 @@ Not built as planned: clock, collector and port are one commit, because the loop
 - Built and reviewed 2027-01-01. The cause of the slow runs (AC8) is found, `reviews/story-12-18-after/README.md`: it lies in the radio library and is no fault of the simulator.
 - `reset_to_mode_selector` no longer leaves a running simulation behind: it is called only when nothing was started.
 
+### Search for the old wording (DEC-624)
+
+Searched in `moonblokz-info/`, the simulator, `AGENTS.md`, `project-context.md` and the planning documents: scaled driver/clock/time, time scaling, auto speed, speed adjuster, ring buffer. Corrected: the simulator documents, README and `.github/copilot-instructions.md` (only what this story made untrue). Left: the old specifications in the simulator folder (`analyzer_*_spec.md`, `control_functions*.md`), which describe plans of their time.
+
 ### File List
 
-- `tools/moonblokz-radio-simulator/`: new `src/runner.rs`, `src/remote/{mod,command,port,client}.rs`, `src/simulation/collector.rs`, `tests/control.rs`; rewritten `src/time_driver.rs`, `src/simulation/network.rs`; changed `Cargo.toml`, `src/main.rs`, `src/analyzer/{mod,task}.rs`, `src/common/connection_matrix.rs`, `src/simulation/{mod,types,node_task,signal_calculations,log_capture}.rs`, `src/ui/{mod,app_state,top_panel,right_panel}.rs`, `README.md`, `AGENTS.md`
+- `tools/moonblokz-radio-simulator/`: new `src/runner.rs`, `src/remote/{mod,command,port,client}.rs`, `src/simulation/collector.rs`, `tests/control.rs`; rewritten `src/time_driver.rs`, `src/simulation/network.rs`; changed `Cargo.toml`, `src/main.rs`, `src/analyzer/{mod,task}.rs`, `src/common/connection_matrix.rs`, `src/simulation/{mod,types,node_task,signal_calculations,log_capture}.rs`, `src/ui/{mod,app_state,top_panel,right_panel}.rs`, `README.md`, `AGENTS.md`, `.github/copilot-instructions.md`
 - `crates/moonblokz-radio-lib/Cargo.toml`
 - `moonblokz-info/`: the three simulator documents, decision register
 - `AGENTS.md`, `_bmad-output/` (this file, sprint status, deferred work, epics, `reviews/story-12-18-*`, `reviews/simulator-review-2027-01-01.md`)

@@ -1,0 +1,68 @@
+# Story 12.18 gates, 2027-01-01, commit 770e86a, working tree: 0 changed files
+
+== ./check.sh fmt
+== crates/moonblokz-blockchain: cargo fmt --check
+== crates/moonblokz-chain-types: cargo fmt --check
+== crates/moonblokz-configuration: cargo fmt --check
+== crates/moonblokz-configuration/tools/config-encoder: cargo fmt --check
+== crates/moonblokz-crypto-lib: cargo fmt --check
+== crates/moonblokz-mempool: cargo fmt --check
+== crates/moonblokz-node-runtime: cargo fmt --check
+== crates/moonblokz-radio-lib: cargo fmt --check
+== crates/moonblokz-radio-lib/examples/moonblokz-radio-embedded-test: cargo fmt --check
+== crates/moonblokz-radio-lib/examples/moonblokz-radio-std-test: cargo fmt --check
+== crates/moonblokz-storage: cargo fmt --check
+== crates/moonblokz-storage/examples/moonblokz-storage-embedded-example: cargo fmt --check
+== crates/moonblokz-storage/examples/moonblokz-storage-std-example: cargo fmt --check
+== crates/moonblokz-vm: cargo fmt --check
+== crates/moonblokz-vm/tools/vm-asm: cargo fmt --check
+== crates/moonblokz-vm/tools/vm-dis: cargo fmt --check
+== crates/moonblokz-vote: cargo fmt --check
+== firmware/moonblokz-node-rp2040: cargo fmt --check
+== firmware/moonblokz-node-rp2040/tools/parity: cargo fmt --check
+== tools/moonblokz-radio-simulator: cargo fmt --check
+rc=0
+
+== ./check.sh library
+== an outside project for the RP2040
+== an outside project for this computer
+rc=0
+
+== ./check.sh simulator
+== tools/moonblokz-radio-simulator: cargo build
+== tools/moonblokz-radio-simulator: cargo test
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.22s
+rc=0
+
+== ./check.sh other
+== crates/moonblokz-vm: cargo test --workspace
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== crates/moonblokz-vm: cargo clippy --workspace --all-targets -- -D warnings
+== crates/moonblokz-radio-lib: cargo test --lib --no-default-features --features radio-device-echo,memory-config-small
+test result: ok. 111 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.53s
+== crates/moonblokz-radio-lib: cargo clippy --all-targets --no-default-features --features radio-device-echo,memory-config-small -- -D warnings
+== crates/moonblokz-radio-lib: cargo test --lib --no-default-features --features radio-device-echo,memory-config-medium
+test result: ok. 111 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.55s
+== crates/moonblokz-radio-lib: cargo clippy --all-targets --no-default-features --features radio-device-echo,memory-config-medium -- -D warnings
+== crates/moonblokz-radio-lib: cargo test --lib --no-default-features --features radio-device-echo,memory-config-large
+test result: ok. 111 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.52s
+== crates/moonblokz-radio-lib: cargo clippy --all-targets --no-default-features --features radio-device-echo,memory-config-large -- -D warnings
+== crates/moonblokz-radio-lib: cargo test --lib --no-default-features --features radio-device-simulator,memory-config-large,connection-matrix-logging
+test result: ok. 111 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.53s
+== crates/moonblokz-radio-lib: cargo clippy --all-targets --no-default-features --features radio-device-simulator,memory-config-large,connection-matrix-logging -- -D warnings
+== crates/moonblokz-radio-lib: cargo test --doc --no-default-features --features radio-device-echo,memory-config-large
+test result: ok. 16 passed; 0 failed; 12 ignored; 0 measured; 0 filtered out; finished in 1.39s
+== crates/moonblokz-radio-lib: cargo clippy --lib --target thumbv6m-none-eabi --no-default-features --features radio-device-rp-lora-sx1262,memory-config-small -- -D warnings
+== crates/moonblokz-radio-lib: cargo clippy --lib --target thumbv6m-none-eabi --no-default-features --features radio-device-rp-lora-sx1262,memory-config-medium -- -D warnings
+== crates/moonblokz-radio-lib: cargo clippy --lib --target thumbv6m-none-eabi --no-default-features --features radio-device-rp-lora-sx1262,memory-config-large -- -D warnings
+== crates/moonblokz-storage: ./scripts/check_backend_features.sh
+== firmware/moonblokz-node-rp2040: python3 tools/bench/test_bench.py
+rc=0
