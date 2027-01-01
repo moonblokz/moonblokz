@@ -97,8 +97,7 @@ use embassy_rp::gpio::AnyPin;
 use embassy_rp::gpio::{Input, Level, Output, Pull};
 use embassy_rp::spi::{Config, Spi};
 use embassy_rp::Peri;
-use embassy_time::Delay;
-use embassy_time::Timer;
+use embassy_time::{Delay, Duration, Instant, Timer};
 use embedded_hal_bus::spi::ExclusiveDevice;
 use lora_phy::iv::GenericSx126xInterfaceVariant;
 use lora_phy::sx126x::TcxoCtrlVoltage;
@@ -525,43 +524,14 @@ impl RadioDevice {
         rng_seed: u64,
     ) -> ! {
         let mut rng = WyRand::seed_from_u64(rng_seed);
+        if !self.is_initialized() {
+            log::error!("Radio device not initialized, the radio stays silent.");
+            core::future::pending::<()>().await;
+        }
         loop {
             // Race between receiving a packet and getting a TX request
             match select(self.receive_packet(), tx_receiver.receive()).await {
-                Either::First(rx_result) => match rx_result {
-                    Ok(rx_packet) => {
-                        if rx_packet.packet.sequence().is_some() {
-                            log::debug!(
-                                "*TM2* Packet received: sender: {}, type: {}, sequence: {}, length: {}, packet: {}/{}, link quality: {}",
-                                rx_packet.packet.sender_node_id(),
-                                rx_packet.packet.message_type(),
-                                rx_packet.packet.sequence().unwrap_or(0),
-                                rx_packet.packet.length,
-                                rx_packet.packet.packet_index() + 1,
-                                rx_packet.packet.total_packet_count(),
-                                rx_packet.link_quality
-                            );
-                        } else {
-                            log::debug!(
-                                "*TM2* Packet received: sender: {}, type: {}, length: {}, link quality: {}",
-                                rx_packet.packet.sender_node_id(),
-                                rx_packet.packet.message_type(),
-                                rx_packet.packet.length,
-                                rx_packet.link_quality
-                            );
-                        }
-
-                        if rx_sender.try_send(rx_packet).is_err() {
-                            log::warn!("RX queue full, dropping received packet.");
-                        }
-                    }
-                    Err(RadioDeviceError::CRCMismatch) => {
-                        log::debug!("Dropping packet due to CRC mismatch");
-                    }
-                    Err(_e) => {
-                        log::warn!("Receive error from radio device");
-                    }
-                },
+                Either::First(rx_result) => Self::deliver(rx_result, &rx_sender),
                 Either::Second(tx_packet) => {
                     if tx_packet.message_type() == MessageType::AddBlock as u8
                         || tx_packet.message_type() == MessageType::AddTransaction as u8
@@ -586,7 +556,7 @@ impl RadioDevice {
                         //On my test hardware CAD sometimes never completes, so add a timeout
                         match select(
                             self.do_cad(),
-                            Timer::after(embassy_time::Duration::from_millis(CAD_TIMEOUT_MS)),
+                            Timer::after(Duration::from_millis(CAD_TIMEOUT_MS)),
                         )
                         .await
                         {
@@ -617,27 +587,75 @@ impl RadioDevice {
                                 }
                                 break;
                             }
-                            Either::First(Ok(true)) => {
-                                log::trace!("Channel busy, waiting before retry");
+                            not_clear => {
+                                log::trace!(
+                                    "{}, waiting before retry",
+                                    match not_clear {
+                                        Either::First(Ok(_)) => "Channel busy",
+                                        Either::First(Err(_)) => "CAD error",
+                                        Either::Second(_) => "CAD timeout",
+                                    }
+                                );
                                 let wait_ms = CAD_MINIMAL_WAIT_TIME
                                     + rng.next_u64() % CAD_MAX_ADDITIONAL_WAIT_TIME;
-                                Timer::after(embassy_time::Duration::from_millis(wait_ms)).await;
-                            }
-                            Either::First(Err(_)) => {
-                                log::trace!("CAD error, waiting before retry");
-                                let wait_ms = CAD_MINIMAL_WAIT_TIME
-                                    + rng.next_u64() % CAD_MAX_ADDITIONAL_WAIT_TIME;
-                                Timer::after(embassy_time::Duration::from_millis(wait_ms)).await;
-                            }
-                            Either::Second(_) => {
-                                log::trace!("CAD timeout, waiting before retry");
-                                let wait_ms = CAD_MINIMAL_WAIT_TIME
-                                    + rng.next_u64() % CAD_MAX_ADDITIONAL_WAIT_TIME;
-                                Timer::after(embassy_time::Duration::from_millis(wait_ms)).await;
+                                self.receive_for(wait_ms, &rx_sender).await;
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /// Receives during the pause before the next channel check
+    ///
+    /// Packets that start meanwhile would otherwise be lost, for example the next ones of the
+    /// block that keeps the channel busy. A received packet does not extend the pause: with
+    /// steady traffic the node would never send.
+    async fn receive_for(&mut self, wait_ms: u64, rx_sender: &RxPacketQueueSender) {
+        let end = Instant::now() + Duration::from_millis(wait_ms);
+        while let Either::First(rx_result) = select(self.receive_packet(), Timer::at(end)).await {
+            Self::deliver(rx_result, rx_sender);
+        }
+    }
+
+    /// Hands a received packet to the RX handler
+    fn deliver(
+        rx_result: Result<ReceivedPacket, RadioDeviceError>,
+        rx_sender: &RxPacketQueueSender,
+    ) {
+        match rx_result {
+            Ok(rx_packet) => {
+                if rx_packet.packet.sequence().is_some() {
+                    log::debug!(
+                                "*TM2* Packet received: sender: {}, type: {}, sequence: {}, length: {}, packet: {}/{}, link quality: {}",
+                                rx_packet.packet.sender_node_id(),
+                                rx_packet.packet.message_type(),
+                                rx_packet.packet.sequence().unwrap_or(0),
+                                rx_packet.packet.length,
+                                rx_packet.packet.packet_index() as u16 + 1, // the sender may claim 255
+                                rx_packet.packet.total_packet_count(),
+                                rx_packet.link_quality
+                            );
+                } else {
+                    log::debug!(
+                        "*TM2* Packet received: sender: {}, type: {}, length: {}, link quality: {}",
+                        rx_packet.packet.sender_node_id(),
+                        rx_packet.packet.message_type(),
+                        rx_packet.packet.length,
+                        rx_packet.link_quality
+                    );
+                }
+
+                if rx_sender.try_send(rx_packet).is_err() {
+                    log::warn!("RX queue full, dropping received packet.");
+                }
+            }
+            Err(RadioDeviceError::CRCMismatch) => {
+                log::debug!("Dropping packet due to CRC mismatch");
+            }
+            Err(_e) => {
+                log::warn!("Receive error from radio device");
             }
         }
     }
@@ -682,55 +700,33 @@ impl RadioDevice {
                 if let Some(te) = transmit_enable.as_mut() {
                     te.set_low()
                 }
+
                 #[cfg(feature = "soft-packet-crc")]
-                {
-                    let mut output_buffer = [0u8; RADIO_PACKET_SIZE + 2];
+                let mut output_buffer = [0u8; RADIO_PACKET_SIZE + 2];
+                #[cfg(feature = "soft-packet-crc")]
+                let slice = {
                     output_buffer[..packet.length].copy_from_slice(&packet.data[..packet.length]);
                     // Append CRC-16 to the packet data
                     let crc = checksum16(&packet.data[..packet.length]);
                     output_buffer[packet.length..packet.length + 2]
                         .copy_from_slice(&crc.to_le_bytes());
-
-                    let slice = &output_buffer[..packet.length + 2];
-
-                    match lora
-                        .prepare_for_tx(mdltn_params, tx_pkt_params, 22, slice)
-                        .await
-                    {
-                        Ok(()) => {}
-                        Err(_err) => {
-                            return Err(RadioDeviceError::TransmissionFailed);
-                        }
-                    };
-                }
+                    &output_buffer[..packet.length + 2]
+                };
                 #[cfg(not(feature = "soft-packet-crc"))]
-                {
-                    let slice = &packet.data[..packet.length.min(RADIO_PACKET_SIZE)];
-                    match lora
-                        .prepare_for_tx(mdltn_params, tx_pkt_params, 22, slice)
-                        .await
-                    {
-                        Ok(()) => {}
-                        Err(_err) => {
-                            return Err(RadioDeviceError::TransmissionFailed);
-                        }
-                    };
-                }
+                let slice = &packet.data[..packet.length];
 
-                match lora.tx().await {
-                    Ok(()) => {
-                        if let Some(te) = transmit_enable.as_mut() {
-                            te.set_high()
-                        }
-                        Ok(())
-                    }
-                    Err(_err) => {
-                        if let Some(te) = transmit_enable.as_mut() {
-                            te.set_high()
-                        }
-                        Err(RadioDeviceError::TransmissionFailed)
-                    }
+                let sent = match lora
+                    .prepare_for_tx(mdltn_params, tx_pkt_params, 22, slice)
+                    .await
+                {
+                    Ok(()) => lora.tx().await,
+                    Err(err) => Err(err),
+                };
+                // Also after a failed preparation: a pin left low would block reception
+                if let Some(te) = transmit_enable.as_mut() {
+                    te.set_high()
                 }
+                sent.map_err(|_| RadioDeviceError::TransmissionFailed)
             }
         }
     }

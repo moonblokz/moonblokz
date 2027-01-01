@@ -26,7 +26,7 @@
 //!
 //! ## Configuration
 //!
-//! - `delay_between_tx_packets`: Delay in seconds between individual packets
+//! - `delay_between_tx_packets`: Delay in milliseconds between individual packets
 //! - `delay_between_tx_messages`: Delay in seconds between complete messages
 //! - Random jitter is added to prevent systematic collisions
 
@@ -39,12 +39,11 @@ use core::future::Future;
 use embassy_futures::select::{select, Either};
 use embassy_time::{Duration, Instant, Timer};
 use log::log;
-use rand_core::RngCore;
 use rand_core::SeedableRng;
 use rand_wyrand::WyRand;
 
 use crate::MAX_NODE_COUNT;
-use crate::{OutgoingMessageQueueReceiver, RxState, TxPacketQueueSender};
+use crate::{random_below, OutgoingMessageQueueReceiver, RxState, TxPacketQueueSender};
 
 /// Handle RX state updates and update the delay timeout accordingly
 fn calculate_rx_state_delay_timeout(
@@ -65,7 +64,9 @@ fn calculate_rx_state_delay_timeout(
                 "Multi-packet RX in progress: packet {}/{}, TX delayed for: {} ms",
                 packet_index,
                 total_packet_count,
-                (updated_timeout - Instant::now()).as_millis()
+                updated_timeout
+                    .saturating_duration_since(Instant::now())
+                    .as_millis()
             );
             updated_timeout
         }
@@ -79,11 +80,40 @@ fn calculate_rx_state_delay_timeout(
     }
 }
 
+/// The time until which a received multi-packet message holds back sending
+struct RxHold {
+    rx_state_queue_receiver: crate::RxStateQueueReceiver,
+    until: Instant,
+    delay_between_packets: u16,
+}
+
+impl RxHold {
+    /// Waits until `deadline`, or until a receive state changes the hold; `true` at the deadline
+    ///
+    /// Every wait of the scheduler goes through here: a receive state that waited in the queue
+    /// would count from the time it is read, and hold back the next message for no reason.
+    async fn wait(&mut self, deadline: Instant) -> bool {
+        match select(Timer::at(deadline), self.rx_state_queue_receiver.receive()).await {
+            Either::First(_) => true,
+            Either::Second(rx_state) => {
+                self.take(rx_state);
+                false
+            }
+        }
+    }
+
+    fn take(&mut self, rx_state: RxState) {
+        self.until =
+            calculate_rx_state_delay_timeout(rx_state, self.until, self.delay_between_packets);
+    }
+}
+
 /// Send all packets of a message to the radio device
 async fn send_message_to_radio(
     message: &crate::RadioMessage,
     radio_device_sender: &TxPacketQueueSender,
     delay_between_packets_duration: Duration,
+    rx_hold: &mut RxHold,
 ) {
     let packet_count = message.get_packet_count();
     log!(
@@ -115,7 +145,8 @@ async fn send_message_to_radio(
                     );
                 }
             }
-            Timer::after(delay_between_packets_duration).await;
+            let next_packet = Instant::now() + delay_between_packets_duration;
+            while !rx_hold.wait(next_packet).await {}
         } else {
             log!(
                 log::Level::Error,
@@ -183,78 +214,145 @@ async fn tx_scheduler(
 ) {
     let mut rng = WyRand::seed_from_u64(rng_seed);
     let mut last_tx_time = Instant::now();
-    let mut rx_state_delay_timeout = Instant::now();
+    let mut rx_hold = RxHold {
+        rx_state_queue_receiver,
+        until: Instant::now(),
+        delay_between_packets,
+    };
     let delay_between_messages_duration = Duration::from_secs(delay_between_messages as u64);
     let delay_between_packets_duration = Duration::from_millis(delay_between_packets as u64);
     log!(log::Level::Info, "TX scheduler task started");
     loop {
         match select(
             outgoing_message_queue_receiver.receive(),
-            rx_state_queue_receiver.receive(),
+            rx_hold.rx_state_queue_receiver.receive(),
         )
         .await
         {
             Either::First(message) => {
-                loop {
-                    // Calculate the time since last transmission
-                    let elapsed = last_tx_time.elapsed();
-
-                    // If not enough time has passed, wait for the remaining time (saturating)
-                    let remaining_message_delay = if elapsed >= delay_between_messages_duration {
-                        Duration::from_secs(0)
-                    } else {
-                        delay_between_messages_duration - elapsed
-                    };
-
-                    let remaining_rx_state_timeout =
-                        rx_state_delay_timeout.saturating_duration_since(Instant::now());
-
-                    //get the maximum of the remaining delay and the rx state timeout
-                    let mut remaining_delay =
-                        max(remaining_message_delay, remaining_rx_state_timeout);
-
-                    if remaining_delay > Duration::from_secs(0) {
-                        remaining_delay +=
-                            Duration::from_millis(rng.next_u64() % tx_maximum_random_delay as u64); // Add a random jitter to the delay
-                        match select(
-                            Timer::after(remaining_delay),
-                            rx_state_queue_receiver.receive(),
-                        )
-                        .await
-                        {
-                            Either::First(_) => {
-                                // Timer completed, proceed to send message
-                                break;
-                            }
-                            Either::Second(rxstate) => {
-                                // RX state update received, recalculate delay
-                                rx_state_delay_timeout = calculate_rx_state_delay_timeout(
-                                    rxstate,
-                                    rx_state_delay_timeout,
-                                    delay_between_packets,
-                                );
-                                // Continue loop to recalculate delays
-                            }
-                        }
-                    } else {
-                        break;
-                    }
-                }
+                // Drawn once per message and added to every wait, also to none: nodes that
+                // answer the same event would otherwise start at the same moment
+                let random_delay =
+                    Duration::from_millis(random_below(&mut rng, tx_maximum_random_delay as u64));
+                let earliest = max(
+                    Instant::now(),
+                    last_tx_time + delay_between_messages_duration,
+                );
+                while !rx_hold
+                    .wait(max(earliest, rx_hold.until) + random_delay)
+                    .await
+                {}
                 send_message_to_radio(
                     &message,
                     &radio_device_sender,
                     delay_between_packets_duration,
+                    &mut rx_hold,
                 )
                 .await;
                 last_tx_time = Instant::now();
             }
-            Either::Second(rxstate) => {
-                rx_state_delay_timeout = calculate_rx_state_delay_timeout(
-                    rxstate,
-                    rx_state_delay_timeout,
-                    delay_between_packets,
-                );
-            }
+            Either::Second(rx_state) => rx_hold.take(rx_state),
         }
+    }
+}
+
+#[cfg(all(test, feature = "std"))]
+mod tests {
+    use super::*;
+    use crate::test_support::{leak, run};
+    use crate::{OutgoingMessageQueue, RadioMessage, RxStateQueue};
+    use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
+    use embassy_sync::channel::Channel;
+
+    struct Rig {
+        out: &'static OutgoingMessageQueue,
+        state: &'static RxStateQueue,
+        tx: &'static Channel<
+            CriticalSectionRawMutex,
+            crate::RadioPacket,
+            { crate::TX_PACKET_QUEUE_SIZE },
+        >,
+    }
+
+    /// Runs `test` beside a scheduler without a pause between messages
+    async fn with_scheduler<F: Future>(
+        packet_delay: u16,
+        random: u16,
+        seed: u64,
+        test: impl FnOnce(Rig) -> F,
+    ) -> F::Output {
+        let rig = Rig {
+            out: leak(OutgoingMessageQueue::new()),
+            state: leak(RxStateQueue::new()),
+            tx: leak(Channel::new()),
+        };
+        let task = tx_scheduler(
+            rig.out.receiver(),
+            rig.state.receiver(),
+            rig.tx.sender(),
+            packet_delay,
+            0,
+            random,
+            seed,
+        );
+        match select(task, test(rig)).await {
+            Either::First(()) => panic!("the scheduler ended"),
+            Either::Second(result) => result,
+        }
+    }
+
+    #[test]
+    fn a_message_on_an_idle_channel_waits_a_random_time_within_the_maximum() {
+        let mut delays = [0; 6];
+        for (seed, delay) in delays.iter_mut().enumerate() {
+            *delay = run(move || {
+                with_scheduler(1, 400, seed as u64, |rig| async move {
+                    let start = Instant::now();
+                    rig.out.send(RadioMessage::request_echo_with(1)).await;
+                    rig.tx.receive().await;
+                    start.elapsed().as_millis()
+                })
+            });
+        }
+        let (min, max) = (delays.iter().min().unwrap(), delays.iter().max().unwrap());
+        assert!(*max <= 480, "{delays:?}");
+        assert!(max - min > 80, "{delays:?}");
+    }
+
+    #[test]
+    fn a_receive_state_heard_while_sending_does_not_hold_back_the_next_message() {
+        let second_after = run(|| {
+            with_scheduler(300, 0, 1, |rig| async move {
+                let start = Instant::now();
+                let block = RadioMessage::add_block_with(1, 5, &[7; 300]).unwrap();
+                rig.out.send(block).await;
+                rig.tx.receive().await;
+                // One packet is still to come: it holds back sending until 350 ms
+                Timer::after_millis(50).await;
+                rig.state.send(RxState::PacketedRxInProgress(1, 2)).await;
+                rig.tx.receive().await;
+                rig.out.send(RadioMessage::request_echo_with(1)).await;
+                rig.tx.receive().await;
+                start.elapsed().as_millis()
+            })
+        });
+        // The second packet goes out at 300 ms, its pause ends at 600 ms
+        assert!((600..750).contains(&second_after), "{second_after} ms");
+    }
+
+    #[test]
+    fn zero_timing_values_send_at_once() {
+        let elapsed = run(|| {
+            with_scheduler(0, 0, 1, |rig| async move {
+                let start = Instant::now();
+                rig.state.send(RxState::PacketedRxInProgress(1, 2)).await;
+                for _ in 0..3 {
+                    rig.out.send(RadioMessage::request_echo_with(1)).await;
+                    rig.tx.receive().await;
+                }
+                start.elapsed().as_millis()
+            })
+        });
+        assert!(elapsed < 200, "{elapsed} ms");
     }
 }

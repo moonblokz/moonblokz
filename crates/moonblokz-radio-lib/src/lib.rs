@@ -119,6 +119,8 @@ mod messages;
 pub mod node_scope;
 mod relay_manager;
 mod rx_handler;
+#[cfg(all(test, feature = "std"))]
+mod test_support;
 mod tx_scheduler;
 pub mod wait_pool;
 
@@ -245,6 +247,22 @@ const _: () = assert!(
     "RADIO_MAX_PACKET_COUNT must fit in a u8"
 );
 
+const _: () = assert!(
+    INCOMING_PACKET_BUFFER_SIZE > RADIO_MAX_PACKET_COUNT && INCOMING_PACKET_BUFFER_SIZE < 255,
+    "the packet buffer holds the largest message and a packet of another one"
+);
+
+/// A random number below `limit`, and 0 for the limit 0
+///
+/// The limits are timing values of the chain configuration, where 0 means "no random part".
+fn random_below(rng: &mut WyRand, limit: u64) -> u64 {
+    if limit == 0 {
+        0
+    } else {
+        rng.next_u64() % limit
+    }
+}
+
 /// Configuration for radio transmission timing and network behavior
 ///
 /// Controls the delays between packet and message transmissions to manage
@@ -282,6 +300,7 @@ pub struct RadioConfiguration {
     ///
     /// Echo requests probe the network to discover neighbors and measure connection quality.
     /// Lower values provide more frequent topology updates but increase network traffic.
+    /// 0 counts as 1.
     pub echo_request_minimal_interval: u16,
 
     /// Target number of seconds between echo messages by ourselves or neighbors
@@ -310,10 +329,10 @@ pub struct RadioConfiguration {
     /// Interval in seconds to retry requesting missing packets in a multi-packet message
     ///
     /// When packets are lost during transmission, this controls how often to request
-    /// retransmission from the network.
+    /// retransmission from the network. 0 counts as 1.
     pub retry_interval_for_missing_packets: u8,
 
-    /// Maximum random delay in milliseconds added to transmission timing
+    /// Maximum random delay in milliseconds before each message; 0 for none
     pub tx_maximum_random_delay: u16,
 }
 
@@ -1487,7 +1506,7 @@ mod tests {
 
     #[test]
     fn test_empty_message_payload() {
-        let msg = RadioMessage::add_block_with(1, 0, &[]);
+        let msg = RadioMessage::add_block_with(1, 0, &[]).unwrap();
         // Message length includes header (13 bytes: type + sender_id + sequence)
         // so empty payload still has header
         assert!(msg.length() >= 13);
@@ -1502,7 +1521,7 @@ mod tests {
     #[test]
     fn test_sequence_number_wraparound() {
         let max_seq = u32::MAX;
-        let msg = RadioMessage::add_block_with(1, max_seq, &[1, 2, 3]);
+        let msg = RadioMessage::add_block_with(1, max_seq, &[1, 2, 3]).unwrap();
         assert_eq!(msg.sequence(), Some(max_seq));
     }
 
@@ -1511,7 +1530,7 @@ mod tests {
         // Create message with maximum payload size minus headers
         let payload_size = RADIO_MAX_MESSAGE_SIZE - 13; // Account for header
         let large_payload = vec![0xAAu8; payload_size];
-        let msg = RadioMessage::add_block_with(1, 100, &large_payload);
+        let msg = RadioMessage::add_block_with(1, 100, &large_payload).unwrap();
         assert!(msg.length() <= RADIO_MAX_MESSAGE_SIZE);
         assert!(msg.length() > payload_size); // Should include headers
     }
@@ -1559,8 +1578,8 @@ mod tests {
     #[test]
     fn test_payload_checksum_consistency() {
         let payload = [1u8, 2, 3, 4, 5];
-        let msg1 = RadioMessage::add_block_with(1, 100, &payload);
-        let msg2 = RadioMessage::add_block_with(1, 100, &payload);
+        let msg1 = RadioMessage::add_block_with(1, 100, &payload).unwrap();
+        let msg2 = RadioMessage::add_block_with(1, 100, &payload).unwrap();
 
         assert_eq!(msg1.payload_checksum(), msg2.payload_checksum());
     }
@@ -1570,8 +1589,8 @@ mod tests {
         let payload1 = [1u8, 2, 3, 4, 5];
         let payload2 = [1u8, 2, 3, 4, 6];
 
-        let msg1 = RadioMessage::add_block_with(1, 100, &payload1);
-        let msg2 = RadioMessage::add_block_with(1, 100, &payload2);
+        let msg1 = RadioMessage::add_block_with(1, 100, &payload1).unwrap();
+        let msg2 = RadioMessage::add_block_with(1, 100, &payload2).unwrap();
 
         assert_ne!(msg1.payload_checksum(), msg2.payload_checksum());
     }
