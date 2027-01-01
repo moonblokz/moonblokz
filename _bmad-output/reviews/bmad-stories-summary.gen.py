@@ -309,17 +309,17 @@ FORECAST = {
     (11, 5): ("M",  ["12.5", "6.17"], "cfg-guard teszt öt crate forrásán (DEC-634) és board ↔ host digest-egyezés a benchben öt új menettel (DEC-633); a logolás időmérése a 11.1-ből. A szimulátorba építés a 12.11-ben van (DEC-612)."),
     (11, 6): ("L",  ["11.1", "6.15"], "A 11.2 második fele: a 17–30. és 33. rekord (blokk-létrehozás, support, twin, tranzakció, mempool, vote), a próbák trace-kerete, záró teszt mind a 33 rekordra; a típusos hibaokok már a 11.2-ben elkészülnek."),
     (11, 7): ("S",  ["6.18"],         "12 repó összevonása történettel együtt, viselkedésváltozás nélkül: kevés új Rust-sor, de sok script-, útvonal- és KB-átírás, új footprint-alapvonal és nyilvános kezdőlap. A Rust-churn alábecsüli a munkát."),
-    (12, 6): ("L",  ["12.1"],         "Rádió és NextCall-ciklus a node-ban, SendSupport, a lánc rádióbeállításainak átadása (ID 11–19), memória újramérése a rádióval; a rádió-könyvtár hibái és interfésze előtte, a 12.16-ban és 12.17-ben rendeződnek."),
+    (12, 6): ("L",  ["12.1"],         "Rádió és NextCall-ciklus a node-ban, SendSupport, a lánc rádióbeállításainak átadása (ID 11–19), memória újramérése a rádióval; a rádió-könyvtár hibáit a 12.16 javította, az interfésze és a memóriaigénye előtte, a 12.17-ben rendeződik."),
     (12, 7): ("M",  ["12.1"],         "Félbemaradt genesis helyreállítása és a kulcsok törlése a memóriából; jól körülhatárolt."),
     (12, 8): ("M",  ["7.5"],          "Szavazati célpont a rádiós megfigyelésekből; a szabály a create-story-n dől el."),
     (12, 9): ("L",  ["10.1"],         "Válaszoló helyi interfész: tranzakció és regisztráció összeállítása és aláírása a node-on, kívül aláírt tranzakció átvétele, lekérdezések."),
     (12, 10): ("M", ["10.2"],         "Feature-kapus olvasás: mempool, oldalágak, szavazatok, következő kreátor; több crate, de csak olvasás."),
     (12, 11): ("XL", ["12.1"],        "Az igazi node-runtime a szimulátor minden node-jában, időkezelő, automatikus genesis és regisztráció, gyors tesztkonfiguráció, a rádiós terhelés igazolása. Bontás-jelölt."),
-    (12, 12): ("L", ["12.3"],         "Egyedi USB-azonosító, több board-ot kezelő eszköz, első teljes futás 4 node-dal; a munka nagy része Python és hardver, ezt a Rust-churn alábecsüli."),
+    (12, 12): ("L", ["12.3"],         "Egyedi USB-azonosító, több board-ot kezelő eszköz, első teljes futás 4 node-dal; a 12.16-ból ide kerül a vétel igazolása két board-on és a megkezdett csomag kivárása (DEC-688, DEC-691). A munka nagy része Python és hardver, ezt a Rust-churn alábecsüli."),
     (12, 13): ("L", ["11.2"],         "Node-nézet: lánc, blokktartalom, oldalágak, mempool, egyenlegek, szavazatok; hálózati áttekintő. Sok felületi kód."),
     (12, 14): ("M", ["10.5"],         "Kézi és véletlenszerű tranzakciók állítható ütemmel, összeggel és típussal, ismételhető seeddel."),
     (12, 16): ("M", ["12.4"],         "A teljes radio-lib átnézése és a talált hibák javítása, köztük a clippy-hibák és az add_block_with pánikja; a méret a találatok számától függ."),
-    (12, 17): ("M", ["12.4"],         "Külső interfész és pufferméretek (ma számítás szerint kb. 57 KB): feldolgozási eredmény üzenet nélkül, tele sor kezelése, hash a blokk-kérésben (E10-6), AR-024. API-változás, a szimulátort is érinti."),
+    (12, 17): ("M", ["12.4"],         "Külső interfész és pufferméretek (ma számítás szerint kb. 57 KB): feldolgozási eredmény üzenet nélkül, tele sor kezelése, hash a blokk-kérésben (E10-6), AR-024, a hiányzó csomagok 60–120 s-os várakozása (12.18). Helyet is csinál (DEC-678): a relay manager helyben építése (64 KB verem helyett 26,5 KB), kb. 28 KB-tal kisebb pufferek, szimulátoros igazolással. API-változás, a szimulátort is érinti; a scope a becslés óta nőtt, felfelé bizonytalan."),
     (12, 15): ("L", ["9.5"],          "Komplex (UTXO) tranzakciók az interfészben, a generátorban és a hardveren, plusz a záró futás."),
 }
 
@@ -789,6 +789,13 @@ def eta_cell(k):
     return (f'<strong>{t["exp"].isoformat()}</strong><br><span class="cxnote">'
             f'{t["lo"].strftime("%m-%d")} – {t["hi"].strftime("%m-%d")}</span>')
 
+def open_chores_note():
+    open_ch = [k for k, v in status_map.items() if k.startswith("chore-") and v != "done"]
+    if not open_ch:
+        return "Nyitott chore nincs."
+    return (f"A nyitott chore-ok ({len(open_ch)}: " + ", ".join(f"<code>{k}</code>" for k in open_ch) +
+            ") nincsenek a számban.")
+
 def eta_section():
     out = ['<h2 id="eta">Várható befejezés — git-sebesség alapján</h2>']
     if not eta:
@@ -855,7 +862,7 @@ def eta_section():
     out.append('<p class="cxnote"><strong>Korlátok:</strong> a sebesség a kódváltozást méri, a create-story egyeztetést, '
                'a KB-munkát és a review-t csak annyiban, amennyiben az a Rust-churnnel együtt mozog; a hátralévő méretek '
                'becsültek (a komplexitás-szekció szerint inkább alsó értékek), és a szünetek, a párhuzamos (nem story-) munka '
-               'vagy egy epic-indító egyeztetés eltolhatja a dátumokat. A nyitott chore-ok (a 11.7 előtti egy és a 12.16 előtti három) nincsenek a számban.</p>')
+               'vagy egy epic-indító egyeztetés eltolhatja a dátumokat. ' + open_chores_note() + '</p>')
     return "\n".join(out)
 
 # execution order (sprint-status.yaml order)

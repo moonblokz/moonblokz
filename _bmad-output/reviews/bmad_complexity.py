@@ -235,6 +235,23 @@ def _review_items(t):
     return items
 
 
+REVIEW_PAGE_HEAD_RE = re.compile(r"<h2[^>]*>(?:Code review findings|Three reviews: what was wrong)</h2>")
+
+
+def _review_page_rows(en, mn):
+    """Findings of a story that lists them on its review page only (since 12.16):
+    the rows of the table under the findings heading, without its header row."""
+    page = ROOT / f"story-{en}-{mn}-review.html"
+    if not page.exists():
+        return 0
+    t = page.read_text(encoding="utf-8")
+    m = REVIEW_PAGE_HEAD_RE.search(t)
+    if not m:
+        return 0
+    table = re.search(r"<table.*?</table>", t[m.end():], re.S)
+    return max(0, len(re.findall(r"<tr\b", table.group(0))) - 1) if table else 0
+
+
 def collect_story_files():
     """{(en, mn): {...}} from the story markdown files."""
     out = {}
@@ -256,7 +273,7 @@ def collect_story_files():
         tasks = re.findall(r"^- \[[ x]\] \*?\*?Task\b", t, re.M)
         out[(int(m.group(1)), int(m.group(2)))] = {
             "doc_lines": t.count("\n"), "acs": n_ac, "decisions": len(decisions),
-            "findings": len(findings),
+            "findings": len(findings) or _review_page_rows(int(m.group(1)), int(m.group(2))),
             "patches": sum(1 for x in findings if x.lower() == "patch"),
             "tasks": len(tasks), "file": f.name,
         }
