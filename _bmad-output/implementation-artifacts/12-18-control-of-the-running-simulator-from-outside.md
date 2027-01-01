@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D4 wait for the Project Lead. The dev-story does not start before they are ratified. Next free: DEC-693, O-065.
+> D4 is ratified (DEC-693, Project Lead, 2027-01-01). D1 to D3 wait for the Project Lead; the dev-story does not start before they are ratified. Next free: DEC-694, O-065.
 
 ## Story
 
@@ -101,11 +101,11 @@ Recommended: **(a)**, as a commit of its own. Story 12.17 chooses buffer sizes b
 - (b) Reading only: nodes, traffic, matrices.
 - (c) Everything, commands to real nodes included.
 
-Recommended: **(a)**, as the epic proposes. Nobody needs it yet, and (c) would open the way to real nodes to every program of this computer.
+**RATIFIED (a)** — Project Lead, 2027-01-01 → DEC-693. Nobody needs it yet, and (c) would open the way to real nodes to every program of this computer. The analyzer is taken up again in Epic 16.
 
 ## Acceptance Criteria
 
-Written for the recommended options; adapted if the Project Lead decides otherwise.
+Written for D4 as ratified and the recommended options of D1 to D3; adapted if the Project Lead decides otherwise.
 
 **AC1: Start.**
 1. `--port <n>` opens the control port; without it nothing listens. `--headless` starts without a window and needs `--port`. `--seed <n>` sets the seed. An unknown option or a port in use ends the program with a message and an exit code other than 0.
@@ -115,7 +115,7 @@ Written for the recommended options; adapted if the Project Lead decides otherwi
 
 **AC2: The port.**
 1. One JSON object per line, one answer per line, in order: `{"ok":…}` or `{"error":"…"}`. The commands are those of the table below.
-2. Every command is answered. Unknown node, unknown field, no scene loaded, scene already loaded, measurement number already used, queue full: each is an error that names the cause.
+2. Every command is answered. Unknown node, unknown field, no scene loaded, scene already loaded, measurement number already used, analyzer mode active, queue full: each is an error that names the cause.
 3. A line has at most 64 KiB and there are at most 8 connections. A `wait` blocks its own connection only.
 4. The port is bound to 127.0.0.1. A line that is not a command is answered with an error and ends the connection.
 5. A scene that cannot be read or is not valid gives the same reason as the alert of the window, without the content of the file.
@@ -185,7 +185,7 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D1 to D4, rows in the decision register; adapt the criteria
+- [ ] **T0** Ratification of D1 to D3 (D4 done: DEC-693), rows in the decision register; adapt the criteria
 - [ ] **T1** Clock and order (AC5, D1). A commit of its own
   - [ ] `time_driver.rs`: `now`, `schedule_wake`, step; own loop with `raw::Executor` and pender
   - [ ] `moonblokz-radio-lib`: `arch-std` and `executor-thread` out of `std`, into the dev-dependencies (`test_support.rs` uses the executor); check both examples and `check.sh library`
@@ -223,6 +223,7 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 - The simulator is a desktop tool; the rules for RAM do not apply, those against code without a need do.
 
 **Not in this story**
+- The analyzer modes: Epic 16 (DEC-693).
 - An MCP server; commands for chain, node state and transactions (12.11, 12.13, 12.14).
 - Loading a second scene in one process: start another one. A run takes a tenth of a second.
 - Buffer sizes and the radio's interface (12.17).

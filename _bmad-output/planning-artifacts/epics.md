@@ -4640,7 +4640,7 @@ Scope: a program outside the simulator, such as a test script or an AI assistant
 - **Start without a window.** The same port and commands. Replaces the throwaway start of Story 12.16 (`reviews/story-12-16-after/headless.py`).
 - **Seed for the random numbers** of the radio channel and the nodes, so that runs can be compared (AC6 of Story 12.16 could not be met without it). To find out: how far two runs with one seed agree, because the timing also depends on the load of the computer.
 
-To decide at the create-story: whether the analyzer modes are controlled too; their commands reach real nodes through the Telemetry Hub, so they are left out unless decided otherwise.
+The analyzer modes are not controlled from outside in this story; taken up again in Epic 16 (DEC-693).
 
 Not in this story: an MCP server. It can be put on the same port later. Stories 12.11, 12.13 and 12.14 add their own commands (chain, node state, transactions).
 
@@ -4842,3 +4842,4 @@ Scope: `moonblokz-probe`, `moonblokz-telemetry-hub`, `moonblokz-telemetry-update
 - Upload rarely and in batches, or the test does not show the real energy balance.
 - The battery type is a decision: common lithium cells must not be charged below freezing.
 - The outdoor test itself and its analysis are not scheduled yet.
+- **Analyzer modes of the simulator controlled from outside (DEC-693, left out of Story 12.18).** To decide at the epic start, together with the analysis: whether a script may read nodes, traffic and matrices of a live or recorded log through the control port, and whether it may send commands. Commands reach real nodes with the key of the Telemetry Hub, and the port has no password. Needs an owner story.
