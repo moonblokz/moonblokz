@@ -780,7 +780,8 @@ impl RadioMessage {
 
     /// Returns an iterator over RequestBlockPart packet indices
     ///
-    /// Iterates through the list of packet indices being requested from a block.
+    /// Iterates through the list of packet indices being requested from a block. An index
+    /// that no message can have (`RADIO_MAX_PACKET_COUNT` or more) is left out.
     /// Message layout: `[0]=type, [1..5)=sender, [5..9)=sequence, [9..13)=checksum,
     /// [13]=count, [14..14+count)=indices`
     ///
@@ -807,8 +808,8 @@ impl RadioMessage {
         let count = self.payload[13] as usize;
         // Start of indices immediately after count byte
         let start = 14usize;
-        // Use count as authoritative; cap to a single radio packet size for safety
-        let end = (start + count).min(RADIO_PACKET_SIZE);
+        // The count comes from the sender: never read past what was received
+        let end = (start + count).min(self.length);
         Some(RequestBlockPartIterator::with(&self.payload, start, end))
     }
 
@@ -826,37 +827,54 @@ impl RadioMessage {
     /// # Returns
     /// A new RadioMessage of type AddBlock with the block data
     ///
+    /// # Errors
+    /// `MessageError::MessageSizeOverflow` if the payload does not fit into a message.
+    ///
     /// # Example
     /// ```
     /// use moonblokz_radio_lib::RadioMessage;
     ///
     /// let block_data = vec![1, 2, 3];
-    /// let message = RadioMessage::add_block_with(1, 42, &block_data);
+    /// let message = RadioMessage::add_block_with(1, 42, &block_data).unwrap();
     /// ```
-    pub fn add_block_with(node_id: u32, sequence: u32, payload: &[u8]) -> Self {
-        // Calculate payload checksum
-        let payload_checksum = checksum(payload);
+    pub fn add_block_with(
+        node_id: u32,
+        sequence: u32,
+        payload: &[u8],
+    ) -> Result<Self, MessageError> {
+        Self::multi_packet_with(
+            MessageType::AddBlock,
+            node_id,
+            sequence,
+            checksum(payload),
+            payload,
+        )
+    }
 
-        // Create a new RadioMessage with a specific message type for adding blocks
-        let mut full_payload = [0u8; RADIO_MAX_MESSAGE_SIZE];
-        full_payload[0] = MessageType::AddBlock as u8;
-        let node_id_bytes = node_id.to_le_bytes();
-        full_payload[1..1 + node_id_bytes.len()].copy_from_slice(&node_id_bytes);
-        let sequence_bytes = sequence.to_le_bytes();
-        full_payload[5..5 + sequence_bytes.len()].copy_from_slice(&sequence_bytes);
-        let checksum_bytes = payload_checksum.to_le_bytes();
-        full_payload[9..9 + checksum_bytes.len()].copy_from_slice(&checksum_bytes);
-
-        // Copy the actual payload data into the message after RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE
-        full_payload[RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE
-            ..RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE + payload.len()]
-            .copy_from_slice(payload);
-
-        RadioMessage {
-            payload: full_payload,
-            length: RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE + payload.len(),
-            packets_to_send: None,
+    /// The common layout of `AddBlock` and `AddTransaction`; a payload that does not fit is refused
+    fn multi_packet_with(
+        message_type: MessageType,
+        node_id: u32,
+        sequence: u32,
+        payload_checksum: u32,
+        payload: &[u8],
+    ) -> Result<Self, MessageError> {
+        let length = RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE + payload.len();
+        if length > RADIO_MAX_MESSAGE_SIZE {
+            return Err(MessageError::MessageSizeOverflow);
         }
+        let mut full_payload = [0u8; RADIO_MAX_MESSAGE_SIZE];
+        full_payload[0] = message_type as u8;
+        full_payload[1..5].copy_from_slice(&node_id.to_le_bytes());
+        full_payload[5..9].copy_from_slice(&sequence.to_le_bytes());
+        full_payload[9..13].copy_from_slice(&payload_checksum.to_le_bytes());
+        full_payload[RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE..length].copy_from_slice(payload);
+
+        Ok(RadioMessage {
+            payload: full_payload,
+            length,
+            packets_to_send: None,
+        })
     }
 
     /// Creates a new AddBlock message with selective packet transmission
@@ -874,6 +892,9 @@ impl RadioMessage {
     /// # Returns
     /// A new RadioMessage with selective packet transmission enabled
     ///
+    /// # Errors
+    /// `MessageError::MessageSizeOverflow` if the payload does not fit into a message.
+    ///
     /// # Example
     /// ```
     /// use moonblokz_radio_lib::{RadioMessage, RADIO_MAX_PACKET_COUNT};
@@ -882,17 +903,17 @@ impl RadioMessage {
     /// let mut packet_list = [false; RADIO_MAX_PACKET_COUNT];
     /// packet_list[0] = true; // Send only first packet
     /// packet_list[1] = true; // Send only second packet
-    /// let message = RadioMessage::add_block_with_packet_list(1, 42, &block_data, packet_list);
+    /// let message = RadioMessage::add_block_with_packet_list(1, 42, &block_data, packet_list).unwrap();
     /// ```
     pub fn add_block_with_packet_list(
         node_id: u32,
         sequence: u32,
         payload: &[u8],
         packets_to_send: [bool; RADIO_MAX_PACKET_COUNT],
-    ) -> Self {
-        let mut new_message = Self::add_block_with(node_id, sequence, payload);
+    ) -> Result<Self, MessageError> {
+        let mut new_message = Self::add_block_with(node_id, sequence, payload)?;
         new_message.packets_to_send = Some(packets_to_send);
-        new_message
+        Ok(new_message)
     }
 
     /// Adds a packet transmission list to an existing message
@@ -911,7 +932,7 @@ impl RadioMessage {
     /// ```
     /// use moonblokz_radio_lib::{RadioMessage, RADIO_MAX_PACKET_COUNT};
     ///
-    /// let mut message = RadioMessage::add_block_with(1, 42, &[1, 2, 3]);
+    /// let mut message = RadioMessage::add_block_with(1, 42, &[1, 2, 3]).unwrap();
     /// let mut packet_list = [false; RADIO_MAX_PACKET_COUNT];
     /// packet_list[0] = true; // Send only first packet
     /// packet_list[1] = true; // Send only second packet
@@ -945,39 +966,43 @@ impl RadioMessage {
     /// # Returns
     /// A new RadioMessage of type AddTransaction
     ///
+    /// # Errors
+    /// `MessageError::MessageSizeOverflow` if the payload does not fit into a message.
+    ///
     /// # Example
     /// ```
     /// use moonblokz_radio_lib::RadioMessage;
     ///
     /// let tx_data = vec![1, 2, 3];
     /// let checksum = 0x12345678u32;
-    /// let message = RadioMessage::add_transaction_with(1, 100, checksum, &tx_data);
+    /// let message = RadioMessage::add_transaction_with(1, 100, checksum, &tx_data).unwrap();
     /// ```
     pub fn add_transaction_with(
         node_id: u32,
         anchor_sequence: u32,
         payload_checksum: u32,
         payload: &[u8],
-    ) -> Self {
-        // Create a new RadioMessage with a specific message type for adding transactions
-        let mut full_payload = [0u8; RADIO_MAX_MESSAGE_SIZE];
-        full_payload[0] = MessageType::AddTransaction as u8;
-        let node_id_bytes = node_id.to_le_bytes();
-        full_payload[1..1 + node_id_bytes.len()].copy_from_slice(&node_id_bytes);
-        let sequence_bytes = anchor_sequence.to_le_bytes();
-        full_payload[5..5 + sequence_bytes.len()].copy_from_slice(&sequence_bytes);
-        let checksum_bytes = payload_checksum.to_le_bytes();
-        full_payload[9..9 + checksum_bytes.len()].copy_from_slice(&checksum_bytes);
+    ) -> Result<Self, MessageError> {
+        Self::multi_packet_with(
+            MessageType::AddTransaction,
+            node_id,
+            anchor_sequence,
+            payload_checksum,
+            payload,
+        )
+    }
 
-        // Copy the actual payload data into the message after RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE
-        full_payload[RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE
-            ..RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE + payload.len()]
-            .copy_from_slice(payload);
-
-        RadioMessage {
-            payload: full_payload,
-            length: RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE + payload.len(),
-            packets_to_send: None,
+    /// Adds the packets another copy of this message has to send to those of this one
+    ///
+    /// A message without a list sends every packet.
+    pub(crate) fn extend_packets_to_send(&mut self, other: &RadioMessage) {
+        match (&mut self.packets_to_send, &other.packets_to_send) {
+            (Some(own), Some(others)) => {
+                for (own, other) in own.iter_mut().zip(others) {
+                    *own |= other;
+                }
+            }
+            (own, _) => *own = None,
         }
     }
 
@@ -1430,7 +1455,8 @@ impl RadioMessage {
             if message.message_type() != MessageType::RequestFullBlock as u8 {
                 return false; // Only AddBlock messages can reply to RequestFullBlock
             }
-            return message.sequence() == self.sequence();
+            // Some of its packets do not answer a request for all of them
+            return self.packets_to_send.is_none() && message.sequence() == self.sequence();
         }
 
         if self.message_type() == MessageType::AddTransaction as u8 {
@@ -1870,13 +1896,14 @@ impl<'a> Iterator for RequestBlockPartIterator<'a> {
     type Item = RequestBlockPartItem;
 
     fn next(&mut self) -> Option<Self::Item> {
-        if self.position >= self.end_position {
-            return None;
+        while self.position < self.end_position {
+            let packet_index = self.payload[self.position];
+            self.position += 1;
+            if (packet_index as usize) < RADIO_MAX_PACKET_COUNT {
+                return Some(RequestBlockPartItem { packet_index });
+            }
         }
-        let idx = self.payload[self.position];
-        self.position += 1;
-
-        Some(RequestBlockPartItem { packet_index: idx })
+        None
     }
 }
 
@@ -2038,7 +2065,7 @@ mod tests {
     #[test]
     fn add_transaction_get_data_and_reply_logic() {
         let payload = &[1, 2, 3, 4, 5];
-        let at = RadioMessage::add_transaction_with(7, 1234, 0xABCD_0123, payload);
+        let at = RadioMessage::add_transaction_with(7, 1234, 0xABCD_0123, payload).unwrap();
         assert_eq!(at.message_type(), MessageType::AddTransaction as u8);
         let (anchor, checksum, data) = at.get_add_transaction_data().unwrap();
         assert_eq!(anchor, 1234);
@@ -2067,7 +2094,7 @@ mod tests {
         for (i, b) in payload_vec.iter_mut().enumerate() {
             *b = (i % 251) as u8;
         }
-        let msg = RadioMessage::add_block_with(5, seq, &payload_vec);
+        let msg = RadioMessage::add_block_with(5, seq, &payload_vec).unwrap();
 
         // Packetization
         let count = msg.get_packet_count();
@@ -2109,7 +2136,7 @@ mod tests {
     #[test]
     fn a_reference_tier_block_of_2015_bytes_round_trips() {
         let block: Vec<u8> = (0..2015usize).map(|i| (i % 253) as u8).collect();
-        let msg = RadioMessage::add_block_with(7, 0x0A0B_0C0D, &block);
+        let msg = RadioMessage::add_block_with(7, 0x0A0B_0C0D, &block).unwrap();
         assert_eq!(msg.length(), RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE + 2015);
 
         let count = msg.get_packet_count();
@@ -2169,7 +2196,7 @@ mod tests {
         for n in 1..=core::cmp::min(4, RADIO_MAX_PACKET_COUNT) {
             let total_len = chunk * n; // exact multiple of chunk
             let payload: Vec<u8> = (0..total_len).map(|i| (i % 251) as u8).collect();
-            let msg = RadioMessage::add_block_with(77, 0x01020304, &payload);
+            let msg = RadioMessage::add_block_with(77, 0x01020304, &payload).unwrap();
 
             assert_eq!(
                 msg.get_packet_count(),
@@ -2200,7 +2227,7 @@ mod tests {
         mask[2] = true;
         mask[4] = true;
 
-        let msg = RadioMessage::add_block_with_packet_list(9, 0xAA55AA55, &payload, mask);
+        let msg = RadioMessage::add_block_with_packet_list(9, 0xAA55AA55, &payload, mask).unwrap();
         assert_eq!(msg.get_packet_count(), 3);
 
         // Filtered index 0 -> actual 1
@@ -2222,7 +2249,7 @@ mod tests {
 
     #[test]
     fn zero_length_chunked_payload_behaviour() {
-        let msg = RadioMessage::add_block_with(5, 0x01020304, &[]);
+        let msg = RadioMessage::add_block_with(5, 0x01020304, &[]).unwrap();
         // Zero-length payload currently yields 0 packets
         assert_eq!(msg.get_packet_count(), 0);
         assert!(msg.get_packet(0).is_none());
@@ -2273,8 +2300,8 @@ mod tests {
         let seq1 = 100u32;
         let seq2 = 200u32;
 
-        let msg1 = RadioMessage::add_block_with(1, seq1, &[1, 2, 3]);
-        let msg2 = RadioMessage::add_block_with(1, seq2, &[4, 5, 6]);
+        let msg1 = RadioMessage::add_block_with(1, seq1, &[1, 2, 3]).unwrap();
+        let msg2 = RadioMessage::add_block_with(1, seq2, &[4, 5, 6]).unwrap();
 
         assert_eq!(msg1.sequence(), Some(seq1));
         assert_eq!(msg2.sequence(), Some(seq2));
@@ -2358,7 +2385,7 @@ mod tests {
 
         // Create an AddBlock message
         let payload = vec![0xAA; 500]; // Multi-packet message
-        let msg = RadioMessage::add_block_with(1, 42, &payload);
+        let msg = RadioMessage::add_block_with(1, 42, &payload).unwrap();
 
         // Get first packet and reconstruct
         let packet = msg.get_packet(0).unwrap();
@@ -2410,7 +2437,7 @@ mod tests {
 
     #[test]
     fn the_support_body_is_only_served_for_supports() {
-        let block = RadioMessage::add_block_with(1, 2, &[1, 2, 3]);
+        let block = RadioMessage::add_block_with(1, 2, &[1, 2, 3]).unwrap();
         assert_eq!(block.support_body(), None);
         let request = RadioMessage::request_full_block_with(1, 2);
         assert_eq!(request.support_body(), None);
@@ -2423,5 +2450,48 @@ mod tests {
         let other_proposer = RadioMessage::support_with(1, 110, 3, 8, &[1; 32], &[2; 64]).unwrap();
         assert!(a == b);
         assert!(a != other_proposer);
+    }
+
+    #[test]
+    fn a_payload_that_does_not_fit_is_refused() {
+        let all = [true; RADIO_MAX_PACKET_COUNT];
+        let fits = [7; RADIO_MAX_MESSAGE_SIZE - RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE];
+        let too_long = [7; RADIO_MAX_MESSAGE_SIZE - RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE + 1];
+        assert_eq!(fits.len(), 2015);
+
+        let block = RadioMessage::add_block_with(1, 1, &fits).unwrap();
+        assert_eq!(block.payload()[13..], fits);
+        assert!(RadioMessage::add_block_with_packet_list(1, 1, &fits, all).is_ok());
+        assert!(RadioMessage::add_transaction_with(1, 1, 0, &fits).is_ok());
+
+        let refused = |result: Result<RadioMessage, MessageError>| {
+            matches!(result, Err(MessageError::MessageSizeOverflow))
+        };
+        assert!(refused(RadioMessage::add_block_with(1, 1, &too_long)));
+        assert!(refused(RadioMessage::add_block_with_packet_list(
+            1, 1, &too_long, all
+        )));
+        assert!(refused(RadioMessage::add_transaction_with(
+            1, 1, 0, &too_long
+        )));
+    }
+
+    #[test]
+    fn requested_parts_end_with_the_message_and_stay_below_the_packet_maximum() {
+        let parts = |message: &RadioMessage| -> Vec<u8> {
+            let parts = message.get_request_block_part_iterator().unwrap();
+            parts.map(|part| part.packet_index).collect()
+        };
+        let mut message = RadioMessage::request_block_part_with(1, 5, 6);
+        for index in [3, RADIO_MAX_PACKET_COUNT as u8, 10, 255] {
+            message
+                .add_packet_index_to_request_block_part(index)
+                .unwrap();
+        }
+        assert_eq!(parts(&message), [3, 10]);
+        message.payload[13] = 200;
+        assert_eq!(parts(&message), [3, 10]);
+        message.payload[13] = 1;
+        assert_eq!(parts(&message), [3]);
     }
 }

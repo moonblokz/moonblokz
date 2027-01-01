@@ -1154,12 +1154,14 @@ pub async fn network_task(
                     if let Some(node) = nodes_map.get(&node_id) {
                         if let Some(sender) = &node.node_input_queue_sender {
                             let message_body: [u8; 2000] = [22; 2000];
-                            let message = RadioMessage::add_block_with(
+                            // 2000 bytes always fit into a message
+                            if let Ok(message) = RadioMessage::add_block_with(
                                 node_id,
                                 measurement_identifier,
                                 &message_body,
-                            );
-                            let _ = sender.send(NodeInputMessage::SendMessage(message)).await;
+                            ) {
+                                let _ = sender.send(NodeInputMessage::SendMessage(message)).await;
+                            }
                         }
                     }
                 }

@@ -331,7 +331,7 @@ If a required block is missing, a node requests it.
 
 ### Packet-fragment-level recovery
 
-If a multi-packet message is incomplete, the RX handler periodically scans for old incomplete assemblies and requests only the missing packet indices.
+If a multi-packet message is incomplete, the RX handler periodically scans for old incomplete assemblies and requests only the missing packet indices. After three requests without a new fragment it gives the message up; a complete copy can still arrive later.
 
 This creates a self-healing radio layer beneath the blockchain logic. It allows the network to accept imperfect first-pass delivery while still converging later.
 

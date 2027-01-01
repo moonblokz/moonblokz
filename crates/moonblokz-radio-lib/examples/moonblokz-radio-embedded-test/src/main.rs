@@ -275,7 +275,8 @@ async fn main(spawner: Spawner) {
                             let payload: [u8; TEST_BLOCK_SIZE] = [22; TEST_BLOCK_SIZE];
 
                             let mut response_message =
-                                RadioMessage::add_block_with(own_node_id, sequence, &payload);
+                                RadioMessage::add_block_with(own_node_id, sequence, &payload)
+                                    .unwrap_or_else(|_| panic!("the payload fits into a message"));
 
                             if let Some(request_blockpart_iterator) =
                                 msg.get_request_block_part_iterator()
@@ -318,7 +319,8 @@ async fn main(spawner: Spawner) {
                     let payload: [u8; TEST_BLOCK_SIZE] = [22; TEST_BLOCK_SIZE];
 
                     let message =
-                        RadioMessage::add_block_with(own_node_id, sequence_number, &payload);
+                        RadioMessage::add_block_with(own_node_id, sequence_number, &payload)
+                            .unwrap_or_else(|_| panic!("the payload fits into a message"));
                     log::info!(
                         "*TM7* Sending AddBlock: sender: {}, sequence: {}, length: {}",
                         message.sender_node_id(),
@@ -352,7 +354,8 @@ async fn main(spawner: Spawner) {
                         let seq_byte = (seq & 0xFF) as u8;
                         let payload: [u8; TEST_BLOCK_SIZE] = [seq_byte; TEST_BLOCK_SIZE];
 
-                        let message = RadioMessage::add_block_with(own_node_id, seq, &payload);
+                        let message = RadioMessage::add_block_with(own_node_id, seq, &payload)
+                            .unwrap_or_else(|_| panic!("the payload fits into a message"));
                         log::info!(
                             "*TM7* Sending AddBlock: sender: {}, sequence: {}, length: {}",
                             own_node_id,

@@ -1,0 +1,49 @@
+F1 limit one byte too high | killed by a_payload_that_does_not_fit_is_refused
+2.2 index check removed | killed by nothing_is_requested_for_a_block_the_node_has
+2.2 log index not widened | killed by no_packet_stops_the_receive_task
+F2 search over the whole list | killed by an_unknown_node_zero_has_no_links_as_relay_or_packet_sender, node_zero_is_a_neighbour_like_any_other
+F3 column not cleared | killed by a_new_node_in_a_full_matrix_is_not_displaced_by_a_weaker_one, a_replaced_node_leaves_neither_row_nor_column
+F4 echo not limited | killed by a_foreign_quality_out_of_range_counts_as_the_best_and_sets_no_age
+F4 echo result send not limited | killed by a_foreign_quality_out_of_range_counts_as_the_best_and_sets_no_age
+F4 echo result receive not limited | killed by a_foreign_quality_out_of_range_counts_as_the_best_and_sets_no_age
+F6 count not compared | killed by a_forged_packet_count_does_not_stop_the_real_block
+F6 maximum not checked | killed by a_forged_packet_count_does_not_stop_the_real_block, no_packet_stops_the_receive_task
+F6 complete message takes all fragments | killed by a_forged_packet_count_does_not_stop_the_real_block, a_short_forgery_with_the_right_checksum_leaves_the_real_fragments
+F6 fragments of a known block stay | killed by nothing_is_requested_for_a_block_the_node_has
+F7 own message may be evicted | killed by a_full_buffer_drops_the_oldest_other_message_whole, a_full_buffer_never_drops_the_block_being_received, a_late_packet_of_a_known_block_evicts_nothing
+F7 eviction before the cache | killed by a_late_packet_of_a_known_block_evicts_nothing
+F9 packet lists not merged | killed by a_later_general_request_does_not_drop_a_targeted_reply, a_waiting_partial_reply_takes_up_later_requests
+F9 first requestor only | killed by a_reply_waits_until_every_requestor_has_it, a_waiting_partial_reply_takes_up_later_requests
+F9 whole block not for everyone | killed by a_targeted_reply_becomes_one_for_everyone_when_the_block_is_relayed
+F9 reply dropped with the general relay | killed by a_later_general_request_does_not_drop_a_targeted_reply, a_reply_to_requestors_survives_the_end_of_the_general_relay
+F9 parts answer a full request | killed by some_parts_of_a_block_do_not_answer_a_request_for_all_of_it
+F9 lost place ends the reply | killed by a_reply_waits_until_every_requestor_has_it
+F10 limit from the count | killed by requested_parts_end_with_the_message_and_stay_below_the_packet_maximum
+F10 index not limited | killed by requested_parts_end_with_the_message_and_stay_below_the_packet_maximum, no_packet_stops_the_receive_task
+F11 zero limit not handled | killed by zero_timing_values_neither_panic_nor_repeat_without_a_pause, a_truncated_echo_request_gets_no_answer, zero_timing_values_keep_the_receive_task_alive_and_at_rest, a_message_without_packets_takes_no_time, a_receive_state_heard_while_sending_does_not_hold_back_the_next_message, zero_timing_values_send_at_once, a_position_delay_of_zero_relays_at_once
+F11 echo interval not at least 1 | killed by zero_timing_values_neither_panic_nor_repeat_without_a_pause, zero_timing_values_keep_the_receive_task_alive_and_at_rest
+F11 retry interval not at least 1 | killed by zero_timing_values_keep_the_receive_task_alive_and_at_rest
+F11 log of a past time | killed by a_position_delay_of_zero_relays_at_once
+F12 above the limit only | killed by a_node_exactly_at_the_poor_limit_counts_for_the_position
+D1 search by sequence() | killed by a_heard_transaction_that_reached_every_neighbour_ends_the_waiting_one, a_heard_transaction_updates_the_waiting_one
+D1 packet does not compare the checksum | killed by a_heard_packet_ends_only_the_transaction_it_belongs_to
+D1 packet path by sequence() | killed by a_heard_packet_ends_only_the_transaction_it_belongs_to
+D2 delay only while waiting | killed by a_message_on_an_idle_channel_waits_a_random_time_within_the_maximum
+S5 states read after sending | killed by a_receive_state_heard_while_sending_does_not_hold_back_the_next_message
+D2 end of a reception restarts the delay | killed by the_end_of_a_reception_does_not_restart_the_random_delay
+empty message costs a pause | killed by a_message_without_packets_takes_no_time
+D4 highest counter counts | killed by a_block_is_given_up_after_three_requests_without_a_new_fragment
+D4 no turns | killed by missing_parts_are_requested_in_turn_by_the_task
+D4 transaction uses up the turn | killed by a_transaction_does_not_use_up_the_turn_of_a_block
+D4 exhausted blocks stay | killed by a_block_is_given_up_after_three_requests_without_a_new_fragment, exhausted_blocks_leave_although_newer_ones_keep_coming, only_a_request_that_went_out_counts
+D4 four requests | killed by a_block_is_given_up_after_three_requests_without_a_new_fragment, an_incomplete_transaction_is_given_up_after_as_many_rounds, exhausted_blocks_leave_although_newer_ones_keep_coming, only_a_request_that_went_out_counts
+D4 transaction never ages | killed by missing_parts_are_requested_in_turn_by_the_task
+D4 request counted when the queue is full | killed by only_a_request_that_went_out_counts
+S7 no check without a place | killed by a_copy_from_a_sender_without_a_place_is_still_a_copy
+S8 noise accepted | killed by a_truncated_echo_request_gets_no_answer
+S8 self link stored | killed by a_node_reports_no_link_to_itself
+S10 eviction only of one fragment | killed by a_full_buffer_drops_the_oldest_other_message_whole
+F2 relay searches the whole list | killed by an_unknown_node_zero_has_no_links_as_relay_or_packet_sender
+new node keeps no quality | killed by a_new_node_in_a_full_matrix_is_not_displaced_by_a_weaker_one, a_replaced_node_leaves_neither_row_nor_column
+unreported link counts as 0 | killed by a_new_node_in_a_full_matrix_is_not_displaced_by_a_weaker_one
+121 s

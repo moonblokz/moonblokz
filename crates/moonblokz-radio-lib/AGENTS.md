@@ -20,6 +20,8 @@ Examples:
   Run unit tests with the echo backend.
 - `cargo test --no-default-features --features std,radio-device-simulator,memory-config-large`  
   Run unit tests with simulator backend.
+- `./check.sh other` (repository root)  
+  The gate: tests with each memory profile, clippy for every device, the SX1262 on `thumbv6m-none-eabi` included.
 - `cd examples/moonblokz-radio-embedded-test && cargo build --release --target thumbv6m-none-eabi`  
   Build embedded example for RP2040.
 

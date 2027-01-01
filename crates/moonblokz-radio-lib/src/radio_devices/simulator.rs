@@ -147,6 +147,8 @@ pub type RadioInputQueueSender = embassy_sync::channel::Sender<
 ///
 /// These messages represent operations the radio wants to perform on the
 /// simulated network.
+// On the host only; a box would change the type the simulator builds.
+#[allow(clippy::large_enum_variant)]
 #[cfg_attr(feature = "std", derive(Debug))]
 pub enum RadioOutputMessage {
     /// Request to transmit a packet to the network
@@ -159,6 +161,8 @@ pub enum RadioOutputMessage {
 ///
 /// These messages represent events from the simulated network affecting
 /// this radio device.
+// On the host only; a box would change the type the simulator builds.
+#[allow(clippy::large_enum_variant)]
 #[cfg_attr(feature = "std", derive(Debug))]
 pub enum RadioInputMessage {
     /// An incoming packet received from another node in the network

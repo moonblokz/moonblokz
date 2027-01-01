@@ -49,6 +49,7 @@
 //! minimizes radio traffic and maximizes network efficiency, which is critical on the LoRa networks.
 
 #![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
 #![allow(async_fn_in_trait)]
 
 #[cfg(any(
@@ -118,6 +119,8 @@ mod messages;
 pub mod node_scope;
 mod relay_manager;
 mod rx_handler;
+#[cfg(all(test, feature = "std"))]
+mod test_support;
 mod tx_scheduler;
 pub mod wait_pool;
 
@@ -171,7 +174,6 @@ const CONNECTION_MATRIX_SIZE: usize = 100;
 ///
 /// Larger values allow more concurrent multi-packet message reconstructions
 /// but consume more memory.
-
 #[cfg(feature = "memory-config-small")]
 const INCOMING_PACKET_BUFFER_SIZE: usize = 20;
 
@@ -182,7 +184,6 @@ const INCOMING_PACKET_BUFFER_SIZE: usize = 30;
 const INCOMING_PACKET_BUFFER_SIZE: usize = 50;
 
 /// Number of messages that can wait for relaying simultaneously
-
 #[cfg(feature = "memory-config-small")]
 const WAIT_POOL_SIZE: usize = 5;
 
@@ -193,7 +194,6 @@ const WAIT_POOL_SIZE: usize = 10;
 const WAIT_POOL_SIZE: usize = 20;
 
 /// Number of concurrent echo responses that can be handled simultaneously
-
 #[cfg(feature = "memory-config-small")]
 const ECHO_RESPONSES_WAIT_POOL_SIZE: usize = 3;
 
@@ -207,7 +207,6 @@ const ECHO_RESPONSES_WAIT_POOL_SIZE: usize = 10;
 ///
 /// Prevents reprocessing of messages already seen. Larger values improve
 /// duplicate detection at the cost of memory.
-
 #[cfg(feature = "memory-config-small")]
 const LAST_RECEIVED_MESSAGE_BUFFER_SIZE: usize = 10;
 
@@ -248,6 +247,22 @@ const _: () = assert!(
     "RADIO_MAX_PACKET_COUNT must fit in a u8"
 );
 
+const _: () = assert!(
+    INCOMING_PACKET_BUFFER_SIZE > RADIO_MAX_PACKET_COUNT && INCOMING_PACKET_BUFFER_SIZE < 255,
+    "the packet buffer holds the largest message and a packet of another one"
+);
+
+/// A random number below `limit`, and 0 for the limit 0
+///
+/// The limits are timing values of the chain configuration, where 0 means "no random part".
+fn random_below(rng: &mut WyRand, limit: u64) -> u64 {
+    if limit == 0 {
+        0
+    } else {
+        rng.next_u64() % limit
+    }
+}
+
 /// Configuration for radio transmission timing and network behavior
 ///
 /// Controls the delays between packet and message transmissions to manage
@@ -285,6 +300,7 @@ pub struct RadioConfiguration {
     ///
     /// Echo requests probe the network to discover neighbors and measure connection quality.
     /// Lower values provide more frequent topology updates but increase network traffic.
+    /// 0 counts as 1.
     pub echo_request_minimal_interval: u16,
 
     /// Target number of seconds between echo messages by ourselves or neighbors
@@ -313,10 +329,10 @@ pub struct RadioConfiguration {
     /// Interval in seconds to retry requesting missing packets in a multi-packet message
     ///
     /// When packets are lost during transmission, this controls how often to request
-    /// retransmission from the network.
+    /// retransmission from the network. 0 counts as 1.
     pub retry_interval_for_missing_packets: u8,
 
-    /// Maximum random delay in milliseconds added to transmission timing
+    /// Maximum random delay in milliseconds before each message; 0 for none
     pub tx_maximum_random_delay: u16,
 }
 
@@ -455,7 +471,6 @@ static OUTGOING_MESSAGE_QUEUE: OutgoingMessageQueue = Channel::new();
 /// Size of the incoming message queue
 ///
 /// Received and validated messages are buffered here for application processing.
-
 #[cfg(feature = "memory-config-small")]
 const INCOMING_MESSAGE_QUEUE_SIZE: usize = 2;
 #[cfg(feature = "memory-config-medium")]
@@ -495,7 +510,6 @@ static INCOMING_MESSAGE_QUEUE: IncomingMessageQueue = Channel::new();
 /// Packets ready for transmission are buffered here before being sent
 /// to the radio device. Larger than message queues since messages can
 /// be fragmented into multiple packets.
-
 #[cfg(feature = "memory-config-small")]
 const TX_PACKET_QUEUE_SIZE: usize = 16;
 
@@ -533,7 +547,6 @@ static TX_PACKET_QUEUE: TXPacketQueue = Channel::new();
 ///
 /// Packets received from the radio device are buffered here before
 /// being processed and assembled into messages by the RX handler.
-
 #[cfg(feature = "memory-config-small")]
 const RX_PACKET_QUEUE_SIZE: usize = 2;
 
@@ -593,7 +606,6 @@ static RX_STATE_QUEUE: RxStateQueue = Channel::new();
 ///
 /// The application reports message processing results through this queue,
 /// enabling the RX handler to coordinate responses and relay decisions.
-
 #[cfg(feature = "memory-config-small")]
 const PROCESS_RESULT_QUEUE_SIZE: usize = 2;
 
@@ -950,6 +962,12 @@ pub struct RadioCommunicationManager {
     state: RadioCommunicationManagerState,
 }
 
+impl Default for RadioCommunicationManager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RadioCommunicationManager {
     /// Creates a new uninitialized RadioCommunicationManager
     ///
@@ -1002,7 +1020,7 @@ impl RadioCommunicationManager {
         own_node_id: u32,
         rng_seed: u64,
     ) -> Result<(), RadioInitError> {
-        return self.initialize_common(
+        self.initialize_common(
             radio_config,
             spawner,
             radio_device,
@@ -1014,7 +1032,7 @@ impl RadioCommunicationManager {
             &RX_STATE_QUEUE,
             own_node_id,
             rng_seed,
-        );
+        )
     }
 
     /// Initializes the radio communication system for standard library targets
@@ -1488,7 +1506,7 @@ mod tests {
 
     #[test]
     fn test_empty_message_payload() {
-        let msg = RadioMessage::add_block_with(1, 0, &[]);
+        let msg = RadioMessage::add_block_with(1, 0, &[]).unwrap();
         // Message length includes header (13 bytes: type + sender_id + sequence)
         // so empty payload still has header
         assert!(msg.length() >= 13);
@@ -1503,7 +1521,7 @@ mod tests {
     #[test]
     fn test_sequence_number_wraparound() {
         let max_seq = u32::MAX;
-        let msg = RadioMessage::add_block_with(1, max_seq, &[1, 2, 3]);
+        let msg = RadioMessage::add_block_with(1, max_seq, &[1, 2, 3]).unwrap();
         assert_eq!(msg.sequence(), Some(max_seq));
     }
 
@@ -1512,7 +1530,7 @@ mod tests {
         // Create message with maximum payload size minus headers
         let payload_size = RADIO_MAX_MESSAGE_SIZE - 13; // Account for header
         let large_payload = vec![0xAAu8; payload_size];
-        let msg = RadioMessage::add_block_with(1, 100, &large_payload);
+        let msg = RadioMessage::add_block_with(1, 100, &large_payload).unwrap();
         assert!(msg.length() <= RADIO_MAX_MESSAGE_SIZE);
         assert!(msg.length() > payload_size); // Should include headers
     }
@@ -1524,14 +1542,11 @@ mod tests {
     #[test]
     fn test_radio_packet_size_constant() {
         assert_eq!(RADIO_PACKET_SIZE, 215);
-        assert!(RADIO_PACKET_SIZE > 50);
-        assert!(RADIO_PACKET_SIZE < 1024);
     }
 
     #[test]
     fn test_radio_max_message_size_constant() {
         assert_eq!(RADIO_MAX_MESSAGE_SIZE, 2028);
-        assert!(RADIO_MAX_MESSAGE_SIZE > RADIO_PACKET_SIZE);
     }
 
     #[test]
@@ -1545,13 +1560,15 @@ mod tests {
     }
 
     #[test]
-    fn test_max_packet_count_fits_in_u8() {
-        assert!(RADIO_MAX_PACKET_COUNT <= 255);
-    }
-
-    #[test]
     fn test_connection_matrix_size_constant() {
-        assert_eq!(CONNECTION_MATRIX_SIZE, 100);
+        let expected = if cfg!(feature = "memory-config-small") {
+            10
+        } else if cfg!(feature = "memory-config-medium") {
+            30
+        } else {
+            100
+        };
+        assert_eq!(CONNECTION_MATRIX_SIZE, expected);
     }
 
     // ============================================================================
@@ -1561,8 +1578,8 @@ mod tests {
     #[test]
     fn test_payload_checksum_consistency() {
         let payload = [1u8, 2, 3, 4, 5];
-        let msg1 = RadioMessage::add_block_with(1, 100, &payload);
-        let msg2 = RadioMessage::add_block_with(1, 100, &payload);
+        let msg1 = RadioMessage::add_block_with(1, 100, &payload).unwrap();
+        let msg2 = RadioMessage::add_block_with(1, 100, &payload).unwrap();
 
         assert_eq!(msg1.payload_checksum(), msg2.payload_checksum());
     }
@@ -1572,8 +1589,8 @@ mod tests {
         let payload1 = [1u8, 2, 3, 4, 5];
         let payload2 = [1u8, 2, 3, 4, 6];
 
-        let msg1 = RadioMessage::add_block_with(1, 100, &payload1);
-        let msg2 = RadioMessage::add_block_with(1, 100, &payload2);
+        let msg1 = RadioMessage::add_block_with(1, 100, &payload1).unwrap();
+        let msg2 = RadioMessage::add_block_with(1, 100, &payload2).unwrap();
 
         assert_ne!(msg1.payload_checksum(), msg2.payload_checksum());
     }

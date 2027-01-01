@@ -181,6 +181,38 @@ impl RadioPacket {
         }
     }
 
+    /// Whether the packet has a known type and the bytes its type always has
+    ///
+    /// Anything else is noise or a forgery and must not reach the relay manager, which would
+    /// take its sender for a neighbour.
+    pub(crate) fn is_well_formed(&self) -> bool {
+        const TYPES: [(MessageType, usize); 9] = [
+            (MessageType::RequestEcho, 5),
+            (MessageType::Echo, 10),
+            (MessageType::EchoResult, 5),
+            (MessageType::RequestFullBlock, 9),
+            (MessageType::RequestBlockPart, 14),
+            (MessageType::AddBlock, RADIO_MULTI_PACKET_PACKET_HEADER_SIZE),
+            (
+                MessageType::AddTransaction,
+                RADIO_MULTI_PACKET_PACKET_HEADER_SIZE,
+            ),
+            (MessageType::RequestNewMempoolItem, 5),
+            (MessageType::Support, 49),
+        ];
+        TYPES.iter().any(|(message_type, minimal_length)| {
+            self.message_type() == *message_type as u8 && self.length >= *minimal_length
+        })
+    }
+
+    /// Whether both packets are fragments of the same message
+    ///
+    /// The packet count is compared too: it is not covered by the message's identity, and a
+    /// forged one must not mix with the real fragments.
+    pub(crate) fn same_fragments(&self, other: &RadioPacket) -> bool {
+        self.same_message(&other.data) && self.total_packet_count() == other.total_packet_count()
+    }
+
     /// Checks if this packet belongs to the same message as the provided header (internal use)
     ///
     /// Compares message type and header fields to determine if two packets are

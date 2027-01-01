@@ -48,6 +48,7 @@ use rand_core::RngCore;
 use rand_core::SeedableRng;
 use rand_wyrand::WyRand;
 
+use crate::random_below;
 use crate::wait_pool::WaitPool;
 use crate::MessageProcessingResult;
 use crate::RadioPacket;
@@ -119,6 +120,11 @@ const _: () = assert!(
 /// providing tolerance for temporary network issues while preventing stale
 /// connection accumulation.
 const MAX_DIRTY_COUNT: u8 = 3;
+
+const _: () = assert!(
+    crate::CONNECTION_MATRIX_SIZE * crate::CONNECTION_MATRIX_SIZE <= u32::MAX as usize,
+    "CONNECTION_MATRIX_SIZE^2 must fit in u32"
+);
 
 /// Result of evaluating whether to relay a message
 ///
@@ -277,6 +283,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
         rng_seed: u64,
     ) -> Self {
         let mut rng = WyRand::seed_from_u64(rng_seed);
+        // Without a minimum the node would send echo requests without a pause
+        let echo_request_minimal_interval = echo_request_minimal_interval.max(1);
         let mut result = RelayManager {
             connection_matrix: [[0; crate::CONNECTION_MATRIX_SIZE]; crate::CONNECTION_MATRIX_SIZE],
             connection_matrix_nodes: [0; CONNECTION_MATRIX_SIZE],
@@ -285,7 +293,10 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             wait_pool: WaitPool::with(wait_position_delay as u64, scoring_matrix, rng.next_u64()),
             echo_responses_wait_pool: [None; ECHO_RESPONSES_WAIT_POOL_SIZE],
             next_echo_request_time: Instant::now()
-                + Duration::from_secs(rng.next_u64() % (echo_request_minimal_interval as u64 * 60)),
+                + Duration::from_secs(random_below(
+                    &mut rng,
+                    echo_request_minimal_interval as u64 * 60,
+                )),
             echo_gathering_end_time: None,
             echo_request_minimal_interval,
             echo_messages_target_interval,
@@ -319,10 +330,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             min_timeout = min(min_timeout, timeout);
         }
 
-        for i in 0..self.echo_responses_wait_pool.len() {
-            if let Some(item) = &self.echo_responses_wait_pool[i] {
-                min_timeout = min(min_timeout, item.send_time);
-            }
+        for item in self.echo_responses_wait_pool.iter().flatten() {
+            min_timeout = min(min_timeout, item.send_time);
         }
         min_timeout
     }
@@ -347,9 +356,10 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     /// - Displaced echo is returned for immediate transmission
     fn add_echo_response(&mut self, node_id: u32, quality: u8) -> Option<RadioMessage> {
         let send_time = Instant::now()
-            + Duration::from_secs(
-                self.rng.next_u64() % (self.echo_gathering_timeout as u64 * 60 / 2),
-            ); // Random delay up to half of echo_gathering_timeout in seconds
+            + Duration::from_secs(random_below(
+                &mut self.rng,
+                self.echo_gathering_timeout as u64 * 60 / 2,
+            )); // Random delay up to half of echo_gathering_timeout in seconds
         for slot in self.echo_responses_wait_pool.iter_mut() {
             if slot.is_none() {
                 *slot = Some(EchoResponseWaitPoolItem::with(send_time, node_id, quality));
@@ -361,8 +371,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
         // Because the code runs on single-threaded executor we can assume every slot is filled
         let mut next_index = 0;
         let mut next_end_time = Instant::now();
-        for i in 0..self.echo_responses_wait_pool.len() {
-            if let Some(item) = &self.echo_responses_wait_pool[i] {
+        for (i, slot) in self.echo_responses_wait_pool.iter().enumerate() {
+            if let Some(item) = slot {
                 if i == 0 || item.send_time < next_end_time {
                     next_end_time = item.send_time;
                     next_index = i;
@@ -408,13 +418,6 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     /// - Echo results: After echo_gathering_timeout window
     /// - Wait pool: Per-message calculated delay based on relay position
     /// - Echo responses: Random delay up to the half of echo_gathering_timeout
-
-    #[allow(dead_code)]
-    const _ASSERT_CONNECTION_MATRIX_SQUARE_FITS_U32: () = assert!(
-        CONNECTION_MATRIX_SIZE * CONNECTION_MATRIX_SIZE <= u32::MAX as usize,
-        "CONNECTION_MATRIX_SIZE^2 must fit in u32"
-    );
-
     pub(crate) fn process_timed_tasks(&mut self) -> RelayResult {
         //send a request_echo periodically
         if Instant::now() >= self.next_echo_request_time {
@@ -430,12 +433,14 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                     1,
                 )
             };
-            let echo_request_interval = self.rng.next_u32()
-                % (2 * max(
-                    self.echo_messages_target_interval as u32 * message_count as u32,
-                    self.echo_request_minimal_interval as u32 * 60,
-                ))
-                + self.rng.next_u32() % (self.echo_gathering_timeout as u32 * 60);
+            let echo_request_interval =
+                random_below(
+                    &mut self.rng,
+                    2 * max(
+                        self.echo_messages_target_interval as u64 * message_count as u64,
+                        self.echo_request_minimal_interval as u64 * 60,
+                    ),
+                ) + random_below(&mut self.rng, self.echo_gathering_timeout as u64 * 60);
 
             self.echo_gathering_end_time =
                 Some(Instant::now() + Duration::from_secs(self.echo_gathering_timeout as u64 * 60)); //multiply by 60 to convert minutes to seconds
@@ -474,7 +479,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             }
 
             self.next_echo_request_time =
-                Instant::now() + Duration::from_secs(echo_request_interval as u64);
+                Instant::now() + Duration::from_secs(echo_request_interval);
             return RelayResult::SendMessage(echo_request);
         }
 
@@ -494,18 +499,16 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 if (send_link_matrix_item & DIRTY_MASK == 0
                     || receive_link_matrix_item & DIRTY_MASK == 0)
                     && (send_link_quality != 0 || receive_link_quality != 0)
-                {
-                    if echo_result
+                    && echo_result
                         .add_echo_result_item(
                             neighbor_node,
                             send_link_quality,
                             receive_link_quality,
                         )
                         .is_err()
-                    {
-                        log::warn!("Echo result message full, cannot add more items");
-                        break;
-                    }
+                {
+                    log::warn!("Echo result message full, cannot add more items");
+                    break;
                 }
             }
             return RelayResult::SendMessage(echo_result);
@@ -559,11 +562,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             link_quality
         );
         //Linear search is fine here, as CONNECTION_MATRIX_SIZE is limited to small numbers (hardware limitation, because of memory size). We don't use more complex data structures for optimal performance.
-        let sender_index = self
-            .connection_matrix_nodes
-            .iter()
-            .position(|&id| id == packet.sender_node_id())
-            .unwrap_or(0);
+        let sender_index = self.index_of(packet.sender_node_id()).unwrap_or(0);
         let sender_connections = if sender_index > 0 {
             self.connection_matrix[sender_index][0] = link_quality; //also reset dirty counter to 0
             self.connection_matrix[sender_index]
@@ -572,17 +571,12 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
         };
 
         // Update the wait pool too
-        if let Some(sequence) = packet.sequence() {
-            self.wait_pool.update_message(
-                packet.message_type(),
-                sequence,
-                packet.payload_checksum(),
-                None, // multi-packet only: a Support never takes this path
-                &self.connection_matrix,
-                &self.connection_matrix[0],
-                &sender_connections,
-            );
-        }
+        self.wait_pool.update_message(
+            |waiting| packet.same_message(waiting.payload()),
+            &self.connection_matrix,
+            &self.connection_matrix[0],
+            &sender_connections,
+        );
     }
 
     /// Processes a received message and updates network state
@@ -618,10 +612,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     ) -> RelayResult {
         // find the connection matrix index for the sender node
         // Linear search is fine here, as CONNECTION_MATRIX_SIZE is limited to small numbers (hardware limitation, because of memory size). We don't use more complex data structures for optimal performance.
-        let mut sender_index_opt = self
-            .connection_matrix_nodes
-            .iter()
-            .position(|&id| id == message.sender_node_id());
+        let mut sender_index_opt = self.index_of(message.sender_node_id());
         if sender_index_opt.is_none() {
             log::trace!(
                 "Adding new sender node to connection matrix: {}",
@@ -639,8 +630,13 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 //find the node with the lowest link quality and replace it
                 let mut lowest_quality_index = CONNECTION_MATRIX_SIZE;
                 let mut lowest_quality = 255;
-                for i in 1..CONNECTION_MATRIX_SIZE {
-                    let value = self.connection_matrix[0][i] & QUALITY_MASK; // Get the sending link quality from the connection matrix
+                for (i, cell) in self.connection_matrix[0].iter().enumerate().skip(1) {
+                    // The sending link quality; for a node that has not reported it yet, what
+                    // was measured here
+                    let value = match cell & QUALITY_MASK {
+                        0 => self.connection_matrix[i][0] & QUALITY_MASK,
+                        quality => quality,
+                    };
                     if value < lowest_quality || lowest_quality_index == CONNECTION_MATRIX_SIZE {
                         lowest_quality = value;
                         lowest_quality_index = i;
@@ -659,8 +655,13 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                     self.wait_pool
                         .connection_matrix_item_changed(lowest_quality_index);
                     self.connection_matrix_nodes[lowest_quality_index] = message.sender_node_id();
+                    // Neither direction of the old node's links belongs to the new one
                     self.connection_matrix[lowest_quality_index] = empty_connections();
+                    for row in self.connection_matrix.iter_mut() {
+                        row[lowest_quality_index] = 0;
+                    }
                     self.connection_matrix[lowest_quality_index][lowest_quality_index] = 63;
+                    self.connection_matrix[lowest_quality_index][0] = last_link_quality;
                 }
             }
         }
@@ -668,8 +669,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
         let sender_index = if let Some(index) = sender_index_opt {
             index
         } else {
-            //drop the message if we cannot find a place for it
-            return RelayResult::None;
+            // No place for the sender: nothing to learn about links, but a copy is still a copy
+            return self.check_wait_pool(message, &empty_connections());
         };
 
         // If message is an echo_request, send a reply echo message
@@ -696,10 +697,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 message.sender_node_id()
             );
             if let Some((target_node, link_quality)) = message.get_echo_data() {
-                let target_index_opt = self
-                    .connection_matrix_nodes
-                    .iter()
-                    .position(|&id| id == target_node);
+                // A node has no link to itself
+                let target_index_opt = self.index_of(target_node).filter(|&i| i != sender_index);
                 if let Some(target_index) = target_index_opt {
                     // Update the connection matrix with the link quality
                     // Record last link quality from sender to self (column 0)
@@ -707,7 +706,9 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                     self.connection_matrix[sender_index][0] = last_link_quality;
                     // Record echo-reported link from target -> sender (row: target, col: sender)
                     // also reset dirty counter to 0
-                    self.connection_matrix[target_index][sender_index] = link_quality;
+                    // a value out of range would set the dirty counter
+                    self.connection_matrix[target_index][sender_index] =
+                        link_quality.min(QUALITY_MASK);
                 }
             }
         }
@@ -720,10 +721,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             );
             if let Some(iterator) = message.get_echo_result_data_iterator() {
                 for echo_result_item in iterator {
-                    let mut target_index_opt = self
-                        .connection_matrix_nodes
-                        .iter()
-                        .position(|&id| id == echo_result_item.neighbor_node);
+                    let mut target_index_opt = self.index_of(echo_result_item.neighbor_node);
                     if target_index_opt.is_none() {
                         //add to connection matrix if there is space
                         if self.connected_nodes_count < CONNECTION_MATRIX_SIZE {
@@ -736,9 +734,12 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                             self.connected_nodes_count += 1;
                         }
                     }
-                    let send_link_quality = echo_result_item.send_link_quality;
-                    let receive_link_quality = echo_result_item.receive_link_quality;
-                    if let Some(target_index) = target_index_opt {
+                    // a value out of range would set the dirty counter
+                    let send_link_quality = echo_result_item.send_link_quality.min(QUALITY_MASK);
+                    let receive_link_quality =
+                        echo_result_item.receive_link_quality.min(QUALITY_MASK);
+                    // A node has no link to itself
+                    if let Some(target_index) = target_index_opt.filter(|&i| i != sender_index) {
                         // Update the connection matrix with the link quality and reset dirty counter to 0
                         self.connection_matrix[sender_index][target_index] = send_link_quality;
                         self.connection_matrix[target_index][sender_index] = receive_link_quality;
@@ -747,36 +748,59 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             }
         }
 
-        if (message.message_type() == MessageType::AddBlock as u8
-            || message.message_type() == MessageType::AddTransaction as u8
-            || message.message_type() == MessageType::Support as u8
-            || message.message_type() == MessageType::RequestFullBlock as u8
-            || message.message_type() == MessageType::RequestBlockPart as u8
-            || message.message_type() == MessageType::RequestNewMempoolItem as u8)
-            && self.wait_pool.contains_message_or_reply(message)
-        {
-            log::trace!(
-                "Received already received message from node {}, updating wait pool",
-                message.sender_node_id()
-            );
-            if let Some(sequence) = message.sequence() {
-                self.wait_pool.update_message(
-                    message.message_type(),
-                    sequence,
-                    message.payload_checksum(),
-                    Some(message),
-                    &self.connection_matrix,
-                    &self.connection_matrix[0],
-                    &self.connection_matrix[sender_index],
-                );
-            }
-            return RelayResult::AlreadyHaveMessage;
-        }
-
-        // In this point we not record any new messages, we only will handle them if we get them
+        // At this point we do not record any new messages, we only will handle them if we get them
         // from the application layer after checking
+        let sender_connections = self.connection_matrix[sender_index];
+        self.check_wait_pool(message, &sender_connections)
+    }
 
-        RelayResult::None
+    /// Recognises a message that waits for relaying, or that a waiting one answers
+    fn check_wait_pool(
+        &mut self,
+        message: &RadioMessage,
+        sender_connections: &ConnectionMatrixRow,
+    ) -> RelayResult {
+        if !self.wait_pool.contains_message_or_reply(message) {
+            return RelayResult::None;
+        }
+        log::trace!(
+            "Received already received message from node {}, updating wait pool",
+            message.sender_node_id()
+        );
+        self.wait_pool.update_message(
+            |waiting| waiting == message,
+            &self.connection_matrix,
+            &self.connection_matrix[0],
+            sender_connections,
+        );
+        RelayResult::AlreadyHaveMessage
+    }
+
+    /// The place of a node in the connection matrix
+    ///
+    /// Only the places in use count: an unused one holds 0, the identifier of node #0.
+    /// A linear search is enough for the small matrix.
+    fn index_of(&self, node_id: u32) -> Option<usize> {
+        self.connection_matrix_nodes[..self.connected_nodes_count]
+            .iter()
+            .position(|&id| id == node_id)
+    }
+
+    /// Adds a new message to the wait pool, with what its sender reaches as already covered
+    fn relay(&mut self, message: RadioMessage) {
+        let sender_index = self.index_of(message.sender_node_id()).unwrap_or(0);
+        let sender_connections = if sender_index > 0 {
+            self.connection_matrix[sender_index]
+        } else {
+            empty_connections()
+        };
+        self.wait_pool.add_or_update_message(
+            message,
+            &self.connection_matrix,
+            &self.connection_matrix[0],
+            &sender_connections,
+            None,
+        );
     }
 
     /// Processes message handling results from application layer
@@ -831,11 +855,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                     message.sequence().unwrap_or(0),
                     requestor_node
                 );
-                let requestor_index = self
-                    .connection_matrix_nodes
-                    .iter()
-                    .position(|&id| id == requestor_node)
-                    .unwrap_or(0);
+                let requestor_index = self.index_of(requestor_node).unwrap_or(0);
                 if requestor_index > 0 {
                     self.wait_pool.add_or_update_message(
                         message,
@@ -851,53 +871,14 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                     "New block added, adding relaying to wait pool for relay: sequence {}",
                     message.sequence().unwrap_or(0)
                 );
-                //find sender in nodes connection list
-                //Linear search is fine here, as CONNECTION_MATRIX_SIZE is limited to small numbers (hardware limitation, because of memory size). We don't use more complex data structures for optimal performance.
-                let sender_index = self
-                    .connection_matrix_nodes
-                    .iter()
-                    .position(|&id| id == message.sender_node_id())
-                    .unwrap_or(0);
-                let sender_connections = if sender_index > 0 {
-                    self.connection_matrix[sender_index]
-                } else {
-                    empty_connections()
-                };
-
-                // Add the new block to the wait pool
-
-                self.wait_pool.add_or_update_message(
-                    message,
-                    &self.connection_matrix,
-                    &self.connection_matrix[0],
-                    &sender_connections,
-                    None,
-                );
+                self.relay(message);
             }
             MessageProcessingResult::NewTransactionAdded(message) => {
                 log::trace!(
                     "New transaction added, adding relaying to wait pool for relay: sequence {}",
                     message.sequence().unwrap_or(0)
                 );
-                //Linear search is fine here, as CONNECTION_MATRIX_SIZE is limited to small numbers (hardware limitation, because of memory size). We don't use more complex data structures for optimal performance.
-                let sender_index = self
-                    .connection_matrix_nodes
-                    .iter()
-                    .position(|&id| id == message.sender_node_id())
-                    .unwrap_or(0);
-                let sender_connections = if sender_index > 0 {
-                    self.connection_matrix[sender_index]
-                } else {
-                    empty_connections()
-                };
-
-                self.wait_pool.add_or_update_message(
-                    message,
-                    &self.connection_matrix,
-                    &self.connection_matrix[0],
-                    &sender_connections,
-                    None,
-                );
+                self.relay(message);
             }
             MessageProcessingResult::SendReplyTransaction(message) => {
                 log::trace!(
@@ -914,25 +895,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             }
             MessageProcessingResult::NewSupportAdded(message) => {
                 log::trace!("New support added, adding relaying to wait pool for relay.");
-                //Linear search is fine here, as CONNECTION_MATRIX_SIZE is limited to small numbers (hardware limitation, because of memory size). We don't use more complex data structures for optimal performance.
-                let sender_index = self
-                    .connection_matrix_nodes
-                    .iter()
-                    .position(|&id| id == message.sender_node_id())
-                    .unwrap_or(0);
-                let sender_connections = if sender_index > 0 {
-                    self.connection_matrix[sender_index]
-                } else {
-                    empty_connections()
-                };
-
-                self.wait_pool.add_or_update_message(
-                    message,
-                    &self.connection_matrix,
-                    &self.connection_matrix[0],
-                    &sender_connections,
-                    None,
-                );
+                self.relay(message);
             }
             MessageProcessingResult::AlreadyHaveMessage(_, _, _) => { /*We don't have tasks for already processed messages here. */
             }
@@ -950,13 +913,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
         const MAX_VALUES_PER_LINE: usize = 100;
 
         /// Encoder table: maps 0-63 to safe characters (A-Z, a-z, 0-9, -, _)
-        const ENCODER_TABLE: [u8; 64] = [
-            b'A', b'B', b'C', b'D', b'E', b'F', b'G', b'H', b'I', b'J', b'K', b'L', b'M', b'N',
-            b'O', b'P', b'Q', b'R', b'S', b'T', b'U', b'V', b'W', b'X', b'Y', b'Z', b'a', b'b',
-            b'c', b'd', b'e', b'f', b'g', b'h', b'i', b'j', b'k', b'l', b'm', b'n', b'o', b'p',
-            b'q', b'r', b's', b't', b'u', b'v', b'w', b'x', b'y', b'z', b'0', b'1', b'2', b'3',
-            b'4', b'5', b'6', b'7', b'8', b'9', b'-', b'_',
-        ];
+        const ENCODER_TABLE: [u8; 64] =
+            *b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
         log::info!(
             "*TM9* Logging Connection Matrix, node_count: {}",
@@ -1167,11 +1125,11 @@ mod tests {
         const W: usize = 4;
         let mut rm = new_manager::<N, W>();
 
-        let msg1 = RadioMessage::add_block_with(3, 5, &[9, 9, 9]);
+        let msg1 = RadioMessage::add_block_with(3, 5, &[9, 9, 9]).unwrap();
         rm.process_processing_result(MessageProcessingResult::NewBlockAdded(msg1));
 
         // Receiving the same (logically equal) message should return AlreadyHaveMessage
-        let msg2 = RadioMessage::add_block_with(3, 5, &[9, 9, 9]);
+        let msg2 = RadioMessage::add_block_with(3, 5, &[9, 9, 9]).unwrap();
         let res = rm.process_received_message(&msg2, 0);
         match res {
             RelayResult::AlreadyHaveMessage => {}
@@ -1234,9 +1192,189 @@ mod tests {
         let matrix: ConnectionMatrix =
             [[255; crate::CONNECTION_MATRIX_SIZE]; crate::CONNECTION_MATRIX_SIZE];
 
-        for i in 0..crate::CONNECTION_MATRIX_SIZE {
-            for j in 0..crate::CONNECTION_MATRIX_SIZE {
-                assert_eq!(matrix[i][j], 255);
+        assert!(matrix.iter().flatten().all(|&cell| cell == 255));
+    }
+
+    type FullManager = RelayManager<{ crate::CONNECTION_MATRIX_SIZE }, { crate::WAIT_POOL_SIZE }>;
+
+    fn full_manager() -> FullManager {
+        RelayManager::with(1, 1, 1, 1, test_scoring_matrix(), OWN_ID, 42)
+    }
+
+    fn echo_result(sender: u32, items: &[(u32, u8, u8)]) -> RadioMessage {
+        let mut message = RadioMessage::echo_result_with(sender);
+        for &(node, send, receive) in items {
+            message.add_echo_result_item(node, send, receive).unwrap();
+        }
+        message
+    }
+
+    #[test]
+    fn node_zero_is_a_neighbour_like_any_other() {
+        let mut rm = full_manager();
+        rm.process_received_message(&RadioMessage::echo_with(0, OWN_ID, 50), 40);
+        assert_eq!(rm.index_of(0), Some(1));
+        assert_eq!(
+            (rm.connection_matrix[0][1], rm.connection_matrix[1][0]),
+            (50, 40)
+        );
+        rm.process_received_message(&RadioMessage::request_echo_with(7), 1);
+        assert_eq!(rm.index_of(7), Some(2));
+        assert_eq!(
+            (rm.connection_matrix[0][2], rm.connection_matrix[2][0]),
+            (0, 0)
+        );
+    }
+
+    #[test]
+    fn node_zero_is_registered_from_an_echo_result() {
+        let mut rm = full_manager();
+        rm.process_received_message(&echo_result(7, &[(0, 30, 20)]), 40);
+        assert_eq!((rm.index_of(7), rm.index_of(0)), (Some(1), Some(2)));
+        assert_eq!(
+            (rm.connection_matrix[1][2], rm.connection_matrix[2][1]),
+            (30, 20)
+        );
+    }
+
+    /// Scores only the links which the own node has and the message does not yet
+    fn selective_manager() -> FullManager {
+        let weights = [[0, 1, 2, 3], [0; 4], [0; 4], [0; 4]];
+        RelayManager::with(
+            1,
+            1,
+            1,
+            1,
+            ScoringMatrix::new(weights, 16, 48, 1),
+            OWN_ID,
+            42,
+        )
+    }
+
+    #[test]
+    fn an_unknown_node_zero_has_no_links_as_relay_or_packet_sender() {
+        let mut rm = selective_manager();
+        rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
+        let block = RadioMessage::add_block_with(0, 5, &[9]).unwrap();
+        // The first unused place must not stand for node #0
+        rm.process_received_packet(&block.get_packet(0).unwrap(), 33);
+        assert_eq!(rm.connection_matrix[2][0], 0);
+        rm.connection_matrix[2][1] = 55;
+        rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block));
+        // Taken for a neighbour of node #2, the sender would have left nobody to reach
+        let block = RadioMessage::add_block_with(0, 5, &[9]).unwrap();
+        assert!(rm.wait_pool.contains_message_or_reply(&block));
+    }
+
+    #[test]
+    fn a_new_node_in_a_full_matrix_is_not_displaced_by_a_weaker_one() {
+        let mut rm = full_manager();
+        for id in 2..=(crate::CONNECTION_MATRIX_SIZE as u32) {
+            rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 20), 20);
+        }
+        rm.process_received_message(&RadioMessage::request_echo_with(9999), 60);
+        rm.process_received_message(&RadioMessage::request_echo_with(8888), 10);
+        assert!(rm.index_of(9999).is_some() && rm.index_of(8888).is_none());
+        rm.process_received_message(&RadioMessage::request_echo_with(7777), 30);
+        assert!(rm.index_of(9999).is_some() && rm.index_of(7777).is_some());
+    }
+
+    #[test]
+    fn a_heard_packet_ends_only_the_transaction_it_belongs_to() {
+        let mut rm = selective_manager();
+        for id in [2, 3] {
+            rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 50), 50);
+        }
+        // Node #2 reaches itself and node #3, so nobody is left once it has sent the message
+        rm.process_received_message(&echo_result(2, &[(3, 50, 50)]), 50);
+        let transaction =
+            |checksum| RadioMessage::add_transaction_with(77, 5, checksum, &[9; 300]).unwrap();
+        for checksum in [1, 2] {
+            rm.process_processing_result(MessageProcessingResult::NewTransactionAdded(
+                transaction(checksum),
+            ));
+        }
+        let waits = |rm: &FullManager, checksum| {
+            rm.wait_pool
+                .contains_message_or_reply(&transaction(checksum))
+        };
+        assert!(waits(&rm, 1) && waits(&rm, 2));
+        let mut heard = transaction(2);
+        heard.set_sender_node_id(2);
+        rm.process_received_packet(&heard.get_packet(0).unwrap(), 50);
+        assert!(waits(&rm, 1) && !waits(&rm, 2));
+    }
+
+    #[test]
+    fn a_replaced_node_leaves_neither_row_nor_column() {
+        let mut rm = full_manager();
+        let size = crate::CONNECTION_MATRIX_SIZE;
+        for id in 2..=(size as u32) {
+            rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 20), 20);
+        }
+        for row in rm.connection_matrix.iter_mut() {
+            row.fill(20);
+        }
+        rm.process_received_message(&RadioMessage::request_echo_with(9999), 60);
+        let new = rm.index_of(9999).unwrap();
+        for i in 0..size {
+            let expected = if i == new { 63 } else { 0 };
+            assert_eq!(rm.connection_matrix[i][new], expected, "column {i}");
+            // Only what was just measured is known of the new node
+            let expected = if i == 0 { 60 } else { expected };
+            assert_eq!(rm.connection_matrix[new][i], expected, "row {i}");
+        }
+    }
+
+    #[test]
+    fn a_foreign_quality_out_of_range_counts_as_the_best_and_sets_no_age() {
+        let mut rm = full_manager();
+        rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 255), 20);
+        assert_eq!(rm.connection_matrix[0][1], QUALITY_MASK);
+        rm.process_received_message(&echo_result(2, &[(3, 255, 254)]), 20);
+        assert_eq!(
+            (rm.connection_matrix[1][2], rm.connection_matrix[2][1]),
+            (QUALITY_MASK, QUALITY_MASK)
+        );
+    }
+
+    #[test]
+    fn a_node_reports_no_link_to_itself() {
+        let mut rm = full_manager();
+        rm.process_received_message(&echo_result(2, &[(2, 1, 1)]), 20);
+        rm.process_received_message(&RadioMessage::echo_with(2, 2, 1), 20);
+        assert_eq!(rm.connection_matrix[1][1], 63);
+    }
+
+    #[test]
+    fn a_copy_from_a_sender_without_a_place_is_still_a_copy() {
+        let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+        let mut rm: FullManager = RelayManager::with(1, 1, 1, 1, uniform, OWN_ID, 42);
+        for id in 2..=(crate::CONNECTION_MATRIX_SIZE as u32) {
+            rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 50), 50);
+        }
+        let block = |sender| RadioMessage::add_block_with(sender, 5, &[9]).unwrap();
+        rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block(3)));
+        let result = rm.process_received_message(&block(9999), 10);
+        assert_eq!(rm.index_of(9999), None);
+        assert!(matches!(result, RelayResult::AlreadyHaveMessage));
+    }
+
+    #[test]
+    fn zero_timing_values_neither_panic_nor_repeat_without_a_pause() {
+        crate::test_support::log_everything();
+        for seed in 0..20 {
+            let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+            let mut rm: FullManager = RelayManager::with(0, 0, 0, 0, uniform, OWN_ID, seed);
+            assert_eq!(rm.echo_request_minimal_interval, 1);
+            for id in 2..8 {
+                rm.process_received_message(&RadioMessage::request_echo_with(id), 40);
+            }
+            let block = RadioMessage::add_block_with(3, 5, &[9]).unwrap();
+            rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block));
+            rm.next_echo_request_time = Instant::now();
+            for _ in 0..20 {
+                rm.process_timed_tasks();
             }
         }
     }

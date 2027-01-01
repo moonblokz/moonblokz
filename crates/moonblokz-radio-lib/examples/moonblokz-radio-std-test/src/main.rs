@@ -19,7 +19,8 @@ async fn send(radio: &'static RadioCommunicationManager) {
         for sequence in 0.. {
             log::info!("sending block {sequence}");
             let payload = [sequence as u8; 1111];
-            let message = RadioMessage::add_block_with(NODE, sequence, &payload);
+            let message = RadioMessage::add_block_with(NODE, sequence, &payload)
+                .expect("the payload fits into a message");
             if radio.send_message(message).is_err() {
                 log::error!("the message was not taken");
             }

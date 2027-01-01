@@ -46,7 +46,7 @@ The library runs three independent async tasks connected via bounded queues:
 2. **Radio Device** - Low-level manager for physical radio
    - Constrained to ONE action at a time: transmit XOR receive XOR CAD
    - Default mode: always listening for packets
-   - When packet ready: stops listening → CAD check → transmit if clear → resume listening
+   - When packet ready: CAD check → transmit if clear; if busy, receive for 300 to 500 ms and check again
    - Implementations: `rp_lora_sx1262.rs` (production), `simulator.rs` (testing), `echo.rs` (unit tests)
 
 3. **RX Handler** - Handles all inbound traffic and reassembles multi-packet messages
@@ -137,7 +137,7 @@ Based on echo responses, all nodes build a connection matrix storing signal stre
 - Increments on each `request_echo` from that node
 - Resets to 0 on echo response/result
 - At 3 (MAX_DIRTY_COUNT): connection zeroed and considered lost
-- Connections survive one missed echo cycle but are zeroed after two consecutive misses
+- Connections survive three missed echo cycles and are zeroed at the fourth
 
 **Continuous Updates**: Matrix also updated from ANY received radio packet, keeping quality values current.
 
@@ -218,7 +218,7 @@ The blockchain network is delay-tolerant by design, and nodes can handle out-of-
 
 - Periodic scan for incomplete messages in RX buffer
 - Identifies messages with most-recently-received packet older than timeout (default 60 seconds)
-- Selects youngest incomplete message beyond threshold (prevents endless loops)
+- Requests the incomplete block that was requested least often, at most three times without a new fragment; then its fragments are dropped
 - Creates `request_block_part` message listing missing packet indices
 - Other nodes respond with compact `add_block` reply containing only requested packets
 - Improves efficiency: ~90% receive on first broadcast, remaining 10% catch up via targeted requests

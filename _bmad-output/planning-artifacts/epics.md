@@ -4573,6 +4573,10 @@ Scope: every simulated node of `moonblokz-radio-simulator` runs `moonblokz-node-
 
 Scope: a distinct USB serial number per board (`rp-usb-console` reports the same one on every board); a tool that flashes, provisions, commands and logs several boards and compares their chains; the first full unattended run of the epic's scenario on four nodes. Four rather than three, because then an approval needs two supporters instead of one. On one desk every node hears every other, so multi-hop relay stays with the simulator.
 
+*(From Story 12.16, DEC-688.)* Shows on two boards that a packet sent while the other node waits for a clear channel is received.
+
+*(From Story 12.16, DEC-691.)* Builds: when the pause after a busy channel ends while a packet is arriving, the device waits for the end of that one packet. Needs the chip's signal for the start of a packet. Shown on two boards with a full packet of 215 B.
+
 ### Story 12.13: Node View in the Simulator
 
 *(Added 2026-12-24, DEC-612; the ACs are settled at its create-story.)*
@@ -4611,6 +4615,7 @@ To decide at the create-story:
 - what happens when a queue is full;
 - does the block request carry the hash (E10-6, moved from 12.6);
 - how the forgeable `AddBlock` relay identity is handled (AR-024, deferred-work 587, moved from 12.6);
+- whether the recent-message cache and `CheckIfAlreadyHaveMessage` also serve transactions of several packets (DEC-686, from 12.16; together with AR-024);
 - in what form Story 12.8 will read the connection matrix; the implementation stays in 12.8.
 
 *(Added 2026-12-30, Project Lead, DEC-678; measured in a throwaway build, `_bmad-output/reviews/story-11-8-radio/`.)* The story also has to make room:
