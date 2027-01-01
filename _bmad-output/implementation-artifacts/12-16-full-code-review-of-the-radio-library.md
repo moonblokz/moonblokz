@@ -193,19 +193,19 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 ## Tasks / Subtasks
 
 - [x] **T0** Register the ratified decisions (D1 to D5: DEC-686 to DEC-690)
-- [ ] **T1** Baseline: `check.sh other`, `simulator` and `library`, size of the SX1262 build, one simulator scene with a fixed seed (AC6, AC7)
-- [ ] **T2** Read every file; confirm or dismiss S1 to S12; complete the tables above (AC1)
-  - [ ] A new finding that changes the behavior on the air goes to the Project Lead before it is built
-- [ ] **T3** Lints, tests for every profile and device, `forbid(unsafe_code)`, `check.sh` (AC5). A commit of its own, without a change of behavior
-  - [ ] The simulator device needs a time driver in tests: `embassy-time` with `std` as a dev-dependency brings a second one for the echo device's users; check with `cargo tree -e features`
-- [ ] **T4** Refusals and limits: F1, F6, F7, F10, F11 (AC2)
-  - [ ] Callers of `add_block_with`: `simulation/network.rs` in the simulator, both examples
-- [ ] **T5** Matrix: F2, F3, F4, and S7, S8 if confirmed (AC3)
-- [ ] **T6** Wait pool and relaying: F5, F9, F12 (AC3, D1)
-- [ ] **T7** Missing parts and scheduler: F8, S4 to S6 (D2, D4)
+- [x] **T1** Baseline: `check.sh other`, `simulator` and `library`, size of the SX1262 build, one simulator scene with a fixed seed (AC6, AC7)
+- [x] **T2** Read every file; confirm or dismiss S1 to S12; complete the tables above (AC1)
+  - [x] A new finding that changes the behavior on the air goes to the Project Lead before it is built
+- [x] **T3** Lints, tests for every profile and device, `forbid(unsafe_code)`, `check.sh` (AC5). A commit of its own, without a change of behavior
+  - [x] The simulator device needs a time driver in tests: `embassy-time` with `std` as a dev-dependency brings a second one for the echo device's users; check with `cargo tree -e features`
+- [x] **T4** Refusals and limits: F1, F6, F7, F10, F11 (AC2)
+  - [x] Callers of `add_block_with`: `simulation/network.rs` in the simulator, both examples
+- [x] **T5** Matrix: F2, F3, F4, and S7, S8 if confirmed (AC3)
+- [x] **T6** Wait pool and relaying: F5, F9, F12 (AC3, D1)
+- [x] **T7** Missing parts and scheduler: F8, S4 to S6 (D2, D4)
 - [ ] **T8** Device: S1, S3, D3; run on the board (AC4); entry in `deferred-work.md` for the reception, owner 12.12
-- [ ] **T9** Repeat the measurements of T1 and compare (AC6, AC7)
-- [ ] **T10** Knowledge base; search for old wording (DEC-624): "contains `unsafe`", "No clippy for the radio library", "7 lints", "2000 B"; close 593, 625, 1018 and the first half of 1024 in `deferred-work.md` (AC8, AC9)
+- [x] **T9** Repeat the measurements of T1 and compare (AC6, AC7)
+- [x] **T10** Knowledge base; search for old wording (DEC-624): "contains `unsafe`", "No clippy for the radio library", "7 lints", "2000 B"; close 593, 625, 1018 and the first half of 1024 in `deferred-work.md` (AC8, AC9)
 - [ ] **T11** Effect of the decisions (DEC-680), test ledger, `story-12-16-review.gates.log`, code review with three reviewers, review page
 
 ## Dev Notes
@@ -248,10 +248,81 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 
 ### Agent Model Used
 
+Claude Opus 5.6
+
 ### Debug Log References
+
+**Files reviewed (AC1)**, at e028ab5, corrections up to the commit of this record. Each file was asked the questions of AC1.2.
+
+| File | Findings |
+|---|---|
+| `src/lib.rs` | F11 (one helper), lints, constant tests that failed with two profiles |
+| `src/messages/radio_message.rs` | F1, F5, F10 |
+| `src/messages/radio_packet.rs` | F6, S8 |
+| `src/messages/mod.rs`, `src/node_scope.rs`, `src/radio_devices/mod.rs` | none |
+| `src/relay_manager.rs` | F2, F3, F4, F11, S7, S8, S9, S11, N3 |
+| `src/wait_pool.rs` | F5, F9, F11, F12, S12, N2 |
+| `src/rx_handler.rs` | F6, F7, F8, S10, N1 |
+| `src/tx_scheduler.rs` | F11, S4, S5, S6, N2; a unit in the module text (ms, not s) |
+| `src/radio_devices/rp_lora_sx1262.rs` | S1, S2, S3, N1 |
+| `src/radio_devices/simulator.rs` | none; it kept the packets of the busy pause already, so D3 brings the real device in line with it |
+| `src/radio_devices/echo.rs`, `link_quality_calculations.rs` | none |
+| both examples, `Cargo.toml`, `README.md`, `AGENTS.md`, `TODO.md` | callers of F1; a test-only time driver; the gate named in `AGENTS.md` |
+
+**Found while building**
+- N1: a packet index of 255 overflowed in a log line (`packet_index() + 1`): a panic in a build with overflow checks, a wrong number in a release build. In `rx_handler` and in the `*TM2*` line of the SX1262. Found by the test of AC2.2.
+- N2: two log lines subtracted a time that could already have passed; a panic with a delay of 0 and the log level on.
+- N3: an `Echo` or `EchoResult` naming its own sender overwrote the diagonal of the matrix.
+
+**How the suspicions ended**
+
+| | Result |
+|---|---|
+| S1, S3 | confirmed by reading, corrected; the device code has no unit test, so the board has to show it still works |
+| S2, S4 | confirmed, corrected as ratified (D3, D2) |
+| S5, S7, S8, S10 | confirmed by a test, corrected |
+| S6 | confirmed by reading; owner 13.3 |
+| S9, S11, S12 | confirmed by reading; owner 12.17 |
+
+**Measurements (AC6, AC7)**
+
+Embedded example, SX1262, `memory-config-medium`, release: flash 95 752 → 97 748 B (+1996), static RAM 73 972 → 74 012 B (+40). The new field is the request counter, one byte in each buffered fragment.
+
+Scene `100_random_nodes`, three blocks of 2000 B, ten times real speed, three runs each. The simulator has no start without its window and no fixed seed for the radio channel (the nodes' seeds are their identifiers), so a throwaway start was added to a copy (`story-12-16-after/headless.py`) and the runs were repeated instead.
+
+| | before | after |
+|---|---|---|
+| nodes reached by each block (of 99) | 99, 99, 98 to 99 | 99, 99, 98 to 99 |
+| block packets sent | 1216, 1329, 1118 | 1060, 988, 1041 |
+| requests for missing parts | 7, 2, 3 | 0, 7, 3 |
+| collisions, all traffic | 2278, 2497, 2335 | 1216, 919, 825 |
+| of these before the first block (echo traffic only) | 696, 820, 751 | 161, 114, 133 |
+
+Fewer collisions come from D2: echo answers are planned in whole seconds, so several nodes used to start at the same moment. Fewer block packets go with it; how much D2, F2 and F12 each contribute was not measured.
+
+**Gates:** `check.sh` fmt, other, simulator, library, crates schnorr: all pass. The new steps of `other` seen to fail on a needless `return` in the SX1262 device.
+
+**Deliberate faults:** 37 in the library (`story-12-16-after/mutants.py`) and 2 in the configuration, all found. Eight survived the first run; each got a test.
 
 ### Completion Notes List
 
 - Story context created 2027-01-01 (create-story).
+- F1 to F12 are corrected, each with a test; D1 to D5 are built.
+- Differs from the plan: the corrections are in one commit, not one per fault. They meet in the same functions of `rx_handler` and `wait_pool`.
+- F9 goes a little further than AC3.5: a waiting reply for one requestor becomes one for everyone when somebody else asks too, unless its score would then drop it. Otherwise it would vanish as soon as the first requestor is served.
+- F6: once a block is complete and its checksum is right, fragments with a forged count go too; they would cost three requests.
+- Removed: `a_support_matches_nothing_without_the_full_message`. The search now takes the comparison itself, so the case can no longer be written.
+- Open: the run on the board (AC4). No board was connected.
 
 ### File List
+
+- `crates/moonblokz-radio-lib/`: `Cargo.toml`, `AGENTS.md`, `src/lib.rs`, `src/messages/radio_message.rs`, `src/messages/radio_packet.rs`, `src/relay_manager.rs`, `src/rx_handler.rs`, `src/tx_scheduler.rs`, `src/wait_pool.rs`, `src/test_support.rs` (new), `src/radio_devices/rp_lora_sx1262.rs`, `src/radio_devices/simulator.rs`, both examples' `src/main.rs`
+- `crates/moonblokz-configuration/src/lib.rs`, `src/tests.rs`
+- `tools/moonblokz-radio-simulator/src/simulation/network.rs`
+- `check.sh`, `AGENTS.md`
+- `moonblokz-info/`: `moonblokz-radio-algorythm.md`, `-implementation.md`, `-concept.md`, `moonblokz-configuration-specification.md`, `moonblokz-decision-register.md`
+- `_bmad-output/`: this file, `sprint-status.yaml`, `deferred-work.md`, `epics.md`, `chore-dec-321.md`, `reviews/story-12-16-create/`, `reviews/story-12-16-after/`
+
+### Change Log
+
+- 2027-01-01: dev-story: corrections, tests, gates, knowledge base.

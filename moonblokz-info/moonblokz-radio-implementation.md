@@ -289,6 +289,10 @@ The current code defines `RadioConfiguration` with these fields:
 
 This struct is the current main behavioral tuning surface for the runtime. It is narrower and more explicit than article-only descriptions.
 
+### Zero values
+
+No value of a timing field stops the library (DEC-690). 0 means "no delay" or "no random part"; for the two repeat intervals, `echo_request_minimal_interval` and `retry_interval_for_missing_packets`, it counts as 1. The chain configuration refuses 0 for these two (check 22).
+
 ### Chain configuration as the source of these values (specified, not yet implemented)
 
 In the current code the caller supplies `RadioConfiguration` at `initialize(...)`, and each spawned task keeps its own copy of the fields it needs; the simulator reads the values from its scene file. [the Configuration Module Specification](./moonblokz-configuration-specification.md) §10.2 changes where the values come from: all nine become chain-configuration parameters (registry identifiers 11–19), their defaults become code-baked defaults owned by the `moonblokz-configuration` crate, and a scene file becomes a source of overrides in a generated configuration rather than a separate configuration path. All nine are **literal-only by rule**: the radio reads a published snapshot rather than calling an accessor, so a computed value could only be derived from other configuration parameters while making a pacing constant depend on an evaluation outcome — the specification's §4.5 rule 8 records why that trade is refused on a timing-critical path. The motivation is the same one that puts any parameter into chain configuration — these values must be identical on every node of a chain, and a per-node tuning surface cannot guarantee that.
@@ -337,13 +341,20 @@ The application and radio layers currently interact in a specific loop.
 
 The embedding application is part of the effective protocol runtime. The radio layer relies on it for validation, duplicate knowledge, and some request resolution.
 
+
+## Message Constructors
+
+`add_block_with`, `add_block_with_packet_list` and `add_transaction_with` return a `Result`: a payload above `RADIO_MAX_MESSAGE_SIZE` − 13 (2015 B) is refused with `MessageError::MessageSizeOverflow`. `get_request_block_part_iterator` yields only indices below `RADIO_MAX_PACKET_COUNT`, whatever the sender wrote.
+
+The crate forbids `unsafe` code.
+
 ## TX Scheduler Engineering Notes
 
 The code in `tx_scheduler.rs` currently enforces:
 
 - inter-message delay,
 - inter-packet delay,
-- random jitter before sending,
+- a random delay up to `tx_maximum_random_delay` before each message, drawn once per message and also applied on an idle channel (DEC-687),
 - receive-state-induced pauses during foreign multi-packet reception,
 - packet-by-packet forwarding into the radio device queue.
 
@@ -359,9 +370,9 @@ The code in `rx_handler.rs` currently handles:
 - multi-packet buffering and assembly,
 - duplicate suppression through recent-message cache,
 - application-assisted duplicate suppression for multi-packet messages,
-- packet-buffer eviction by oldest-message age,
+- packet-buffer eviction by oldest-message age, never of the message being received,
 - CRC validation for full `AddBlock` and `AddTransaction` payloads,
-- periodic missing-packet scan.
+- periodic missing-packet scan with at most three requests per block (DEC-689).
 
 ### Important implementation nuance
 
@@ -454,7 +465,7 @@ The current RP backend:
 
 - CAD timeout exists because CAD may stall,
 - software packet CRC exists because hardware CRC validation was unreliable,
-- CAD busy handling uses randomized backoff.
+- CAD busy handling uses randomized backoff, during which the device receives (DEC-688).
 
 ## Link-Quality Utility Implementation Notes
 

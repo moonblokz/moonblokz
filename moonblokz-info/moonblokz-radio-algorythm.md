@@ -201,7 +201,7 @@ Some message types also carry:
 
 ## C3. Packet header rules
 
-All packets begin with the same logical message header.
+All packets begin with the same logical message header. A packet of an unknown type, or one shorter than the fixed part of its type, is dropped on arrival: it registers no sender.
 
 For multi-packet messages (`AddBlock`, `AddTransaction`), packet-local metadata follows:
 
@@ -401,14 +401,16 @@ The current codebase contains three backend implementations:
    - send `ReceivedPacket` to RX queue,
 5. on transmit:
    - run CAD,
-   - if busy, wait and retry,
+   - if busy, receive for `300 ms + random(0..200 ms)` and retry,
    - if clear, transmit packet.
+
+The device also receives during that pause (DEC-688); received packets go to the RX queue as usual and do not extend it. A packet still arriving when the pause ends is lost. That reception works on hardware is shown in Story 12.12. A device that was never initialized stays silent and lets the other tasks run.
 
 ## E6. CAD timeout workaround
 
 On the RP2040 SX1262 backend, CAD may occasionally never complete.
 
-The current code applies a `CAD_TIMEOUT_MS = 1000` timeout and treats timeout as failure requiring retry.
+The current code applies a `CAD_TIMEOUT_MS = 1000` timeout and treats timeout as failure requiring retry, after the same pause as a busy channel.
 
 ## E7. Packet CRC rules
 
@@ -452,29 +454,31 @@ When a packet has `total_packet_count() == 1`:
 
 When `total_packet_count() > 1`:
 
-1. validate packet count against `INCOMING_PACKET_BUFFER_SIZE`,
+1. drop the packet if its packet count exceeds `RADIO_MAX_PACKET_COUNT` or its index is not below the count,
 2. send RX state updates to `rx_state_queue`,
 3. notify relay manager through `process_received_packet`,
 4. reject duplicate packet index if already buffered,
 5. if this is the first packet of the message:
    - check the recent-message cache,
    - if unknown, send `CheckIfAlreadyHaveMessage` to the application queue,
-6. if no empty packet-buffer slot exists, evict the oldest message group,
+6. if no empty packet-buffer slot exists, evict the oldest other message group (F4),
 7. store packet with arrival timestamp,
 8. check whether all packets for that message are now present,
 9. if complete:
    - build a new `RadioMessage`,
    - add each packet via `add_packet`,
-   - clear the fragments from the packet buffer,
+   - clear the fragments from the packet buffer; if the payload checksum is right, also those with the same identity and another packet count,
    - set sender node ID,
    - call `process_message(...)`.
+
+Fragments belong together when type, sequence, payload checksum **and packet count** agree; the relay sender is left out. The count is not covered by the message's identity, so a forged one collects its own group and neither destroys nor delays the real message.
 
 ## F4. Packet-buffer eviction rule
 
 If no empty slot is available:
 
-1. find the buffered packet with the oldest arrival time,
-2. identify its message by the first multi-packet header bytes,
+1. find the buffered packet with the oldest arrival time that does not belong to the message of the new packet (there is always one: the buffer is larger than any message),
+2. identify its message by the rule of F3,
 3. remove all buffered packets belonging to that message,
 4. reuse that slot for the new packet.
 
@@ -488,9 +492,11 @@ The RX handler tracks recently received messages in a circular buffer of:
 
 This cache is checked for the first packet of new multi-packet messages.
 
+F5, F6 and the cache part of F10 work for **blocks only**: a transaction carries an anchor sequence, which is not a sequence of its own, and the code gives none for it. Extending them to transactions of several packets is Story 12.17 (DEC-686).
+
 ## F6. Application duplicate-check rule
 
-If the recent cache does not already know a multi-packet message:
+If the recent cache does not already know a multi-packet block:
 
 1. extract `(message_type, sequence, payload_checksum)` from the packet,
 2. send `IncomingMessageItem::CheckIfAlreadyHaveMessage(...)` to the application.
@@ -533,7 +539,7 @@ and relay manager did not declare it already known, enqueue `IncomingMessageItem
 
 When a `MessageProcessingResult` arrives:
 
-- `NewBlockAdded` and `NewTransactionAdded` are stored in the recent-message cache,
+- `NewBlockAdded` is stored in the recent-message cache and forwarded; `NewTransactionAdded` is forwarded (F5),
 - `AlreadyHaveMessage` clears buffered fragments and updates recent-message cache,
 - all other results are forwarded into `relay_manager.process_processing_result(...)`.
 
@@ -541,13 +547,13 @@ When a `MessageProcessingResult` arrives:
 
 At each retry interval:
 
-1. inspect buffered incomplete messages,
-2. select the incomplete message whose newest fragment is older than the retry interval and is the most recent among eligible candidates,
-3. if that message is an `AddBlock`, construct `RequestBlockPart`,
-4. enumerate all missing packet indices using the packet-check buffer,
-5. enqueue the request into `outgoing_message_queue`.
+1. consider the incomplete messages whose newest fragment is at least one retry interval old (the interval counts as at least 1 second),
+2. count one round for each incomplete transaction among them, and drop its fragments after three; there is no request for the parts of a transaction,
+3. of the incomplete blocks take the one requested least often,
+4. if it was requested three times without a new fragment, drop its fragments and take the next one,
+5. otherwise construct `RequestBlockPart` with all missing packet indices and enqueue it into `outgoing_message_queue`; the request counts only if the queue took it.
 
-The current code performs this explicit missing-fragment scan only for `AddBlock` recovery.
+Each buffered fragment carries the number of requests since it arrived; the count of a message is the lowest of its fragments, so a new fragment restarts it. Blocks therefore take turns, and a block that nobody has costs three requests (DEC-689). The number three is an estimate. A complete copy can still arrive later.
 
 ## Section G — Relay Manager Algorithm
 
@@ -577,9 +583,9 @@ Each matrix cell is a `u8`:
 
 ## G3. Node tracking rule
 
-`connection_matrix_nodes` maps matrix indices to node IDs.
+`connection_matrix_nodes` maps matrix indices to node IDs. Only the first `connected_nodes_count` places are in use; the others match no node, not even node #0.
 
-If a new node is discovered when the matrix is full, the library may replace the currently weakest sender-visible node if the new node’s most recent quality is stronger.
+If a new node is discovered when the matrix is full, the library may replace the currently weakest sender-visible node if the new node’s most recent quality is stronger. Row and column of the replaced node are cleared. A message from a node that finds no place is still recognised as a copy of a waiting one.
 
 ## G4. Timed task rule
 
@@ -594,7 +600,7 @@ If a new node is discovered when the matrix is full, the library may replace the
 
 When `Instant::now() >= next_echo_request_time`:
 
-1. compute adaptive echo interval based on visible node count,
+1. draw a random echo interval, below twice the larger of the adaptive interval (visible node count) and `echo_request_minimal_interval`, plus a random part of the gathering time; the configured minimum is thus an average, not a lower bound,
 2. open a new echo gathering window ending at `now + echo_gathering_timeout`,
 3. increment dirty counters for all non-diagonal non-zero matrix entries,
 4. zero entries whose dirty counter exceeds `MAX_DIRTY_COUNT`,
@@ -637,9 +643,9 @@ When handling `RequestEcho`:
 2. if `RequestEcho`:
    - queue an echo response and possibly emit a displaced response,
 3. if `Echo`:
-   - update sender→self and target→sender qualities,
+   - update sender→self and target→sender qualities; a reported quality above 63 counts as 63, and a link of a node to itself is ignored,
 4. if `EchoResult`:
-   - integrate listed bidirectional qualities and add new nodes if there is room,
+   - integrate listed bidirectional qualities in the same way and add new nodes if there is room,
 5. if the message is one of the relay-relevant types and already exists in wait pool (by full equality) or as a reply relation:
    - update its wait-pool scoring (the item is found by H7's matching rule),
    - return `AlreadyHaveMessage`,
@@ -704,7 +710,7 @@ If `requestor_index` is set, score only the requestor connection.
 To compute own relay position:
 
 1. calculate own score,
-2. for every other known node that likely received the message (`item_connections[i] > poor_limit`):
+2. for every other known node that likely received the message (`item_connections[i] >= poor_limit`, category Fair or better):
    - calculate that node’s score using the full connection matrix,
    - if that score is greater than own score, increment own position.
 
@@ -727,7 +733,7 @@ To add a new message:
 
 ## H7. Updating an existing wait-pool message
 
-An item is the same message when its type, sequence and payload checksum match. A `Support`, which has no payload checksum, matches only by full equality of its bytes after the relay sender, so supports for one sequence from different supporters stay separate items, each scored on its own, and a forged copy never shadows the real message (DEC-234, built in Story 6.5).
+An item is the same message when its type, sequence (for a transaction: anchor sequence) and payload checksum match. Blocks and transactions follow the same rule, for a whole message and for a single packet (DEC-686). A `Support`, which has no payload checksum, matches only by full equality of its bytes after the relay sender, so supports for one sequence from different supporters stay separate items, each scored on its own, and a forged copy never shadows the real message (DEC-234, built in Story 6.5).
 
 When a message already in the pool is seen again:
 
@@ -736,6 +742,8 @@ When a message already in the pool is seen again:
 3. if score falls below threshold (or zero for targeted messages), remove it,
 4. otherwise recalculate position,
 5. update activation time accordingly.
+
+When the application hands over a message that is already waiting (for example a second request for the same block), the waiting item also takes up what the new one asks for: it sends the packets of both, and if the two are not for the same requestor it becomes a message for everyone, unless its score would then drop it.
 
 ## H8. Activation rule
 
@@ -779,7 +787,7 @@ From the perspective of the MoonBlokz knowledge base, the current codebase estab
 4. duplicate suppression is application-assisted and uses both a recent-message cache and higher-layer duplicate checks,
 5. relay timing is score-based, delayed, and dynamically updated,
 6. connection quality uses a 0–63 directional metric carried through the connection matrix,
-7. missing-fragment recovery is explicit and currently implemented for block fragments,
+7. missing-fragment recovery is explicit, ends after three requests, and is currently implemented for block fragments,
 8. application processing results directly influence relay and reply behavior,
 9. bounded queues and bounded pools are part of the algorithm, not only implementation detail.
 
