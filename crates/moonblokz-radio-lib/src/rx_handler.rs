@@ -1022,6 +1022,7 @@ mod tests {
 
     struct Rig {
         blocks: core::cell::Cell<usize>,
+        transactions: core::cell::Cell<usize>,
         rx: &'static crate::RxPacketQueue,
         incoming: &'static crate::IncomingMessageQueue,
         out: &'static crate::OutgoingMessageQueue,
@@ -1055,6 +1056,10 @@ mod tests {
                     }
                     let is_block = message.message_type() == MessageType::AddBlock as u8;
                     self.blocks.set(self.blocks.get() + is_block as usize);
+                    let is_transaction =
+                        message.message_type() == MessageType::AddTransaction as u8;
+                    self.transactions
+                        .set(self.transactions.get() + is_transaction as usize);
                 }
             }
         }
@@ -1074,6 +1079,7 @@ mod tests {
         run(move || async move {
             let rig = Rig {
                 blocks: Default::default(),
+                transactions: Default::default(),
                 rx: leak(Channel::new()),
                 incoming: leak(Channel::new()),
                 out: leak(Channel::new()),
@@ -1107,6 +1113,11 @@ mod tests {
 
     fn block(sequence: u32) -> RadioMessage {
         RadioMessage::add_block_with(3, sequence, &[7; 500]).unwrap()
+    }
+
+    fn transaction(anchor: u32) -> RadioMessage {
+        let checksum = block(1).payload_checksum().unwrap(); // the same payload
+        RadioMessage::add_transaction_with(3, anchor, checksum, &[7; 500]).unwrap()
     }
 
     fn packet(message: &RadioMessage, index: usize) -> RadioPacket {
@@ -1230,15 +1241,73 @@ mod tests {
             }
             (rig.blocks(), requests)
         });
-        assert_eq!((blocks, requests), (1, 1));
+        assert_eq!(blocks, 1);
+        // One per second, not one per pass of the loop
+        assert!((1..=2).contains(&requests), "{requests} requests");
+    }
+
+    /// The requests for missing parts that wait in the queue
+    fn take_requests(rig: &Rig) -> usize {
+        let mut requests = 0;
+        while let Ok(message) = rig.out.try_receive() {
+            requests += (message.message_type() == MessageType::RequestBlockPart as u8) as usize;
+        }
+        requests
+    }
+
+    #[test]
+    fn nothing_is_requested_for_forged_fragments_of_a_complete_block() {
+        let (blocks, requests) = with_task([60, 60, 60, 1, 1], |rig| async move {
+            let real = block(5);
+            rig.feed(forged_count(packet(&real, 0), 2, 0)).await;
+            rig.feed(forged_count(packet(&block(6), 0), 3, 3)).await; // an index that cannot be
+            for index in 0..3 {
+                rig.feed(packet(&real, index)).await;
+            }
+            Timer::after_millis(2500).await;
+            (rig.blocks(), take_requests(&rig))
+        });
+        assert_eq!((blocks, requests), (1, 0));
+    }
+
+    #[test]
+    fn only_a_request_that_went_out_counts() {
+        let requests = with_task([60, 60, 60, 1, 1], |rig| async move {
+            rig.feed(packet(&block(5), 0)).await;
+            while rig.out.try_send(RadioMessage::echo_with(1, 2, 3)).is_ok() {}
+            Timer::after_millis(1500).await; // the first request finds the queue full
+            let mut requests = take_requests(&rig);
+            for _ in 0..6 {
+                Timer::after_millis(1000).await;
+                requests += take_requests(&rig);
+            }
+            requests
+        });
+        assert_eq!(requests, 3);
+    }
+
+    #[test]
+    fn a_truncated_echo_request_gets_no_answer() {
+        let (to_noise, to_request) = with_task([60, 60, 0, 1, 200], |rig| async move {
+            let request = packet(&RadioMessage::request_echo_with(9), 0);
+            let mut noise = request.clone();
+            noise.length = 4;
+            rig.feed(noise).await;
+            Timer::after_millis(50).await;
+            let to_noise = rig.out.try_receive().is_ok();
+            rig.feed(request).await;
+            Timer::after_millis(50).await;
+            (to_noise, rig.out.try_receive().is_ok())
+        });
+        assert!(!to_noise && to_request);
     }
 
     #[test]
     fn missing_parts_are_requested_in_turn_by_the_task() {
-        let requested = with_task([60, 60, 60, 1, 1], |rig| async move {
+        let (requested, transactions) = with_task([60, 60, 60, 1, 1], |rig| async move {
             rig.feed(packet(&block(100), 0)).await;
             rig.feed(packet(&block(101), 0)).await;
-            let transaction = RadioMessage::add_transaction_with(3, 102, 0, &[7; 500]).unwrap();
+            let transaction = transaction(102);
             rig.feed(packet(&transaction, 0)).await;
             let mut requested = Vec::new();
             for _ in 0..4 {
@@ -1247,8 +1316,12 @@ mod tests {
                 let parts: Vec<u8> = parts.map(|part| part.packet_index).collect();
                 requested.push((message.sequence().unwrap(), parts));
             }
-            requested
+            // By now the transaction is given up: the rest of it completes nothing
+            rig.feed(packet(&transaction, 1)).await;
+            rig.feed(packet(&transaction, 2)).await;
+            (requested, rig.transactions.get())
         });
+        assert_eq!(transactions, 0);
         let sequences: Vec<u32> = requested.iter().map(|r| r.0).collect();
         assert_eq!(sequences, [100, 101, 100, 101]);
         assert!(requested.iter().all(|r| r.1 == [1, 2]));

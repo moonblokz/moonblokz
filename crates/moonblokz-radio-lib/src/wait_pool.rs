@@ -879,7 +879,10 @@ mod tests {
         let mut pool: Pool =
             WaitPool::with(0, ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0), 42);
         add(&mut pool, transaction(3, 1), &NONE);
-        add(&mut pool, transaction(4, 1), &NONE);
+        // The log line meets a time that has just passed
+        for _ in 0..5000 {
+            add(&mut pool, support(5, 3), &NONE);
+        }
         assert!(pool.get_next_activated_message().is_some());
     }
 }

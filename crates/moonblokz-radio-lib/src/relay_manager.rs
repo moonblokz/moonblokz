@@ -1245,6 +1245,34 @@ mod tests {
     }
 
     #[test]
+    fn a_heard_packet_ends_only_the_transaction_it_belongs_to() {
+        let weights = [[0, 1, 2, 3], [0; 4], [0; 4], [0; 4]];
+        let scoring = ScoringMatrix::new(weights, 16, 48, 1);
+        let mut rm: FullManager = RelayManager::with(1, 1, 1, 1, scoring, OWN_ID, 42);
+        for id in [2, 3] {
+            rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 50), 50);
+        }
+        // Node #2 reaches itself and node #3, so nobody is left once it has sent the message
+        rm.process_received_message(&echo_result(2, &[(3, 50, 50)]), 50);
+        let transaction =
+            |checksum| RadioMessage::add_transaction_with(77, 5, checksum, &[9; 300]).unwrap();
+        for checksum in [1, 2] {
+            rm.process_processing_result(MessageProcessingResult::NewTransactionAdded(
+                transaction(checksum),
+            ));
+        }
+        let waits = |rm: &FullManager, checksum| {
+            rm.wait_pool
+                .contains_message_or_reply(&transaction(checksum))
+        };
+        assert!(waits(&rm, 1) && waits(&rm, 2));
+        let mut heard = transaction(2);
+        heard.set_sender_node_id(2);
+        rm.process_received_packet(&heard.get_packet(0).unwrap(), 50);
+        assert!(waits(&rm, 1) && !waits(&rm, 2));
+    }
+
+    #[test]
     fn a_replaced_node_leaves_neither_row_nor_column() {
         let mut rm = full_manager();
         let size = crate::CONNECTION_MATRIX_SIZE;
