@@ -4573,6 +4573,8 @@ Scope: every simulated node of `moonblokz-radio-simulator` runs `moonblokz-node-
 
 Scope: a distinct USB serial number per board (`rp-usb-console` reports the same one on every board); a tool that flashes, provisions, commands and logs several boards and compares their chains; the first full unattended run of the epic's scenario on four nodes. Four rather than three, because then an approval needs two supporters instead of one. On one desk every node hears every other, so multi-hop relay stays with the simulator.
 
+*(From Story 12.16, DEC-688.)* Shows on two boards that a packet sent while the other node waits for a clear channel is received.
+
 ### Story 12.13: Node View in the Simulator
 
 *(Added 2026-12-24, DEC-612; the ACs are settled at its create-story.)*

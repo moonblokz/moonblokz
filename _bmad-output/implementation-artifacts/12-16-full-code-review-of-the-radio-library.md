@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> **Gate:** D1 and D2 are ratified (DEC-686, DEC-687); D3 to D5 wait for the Project Lead. T1 to T3 do not depend on them. Next free: DEC-688, O-065.
+> **Gate:** D1 to D3 are ratified (DEC-686 to DEC-688); D4 and D5 wait for the Project Lead. T1 to T3 do not depend on them. Next free: DEC-689, O-065.
 
 ## Story
 
@@ -102,8 +102,12 @@ How it is built: `update_message` finds its item by comparing messages, not by `
 How it is built: the random part is drawn once per message, not again at each receive state. The message goes out at the end of the required wait, or at once if there is none, plus the random part. A receive state that arrives meanwhile extends the wait as today.
 
 **D3: Listening while the channel is busy.** The packet that keeps the channel busy is mostly lost anyway: its preamble is over when the channel check reports it. But the packets that start during the pause are lost too, for example the next ones of the same block.
-- (a) **Recommended.** The device receives during the pause, and a received packet goes to the queue as usual. Showing it on hardware needs two boards; there is one (see Dev Notes).
+- (a) The device receives during the pause, and a received packet goes to the queue as usual.
 - (b) The behavior stays and is recorded as a known residual, to be decided with 12.12.
+
+**RATIFIED (a)** — Project Lead, 2027-01-01 → DEC-688. Showing the reception on hardware needs two boards; there is one. That part goes to Story 12.12.
+
+How it is built: in `run` of `rp_lora_sx1262.rs` the plain wait becomes a reception that ends with the pause, after each of the three causes (busy, error, timeout of the channel check). The handling of a received packet moves into one function for both places. After a packet the device listens for the rest of the pause. The pause is not extended: with steady traffic the node would never send. Residual: a packet still arriving when the pause ends is lost.
 
 **D4: An end for the requests of missing parts.**
 - (a) Only take turns: the message whose last request is the longest ago comes first.
@@ -137,7 +141,7 @@ How it is built: the random part is drawn once per message, not again at each re
 4. The message a packet belongs to is never evicted for that packet.
 5. A request for the whole block, or for other parts, extends a waiting partial reply.
 
-**AC4: The ratified decisions D1 to D4 are built,** each with a test. If D3 (a) is ratified, two boards show that a packet sent during the pause is received; without a second board this item stays open, with an owner in `deferred-work.md`.
+**AC4: The ratified decisions D1 to D4 are built,** each with a test. For D3 the board shows that the device still starts, checks the channel and sends. That it receives during the pause is shown in Story 12.12.
 
 **AC5: Lints and tests in every form the crate is used in.**
 1. Clippy with `-D warnings` is clean for echo, simulator, `connection-matrix-logging` and SX1262 on `thumbv6m`. An `allow` stands at the item, with its reason.
@@ -175,7 +179,7 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Register the ratified decisions (D1, D2: done, DEC-686, DEC-687; D3 to D5)
+- [ ] **T0** Register the ratified decisions (D1 to D3: done, DEC-686 to DEC-688; D4, D5)
 - [ ] **T1** Baseline: `check.sh other`, `simulator` and `library`, size of the SX1262 build, one simulator scene with a fixed seed (AC6, AC7)
 - [ ] **T2** Read every file; confirm or dismiss S1 to S12; complete the tables above (AC1)
   - [ ] A new finding that changes the behavior on the air goes to the Project Lead before it is built
@@ -186,7 +190,7 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 - [ ] **T5** Matrix: F2, F3, F4, and S7, S8 if confirmed (AC3)
 - [ ] **T6** Wait pool and relaying: F5, F9, F12 (AC3, D1)
 - [ ] **T7** Missing parts and scheduler: F8, S4 to S6 (D2, D4)
-- [ ] **T8** Device: S1, S3, D3; run on two boards, if a second one is there (AC4)
+- [ ] **T8** Device: S1, S3, D3; run on the board (AC4); entry in `deferred-work.md` for the reception, owner 12.12
 - [ ] **T9** Repeat the measurements of T1 and compare (AC6, AC7)
 - [ ] **T10** Knowledge base; search for old wording (DEC-624): "contains `unsafe`", "No clippy for the radio library", "7 lints", "2000 B"; close 593, 625, 1018 and the first half of 1024 in `deferred-work.md` (AC8, AC9)
 - [ ] **T11** Effect of the decisions (DEC-680), test ledger, `story-12-16-review.gates.log`, code review with three reviewers, review page
