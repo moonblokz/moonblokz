@@ -1,0 +1,199 @@
+# start, block, echo; seconds since the recording began
+   1.10 -- port /dev/cu.usbmodem123456781
+  10.45 [INFO] moonblokz_radio_embedded_test: Starting up
+  10.45 [INFO] moonblokz_radio_embedded_test: [2754] Node identifier set
+  10.51 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Radio device initialized successfully
+  10.51 [INFO] moonblokz_radio_embedded_test: [2754] Radio device initialized
+  10.51 [INFO] moonblokz_radio_lib: [2754] Initializing radio communication
+  10.51 [DEBUG] moonblokz_radio_lib: [2754] Radio device task spawned
+  10.51 [DEBUG] moonblokz_radio_lib: [2754] TX Scheduler task spawned
+  10.51 [DEBUG] moonblokz_radio_lib: [2754] RX Handler task spawned
+  10.51 [INFO] moonblokz_radio_lib: [2754] Radio communication initialized
+  10.51 [INFO] moonblokz_radio_embedded_test: [2754] Radio communication manager initialized
+  10.51 [INFO] moonblokz_radio_lib::rx_handler: [2754] RX handler task started
+  10.51 [INFO] moonblokz_radio_lib::tx_scheduler: [2754] TX scheduler task started
+  12.15 [INFO] rp_usb_console: [2754] Log level set to Trace
+  15.51 [INFO] moonblokz_radio_embedded_test: [2754] *TM7* Sending AddBlock: sender: 2754, sequence: 27540000, length: 2013
+  15.64 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sending message to radio device: type: 6, packet count: 10
+  15.65 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 1/10
+  15.65 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 1/10
+  15.65 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  15.66 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  15.84 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 2/10
+  16.01 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 1/10
+  16.01 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 2/10
+  16.01 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  16.03 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  16.04 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 3/10
+  16.24 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 4/10
+  16.38 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 2/10
+  16.38 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 3/10
+  16.38 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  16.40 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  16.45 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 5/10
+  16.65 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 6/10
+  16.75 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 3/10
+  16.75 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 4/10
+  16.75 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  16.77 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  16.85 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 7/10
+  17.05 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 8/10
+  17.12 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 4/10
+  17.12 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 5/10
+  17.12 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  17.14 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  17.25 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 9/10
+  17.45 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 10/10
+  17.49 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 5/10
+  17.49 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 6/10
+  17.49 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  17.51 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  17.85 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 6/10
+  17.85 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 7/10
+  17.85 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  17.87 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  18.22 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 7/10
+  18.22 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 8/10
+  18.22 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  18.24 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  18.59 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 8/10
+  18.59 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 9/10
+  18.59 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  18.61 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  18.96 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 9/10
+  18.96 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 27540000, length: 215, packet: 10/10
+  18.96 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  18.98 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  19.33 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 27540000, length: 215, packet: 10/10
+  38.51 [DEBUG] moonblokz_radio_lib::relay_manager: [2754] Sending echo request
+  38.51 [TRACE] moonblokz_radio_lib::relay_manager: [2754] Sending echo request, updating dirty counters for all nodes
+  38.63 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sending message to radio device: type: 1, packet count: 1
+  38.63 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 1/1
+  38.63 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 1, length: 5
+  38.63 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  38.65 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  38.69 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 1, length: 5
+  40.14 [INFO] moonblokz_radio_embedded_test: [2754] Parsing measurement command: "/M_777_
+  40.14                                                                                                                                                                                                                                                       "
+  40.14 [INFO] moonblokz_radio_embedded_test: [2754] *TM3* Start measurement: sequence: 777
+  40.14 [INFO] moonblokz_radio_embedded_test: [2754] *TM7* Sending AddBlock: sender: 2754, sequence: 777, length: 2013
+  44.00 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sending message to radio device: type: 6, packet count: 10
+  44.00 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 1/10
+  44.00 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 1/10
+  44.00 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  44.02 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  44.20 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 2/10
+  44.37 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 1/10
+  44.37 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 2/10
+  44.37 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  44.39 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  44.40 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 3/10
+  44.60 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 4/10
+  44.74 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 2/10
+  44.74 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 3/10
+  44.74 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  44.76 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  44.80 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 5/10
+  45.00 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 6/10
+  45.10 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 3/10
+  45.10 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 4/10
+  45.10 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  45.12 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  45.20 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 7/10
+  45.40 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 8/10
+  45.47 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 4/10
+  45.47 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 5/10
+  45.47 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  45.49 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  45.60 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 9/10
+  45.80 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 10/10
+  45.84 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 5/10
+  45.84 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 6/10
+  45.84 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  45.86 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  46.21 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 6/10
+  46.21 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 7/10
+  46.21 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  46.23 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  46.58 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 7/10
+  46.58 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 8/10
+  46.58 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  46.60 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  46.95 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 8/10
+  46.95 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 9/10
+  46.95 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  46.97 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  47.31 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 9/10
+  47.31 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 10/10
+  47.31 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  47.33 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  47.68 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 10/10
+  70.50 [TRACE] moonblokz_radio_lib::rx_handler: [2754] Checking for missing packets
+  98.50 [DEBUG] moonblokz_radio_lib::relay_manager: [2754] Echo gathering timeout passed, sending echo results
+  98.70 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sending message to radio device: type: 3, packet count: 1
+  98.70 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 1/1
+  98.70 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 3, length: 5
+  98.70 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+  98.72 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+  98.76 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 3, length: 5
+
+# block with the channel checks visible; seconds since the recording began
+   0.03 -- port /dev/cu.usbmodem123456781
+   3.14 [INFO] rp_usb_console: [2754] Log level set to Trace
+   6.04 [INFO] moonblokz_radio_embedded_test: [2754] Parsing measurement command: "/M_777_
+   6.04                                                                                                                                                                                                                                                       "
+   6.04 [INFO] moonblokz_radio_embedded_test: [2754] *TM3* Start measurement: sequence: 777
+   6.04 [INFO] moonblokz_radio_embedded_test: [2754] *TM7* Sending AddBlock: sender: 2754, sequence: 777, length: 2013
+   6.18 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sending message to radio device: type: 6, packet count: 10
+   6.19 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 1/10
+   6.19 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 1/10
+   6.19 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   6.20 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   6.38 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 2/10
+   6.55 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 1/10
+   6.55 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 2/10
+   6.55 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   6.57 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   6.58 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 3/10
+   6.78 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 4/10
+   6.92 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 2/10
+   6.92 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 3/10
+   6.92 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   6.94 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   6.98 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 5/10
+   7.18 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 6/10
+   7.29 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 3/10
+   7.29 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 4/10
+   7.29 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   7.31 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   7.39 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 7/10
+   7.59 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 8/10
+   7.66 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 4/10
+   7.66 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 5/10
+   7.66 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   7.68 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   7.79 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 9/10
+   7.99 [TRACE] moonblokz_radio_lib::tx_scheduler: [2754] Sent packet to radio device: packet: 10/10
+   8.03 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 5/10
+   8.03 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 6/10
+   8.03 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   8.05 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   8.39 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 6/10
+   8.39 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 7/10
+   8.39 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   8.41 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   8.76 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 7/10
+   8.76 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 8/10
+   8.76 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   8.78 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   9.13 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 8/10
+   9.13 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 9/10
+   9.13 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   9.15 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   9.50 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 9/10
+   9.50 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Transmitting TX packet: type: 6, sequence: 777, length: 215, packet: 10/10
+   9.50 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Starting CAD before transmit
+   9.52 [TRACE] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] Channel clear, transmitting packet
+   9.87 [DEBUG] moonblokz_radio_lib::radio_devices::rp_lora_sx1262: [2754] *TM1* Packet transmitted: type: 6, sequence: 777, length: 215, packet: 10/10
+  13.38 [TRACE] moonblokz_radio_lib::rx_handler: [2754] Checking for missing packets
+  73.38 [TRACE] moonblokz_radio_lib::rx_handler: [2754] Checking for missing packets

@@ -1,0 +1,18 @@
+# Story 12.16: gates after the code review, 2027-01-01, commit ef64038
+# Four lanes in parallel; later commits change texts only.
+fmt: rc=0, 6 s, 0 tests passed, 0 failed
+crates schnorr: rc=0, 39 s, 668 tests passed, 0 failed
+crates bls-min-pk: rc=0, 48 s, 669 tests passed, 0 failed
+crates bls-min-sig: rc=0, 48 s, 666 tests passed, 0 failed
+blockchain schnorr: rc=0, 162 s, 2766 tests passed, 0 failed
+other: rc=0, 223 s, 534 tests passed, 0 failed
+blockchain bls-min-sig: rc=0, 336 s, 2766 tests passed, 0 failed
+simulator: rc=0, 181 s, 19 tests passed, 0 failed
+blockchain bls-min-pk: rc=0, 384 s, 2766 tests passed, 0 failed
+device schnorr: rc=0, 241 s, 0 tests passed, 0 failed
+library: rc=0, 51 s, 0 tests passed, 0 failed
+miri: rc=0, 26 s, 10 tests passed, 0 failed
+device bls-min-sig: rc=0, 105 s, 0 tests passed, 0 failed
+device bls-min-pk: rc=0, 90 s, 0 tests passed, 0 failed
+
+Mutants: story-12-16-after/mutants.log, 48 found, 0 survived.

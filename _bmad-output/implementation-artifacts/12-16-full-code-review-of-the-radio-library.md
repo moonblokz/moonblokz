@@ -1,6 +1,6 @@
 # Story 12.16: Full Code Review of the Radio Library
 
-Status: in-progress
+Status: review
 
 > D1 to D5 are ratified (DEC-686 to DEC-690, Project Lead, 2027-01-01). Next free: DEC-691, O-065.
 
@@ -203,10 +203,10 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 - [x] **T5** Matrix: F2, F3, F4, and S7, S8 if confirmed (AC3)
 - [x] **T6** Wait pool and relaying: F5, F9, F12 (AC3, D1)
 - [x] **T7** Missing parts and scheduler: F8, S4 to S6 (D2, D4)
-- [ ] **T8** Device: S1, S3, D3; run on the board (AC4); entry in `deferred-work.md` for the reception, owner 12.12
+- [x] **T8** Device: S1, S3, D3; run on the board (AC4); entry in `deferred-work.md` for the reception, owner 12.12
 - [x] **T9** Repeat the measurements of T1 and compare (AC6, AC7)
 - [x] **T10** Knowledge base; search for old wording (DEC-624): "contains `unsafe`", "No clippy for the radio library", "7 lints", "2000 B"; close 593, 625, 1018 and the first half of 1024 in `deferred-work.md` (AC8, AC9)
-- [ ] **T11** Effect of the decisions (DEC-680), test ledger, `story-12-16-review.gates.log`, code review with three reviewers, review page
+- [x] **T11** Effect of the decisions (DEC-680), test ledger, `story-12-16-review.gates.log`, code review with three reviewers, review page
 
 ## Dev Notes
 
@@ -278,7 +278,7 @@ Claude Opus 5.6
 
 | | Result |
 |---|---|
-| S1, S3 | confirmed by reading, corrected; the device code has no unit test, so the board has to show it still works |
+| S1, S3 | confirmed by reading, corrected; the device code has no unit test, the board run shows it still works |
 | S2, S4 | confirmed, corrected as ratified (D3, D2) |
 | S5, S7, S8, S10 | confirmed by a test, corrected |
 | S6 | confirmed by reading; owner 13.3 |
@@ -286,43 +286,66 @@ Claude Opus 5.6
 
 **Measurements (AC6, AC7)**
 
-Embedded example, SX1262, `memory-config-medium`, release: flash 95 752 → 97 748 B (+1996), static RAM 73 972 → 74 012 B (+40). The new field is the request counter, one byte in each buffered fragment.
+Embedded example, SX1262, `memory-config-medium`, release: flash 95 752 → 95 792 B (+40), static RAM 73 972 → 74 092 B (+120). New fields: the request counter, one byte in each buffered fragment; the set of requestors, 16 bytes and a flag in each waiting message instead of 8 bytes.
 
-Scene `100_random_nodes`, three blocks of 2000 B, ten times real speed, three runs each. The simulator has no start without its window and no fixed seed for the radio channel (the nodes' seeds are their identifiers), so a throwaway start was added to a copy (`story-12-16-after/headless.py`) and the runs were repeated instead.
+Scene `100_random_nodes`, three blocks of 2000 B, ten times real speed. The simulator has no start without its window and no fixed seed for the radio channel (the nodes' seeds are their identifiers), so a throwaway start was added to a copy (`story-12-16-after/headless.py`) and the runs were repeated instead. Smallest and largest value, and the mean; single runs in `story-12-16-after/runs.txt`, "before" first.
 
-| | before | after |
+| | before (12 runs) | after (12 runs) |
 |---|---|---|
-| nodes reached by each block (of 99) | 99, 99, 98 to 99 | 99, 99, 98 to 99 |
-| block packets sent | 1216, 1329, 1118 | 1060, 988, 1041 |
-| requests for missing parts | 7, 2, 3 | 0, 7, 3 |
-| collisions, all traffic | 2278, 2497, 2335 | 1216, 919, 825 |
-| of these before the first block (echo traffic only) | 696, 820, 751 | 161, 114, 133 |
+| block 1: nodes reached, of 99 | 99 to 99, mean 99 | 99 to 99, mean 99 |
+| block 2: nodes reached, of 99 | 99 to 99, mean 99 | 99 to 99, mean 99 |
+| block 3: nodes reached, of 99 | 96 to 99, mean 98 | 96 to 99, mean 97 |
+| block 1: seconds until half of the nodes have it | 11 to 27, mean 18 | 12 to 92, mean 25 |
+| block 2: seconds until half of the nodes have it | 10 to 36, mean 19 | 11 to 29, mean 19 |
+| block 3: seconds until half of the nodes have it | 19 to 36, mean 26 | 15 to 31, mean 24 |
+| block packets sent | 1118 to 1399, mean 1251 | 980 to 1193, mean 1084 |
+| requests for missing parts | 0 to 12, mean 4 | 3 to 11, mean 5 |
+| collisions, all traffic | 2157 to 2836, mean 2459 | 932 to 1586, mean 1238 |
+| of these before the first block | 696 to 1078, mean 875 | 116 to 196, mean 154 |
 
-Fewer collisions come from D2: echo answers are planned in whole seconds, so several nodes used to start at the same moment. Fewer block packets go with it; how much D2, F2 and F12 each contribute was not measured.
+Fewer collisions come from D2: echo answers are planned in whole seconds, so several nodes used to start at the same moment. How much each correction contributes to the number of packets was not measured; that part of AC6 is not met. In one of the 12 new runs the first block needed 92 s to reach half of the nodes (highest value before: 27 s). The cause is not known.
 
-**Gates:** `check.sh` fmt, other, simulator, library, crates schnorr: all pass. The new steps of `other` seen to fail on a needless `return` in the SX1262 device.
+**Board run (AC4)**, RP2040 with SX1262, final code: the device starts, checks the channel before each packet (10 of 10 clear) and sends a block of 2013 B in 10 packets, each 350 ms on the air at SF7 and 125 kHz. Echo request and echo result went out. No error, no restart. Receiving was not shown.
 
-**Deliberate faults:** 37 in the library (`story-12-16-after/mutants.py`) and 2 in the configuration, all found. Eight survived the first run; each got a test.
+**Gates:** `story-12-16-review.gates.log`, every group of `check.sh`. The new steps of `other` seen to fail on a needless `return` in the SX1262 device.
+
+**Test ledger (DEC-402, DEC-592):** `story-12-16-after/mutants.log` names for each deliberate fault the tests that find it; 48 in the library, all found, and 2 in the configuration. Every fault named in the table of the criteria is among them. Without a deliberate fault: AC2.4 (device loop, no unit test reaches it).
+
+**Effect of the decisions (DEC-680).** Cases that the text of a decision or criterion does not name; each is on the review page.
+
+| | Case |
+|---|---|
+| D1 | each heard copy of a transaction draws the time of its relay again, as with blocks |
+| D2 | the end of a reception does not restart the random delay; a reply without packets costs no pause |
+| D3 | the pause (300 to 499 ms) is mostly too short for a full packet (350 ms): **open, Project Lead** |
+| D4 | all exhausted blocks go at the next check, not each at its own turn |
+| AC3.5 | a reply keeps every node that asked, and stays for them when it is no longer worth relaying to everyone |
+| AC3.5 | some parts of a block do not answer a request for all of it |
+| none | an accepted message clears its remaining fragments; a neighbour that has not reported our link counts with the quality measured here |
+
+**Code review (2027-01-01):** three independent reviewers. Findings and what became of each are in the table "Code review findings" of the review page.
 
 ### Completion Notes List
 
 - Story context created 2027-01-01 (create-story).
 - F1 to F12 are corrected, each with a test; D1 to D5 are built.
 - Differs from the plan: the corrections are in one commit, not one per fault. They meet in the same functions of `rx_handler` and `wait_pool`.
-- F9 goes a little further than AC3.5: a waiting reply for one requestor becomes one for everyone when somebody else asks too, unless its score would then drop it. Otherwise it would vanish as soon as the first requestor is served.
-- F6: once a block is complete and its checksum is right, fragments with a forged count go too; they would cost three requests.
+- F9: a waiting reply keeps the set of nodes that asked for it. A first version turned it into a message for everyone; the review showed that both requestors could then be lost.
+- F6: fragments with a forged count go when the application reports the block as new, not earlier: a checksum can be forged.
 - Removed: `a_support_matches_nothing_without_the_full_message`. The search now takes the comparison itself, so the case can no longer be written.
-- Open: the run on the board (AC4). No board was connected.
+- Not built: reception on hardware (Story 12.12); forged blocks that do not exist still take turns in the requests (Story 12.17). Both in `deferred-work.md`.
 
 ### File List
 
 - `crates/moonblokz-radio-lib/`: `Cargo.toml`, `AGENTS.md`, `src/lib.rs`, `src/messages/radio_message.rs`, `src/messages/radio_packet.rs`, `src/relay_manager.rs`, `src/rx_handler.rs`, `src/tx_scheduler.rs`, `src/wait_pool.rs`, `src/test_support.rs` (new), `src/radio_devices/rp_lora_sx1262.rs`, `src/radio_devices/simulator.rs`, both examples' `src/main.rs`
 - `crates/moonblokz-configuration/src/lib.rs`, `src/tests.rs`
 - `tools/moonblokz-radio-simulator/src/simulation/network.rs`
+- `crates/moonblokz-radio-lib/README.md`, `.github/copilot-instructions.md`
 - `check.sh`, `AGENTS.md`
 - `moonblokz-info/`: `moonblokz-radio-algorythm.md`, `-implementation.md`, `-concept.md`, `moonblokz-configuration-specification.md`, `moonblokz-decision-register.md`
-- `_bmad-output/`: this file, `sprint-status.yaml`, `deferred-work.md`, `epics.md`, `chore-dec-321.md`, `reviews/story-12-16-create/`, `reviews/story-12-16-after/`
+- `_bmad-output/`: this file, `sprint-status.yaml`, `deferred-work.md`, `epics.md`, `chore-dec-321.md`, `reviews/story-12-16-create/`, `reviews/story-12-16-after/`, `reviews/story-12-16-review.{html,gen.py,gates.log}`
 
 ### Change Log
 
 - 2027-01-01: dev-story: corrections, tests, gates, knowledge base.
+- 2027-01-01: three reviewers, corrections, board run, all gates, review page. Status: review.
