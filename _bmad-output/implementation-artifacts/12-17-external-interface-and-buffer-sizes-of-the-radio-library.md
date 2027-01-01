@@ -1,0 +1,249 @@
+# Story 12.17: External Interface and Buffer Sizes of the Radio Library
+
+Status: ready-for-dev
+
+> D1 to D9 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-699, O-065.
+
+## Story
+
+As the developer who connects the blockchain to the radio (Story 12.6),
+I want a settled interface and buffers that are as small as the traffic allows,
+so that the radio fits on the node beside the blockchain and leaves room for the user's own code.
+
+Baseline: `main` 4208f6b. Sources: DEC-643, DEC-678, DEC-681, DEC-686. After 12.18, before 12.6.
+
+## What Is Known
+
+Measured 2027-01-01 with the simulator of Story 12.18 in a throwaway copy; scripts, results and limits are in `_bmad-output/reviews/story-12-17-create/`.
+
+### What the buffers cost (RP2040 target, bytes)
+
+Sizes of the types, read from a build for `thumbv6m-none-eabi`. `RadioMessage` has 2 044 B, `RadioPacket` 220 B.
+
+| | small | medium | large | D2 (calculated) |
+|---|---|---|---|---|
+| outgoing queue | 4 120 | 6 164 | 16 384 | 4 120 |
+| incoming queue | 4 120 | 6 164 | 20 472 | 4 120 |
+| processing results | 4 136 | 10 292 | 20 552 | 4 136 |
+| packets to send | 3 552 | 7 072 | 14 112 | 472 |
+| received packets, receive states | 572 | 796 | 1 244 | 796 |
+| relay manager with wait pool and matrix | 10 696 | 22 264 | 54 248 | about 11 720 |
+| fragments | 4 800 | 7 200 | 12 000 | 7 200 |
+| **together** | **31 996** | **59 952** | **139 012** | **about 32 560** |
+
+D2 saves about 27 390 B against medium; the goal of DEC-678 is about 28 KB.
+
+### What small buffers do to the network
+
+60 seeds, 100 nodes, the application busy for 250 ms with each new block or support (236 ms is a `schnorr` check). "All" counts the blocks that reached all nodes within the time measured.
+
+| | One block: all, median s to all | Five blocks at once: all of 300, s | Support round: supports received, s to all |
+|---|---|---|---|
+| large | 60/60, 103.7 | 288, 149.8 | 3 847, 144.9 |
+| medium | 60/60, 100.9 | 276, 159.2 | 3 614, 156.9 |
+| small (matrix 10) | 60/60, 79.7 | 251, 132.0 | 3 372, 174.0 |
+| small, matrix 30 | 60/60, 105.3 | 232, 160.1 | 3 472, 175.9 |
+| sizes of D2 and rule D3 | 60/60, 102.6 | 273, 150.8 | 3 416, 141.4 |
+| **the same and D4** | **60/60, 47.6** | **300, 105.2** | **3 378, 127.2** |
+
+- **The matrix of 10 costs airtime.** One block takes 588 block packets instead of 407, and there are 1 846 collisions instead of 1 092.
+- **Twenty fragment places are too few** for several blocks at once: about 18 packets per run are lost; with 30 it is 0.6.
+- **The queue of packets to send is not needed at its size.** With 2 places and a scheduler that waits, results stay within the scatter.
+- **More places bring little.** A third incoming place: +0.4 % supports. Wait pool 7 or 10 instead of 5: none. A third outgoing place: +5 % supports, for 2 044 B.
+- **Price of D2:** in a support round about 6.5 % fewer supports arrive than with medium. All blocks still reach all nodes.
+- **Labyrinth** (300 nodes, one block, 60 seeds): medium 58/60 and 201.5 s, D2 to D4 60/60 and 180.9 s.
+
+**With BLS buffers do not help.** If each new block and support occupies the application for 14 s, a support round stops working with every size: even large reaches all nodes in 1 of 60 runs. 40 supports are then over nine minutes of computing. This belongs to Stories 12.6 and 12.11, not to the size of a queue.
+
+### When a node asks for missing packets
+
+| | One block, 100 seeds: median s to all, slowest to half | Five blocks, 40 seeds: all of 200, s to all, part requests, collisions |
+|---|---|---|
+| today: fixed grid of 60 s | 100.0, 108 | 183, 149.1, 21, 8 340 |
+| by age, 60 s | 73.1, 87 | 200, 119.1, 23, 8 641 |
+| **by age, 30 s** | **47.4, 57** | **200, 103.2, 39, 9 797** |
+| by age, 15 s | 41.2, 53 | 200, 103.8, 101, 12 243 |
+| by age, 10 s | 39.9, 39 | 200, 119.2, 227, 17 004 |
+| by age, 5 s | 38.2, 39 | **139**, 165.0, 797, 27 342 |
+
+Below 30 s the requests become a load of their own when several blocks are under way.
+
+### What the code does today
+
+- **Messages are taken out before there is room for them.** `rx_handler` calls `process_timed_tasks` and only then `try_send`. With `small` and matrix 30 a support round loses 236 supports and 10 blocks per run this way; with rule D3 it is 4 supports, and the wait pool loses 10.
+- **A caller loses its message when a queue is full.** `send_message` and `report_message_processing_status` take it by value and return only `ChannelFull`.
+- **A question can cost a message.** `CheckIfAlreadyHaveMessage` shares the incoming queue. A lost question costs only reception; a lost message is a whole block.
+- **The relay manager is built on the stack** (`RelayManager::with`, `WaitPool::with`): 64 352 B, in place 26 504 B. Core 1 has 8 192 B today. The in-place patch of Story 11.8 uses `unsafe`; the library forbids it.
+- **A block request of more than 12 bytes is misread.** `payload_checksum` of `RadioPacket` lists `RequestFullBlock` and reads bytes 9 to 12. Today the message has 9 bytes, so it returns `None`. With a hash in it, its first four bytes would count as a checksum. To check in `RadioMessage` too.
+
+### Outside inputs (DEC-621)
+
+| Input | What a sender achieves | Dealt with |
+|---|---|---|
+| A forged block with the sequence and CRC32C of a real one (AR-024) | the node drops the packets of the real block | D6 |
+| A block request with an invented hash | nodes look it up and relay it once | AC5; relays as today |
+| Many first packets of blocks that do not exist | questions fill the incoming queue | AC3.3 |
+| Forged fragments | take places and turns in the requests | residual as before (deferred work, 1277 and 1278); D4 makes the turns shorter |
+
+## Decisions
+
+**D1: How a message travels.**
+- (a) The three calls stay and messages go by value, in short queues.
+- (b) Processing results without the message. Saves at most 4 KB with two places, but the radio then has to keep the message until the answer comes, or ask for it again.
+- (c) Wait pool and results hold only the identity; the radio fetches the bytes when it sends. Would save about 14 KB more. The radio on Core 1 would wait for Core 0, which is busy for 236 ms with a check and for about 14 s with BLS.
+- (d) One shared store of messages with handles. Saves copies, but needs its own rules for who frees a place.
+
+**Recommended (a).** The sizes of D2 nearly reach the goal without new mechanisms. (b) to (d) are not measured; (c) is the next step if 12.6 finds too little room.
+
+**D2: Sizes of `memory-config-medium`.**
+- (a) As today.
+- (b) Outgoing 2, incoming 2, results 2, wait pool 5, fragments 30, packets to send 2, received packets 3, matrix 30.
+- (c) As (b) with 3 outgoing places: +2 044 B, 5 % more supports.
+- (d) `memory-config-small` as it is: slightly smaller than (b), but with the matrix of 10 and 20 fragments.
+
+**Recommended (b).** `small` and `large` stay. The node uses `medium`.
+
+**D3: A full queue.**
+- (a) As today: the message is lost, with a line in the log.
+- (b) Nothing is taken out before there is room. A due relay or echo request stays in its place; the scheduler waits for room for the next packet; a question is only asked if a place for a message stays free; the two calls of the application give the message back with the error.
+
+**Recommended (b).** The rule for questions is not measured yet (AC7).
+
+**D4: Missing packets.**
+- (a) As today, 60 to 120 s.
+- (b) By the age of the newest packet of each message, and after each request again after the same time; default of `retry_interval_for_missing_packets` (ID 18) 30 instead of 60 s. Still at most three requests.
+- (c) The same with 60 s: no change of the configuration.
+
+**Recommended (b).** It changes a default of the chain configuration; no live chain exists.
+
+**D5: The block request.**
+- (a) Only the sequence, as today. A peer on another branch answers with its own block at that height.
+- (b) Sequence and the 32 B hash: 41 B instead of 9 B, still one packet. Two requests are the same only if both agree. A heard block still ends a waiting request by its sequence alone; if it was the wrong one, the blockchain asks again after its interval.
+- (c) As (b), but the radio also computes the hash of a heard block before it ends the request. Needs SHA-256 in the library.
+
+**Recommended (b).** It changes the packet format on the air.
+
+**D6: The forgeable identity of a block (AR-024).**
+- (a) Accept it.
+- (b) The application answers "already have" only for a block whose signatures it has accepted, and says with `NewBlockAdded` whether they are. Only such a block enters the cache of recent messages. A forged side block then no longer hides the real one. Price: packets of a block not yet checked are received again.
+- (c) Part of a hash instead of CRC32C. Changes the format, and four bytes can still be found by trying.
+
+**Recommended (b).** What remains: fragments of both blocks mix in the fragment buffer, and a waiting forged relay stands for the real one in the wait pool. Both end with the message concerned; AR-024 is rewritten to this residual.
+
+**D7: Cache and question for transactions of several packets (DEC-686).** (a) blocks only, as today; (b) transactions too. **Recommended (a).** (b) saves no airtime beyond the wait pool and brings them the identity of AR-024.
+
+**D8: A heard copy moves a waiting relay (1282).** (a) always, as today; (b) only if it reached a further node. **Recommended (a).** In the labyrinth (b) needs 23 % more block packets and is slower (median to all 217.8 instead of 193.4 s); with 100 nodes there is no gain.
+
+**D9: How Story 12.8 reads the matrix.** The matrix belongs to the receive task on Core 1.
+- (a) Shared memory behind a lock.
+- (b) A request and an answer over the two existing queues: node identifiers with both link qualities, at most 29 neighbours with `medium`, far below the size of a message.
+
+**Recommended (b).** Built in 12.8; here only the form is settled.
+
+**Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average. None of the three was measured on its own.
+
+## Acceptance Criteria
+
+Written for the recommendations; T0 adapts them.
+
+**AC1: Stack.** The state of the receive task is built in place, without `unsafe`, also without a copy inside `WaitPool`. Shown in a linked build for the node as in Story 11.8: at most 26 504 B, and less with the sizes of D2.
+
+**AC2: Sizes.**
+1. `memory-config-medium` as in D2. The sum of the buffers, read from the build, is in this file.
+2. `small` and `large` keep their values, and all three build for the node.
+
+**AC3: Full queues.**
+1. A due relay, echo request or request for missing packets is not lost because the outgoing queue is full, and no link ages for a request that was not sent.
+2. No packet of a message is left out because the device is behind. The pause between packets stays.
+3. A question is asked only if a place for a message stays free afterwards.
+4. `send_message` and `report_message_processing_status` return the message when the queue is full.
+5. Waiting for room neither blocks reception nor keeps a task running in a loop.
+
+**AC4: Missing packets.** A message is asked for once its newest packet is as old as the interval, at most 1 s late; then again after the interval; at most three times. Default 30 s in the configuration, its document and the scenes that use the default. A 0 still counts as 1 s (DEC-690).
+
+**AC5: Block request.** Carries sequence and hash, 41 B. Two requests for one sequence with different hashes both wait. A request is never read as having a checksum. A request of any other length is refused. `RequestedBlockNotFound` carries both values.
+
+**AC6: AR-024.** A block that is not accepted does not enter the cache, and the packets of a second block with the same sequence and checksum still reach the application. The interface says what the application has to answer. The getter in the blockchain and its use belong to 12.6.
+
+**AC7: Shown in the simulator.** The finished program with `medium` against `main`, same seeds, at least 60 each: one block, five blocks and a support round with 100 nodes, one block in the labyrinth. Blocks reach all nodes at least as often as before. Losses per buffer are listed. What differs from the tables above is explained. The simulator can be built with `medium`.
+
+**AC8: Budget.** `footprint.py`: both radio rows from a new linked build, the note of DEC-681 removed. With the new margins `MAX_NODES` of `bls-min-pk` (500) is put to the Project Lead again (DEC-678).
+
+**AC9: Knowledge base.** The places listed in the Dev Notes, in the same pull request.
+
+### Tests and mutants (DEC-592)
+
+| AC | Test | Mutant it has to kill |
+|---|---|---|
+| 3.1 | outgoing queue full, a relay is due; then one place | taken out before the check; the time drawn again |
+| 3.1 | echo request due with a full queue: links unchanged | aged before the check |
+| 3.2 | a message of 11 packets, a device that takes one per second | `try_send` without waiting |
+| 3.3 | one place free: no question, the block arrives | `>= 1` for `> 1` |
+| 3.4 | full queue: the same message comes back | an empty message returned |
+| 3.5 | packets arrive while the outgoing queue stays full | waiting inside the receive loop |
+| 4 | newest packet 29 s, 30 s and 31 s old; a later packet; the fourth request | the fixed grid; age of the first packet; no limit |
+| 5 | same sequence, two hashes; lengths 9, 40, 41, 42; no checksum read | comparison by sequence; `RequestFullBlock` left in `payload_checksum` |
+| 6 | forged block first, then the real one | the flag ignored; the cache filled in any case |
+
+## Tasks / Subtasks
+
+- [ ] **T0** Ratification of D1 to D9, rows in the decision register; criteria adapted
+- [ ] **T1** Relay manager in place (AC1). First, a commit of its own: no change of behaviour, the trace of 20 seeds stays identical
+- [ ] **T2** Full queues (AC3)
+- [ ] **T3** Missing packets (AC4), with the default of ID 18
+- [ ] **T4** Block request (AC5)
+- [ ] **T5** AR-024 (AC6)
+- [ ] **T6** Sizes (AC2); the simulator can choose the memory configuration
+- [ ] **T7** Measurement (AC7)
+- [ ] **T8** Linked build, footprint, `MAX_NODES` (AC8)
+- [ ] **T9** Knowledge base, documents, deferred work; search for old wording (DEC-624)
+- [ ] **T10** Effect of the decisions (DEC-680), test ledger, mutants seen to fail (DEC-679), gates log, reviewers, review page (DEC-682)
+
+## Dev Notes
+
+**Order.** T1 to T5 before T6: the small sizes hold only with the rules. Each of T2 to T5 is a commit with its own measurement.
+
+**Where things are** (`crates/moonblokz-radio-lib/src`)
+- `lib.rs`: queue sizes, `send_message`, `report_message_processing_status`, `MessageProcessingResult`, `IncomingMessageItem`
+- `rx_handler.rs`: the loop with its four branches, `PacketBuffer`, `LastReceivedMessages`, the check for missing packets
+- `relay_manager.rs`: `with`, `process_timed_tasks`, `process_processing_result`; `wait_pool.rs`: `with`
+- `tx_scheduler.rs`: `send_message_to_radio`
+- `messages/radio_message.rs`, `messages/radio_packet.rs`: block request, `payload_checksum`, comparison of messages
+
+**Hints**
+- In place without `unsafe`: a `StaticCell` (crate `static_cell`, not a dependency of the library yet) filled through a `const` constructor, then the values that are not constant set through the reference. Check on the built program that no copy on the stack remains.
+- The probe polls every 200 ms (relay) and 5 ms (packets) while a queue is full. That is for measuring only; AC3.5 wants a wake-up by the queue.
+- The reading of `payload_checksum` above is a trap for AC5.
+
+**Also to change:** the simulator's `node_task.rs`, both examples of the library, its `README.md` and `.github/copilot-instructions.md` (which already say "optionally parent hash"); `footprint.py`; the comment in the node's `profile.rs`; radio algorithm A3, B3, C4 to C6, D3, F1, F5, F6, F9 to F11, G1, G5 to G7, G10, H1, H6 to H8; the radio implementation and concept documents; system constraints §3.2 and §3.4; blockchain architecture, radio figures; configuration specification ID 18; risk register AR-024.
+
+**Rules that apply here**
+- `#![forbid(unsafe_code)]`, no heap. The form of the `*TM…*` lines does not change, and no log line contains the node's own identifier.
+- Packet format and timing change only as ratified. Start cargo in the folder of the crate.
+
+**Not in this story**
+- Connecting the blockchain, its getter for AC6, the radio's seed, the check `MAX_BLOCK_SIZE ≤ RADIO_MAX_MESSAGE_SIZE − 13`: 12.6.
+- Reading the matrix: 12.8. Load with the real blockchain and wait pool against about 79 supports per round (AR-007, AR-023): 12.11. Real boards: 12.12. The pause between messages: 13.3.
+
+**From earlier stories.** 12.18: same seed, same trace, so a change without effect on behaviour can be shown exactly. Measurements before DEC-696 cannot be compared. 12.16: a fault in a test has to be seen once.
+
+**Knowledge-base scope.** To confirm at T0: no row for 12.17 was found in the operating model.
+
+### References
+
+- `_bmad-output/planning-artifacts/epics.md`, Stories 12.17, 12.6, 12.8
+- `_bmad-output/reviews/story-12-17-create/`, `story-12-18-after/`, `story-11-8-radio/`
+- `_bmad-output/implementation-artifacts/deferred-work.md`, entries with owner 12.17
+- Decisions DEC-429, 592, 621, 624, 643, 678 to 682, 686, 690, 694, 696
+
+## Dev Agent Record
+
+### Agent Model Used
+
+### Debug Log References
+
+### Completion Notes List
+
+- Story context created 2027-01-01 (create-story).
+
+### File List

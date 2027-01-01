@@ -1,0 +1,60 @@
+== a heard copy moves a waiting relay only if it reached a further node, one, 60 seeds
+today: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 17.4 31.4 101.4; max to 50 %: 108; packets sent 1898, block 416, part requests 1.8, collisions 1163, supports received 0
+    out       taken 99.9 % 4, max 7; lost per run 0
+    in        taken 99.9 % 1, max 4; lost per run 0
+    results   taken 99.9 % 1, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+redraw: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 17.6 32.5 102.1; max to 50 %: 40; packets sent 1932, block 450, part requests 1.6, collisions 1295, supports received 0
+    out       taken 99.9 % 4, max 7; lost per run 0
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 1, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+== a heard copy moves a waiting relay only if it reached a further node, five, 60 seeds
+today: reached mean 99.9, min 98; all in 276/300; s to 50/90/100 %: 46.9 85.4 147.9; max to 50 %: 181; packets sent 3770, block 2273, part requests 21.8, collisions 8335, supports received 0
+    out       taken 99.9 % 4, max 7; lost per run 0
+    in        taken 99.9 % 4, max 5; lost per run 0
+    results   taken 99.9 % 2, max 5; lost per run 0
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 29, max 46; lost per run 0
+    tx        taken 99.9 % 17, max 27; lost per run 0
+redraw: reached mean 100.0, min 98; all in 286/300; s to 50/90/100 %: 46.0 91.1 149.9; max to 50 %: 163; packets sent 3898, block 2400, part requests 24.2, collisions 9047, supports received 0
+    out       taken 99.9 % 4, max 7; lost per run 0
+    in        taken 99.9 % 4, max 5; lost per run 0
+    results   taken 99.9 % 2, max 4; lost per run 0
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 28, max 37; lost per run 0
+    tx        taken 99.9 % 16, max 29; lost per run 0
+== a heard copy moves a waiting relay only if it reached a further node, round, 60 seeds
+today: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 46.7 97.6 137.4; max to 50 %: 111; packets sent 4514, block 603, part requests 1.5, collisions 6586, supports received 3849
+    out       taken 99.9 % 8, max 8; lost per run {2: 0.3, 6: 0.08, 9: 27.48}
+    in        taken 99.9 % 3, max 5; lost per run 0
+    results   taken 99.9 % 2, max 3; lost per run 0
+    pool      taken 99.9 % 3, max 5; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 8, max 9; lost per run 0
+redraw: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 45.8 101.0 140.8; max to 50 %: 91; packets sent 4534, block 630, part requests 2.2, collisions 6689, supports received 3840
+    out       taken 99.9 % 8, max 8; lost per run {2: 0.35, 3: 0.07, 6: 0.1, 9: 30.32}
+    in        taken 99.9 % 3, max 5; lost per run 0
+    results   taken 99.9 % 2, max 3; lost per run 0
+    pool      taken 99.9 % 3, max 5; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 8, max 9; lost per run 0
+== the same, one, labyrinth
+today: reached mean 300.0, min 298; all in 59/60; s to 50/90/100 %: 80.3 139.6 193.4; max to 50 %: 187; packets sent 5679, block 916, part requests 1.1, collisions 1566, supports received 0
+    out       taken 99.9 % 8, max 8; lost per run {1: 0.02, 2: 3.5, 3: 0.23}
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 1, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+redraw: reached mean 299.9, min 297; all in 57/60; s to 50/90/100 %: 89.3 158.5 217.8; max to 50 %: 191; packets sent 5890, block 1127, part requests 1.1, collisions 2054, supports received 0
+    out       taken 99.9 % 8, max 8; lost per run {1: 0.02, 2: 3.5, 3: 0.23}
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 1, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
