@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> **Gate:** D1 to D5 wait for the Project Lead. T1 to T3 do not depend on them. Each ratified decision gets its register number at the start of the dev-story (next free: DEC-686, O-065).
+> **Gate:** D1 is ratified (DEC-686); D2 to D5 wait for the Project Lead. T1 to T3 do not depend on them. Next free: DEC-687, O-065.
 
 ## Story
 
@@ -82,9 +82,16 @@ Nothing the radio receives is signed at this level. Anyone in range can send eve
 ## Decisions
 
 **D1: Relaying of transactions.** The knowledge base (radio algorithm C2, F5, F6, H7) treats a transaction like a block: identity from type, anchor sequence and checksum. In the code a transaction has no sequence, so a copy heard from a neighbour does not update the waiting item, the same transaction can wait twice, and neither the cache nor the question to the application works for it. A node relays transactions that its neighbours have already relayed.
-- (a) **Recommended.** The code follows the knowledge base. The application then also gets `CheckIfAlreadyHaveMessage` for transactions of several packets; 12.6 has to answer it.
+- (a) The code follows the knowledge base everywhere. The application then also gets `CheckIfAlreadyHaveMessage` for transactions of several packets; 12.6 has to answer it.
 - (b) Only the wait pool is corrected; no question to the application.
 - (c) The code stays and the knowledge base is corrected. Costs airtime with each transaction.
+
+**RATIFIED (b)** — Project Lead, 2027-01-01 → DEC-686. (a) was the first recommendation. It saves no airtime beyond (b): the packets it discards have already been sent. It helps only with transactions of several packets, extends AR-024 to transactions, and changes the interface. What (a) adds goes to Story 12.17.
+
+How it is built: `update_message` finds its item by comparing messages, not by `sequence()`.
+- A whole message (`process_received_message`, `add_or_update_message`): with the `==` of `RadioMessage`, which leaves out the sender. For blocks and supports it gives the same answer as the search of today.
+- A packet (`process_received_packet`): with `RadioPacket::same_message` against the header of the waiting message.
+- `sequence()` stays as it is. With an answer for transactions it would switch on (a) and change the form of the `*TM1*` and `*TM2*` lines.
 
 **D2: Random delay on an idle channel.** The module's documentation promises a random delay before each message; the code adds one only when it waits anyway. Nodes that answer the same event at the same moment then collide.
 - (a) **Recommended.** Always a random delay, up to `tx_maximum_random_delay` (default 200 ms).
@@ -156,7 +163,7 @@ Nothing the radio receives is signed at this level. Anyone in range can send eve
 | 3.5 | parts, then the whole block; parts, then other parts | the first list kept |
 | F10 | count 200 in a message of 15 B; index 11 | the limit taken from the count |
 | F12 | a node exactly at `poor_limit` | `>` for `>=` |
-| 4 (D1) | a second copy updates the waiting transaction; two transactions with one anchor stay apart | the checksum left out |
+| 4 (D1) | a second copy updates the waiting transaction and adds none, as a message and as a packet; a copy that leaves nobody to reach removes it; two transactions with one anchor stay apart | the search by `sequence()`; the checksum left out |
 | 4 (D2) | idle channel: the time of sending varies with the seed | the delay only while waiting |
 | 4 (D4) | two incomplete blocks take turns; the third request without an answer is the last | the counter not reset by a new fragment |
 
@@ -164,7 +171,7 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Register the ratified decisions (D1 to D5)
+- [ ] **T0** Register the ratified decisions (D1: done, DEC-686; D2 to D5)
 - [ ] **T1** Baseline: `check.sh other`, `simulator` and `library`, size of the SX1262 build, one simulator scene with a fixed seed (AC6, AC7)
 - [ ] **T2** Read every file; confirm or dismiss S1 to S12; complete the tables above (AC1)
   - [ ] A new finding that changes the behavior on the air goes to the Project Lead before it is built
@@ -188,6 +195,8 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 - Story 12.17: form of `send_message`, `receive_message` and the processing results; what happens when a queue is full; buffer sizes; the 64 352 B of stack of the receive task (DEC-678); AR-024; the block request with a hash.
 - Story 12.6: the build-time check of the message size against `MAX_BLOCK_SIZE`; the seed of the radio (DEC-377); the checksum items of the mempool request; trying the new LoRa driver on a board beyond what D3 needs.
 - Story 12.11: the simulator's own lints and its `handle_request_block_part`. The panic there ends with F10.
+
+**For 12.17, from D1 (DEC-686).** Recent-message cache and `CheckIfAlreadyHaveMessage` for transactions of several packets, decided together with AR-024. Until then the radio algorithm document (F5, F6, F10) says that both work for blocks only.
 
 **For 12.17, found while reading.** An echo request or a relayed message is taken out of its place before `try_send`: with a full queue it is lost, and the links have aged for a request that was never sent. A fragment dropped because `tx_packet_queue` is full makes the whole message useless.
 

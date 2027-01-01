@@ -4611,6 +4611,7 @@ To decide at the create-story:
 - what happens when a queue is full;
 - does the block request carry the hash (E10-6, moved from 12.6);
 - how the forgeable `AddBlock` relay identity is handled (AR-024, deferred-work 587, moved from 12.6);
+- whether the recent-message cache and `CheckIfAlreadyHaveMessage` also serve transactions of several packets (DEC-686, from 12.16; together with AR-024);
 - in what form Story 12.8 will read the connection matrix; the implementation stays in 12.8.
 
 *(Added 2026-12-30, Project Lead, DEC-678; measured in a throwaway build, `_bmad-output/reviews/story-11-8-radio/`.)* The story also has to make room:
