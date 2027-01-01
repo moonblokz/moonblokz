@@ -10,6 +10,7 @@ Throwaway: `probe.py` changes a copy of the simulator and the radio library, `me
 | `redraw.txt` | a heard copy moves a waiting relay only if it reached a further node |
 | `candidate.txt` | the recommended sizes and rules together |
 | `one-more.txt` | one place more in one buffer |
+| `outgoing.txt` | two, three or four outgoing places, all loads, up to 120 seeds |
 
 Loads: `one` block; `five` blocks from five nodes, 5 s apart; `round`, one block that 40 nodes support. In the lists of losses the number is the message type (5 part request, 6 block, 9 support, 15 a question or an answer without a message).
 

@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D10 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-699, O-065.
+> D1 is ratified (DEC-699), Project Lead, 2027-01-01; its row in the register is written in T0. D2 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-700, O-065.
 
 ## Story
 
@@ -114,11 +114,11 @@ Below 30 s the requests become a load of their own when several blocks are under
 
 **D1: How a message travels.**
 - (a) The three calls stay and messages go by value, in short queues.
-- (b) Processing results without the message. Saves at most 4 KB with two places, but the radio then has to keep the message until the answer comes, or ask for it again.
+- (b) Processing results without the message. Saves next to nothing by itself: three results (requested block, requested parts, reply transaction) bring a message the radio does not have, so the places keep their size. For the others the radio would have to keep the message until the answer comes.
 - (c) Wait pool and results hold only the identity; the radio fetches the bytes when it sends. Would save about 14 KB more. The radio on Core 1 would wait for Core 0, which is busy for 236 ms with a check and for about 14 s with BLS.
 - (d) One shared store of messages with handles. Saves copies, but needs its own rules for who frees a place.
 
-**Recommended (a).** The sizes of D2 nearly reach the goal without new mechanisms. (b) to (d) are not measured; (c) is the next step if 12.6 finds too little room.
+**RATIFIED (a)** — Project Lead, 2027-01-01 → DEC-699. With D2 and D10 the goals of DEC-678 are reached without it, and (c) and (d) bring new ways to fail between two cores. Accepted cost: 12.6 builds on this interface, so a later change costs work there too. (b) to (d) are not measured; (c) is the way out if the room runs short with BLS.
 
 **D2: Sizes of `memory-config-medium`.**
 - (a) As today.
