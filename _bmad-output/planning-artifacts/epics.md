@@ -127,7 +127,7 @@ Make the module reproducible and inspectable: structured log emission for every 
 **12. Node Runtime Bridge (AR12)**
 Run the chain on the node: the `moonblokz-node-runtime` bridge crate (architecture §1.4) boots the blockchain on Core 1 from the storage control plane, hands the persisted signing key from storage to the crypto module (FR68; storage ST-FR54), and drives the `NextCall` loop. Added 2026-11-19 (Project Lead, Story 6.9 D3). Placement (Epic 6 retrospective, DEC-285): Story 12.1 runs ahead of Epic 7 once the `moonblokz-node-runtime` and `moonblokz-node-rp2040` repositories exist (DEC-288); Story 12.3 (RP2040 per-block timing bench) runs ahead of Epic 8 (Epic 7 retrospective, DEC-401); the rest of the epic runs after Story 8.4. *FRs: FR68 (runtime side), FR59 (boot). ARs: AR2, AR12, AR17.*
 
-*(Extended 2026-12-24, DEC-612.)* Epic 12 also builds the blockchain simulator and the USB test network, and closes with them (Stories 12.9–12.15). Stories 12.16 and 12.17 (radio library, added 2026-12-26) run before 12.6.
+*(Extended 2026-12-24, DEC-612.)* Epic 12 also builds the blockchain simulator and the USB test network, and closes with them (Stories 12.9–12.15). Stories 12.16 and 12.17 (radio library, added 2026-12-26) run before 12.6. Story 12.18 (control of the running simulator, added 2027-01-01) runs before 12.11.
 
 **13. First Installable Release**
 A released binary that is set up for a network after the build, so that someone outside the project can form a real blockchain on RP2040 hardware: simulated testing, setup, joining, tools, documentation, tutorials, website; the promotional video goes out at the end (DEC-613).
@@ -4365,7 +4365,7 @@ The schemes still differ because their stack needs differ. These are RAM limits,
 
 > **Extended 2026-12-24 (Project Lead, DEC-612).** The epic closes when one scenario runs both in the simulator and on four real nodes attached over USB, and ends with the same chain on every node: genesis, registrations, transactions, blocks by several creators, the window moving past its first blocks, a node restarted and caught up, a node lost and its slot filled by an approved fallback creator. In the simulator every node can be opened and inspected.
 >
-> **Order, after Epic 11 is closed:** the three open chores (the fourth, `chore-radio-lib-fresh-clone-build`, runs before Story 11.7) → 12.16 → 12.17 → 12.6 → 12.9 → 12.10 → 12.11 → 12.7 → 12.12 → 12.13 → 12.14 → 12.8 → 12.15. The simulator base (12.11) comes before the hardware network (12.12) because logic errors are cheaper to find there and the same scenario serves both.
+> **Order, after Epic 11 is closed:** the three open chores (the fourth, `chore-radio-lib-fresh-clone-build`, runs before Story 11.7) → 12.16 → 12.17 → 12.6 → 12.9 → 12.10 → 12.18 → 12.11 → 12.7 → 12.12 → 12.13 → 12.14 → 12.8 → 12.15. The simulator base (12.11) comes before the hardware network (12.12) because logic errors are cheaper to find there and the same scenario serves both.
 
 > **Radio library, placed 2026-12-26 (Project Lead, DEC-643).** Two stories come before 12.6: the full code review of `moonblokz-radio-lib` (12.16), then its external interface together with its buffer sizes (12.17). 12.6 connects the blockchain to that interface and measures the node's RAM with the radio linked, so both are settled first. Rejected: everything inside 12.6 (already large, and the review's faults would mix with those of the wiring); three separate stories (the buffer sizes follow from the interface and would be calculated twice); the review at the end of the epic (12.6, the simulator and the USB network would be built on unreviewed code). Accepted cost: 12.6 starts two stories later, and the review also covers code that 12.17 may rewrite.
 
@@ -4625,6 +4625,24 @@ To decide at the create-story:
 - Afterwards `MAX_NODES` of `bls-min-pk` (500) is looked at again.
 
 The sizes rest on calculation until 12.6 measures the RAM with the radio linked; they are checked under load in the simulator (12.11) and on the four nodes (12.12).
+
+### Story 12.18: Control of the Running Simulator from Outside
+
+*(Added 2027-01-01, Project Lead, DEC-692; the ACs are settled at its create-story. After 12.10, before 12.11.)*
+
+Scope: a program outside the simulator, such as a test script or an AI assistant in a terminal, controls a running simulator and reads its results, while the window stays usable.
+
+- **Control port in the simulator.** Off by default, switched on by a start option; reachable from the same computer only. One JSON command per line, one JSON answer. Commands go into the queue that the buttons of the window use (`UICommand`).
+- **Collector of events.** Today only the window receives the events (`UIRefreshState`). A collector receives them too and answers from them: nodes reached and times of a measurement, counters, traffic and links of a node, log lines.
+- **Command-line client.** At least: load a scene, set the speed, start a measurement on a node, wait until every node is reached or a time has passed, read the results, one node, its connection matrix.
+- **Start without a window.** The same port and commands. Replaces the throwaway start of Story 12.16 (`reviews/story-12-16-after/headless.py`).
+- **Seed for the random numbers** of the radio channel and the nodes, so that runs can be compared (AC6 of Story 12.16 could not be met without it). To find out: how far two runs with one seed agree, because the timing also depends on the load of the computer.
+
+To decide at the create-story: whether the analyzer modes are controlled too; their commands reach real nodes through the Telemetry Hub, so they are left out unless decided otherwise.
+
+Not in this story: an MCP server. It can be put on the same port later. Stories 12.11, 12.13 and 12.14 add their own commands (chain, node state, transactions).
+
+First use: the one run of Story 12.16 in which the first block needed 92 s to reach half of the nodes.
 
 ## Epic 13: First Installable Release
 
