@@ -616,9 +616,8 @@ fn distribute_packet_to_targets(
 /// # Parameters
 ///
 /// * `nodes_map` - Mutable map of all nodes with pending CAD requests
-fn process_cad_requests(nodes_map: &mut BTreeMap<u32, Node>) {
-    let now = Instant::now();
-
+/// * `now` - The present time
+fn process_cad_requests(nodes_map: &mut BTreeMap<u32, Node>, now: Instant) {
     for node in nodes_map.values_mut() {
         // the clock stops exactly at the end of a window, so an end that is now has passed
         let (ended, open): (Vec<_>, Vec<_>) = std::mem::take(&mut node.cad_waiting_list)
@@ -640,8 +639,10 @@ fn process_cad_requests(nodes_map: &mut BTreeMap<u32, Node>) {
 ///
 /// A packet still on the air is not evaluated: what starts before its end can
 /// still destroy it.
-fn find_next_packet_to_process(node: &mut Node) -> Option<(usize, Instant, Instant, f32)> {
-    let now = Instant::now();
+fn find_next_packet_to_process(
+    node: &mut Node,
+    now: Instant,
+) -> Option<(usize, Instant, Instant, f32)> {
     // Find earliest start time of unprocessed packets
     let earliest_start_time = node
         .airtime_waiting_packets
@@ -806,10 +807,11 @@ fn process_all_packet_receptions(
     nodes_map: &mut BTreeMap<u32, Node>,
     scene: &Scene,
     events: &Events,
+    now: Instant,
 ) {
     for node in nodes_map.values_mut() {
         while let Some((packet_index, packet_start, packet_end, packet_rssi)) =
-            find_next_packet_to_process(node)
+            find_next_packet_to_process(node, now)
         {
             process_packet_reception(
                 node,
@@ -929,9 +931,226 @@ async fn network_task(
                 }
             }
             Either3::Third(_) => {
-                process_cad_requests(&mut nodes_map);
-                process_all_packet_receptions(&mut nodes_map, &scene, &events);
+                let now = Instant::now();
+                process_cad_requests(&mut nodes_map, now);
+                process_all_packet_receptions(&mut nodes_map, &scene, &events, now);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::simulation::types::{NODE_BACKLOG_CAPACITY, NODE_INPUT_QUEUE_SIZE};
+
+    const NOISE_FLOOR: f32 = -120.0;
+    const SNR_LIMIT: f32 = -7.5;
+
+    fn millis(ms: u64) -> Instant {
+        Instant::from_millis(ms)
+    }
+
+    fn scene() -> Scene {
+        read_scene("scenes/simulation/basic.json").unwrap().0
+    }
+
+    /// A node that has its queue, which nobody empties.
+    fn node() -> (Node, &'static NodeInputQueue) {
+        let queue: &'static NodeInputQueue = Box::leak(Box::new(NodeInputQueue::new()));
+        let mut node = scene().nodes.remove(0);
+        node.node_input_queue_sender = Some(queue.sender());
+        (node, queue)
+    }
+
+    fn packet(sender_node_id: u32, start: u64, airtime: u64, rssi: f32) -> AirtimeWaitingPacket {
+        AirtimeWaitingPacket {
+            packet: RadioPacket {
+                data: [6; moonblokz_radio_lib::RADIO_PACKET_SIZE],
+                length: 50,
+            },
+            sender_node_id,
+            start_time: millis(start),
+            airtime: Duration::from_millis(airtime),
+            processed: false,
+            rssi,
+        }
+    }
+
+    /// Something else wakes the network in the middle of a packet: it has to wait.
+    #[test]
+    fn a_packet_is_not_evaluated_before_its_end() {
+        let (mut node, _) = node();
+        node.airtime_waiting_packets = vec![packet(2, 0, 100, -90.0)];
+        assert!(find_next_packet_to_process(&mut node, millis(50)).is_none());
+        // starts after the event and disturbs what is still on the air
+        node.airtime_waiting_packets.push(packet(3, 60, 100, -60.0));
+        assert!(find_next_packet_to_process(&mut node, millis(99)).is_none());
+        let found = find_next_packet_to_process(&mut node, millis(100)).unwrap();
+        assert_eq!((found.0, found.1, found.2), (0, millis(0), millis(100)));
+    }
+
+    /// A long packet that began first must not be taken before a short one that ended first.
+    #[test]
+    fn packets_are_evaluated_in_the_order_of_their_ends() {
+        let (mut node, _) = node();
+        node.airtime_waiting_packets = vec![packet(2, 0, 300, -90.0), packet(3, 50, 100, -90.0)];
+        let found = find_next_packet_to_process(&mut node, millis(400)).unwrap();
+        assert_eq!(found.0, 1);
+    }
+
+    /// The interferer is evaluated first, and still counts for the longer packet.
+    #[test]
+    fn an_evaluated_packet_goes_on_disturbing() {
+        let (mut node, _) = node();
+        let mut short = packet(3, 50, 100, -60.0);
+        short.processed = true;
+        node.airtime_waiting_packets = vec![packet(2, 0, 300, -90.0), short];
+        assert!(find_next_packet_to_process(&mut node, millis(300)).is_some());
+        assert_eq!(node.airtime_waiting_packets.len(), 2);
+    }
+
+    fn destroyed(packet: (u64, f32), other: (u64, f32)) -> bool {
+        is_destroyed_by(
+            (millis(packet.0), packet.1),
+            (millis(other.0), other.1),
+            NOISE_FLOOR,
+            SNR_LIMIT,
+        )
+    }
+
+    /// Two packets, the second starts later: who of them is lost, by the difference in dB.
+    #[test]
+    fn the_receiver_stays_with_the_first_packet_up_to_6_db() {
+        let first = (0, -90.0);
+        for (later_rssi, first_lost, later_lost) in [
+            (-100.0, false, true),
+            (-90.0, false, true),
+            (-84.1, false, true),
+            (-83.9, true, false),
+        ] {
+            let later = (10, later_rssi);
+            assert_eq!(destroyed(first, later), first_lost, "{later_rssi}");
+            assert_eq!(destroyed(later, first), later_lost, "{later_rssi}");
+        }
+    }
+
+    /// Nobody locks to a packet that cannot be received: -127.5 dBm is the limit here.
+    #[test]
+    fn a_packet_too_weak_to_be_received_holds_nobody() {
+        let later = (10, -126.0);
+        assert!(!destroyed(later, (0, -127.6)));
+        assert!(destroyed(later, (0, -127.4)));
+    }
+
+    /// The rules in use: the stronger and earlier packet arrives, the other is a collision.
+    #[test]
+    fn of_two_packets_the_earlier_one_is_received() {
+        let (mut node, queue) = node();
+        let node_id = node.node_id;
+        let scene = scene();
+        let events = Events::new(None);
+        events.emit(UIRefreshState::NodesUpdated(vec![NodeUIState {
+            node_id,
+            position: Point { x: 0.0, y: 0.0 },
+            radio_strength: 1,
+        }]));
+        node.airtime_waiting_packets = vec![packet(8, 0, 100, -60.0), packet(9, 50, 100, -80.0)];
+        let mut nodes = BTreeMap::from([(node_id, node)]);
+        process_all_packet_receptions(&mut nodes, &scene, &events, millis(150));
+        let collector = events.collector();
+        let seen: Vec<_> = collector.nodes[&node_id]
+            .packets
+            .iter()
+            .map(|packet| (packet.sender_node, packet.collision))
+            .collect();
+        assert_eq!(seen, [(8, false), (9, true)]);
+        assert_eq!(queue.len(), 1);
+    }
+
+    /// The clock stops exactly at the end of a window.
+    #[test]
+    fn a_channel_check_is_answered_at_its_end() {
+        let (mut node, queue) = node();
+        node.cad_waiting_list = vec![
+            CadItem {
+                start_time: millis(90),
+                end_time: millis(110),
+            },
+            CadItem {
+                start_time: millis(100),
+                end_time: millis(120),
+            },
+        ];
+        node.airtime_waiting_packets = vec![packet(2, 0, 100, -90.0)];
+        let mut nodes = BTreeMap::from([(1, node)]);
+        process_cad_requests(&mut nodes, millis(109));
+        assert!(queue.is_empty());
+        process_cad_requests(&mut nodes, millis(110));
+        assert!(matches!(
+            queue.try_receive(),
+            Ok(NodeInputMessage::CADResponse(true))
+        ));
+        assert!(queue.is_empty());
+        process_cad_requests(&mut nodes, millis(120));
+        // the packet ended when this window began
+        assert!(matches!(
+            queue.try_receive(),
+            Ok(NodeInputMessage::CADResponse(false))
+        ));
+    }
+
+    /// A full queue neither stops the network nor loses an answer, and the order stays.
+    #[test]
+    fn a_busy_node_gets_everything_later() {
+        let (mut node, queue) = node();
+        let count = NODE_INPUT_QUEUE_SIZE * 2 + 1;
+        for i in 0..count {
+            node.deliver(NodeInputMessage::CADResponse(i % 3 == 0));
+        }
+        assert!(queue.is_full());
+        let mut got = Vec::new();
+        while got.len() < count {
+            while let Ok(NodeInputMessage::CADResponse(activity)) = queue.try_receive() {
+                got.push(activity);
+            }
+            node.flush_backlog();
+        }
+        assert!(got.iter().enumerate().all(|(i, a)| *a == (i % 3 == 0)));
+        assert!(!node.flush_backlog());
+        for _ in 0..NODE_BACKLOG_CAPACITY + NODE_INPUT_QUEUE_SIZE + 5 {
+            node.deliver(NodeInputMessage::CADResponse(true));
+        }
+        assert_eq!(node.backlog.len(), NODE_BACKLOG_CAPACITY);
+    }
+
+    #[test]
+    fn the_seed_of_a_node_depends_on_run_and_node() {
+        assert_eq!(node_seed(1, 7), node_seed(1, 7));
+        assert_ne!(node_seed(1, 7), node_seed(1, 8));
+        assert_ne!(node_seed(1, 7), node_seed(2, 7));
+    }
+
+    #[test]
+    fn a_scene_has_at_most_as_many_nodes_as_can_run() {
+        let mut scene = scene();
+        let (x, y) = (scene.nodes[0].position.x, scene.nodes[0].position.y);
+        let mut fill = |count: usize| {
+            scene.nodes = (1..=count as u32)
+                .map(|node_id| Node {
+                    node_id,
+                    position: Point { x, y },
+                    radio_strength: 20.0,
+                    node_input_queue_sender: None,
+                    backlog: Default::default(),
+                    airtime_waiting_packets: Vec::new(),
+                    cad_waiting_list: Vec::new(),
+                    cached_effective_distance: 0.0,
+                })
+                .collect();
+            validate_scene(&scene)
+        };
+        assert!(fill(MAX_NODE_COUNT).is_ok());
+        assert!(fill(MAX_NODE_COUNT + 1).is_err());
     }
 }

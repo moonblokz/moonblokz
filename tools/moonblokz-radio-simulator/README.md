@@ -33,8 +33,9 @@ Comprehensive details about MoonBlokz can be found in the [MoonBlokz article ser
 - **Configurable scenes**: Load network configurations from JSON files defining nodes, obstacles, radio parameters, and protocol settings
 - **Radio signal simulation**: Log-distance path-loss model with shadowing, SINR calculation, collision detection, and capture effect
 - **Obstacle modeling**: Rectangular and circular obstacles that block radio signal propagation
-- **Time scaling**: Run simulations at 1-1000% of real-time speed with smooth, continuous clock mapping
-- **Auto-speed control**: Automatically adjusts simulation speed based on CPU availability to maximize throughput while maintaining deterministic timing
+- **Repeatable runs**: The same seed, scene and commands give the same run, at any speed, with and without the window
+- **Speed**: 1-1000% of real time, as fast as possible, or paused
+- **Control from outside**: Scripts and other programs control the running simulator through a local port, also without a window
 
 ### User Interface
 
@@ -51,8 +52,46 @@ Prerequisites: a recent Rust toolchain (stable) on macOS/Linux/Windows.
 
 1. Build and run the simulator
     - The app starts with a file picker—select a scene JSON from the `scenes/` folder (e.g., `scenes/simulation/example.json`) or your own (see “Scene file format”).
-2. Use the top “Controls” panel to adjust simulation speed or enable Auto speed.
+2. Use the top “Controls” panel to adjust the speed or stop time.
 3. Click nodes on the map to open the Inspector and view their radio stream.
+
+## Control from outside
+
+```sh
+moonblokz-radio-simulator --port 7440                          # with the window
+moonblokz-radio-simulator --port 0 --headless --seed 7         # without; prints the port it took
+moonblokz-radio-simulator --replay recording.json              # repeat a run
+moonblokz-radio-simulator send '{"cmd":"status"}'              # send commands (port 7440, or --port <n>)
+```
+
+The port listens on 127.0.0.1 only, and any program of this computer can use it. One JSON command per line, one answer per line: `{"ok":…}` or `{"error":"…"}`. A line that is not a command ends the connection. Times are virtual milliseconds since the start.
+
+| Command | Fields | Answer |
+|---|---|---|
+| `status` | | version, seed, scene, mode, paused, speed, time, number of nodes, counters, `trace` |
+| `load` | `scene`, optional `paused` (default: `true` without a window) | number of nodes; a relative path counts from the folder of the running simulator |
+| `speed` | `percent`: 1 to 1000 or `"max"` | the speed |
+| `pause`, `run` | | time |
+| `measure` | `node`, optional `id` | `id`; each number can be used once |
+| `wait` | `seconds`, optional `measurement` and `percent` (default 100) | time and `met`; lets time run until the measurement has reached so many nodes, at most `seconds` |
+| `measurement` | `id` | nodes reached with times, times to 50, 90 and 100 %, packets |
+| `node` | `node`, optional `last` (default 100) | position, packets, messages, log lines, links |
+| `matrix` | `node` | connection matrix |
+| `recording` | | seed, scene with checksum, commands with their times (µs); save it for `--replay` |
+| `quit` | | ends the program |
+
+Without a window time stands still between two `wait`s, so a script gives the same run every time:
+
+```sh
+moonblokz-radio-simulator send --port $PORT \
+  '{"cmd":"load","scene":"scenes/simulation/100_random_nodes.json"}' '{"cmd":"speed","percent":"max"}' \
+  '{"cmd":"wait","seconds":280}' '{"cmd":"measure","node":6000}' \
+  '{"cmd":"wait","seconds":300,"measurement":1}' '{"cmd":"measurement","id":1}' '{"cmd":"quit"}'
+```
+
+Let some virtual minutes pass before a measurement: until the nodes know their neighbours they pass nothing on. `send` ends with 0 if every answer was `ok`, 2 if a `wait` for a measurement ended by its time limit, 1 otherwise; after an error the remaining commands are not sent.
+
+Two runs with the same `trace` were the same run. Compare traces within one build only.
 
 ## UI at a Glance
 
@@ -60,7 +99,7 @@ Prerequisites: a recent Rust toolchain (stable) on macOS/Linux/Windows.
 
 - **System Metrics**: Simulation time, total TX/RX, collision rate, node count
 - **Measured data**: Distribution %, time-to-50/90/100%, packets-per-node
-- **Controls**: Speed slider, Auto speed toggle, Reset speed, Show node IDs
+- **Controls**: Speed slider, As fast as possible, Run/Pause, Reset speed, Save recording, Show node IDs
 - Three-column layout with labels, fixed-width values, and time-scaling controls
 
 ### Right Inspector Panel
@@ -170,7 +209,7 @@ The simulator is composed of four core modules:
 
 - src/main.rs (GUI and app runtime)
   - Builds the egui interface and owns the UI state.
-  - Spawns an Embassy executor on a background thread and bridges UI↔network via bounded channels.
+  - Starts the run loop on a background thread and bridges UI↔network via bounded channels.
 - src/network.rs (simulation core)
   - Loads the scene, spawns one async node task per node, and runs the central simulation loop.
   - Maintains per-node message ring buffers and processes CAD/airtime windows.
@@ -179,15 +218,19 @@ The simulator is composed of four core modules:
   - Path loss with log-normal shadowing, RSSI, SNR thresholds, airtime, preamble and CAD durations.
   - Deterministic “effective distance” used for fast range checks and UI overlays.
 - src/time_driver.rs (virtual time)
-  - Global, scaled embassy-time driver. Preserves virtual-time continuity on speed changes.
-  - Slices waits (≤25 ms) and bumps an epoch on updates to keep timers responsive.
+  - Stepped embassy-time driver: time stands still while a task has work, then jumps to the next deadline.
+- src/runner.rs (run loop)
+  - Polls the tasks, steps the clock, takes commands, records and repeats them.
+- src/remote/ (control from outside)
+  - Commands, local port, client.
 
 Threads and channels:
 
 - UI thread: egui/eframe render loop.
-- Embassy executor thread: runs the network task and node tasks.
-- UIRefreshChannel (network→UI): alerts, nodes/obstacles updates, counters, pulses, speed updates, node info.
-- UICommandChannel (UI→network): load scene, request node info, start measurement, toggle auto-speed.
+- Embassy executor thread: runs the run loop with the network task and node tasks.
+- One thread for the control port and one per connection, if it is open.
+- UIRefreshChannel (network→UI): alerts, nodes/obstacles updates, pulses, node info. The counters and measurements are read from the collector.
+- CommandSender (UI and control port→run loop): load scene, request node info, start measurement, pause.
 - Per-node channels: NodeInputQueue (network→node) and NodesOutputQueue (node→network).
 
 ## Radio Signal Simulation
@@ -239,7 +282,9 @@ Scenes can include rectangular and circular obstacles that **fully block** radio
 
 1. **Transmission**: When a node emits a packet, the simulator enqueues a TX airtime window for the sender and for each in-range, unobstructed receiver.
 2. **Reception and SINR**: At the end of a receiver's window, SINR is computed as `RSSI(dBm) - 10·log₁₀(sum_mW(noise_floor + overlapping RSSIs))`. If SINR ≥ SNR limit and not captured, the packet is delivered with link quality.
-3. **Capture effect**: Overlaps are tracked; a later-starting packet is destroyed if an earlier, stronger one exceeds a threshold (6 dB), and vice versa for strong later packets. Even if both signals are above the noise floor, real antennas can't decode both simultaneously.
+3. **Lock and capture**: A receiver stays with the packet that started first, if it can be received. Only a later packet more than 6 dB stronger takes the receiver away. Even if both signals are above the noise floor, real antennas can't decode both simultaneously.
+
+These rules were corrected on 2027-01-01; measurements made before cannot be compared with later ones.
 
 ### Simulation Simplifications
 
@@ -281,7 +326,8 @@ This demonstrates how topology, not node count, determines propagation time in e
 
 ## Performance and limits
 
-- Scaled time driver avoids timer “bursts” after speed changes and reduces stalls via short wait slices.
+- If the computer is too slow for the chosen speed, the simulation runs slower; its result stays the same.
+- A simulation has at most 1000 nodes.
 - Bounded channels and history buffers to prevent unbounded memory growth under heavy load.
 - Large executor stack is used to support many simulated nodes on desktop targets.
 

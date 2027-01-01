@@ -1,19 +1,21 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-- `src/` houses the Rust desktop app. Core areas: `src/main.rs` (app entry + UI wiring), `src/simulation/` (multi-node simulator + propagation/collision logic), `src/analyzer/` (log parsing + real-time and replay visualization), `src/common/` (scene loading/validation), `src/control/` (Telemetry HUB command client), `src/ui/` (egui panels/state), and `src/time_driver.rs` (virtual time).
+- `src/` houses the Rust desktop app. Core areas: `src/main.rs` (app entry + UI wiring), `src/simulation/` (multi-node simulator + propagation/collision logic), `src/analyzer/` (log parsing + real-time and replay visualization), `src/common/` (scene loading/validation), `src/control/` (Telemetry HUB command client), `src/ui/` (egui panels/state), `src/remote/` (control port and its client), `src/runner.rs` (run loop, recordings), and `src/time_driver.rs` (virtual time).
 - `scenes/` contains JSON scene files (node positions/power, obstacles, radio + path-loss parameters). Newer analyzer/field-test scenes may also include floating-point coordinates, explicit world bounds, real-world meter dimensions, and optional background map images.
 - `docs/` and `docs/images/` contain design notes and screenshots. Spec files in the repo root (e.g., `analyzer_detailed_spec.md`, `control_functions*.md`) describe planned behavior and command semantics.
 - `icons/` stores app icon assets. `target/` is local build output.
 
 ## Build, Test, and Development Commands
 - `cargo run` builds and launches the desktop simulator.
+- `cargo run -- --port 0 --headless` runs it without a window, controlled through a local port (README, "Control from outside").
 - `cargo build` compiles without running.
 - `cargo test` runs unit tests (geometry, time driver, analyzer parsing, radio math, and relay/simulation helpers).
 - `cargo fmt` formats code; `cargo clippy` runs lint checks.
 
 ## Architecture Overview
 - The simulator runs many nodes in one process. Each node has a dedicated task driving shared embedded radio logic via queues, while a central network task computes propagation, interference, collisions, and delivery (mpsc: many node senders, one network receiver, one receiver per node).
+- A run can be repeated from its seed, scene and commands (DEC-694), and `tests/control.rs` checks it. So inside the simulation: no `thread_rng`, no `std::time`, no iteration over a `HashMap`, no reading of the window's state. Commands that act on the network go through `Runner::act`, which records them; looking at something must not change the run.
 - The embedded radio library expects `'static` queues; simulation uses `Box::leak()` on `std` targets so the same radio code can run unchanged in multi-node desktop mode.
 - Radio-module behavior follows the Part VII algorithm design: best-effort blockchain-state propagation (not guaranteed per-message delivery), adaptive relaying with calculated wait times, and strict airtime/duty-cycle pacing.
 - Neighbor discovery is echo-based (`request_echo` / `echo` / `echo_result`), with a bounded connection matrix per node. Link quality is stored on a 0-63 scale and aged out if stale; matrix capacity eviction favors stronger links.

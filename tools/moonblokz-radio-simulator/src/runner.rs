@@ -315,8 +315,11 @@ impl Runner {
     }
 
     /// Stops time or lets it run, because somebody asked for it.
+    ///
+    /// Who stops time during a wait and lets it run again changes nothing: it still
+    /// stands still after the wait. Only `run` while it runs lets it run on.
     fn set_paused(&mut self, paused: bool) {
-        if !paused {
+        if !paused && !clock().is_paused() {
             for wait in &mut self.waits {
                 wait.pause_again = false;
             }

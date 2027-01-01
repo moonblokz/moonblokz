@@ -66,6 +66,7 @@ Owns synthetic multi-node simulation, including:
 - node tasks,
 - the central network task,
 - runtime packet/event data types,
+- the collector: histories, counters and measurements of the run,
 - log capture of in-process radio-library output.
 
 ### `src/analyzer/`
@@ -98,7 +99,15 @@ Owns the full egui front end, including:
 
 ### `src/time_driver.rs`
 
-Owns the custom scaled Embassy time driver used throughout the application.
+Owns the stepped clock behind the Embassy time driver: the present virtual time, who waits for which deadline, speed and pause.
+
+### `src/runner.rs`
+
+Owns the loop of the executor: it polls the tasks, steps the clock, takes the commands of window and port, records and repeats them.
+
+### `src/remote/`
+
+Owns the control of the running program from outside: the commands, the local port and the client (`send`). It has nothing to do with `src/control/`.
 
 ## Dependency and Feature Model
 
@@ -114,7 +123,7 @@ The current `Cargo.toml` shows several important implementation commitments.
 ### Async/runtime stack
 
 - `embassy-sync`
-- `embassy-executor`
+- `embassy-executor`, without its desktop executor (`arch-std`)
 - `embassy-time`
 - `embassy-futures`
 - `embassy-time-driver`
@@ -182,8 +191,10 @@ This allows the application to:
 - emit normal logs,
 - capture the log lines of the running node in memory, each with the node's identifier beside the text,
 - put the identifier, `[<id>]`, in front of each line that is printed,
-- drain them inside the simulation loop,
-- and attach them to the corresponding node history.
+- drain them in the run loop,
+- and attach them to the corresponding node history in the collector.
+
+The log level chosen in the window only decides what is printed and kept. Lines up to Info are always produced, because the connection matrix travels in them.
 
 This is important because the simulator does not rely only on explicit queue events for observability. It also treats log capture as part of runtime introspection.
 
@@ -237,8 +248,7 @@ The network task owns:
 - CAD scheduling,
 - airtime-window evaluation,
 - collision and SINR checks,
-- measurement progress accounting,
-- and UI refresh emission.
+- and the events for the collector and the window.
 
 This separation is important and should remain intact.
 
@@ -260,7 +270,9 @@ The current simulation types define several bounded channels.
 
 ### UI command queue
 
-- capacity: `100`
+- capacity: `100`, shared by the window and the control port
+
+The network task never waits for a node's queue; it keeps up to 1000 entries per node (algorithm C7).
 
 The design implication is clear: the simulator still prefers bounded backpressure and dropped/limited work over unbounded growth.
 
@@ -313,7 +325,7 @@ The current CAD estimate is exactly two symbols.
 
 ### Capture threshold
 
-The collision model uses:
+The collision model (algorithm D10) uses:
 
 - `CAPTURE_THRESHOLD = 6.0 dB`
 
@@ -482,31 +494,25 @@ The map can load an optional background image as an egui texture and render it u
 
 ## Time Driver Engineering Notes
 
-The current `time_driver.rs` is more sophisticated than the article-level description.
+The behaviour is in the algorithm document, Section E.
 
-### Fixed-point scaling
+### Own loop of the executor
 
-Speed is represented with Q32.32 fixed-point math rather than floating point.
+Embassy's desktop executor sleeps when no task has work and does not say so. The clock has to know it, so `runner.rs` drives `embassy_executor::raw::Executor` itself. This needs the only two `unsafe` places of the simulator: the call of `poll` and the exported symbol `__pender`. Miri does not run there: the program needs a window system and a thread per connection, and neither place touches memory.
 
-### Scheduler thread
+For the same reason the feature `std` of `moonblokz-radio-lib` does not choose an executor. A program that uses the library with the simulator device brings its own; the echo device brings Embassy's.
 
-A dedicated scheduler thread handles Embassy wakeups.
+### One lock
 
-### Lock-ordering discipline
+Clock and deadlines are behind one lock. Waking happens without it, because a woken task may ask for the time.
 
-The file explicitly documents a critical lock-ordering rule:
+### Who moves the time
 
-- always acquire `CLOCK` before `SCHED`
+Other threads may set speed and pause, never the present time. Otherwise the time would change under a running task and the run could not be repeated.
 
-This is a real implementation invariant, not only a comment-level preference.
+### Traces
 
-### Test coverage
-
-The time driver has unit tests for:
-
-- continuity across speed changes,
-- inverse mapping correctness,
-- safe handling of past targets.
+`status` returns `trace`, a checksum over every packet sent, received or lost with its time. Equal checksums mean the same run. They are compared within one build only: the sequence of `StdRng` may change with a new version of `rand`.
 
 ## Testing Notes from the Current Codebase
 
@@ -516,7 +522,10 @@ The codebase includes unit tests at least for:
 - geometry,
 - log parsing,
 - time-driver correctness,
-- connection-matrix decoding.
+- connection-matrix decoding,
+- the collector and the rules of the channel.
+
+`tests/control.rs` starts the whole program without a window and controls it through its port: repeatability, recordings, limits and errors of the port, the client.
 
 That means the simulator crate already treats math, parsing, and timing as test-worthy subsystems rather than relying only on manual visual inspection.
 
