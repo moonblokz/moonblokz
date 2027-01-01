@@ -269,7 +269,7 @@ Finished program, 40 seeds each (`reviews/story-12-18-after/channel-before-after
 
 | Rules | 100 nodes: collisions (mean) | to half | to all | Labyrinth: collisions (mean) | to half | to all |
 |---|---|---|---|---|---|---|
-| old | 398 | 17.4 | 96.8 | 553 | 77.4 | 196.1 |
+| old | 398 | 17.4 | 96.8 | 552 | 77.4 | 196.1 |
 | and F1 | 837 | 16.4 | 105.3 | 1449 | 77.0 | 195.8 |
 | and F2 | 641 | 17.0 | 106.3 | 998 | 73.9 | 169.2 |
 | and F3 | 1140 | 16.6 | 99.5 | 1535 | 80.1 | 182.8 |
