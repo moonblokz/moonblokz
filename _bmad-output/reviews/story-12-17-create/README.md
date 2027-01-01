@@ -14,3 +14,9 @@ Throwaway: `probe.py` changes a copy of the simulator and the radio library, `me
 Loads: `one` block; `five` blocks from five nodes, 5 s apart; `round`, one block that 40 nodes support. In the lists of losses the number is the message type (5 part request, 6 block, 9 support, 15 a question or an answer without a message).
 
 Limits: the receive packet queue and the queue of receive states were not limited. The five-block load is heavier than any expected traffic. 14 000 ms stands for a BLS check and is an assumption for blocks and supports alike. Losses in the incoming queue count every copy, also of a support the node already has.
+
+## `stack/`: static memory and stack of the radio
+
+Whole node, linked with the radio in a throwaway copy (`../story-11-8-radio/radio_patch.py`; since 12.16 its two calls that build a message also need an `unwrap_or_else`). `schnorr`, with records. `cut.py` makes the two changes to the code, `drive.py` builds and measures, `again.py` reads the stack again with the corrected tool (`stack_radio.diff`). They expect the copies side by side in a folder named `scratchpad`.
+
+`results.txt`: `node` is today's code, `inplace` the patch of Story 11.8, `A` separate functions, `B` the `const` value, `z` or `3` the level; `L1`, `L2`, `Ls`, `o3lib` only the library at that level; `D2o3` is `o3lib` with the sizes of D2. Not run on a board.

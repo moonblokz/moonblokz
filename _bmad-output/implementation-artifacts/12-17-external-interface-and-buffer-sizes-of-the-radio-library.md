@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D9 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-699, O-065.
+> D1 to D10 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-699, O-065.
 
 ## Story
 
@@ -31,7 +31,32 @@ Sizes of the types, read from a build for `thumbv6m-none-eabi`. `RadioMessage` h
 | fragments | 4 800 | 7 200 | 12 000 | 7 200 |
 | **together** | **31 996** | **59 952** | **139 012** | **about 32 560** |
 
-D2 saves about 27 390 B against medium; the goal of DEC-678 is about 28 KB.
+D2 saves about 27 390 B against medium; the goal of DEC-678 is about 28 KB. A linked build with these sizes has 27 360 B less static RAM.
+
+### Static memory and stack
+
+Static is everything that lasts: the queues (30 488 B with medium), the state of the receive task (29 976 B, with the relay manager and the fragments in it), of the send task (2 296 B) and of the SX1262 task (1 544 B); together 64 304 B. The stack is work space. All tasks of Core 1 share it, so the deepest one counts, not the sum.
+
+Linked builds of the whole node, `schnorr` with records, 2027-01-01 (`stack/` beside the other measurements). Worst case in bytes, from the disassembly, the logger included:
+
+| Variant | receive task | send task | task of the application (throwaway) | flash |
+|---|---|---|---|---|
+| today: everything with `opt-level = "z"` | **66 440** | 11 392 | 15 288 | 313 132 |
+| relay manager in place, with `unsafe` (patch of Story 11.8) | 33 592 | 11 392 | 15 288 | 313 260 |
+| relay manager from a `const` value, filled in its place, no `unsafe` | 33 592 | 11 392 | 15 288 | 335 404 |
+| the same, and each branch of the loop a function of its own | 27 888 | 11 392 | 15 288 | 335 040 |
+| only the radio library with `opt-level = "s"` | 26 448 | 9 320 | 15 240 | 319 596 |
+| only the radio library with `opt-level = 1` | 26 984 | 7 232 | 15 544 | 337 076 |
+| **only the radio library with `opt-level = 2`** | **16 648** | **9 080** | **13 208** | **338 628** |
+| only the radio library with `opt-level = 3` | 16 688 | 9 088 | 13 208 | 344 036 |
+| `3`, `const` value and separate functions | 18 648 | 9 088 | 13 208 | 367 972 |
+
+- **The optimisation level matters more than the code.** At `z` the compiler keeps copies of whole messages and of the relay manager; at `2` most of them disappear. The two changes to the code bring nothing on top of that.
+- **The copy of the relay manager is made once, at the start, but its room is taken on every run**, because it belongs to the same function.
+- **The buffer sizes hardly change the stack** at this level (16 640 B with D2 and `3`).
+- **The next one is the application.** Its throwaway task needs 13 208 B. Bringing the receive task below that frees nothing unless Story 12.6 keeps its own task small.
+- **The number in DEC-678 and in `footprint.py` is out of date:** 26 504 B for the task built in place is 33 592 B today.
+- **`stack_depth.py` loses the logger at these levels**, because the library then calls it through a register. Without the correction used here it reports 14 176 instead of 16 688 B at `3`.
 
 ### What small buffers do to the network
 
@@ -73,7 +98,7 @@ Below 30 s the requests become a load of their own when several blocks are under
 - **Messages are taken out before there is room for them.** `rx_handler` calls `process_timed_tasks` and only then `try_send`. With `small` and matrix 30 a support round loses 236 supports and 10 blocks per run this way; with rule D3 it is 4 supports, and the wait pool loses 10.
 - **A caller loses its message when a queue is full.** `send_message` and `report_message_processing_status` take it by value and return only `ChannelFull`.
 - **A question can cost a message.** `CheckIfAlreadyHaveMessage` shares the incoming queue. A lost question costs only reception; a lost message is a whole block.
-- **The relay manager is built on the stack** (`RelayManager::with`, `WaitPool::with`): 64 352 B, in place 26 504 B. Core 1 has 8 192 B today. The in-place patch of Story 11.8 uses `unsafe`; the library forbids it.
+- **The relay manager is built on the stack** (`RelayManager::with`, `WaitPool::with`) and copied. Core 1 has 8 192 B of stack today.
 - **A block request of more than 12 bytes is misread.** `payload_checksum` of `RadioPacket` lists `RequestFullBlock` and reads bytes 9 to 12. Today the message has 9 bytes, so it returns `None`. With a hash in it, its first four bytes would count as a checksum. To check in `RadioMessage` too.
 
 ### Outside inputs (DEC-621)
@@ -140,13 +165,24 @@ Below 30 s the requests become a load of their own when several blocks are under
 
 **Recommended (b).** Built in 12.8; here only the form is settled.
 
+**D10: The stack of the receive task.**
+- (a) The firmware builds the radio library with `opt-level = 2`, the rest stays at `z`: 16 648 B, about 25 KB more flash. One entry in the `Cargo.toml` of the firmware, no change of the library. It relies on the compiler: a new version can bring the copies back, so the footprint gate has to measure it. Another firmware that uses the library needs the same entry.
+- (b) Change the code, stay at `z`: `const` value and separate functions, 27 888 B, about 22 KB more flash. Better protected against the compiler, but 11 KB more stack.
+- (c) Both: 2 KB more stack than `opt-level` alone (measured at `3`), and more flash.
+
+**Recommended (a).** With the reserve of 25 % Core 1 then needs about 20 800 B, where `footprint.py` counts 33 130 B today: about 12 300 B less. (b) is the way back if a compiler breaks (a).
+
 **Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average. None of the three was measured on its own.
 
 ## Acceptance Criteria
 
 Written for the recommendations; T0 adapts them.
 
-**AC1: Stack.** The state of the receive task is built in place, without `unsafe`, also without a copy inside `WaitPool`. Shown in a linked build for the node as in Story 11.8: at most 26 504 B, and less with the sizes of D2.
+**AC1: Stack.**
+1. The firmware builds the radio library as ratified in D10. In a linked build for the node no task of the library needs more than 17 000 B, the logger included.
+2. `stack_depth.py` follows the logger in the radio library at this level too; seen to fail without the correction (DEC-679).
+3. The footprint gate fails if the stack of the radio grows beyond what is counted.
+4. The library stays without `unsafe`. Its `README.md` names the setting for other firmware.
 
 **AC2: Sizes.**
 1. `memory-config-medium` as in D2. The sum of the buffers, read from the build, is in this file.
@@ -167,7 +203,7 @@ Written for the recommendations; T0 adapts them.
 
 **AC7: Shown in the simulator.** The finished program with `medium` against `main`, same seeds, at least 60 each: one block, five blocks and a support round with 100 nodes, one block in the labyrinth. Blocks reach all nodes at least as often as before. Losses per buffer are listed. What differs from the tables above is explained. The simulator can be built with `medium`.
 
-**AC8: Budget.** `footprint.py`: both radio rows from a new linked build, the note of DEC-681 removed. With the new margins `MAX_NODES` of `bls-min-pk` (500) is put to the Project Lead again (DEC-678).
+**AC8: Budget.** `footprint.py`: both radio rows from a new linked build, under all three schemes, the outdated 26 504 B and the note of DEC-681 removed. The flash still fits with the BLS schemes. With the new margins `MAX_NODES` of `bls-min-pk` (500) is put to the Project Lead again (DEC-678).
 
 **AC9: Knowledge base.** The places listed in the Dev Notes, in the same pull request.
 
@@ -187,8 +223,8 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D1 to D9, rows in the decision register; criteria adapted
-- [ ] **T1** Relay manager in place (AC1). First, a commit of its own: no change of behaviour, the trace of 20 seeds stays identical
+- [ ] **T0** Ratification of D1 to D10, rows in the decision register; criteria adapted
+- [ ] **T1** Stack (AC1). First, a commit of its own: the optimisation level, then `stack_depth.py`, then a linked build. Only if 17 000 B are not reached: D10 (b), with the trace of 20 seeds unchanged
 - [ ] **T2** Full queues (AC3)
 - [ ] **T3** Missing packets (AC4), with the default of ID 18
 - [ ] **T4** Block request (AC5)
@@ -211,7 +247,8 @@ Written for the recommendations; T0 adapts them.
 - `messages/radio_message.rs`, `messages/radio_packet.rs`: block request, `payload_checksum`, comparison of messages
 
 **Hints**
-- In place without `unsafe`: a `StaticCell` (crate `static_cell`, not a dependency of the library yet) filled through a `const` constructor, then the values that are not constant set through the reference. Check on the built program that no copy on the stack remains.
+- For D10 (b): `stack/cut.py` beside the measurements shows both changes. The generators cannot be built in a `const`, so they are an `Option` there.
+- The stack numbers come from the disassembly, not from a board. The first run with the radio on a board is in 12.6; compare there.
 - The probe polls every 200 ms (relay) and 5 ms (packets) while a queue is full. That is for measuring only; AC3.5 wants a wake-up by the queue.
 - The reading of `payload_checksum` above is a trap for AC5.
 
