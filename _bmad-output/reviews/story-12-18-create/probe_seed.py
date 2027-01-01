@@ -3,7 +3,7 @@
 Patches a throwaway COPY of the repository (never the repository itself):
     probe_seed.py <copy>      the copy holds crates/moonblokz-radio-lib and tools/moonblokz-radio-simulator
     cd <copy>/tools/moonblokz-radio-simulator && cargo build --release
-Run: PROBE_SCENE=<scene> PROBE_SEED=<n> PROBE_NODE=<id> PROBE_TRACE=<file> [PROBE_CLOCK=stepped] [PROBE_PACED=1] [PROBE_FULL_AIRTIME=1] [PROBE_CAPTURE_LATER=1]
+Run: PROBE_SCENE=<scene> PROBE_SEED=<n> PROBE_NODE=<id> PROBE_TRACE=<file> [PROBE_CLOCK=stepped] [PROBE_PACED=1] [PROBE_FULL_AIRTIME=1] [PROBE_CAPTURE_LATER=1] [PROBE_LOCK=1]
      [PROBE_UNTIL=<virtual seconds>] target/release/moonblokz-radio-simulator
 """
 import sys
@@ -46,6 +46,11 @@ patch(SIM + 'src/simulation/network.rs',
       # the rule as its comment says it: the LATER packet is the stronger one
       ('packet_rssi - other_packet.rssi > CAPTURE_THRESHOLD',
        '(if crate::probe::capture_later() { other_packet.rssi - packet_rssi } else { packet_rssi - other_packet.rssi }) > CAPTURE_THRESHOLD', 1),
+      # the earlier packet holds the receiver if it can be received, unless the later one is much stronger
+      ('if other_start < packet_start && other_packet.rssi > snr_limit {',
+       'if other_start < packet_start && (if crate::probe::lock() {\n'
+       '                other_packet.rssi - scene.path_loss_parameters.noise_floor > snr_limit && packet_rssi - other_packet.rssi <= CAPTURE_THRESHOLD\n'
+       '            } else { other_packet.rssi > snr_limit }) {', 1),
       ('    // Find target receivers within range and not occluded\n',
        '    crate::probe::sent(node_id, packet.message_type());\n', 1))
 
@@ -95,6 +100,7 @@ fn env(name: &str) -> Option<String> { std::env::var(name).ok() }
 pub fn stepped() -> bool { static V: LazyLock<bool> = LazyLock::new(|| env("PROBE_CLOCK").as_deref() == Some("stepped")); *V }
 pub fn paced() -> bool { static V: LazyLock<bool> = LazyLock::new(|| env("PROBE_PACED").is_some()); *V }
 pub fn capture_later() -> bool { static V: LazyLock<bool> = LazyLock::new(|| env("PROBE_CAPTURE_LATER").is_some()); *V }
+pub fn lock() -> bool { static V: LazyLock<bool> = LazyLock::new(|| env("PROBE_LOCK").is_some()); *V }
 pub fn full_airtime() -> bool { static V: LazyLock<bool> = LazyLock::new(|| env("PROBE_FULL_AIRTIME").is_some()); *V }
 
 static RNG: LazyLock<Mutex<StdRng>> = LazyLock::new(|| Mutex::new(StdRng::seed_from_u64(env("PROBE_SEED").unwrap().parse().unwrap())));

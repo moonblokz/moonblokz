@@ -1,0 +1,9 @@
+# Effect of F1, F2, F3 (probe_seed.py, stepped clock, seeds 1 to 40, until 400 s): smallest/mean/largest
+100_random_nodes today   runs 40 reached 92/98/99 of 99, all in 27; s to half 9/18/37 (40 runs, median 16.7); sent 1790/1883/1982 received 19972/21070/22141 collided 191/397/607
+100_random_nodes F1      runs 40 reached 93/99/99 of 99, all in 32; s to half 10/15/27 (40 runs, median 14.3); sent 1803/1890/1955 received 19725/20802/22000 collided 528/864/1221
+100_random_nodes F1F2    runs 40 reached 93/98/99 of 99, all in 33; s to half 10/17/30 (40 runs, median 16.1); sent 1811/1887/1995 received 19823/20939/22204 collided 410/653/936
+100_random_nodes F1F2F3  runs 40 reached 96/98/99 of 99, all in 28; s to half 9/19/94 (40 runs, median 16.8); sent 1779/1884/1981 received 19562/20543/21604 collided 555/1075/1480
+labyrinth        today   runs 40 reached 89/242/279 of 299, all in 0; s to half 26/39/99 (40 runs, median 38.3); sent 5031/5468/5621 received 63007/68807/70797 collided 302/484/655
+labyrinth        F1      runs 40 reached 79/224/260 of 299, all in 0; s to half 27/39/102 (40 runs, median 36.5); sent 4976/5454/5548 received 61952/67933/69173 collided 786/1252/1553
+labyrinth        F1F2    runs 40 reached 25/213/281 of 299, all in 0; s to half 26/45/110 (39 runs, median 39.6); sent 4882/5410/5587 received 61046/67770/69917 collided 588/851/1026
+labyrinth        F1F2F3  runs 40 reached 80/226/286 of 299, all in 0; s to half 23/41/101 (40 runs, median 39.6); sent 4975/5444/5577 received 61657/67649/69507 collided 935/1385/1657

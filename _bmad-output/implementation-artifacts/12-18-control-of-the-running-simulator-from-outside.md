@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 (DEC-694) and D4 (DEC-693) are ratified, Project Lead, 2027-01-01. D2 and D3 wait for the Project Lead; the dev-story does not start before they are ratified. Next free: DEC-695, O-065.
+> D1 (DEC-694), D2 (DEC-695) and D4 (DEC-693) are ratified, Project Lead, 2027-01-01. D3 waits for the Project Lead; the dev-story does not start before it is ratified. Next free: DEC-696, O-065.
 
 ## Story
 
@@ -35,7 +35,7 @@ Three things had to change besides the seed:
 |---|---|---|---|
 | F1 | A packet is evaluated, and delivered, before its airtime is over. Any event of any node triggers the evaluation of the first open packet of **every** node; its end is not checked. The knowledge base says otherwise (simulator algorithm D7) | `network.rs` `find_next_packet_to_process` | 34 % of all packets, on average 84 ms early, at most 168 ms. Packets that start in the missing time do not count as interference: 397 collisions instead of 864 (mean of 40 seeds) |
 | F2 | The capture rule destroys a packet that is more than 6 dB **stronger** than a later one. By its purpose it is the other way round: a later packet that is much stronger takes the receiver. Code and knowledge base (D10) agree with each other | `network.rs` `process_packet_reception` | with F1 corrected: 864 collisions, with the rule turned round 653 |
-| F3 | The rule for an earlier packet compares its signal strength in dBm (about −60 to −120) with the SNR limit in dB (−7.5 at SF7). From reading: only the node's own transmission can fulfil it. A receiver locked to one packet still receives the next | same function; D10 | not measured |
+| F3 | The rule for an earlier packet compares its signal strength in dBm (about −60 to −120) with the SNR limit in dB (−7.5 at SF7). From reading: only the node's own transmission can fulfil it. A receiver locked to one packet still receives the next | same function; D10 | with F1 and F2 corrected: 653 collisions, with F3 too 1075 |
 
 Effect on the spreading of one block, 40 seeds each (smallest, mean, largest):
 
@@ -44,6 +44,9 @@ Effect on the spreading of one block, 40 seeds each (smallest, mean, largest):
 | as today, stepped clock | 92, 98, 99 | 27 | 9, 18, 37 | 191, 397, 607 |
 | F1 corrected | 93, 99, 99 | 32 | 10, 15, 27 | 528, 864, 1221 |
 | F1 and F2 corrected | 93, 98, 99 | 33 | 10, 17, 30 | 410, 653, 936 |
+| F1, F2 and F3 corrected | 96, 98, 99 | 28 | 9, 19, 94 | 555, 1075, 1480 |
+
+The same for the scene `labyrinth` is in `channel.txt` beside the probe.
 
 All measurements of Story 12.16 were made with these faults. Its comparison used the same simulator on both sides; its absolute numbers do not hold.
 
@@ -91,14 +94,14 @@ Other consequences:
 - (a) It runs from the start. A command lands at whatever virtual time has been reached: at full speed, seconds of virtual time pass between two commands, and a script cannot be repeated.
 - (b) It stands still after loading. `wait` lets it run until its condition is met and stops it there; `run` and `pause` do it by hand. With the window time runs from the start, as today, and `pause` is available too.
 
-Recommended: **(b)**. Without it D1 (c) repeats nothing that is controlled from outside.
+**RATIFIED (b), and `load` can ask for a start with time standing still in the window too** — Project Lead, 2027-01-01 → DEC-695. Without (b) a new script meets a different state in each run; without the addition the same holds for a script that drives the window.
 
 **D3: The faults of the channel.** F1 contradicts the knowledge base and is corrected in any case (AC6). Open are the two rules F2 and F3, which are documented as they are.
 - (a) Both in this story: a later packet destroys an earlier one if it is more than 6 dB stronger; an earlier packet that can be received (its strength over the noise floor above the SNR limit) destroys a later one, unless the later one is more than 6 dB stronger.
 - (b) Only F1 here; F2 and F3 go to `deferred-work.md` with owner 12.11.
 - (c) Only F1 and F2.
 
-Recommended: **(a)**, as a commit of its own. Story 12.17 chooses buffer sizes by what this channel loses. The effect of F3 is not measured yet; the dev-story measures it and reports before the commit if half of the nodes are reached more than a quarter later or earlier than with F1 and F2.
+Recommended: **(a)**, as a commit of its own. Story 12.17 chooses buffer sizes by what this channel loses. F3 raises the collisions by two thirds and hardly changes the spreading: median to half of the nodes 16.1 s without it, 16.8 s with it.
 
 **D4: The analyzer modes.**
 - (a) Not controlled from outside. The port answers with an error while one of them is active.
@@ -109,7 +112,7 @@ Recommended: **(a)**, as a commit of its own. Story 12.17 chooses buffer sizes b
 
 ## Acceptance Criteria
 
-Written for D1 and D4 as ratified and the recommended options of D2 and D3; adapted if the Project Lead decides otherwise.
+Written for D1, D2 and D4 as ratified and the recommended option of D3; adapted if the Project Lead decides otherwise.
 
 **AC1: Start.**
 1. `--port <n>` opens the control port; without it nothing listens. `--headless` starts without a window and needs `--port`. `--seed <n>` sets the seed. An unknown option or a port in use ends the program with a message and an exit code other than 0.
@@ -160,7 +163,7 @@ Written for D1 and D4 as ratified and the recommended options of D2 and D3; adap
 | Command | Fields | Answer |
 |---|---|---|
 | `status` | | version, seed, scene, mode, paused, speed, virtual time, number of nodes, counters |
-| `load` | `scene` | number of nodes, once the nodes have started |
+| `load` | `scene`, optional `paused` (default: true without a window, false with it) | number of nodes, once the nodes have started |
 | `speed` | `percent` (1 to 1000) or `"max"` | the speed |
 | `pause`, `run` | | virtual time |
 | `measure` | `node`, optional `id` | `id` |
@@ -196,7 +199,7 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D2 and D3 (D1, D4 done: DEC-694, DEC-693), rows in the decision register; adapt the criteria
+- [ ] **T0** Ratification of D3 (D1, D2, D4 done: DEC-694, DEC-695, DEC-693), row in the decision register; adapt the criteria
 - [ ] **T1** Clock and order (AC5, D1). A commit of its own
   - [ ] `time_driver.rs`: `now`, `schedule_wake`, step; own loop with `raw::Executor` and pender
   - [ ] `moonblokz-radio-lib`: `arch-std` and `executor-thread` out of `std`, into the dev-dependencies (`test_support.rs` uses the executor); check both examples and `check.sh library`
@@ -241,7 +244,7 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 - Buffer sizes and the radio's interface (12.17).
 - `reset_to_mode_selector` leaves the old simulation running; seen while reading, goes to `deferred-work.md`, owner 12.11.
 
-**From Story 12.16.** Its throwaway start (`headless.py`) measures from nodes 1, 7 and 42. The scene it names, `100_random_nodes`, has the nodes 6000 to 6099, so the recorded files alone do not reproduce its runs. AC8 therefore looks for slow runs by seed instead of repeating that one. In the 40 seeds of the probe the slowest took 37 s to half of the nodes, not 92 s.
+**From Story 12.16.** Its throwaway start (`headless.py`) measures from nodes 1, 7 and 42. The scene it names, `100_random_nodes`, has the nodes 6000 to 6099, so the recorded files alone do not reproduce its runs. AC8 therefore looks for slow runs by seed instead of repeating that one. With all three faults corrected one of 40 seeds of the probe took 94 s to half of the nodes (`channel.txt`), so a run as slow as that one can be repeated. Whether the cause is the same is open.
 
 **Knowledge-base scope.** The operating model has no row for 12.18.
 
