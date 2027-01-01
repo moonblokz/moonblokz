@@ -230,9 +230,12 @@ async fn tx_scheduler(
         )
         .await
         {
-            // A reply of which no packet exists: nothing to send and nothing to wait for
-            Either::First(message) if message.get_packet_count() == 0 => {}
             Either::First(message) => {
+                // A reply of which no packet exists: nothing to send and nothing to wait for.
+                // (As a guard of the arm this would keep a second copy of the message.)
+                if message.get_packet_count() == 0 {
+                    continue;
+                }
                 // Drawn once per message and added to every wait, also to none: nodes that
                 // answer the same event would otherwise start at the same moment
                 let random_delay =

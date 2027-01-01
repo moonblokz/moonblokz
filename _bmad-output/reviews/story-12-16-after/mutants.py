@@ -34,7 +34,7 @@ M=[
 ('D2 delay only while waiting','tx_scheduler.rs','.wait(max(earliest, rx_hold.until) + random_delay)','.wait(if max(earliest, rx_hold.until) > Instant::now() { max(earliest, rx_hold.until) + random_delay } else { Instant::now() })'),
 ('S5 states read after sending','tx_scheduler.rs','            while !rx_hold.wait(next_packet).await {}','            let _ = &rx_hold;\n            Timer::at(next_packet).await;'),
 ('D2 end of a reception restarts the delay','tx_scheduler.rs','min(rx_state_delay_timeout, Instant::now())','Instant::now()'),
-('empty message costs a pause','tx_scheduler.rs','if message.get_packet_count() == 0 => {}','if false => {}'),
+('empty message costs a pause','tx_scheduler.rs','if message.get_packet_count() == 0 {','if false {'),
 ('D4 highest counter counts','rx_handler.rs','requests = requests.min(other.requests);','requests = requests.max(other.requests);'),
 ('D4 no turns','rx_handler.rs','.min_by_key(|&(_, requests, newest)| (requests, newest))','.min_by_key(|&(_, _, newest)| newest)'),
 ('D4 transaction uses up the turn','rx_handler.rs','        self.give_up_exhausted(MessageType::AddBlock, interval);\n','        self.give_up_exhausted(MessageType::AddBlock, interval);\n        if self.items.iter().flatten().any(|i| i.packet.message_type() == MessageType::AddTransaction as u8) { return None; }\n'),
