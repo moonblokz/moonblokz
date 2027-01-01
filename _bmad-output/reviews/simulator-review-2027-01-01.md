@@ -1,8 +1,8 @@
 # Code review of the radio simulator, 2027-01-01
 
-Whole folder `tools/moonblokz-radio-simulator` at da330c4, one reviewer (`/code-review high`). Each finding was then checked against the code by reading; "measured" and "not seen" refer to the probe of Story 12.18. No code changed. The last column is a proposal; the Project Lead has not decided it.
+Whole folder `tools/moonblokz-radio-simulator` at da330c4, one reviewer (`/code-review high`). Each finding was then checked against the code by reading; "measured" and "not seen" refer to the probe of Story 12.18. No code changed. The Project Lead accepted the last column on 2027-01-01; those not in 12.18 stand in `deferred-work.md`.
 
-| | Finding | Where | Checked | Proposed owner |
+| | Finding | Where | Checked | Owner |
 |---|---|---|---|---|
 | 1 | A packet is evaluated before its airtime is over | `network.rs` `find_next_packet_to_process` | measured: 34 % of packets | 12.18 (F1) |
 | 2 | The capture rule destroys the stronger packet | `network.rs` `process_packet_reception` | measured | 12.18 (F2, D3) |
@@ -10,7 +10,7 @@ Whole folder `tools/moonblokz-radio-simulator` at da330c4, one reviewer (`/code-
 | 4 | A CAD response that finds the node's queue full is lost; the node then never sends again | `network.rs` `process_cad_requests` | read; not seen in 80 runs (two scenes, 40 seeds) | 12.18 |
 | 5 | Scenes of 1001 to 10 000 nodes are accepted, but only 1000 nodes can start; the network task later stands still | `validate_scene`, `initialize_nodes` | read | 12.18 |
 | 6 | Network task and node can wait for each other's full queue for ever | `network.rs`, three `send().await` to a node | read; not seen in the same 80 runs | 12.18 |
-| 7 | Replay drops the waiting event when a command arrives; the specification wants the inner loop to go on | `analyzer/task.rs` | read | Epic 16 |
+| 7 | Replay drops the waiting event when a command arrives; the specification wants the inner loop to go on | `analyzer/task.rs` | read | 12.18 |
 | 8 | Replay subtracts real time from scaled time | `analyzer/task.rs` | read | 12.18 (D1 changes the clock) |
 | 9 | Live log: a half-written line is taken as a whole one | `log_loader.rs` `next_line` | read | Epic 16 |
 | 10 | One byte that is not UTF-8 ends the replay as if the file were finished | `log_loader.rs` `next_line` | read | Epic 16 |

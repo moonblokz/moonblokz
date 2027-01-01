@@ -1,8 +1,8 @@
 # Story 12.18: Control of the Running Simulator from Outside
 
-Status: ready-for-dev
+Status: in-progress
 
-> D1 (DEC-694), D2 (DEC-695) and D4 (DEC-693) are ratified, Project Lead, 2027-01-01. D3 waits for the Project Lead; the dev-story does not start before it is ratified. Next free: DEC-696, O-065.
+> D1 to D4 are ratified (DEC-694, 695, 696, 693), Project Lead, 2027-01-01. Next free: DEC-697, O-065.
 
 ## Story
 
@@ -101,7 +101,7 @@ Other consequences:
 - (b) Only F1 here; F2 and F3 go to `deferred-work.md` with owner 12.11.
 - (c) Only F1 and F2.
 
-Recommended: **(a)**, as a commit of its own. Story 12.17 chooses buffer sizes by what this channel loses. F3 raises the collisions by two thirds and hardly changes the spreading: median to half of the nodes 16.1 s without it, 16.8 s with it.
+**RATIFIED (a)** — Project Lead, 2027-01-01 → DEC-696. Built as a commit of its own. Story 12.17 chooses buffer sizes by what this channel loses. F3 raises the collisions by two thirds and hardly changes the spreading: median to half of the nodes 16.1 s without it, 16.8 s with it.
 
 **D4: The analyzer modes.**
 - (a) Not controlled from outside. The port answers with an error while one of them is active.
@@ -112,7 +112,6 @@ Recommended: **(a)**, as a commit of its own. Story 12.17 chooses buffer sizes b
 
 ## Acceptance Criteria
 
-Written for D1, D2 and D4 as ratified and the recommended option of D3; adapted if the Project Lead decides otherwise.
 
 **AC1: Start.**
 1. `--port <n>` opens the control port; without it nothing listens. `--headless` starts without a window and needs `--port`. `--seed <n>` sets the seed. An unknown option or a port in use ends the program with a message and an exit code other than 0.
@@ -151,6 +150,8 @@ Written for D1, D2 and D4 as ratified and the recommended option of D3; adapted 
 1. No packet is evaluated before the end of its airtime, and packets that start in the meantime count as interference (F1).
 2. The rules F2 and F3 as ratified.
 3. Before and after for 40 seeds, as in the table above, in this file. The knowledge base says from which date on measurements can be compared.
+
+**AC6b: Findings of the code review of 2027-01-01** (`reviews/simulator-review-2027-01-01.md`; the Project Lead accepted the owners). Corrected here, each with a test where one is possible: 1 to 8, 13, 14, 18 to 22, 26. The others stand in `deferred-work.md` with their owner.
 
 **AC7: Client.** `moonblokz-radio-simulator send [--port <n>] '<command>' …` sends the commands one after the other and prints the answers. Exit code 0 only if every answer is `ok`; 2 if a `wait` ended by its time limit.
 
@@ -199,7 +200,7 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D3 (D1, D2, D4 done: DEC-694, DEC-695, DEC-693), row in the decision register; adapt the criteria
+- [x] **T0** Ratification of D1 to D4, rows in the decision register; criteria adapted
 - [ ] **T1** Clock and order (AC5, D1). A commit of its own
   - [ ] `time_driver.rs`: `now`, `schedule_wake`, step; own loop with `raw::Executor` and pender
   - [ ] `moonblokz-radio-lib`: `arch-std` and `executor-thread` out of `std`, into the dev-dependencies (`test_support.rs` uses the executor); check both examples and `check.sh library`

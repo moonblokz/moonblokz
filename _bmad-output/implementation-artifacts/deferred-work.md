@@ -1280,3 +1280,10 @@ DEC-119; DEC-402 (Epic 7 retro) deferred the file-wide "Owner: none" triage to t
 - **[Owner: 12.12, needs the board] `send_packet` has no time limit.** If the chip never reports the end of a transmission, the radio task waits for good. The channel check has a limit because that did happen there. From reading.
 - **[Owner: 12.12, decided: DEC-691] The pause after a busy channel is short for a full packet.** The pause is 300 to 499 ms, a full packet takes 350 ms (board, SF7, 125 kHz). The device will finish a packet that has already begun, once; needs the chip's signal for the start of a packet and a second board.
 - **[Owner: 12.17] Each heard copy puts off a waiting relay, for blocks and transactions.** Accepted as built (Project Lead, 2027-01-01). To measure in the simulator: drawing the time again only when the copy reached a node that was not reached before.
+
+## From the code review of the whole simulator (2027-01-01)
+
+Details in `_bmad-output/reviews/simulator-review-2027-01-01.md`, by number; the rest of the findings belongs to Story 12.18. Owners accepted by the Project Lead, 2027-01-01.
+
+- **[Owner: Epic 16, with the analysis] Faults of the analyzer.** A half-written line of a live log is taken as a whole one (9); one byte that is not UTF-8 ends a replay as if the file were finished (10); a long timestamp followed by `:[LEVEL]` is not recognised (11); sending a command stops the analyzer for up to 30 s and a failure shows only in the log (12); measurement events are lost when the window does not draw (19, analyzer part); live distribution times contain the delay of the telemetry (23); a measurement can be started without a connection to the hub (24).
+- **[Owner: chore-simulator-scenes-and-inspector] Scenes and window.** The radius of a circle is in metres but compared with world units (15); a world without extent, a width or height that is not positive and a negative radius are accepted, and the window can hang (16); correct rectangles are refused in latitude/longitude scenes (17); the inspector can go on showing the node selected before (25); the minimal scene of the README does not load (27).
