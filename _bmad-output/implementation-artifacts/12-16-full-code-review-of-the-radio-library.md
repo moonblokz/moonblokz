@@ -91,7 +91,7 @@ Nothing the radio receives is signed at this level. Anyone in range can send eve
 - (b) The code stays, the documentation is corrected.
 
 **D3: Listening while the channel is busy.** The packet that keeps the channel busy may be one the node needs, and it is not received.
-- (a) **Recommended.** The device receives during the pause, and a received packet goes to the queue as usual. Needs a run on two boards.
+- (a) **Recommended.** The device receives during the pause, and a received packet goes to the queue as usual. Showing it on hardware needs two boards; there is one (see Dev Notes).
 - (b) The behavior stays and is recorded as a known residual, to be decided with 12.12.
 
 **D4: An end for the requests of missing parts.**
@@ -126,7 +126,7 @@ Nothing the radio receives is signed at this level. Anyone in range can send eve
 4. The message a packet belongs to is never evicted for that packet.
 5. A request for the whole block, or for other parts, extends a waiting partial reply.
 
-**AC4: The ratified decisions D1 to D4 are built,** each with a test. If D3 (a) is ratified, two boards show that a packet sent during the pause is received.
+**AC4: The ratified decisions D1 to D4 are built,** each with a test. If D3 (a) is ratified, two boards show that a packet sent during the pause is received; without a second board this item stays open, with an owner in `deferred-work.md`.
 
 **AC5: Lints and tests in every form the crate is used in.**
 1. Clippy with `-D warnings` is clean for echo, simulator, `connection-matrix-logging` and SX1262 on `thumbv6m`. An `allow` stands at the item, with its reason.
@@ -175,7 +175,7 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 - [ ] **T5** Matrix: F2, F3, F4, and S7, S8 if confirmed (AC3)
 - [ ] **T6** Wait pool and relaying: F5, F9, F12 (AC3, D1)
 - [ ] **T7** Missing parts and scheduler: F8, S4 to S6 (D2, D4)
-- [ ] **T8** Device: S1, S3, D3; run on two boards (AC4)
+- [ ] **T8** Device: S1, S3, D3; run on two boards, if a second one is there (AC4)
 - [ ] **T9** Repeat the measurements of T1 and compare (AC6, AC7)
 - [ ] **T10** Knowledge base; search for old wording (DEC-624): "contains `unsafe`", "No clippy for the radio library", "7 lints", "2000 B"; close 593, 625, 1018 and the first half of 1024 in `deferred-work.md` (AC8, AC9)
 - [ ] **T11** Effect of the decisions (DEC-680), test ledger, `story-12-16-review.gates.log`, code review with three reviewers, review page
@@ -200,7 +200,7 @@ The receive task needs an Embassy executor in tests: `embassy_futures::block_on`
 
 **Users of the crate:** the simulator and the two examples. The firmware does not link it yet.
 
-**Test boards.** They hold a chain in the old format, and DEC-321 changed the format. The Project Lead has agreed to erase them. Look at the content before erasing; T8's radio example overwrites the node firmware.
+**Test board.** There is one. It was erased on 2027-01-01 and holds no firmware. One board can show that the device starts, sends and runs CAD; receiving needs a second sender.
 
 **Knowledge-base scope.** The operating model has no row for 12.16. The three radio documents and the root `AGENTS.md` change; the configuration specification only with D5 (c).
 

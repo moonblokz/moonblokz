@@ -59,4 +59,4 @@ Code review 2026-12-30: Blind Hunter (diff only), Edge Case Hunter (with the rep
 
 Dismissed (3): the text of DEC-321 speaks of a chore to come (a dated decision; its status says built); no test covered a store with an old block (taken into P1); the tests do not compile for the 65536 B tier (known, O-038).
 
-**Open, Project Lead:** erase the boards that hold a test chain.
+**Closed 2027-01-01:** the only test board is erased (its whole 2 MB flash overwritten with 0xFF; not read back).
