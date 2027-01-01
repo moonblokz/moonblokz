@@ -678,7 +678,7 @@ fn is_destroyed_by(
     if other_start < start {
         other_rssi > snr_limit
     } else {
-        rssi - other_rssi > CAPTURE_THRESHOLD
+        other_rssi - rssi > CAPTURE_THRESHOLD
     }
 }
 
