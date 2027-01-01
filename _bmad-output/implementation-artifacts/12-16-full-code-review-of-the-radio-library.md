@@ -1,6 +1,6 @@
 # Story 12.16: Full Code Review of the Radio Library
 
-Status: review
+Status: done
 
 > D1 to D5 are ratified (DEC-686 to DEC-690, Project Lead, 2027-01-01). Next free: DEC-691, O-065.
 
@@ -349,3 +349,4 @@ Fewer collisions come from D2: echo answers are planned in whole seconds, so sev
 
 - 2027-01-01: dev-story: corrections, tests, gates, knowledge base.
 - 2027-01-01: three reviewers, corrections, board run, all gates, review page. Status: review.
+- 2027-01-01: the Project Lead read the review page and accepted every item of "Algorithmic changes nobody decided" as built. Status: done.
