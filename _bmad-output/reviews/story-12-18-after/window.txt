@@ -1,0 +1,5 @@
+Checks with the real window, final build, 2027-01-01
+1. Started without options: listening sockets of the process: 0; lines on standard output: 0
+2. with window: "time_ms":180000 "trace":"0561f327a5763fe0" 
+2. --headless: "time_ms":180000 "trace":"0561f327a5763fe0" 
+3. Replay with window: "replay_left":0 "time_ms":180000 "trace":"0561f327a5763fe0" 

@@ -73,7 +73,7 @@ The port listens on 127.0.0.1 only, and any program of this computer can use it.
 | `speed` | `percent`: 1 to 1000 or `"max"` | the speed |
 | `pause`, `run` | | time |
 | `measure` | `node`, optional `id` | `id`; each number can be used once |
-| `wait` | `seconds`, optional `measurement` and `percent` (default 100) | time and `met`; lets time run until the measurement has reached so many nodes, at most `seconds` |
+| `wait` | `seconds` (virtual), optional `measurement` and `percent` (default 100) | time and `met`; lets time run until the measurement has reached so many nodes, at most `seconds` |
 | `measurement` | `id` | nodes reached with times, times to 50, 90 and 100 %, packets |
 | `node` | `node`, optional `last` (default 100) | position, packets, messages, log lines, links |
 | `matrix` | `node` | connection matrix |
@@ -91,6 +91,8 @@ moonblokz-radio-simulator send --port $PORT \
 
 Let some virtual minutes pass before a measurement: until the nodes know their neighbours they pass nothing on. `send` ends with 0 if every answer was `ok`, 2 if a `wait` for a measurement ended by its time limit, 1 otherwise; after an error the remaining commands are not sent.
 
+Keep the connection open until the answer has come: closing it ends a `wait`. While an analyzer mode is active the port answers only `status` and `quit`.
+
 Two runs with the same `trace` were the same run. Compare traces within one build only.
 
 ## UI at a Glance
@@ -100,7 +102,7 @@ Two runs with the same `trace` were the same run. Compare traces within one buil
 - **System Metrics**: Simulation time, total TX/RX, collision rate, node count
 - **Measured data**: Distribution %, time-to-50/90/100%, packets-per-node
 - **Controls**: Speed slider, As fast as possible, Run/Pause, Reset speed, Save recording, Show node IDs
-- Three-column layout with labels, fixed-width values, and time-scaling controls
+- Three-column layout with labels, fixed-width values, and controls of the speed
 
 ### Right Inspector Panel
 
@@ -212,7 +214,7 @@ The simulator is composed of four core modules:
   - Starts the run loop on a background thread and bridges UI↔network via bounded channels.
 - src/network.rs (simulation core)
   - Loads the scene, spawns one async node task per node, and runs the central simulation loop.
-  - Maintains per-node message ring buffers and processes CAD/airtime windows.
+  - Processes CAD/airtime windows; reports to the collector, which keeps the history of each node.
   - Selects receivers by range and line-of-sight; computes SINR/collisions and delivers RX.
 - src/signal_calculations.rs (radio/geometry math)
   - Path loss with log-normal shadowing, RSSI, SNR thresholds, airtime, preamble and CAD durations.

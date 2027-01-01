@@ -27,7 +27,8 @@ This document is grounded primarily in the current `moonblokz-radio-simulator` c
 - `src/analyzer/*`
 - `src/control/*`
 - `src/ui/*`
-- `src/time_driver.rs`
+- `src/time_driver.rs`, `src/runner.rs`
+- `src/remote/*`
 
 Where article-era descriptions diverge from the current code, this document treats the code as authoritative.
 
@@ -43,11 +44,10 @@ The current crate structure is functionally divided into five major areas.
 
 Owns:
 
-- application startup,
+- application startup and start options,
 - logger setup,
 - UI/simulation channels,
 - Embassy executor thread startup,
-- mode dispatch,
 - and the `eframe` main window.
 
 ### `src/common/`
@@ -103,7 +103,7 @@ Owns the stepped clock behind the Embassy time driver: the present virtual time,
 
 ### `src/runner.rs`
 
-Owns the loop of the executor: it polls the tasks, steps the clock, takes the commands of window and port, records and repeats them.
+Owns the loop of the executor and the active mode: it polls the tasks, steps the clock, takes the commands of window and port, records and repeats them.
 
 ### `src/remote/`
 

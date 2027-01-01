@@ -2,9 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::sync::mpsc;
+use std::sync::{Arc, Weak, mpsc};
+use std::time::Duration;
 
-use crate::runner::CommandSender;
+use crate::runner::{CommandSender, notify};
 use crate::ui::UICommand;
 
 /// The answer to a command, or what was wrong with it.
@@ -79,17 +80,40 @@ pub enum NamedSpeed {
 pub struct Request {
     pub command: Command,
     pub answer: mpsc::Sender<Answer>,
+    /// Gone when nobody waits for the answer any more.
+    pub client: Weak<()>,
 }
 
-/// Has a command carried out and waits for its answer.
-pub fn carry_out(command: Command, commands: &CommandSender) -> Answer {
+/// How often a connection looks whether its client is still there.
+const CLIENT_CHECK: Duration = Duration::from_millis(100);
+
+/// Has a command carried out and waits for its answer, as long as the client is there.
+pub fn carry_out(
+    command: Command,
+    commands: &CommandSender,
+    is_client_gone: impl Fn() -> bool,
+) -> Answer {
     let (answer, answered) = mpsc::channel();
-    commands
-        .try_send(UICommand::Remote(Request { command, answer }))
-        .map_err(|()| "too many commands are waiting".to_string())?;
-    answered
-        .recv()
-        .unwrap_or_else(|_| Err("the simulator has stopped".to_string()))
+    let here = Arc::new(());
+    commands.try_send(UICommand::Remote(Request {
+        command,
+        answer,
+        client: Arc::downgrade(&here),
+    }))?;
+    loop {
+        match answered.recv_timeout(CLIENT_CHECK) {
+            Ok(answer) => return answer,
+            Err(mpsc::RecvTimeoutError::Timeout) if !is_client_gone() => {}
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                drop(here);
+                notify();
+                return Err("the client has gone".to_string());
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                return Err("the simulator has stopped".to_string());
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -117,6 +141,17 @@ mod tests {
                 percent: 100
             })
         );
+    }
+
+    #[test]
+    fn a_full_queue_is_an_error() {
+        let (sender, receiver) = crate::runner::command_queue();
+        while sender.try_send(UICommand::SetPaused(true)).is_ok() {}
+        let error = carry_out(Command::Status {}, &sender, || false).unwrap_err();
+        assert!(error.contains("too many"), "{error}");
+        drop(receiver);
+        let error = carry_out(Command::Status {}, &sender, || false).unwrap_err();
+        assert!(error.contains("stopped"), "{error}");
     }
 
     #[test]

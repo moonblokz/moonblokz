@@ -9,11 +9,13 @@
 //! scene and the seed they are the [`Recording`] of the run.
 
 use embassy_executor::{Spawner, raw::Executor};
+use embassy_sync::channel::TrySendError;
 use embassy_time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::VecDeque;
-use std::sync::{Condvar, Mutex, mpsc};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Condvar, Mutex, Weak, mpsc};
 use std::time::{Duration as StdDuration, Instant as StdInstant};
 
 use crate::analyzer::{self, AnalyzerMode};
@@ -81,9 +83,12 @@ fn sleep(longest: Option<StdDuration>) {
 pub struct CommandSender(mpsc::SyncSender<UICommand>);
 
 impl CommandSender {
-    /// Fails if too many commands are waiting.
-    pub fn try_send(&self, command: UICommand) -> Result<(), ()> {
-        self.0.try_send(command).map_err(|_| ())?;
+    /// The error says why the command was not taken.
+    pub fn try_send(&self, command: UICommand) -> Result<(), String> {
+        self.0.try_send(command).map_err(|error| match error {
+            mpsc::TrySendError::Full(_) => "too many commands are waiting",
+            mpsc::TrySendError::Disconnected(_) => "the simulator has stopped",
+        })?;
         notify();
         Ok(())
     }
@@ -121,6 +126,11 @@ impl Recording {
             std::fs::read(path).map_err(|err| format!("Error reading the recording: {err}"))?;
         let recording: Self = serde_json::from_slice(&data)
             .map_err(|err| format!("The recording is not valid: {err}"))?;
+        // `deny_unknown_fields` does not reach the flattened commands
+        let content: Value = serde_json::from_slice(&data).unwrap_or_default();
+        if serde_json::to_value(&recording).ok() != Some(content) {
+            return Err("The recording is not valid: it has unknown fields".to_string());
+        }
         if !recording.commands.is_sorted_by_key(|command| command.at) {
             return Err("The recording is not valid: its commands are not in order".to_string());
         }
@@ -159,9 +169,11 @@ struct Wait {
     /// Time stood still before and does so again afterwards.
     pause_again: bool,
     answer: mpsc::Sender<Answer>,
+    client: Weak<()>,
 }
 
 pub struct Runner {
+    executor: &'static Executor,
     spawner: Spawner,
     commands: mpsc::Receiver<UICommand>,
     window: Option<UIRefreshQueueSender>,
@@ -173,25 +185,40 @@ pub struct Runner {
     /// When the window was last told how far the computer falls behind.
     lag_reported: StdInstant,
     is_lagging: bool,
+    /// What the window has to get although its queue is full.
+    untold: VecDeque<UIRefreshState>,
+}
+
+/// Whether the loop has ended, which it does only with a panic.
+static STOPPED: AtomicBool = AtomicBool::new(false);
+
+pub fn has_stopped() -> bool {
+    STOPPED.load(Ordering::Relaxed)
+}
+
+impl Drop for Runner {
+    fn drop(&mut self) {
+        STOPPED.store(true, Ordering::Relaxed);
+    }
 }
 
 impl Runner {
-    /// Runs for ever.
     ///
     /// # Parameters
     ///
     /// * `window` - Where the window takes its events from, if there is one
     /// * `seed` - Seed of the simulation
     /// * `replay` - A recording to repeat
-    pub fn run(
+    pub fn new(
         commands: mpsc::Receiver<UICommand>,
         window: Option<UIRefreshQueueSender>,
         seed: u64,
         replay: Option<Recording>,
-    ) -> ! {
+    ) -> Self {
         // INTENTIONAL LEAK: the executor lives as long as the program.
         let executor: &'static Executor = Box::leak(Box::new(Executor::new(std::ptr::null_mut())));
         let mut runner = Self {
+            executor,
             spawner: executor.spawner(),
             commands,
             window,
@@ -201,6 +228,7 @@ impl Runner {
             waits: Vec::new(),
             lag_reported: StdInstant::now(),
             is_lagging: false,
+            untold: VecDeque::new(),
         };
         if let Some(recording) = replay
             && let Err(error) = runner.start_replay(recording)
@@ -211,28 +239,53 @@ impl Runner {
             }
             runner.start_failed(error);
         }
+        runner
+    }
+
+    /// Runs for ever.
+    pub fn run(mut self) -> ! {
         loop {
-            while std::mem::take(&mut SIGNAL.lock().unwrap().tasks) {
-                // SAFETY: `poll` must not be called again while it runs and only on the
-                // thread of the executor. This loop is the only caller and never leaves
-                // its thread; no task can reach it.
-                unsafe { executor.poll() };
-            }
-            if clock().is_due() {
-                time_driver::wake_due();
-                continue;
-            }
-            // Here nobody has work left at this moment of virtual time.
-            runner.file_log_lines();
-            if runner.finish_waits() || runner.repeat_command() || runner.take_command() {
-                continue;
-            }
-            runner.report_lag();
-            let step = clock().advance(runner.next_stop(), StdInstant::now());
-            match step {
+            match self.turn() {
                 Step::Moved => {}
                 Step::Wait(rest) => sleep(Some(rest.min(TIME_SLICE))),
-                Step::Idle => sleep(None),
+                Step::Idle if self.untold.is_empty() => sleep(None),
+                Step::Idle => sleep(Some(TIME_SLICE)),
+            }
+        }
+    }
+
+    /// One round: the tasks, then a command or a step of the clock.
+    fn turn(&mut self) -> Step {
+        while std::mem::take(&mut SIGNAL.lock().unwrap().tasks) {
+            // SAFETY: `poll` must not be called again while it runs and only on the
+            // thread of the executor. This is the only call; the executor was made by
+            // `new`, and a `Runner` cannot change its thread (`Spawner` is not `Send`).
+            // No task can reach it.
+            unsafe { self.executor.poll() };
+        }
+        if clock().is_due() {
+            time_driver::wake_due();
+            return Step::Moved;
+        }
+        // Here nobody has work left at this moment of virtual time.
+        self.file_log_lines();
+        self.tell_window();
+        if self.finish_waits() || self.repeat_command() || self.take_command() {
+            return Step::Moved;
+        }
+        self.report_lag();
+        let stop = self.next_stop();
+        clock().advance(stop, StdInstant::now())
+    }
+
+    fn tell_window(&mut self) {
+        let Some(window) = &self.window else {
+            return self.untold.clear();
+        };
+        while let Some(event) = self.untold.pop_front() {
+            if let Err(TrySendError::Full(event)) = window.try_send(event) {
+                self.untold.push_front(event);
+                return;
             }
         }
     }
@@ -268,7 +321,9 @@ impl Runner {
         };
         let finished: Vec<Wait> = self
             .waits
-            .extract_if(.., |wait| is_met(wait) || now >= wait.until)
+            .extract_if(.., |wait| {
+                is_met(wait) || now >= wait.until || wait.client.strong_count() == 0
+            })
             .collect();
         for wait in &finished {
             let answer = match wait.goal {
@@ -300,8 +355,13 @@ impl Runner {
         !finished.is_empty()
     }
 
-    /// Lets time run until the goal is met, or for so long.
-    fn wait(&mut self, goal: Goal, longest: Duration, answer: mpsc::Sender<Answer>) {
+    /// Lets time run until the goal is met, for so long, or until the client has gone.
+    fn wait(
+        &mut self,
+        (goal, longest): (Goal, Duration),
+        answer: mpsc::Sender<Answer>,
+        client: Weak<()>,
+    ) {
         let pause_again = clock().is_paused();
         if pause_again {
             time_driver::set_paused(false);
@@ -311,6 +371,7 @@ impl Runner {
             until: Instant::now() + longest,
             pause_again,
             answer,
+            client,
         });
     }
 
@@ -429,8 +490,9 @@ impl Runner {
 
     /// Carries out a command that acts on the network, and records it.
     fn act(&mut self, command: NetworkCommand) -> Result<(), String> {
+        self.simulation()?;
         let Mode::Simulation(simulation) = &mut self.mode else {
-            return Err("no scene is loaded".to_string());
+            unreachable!("just checked");
         };
         let mut collector = simulation.events.collector();
         let (NetworkCommand::Measure { node, .. } | NetworkCommand::Matrix { node }) = command;
@@ -528,6 +590,8 @@ impl Runner {
             commands.receiver(),
         )?;
         self.mode = Mode::Analyzer(commands.sender());
+        // The port may have set another speed; here it has no say (DEC-693).
+        time_driver::set_speed(Speed::Percent(100));
         time_driver::set_paused(false);
         Ok(())
     }
@@ -542,17 +606,16 @@ impl Runner {
         }
     }
 
-    fn alert(&self, text: String) {
+    fn alert(&mut self, text: String) {
         log::warn!("{text}");
-        if let Some(window) = &self.window {
-            let _ = window.try_send(UIRefreshState::Alert(text));
-        }
+        self.untold.push_back(UIRefreshState::Alert(text));
     }
 
-    /// Nothing was started: the window asks again.
-    fn start_failed(&self, error: String) {
-        if let Some(window) = &self.window {
-            let _ = window.try_send(UIRefreshState::StartFailed);
+    /// Nothing was started: the window asks again, unless something already runs,
+    /// loaded through the port while the window was asking for a file.
+    fn start_failed(&mut self, error: String) {
+        if matches!(self.mode, Mode::None) {
+            self.untold.push_back(UIRefreshState::StartFailed);
         }
         self.alert(error);
     }
@@ -577,7 +640,12 @@ impl Runner {
     }
 
     /// Answers a command of the control port, now or when its moment has come.
-    fn answer(&mut self, Request { command, answer }: Request) {
+    fn answer(&mut self, request: Request) {
+        let Request {
+            command,
+            answer,
+            client,
+        } = request;
         let started = match command {
             Command::Wait {
                 seconds,
@@ -585,10 +653,10 @@ impl Runner {
                 percent,
             } => self
                 .check_wait(seconds, measurement, percent)
-                .map(|(goal, longest)| self.wait(goal, longest, answer.clone())),
+                .map(|goal| self.wait(goal, answer.clone(), client)),
             Command::Matrix { node } => self
                 .intervene(NetworkCommand::Matrix { node })
-                .map(|()| self.wait(Goal::Matrix(node), MATRIX_TIMEOUT, answer.clone())),
+                .map(|()| self.wait((Goal::Matrix(node), MATRIX_TIMEOUT), answer.clone(), client)),
             command => {
                 let _ = answer.send(self.reply(command));
                 return;
@@ -619,7 +687,7 @@ impl Runner {
                 Goal::Measurement(id, percent)
             }
         };
-        Ok((goal, Duration::from_micros((seconds * 1e6) as u64)))
+        Ok((goal, Duration::from_micros((seconds * 1e6).round() as u64)))
     }
 
     fn reply(&mut self, command: Command) -> Answer {
@@ -858,5 +926,162 @@ impl Simulation {
             "log_lines_dropped": log_lines_dropped,
             "links": links,
         }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{UIRefreshQueue, UIRefreshQueueReceiver};
+
+    struct Window {
+        runner: Runner,
+        commands: CommandSender,
+        events: UIRefreshQueueReceiver,
+        client: std::sync::Arc<()>,
+    }
+
+    impl Window {
+        fn open(replay: Option<Recording>) -> Self {
+            let queue: &'static UIRefreshQueue = Box::leak(Box::new(UIRefreshQueue::new()));
+            let (commands, receiver) = command_queue();
+            Self {
+                runner: Runner::new(receiver, Some(queue.sender()), 1, replay),
+                commands,
+                events: queue.receiver(),
+                client: Default::default(),
+            }
+        }
+
+        /// Lets the loop go on until it would sleep.
+        fn settle(&mut self) {
+            while self.runner.turn() == Step::Moved {}
+        }
+
+        fn ask(&mut self, command: Command) -> Answer {
+            let (answer, answered) = mpsc::channel();
+            let client = std::sync::Arc::downgrade(&self.client);
+            let request = UICommand::Remote(Request {
+                command,
+                answer,
+                client,
+            });
+            self.commands.try_send(request).unwrap();
+            self.settle();
+            answered.try_recv().unwrap()
+        }
+
+        fn start(&mut self, mode: OperatingMode, scene: &str, log: Option<&str>) {
+            let command = UICommand::StartMode {
+                mode,
+                scene_path: scene.to_string(),
+                log_path: log.map(str::to_string),
+            };
+            self.commands.try_send(command).unwrap();
+            self.settle();
+        }
+
+        /// What the window gets, without what is only drawn.
+        fn seen(&mut self) -> Vec<String> {
+            let mut seen = Vec::new();
+            while let Ok(event) = self.events.try_receive() {
+                let name = format!("{event:?}");
+                seen.push(name.split(['(', ' ']).next().unwrap().to_string());
+                self.settle();
+            }
+            seen
+        }
+    }
+
+    const SCENE: &str = "scenes/simulation/basic.json";
+
+    fn load() -> Command {
+        Command::Load {
+            scene: SCENE.to_string(),
+            paused: Some(true),
+        }
+    }
+
+    /// One test, because clock and signal belong to the whole program.
+    #[test]
+    fn what_the_window_sees() {
+        a_failed_start_asks_again();
+        the_window_keeps_up_with_what_comes_from_outside();
+        an_analyzer_is_not_controlled_by_the_port();
+    }
+
+    fn a_failed_start_asks_again() {
+        let mut window = Window::open(None);
+        window.start(OperatingMode::Simulation, "no/such/file", None);
+        assert_eq!(window.seen(), ["StartFailed", "Alert"]);
+        window.start(OperatingMode::LogVisualization, SCENE, Some("no/such/file"));
+        assert_eq!(window.seen(), ["StartFailed", "Alert"]);
+    }
+
+    /// A scene is loaded from outside while the window asks for a file. One case,
+    /// because a program can start one simulation only.
+    fn the_window_keeps_up_with_what_comes_from_outside() {
+        let recording = Recording {
+            version: env!("CARGO_PKG_VERSION").to_string(),
+            seed: 1,
+            scene: SCENE.to_string(),
+            scene_checksum: format!("{:016x}", checksum(&std::fs::read(SCENE).unwrap())),
+            commands: vec![RecordedCommand {
+                at: u64::MAX / 2,
+                command: NetworkCommand::Matrix { node: 5 },
+            }],
+        };
+        let mut window = Window::open(Some(recording));
+        time_driver::set_paused(true);
+        window.settle();
+        assert!(window.seen().contains(&"SimulationStarted".to_string()));
+        window.start(OperatingMode::Simulation, SCENE, None);
+        assert_eq!(window.seen(), ["Alert"]);
+
+        // who looks at a node through the port does not change what the window shows
+        window.ask(Command::Node { node: 5, last: 9 }).unwrap();
+        assert!(window.seen().is_empty());
+        let select = UICommand::RequestNodeInfo(5);
+        window.commands.try_send(select).unwrap();
+        window.settle();
+        assert_eq!(window.seen(), ["NodeInfo"]);
+        assert_eq!(window.runner.replay.len(), 1);
+
+        // the window is not drawn when a command ends the replay
+        let queue = window.runner.window.unwrap();
+        while queue.try_send(UIRefreshState::VisualizationEnded).is_ok() {}
+        window.ask(Command::Measure { node: 5, id: None }).unwrap();
+        assert!(window.runner.replay.is_empty());
+        assert!(window.seen().contains(&"Alert".to_string()));
+        clock().reset();
+    }
+
+    fn an_analyzer_is_not_controlled_by_the_port() {
+        let log = std::env::temp_dir().join(format!("empty-{}.log", std::process::id()));
+        std::fs::write(&log, "").unwrap();
+        let mut window = Window::open(None);
+        let fastest = SpeedSetting::Named(NamedSpeed::Max);
+        window.ask(Command::Speed { percent: fastest }).unwrap();
+        let scene = "scenes/analyzer/diosd.json";
+        window.start(OperatingMode::LogVisualization, scene, log.to_str());
+        std::fs::remove_file(&log).unwrap();
+        let status = window.ask(Command::Status {}).unwrap();
+        assert_eq!(status["mode"], "analyzer");
+        assert_eq!(status["speed"], 100);
+        for command in [
+            load(),
+            Command::Speed { percent: fastest },
+            Command::Pause {},
+            Command::Run {},
+            Command::Measure { node: 3, id: None },
+            Command::Matrix { node: 3 },
+            Command::Node { node: 3, last: 1 },
+            Command::Measurement { id: 1 },
+            Command::Recording {},
+        ] {
+            let name = format!("{command:?}");
+            assert_eq!(window.ask(command), Err(ANALYZER_ACTIVE.into()), "{name}");
+        }
+        clock().reset();
     }
 }

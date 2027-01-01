@@ -90,9 +90,23 @@ impl Simulator {
     }
 }
 
-/// Runs the program to its end.
+/// Runs the program to its end, which has to come soon.
 fn run(arguments: &[&str]) -> Output {
-    Command::new(PROGRAM).args(arguments).output().unwrap()
+    let mut process = Command::new(PROGRAM)
+        .args(arguments)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let start = Instant::now();
+    while process.try_wait().unwrap().is_none() {
+        if start.elapsed() > Duration::from_secs(30) {
+            process.kill().unwrap();
+            panic!("the program goes on running: {arguments:?}");
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    process.wait_with_output().unwrap()
 }
 
 /// A file that is not used by another test.
@@ -142,7 +156,7 @@ fn the_same_seed_gives_the_same_run() {
     assert_ne!(first[0], outcome_of("8")[0]);
 }
 
-/// Another program changes the speed, stops time and looks at nodes meanwhile.
+/// Another program changes the speed and looks at nodes meanwhile.
 #[test]
 fn looking_on_does_not_change_the_run() {
     let (simulator, mut connection) = Simulator::loaded(&["--seed", "7"], LARGE_SCENE);
@@ -172,10 +186,11 @@ fn looking_on_does_not_change_the_run() {
 #[test]
 fn a_pause_during_a_wait_changes_nothing() {
     let (simulator, mut connection) = Simulator::loaded(&["--seed", "3"], LARGE_SCENE);
-    connection.ok(json!({"cmd": "speed", "percent": 1000}));
+    // slow enough that the pause comes before the end of the wait
+    connection.ok(json!({"cmd": "speed", "percent": 5}));
     let mut other = simulator.connect();
     connection.send("{\"cmd\":\"wait\",\"seconds\":5}\n");
-    std::thread::sleep(Duration::from_millis(200));
+    while other.ok(json!({"cmd": "status"}))["time_ms"] == json!(0) {}
     let stopped = other.ok(json!({"cmd": "pause"}))["time_ms"].clone();
     assert!(stopped.as_u64().unwrap() < 5000);
     std::thread::sleep(Duration::from_millis(100));
@@ -185,6 +200,7 @@ fn a_pause_during_a_wait_changes_nothing() {
         (&stopped, &json!(true))
     );
     other.ok(json!({"cmd": "run"}));
+    other.ok(json!({"cmd": "speed", "percent": "max"}));
     assert_eq!(connection.line().unwrap()["ok"]["time_ms"], 5000);
     let (_simulator, mut undisturbed) = Simulator::loaded(&["--seed", "3"], LARGE_SCENE);
     undisturbed.ok(json!({"cmd": "wait", "seconds": 5}));
@@ -262,6 +278,11 @@ fn a_recording_that_does_not_fit_is_refused() {
         "unknown.json",
         &text.replace("\"measure\"", "\"erase\""),
         "not valid",
+    );
+    refused(
+        "field.json",
+        &text.replace("\"node\"", "\"extra\":1,\"node\""),
+        "unknown fields",
     );
     let mut wrong_node = recording.clone();
     wrong_node["commands"] = json!([
@@ -421,6 +442,36 @@ fn a_wait_blocks_only_its_own_connection() {
     assert_eq!(waiting.line().unwrap()["ok"]["met"], json!(true));
 }
 
+/// Clients that go away in the middle of a wait leave nothing behind.
+#[test]
+fn an_abandoned_wait_ends() {
+    let (simulator, mut connection) = Simulator::loaded(&[], SMALL_SCENE);
+    connection.ok(json!({"cmd": "speed", "percent": 100}));
+    for _ in 0..7 {
+        simulator
+            .connect()
+            .send("{\"cmd\":\"wait\",\"seconds\":100000}\n");
+    }
+    let start = Instant::now();
+    while connection.ok(json!({"cmd": "status"}))["paused"] == json!(true) {
+        assert!(start.elapsed() < Duration::from_secs(10));
+    }
+    while connection.ok(json!({"cmd": "status"}))["paused"] == json!(false) {
+        assert!(start.elapsed() < Duration::from_secs(10));
+    }
+    std::thread::sleep(Duration::from_millis(300));
+    let mut others: Vec<Connection> = (0..7).map(|_| simulator.connect()).collect();
+    for other in &mut others {
+        other.ok(json!({"cmd": "status"}));
+    }
+    let before = connection.ok(json!({"cmd": "status"}))["time_ms"].clone();
+    let after = connection.ok(json!({"cmd": "wait", "seconds": 0.001}));
+    assert_eq!(
+        after["time_ms"].as_u64().unwrap() - before.as_u64().unwrap(),
+        1
+    );
+}
+
 /// Without a window time stands still, except for somebody who waits.
 #[test]
 fn time_stands_still_between_commands() {
@@ -447,7 +498,9 @@ fn the_speed_is_kept() {
     let start = Instant::now();
     connection.ok(json!({"cmd": "wait", "seconds": 30}));
     let took = start.elapsed();
+    // the upper limit leaves room for a busy computer
     assert!(took >= Duration::from_millis(2990), "{took:?}");
+    assert!(took < Duration::from_secs(20), "{took:?}");
 }
 
 #[test]

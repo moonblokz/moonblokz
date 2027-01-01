@@ -1,0 +1,71 @@
+1.1    main.rs: if options.headless && options.port.is_none()
+       found: a test does not end
+2.2    runner.rs: if !collector.nodes.contains_key(&node)
+       found by a_command_ends_the_replay, every_wrong_command_gets_an_error_that_names_the_cause
+2.2    runner.rs: (id == 0 || collector.measurements.contains_key(&id))
+       found by every_wrong_command_gets_an_error_that_names_the_cause
+2.3    remote/port.rs: line.len() > MAX_LINE_BYTES
+       found by a_line_has_at_most_64_kib
+2.3    remote/port.rs: Arc::strong_count(&open) > MAX_CONNECTIONS
+       found by there_are_at_most_8_connections
+2.4    remote/port.rs: return hang_up(&mut reader);
+       found by an_http_request_ends_the_connection
+2.5    simulation/network.rs: None => format!("at line {} column {}", err.line(), err.column()),
+       found by every_wrong_command_gets_an_error_that_names_the_cause
+3.1    simulation/collector.rs: self.collector().observe(&event);
+       found by nothing_is_missed_when_the_window_is_not_drawn
+3.2    simulation/collector.rs: reached * 100 >= all
+       found by measurements_at_the_same_time_are_kept_apart, nothing_is_missed_when_the_window_is_not_drawn
+3.3    simulation/collector.rs: self.measurements.get_mut(&id) else
+       found by measurements_at_the_same_time_are_kept_apart
+3.4    simulation/collector.rs: self.dropped += 1;
+       found by a_history_counts_what_it_does_not_show
+5.1    simulation/signal_calculations.rs: normal.sample(rng)
+       found by a_recording_repeats_the_run, looking_on_does_not_change_the_run, the_same_seed_gives_the_same_run
+5.1    simulation/network.rs: StdRng::seed_from_u64(seed),
+       found by the_same_seed_gives_the_same_run
+5.3    simulation/network.rs: let mut z = seed.wrapping_add(
+       found by the_seed_of_a_node_depends_on_run_and_node
+5.5    runner.rs: if !paused && !clock().is_paused()
+       found by a_pause_during_a_wait_changes_nothing
+5.6    runner.rs: at: Instant::now().as_ticks(),
+       found by a_recording_repeats_the_run
+5.6    runner.rs: expected.is_some_and(|expected| expected != scene_checksum)
+       found: a test does not end
+5.6    runner.rs: if !recording.commands.is_sorted_by_key(|command| command.at)
+       found: a test does not end
+5.7    runner.rs: self.act(command)?;
+       found by a_command_ends_the_replay
+6.1    simulation/network.rs: !p.processed && *end <= now
+       found by a_packet_is_not_evaluated_before_its_end
+6.1    simulation/network.rs: .min_by_key(|(_, _, end)| *end)
+       found by packets_are_evaluated_in_the_order_of_their_ends
+6.2    simulation/network.rs: other_rssi - rssi > CAPTURE_THRESHOLD
+       found by of_two_packets_the_earlier_one_is_received, the_receiver_stays_with_the_first_packet_up_to_6_db
+6.2    simulation/network.rs: && rssi - other_rssi <= CAPTURE_THRESHOLD
+       found by the_receiver_stays_with_the_first_packet_up_to_6_db
+6.2    simulation/network.rs: other_rssi - noise_floor > snr_limit
+       found by a_packet_too_weak_to_be_received_holds_nobody, the_receiver_stays_with_the_first_packet_up_to_6_db
+clock  simulation/network.rs: item.end_time <= now
+       found by a_command_ends_the_replay, a_recording_repeats_the_run, a_wait_blocks_only_its_own_connection, looking_on_does_not_change_the_run, only_the_port_is_on_standard_output, a_channel_check_is_answered_at_its_end, the_same_seed_gives_the_same_run, time_stands_still_between_commands
+clock  time_driver.rs: .is_some_and(|at| *at <= self.now)
+       found by a_command_ends_the_replay, a_pause_during_a_wait_changes_nothing, a_recording_repeats_the_run, a_wait_blocks_only_its_own_connection, looking_on_does_not_change_the_run, only_the_port_is_on_standard_output, the_same_seed_gives_the_same_run
+clock  time_driver.rs: self.anchor = Some((real, target));
+       found by a_slow_computer_makes_the_simulation_slower_not_late
+clock  time_driver.rs: self.now = self.now.min(target.saturating_sub(1)).max(before);
+       found by a_pause_during_a_wait_changes_nothing, the_speed_is_kept, a_change_of_speed_keeps_the_time, a_speed_holds_the_jump_back, time_stands_still_while_paused
+D2     runner.rs: paused.unwrap_or(self.window.is_none())
+       found by a_command_ends_the_replay, a_pause_during_a_wait_changes_nothing, a_recording_repeats_the_run, looking_on_does_not_change_the_run, the_client_tells_by_its_exit_code, the_same_seed_gives_the_same_run, time_stands_still_between_commands
+6b.4   simulation/types.rs: self.backlog.push_front(message);
+       found: a test does not end
+6b.5   simulation/network.rs: scene.nodes.len() > MAX_NODE_COUNT
+       found by a_scene_has_at_most_as_many_nodes_as_can_run
+6b.20  common/connection_matrix.rs: || rows.len() != node_count
+       found by a_matrix_with_a_missing_row_is_dropped
+6b.21  common/connection_matrix.rs: self.unfinished.get_mut(&requester_node_id)?
+       found by matrices_of_two_nodes_may_be_mixed
+7      remote/client.rs: return Ok(FAILED);
+       found by the_client_tells_by_its_exit_code
+7      remote/client.rs: code = TIMED_OUT;
+       found by the_client_tells_by_its_exit_code
+35 of 35 found

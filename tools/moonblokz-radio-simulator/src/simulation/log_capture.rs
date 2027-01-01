@@ -111,10 +111,13 @@ impl Log for TeeLogger {
     }
 
     fn log(&self, record: &Record) {
-        let Some(node_id) = current_node() else {
-            return self.inner.log(record);
-        };
         let shown = record.level() as u8 <= SHOWN_LEVEL.load(Ordering::Relaxed);
+        let Some(node_id) = current_node() else {
+            if shown {
+                self.inner.log(record);
+            }
+            return;
+        };
         if shown {
             self.inner.log(
                 &Record::builder()

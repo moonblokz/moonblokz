@@ -29,6 +29,16 @@ MUTANTS = [
     ("5.1", "simulation/signal_calculations.rs", "normal.sample(rng)", "{ let _ = rng; normal.sample(&mut rand::thread_rng()) }"),
     ("5.1", "simulation/network.rs", "StdRng::seed_from_u64(seed),", "StdRng::seed_from_u64(1),"),
     ("5.3", "simulation/network.rs", "let mut z = seed.wrapping_add(", "let _ = seed;\n    let mut z = 0u64.wrapping_add("),
+    ("2.3", "runner.rs", "|| wait.client.strong_count() == 0", ""),
+    ("4.1", "runner.rs", "if matches!(self.mode, Mode::None) {\n            self.untold", "if true {\n            self.untold"),
+    ("4.3", "runner.rs", "Command::Node { node, last } => self.simulation()?.node(node, last),", "Command::Node { node, last } => {\n                self.simulation()?.show_node(node);\n                self.simulation()?.node(node, last)\n            }"),
+    ("5.1", "simulation/network.rs", "std::collections::BTreeMap;", "std::collections::{BTreeMap as _, HashMap as BTreeMap};"),
+    ("5.6", "runner.rs", "if serde_json::to_value(&recording).ok() != Some(content)", "if false && content.is_null()"),
+    ("5.7", "runner.rs", "                self.untold.push_front(event);\n", "                drop(event);\n"),
+    ("D4", "runner.rs", "        time_driver::set_speed(Speed::Percent(100));\n", ""),
+    ("6.2", "simulation/network.rs", "if other_start <= start {", "if other_start < start {"),
+    ("6b", "simulation/network.rs", "!(0.0..=65535.0).contains(&scene.lora_parameters.preamble_symbols)", "scene.lora_parameters.preamble_symbols < 0.0"),
+    ("clock", "time_driver.rs", "            self.drift(real);\n            return Step::Wait(Duration::MAX);", "            return Step::Wait(Duration::MAX);"),
     ("5.5", "runner.rs", "if !paused && !clock().is_paused()", "if !paused"),
     ("5.6", "runner.rs", "            at: Instant::now().as_ticks(),", "            at: Instant::now().as_millis() * 1000,"),
     ("5.6", "runner.rs", "expected.is_some_and(|expected| expected != scene_checksum)", "false && expected.is_some()"),
@@ -70,7 +80,7 @@ def worker(folder, jobs, results):
         try:
             run = subprocess.run(["cargo", "test", "--offline", "--no-fail-fast"],
                                  cwd=os.path.join(folder, SIM), capture_output=True,
-                                 text=True, timeout=240)
+                                 text=True, timeout=240, start_new_session=True)
             failed = sorted(set(re.findall(r"^test (\S+) \.\.\. FAILED", run.stdout, re.M)))
             if failed:
                 results[number] = "found by " + ", ".join(name.split("::")[-1] for name in failed)

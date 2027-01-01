@@ -2,8 +2,10 @@
 
 Run from the folder of the simulator, with a release build:
   python3 -I seeds.py <simulator> <scene> <node> <first seed> <last seed> [<recordings folder>]
-Each run: let 280 virtual seconds pass, measure from <node>, wait until the block has
-reached all nodes or 300 virtual seconds have passed. Prints one line per seed, then a summary.
+Each run: let 280 to 339 virtual seconds pass, measure from <node>, wait until the block has
+reached all nodes or 300 virtual seconds have passed. The start differs from seed to seed,
+because the nodes look for missing packets every 60 s since their start: with one fixed
+start all runs would meet the same phase of it. Prints one line per seed, then a summary.
 With a folder, the recording of each run is written there (repeat it with --replay).
 """
 
@@ -16,7 +18,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 SIMULATOR, SCENE, NODE, FIRST, LAST = sys.argv[1:6]
 FOLDER = sys.argv[6] if len(sys.argv) > 6 else None
-WARM_UP, LIMIT = 280, 300
+LIMIT = 300
+
+
+def warm_up(seed):
+    return 280 + seed * 7 % 60
 
 
 def run(seed):
@@ -27,7 +33,7 @@ def run(seed):
     commands = [
         {"cmd": "load", "scene": SCENE},
         {"cmd": "speed", "percent": "max"},
-        {"cmd": "wait", "seconds": WARM_UP},
+        {"cmd": "wait", "seconds": warm_up(seed)},
         {"cmd": "measure", "node": int(NODE), "id": 1},
         {"cmd": "wait", "seconds": LIMIT, "measurement": 1},
         {"cmd": "measurement", "id": 1},
@@ -56,11 +62,12 @@ def seconds(milestone):
 with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 2)) as pool:
     runs = list(pool.map(run, range(int(FIRST), int(LAST) + 1)))
 
-print("seed  half_s   all_s  reached  packets  collisions  trace")
+print("seed  start  half_s   all_s  reached  packets  requests  collisions  trace")
 for seed, block, status in runs:
     half, all_ = (seconds(block["milestones"][share]) for share in ("50", "100"))
-    print(f"{seed:4}  {half or '-':>6}  {all_ or '-':>6}  {len(block['reached']):7}  "
-          f"{block['packets']:7}  {status['collisions']:10}  {status['trace']}")
+    requests = status["sent_by_type"].get("5", 0)
+    print(f"{seed:4}  {warm_up(seed):5}  {half or '-':>6}  {all_ or '-':>6}  {len(block['reached']):7}  "
+          f"{block['packets']:7}  {requests:8}  {status['collisions']:10}  {status['trace']}")
 
 
 def summary(name, values):
@@ -73,6 +80,8 @@ def summary(name, values):
 summary("time to half of the nodes (s)", [seconds(b["milestones"]["50"]) for _, b, _ in runs])
 summary("time to all nodes (s)", [seconds(b["milestones"]["100"]) for _, b, _ in runs])
 summary("packets of the block", [b["packets"] for _, b, _ in runs])
+asked = sum("5" in s["sent_by_type"] for _, _, s in runs)
+print(f"missing packets were asked for in {asked} of {len(runs)} runs")
 summary("collisions", [s["collisions"] for _, _, s in runs])
 slowest = sorted(runs, key=lambda r: -(seconds(r[1]["milestones"]["50"]) or float("inf")))[:5]
 print("slowest to half:", ", ".join(str(seed) for seed, _, _ in slowest))

@@ -101,7 +101,7 @@ Other consequences:
 - (b) Only F1 here; F2 and F3 go to `deferred-work.md` with owner 12.11.
 - (c) Only F1 and F2.
 
-**RATIFIED (a)** — Project Lead, 2027-01-01 → DEC-696. Built as a commit of its own. Story 12.17 chooses buffer sizes by what this channel loses. F3 raises the collisions by two thirds and hardly changes the spreading: median to half of the nodes 16.1 s without it, 16.8 s with it.
+**RATIFIED (a)** — Project Lead, 2027-01-01 → DEC-696. Built as a commit of its own. Story 12.17 chooses buffer sizes by what this channel loses. F3 raises the collisions by two thirds and hardly changes the spreading: median to half of the nodes 16.1 s without it, 16.8 s with it (numbers of the probe; those of the finished program are in the Dev Agent Record).
 
 **D4: The analyzer modes.**
 - (a) Not controlled from outside. The port answers with an error while one of them is active.
@@ -201,21 +201,21 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 ## Tasks / Subtasks
 
 - [x] **T0** Ratification of D1 to D4, rows in the decision register; criteria adapted
-- [ ] **T1** Clock and order (AC5, D1). A commit of its own
-  - [ ] `time_driver.rs`: `now`, `schedule_wake`, step; own loop with `raw::Executor` and pender
-  - [ ] `moonblokz-radio-lib`: `arch-std` and `executor-thread` out of `std`, into the dev-dependencies (`test_support.rs` uses the executor); check both examples and `check.sh library`
-  - [ ] Nodes in a `BTreeMap`; `process_cad_requests` with `<=`
-  - [ ] One generator for the channel; the seed of a node from seed and identifier
-  - [ ] Speed, delay warning, auto speed; analyzer modes still follow a log
-- [ ] **T2** Channel: F1, then F2 and F3, each with its measurement (AC6). A commit each
-- [ ] **T3** Collector in front of the window's queue (AC3)
-- [ ] **T4** Port and commands (AC2), start options (AC1), without a window (D2)
-- [ ] **T5** Recording and replay (AC5.5 to AC5.7)
-- [ ] **T5b** Window: a scene from outside, the speed, pause, saving a recording, no foreign selection (AC4). Seen once in the real window
-- [ ] **T6** Client (AC7)
-- [ ] **T7** `check.sh simulator` runs the repeat test; seen to fail on a deliberate fault (DEC-679)
-- [ ] **T8** First use (AC8)
-- [ ] **T9** Knowledge base and documents (AC9); search for old wording (DEC-624): "scaled", "host time", "scheduler thread", "auto-speed", "CLOCK"
+- [x] **T1** Clock and order (AC5, D1). A commit of its own
+  - [x] `time_driver.rs`: `now`, `schedule_wake`, step; own loop with `raw::Executor` and pender
+  - [x] `moonblokz-radio-lib`: `arch-std` and `executor-thread` out of `std`, into the dev-dependencies (`test_support.rs` uses the executor); check both examples and `check.sh library`
+  - [x] Nodes in a `BTreeMap`; `process_cad_requests` with `<=`
+  - [x] One generator for the channel; the seed of a node from seed and identifier
+  - [x] Speed, delay warning, auto speed; analyzer modes still follow a log
+- [x] **T2** Channel: F1, then F2 and F3, each with its measurement (AC6). A commit each
+- [x] **T3** Collector in front of the window's queue (AC3)
+- [x] **T4** Port and commands (AC2), start options (AC1), without a window (D2)
+- [x] **T5** Recording and replay (AC5.5 to AC5.7)
+- [x] **T5b** Window: a scene from outside, the speed, pause, saving a recording, no foreign selection (AC4). Seen once in the real window
+- [x] **T6** Client (AC7)
+- [x] **T7** `check.sh simulator` runs the repeat test; seen to fail on a deliberate fault (DEC-679)
+- [x] **T8** First use (AC8)
+- [x] **T9** Knowledge base and documents (AC9); search for old wording (DEC-624): "scaled", "host time", "scheduler thread", "auto-speed", "CLOCK"
 - [ ] **T10** Effect of the decisions (DEC-680), test ledger, gates log, three reviewers, review page (DEC-682)
 
 ## Dev Notes
@@ -261,10 +261,80 @@ Form: `{"cmd":"measure","node":6000}`. Times are virtual milliseconds since the 
 
 ### Agent Model Used
 
-### Debug Log References
+Claude Opus 5.6
+
+### The channel, before and after (AC6.3)
+
+Finished program, 40 seeds each (`reviews/story-12-18-after/channel-before-after.txt`). Median time in virtual seconds.
+
+| Rules | 100 nodes: collisions (mean) | to half | to all | Labyrinth: collisions (mean) | to half | to all |
+|---|---|---|---|---|---|---|
+| old | 398 | 17.4 | 96.8 | 553 | 77.4 | 196.1 |
+| and F1 | 837 | 16.4 | 105.3 | 1449 | 77.0 | 195.8 |
+| and F2 | 641 | 17.0 | 106.3 | 998 | 73.9 | 169.2 |
+| and F3 | 1140 | 16.6 | 99.5 | 1535 | 80.1 | 182.8 |
+
+### Effect of the decisions (DEC-680)
+
+| Decision | Effect in the finished program | As expected? |
+|---|---|---|
+| DEC-694, clock | 120 runs of about 400 virtual seconds take a few seconds; the same run with the window, without it and as a replay (`window.txt`) | yes |
+| DEC-694, recordings | a request for a connection matrix acts on the network, so in a simulation it is no longer sent by opening the tab, only by the button | **new**, found in the review |
+| DEC-695, pause | a script gives the same run each time. A `wait` whose client has gone ends, otherwise time would run on | **new**, found in the review |
+| DEC-693, analyzer | the port refuses everything but `status` and `quit`; the decision does not name these two. A speed set before does not apply to the analyzer | `status` and `quit`: **to be confirmed** |
+| DEC-696, channel | collisions 398 → 1140, decided on 397 → 1075 (probe). F3 alone: +78 %, decided on "two thirds". Spreading to half hardly changes | yes |
+| DEC-696, gap | two packets that start at the same moment: both are lost unless one is more than 6 dB stronger. The decision does not name the case | **to be confirmed** |
+
+### Test ledger
+
+| AC | Test (`c`: `tests/control.rs`) |
+|---|---|
+| 1.1 | `options_are_read`, `what_makes_no_sense_is_refused`, c `a_wrong_start_ends_with_a_message`; without `--port` nothing listens: seen once (`window.txt`) |
+| 1.2 | c `only_the_port_is_on_standard_output` |
+| 1.4 | the tests in `c` run on GitHub on a computer without a display |
+| 2.1, 2.2 | `what_is_not_known_is_refused`, c `every_wrong_command_gets_an_error_that_names_the_cause`, `a_full_queue_is_an_error`, `what_the_window_sees` (analyzer) |
+| 2.3 | c `a_line_has_at_most_64_kib`, `there_are_at_most_8_connections`, `a_wait_blocks_only_its_own_connection`, `an_abandoned_wait_ends` |
+| 2.4, 2.5 | c `an_http_request_ends_the_connection`, `every_wrong_command…` |
+| 3 | the four tests in `collector.rs` |
+| 4 | `what_the_window_sees`; seen once in the real window (scene, speed, selection untouched) |
+| 5.1, 5.3, 5.4 | c `the_same_seed_gives_the_same_run`, `the_seed_of_a_node_depends_on_run_and_node` |
+| 5.2 | seen once (`window.txt`) |
+| 5.5 | c `looking_on_does_not_change_the_run`, `a_pause_during_a_wait_changes_nothing` |
+| 5.6 | c `a_recording_repeats_the_run`, `a_recording_that_does_not_fit_is_refused`; with the window once (`window.txt`). The button for saving was not pressed |
+| 5.7 | c `a_command_ends_the_replay`, `what_the_window_sees` (the alert) |
+| 6 | eight tests in `network.rs` |
+| 6b | 4, 6: `a_busy_node_gets_everything_later`; 5: `a_scene_has_at_most…`; 14, 26 and the clock: `time_driver.rs`; 18: `what_the_window_sees`; 20, 21: `connection_matrix.rs`; 22: `a_matrix_does_not_depend_on_the_level_shown`. By reading only: 7, 8, 19 |
+| 7 | c `the_client_tells_by_its_exit_code` |
+
+MUTANTS_LINE
+
+### Reviews and corrections
+
+Three independent reviewers (clock and loop; port, window and analyzer; documents and evidence), 2027-01-01. No case was found in which two runs or a replay differ (16 recordings compared). Corrected, each with a test unless noted:
+
+1. An abandoned `wait` let time run on and kept its connection; eight of them locked everybody out.
+2. Alerts were lost when the window was not drawn.
+3. A speed set through the port also applied to an analyzer mode.
+4. A scene loaded through the port was hidden when the window then loaded one too.
+5. Two packets that start at the same moment could both be received.
+6. An endless preamble stopped the run loop. The window now says when the loop has stopped (read only).
+7. Unknown fields in a recorded command were ignored; `wait` cut off a microsecond.
+8. At the end of a visualized log time stood still.
+9. Opening the matrix tab ended a replay (read only). Lines outside a node ignored the log level (read only).
+10. In an analyzer mode `measure` and `matrix` named the wrong cause (found by a test of these corrections).
+11. The measurement of AC8 met one phase of the 60 s grid only; repeated with spread starts. Wrong statements in the documents.
+
+Not built as planned: clock, collector and port are one commit, because the loop that steps the clock also takes the commands. The three corrections of the channel have a commit each.
 
 ### Completion Notes List
 
 - Story context created 2027-01-01 (create-story).
+- Built and reviewed 2027-01-01. The cause of the slow runs (AC8) is found, `reviews/story-12-18-after/README.md`: it lies in the radio library and is no fault of the simulator.
+- `reset_to_mode_selector` no longer leaves a running simulation behind: it is called only when nothing was started.
 
 ### File List
+
+- `tools/moonblokz-radio-simulator/`: new `src/runner.rs`, `src/remote/{mod,command,port,client}.rs`, `src/simulation/collector.rs`, `tests/control.rs`; rewritten `src/time_driver.rs`, `src/simulation/network.rs`; changed `Cargo.toml`, `src/main.rs`, `src/analyzer/{mod,task}.rs`, `src/common/connection_matrix.rs`, `src/simulation/{mod,types,node_task,signal_calculations,log_capture}.rs`, `src/ui/{mod,app_state,top_panel,right_panel}.rs`, `README.md`, `AGENTS.md`
+- `crates/moonblokz-radio-lib/Cargo.toml`
+- `moonblokz-info/`: the three simulator documents, decision register
+- `AGENTS.md`, `_bmad-output/` (this file, sprint status, deferred work, epics, `reviews/story-12-18-*`, `reviews/simulator-review-2027-01-01.md`)

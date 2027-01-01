@@ -113,8 +113,8 @@ fn validate_scene(scene: &Scene) -> Result<(), String> {
             scene.lora_parameters.coding_rate
         ));
     }
-    if scene.lora_parameters.preamble_symbols < 0.0 {
-        return Err("Invalid preamble_symbols, must be non-negative".to_string());
+    if !(0.0..=65535.0).contains(&scene.lora_parameters.preamble_symbols) {
+        return Err("Invalid preamble_symbols, must be between 0 and 65535".to_string());
     }
 
     // Validate path loss parameters
@@ -670,13 +670,14 @@ fn find_next_packet_to_process(
 ///
 /// A receiver stays with the packet it is locked to: the earlier one, if it can
 /// be received at all. Only a later packet that is much stronger takes it away.
+/// Of two that start at the same moment only a much stronger one is received.
 fn is_destroyed_by(
     (start, rssi): (Instant, f32),
     (other_start, other_rssi): (Instant, f32),
     noise_floor: f32,
     snr_limit: f32,
 ) -> bool {
-    if other_start < start {
+    if other_start <= start {
         other_rssi - noise_floor > snr_limit && rssi - other_rssi <= CAPTURE_THRESHOLD
     } else {
         other_rssi - rssi > CAPTURE_THRESHOLD
@@ -1035,6 +1036,18 @@ mod tests {
         }
     }
 
+    #[test]
+    fn of_two_packets_at_the_same_moment_at_most_one_is_received() {
+        for (rssi, other, lost) in [
+            (-90.0, -90.0, true),
+            (-90.0, -95.9, true),
+            (-90.0, -96.1, false),
+            (-90.0, -60.0, true),
+        ] {
+            assert_eq!(destroyed((5, rssi), (5, other)), lost, "{other}");
+        }
+    }
+
     /// Nobody locks to a packet that cannot be received: -127.5 dBm is the limit here.
     #[test]
     fn a_packet_too_weak_to_be_received_holds_nobody() {
@@ -1110,12 +1123,13 @@ mod tests {
         }
         assert!(queue.is_full());
         let mut got = Vec::new();
-        while got.len() < count {
+        for _ in 0..count {
             while let Ok(NodeInputMessage::CADResponse(activity)) = queue.try_receive() {
                 got.push(activity);
             }
             node.flush_backlog();
         }
+        assert_eq!(got.len(), count);
         assert!(got.iter().enumerate().all(|(i, a)| *a == (i % 3 == 0)));
         assert!(!node.flush_backlog());
         for _ in 0..NODE_BACKLOG_CAPACITY + NODE_INPUT_QUEUE_SIZE + 5 {
@@ -1129,6 +1143,16 @@ mod tests {
         assert_eq!(node_seed(1, 7), node_seed(1, 7));
         assert_ne!(node_seed(1, 7), node_seed(1, 8));
         assert_ne!(node_seed(1, 7), node_seed(2, 7));
+    }
+
+    /// Airtimes are computed from it; an endless one would stop the program.
+    #[test]
+    fn an_endless_preamble_is_refused() {
+        let mut scene = scene();
+        for (symbols, is_valid) in [(65535.0, true), (3e38, false), (f32::NAN, false)] {
+            scene.lora_parameters.preamble_symbols = symbols;
+            assert_eq!(validate_scene(&scene).is_ok(), is_valid, "{symbols}");
+        }
     }
 
     #[test]

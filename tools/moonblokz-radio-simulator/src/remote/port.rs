@@ -82,7 +82,8 @@ fn serve(stream: &TcpStream, commands: &CommandSender) -> std::io::Result<()> {
         match command {
             Ok(command) => {
                 let is_end = command == Command::Quit {};
-                send(stream, &carry_out(command, commands))?;
+                let answer = carry_out(command, commands, || is_closed(stream));
+                send(stream, &answer)?;
                 if is_end {
                     log::info!("Ended through the control port");
                     std::process::exit(0);
@@ -93,6 +94,21 @@ fn serve(stream: &TcpStream, commands: &CommandSender) -> std::io::Result<()> {
                 return hang_up(&mut reader);
             }
         }
+    }
+}
+
+/// Whether the client has closed the connection, or its sending half.
+///
+/// Without this an abandoned `wait` would let time run on and keep its place.
+fn is_closed(stream: &TcpStream) -> bool {
+    if stream.set_nonblocking(true).is_err() {
+        return true;
+    }
+    let seen = stream.peek(&mut [0]);
+    let blocks = stream.set_nonblocking(false).is_ok();
+    match seen {
+        Ok(count) => count == 0 || !blocks,
+        Err(error) => error.kind() != std::io::ErrorKind::WouldBlock || !blocks,
     }
 }
 

@@ -371,8 +371,8 @@ impl AppState {
 
     /// Hands a command to the run loop and says so if it takes none.
     fn send(&mut self, command: UICommand) {
-        if self.ui_command_tx.try_send(command).is_err() {
-            self.alert = Some("Too many commands are waiting; try again.".to_string());
+        if let Err(error) = self.ui_command_tx.try_send(command) {
+            self.alert = Some(format!("The command was not taken: {error}"));
         }
     }
 
@@ -389,6 +389,20 @@ impl AppState {
         let echo_result = moonblokz_radio_lib::MessageType::EchoResult as u8;
         let echo_results = collector.sent_by_type.get(&echo_result).copied();
         self.echo_result_count = echo_results.unwrap_or(0) as u32;
+        let wanted = self.connection_matrix_pending.iter();
+        let wanted: Vec<u32> = wanted
+            .chain(self.connection_matrices.keys())
+            .copied()
+            .collect();
+        for node in wanted {
+            let known = self.connection_matrices.get(&node).map(|m| m.timestamp);
+            if let Some(matrix) = collector.matrices.get(&node)
+                && known != Some(matrix.timestamp)
+            {
+                self.connection_matrices.insert(node, matrix.clone());
+                self.connection_matrix_pending.remove(&node);
+            }
+        }
         let Some(measurement) = collector.measurements.get(&self.measurement_identifier) else {
             return;
         };
@@ -1165,6 +1179,12 @@ impl eframe::App for AppState {
         }
 
         self.read_collector();
+        if crate::runner::has_stopped() {
+            self.alert = Some(
+                "The simulator has stopped because of an error; start the program again."
+                    .to_string(),
+            );
+        }
 
         if self.alert.is_some() {
             egui::Window::new("Alert")

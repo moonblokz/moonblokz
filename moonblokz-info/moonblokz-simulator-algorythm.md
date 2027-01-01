@@ -13,7 +13,7 @@ Its purpose is to capture:
 - the current signal-propagation and reception rules,
 - the analyzer-side log replay and real-time tracking behavior,
 - the UI-facing update contract,
-- the current time-scaling algorithm,
+- the stepped clock, speed and recordings,
 - and the exact boundaries of what the codebase still does not model.
 
 This file is the primary knowledge-base document for the current **formal simulator and analyzer behavior**.
@@ -81,7 +81,7 @@ The current application must solve the following combined problem:
 3. either simulate many live nodes or reconstruct their activity from logs,
 4. expose a common UI contract for map, metrics, node streams, measurements, and connection-matrix inspection,
 5. optionally send remote out-of-band control commands in real-time tracking mode,
-6. and maintain deterministic, bounded behavior despite host-side scaling and many concurrent events.
+6. and maintain deterministic, bounded behavior at any speed and with many concurrent events.
 
 ## Section A — Top-Level Runtime Structure
 
@@ -115,7 +115,8 @@ The collector (`simulation/collector.rs`) gets every event of a simulation befor
 `--port <n>` opens the control port on 127.0.0.1 (0: a free one; the number is the only line on standard output), `--headless` runs without a window, `--seed <n>` sets the seed, `--replay <file>` repeats a recording. The port takes one JSON command per line and answers each with one line, `{"ok":…}` or `{"error":"…"}`. The commands are listed in the README of the simulator. Rules:
 
 - a line has at most 64 KiB, there are at most 8 connections, and the first line that is not a command ends the connection; a web page can therefore not control the simulator with an HTTP request,
-- the analyzer modes are not controlled from outside (DEC-693),
+- the analyzer modes are not controlled from outside (DEC-693); while one is active the port answers only `status` and `quit`,
+- a `wait` ends when its client closes the connection, or its sending half,
 - without a window virtual time stands still after loading; `wait` lets it run for a time or until a measurement has reached a share of the nodes, and stops it there (DEC-695).
 
 ## A5. Recording
@@ -193,7 +194,7 @@ These are later used for world-distance calculations and map rendering.
 
 ## C1. Node initialization algorithm
 
-When the simulation scene is loaded, the network task:
+When the simulation scene is loaded, `network::start`:
 
 1. publishes link-quality thresholds to the UI using the encoded scoring matrix,
 2. computes each node’s effective distance with `calculate_effective_distance(...)`,
@@ -278,12 +279,11 @@ It never waits for a node: what does not fit into the input queue of a node is k
 
 When a node emits `NodeOutputPayload::RadioTransfer(packet)`, the network task:
 
-1. logs the packet into the sender node’s radio history,
+1. reports the packet to the collector, which files and counts it,
 2. creates a self-airtime entry marked `processed = true`,
-3. increments total sent packet count,
-4. notifies the UI about the transmission,
-5. finds all target nodes within effective distance and with no blocking obstacle,
-6. queues one `AirtimeWaitingPacket` per target node.
+3. notifies the UI about the transmission,
+4. finds all target nodes within effective distance and with no blocking obstacle,
+5. queues one `AirtimeWaitingPacket` per target node.
 
 ## D2. Target-node prefilter rule
 
@@ -368,10 +368,11 @@ A receiver stays with the packet it is locked to (DEC-696). For two packets that
 
 - **Lock.** The earlier packet destroys the later one if it can be received at all (`rssi - noise_floor > snr_limit`), unless the later one is more than `CAPTURE_THRESHOLD = 6 dB` stronger.
 - **Capture.** The later packet destroys the earlier one if it is more than 6 dB stronger.
+- **Same moment.** Of two that start together only one that is more than 6 dB stronger is received.
 
 A node's own transmission counts as a packet of the highest strength, so nothing is received during it.
 
-This is a simplified heuristic, not a modem model, and the 6 dB are not measured on hardware. Results of simulations made before 2027-01-01 cannot be compared with later ones: until then a packet was destroyed for being the stronger one, and the lock compared dBm with dB. On 100 nodes the collisions rise from 401 to 1182 on average (40 seeds); the median time to half of the nodes changes from 16.2 s to 17.9 s.
+This is a simplified heuristic, not a modem model, and the 6 dB are not measured on hardware. Results of simulations made before 2027-01-01 cannot be compared with later ones: until then a packet was destroyed for being the stronger one, and the lock compared dBm with dB. With the finished program the collisions rise from 398 to 1140 on average (100 nodes, 40 seeds); the median time to half of the nodes hardly changes, 17.4 s before and 16.6 s after.
 
 ## D11. Successful reception rule
 
@@ -413,18 +414,19 @@ Only the run loop moves the present time. A change of speed or a pause takes a n
 
 If a jump comes more than 20 ms too late, the loss is counted and the starting point moved: the simulation runs slower and its result stays the same. The window shows the time lost in the last second.
 
+If no task waits for anything, as at the end of a visualized log, time still follows the chosen speed.
+
 ## Section F — Analyzer Algorithm
 
 ## F1. Scene and control initialization rule
 
-When analyzer mode starts, the analyzer task:
+`analyzer::start` loads the scene in `SceneMode::Analyzer` and opens the log; if one fails, nothing is started. The speed is set to 100 %. The analyzer task then:
 
-1. loads the scene in `SceneMode::Analyzer`,
-2. builds a `node_id -> effective_distance` map,
-3. if in Real-time Tracking mode (`RealtimeTracking`), looks for `config.toml` next to the selected scene,
-4. if config exists and loads successfully, creates a `TelemetryClient`,
-5. publishes control availability to the UI,
-6. initializes UI nodes, obstacles, dimensions, and mode.
+1. builds a `node_id -> effective_distance` map,
+2. if in Real-time Tracking mode (`RealtimeTracking`), looks for `config.toml` next to the selected scene,
+3. if config exists and loads successfully, creates a `TelemetryClient`,
+4. publishes control availability to the UI,
+5. initializes UI nodes, obstacles, dimensions, and mode.
 
 ## F2. LogLoader behavior
 
@@ -602,7 +604,7 @@ In a simulation the times come from the collector and are exact; in the analyzer
 
 In Simulation mode or Real-time Tracking mode (`RealtimeTracking`) with control available:
 
-- opening the Connection Matrix tab for a node triggers a request if no matrix is already cached,
+- in Real-time Tracking mode opening the Connection Matrix tab for a node triggers a request if no matrix is already cached; in a simulation only the button does, because the request is part of the run,
 - simulation mode requests it from the node task, which writes it into its log (`*TM9*`); these lines are produced whatever log level is shown,
 - analyzer mode requests it by sending `/CM` through Telemetry Hub.
 

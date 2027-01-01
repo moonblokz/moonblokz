@@ -768,7 +768,9 @@ fn render_connection_matrix(ui: &mut egui::Ui, state: &mut AppState, node_id: u3
         .get(&node_id)
         .map(|matrix| matrix.timestamp);
 
-    if can_query && !has_matrix && !is_pending {
+    // In a simulation the request is part of the run and ends a replay: only the button sends it.
+    let is_harmless = state.operating_mode != OperatingMode::Simulation;
+    if can_query && is_harmless && !has_matrix && !is_pending {
         state.connection_matrix_pending.insert(node_id);
         let _ = state
             .ui_command_tx

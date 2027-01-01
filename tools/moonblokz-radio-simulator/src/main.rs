@@ -257,7 +257,7 @@ fn main() -> ExitCode {
         .stack_size(192 * 1024 * 1024)
         .name("embassy-executor".to_string())
         .spawn(move || {
-            Runner::run(command_rx, window_tx, seed, replay);
+            Runner::new(command_rx, window_tx, seed, replay).run();
         })
         .expect("failed to spawn embassy thread");
 

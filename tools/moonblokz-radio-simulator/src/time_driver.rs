@@ -74,6 +74,12 @@ impl Clock {
         self.now
     }
 
+    /// As at the start of the program, for the next test.
+    #[cfg(test)]
+    pub fn reset(&mut self) {
+        *self = Self::new();
+    }
+
     pub fn speed(&self) -> Speed {
         self.speed
     }
@@ -117,12 +123,18 @@ impl Clock {
             .next()
             .copied()
             .filter(|at| *at < u64::MAX);
-        let Some(target) = deadline.into_iter().chain(limit).min() else {
-            return Step::Idle;
-        };
         if self.paused {
             return Step::Idle;
         }
+        let Some(target) = deadline.into_iter().chain(limit).min() else {
+            // Nobody waits (the end of a visualized log), but time goes on.
+            if self.speed == Speed::Max {
+                return Step::Idle;
+            }
+            self.anchor.get_or_insert((real, self.now));
+            self.drift(real);
+            return Step::Wait(Duration::MAX);
+        };
         if let Speed::Percent(percent) = self.speed {
             let (anchor_real, anchor_virtual) = *self.anchor.get_or_insert((real, self.now));
             let due = anchor_real + real_duration(target.saturating_sub(anchor_virtual), percent);
@@ -294,6 +306,17 @@ mod tests {
         clock.wait_for(u64::MAX, &waker().1);
         assert_eq!(clock.advance(None, real), Step::Idle);
         assert_eq!(clock.now(), 0);
+    }
+
+    /// The window lets its drawings disappear by this clock.
+    #[test]
+    fn time_goes_on_when_nobody_waits() {
+        let real = StdInstant::now();
+        let mut clock = running(Speed::Percent(200));
+        clock.advance(None, real);
+        let step = clock.advance(None, real + Duration::from_secs(1));
+        assert_eq!(step, Step::Wait(Duration::MAX));
+        assert_eq!(clock.now(), 2_000_000);
     }
 
     #[test]
