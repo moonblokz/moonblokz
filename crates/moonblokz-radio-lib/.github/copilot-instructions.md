@@ -28,7 +28,7 @@ The library runs three independent async tasks connected via bounded queues:
 1. **TX Scheduler** (`src/tx_scheduler.rs`)
    - Entry point for all outgoing data (application + relay logic)
    - Enforces radio timing parameters and packetizes large messages
-   - Queue acts as first protective backstop - drops new messages when overloaded
+   - Queue acts as first protective backstop - when full, the application gets its message back and relays wait in their pool
    - **Timing coordination**: Maintains predefined delay between messages, pauses during other node's multi-packet transmissions
    - **Duty Cycle Management**: Controlled via `delay_between_tx_messages` parameter to comply with LoRa airtime regulations
    - Once transmission starts, continues sending packets in sequence without interruption
@@ -47,7 +47,7 @@ The library runs three independent async tasks connected via bounded queues:
    - Handles all inbound traffic and reassembles multi-packet messages
    - Communicates with application layer via `incoming_message_queue`
    - Triggers relaying logic via `RelayManager`
-   - Queue acts as final buffer - drops newly received messages if application is slow
+   - Queue acts as final buffer - while it is full, complete multi-packet messages wait among the fragments; single-packet messages (supports) are dropped
 
 **Failure Isolation**: Architecture ensures failures (app bottleneck, congested channel) cause predictable message drops, NOT memory overflow or crashes.
 
@@ -126,9 +126,9 @@ link_quality = 0.7 × SNR(normalized) + 0.3 × RSSI(normalized)
 ## Memory Constraints
 
 **Three compile-time configurations** (mutually exclusive features):
-- `memory-config-small` - CONNECTION_MATRIX_SIZE=10, ~25KB RAM
-- `memory-config-medium` - CONNECTION_MATRIX_SIZE=30, ~60KB RAM  
-- `memory-config-large` - CONNECTION_MATRIX_SIZE=100, ~120KB RAM (default)
+- `memory-config-small` - CONNECTION_MATRIX_SIZE=10, 36 KB static RAM
+- `memory-config-medium` - CONNECTION_MATRIX_SIZE=30, 41 KB static RAM
+- `memory-config-large` - CONNECTION_MATRIX_SIZE=100, 144 KB static RAM (default)
 
 These affect: connection matrix size, wait pool size, packet buffers. Do NOT change without understanding RAM implications.
 
@@ -150,7 +150,7 @@ These affect: connection matrix size, wait pool size, packet buffers. Do NOT cha
 MoonBlokz nodes exchange seven core message types for blockchain synchronization:
 
 1. **add_block** - Broadcasts newly created block to network (multi-packet capable)
-2. **request_full_block** - Requests specific block by sequence number (and optionally parent hash)
+2. **request_full_block** - Requests specific block by sequence number and hash
 3. **request_block_part** - Requests missing packets from incomplete `add_block` message
 4. **add_transaction** - Broadcasts new transaction to network (multi-packet capable)
 5. **request_transaction_part** - Requests missing packets from incomplete `add_transaction`
@@ -195,9 +195,9 @@ MoonBlokz nodes exchange seven core message types for blockchain synchronization
 4. **Gap Recovery**: Nodes exchange missing blocks via `request_block` after reconnection
 
 **Missing Packet Recovery**:
-- Periodic scan for incomplete messages in RX buffer
-- Identifies messages with most-recently-received packet older than timeout (default 60 seconds)
-- Requests the incomplete block that was requested least often, at most three times without a new fragment; then its fragments are dropped
+- Each incomplete message in the RX buffer has its own time
+- It is due when its most recently received packet is older than the timeout (default 45 seconds), and again after the same time
+- An incomplete block is requested at most three times without a new fragment; then its fragments are dropped
 - Creates `request_block_part` message listing missing packet indices
 - Other nodes respond with compact `add_block` reply containing only requested packets
 - Improves efficiency: ~90% receive on first broadcast, remaining 10% catch up via targeted requests
@@ -222,7 +222,7 @@ The library's public interface (`lib.rs`) provides four primary entry points:
 
 2. **send_message()** - Broadcasts new radio message across network (non-blocking)
    - Places message into bounded `outgoing_message_queue`
-   - **Drops message if queue full** (intentional: preserves predictable timing and deterministic behavior)
+   - **Returns the message if the queue is full** (`SendMessageError::ChannelFull(message)`), never waits
    - TX scheduler handles timing and packetization
    - Example: `manager.send_message(RadioMessage::request_echo_with(own_node_id))?`
 
@@ -238,9 +238,9 @@ The library's public interface (`lib.rs`) provides four primary entry points:
    - Radio layer relays messages ONLY if application successfully processes them
    - Possible results:
      - `MessageProcessingResult::RequestedBlockFound(block)` - Node has requested data
-     - `MessageProcessingResult::RequestedBlockNotFound(seq)` - Node missing data
-     - `MessageProcessingResult::AlreadyHaveMessage(type, seq, checksum)` - Duplicate message
-     - `MessageProcessingResult::NewBlockAdded` - Valid new data, prepare for relay
+     - `MessageProcessingResult::RequestedBlockNotFound(seq, hash)` - Node missing data
+     - `MessageProcessingResult::AlreadyHaveMessage(type, seq, checksum)` - Duplicate message; for a block only if its signatures were accepted
+     - `MessageProcessingResult::NewBlockAdded { message, signatures_accepted }` - New block, prepare for relay; it counts as held only with accepted signatures
      - `MessageProcessingResult::RequestConnectionMatrixIntoLog` - Debug: dumps connection matrix to logs (requires `connection-matrix-logging` feature)
 
 **Multiple Instance Support**: `RadioCommunicatorManager` struct allows multiple instances to coexist (essential for simulation use case).

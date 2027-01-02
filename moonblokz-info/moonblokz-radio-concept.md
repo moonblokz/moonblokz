@@ -175,9 +175,9 @@ A major conceptual property of the current implementation is that failure under 
 
 If the system is overloaded:
 
-- new outgoing messages may be dropped,
-- queued packets may be dropped,
-- newly received messages may be dropped,
+- new outgoing messages may be refused and go back to the application,
+- relays wait until there is room, and may be pushed out of their pool meanwhile,
+- newly received messages of one packet may be dropped, complete longer ones wait among the fragments,
 - stale partial messages may be discarded.
 
 This is not accidental behavior. It is the intended embedded-systems trade-off.
@@ -331,7 +331,7 @@ If a required block is missing, a node requests it.
 
 ### Packet-fragment-level recovery
 
-If a multi-packet message is incomplete, the RX handler periodically scans for old incomplete assemblies and requests only the missing packet indices. After three requests without a new fragment it gives the message up; a complete copy can still arrive later.
+If a multi-packet message is incomplete, the RX handler requests only the missing packet indices, once the newest packet of that message has reached a configured age. After three requests without a new fragment it gives the message up; a complete copy can still arrive later.
 
 This creates a self-healing radio layer beneath the blockchain logic. It allows the network to accept imperfect first-pass delivery while still converging later.
 

@@ -42,6 +42,8 @@ static BOOTED: Signal<CriticalSectionRawMutex, ()> = Signal::new();
 
 mod profile;
 use profile::*;
+#[cfg(feature = "radio-footprint")]
+mod radio_footprint;
 
 /// The chain's trust anchor, node #0's public key, baked at build (FR69,
 /// DEC-291). A file of the wrong size for the scheme is a compile error.
@@ -523,6 +525,8 @@ async fn main(spawner: Spawner) {
                 spawner.spawn(heartbeat(&CORE1_ALIVE)).unwrap();
                 #[cfg(feature = "stack-report")]
                 spawner.spawn(stack_report::heartbeat()).unwrap();
+                #[cfg(feature = "radio-footprint")]
+                spawner.spawn(radio_footprint::radio_task(spawner)).unwrap();
             });
         },
     );

@@ -114,6 +114,12 @@ const _: () = assert!(
     "MAX_DIRTY_COUNT exceeds dirty bits capacity"
 );
 
+/// The first echo request comes at a random time within these seconds after the start
+///
+/// A node relays only over links it has measured, so it must not wait for the echo interval of
+/// a static network, which is a day. Random, because nodes start together after a power cut.
+const FIRST_ECHO_REQUEST_WITHIN_SECS: u64 = 60;
+
 /// Maximum dirty count before connection is reset to zero
 ///
 /// Value of 3 allows for 3 missed echo cycles before connection removal,
@@ -196,6 +202,23 @@ impl EchoResponseWaitPoolItem {
     }
 }
 
+/// Relayed block requests that are remembered; about 200 B
+const RELAYED_REQUESTS_SIZE: usize = 12;
+
+/// How long a relayed block request is not relayed again. Shorter than the 120 s after which a
+/// blockchain repeats its request (ID 8 of the chain configuration): the repetition has to pass.
+const RELAYED_REQUEST_SECS: u32 = 90;
+
+/// A block request that was relayed lately
+#[derive(Copy, Clone)]
+struct RelayedRequest {
+    sequence: u32,
+    /// The first bytes of the hash
+    hash: [u8; 8],
+    /// Second since the start at which it is forgotten; 0: a free place
+    until: u32,
+}
+
 /// Relay Manager - Network Topology Tracking and Forwarding Coordinator
 ///
 /// Manages the connection quality matrix, echo protocol, and makes intelligent
@@ -234,6 +257,9 @@ pub(crate) struct RelayManager<const CONNECTION_MATRIX_SIZE: usize, const WAIT_P
     /// Echo responses are delayed randomly to prevent network congestion.
     echo_responses_wait_pool: [Option<EchoResponseWaitPoolItem>; ECHO_RESPONSES_WAIT_POOL_SIZE],
 
+    /// Block requests relayed lately, so that one that nobody can answer does not go round for ever
+    relayed_requests: [RelayedRequest; RELAYED_REQUESTS_SIZE],
+
     /// Next scheduled time to send an echo request
     next_echo_request_time: Instant,
 
@@ -266,7 +292,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     ///
     /// # Arguments
     ///
-    /// * `echo_request_minimal_interval` - Minimum minutes between echo broadcasts
+    /// * `echo_request_minimal_interval` - Minimum minutes between echo broadcasts, from the
+    ///   second one on
     /// * `echo_messages_target_interval` - Target timeout between echo messages (adaptive)
     /// * `echo_gathering_timeout` - Minutes to collect echo responses
     /// * `wait_position_delay` - Base delay for relay waiting time calculation based on position
@@ -292,11 +319,13 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
 
             wait_pool: WaitPool::with(wait_position_delay as u64, scoring_matrix, rng.next_u64()),
             echo_responses_wait_pool: [None; ECHO_RESPONSES_WAIT_POOL_SIZE],
+            relayed_requests: [RelayedRequest {
+                sequence: 0,
+                hash: [0; 8],
+                until: 0,
+            }; RELAYED_REQUESTS_SIZE],
             next_echo_request_time: Instant::now()
-                + Duration::from_secs(random_below(
-                    &mut rng,
-                    echo_request_minimal_interval as u64 * 60,
-                )),
+                + Duration::from_secs(random_below(&mut rng, FIRST_ECHO_REQUEST_WITHIN_SECS)),
             echo_gathering_end_time: None,
             echo_request_minimal_interval,
             echo_messages_target_interval,
@@ -514,6 +543,22 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             return RelayResult::SendMessage(echo_result);
         }
 
+        // Of relays and echo responses the one that is due for longest goes first
+        let echo_response = (0..self.echo_responses_wait_pool.len())
+            .filter_map(|i| Some((self.echo_responses_wait_pool[i].as_ref()?.send_time, i)))
+            .min()
+            .filter(|&(due, _)| due <= Instant::now());
+        let relay_due = self.wait_pool.next_activation_time();
+        if let Some((_, i)) = echo_response.filter(|&(due, _)| relay_due.is_none_or(|r| due < r)) {
+            if let Some(item) = self.echo_responses_wait_pool[i].take() {
+                return RelayResult::SendMessage(RadioMessage::echo_with(
+                    self.own_node_id,
+                    item.target_node_id,
+                    item.link_quality,
+                ));
+            }
+        }
+
         // Process wait pool items
         if let Some(mut message) = self.wait_pool.get_next_activated_message() {
             message.set_sender_node_id(self.own_node_id);
@@ -521,22 +566,6 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 log::debug!("Sending relayed message: sequence: {}", sequence);
             }
             return RelayResult::SendMessage(message);
-        }
-
-        //process echo responses wait pool
-        for i in 0..self.echo_responses_wait_pool.len() {
-            if let Some(item) = &self.echo_responses_wait_pool[i] {
-                if item.send_time <= Instant::now() {
-                    let response = RadioMessage::echo_with(
-                        self.own_node_id,
-                        item.target_node_id,
-                        item.link_quality,
-                    );
-
-                    self.echo_responses_wait_pool[i] = None; // Clear the slot
-                    return RelayResult::SendMessage(response);
-                }
-            }
         }
 
         RelayResult::None
@@ -823,13 +852,17 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     ///
     pub(crate) fn process_processing_result(&mut self, result: MessageProcessingResult) {
         match result {
-            MessageProcessingResult::RequestedBlockNotFound(sequence) => {
+            MessageProcessingResult::RequestedBlockNotFound(sequence, block_hash) => {
+                if !self.remember_request(sequence, &block_hash) {
+                    log::debug!("Block request not relayed again: sequence {}", sequence);
+                    return;
+                }
                 log::trace!(
                     "Requested block not found, adding a request for it to wait pool: sequence {}",
                     sequence
                 );
                 self.wait_pool.add_or_update_message(
-                    RadioMessage::request_full_block_with(self.own_node_id, sequence),
+                    RadioMessage::request_full_block_with(self.own_node_id, sequence, &block_hash),
                     &self.connection_matrix,
                     &self.connection_matrix[0],
                     &empty_connections(),
@@ -866,7 +899,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                     );
                 }
             }
-            MessageProcessingResult::NewBlockAdded(message) => {
+            MessageProcessingResult::NewBlockAdded { message, .. } => {
                 log::trace!(
                     "New block added, adding relaying to wait pool for relay: sequence {}",
                     message.sequence().unwrap_or(0)
@@ -904,6 +937,27 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 self.log_connection_matrix();
             }
         }
+    }
+
+    /// Remembers a block request that is to be relayed; `false` if it must not be relayed, because
+    /// it was lately, or because every place is taken. Overwriting one would let that one go
+    /// round again.
+    fn remember_request(&mut self, sequence: u32, block_hash: &[u8; 32]) -> bool {
+        let now = Instant::now().as_secs() as u32;
+        let hash = *block_hash.first_chunk().unwrap_or(&[0; 8]);
+        let mut remembered = self.relayed_requests.iter().filter(|r| r.until > now);
+        if remembered.any(|r| r.sequence == sequence && r.hash == hash) {
+            return false;
+        }
+        let free = self.relayed_requests.iter_mut().find(|r| r.until <= now);
+        free.map(|place| {
+            *place = RelayedRequest {
+                sequence,
+                hash,
+                until: now + RELAYED_REQUEST_SECS,
+            }
+        })
+        .is_some()
     }
 
     #[cfg(feature = "connection-matrix-logging")]
@@ -956,6 +1010,13 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
 #[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
+
+    fn added(message: RadioMessage) -> MessageProcessingResult {
+        MessageProcessingResult::NewBlockAdded {
+            message,
+            signatures_accepted: true,
+        }
+    }
     use crate::{MessageProcessingResult, RadioMessage};
 
     const OWN_ID: u32 = 1;
@@ -1126,7 +1187,7 @@ mod tests {
         let mut rm = new_manager::<N, W>();
 
         let msg1 = RadioMessage::add_block_with(3, 5, &[9, 9, 9]).unwrap();
-        rm.process_processing_result(MessageProcessingResult::NewBlockAdded(msg1));
+        rm.process_processing_result(added(msg1));
 
         // Receiving the same (logically equal) message should return AlreadyHaveMessage
         let msg2 = RadioMessage::add_block_with(3, 5, &[9, 9, 9]).unwrap();
@@ -1260,7 +1321,7 @@ mod tests {
         rm.process_received_packet(&block.get_packet(0).unwrap(), 33);
         assert_eq!(rm.connection_matrix[2][0], 0);
         rm.connection_matrix[2][1] = 55;
-        rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block));
+        rm.process_processing_result(added(block));
         // Taken for a neighbour of node #2, the sender would have left nobody to reach
         let block = RadioMessage::add_block_with(0, 5, &[9]).unwrap();
         assert!(rm.wait_pool.contains_message_or_reply(&block));
@@ -1354,10 +1415,142 @@ mod tests {
             rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 50), 50);
         }
         let block = |sender| RadioMessage::add_block_with(sender, 5, &[9]).unwrap();
-        rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block(3)));
+        rm.process_processing_result(added(block(3)));
         let result = rm.process_received_message(&block(9999), 10);
         assert_eq!(rm.index_of(9999), None);
         assert!(matches!(result, RelayResult::AlreadyHaveMessage));
+    }
+
+    #[test]
+    fn requests_for_two_blocks_of_one_sequence_both_wait() {
+        let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+        let mut rm: FullManager = RelayManager::with(1, 1, 1, 0, uniform, OWN_ID, 42);
+        rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
+        for hash in [7, 8, 7] {
+            rm.process_processing_result(MessageProcessingResult::RequestedBlockNotFound(
+                5, [hash; 32],
+            ));
+        }
+        let mut hashes = Vec::new();
+        while let Some(message) = rm.wait_pool.get_next_activated_message() {
+            hashes.push(message.requested_block_hash().unwrap()[0]);
+        }
+        hashes.sort(); // both are due at once
+        assert_eq!(hashes, [7, 8]);
+    }
+
+    #[test]
+    fn a_block_request_that_nobody_can_answer_does_not_go_round() {
+        let uniform = || ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+        let mut nodes: [FullManager; 2] =
+            [1, 2].map(|id| RelayManager::with(1440, 100, 10, 0, uniform(), id, id as u64));
+        for (node, other) in [(0, 2), (1, 1)] {
+            let own = nodes[node].own_node_id;
+            nodes[node].process_received_message(&RadioMessage::echo_with(other, own, 50), 50);
+            nodes[node].next_echo_request_time = Instant::MAX;
+        }
+        // Each node relays it once, the next round only after the time is over
+        for _ in 0..2 {
+            let mut on_air = Some(RadioMessage::request_full_block_with(77, 5, &[9; 32]));
+            let mut relayed = 0;
+            for turn in 0..20 {
+                let Some(request) = on_air.take() else { break };
+                let node = &mut nodes[turn % 2];
+                node.process_received_message(&request, 50);
+                node.process_processing_result(MessageProcessingResult::RequestedBlockNotFound(
+                    5, [9; 32],
+                ));
+                if let RelayResult::SendMessage(message) = node.process_timed_tasks() {
+                    relayed += 1;
+                    on_air = Some(message);
+                }
+            }
+            assert_eq!(relayed, 2);
+            for node in &mut nodes {
+                let left = node.relayed_requests[0].until - Instant::now().as_secs() as u32;
+                assert!((89..=90).contains(&left));
+                node.relayed_requests[0].until = 1;
+            }
+            // That time is over once the clock shows one second
+            while Instant::now().as_secs() < 1 {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+        }
+    }
+
+    #[test]
+    fn many_block_requests_do_not_push_out_the_remembered_ones() {
+        let mut rm: FullManager = RelayManager::with(
+            1,
+            1,
+            1,
+            0,
+            ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0),
+            OWN_ID,
+            42,
+        );
+        for hash in 0..RELAYED_REQUESTS_SIZE as u8 {
+            assert!(rm.remember_request(5, &[hash; 32]));
+        }
+        assert!(!rm.remember_request(5, &[99; 32]));
+        assert!(!rm.remember_request(5, &[0; 32]));
+        rm.relayed_requests[3].until = 0;
+        assert!(rm.remember_request(6, &[0; 32])); // another sequence is another request
+    }
+
+    #[test]
+    fn of_relays_and_echo_responses_the_one_due_first_goes_first() {
+        for echo_first in [true, false] {
+            let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+            let mut rm: FullManager = RelayManager::with(60, 60, 0, 0, uniform, OWN_ID, 42);
+            rm.next_echo_request_time = Instant::MAX;
+            rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
+            let pause = || std::thread::sleep(std::time::Duration::from_millis(2));
+            let block = |sequence| added(RadioMessage::add_block_with(3, sequence, &[9]).unwrap());
+            if !echo_first {
+                rm.process_processing_result(block(5));
+                pause();
+            }
+            for node in [7, 8] {
+                rm.process_received_message(&RadioMessage::request_echo_with(node), 30);
+                pause();
+            }
+            rm.process_processing_result(block(6));
+            pause();
+            let mut types = Vec::new();
+            while let RelayResult::SendMessage(message) = rm.process_timed_tasks() {
+                types.push(message.message_type());
+            }
+            let (echo, block) = (MessageType::Echo as u8, MessageType::AddBlock as u8);
+            let expected: &[u8] = match echo_first {
+                true => &[echo, echo, block],
+                false => &[block, echo, echo, block],
+            };
+            assert_eq!(types, expected);
+        }
+    }
+
+    #[test]
+    fn only_the_first_echo_request_is_early() {
+        let day = 1440;
+        let (mut first, mut second) = (Vec::new(), Vec::new());
+        for seed in 0..100 {
+            let start = Instant::now();
+            let mut rm: FullManager =
+                RelayManager::with(day, 100, 10, 5, test_scoring_matrix(), OWN_ID, seed);
+            first.push((rm.next_echo_request_time - start).as_secs());
+            rm.next_echo_request_time = Instant::now();
+            assert!(matches!(
+                rm.process_timed_tasks(),
+                RelayResult::SendMessage(_)
+            ));
+            second.push((rm.next_echo_request_time - start).as_secs());
+        }
+        first.sort();
+        second.sort();
+        // Spread over the minute: nodes may start together
+        assert!(first[10] < 15 && first[90] > 45 && first[99] <= 60);
+        assert!(second[10] > 3600 && second[50] > 12 * 3600);
     }
 
     #[test]
@@ -1371,7 +1564,7 @@ mod tests {
                 rm.process_received_message(&RadioMessage::request_echo_with(id), 40);
             }
             let block = RadioMessage::add_block_with(3, 5, &[9]).unwrap();
-            rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block));
+            rm.process_processing_result(added(block));
             rm.next_echo_request_time = Instant::now();
             for _ in 0..20 {
                 rm.process_timed_tasks();

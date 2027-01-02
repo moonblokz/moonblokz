@@ -188,7 +188,7 @@ const INCOMING_PACKET_BUFFER_SIZE: usize = 50;
 const WAIT_POOL_SIZE: usize = 5;
 
 #[cfg(feature = "memory-config-medium")]
-const WAIT_POOL_SIZE: usize = 10;
+const WAIT_POOL_SIZE: usize = 5;
 
 #[cfg(feature = "memory-config-large")]
 const WAIT_POOL_SIZE: usize = 20;
@@ -265,6 +265,9 @@ fn random_below(rng: &mut WyRand, limit: u64) -> u64 {
 
 /// Configuration for radio transmission timing and network behavior
 ///
+/// The values below are the defaults of the chain configuration, for spreading factor 7 at
+/// 125 kHz; its specification has the rules for other radio settings.
+///
 /// Controls the delays between packet and message transmissions to manage
 /// radio spectrum usage, avoid interference, and implement network protocols.
 ///
@@ -273,15 +276,15 @@ fn random_below(rng: &mut WyRand, limit: u64) -> u64 {
 /// use moonblokz_radio_lib::{RadioConfiguration, SCORING_MATRIX_DEFAULT, ScoringMatrix};
 ///
 /// let config = RadioConfiguration {
-///     delay_between_tx_packets: 200,      // 200 milliseconds between packets
-///     delay_between_tx_messages: 20,    // 20 seconds between messages
+///     delay_between_tx_packets: 400,      // 400 milliseconds between packets
+///     delay_between_tx_messages: 5,     // 5 seconds between messages
 ///     echo_request_minimal_interval: 1440, // Echo max frequency is every 24 hours (1440 minutes)
 ///     echo_messages_target_interval: 100,   // Target 100 seconds between echo messages by ourselves or neighbors
 ///     echo_gathering_timeout: 10,           // Wait 10 minutes for echo responses
-///     relay_position_delay: 10,             // 10 second delay for relaying by calculated position
+///     relay_position_delay: 5,              // 5 second delay for relaying by calculated position
 ///     scoring_matrix: ScoringMatrix::new_from_encoded(&SCORING_MATRIX_DEFAULT), // The recommended matrix, in compressed form
-///     retry_interval_for_missing_packets: 60, // Retry missing packets after 60 seconds
-///    tx_maximum_random_delay: 200,        // Up to 200ms random delay
+///     retry_interval_for_missing_packets: 45, // Ask for missing packets after 45 seconds
+///     tx_maximum_random_delay: 200,        // Up to 200ms random delay
 /// };
 /// ```
 #[cfg_attr(feature = "std", derive(Debug))]
@@ -300,7 +303,7 @@ pub struct RadioConfiguration {
     ///
     /// Echo requests probe the network to discover neighbors and measure connection quality.
     /// Lower values provide more frequent topology updates but increase network traffic.
-    /// 0 counts as 1.
+    /// 0 counts as 1. The first request comes within a minute after the start.
     pub echo_request_minimal_interval: u16,
 
     /// Target number of seconds between echo messages by ourselves or neighbors
@@ -326,44 +329,45 @@ pub struct RadioConfiguration {
     /// connection quality compared to other nodes in the network.
     pub scoring_matrix: ScoringMatrix,
 
-    /// Interval in seconds to retry requesting missing packets in a multi-packet message
+    /// Seconds after which the missing packets of a message are asked for
     ///
-    /// When packets are lost during transmission, this controls how often to request
-    /// retransmission from the network. 0 counts as 1.
+    /// Counted from its newest packet, then from the last request, at most three times.
+    /// 0 counts as 1.
     pub retry_interval_for_missing_packets: u8,
 
     /// Maximum random delay in milliseconds before each message; 0 for none
     pub tx_maximum_random_delay: u16,
 }
 
-/// Error returned when attempting to send a message
+/// Error returned when the radio does not take what the application hands over
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SendMessageError {
-    /// The outgoing message queue is full, cannot accept more messages
-    ChannelFull,
+pub enum SendMessageError<T> {
+    /// The queue is full; what was handed over comes back, to be tried again later
+    ChannelFull(T),
 
     /// The RadioCommunicationManager has not been initialized yet
     NotInited,
 }
 
-impl<T> From<embassy_sync::channel::TrySendError<T>> for SendMessageError {
-    fn from(_: embassy_sync::channel::TrySendError<T>) -> Self {
-        SendMessageError::ChannelFull
+impl<T> From<embassy_sync::channel::TrySendError<T>> for SendMessageError<T> {
+    fn from(error: embassy_sync::channel::TrySendError<T>) -> Self {
+        let embassy_sync::channel::TrySendError::Full(item) = error;
+        SendMessageError::ChannelFull(item)
     }
 }
 
 #[cfg(feature = "std")]
-impl std::fmt::Display for SendMessageError {
+impl<T> std::fmt::Display for SendMessageError<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            SendMessageError::ChannelFull => write!(f, "outgoing message queue is full"),
+            SendMessageError::ChannelFull(_) => write!(f, "the queue to the radio is full"),
             SendMessageError::NotInited => write!(f, "RadioCommunicationManager not initialized"),
         }
     }
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for SendMessageError {}
+impl<T: std::fmt::Debug> std::error::Error for SendMessageError<T> {}
 
 /// Error returned when attempting to receive a message
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -468,6 +472,16 @@ type OutgoingMessageQueueSender = embassy_sync::channel::Sender<
 #[cfg(feature = "embedded")]
 static OUTGOING_MESSAGE_QUEUE: OutgoingMessageQueue = Channel::new();
 
+/// Tells the RX handler that the TX scheduler took a message out of the outgoing queue
+///
+/// The queue itself wakes a sender only when it was full, but relays wait for a second free
+/// place.
+type OutgoingRoom = embassy_sync::signal::Signal<CriticalSectionRawMutex, ()>;
+
+/// Static allocation of the signal for embedded targets
+#[cfg(feature = "embedded")]
+static OUTGOING_ROOM: OutgoingRoom = OutgoingRoom::new();
+
 /// Size of the incoming message queue
 ///
 /// Received and validated messages are buffered here for application processing.
@@ -508,13 +522,13 @@ static INCOMING_MESSAGE_QUEUE: IncomingMessageQueue = Channel::new();
 /// Size of the TX packet queue
 ///
 /// Packets ready for transmission are buffered here before being sent
-/// to the radio device. Larger than message queues since messages can
-/// be fragmented into multiple packets.
+/// to the radio device. The TX scheduler waits for room, so few places are
+/// enough.
 #[cfg(feature = "memory-config-small")]
 const TX_PACKET_QUEUE_SIZE: usize = 16;
 
 #[cfg(feature = "memory-config-medium")]
-const TX_PACKET_QUEUE_SIZE: usize = 32;
+const TX_PACKET_QUEUE_SIZE: usize = 2;
 
 #[cfg(feature = "memory-config-large")]
 const TX_PACKET_QUEUE_SIZE: usize = 64;
@@ -580,6 +594,10 @@ type RxPacketQueueSender = embassy_sync::channel::Sender<
 #[cfg(feature = "embedded")]
 static RX_PACKET_QUEUE: RxPacketQueue = Channel::new();
 
+// One place of each queue is kept free, for the application and for messages; with a single
+// place the radio would send nothing of its own and ask nothing
+const _: () = assert!(OUTGOING_MESSAGE_QUEUE_SIZE >= 2 && INCOMING_MESSAGE_QUEUE_SIZE >= 2);
+
 /// Size of the RX state signaling queue
 ///
 /// Small queue for signaling receive state changes to the TX scheduler,
@@ -610,7 +628,7 @@ static RX_STATE_QUEUE: RxStateQueue = Channel::new();
 const PROCESS_RESULT_QUEUE_SIZE: usize = 2;
 
 #[cfg(feature = "memory-config-medium")]
-const PROCESS_RESULT_QUEUE_SIZE: usize = 5;
+const PROCESS_RESULT_QUEUE_SIZE: usize = 2;
 
 #[cfg(feature = "memory-config-large")]
 const PROCESS_RESULT_QUEUE_SIZE: usize = 10;
@@ -827,8 +845,9 @@ enum RxState {
 pub enum MessageProcessingResult {
     /// Requested block was not found in this node's storage
     ///
-    /// Argument: block sequence number requested
-    RequestedBlockNotFound(u32),
+    /// Arguments: (sequence, hash) of the requested block. The node asks its neighbours for it,
+    /// but for the same block only once in 90 s, and for no more than 12 blocks in that time.
+    RequestedBlockNotFound(u32, [u8; 32]),
 
     /// Requested block was found and is being returned
     ///
@@ -840,10 +859,18 @@ pub enum MessageProcessingResult {
     /// Arguments: (RadioMessage with block parts, requestor node ID)
     RequestedBlockPartsFound(RadioMessage, u32),
 
-    /// A new block has been added to the local blockchain
-    ///
-    /// Argument: RadioMessage containing the new block
-    NewBlockAdded(RadioMessage),
+    /// A new block has been added to the local blockchain: it is relayed
+    NewBlockAdded {
+        /// The new block
+        message: RadioMessage,
+
+        /// Whether the application has accepted the block's signatures
+        ///
+        /// Only then the radio drops further packets with the block's sequence and checksum.
+        /// Both can be forged: otherwise a forged block would hide the real one. A block that
+        /// is accepted later is reported by the answer to `CheckIfAlreadyHaveMessage`.
+        signatures_accepted: bool,
+    },
 
     /// A new transaction has been added to the mempool
     ///
@@ -860,7 +887,7 @@ pub enum MessageProcessingResult {
     /// Argument: RadioMessage containing the support vote
     NewSupportAdded(RadioMessage),
 
-    /// Message was already received and processed (duplicate detection)
+    /// The answer to `CheckIfAlreadyHaveMessage`: the application holds this block
     ///
     /// Arguments: (message_type, sequence, payload_checksum)
     AlreadyHaveMessage(u8, u32, u32),
@@ -875,10 +902,11 @@ pub enum MessageProcessingResult {
 #[allow(clippy::large_enum_variant)]
 #[cfg_attr(feature = "std", derive(Debug))]
 pub enum IncomingMessageItem {
-    /// Query if message was already processed (for duplicate detection)
+    /// The first packet of a block has come: does the application hold this block?
     ///
-    /// Application should respond via report_message_processing_status with
-    /// AlreadyHaveMessage if this message was seen before.
+    /// The application answers with `AlreadyHaveMessage` if it holds a block with this sequence
+    /// and checksum whose signatures it has accepted. It does not answer otherwise, also not for
+    /// a block it has not checked yet: that one may be forged and would hide the real one.
     /// Arguments: (message_type, sequence, payload_checksum)
     CheckIfAlreadyHaveMessage(u8, u32, u32),
 
@@ -1025,6 +1053,7 @@ impl RadioCommunicationManager {
             spawner,
             radio_device,
             &OUTGOING_MESSAGE_QUEUE,
+            &OUTGOING_ROOM,
             &INCOMING_MESSAGE_QUEUE,
             &PROCESS_RESULT_QUEUE,
             &TX_PACKET_QUEUE,
@@ -1093,6 +1122,7 @@ impl RadioCommunicationManager {
             spawner,
             radio_device,
             outgoing_message_queue_static,
+            Box::leak(Box::new(OutgoingRoom::new())),
             incoming_message_queue_static,
             process_result_queue_static,
             tx_packet_queue_static,
@@ -1116,6 +1146,7 @@ impl RadioCommunicationManager {
     /// * `spawner` - Embassy executor for spawning tasks (borrowed, not consumed)
     /// * `radio_device` - Radio hardware abstraction
     /// * `outgoing_message_queue` - Static reference to outgoing message channel
+    /// * `outgoing_room` - Static reference to the signal for room in that channel
     /// * `incoming_message_queue` - Static reference to incoming message channel
     /// * `process_result_queue` - Static reference to processing result channel
     /// * `tx_packet_queue` - Static reference to TX packet channel
@@ -1139,6 +1170,7 @@ impl RadioCommunicationManager {
         spawner: &Spawner,
         radio_device: RadioDevice,
         outgoing_message_queue: &'static OutgoingMessageQueue,
+        outgoing_room: &'static OutgoingRoom,
         incoming_message_queue: &'static IncomingMessageQueue,
         process_result_queue: &'static ProcessResultQueue,
         tx_packet_queue: &'static TXPacketQueue,
@@ -1179,6 +1211,7 @@ impl RadioCommunicationManager {
 
         let tx_scheduler_task_result = spawner.spawn(tx_scheduler_task(
             outgoing_message_queue.receiver(),
+            outgoing_room,
             rx_state_queue.receiver(),
             tx_packet_queue.sender(),
             delay_between_tx_packets,
@@ -1195,6 +1228,7 @@ impl RadioCommunicationManager {
         let rx_handler_task_result = spawner.spawn(rx_handler::rx_handler_task(
             incoming_message_queue.sender(),
             outgoing_message_queue.sender(),
+            outgoing_room,
             rx_packet_queue.receiver(),
             rx_state_queue.sender(),
             process_result_queue.receiver(),
@@ -1233,14 +1267,20 @@ impl RadioCommunicationManager {
     /// # Returns
     /// * `Ok(())` - Message queued successfully
     /// * `Err(SendMessageError::NotInited)` - Manager not initialized
-    /// * `Err(SendMessageError::ChannelFull)` - Queue full, try again later
+    /// * `Err(SendMessageError::ChannelFull(message))` - Queue full: the message comes back,
+    ///   try again later. Relays leave one place free; only an echo that is pushed out of its
+    ///   full pool may take it.
     ///
     /// # Example
     /// ```rust,ignore
     /// let message = RadioMessage::request_echo_with(own_node_id);
     /// manager.send_message(message)?;
     /// ```
-    pub fn send_message(&self, message: RadioMessage) -> Result<(), SendMessageError> {
+    #[allow(clippy::result_large_err)] // the message itself comes back
+    pub fn send_message(
+        &self,
+        message: RadioMessage,
+    ) -> Result<(), SendMessageError<RadioMessage>> {
         let outgoing_message_queue_sender = match &self.state {
             RadioCommunicationManagerState::Uninitialized => {
                 return Err(SendMessageError::NotInited);
@@ -1305,10 +1345,15 @@ impl RadioCommunicationManager {
     /// - Track duplicate messages
     /// - Manage the wait pool for pending responses
     ///
-    /// If the manager is not initialized, this call silently does nothing.
-    ///
     /// # Arguments
     /// * `message_processing_result` - The processing outcome
+    ///
+    /// # Returns
+    /// * `Ok(())` - Result queued
+    /// * `Err(SendMessageError::NotInited)` - Manager not initialized
+    /// * `Err(SendMessageError::ChannelFull(result))` - Queue full: the result comes back. Try
+    ///   again once the radio had time to run: a block whose result is lost is not relayed. The
+    ///   queue can be shorter than that of the incoming messages.
     ///
     /// # Example
     /// ```rust,ignore
@@ -1320,17 +1365,18 @@ impl RadioCommunicationManager {
     ///             );
     ///         } else {
     ///             manager.report_message_processing_status(
-    ///                 MessageProcessingResult::RequestedBlockNotFound(msg.sequence())
+    ///                 MessageProcessingResult::RequestedBlockNotFound(sequence, block_hash)
     ///             );
     ///         }
     ///     }
     ///     // ...
     /// }
     /// ```
+    #[allow(clippy::result_large_err)] // the result itself comes back
     pub fn report_message_processing_status(
         &self,
         message_processing_result: MessageProcessingResult,
-    ) -> Result<(), SendMessageError> {
+    ) -> Result<(), SendMessageError<MessageProcessingResult>> {
         let process_result_queue_sender = match &self.state {
             RadioCommunicationManagerState::Uninitialized => {
                 return Err(SendMessageError::NotInited);
@@ -1375,6 +1421,41 @@ mod tests {
                 "Expected NotInited, got: {:?}",
                 core::mem::discriminant(&other)
             ),
+        }
+    }
+
+    #[test]
+    fn a_full_queue_gives_back_what_was_handed_over() {
+        let outgoing = test_support::leak(OutgoingMessageQueue::new());
+        let results = test_support::leak(ProcessResultQueue::new());
+        let manager = RadioCommunicationManager {
+            state: RadioCommunicationManagerState::Initialized {
+                outgoing_message_queue_sender: outgoing.sender(),
+                incoming_message_queue_receiver: test_support::leak(IncomingMessageQueue::new())
+                    .receiver(),
+                process_result_queue_sender: results.sender(),
+            },
+        };
+        let block = |sequence| RadioMessage::add_block_with(3, sequence, &[7; 500]).unwrap();
+        for _ in 0..OUTGOING_MESSAGE_QUEUE_SIZE {
+            assert!(manager.send_message(block(1)).is_ok());
+        }
+        match manager.send_message(block(2)) {
+            Err(SendMessageError::ChannelFull(message)) => {
+                assert_eq!(message.payload(), block(2).payload())
+            }
+            _ => panic!("the message does not come back"),
+        }
+        for _ in 0..PROCESS_RESULT_QUEUE_SIZE {
+            let result = MessageProcessingResult::RequestedBlockFound(block(1));
+            assert!(manager.report_message_processing_status(result).is_ok());
+        }
+        let result = MessageProcessingResult::RequestedBlockFound(block(2));
+        match manager.report_message_processing_status(result) {
+            Err(SendMessageError::ChannelFull(MessageProcessingResult::RequestedBlockFound(
+                message,
+            ))) => assert_eq!(message.payload(), block(2).payload()),
+            _ => panic!("the result does not come back"),
         }
     }
 
@@ -1603,11 +1684,11 @@ mod tests {
     #[cfg(feature = "std")]
     fn test_error_types_implement_std_error() {
         // Test SendMessageError
-        let send_err1 = SendMessageError::ChannelFull;
-        let send_err2 = SendMessageError::NotInited;
+        let send_err1 = SendMessageError::ChannelFull(());
+        let send_err2 = SendMessageError::<()>::NotInited;
 
         // Verify Display implementation
-        assert_eq!(format!("{}", send_err1), "outgoing message queue is full");
+        assert_eq!(format!("{}", send_err1), "the queue to the radio is full");
         assert_eq!(
             format!("{}", send_err2),
             "RadioCommunicationManager not initialized"
@@ -1650,7 +1731,7 @@ mod tests {
     #[test]
     fn test_error_types_are_debug_and_copy() {
         // Test SendMessageError
-        let send_err = SendMessageError::ChannelFull;
+        let send_err = SendMessageError::ChannelFull(());
         let _send_err_copy = send_err; // Test Copy
         let _send_err_debug = format!("{:?}", send_err); // Test Debug
 

@@ -178,7 +178,7 @@ async fn main(spawner: Spawner) {
     log::info!("Radio device initialized");
     let mut radio_communication_manager = RadioCommunicationManager::new();
     let radio_configuration = RadioConfiguration {
-        delay_between_tx_packets: 200,
+        delay_between_tx_packets: 400,
         delay_between_tx_messages: 5,
         echo_request_minimal_interval: 1,
         echo_messages_target_interval: 100,
@@ -187,7 +187,7 @@ async fn main(spawner: Spawner) {
         scoring_matrix: moonblokz_radio_lib::ScoringMatrix::new_from_encoded(&[
             255u8, 243u8, 65u8, 123u8, 47u8,
         ]),
-        retry_interval_for_missing_packets: 60,
+        retry_interval_for_missing_packets: 45,
         tx_maximum_random_delay: 200,
     };
 
@@ -246,10 +246,11 @@ async fn main(spawner: Spawner) {
                                 );
                                 let _ = radio_communication_manager
                                     .report_message_processing_status(
-                                        moonblokz_radio_lib::MessageProcessingResult::NewBlockAdded(
-                                            msg,
-                                        ),
-                                    );
+                                    moonblokz_radio_lib::MessageProcessingResult::NewBlockAdded {
+                                        message: msg,
+                                        signatures_accepted: true,
+                                    },
+                                );
                                 if arrived_sequences.len() == arrived_sequences.capacity() {
                                     // Remove the oldest sequence to make space
                                     arrived_sequences.remove(0);
@@ -310,6 +311,8 @@ async fn main(spawner: Spawner) {
                         );
                     }
                 }
+                // The radio takes the result before the next message
+                embassy_futures::yield_now().await;
             }
             Either3::Second(_) => {
                 if send_message_interval == 0 {

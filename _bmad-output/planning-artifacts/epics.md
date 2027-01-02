@@ -4509,7 +4509,9 @@ So that the roots' repeated per-call work is ruled on hardware numbers, not host
 
 Scope: the FR66 mapping of every blockchain outcome to radio messages (deferred-work 1037: the replenishment request carries the KB's 4 B `hash_crc32` item; 1044: an own block released by `RelayReleasedBlock`), the runtime sending `SendSupport` instead of logging it (1073), the `NextCall` wake loop on the returned deadlines, and the radio story's timing list, which since DEC-591 includes the timing run owed for Epic 9 (under all three schemes, on Story 12.5's bench): the call with an open run (9.2), the balance replay off the active chain and the canonical check at `K_max` entries (9.3), one `settle_call` with the spacing rule and the FR3 pass's cost per step (9.4), an eviction (9.6), the release of a corrupt slot and a restart's choice under head marks at 654 slots (9.9). *(Epic 10 reconciliation, 2026-12-23:)* the timing list also takes the FR40 scan at a reference about `W` deep (E10-1) and the address-UTXO query over a full window (E10-5); the story also checks that the storage holds `MAX_BLOCKS` slots (E10-10), and `chore-radio-lib-fresh-clone-build` is done before it.
 
-*(Epic 10 reconciliation E10-6, 2026-12-23; the decision moved to Story 12.17 on 2026-12-26, 12.6 builds on it.)* Decide what the radio's block request carries. `RequestFullBlock` names only a sequence, while the blockchain's `ParentRecoveryRequest` names the parent's hash and sequence: a peer on another branch then answers with its own block at that sequence. With the hash in the request, `query_block_by_hash` serves it.
+*(Epic 10 reconciliation E10-6, 2026-12-23; the decision moved to Story 12.17 on 2026-12-26, 12.6 builds on it.)* Decide what the radio's block request carries. `RequestFullBlock` names only a sequence, while the blockchain's `ParentRecoveryRequest` names the parent's hash and sequence: a peer on another branch then answers with its own block at that sequence. With the hash in the request, `query_block_by_hash` serves it. **Decided in Story 12.17 (DEC-706):** it carries both.
+
+*(Added 2027-01-02 from Story 12.17.)* What the radio library expects from this story: the answer "already have" only for a block whose signatures are accepted, which needs a getter of the blockchain, and the flag `signatures_accepted` in `NewBlockAdded` (DEC-707); `send_message` and `report_message_processing_status` give the message back when a queue is full, and the node tries again, because a block whose result is lost is not relayed (DEC-701); the feature `radio-footprint` goes when the node links the radio.
 
 *(Added 2026-12-24, DEC-612.)* The story also hands the radio parameters of the chain configuration (IDs 11–19) to the radio, which today receives nothing (`NoopConfigChangeSink`), and measures the node's RAM with the radio linked: until now the radio is an estimated row of the footprint budget.
 
@@ -4521,17 +4523,25 @@ Scope: a partial genesis (block #0 saved, no durable lock) recognised at restart
 
 ### Story 12.8: Vote-Target Selection from Radio Observations (FR55 `scoring_module`, FR37; O-015)
 
-*(Added 2026-12-19 by the Project Lead, DEC-530. After 12.6 (the radio is wired) and Story 10.5 (FR55's surface).)*
+*(Added 2026-12-19 by the Project Lead, DEC-530. After 12.6 (the radio is wired) and Story 10.5 (FR55's surface). Criteria rewritten 2027-01-02, DEC-710 (Story 12.17, D9): the target follows from delivered messages, no longer from the connection matrix.)*
 
 As a node-runtime developer,
-I want the node to choose the vote target of every transaction it creates from what its radio observes,
-So that accumulated vote — and through it FR38 creator selection — follows the mesh's real connectivity, while the blockchain, vote and mempool crates stay radio-free (FR55, AR2, AR17).
+I want the node to choose the vote target of every transaction it creates from which neighbours delivered correct messages to it,
+So that accumulated vote — and through it FR38 creator selection — follows the work done for the mesh, while the blockchain, vote and mempool crates stay radio-free (FR55, AR2, AR17).
 
 **Acceptance Criteria:**
 
 **Given** the `scoring_module` boundary of FR55 and O-015 (the architecture's "radio-lib getter to the vote crate" against FR55's pre-populated `vote`)
 **When** the selection is placed
-**Then** it lives in the node runtime; the radio library exposes a public read of its observations (the connection matrix's node ids and their H2 link-quality classes, `CONNECTION_MATRIX_SIZE` 10 / 30 / 100 by profile; today `relay_manager.rs` keeps them crate-private) and the vote crate is untouched; O-015 is decided in the register.
+**Then** counting and choosing live in a crate of their own, `no_std`, used by the node runtime on Core 0; it knows neither the radio nor the blockchain. The radio's interface stays as it is: each message carries the node it was heard from (`sender_node_id`; with packets from several nodes, the sender of the last one). The connection matrix is not read, and the vote crate is untouched; O-015 is closed in the register.
+
+**Given** a message the radio delivered
+**When** the blockchain has answered it
+**Then** it counts once for the node that delivered it, and only if the blockchain accepted it as new; copies, rejected messages and the radio's own echo messages do not count. Which message types count, and whether they weigh the same, is decided at create-story.
+
+**Given** the two phases of the choice
+**When** the node asks for a target and later reports the outcome
+**Then** the first phase names the first valid node of the list and reserves it, so that a second transaction meanwhile gets another one; the second phase removes the node from the list when the vote counts as used, and lifts the reservation with the count kept when the transaction is refused. A reservation without an outcome does not last forever.
 
 **Given** a transaction the node creates
 **When** its vote target is chosen
@@ -4539,7 +4549,7 @@ So that accumulated vote — and through it FR38 creator selection — follows t
 
 **Given** the selection rule
 **When** the create-story proposes it
-**Then** the rule is a Project Lead decision (reasoning and rejected alternatives, DEC-139), checked before ratification on the vote-model sweep (DEC-343's precedent) and the radio simulator for vote concentration and capture against FR37's anti-capture interest, poorly connected nodes and churn; its RAM is O(`CONNECTION_MATRIX_SIZE`), with no `MAX_NODES` table unless the decision justifies one.
+**Then** the rule is a Project Lead decision (reasoning and rejected alternatives, DEC-139), checked before ratification on the vote-model sweep (DEC-343's precedent) and the radio simulator for vote concentration and capture against FR37's anti-capture interest, poorly connected nodes and churn; forged senders (the sender in a packet is not signed); its RAM is a fixed table of the order of the neighbours (30 entries, about 240 B), with no `MAX_NODES` table unless the decision justifies one; what happens when the table is full is part of the rule.
 
 **Given** replay
 **When** a fixed radio input sequence and seed are replayed
@@ -4547,7 +4557,7 @@ So that accumulated vote — and through it FR38 creator selection — follows t
 
 **Given** the story's tests
 **When** it closes
-**Then** unit tests pin the rule, a simulator scenario shows votes following connectivity, and a hardware smoke run creates one transaction with a radio-derived vote.
+**Then** unit tests pin the rule, a simulator scenario shows votes following delivered messages, and a hardware smoke run creates one transaction with a radio-derived vote.
 
 ### Story 12.9: Two-Way Local Interface (FR40, FR41, FR42, FR55)
 
@@ -4616,7 +4626,7 @@ To decide at the create-story:
 - does the block request carry the hash (E10-6, moved from 12.6);
 - how the forgeable `AddBlock` relay identity is handled (AR-024, deferred-work 587, moved from 12.6);
 - whether the recent-message cache and `CheckIfAlreadyHaveMessage` also serve transactions of several packets (DEC-686, from 12.16; together with AR-024);
-- in what form Story 12.8 will read the connection matrix; the implementation stays in 12.8;
+- what Story 12.8 needs from the radio (nothing new: the sender travels with each message, DEC-710);
 - whether a node asks for missing packets sooner than after 60 to 120 s (added 2027-01-01, Project Lead, from 12.18; deferred-work, measured in `_bmad-output/reviews/story-12-18-after/`).
 
 *(Added 2026-12-30, Project Lead, DEC-678; measured in a throwaway build, `_bmad-output/reviews/story-11-8-radio/`.)* The story also has to make room:

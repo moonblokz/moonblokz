@@ -1,0 +1,93 @@
+Story 12.17, gates of 2027-01-02 after the review and DEC-715, commit d20b422 (check.sh, one line per group)
+other: exit 0 in 269 s, 618 passed, 0 failed
+blockchain bls-min-sig: exit 0 in 279 s, 2766 passed, 0 failed
+simulator: exit 0 in 19 s, 67 passed, 0 failed
+crates schnorr: exit 0 in 18 s, 668 passed, 0 failed
+blockchain schnorr: exit 0 in 21 s, 2766 passed, 0 failed
+crates bls-min-sig: exit 0 in 18 s, 666 passed, 0 failed
+blockchain bls-min-pk: exit 0 in 319 s, 2766 passed, 0 failed
+crates bls-min-pk: exit 0 in 11 s, 669 passed, 0 failed
+device schnorr: exit 0 in 36 s, 0 passed, 0 failed
+device bls-min-sig: exit 0 in 32 s, 0 passed, 0 failed
+fmt: exit 0 in 4 s, 0 passed, 0 failed
+device bls-min-pk: exit 0 in 38 s, 0 passed, 0 failed
+library: exit 0 in 33 s, 0 passed, 0 failed
+miri: not run
+footprint.py: schnorr, bls-min-sig, bls-min-pk exit 0 (story-12-17-create/footprint.txt)
+terminology-check.py: 0 findings; operating-model-built-check.py: 0 findings
+
+Mutants against the finished library (BASE = unchanged, must survive)
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+killed  a_device_that_is_behind_loses_no_packet_and_blocks_no_receive_state <- states are not taken while waiting for the device
+killed  a_complete_block_waits_for_the_application_and_is_handed_over_once <- no wake-up by the application
+killed  a_message_is_due_an_interval_after_its_newest_fragment_or_request, a_transaction_does_not_use_up_the_turn_of_a_block, missing_parts_are_requested_in_turn_by_the_task, the_task_asks_at_the_interval_and_no_more_than_three_times <- a request does not restart the interval
+killed  only_the_first_echo_request_is_early <- the first request is not random
+SURVIVED <- shorter requests are taken
+killed  only_a_block_with_accepted_signatures_hides_another_one_of_its_identity <- an accepted block never enters the cache
+killed  a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete <- complete ones first
+killed  a_full_buffer_drops_the_oldest_other_message_whole, a_full_buffer_never_drops_the_block_being_received <- the message of the new packet is not spared
+killed  a_fragment_with_a_wrong_length_does_not_spoil_a_block <- short fragment taken
+killed  of_relays_and_echo_responses_the_one_due_first_goes_first <- echo before relay
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+killed  a_due_relay_waits_for_the_second_free_place, a_due_echo_request_waits_for_room <- the check is missing when the task runs and sends
+killed  a_question_leaves_the_last_place_to_a_message <- a question takes the last place
+killed  a_message_is_due_an_interval_after_its_newest_fragment_or_request, a_request_for_missing_packets_is_not_kept_waiting_by_relays, the_task_asks_at_the_interval_and_no_more_than_three_times, missing_parts_are_requested_in_turn_by_the_task <- a fixed grid of seconds
+killed  a_complete_block_waits_for_the_application_and_is_handed_over_once <- a complete block is asked for
+killed  only_the_first_echo_request_is_early <- every request is early
+killed  a_block_request_names_one_block_by_sequence_and_hash <- the hash of another message type
+killed  a_due_relay_waits_for_the_second_free_place <- relay and echo taken out without a check
+killed  a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete <- asked least often first
+killed  a_due_echo_request_waits_for_room <- links age while there is no room
+killed  a_fragment_with_a_wrong_length_does_not_spoil_a_block <- last fragment too long
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+killed  a_due_relay_waits_for_the_second_free_place <- relays take the last place too
+killed  a_complete_block_waits_for_the_application_and_is_handed_over_once <- handed over without room
+killed  a_message_is_due_an_interval_after_its_newest_fragment_or_request, of_several_complete_messages_the_first_one_is_handed_over_first, the_task_asks_at_the_interval_and_no_more_than_three_times <- the age of the first packet
+SURVIVED <- asked before the interval
+killed  a_block_request_names_one_block_by_sequence_and_hash, requests_for_two_blocks_of_one_sequence_both_wait <- compared by sequence
+killed  only_a_block_with_accepted_signatures_hides_another_one_of_its_identity <- the flag is ignored
+killed  a_message_has_the_sender_and_link_quality_of_its_last_packet <- sender and link of the first packet
+killed  a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete <- requests do not count
+killed  only_a_block_with_accepted_signatures_hides_another_one_of_its_identity <- unaccepted block not relayed
+killed  a_request_for_missing_packets_is_not_kept_waiting_by_relays <- relays before requests
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+killed  a_due_relay_waits_for_the_second_free_place, a_due_echo_request_waits_for_room <- the scheduler does not signal room
+killed  a_complete_block_waits_for_the_application_and_is_handed_over_once <- the fragments stay after the hand-over
+killed  a_block_is_given_up_after_three_requests_without_a_new_fragment, an_incomplete_transaction_is_given_up_after_as_many_rounds, missing_parts_are_requested_in_turn_by_the_task, the_task_asks_at_the_interval_and_no_more_than_three_times, only_a_request_that_went_out_counts <- no limit of requests
+killed  a_due_relay_waits_for_the_second_free_place <- requests take the last outgoing place
+killed  a_block_request_names_one_block_by_sequence_and_hash <- a checksum is read
+killed  only_a_block_with_accepted_signatures_hides_another_one_of_its_identity <- an unaccepted block also enters the cache
+killed  an_echo_pushed_out_of_its_pool_may_take_the_last_place <- a pushed-out echo leaves the last place
+killed  a_buffer_full_of_complete_messages_drops_the_oldest, a_full_buffer_drops_the_oldest_other_message_whole, a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete <- age does not count
+killed  of_several_complete_messages_the_first_one_is_handed_over_first <- last complete first
+killed  the_message_that_is_due_first_goes_first <- relay by slot
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+SURVIVED <- BASE without a change
+killed  a_device_that_is_behind_loses_no_packet_and_blocks_no_receive_state <- packets are not waited for
+killed  a_complete_block_waits_for_the_application_and_is_handed_over_once <- always awake while the application is busy
+killed  a_block_is_given_up_after_three_requests_without_a_new_fragment, an_incomplete_transaction_is_given_up_after_as_many_rounds, the_task_asks_at_the_interval_and_no_more_than_three_times, only_a_request_that_went_out_counts <- a limit of two
+killed  only_the_first_echo_request_is_early <- the first request follows the echo interval
+killed  noise_makes_no_neighbour <- longer requests are taken
+killed  only_a_block_with_accepted_signatures_hides_another_one_of_its_identity <- an unaccepted block also removes the fragments
+killed  a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete <- complete ones are not spared
+killed  a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete <- a new fragment does not restart the count
+killed  of_several_complete_messages_the_first_one_is_handed_over_first <- first slot first
+killed  of_relays_and_echo_responses_the_one_due_first_goes_first <- echo after relay
+SURVIVED <- BASE without a change
+killed  many_block_requests_do_not_push_out_the_remembered_ones <- the sequence is not compared
+SURVIVED <- BASE without a change
+killed  requests_for_two_blocks_of_one_sequence_both_wait <- the hash is not compared
+killed  a_block_request_that_nobody_can_answer_does_not_go_round <- requests are not remembered
+killed  a_block_request_that_nobody_can_answer_does_not_go_round <- remembered beyond the repetition
+killed  a_block_request_that_nobody_can_answer_does_not_go_round <- a request is never forgotten
+killed  many_block_requests_do_not_push_out_the_remembered_ones, a_block_request_that_nobody_can_answer_does_not_go_round <- the oldest request is overwritten

@@ -3,6 +3,14 @@ name = "moonblokz-radio-simulator"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+default = ["memory-config-large"]
+# Exactly one: the buffer sizes of the radio library. A board is built with medium
+# (`--no-default-features --features memory-config-medium`).
+memory-config-small = ["moonblokz-radio-lib/memory-config-small"]
+memory-config-medium = ["moonblokz-radio-lib/memory-config-medium"]
+memory-config-large = ["moonblokz-radio-lib/memory-config-large"]
+
 [dependencies]
 eframe = { version = "0.32", default-features = true, features = ["wgpu","persistence"] }
 egui = { version = "0.32", features = ["default_fonts","persistence"] }
@@ -18,7 +26,7 @@ embassy-time = "0.5"
 embassy-futures = { version = "0.1", features = []}
 embassy-time-driver = "0.2"
 
-moonblokz-radio-lib = { path = "../../crates/moonblokz-radio-lib", default-features = false, features = ["radio-device-simulator","memory-config-large","connection-matrix-logging"]}
+moonblokz-radio-lib = { path = "../../crates/moonblokz-radio-lib", default-features = false, features = ["radio-device-simulator","connection-matrix-logging"]}
 log = "0.4"
 env_logger = "0.11"
 rand = "0.8"

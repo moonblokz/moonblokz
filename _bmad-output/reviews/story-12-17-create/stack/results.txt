@@ -1,0 +1,11 @@
+===== node flash 313132 static 176032 {'rx_handler': 66440, 'tx_scheduler': 11392, 'rp_lora': 4432, 'radio_task': 15288, 'blockchain_task': 30996}
+===== inplace flash 313260 static 176040 {'rx_handler': 33592, 'tx_scheduler': 11392, 'rp_lora': 4432, 'radio_task': 15288, 'blockchain_task': 30996}
+===== o3lib flash 344036 static 176024 {'rx_handler': 16688, 'tx_scheduler': 9088, 'rp_lora': 4888, 'radio_task': 13208, 'blockchain_task': 30996}
+===== Az flash 312912 static 176032 {'rx_handler': 60976, 'tx_scheduler': 11392, 'rp_lora': 4432, 'radio_task': 15288, 'blockchain_task': 30996}
+===== Bz flash 335404 static 176048 {'rx_handler': 33592, 'tx_scheduler': 11392, 'rp_lora': 4432, 'radio_task': 15288, 'blockchain_task': 30996}
+===== ABz flash 335040 static 176048 {'rx_handler': 27888, 'tx_scheduler': 11392, 'rp_lora': 4432, 'radio_task': 15288, 'blockchain_task': 30996}
+===== AB3 flash 367972 static 176040 {'rx_handler': 18648, 'tx_scheduler': 9088, 'rp_lora': 4888, 'radio_task': 13208, 'blockchain_task': 30996}
+===== L1 flash 337076 static 176032 {'rx_handler': 26984, 'tx_scheduler': 7232, 'rp_lora': 4896, 'radio_task': 15544, 'blockchain_task': 30996}
+===== L2 flash 338628 static 176024 {'rx_handler': 16648, 'tx_scheduler': 9080, 'rp_lora': 4880, 'radio_task': 13208, 'blockchain_task': 30996}
+===== Ls flash 319596 static 176024 {'rx_handler': 26448, 'tx_scheduler': 9320, 'rp_lora': 4440, 'radio_task': 15240, 'blockchain_task': 30996}
+===== D2o3 flash 342500 static 148664 {'rx_handler': 16640, 'tx_scheduler': 9088, 'rp_lora': 4888, 'radio_task': 13208, 'blockchain_task': 30996}

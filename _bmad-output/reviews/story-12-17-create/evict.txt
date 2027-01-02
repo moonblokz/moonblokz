@@ -1,0 +1,85 @@
+# Which message a full fragment buffer drops (question 3). Rules: probe_evict.py; 14 is a complete block
+
+== 100_random_nodes, ten, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=0:O=700, 20 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+a                       196/200  100.0    157    261    307     5146    279.4    25794       3        1321
+    supports received 0; lost per run: out {2: 27.7}; fragments {6: 22.6}; results {6: 0.3}
+b                       198/200  100.0    162    271    318     5186    286.9    25959       3        1321
+    supports received 0; lost per run: out {2: 27.7}; fragments {6: 24.3}; results {6: 0.1}
+c                       196/200  100.0    157    261    307     5146    279.4    25794       3        1321
+    supports received 0; lost per run: out {2: 27.7}; fragments {6: 22.6}; results {6: 0.3}
+d                       200/200  100.0    162    271    317     5163    299.3    25890       3        1321
+    supports received 0; lost per run: out {2: 27.7}; fragments {6: 19.0}; results {6: 0.2}
+== 100_random_nodes, ten, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=14000:O=900, 20 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+a                       195/200  100.0    205    314    374     5024    280.7    21218       4        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 216.8, 15: 284.1}; results {6: 137.6, 15: 19.4}; fragments {6: 21.2, 14: 0.1}
+b                       197/200  100.0    200    318    371     5035    280.1    21441       4        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 234.2, 15: 287.4}; results {6: 139.2, 15: 19.9}; fragments {6: 17.4, 14: 0.1}
+c                       196/200  100.0    205    313    374     5031    281.6    21330       4        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 216.8, 15: 283.1}; results {6: 138.5, 15: 19.7}; fragments {6: 20.5}
+d                       197/200  100.0    203    321    380     5042    280.8    21395       4        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 224.4, 15: 286.6}; results {6: 133.6, 15: 18.1}; fragments {6: 18.4}
+== 100_random_nodes, round, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=14000, 20 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+a                        19/20   99.8    140    255    332      486     13.9     2364       1        1321
+    supports received 2101; lost per run: out {2: 27.7}; in {5: 93.5, 9: 7942.8, 15: 107.6}; results {6: 1.9}
+b                        19/20   99.8    140    255    332      486     13.9     2364       1        1321
+    supports received 2101; lost per run: out {2: 27.7}; in {5: 93.5, 9: 7942.8, 15: 107.6}; results {6: 1.9}
+c                        19/20   99.8    140    255    332      486     13.9     2364       1        1321
+    supports received 2101; lost per run: out {2: 27.7}; in {5: 93.5, 9: 7942.8, 15: 107.6}; results {6: 1.9}
+d                        19/20   99.8    140    255    332      486     13.9     2364       1        1321
+    supports received 2101; lost per run: out {2: 27.7}; in {5: 93.5, 9: 7942.8, 15: 107.6}; results {6: 1.9}
+
+== 100_random_nodes, ten, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=0:O=700, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+a                       591/600  100.0    155    261    311     5169    280.8    26005       4        1320
+    supports received 0; lost per run: out {2: 30.8}; fragments {6: 23.9}; results {6: 0.2}
+b                       591/600  100.0    157    264    311     5148    282.9    25935       4        1320
+    supports received 0; lost per run: out {2: 30.8}; fragments {6: 23.0}; results {6: 0.3}
+d                       598/600  100.0    157    262    310     5151    285.9    25844       4        1320
+    supports received 0; lost per run: out {2: 30.8}; fragments {6: 20.3}; results {6: 0.3}
+
+== 100_random_nodes, five, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=180000:O=3000, 20 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+a                        97/100  100.0    857   1493   1727     4015   1107.8     5710      16        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 6830.9, 15: 533.4}; results {6: 396.8, 15: 29.0}; fragments {6: 0.8, 14: 2.0}
+b                        93/100   99.9    877   1481   1747     4012   1094.2     5654      16        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 6738.1, 15: 527.1}; results {6: 405.7, 15: 30.1}; fragments {6: 1.6, 14: 1.4}
+c                        96/100  100.0    860   1493   1760     3994   1104.2     5628      15        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 6706.8, 15: 529.8}; results {6: 405.4, 15: 28.0}; fragments {6: 2.4, 14: 0.3}
+d                        96/100  100.0    906   1489   1760     4007   1095.1     5572      15        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 6733.8, 15: 530.4}; results {6: 403.6, 15: 28.9}; fragments {6: 2.3, 14: 0.3}
+== 100_random_nodes, ten, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=180000:O=3000, 20 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+a                       160/200   97.8   1444   2055   2365     7608   2667.8    12459      15        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 20629.7, 15: 1401.5}; results {6: 503.0, 15: 38.5}; fragments {6: 20.9, 14: 40.6}
+b                       158/200   97.8   1424   2036   2375     7585   2670.7    12191      15        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 20495.2, 15: 1422.3}; results {6: 497.7, 15: 38.6}; fragments {6: 37.3, 14: 38.4}
+c                       146/200   98.0   1444   2062   2365     7547   2660.1    12281      15        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 20363.9, 15: 1392.3}; results {6: 511.6, 15: 40.3}; fragments {6: 55.8, 14: 10.7}
+d                       153/200   98.4   1446   2084   2387     7663   2668.5    12567      15        1321
+    supports received 0; lost per run: out {2: 27.7}; in {5: 20626.8, 15: 1429.8}; results {6: 486.3, 15: 38.3}; fragments {6: 59.6, 14: 11.9}
+
+== 100_random_nodes, ten, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=0:O=700, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+e                       591/600  100.0    157    264    311     5148    282.9    25935       4        1320
+    supports received 0; lost per run: out {2: 30.8}; fragments {6: 23.0}; results {6: 0.3}
+== 100_random_nodes, ten, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=180000:O=3000, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+a                       486/600   98.3   1443   2070   2363     7637   2686.3    12680      18        1320
+    supports received 0; lost per run: out {2: 30.8}; in {5: 20812.2, 15: 1417.1}; results {6: 503.5, 15: 37.8}; fragments {6: 22.4, 14: 43.8}
+d                       479/600   98.7   1435   2079   2384     7646   2663.0    12744      18        1320
+    supports received 0; lost per run: out {2: 30.8}; in {5: 20776.1, 15: 1438.0}; results {6: 488.4, 15: 35.9}; fragments {6: 61.7, 14: 11.6}
+e                       506/600   98.9   1443   2044   2370     7638   2657.5    12755      17        1320
+    supports received 0; lost per run: out {2: 30.8}; in {5: 20676.4, 15: 1442.1}; results {6: 490.3, 15: 36.3}; fragments {6: 60.9, 14: 11.4}
+
+== evict_model.py: smallest time in s between forged packets at which a real block survives
+      missing packet   | busy 14 s, at begin, middle  | busy 180 s, at begin, middle
+rule    single   pairs   single   pairs   single   pairs   single   pairs   single   pairs
+a        5.9     2.3     1.0     1.0     0.6     0.6     9.5     9.6     9.5     4.9
+b        3.8     3.8     1.0     1.0     0.6     0.6     9.5     9.6     5.0     4.9
+c        5.9     4.1     0.2     1.0     0.2     0.6     0.2     9.6     0.2     4.9
+d        3.7     4.1     0.2     1.0     0.2     0.6     0.2     9.6     0.2     4.9
+e        3.8     4.1     0.2     1.0     0.2     0.6     0.2     9.6     0.2     4.9
+f        3.7     4.1     1.0     1.0     0.6     0.6     2.4     9.6     2.4     4.9

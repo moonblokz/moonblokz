@@ -17,7 +17,7 @@
 //! - `RequestEcho`: Request echo from a node to measure link quality
 //! - `Echo`: Response to echo request with link quality information
 //! - `EchoResult`: Aggregated echo results from multiple nodes
-//! - `RequestFullBlock`: Request a complete block by sequence number
+//! - `RequestFullBlock`: Request a complete block by sequence number and hash
 //! - `RequestBlockPart`: Request specific packets of a block
 //! - `AddBlock`: Broadcast a new block to the network
 //! - `AddTransaction`: Broadcast a new transaction
@@ -46,6 +46,9 @@ use crate::{
     RADIO_MAX_MESSAGE_SIZE, RADIO_MAX_PACKET_COUNT, RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE,
     RADIO_MULTI_PACKET_PACKET_HEADER_SIZE, RADIO_PACKET_SIZE,
 };
+
+/// Length of a block request: 5 B header, 4 B sequence, 32 B hash.
+pub(super) const FULL_BLOCK_REQUEST_LENGTH: usize = 41;
 
 /// Offset of the signature in a Support message: 13 B header, 4 B proposer, 32 B hash.
 const SUPPORT_SIGNATURE_OFFSET: usize = 49;
@@ -255,7 +258,7 @@ pub enum MessageType {
     /// Aggregated echo results from multiple nodes (0x03)
     EchoResult = 0x03,
 
-    /// Request a complete block by sequence number (0x04)
+    /// Request a complete block by sequence number and hash (0x04)
     RequestFullBlock = 0x04,
 
     /// Request specific packets of a block (0x05)
@@ -299,10 +302,11 @@ pub enum MessageType {
 /// use moonblokz_radio_lib::RadioMessage;
 ///
 /// // Ask a neighbour for a whole block
-/// let message = RadioMessage::request_full_block_with(42, 7);
+/// let message = RadioMessage::request_full_block_with(42, 7, &[0xAB; 32]);
 /// assert_eq!(message.message_type(), 0x04);
 /// assert_eq!(message.sender_node_id(), 42);
 /// assert_eq!(message.sequence(), Some(7));
+/// assert_eq!(message.requested_block_hash(), Some(&[0xAB; 32]));
 /// ```
 ///
 /// The echo, block-part and mempool-iteration constructors are `pub(crate)`:
@@ -681,16 +685,18 @@ impl RadioMessage {
 
     /// Creates a new RequestFullBlock message
     ///
-    /// Requests a complete block from the network by its sequence number.
-    /// Nodes with the block will respond with an AddBlock message.
+    /// Requests a complete block from the network by its sequence number and hash: on another
+    /// branch there can be another block with the same sequence. Nodes with the block will
+    /// respond with an AddBlock message.
     ///
     /// # Arguments
     /// * `node_id` - The requesting node's unique identifier
     /// * `sequence` - The sequence number of the desired block
+    /// * `block_hash` - The hash of the desired block
     ///
     /// # Returns
     /// A RadioMessage configured as a RequestFullBlock
-    pub fn request_full_block_with(node_id: u32, sequence: u32) -> Self {
+    pub fn request_full_block_with(node_id: u32, sequence: u32, block_hash: &[u8; 32]) -> Self {
         // Create a new RadioMessage with a specific message type for full block requests
         let mut payload = [0u8; RADIO_MAX_MESSAGE_SIZE];
         payload[0] = MessageType::RequestFullBlock as u8;
@@ -698,12 +704,25 @@ impl RadioMessage {
         payload[1..1 + node_id_bytes.len()].copy_from_slice(&node_id_bytes);
         let sequence_bytes = sequence.to_le_bytes();
         payload[5..5 + sequence_bytes.len()].copy_from_slice(&sequence_bytes);
+        payload[9..FULL_BLOCK_REQUEST_LENGTH].copy_from_slice(block_hash);
 
         RadioMessage {
             payload,
-            length: 9,
+            length: FULL_BLOCK_REQUEST_LENGTH,
             packets_to_send: None,
         }
+    }
+
+    /// Returns the hash of the block that a RequestFullBlock asks for
+    ///
+    /// # Returns
+    /// * `Some(hash)` - The message is a RequestFullBlock
+    /// * `None` - Any other message type, or a wrong length
+    pub fn requested_block_hash(&self) -> Option<&[u8; 32]> {
+        if self.message_type() != MessageType::RequestFullBlock as u8 {
+            return None;
+        }
+        self.payload().get(9..)?.try_into().ok()
     }
 
     /// Creates a new RequestBlockPart message (internal use)
@@ -1440,7 +1459,8 @@ impl RadioMessage {
     ///
     /// # Reply Relationships
     /// - Echo replies to RequestEcho (match sender node ID)
-    /// - AddBlock replies to RequestFullBlock (match sequence)
+    /// - AddBlock replies to RequestFullBlock (match sequence only: the radio does not compute the
+    ///   hash of a block, so a request for another block of this sequence has to be repeated)
     /// - AddTransaction replies to RequestNewMempoolItem (match anchor_sequence + checksum)
     pub(crate) fn is_reply_to(&self, message: &RadioMessage) -> bool {
         if self.message_type() == MessageType::Echo as u8 {
@@ -1588,26 +1608,8 @@ impl PartialEq for RadioMessage {
                 }
             }
             msg_type if msg_type == MessageType::RequestFullBlock as u8 => {
-                // Check sequence only (excluding sender_node_id)
-
-                // Extract sequence from both messages
-                if self.length < 9 || other.length < 9 {
-                    return false;
-                }
-                let self_sequence = u32::from_le_bytes([
-                    self.payload[5],
-                    self.payload[6],
-                    self.payload[7],
-                    self.payload[8],
-                ]);
-                let other_sequence = u32::from_le_bytes([
-                    other.payload[5],
-                    other.payload[6],
-                    other.payload[7],
-                    other.payload[8],
-                ]);
-
-                self_sequence == other_sequence
+                // Check sequence and hash (excluding sender_node_id)
+                self.payload()[5..] == other.payload()[5..]
             }
             msg_type if msg_type == MessageType::RequestBlockPart as u8 => {
                 // Check sequence, payload_checksum, packet_number (excluding sender_node_id)
@@ -2157,7 +2159,7 @@ mod tests {
 
     #[test]
     fn new_from_single_packet_roundtrip_simple() {
-        let m = RadioMessage::request_full_block_with(21, 0xDEAD_BEEF);
+        let m = RadioMessage::request_full_block_with(21, 0xDEAD_BEEF, &[3; 32]);
         let p = m.get_packet(0).unwrap();
         // Single packet reconstruction should be equal
         let m2 = RadioMessage::from_single_packet(p);
@@ -2439,8 +2441,29 @@ mod tests {
     fn the_support_body_is_only_served_for_supports() {
         let block = RadioMessage::add_block_with(1, 2, &[1, 2, 3]).unwrap();
         assert_eq!(block.support_body(), None);
-        let request = RadioMessage::request_full_block_with(1, 2);
+        let request = RadioMessage::request_full_block_with(1, 2, &[0; 32]);
         assert_eq!(request.support_body(), None);
+    }
+
+    #[test]
+    fn a_block_request_names_one_block_by_sequence_and_hash() {
+        let request = |node, sequence, hash| {
+            RadioMessage::request_full_block_with(node, sequence, &[hash; 32])
+        };
+        let a = request(1, 5, 7);
+        assert_eq!(a.length(), 41);
+        assert_eq!(a.sequence(), Some(5));
+        assert_eq!(a.requested_block_hash(), Some(&[7; 32]));
+        assert!(a == request(2, 5, 7)); // relayed by another node
+        assert!(a != request(1, 5, 8) && a != request(1, 6, 7));
+        let block = RadioMessage::add_block_with(1, 5, &[7; 28]).unwrap();
+        assert_eq!(block.length(), 41);
+        assert_eq!(block.requested_block_hash(), None);
+
+        // Its bytes 9 to 12 belong to the hash and are no checksum
+        let packet = a.get_packet(0).unwrap();
+        assert_eq!(packet.sequence(), Some(5));
+        assert_eq!(packet.payload_checksum(), None);
     }
 
     #[test]

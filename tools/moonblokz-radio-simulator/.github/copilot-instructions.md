@@ -94,6 +94,7 @@ JSON with 4 sections:
 **Example scenes** in `scenes/`:
 - `basic.json`: 5 nodes, minimal relay test
 - `labyrinth.json`: 300 nodes, maze topology (demonstrates depth-first propagation)
+- `100_random_nodes_125khz.json`: `100_random_nodes.json` with the radio's default setting: 125 kHz, 3 dB less noise, the default delays of the chain configuration
 - `100_random_nodes_with_wall.json`: Real-world conditions with obstacle
 
 ## Project-Specific Conventions
@@ -143,7 +144,7 @@ JSON with 4 sections:
 
 **Key external dependency**: `moonblokz-radio-lib` (local path in `Cargo.toml`)
 - Provides: `RadioMessage`, `RadioPacket`, `MessageType`, node task interface
-- Memory config: `memory-config-large` feature (larger queues for desktop simulation)
+- Memory config: the simulator's feature `memory-config-small`, `-medium` or `-large` (default; the node uses `medium`)
 - Radio device: `radio-device-simulator` feature (replaces hardware HAL with simulated channels)
 
 **Embassy async stack**:

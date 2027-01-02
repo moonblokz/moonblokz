@@ -27,10 +27,10 @@
 //! - **No Copy on Send**: Packets are designed to be used in-place without additional copying
 //! - **Fixed Size**: All packets are the same size for predictable memory usage
 
-use super::radio_message::MessageType;
+use super::radio_message::{MessageType, FULL_BLOCK_REQUEST_LENGTH};
 use crate::{
-    RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE, RADIO_MULTI_PACKET_PACKET_HEADER_SIZE,
-    RADIO_PACKET_SIZE,
+    RADIO_MAX_MESSAGE_SIZE, RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE,
+    RADIO_MULTI_PACKET_PACKET_HEADER_SIZE, RADIO_PACKET_SIZE,
 };
 
 /// Low-level packet structure for radio transmission
@@ -112,7 +112,7 @@ impl RadioPacket {
 
     /// Extracts the payload checksum from applicable message types (internal use)
     ///
-    /// Payload checksums are present in AddBlock, RequestFullBlock, AddTransaction
+    /// Payload checksums are present in AddBlock, AddTransaction
     /// and RequestBlockPart message types. Support carries none: it is single-packet
     /// and is matched by full equality instead. Used for duplicate detection and
     /// payload integrity verification.
@@ -122,7 +122,6 @@ impl RadioPacket {
     /// * `None` for message types without checksums
     pub(crate) fn payload_checksum(&self) -> Option<u32> {
         if self.message_type() != MessageType::AddBlock as u8
-            && self.message_type() != MessageType::RequestFullBlock as u8
             && self.message_type() != MessageType::AddTransaction as u8
             && self.message_type() != MessageType::RequestBlockPart as u8
         {
@@ -181,7 +180,7 @@ impl RadioPacket {
         }
     }
 
-    /// Whether the packet has a known type and the bytes its type always has
+    /// Whether the packet has a known type and a length its type can have
     ///
     /// Anything else is noise or a forgery and must not reach the relay manager, which would
     /// take its sender for a neighbour.
@@ -190,7 +189,7 @@ impl RadioPacket {
             (MessageType::RequestEcho, 5),
             (MessageType::Echo, 10),
             (MessageType::EchoResult, 5),
-            (MessageType::RequestFullBlock, 9),
+            (MessageType::RequestFullBlock, FULL_BLOCK_REQUEST_LENGTH),
             (MessageType::RequestBlockPart, 14),
             (MessageType::AddBlock, RADIO_MULTI_PACKET_PACKET_HEADER_SIZE),
             (
@@ -200,9 +199,30 @@ impl RadioPacket {
             (MessageType::RequestNewMempoolItem, 5),
             (MessageType::Support, 49),
         ];
-        TYPES.iter().any(|(message_type, minimal_length)| {
+        let has_minimum = TYPES.iter().any(|(message_type, minimal_length)| {
             self.message_type() == *message_type as u8 && self.length >= *minimal_length
-        })
+        });
+        // A block request has one length only
+        has_minimum
+            && (self.message_type() != MessageType::RequestFullBlock as u8
+                || self.length == FULL_BLOCK_REQUEST_LENGTH)
+            && self.fits_into_its_message()
+    }
+
+    /// Whether a fragment has the length of its place: full, or as the last one within the
+    /// largest message. Another one would spoil the assembly of the real fragments.
+    fn fits_into_its_message(&self) -> bool {
+        let (count, index) = (self.total_packet_count(), self.packet_index());
+        if count <= 1 || index >= count {
+            return true;
+        }
+        if index + 1 < count {
+            return self.length == RADIO_PACKET_SIZE;
+        }
+        let before = index as usize * (RADIO_PACKET_SIZE - RADIO_MULTI_PACKET_PACKET_HEADER_SIZE);
+        RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE + before + self.length
+            - RADIO_MULTI_PACKET_PACKET_HEADER_SIZE
+            <= RADIO_MAX_MESSAGE_SIZE
     }
 
     /// Whether both packets are fragments of the same message

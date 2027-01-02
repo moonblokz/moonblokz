@@ -1,0 +1,150 @@
+== a relay stays in the wait pool while the outgoing queue is full, one, 250 ms, 60 seeds
+large: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 17.8 33.3 103.7; max to 50 %: 34; packets sent 1889, block 407, part requests 2.1, collisions 1047, supports received 0
+    out       taken 99.9 % 4, max 7; lost per run 0
+    in        taken 99.9 % 1, max 3; lost per run 0
+    results   taken 99.9 % 2, max 3; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+large-hold: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 17.8 33.3 103.7; max to 50 %: 34; packets sent 1889, block 407, part requests 2.1, collisions 1047, supports received 0
+    out       taken 99.9 % 4, max 7; lost per run 0
+    in        taken 99.9 % 1, max 3; lost per run 0
+    results   taken 99.9 % 2, max 3; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+small30: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 18.9 34.0 105.3; max to 50 %: 33; packets sent 1880, block 404, part requests 1.9, collisions 1093, supports received 0
+    out       taken 99.9 % 2, max 2; lost per run {1: 0.28, 2: 4.93, 3: 0.12}
+    in        taken 99.9 % 1, max 2; lost per run {5: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.02}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+small30-hold: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 18.0 34.6 101.1; max to 50 %: 34; packets sent 1890, block 407, part requests 1.9, collisions 1082, supports received 0
+    out       taken 99.9 % 2, max 2; lost per run 0
+    in        taken 99.9 % 1, max 2; lost per run {5: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.02}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+out1-hold: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 17.3 33.5 105.8; max to 50 %: 123; packets sent 1890, block 406, part requests 2.1, collisions 1107, supports received 0
+    out       taken 99.9 % 1, max 1; lost per run 0
+    in        taken 99.9 % 1, max 2; lost per run {5: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+out1-pool10-hold: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 17.3 33.5 105.8; max to 50 %: 123; packets sent 1890, block 406, part requests 2.1, collisions 1107, supports received 0
+    out       taken 99.9 % 1, max 1; lost per run 0
+    in        taken 99.9 % 1, max 2; lost per run {5: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+frag30-hold: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 18.0 34.6 101.1; max to 50 %: 34; packets sent 1890, block 407, part requests 1.9, collisions 1082, supports received 0
+    out       taken 99.9 % 2, max 2; lost per run 0
+    in        taken 99.9 % 1, max 2; lost per run {5: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.02}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 9, max 9; lost per run 0
+== a relay stays in the wait pool while the outgoing queue is full, five, 250 ms, 60 seeds
+large: reached mean 100.0, min 99; all in 288/300; s to 50/90/100 %: 45.4 85.7 149.8; max to 50 %: 225; packets sent 3737, block 2242, part requests 19.8, collisions 8071, supports received 0
+    out       taken 99.9 % 4, max 7; lost per run 0
+    in        taken 99.9 % 4, max 5; lost per run 0
+    results   taken 99.9 % 2, max 4; lost per run 0
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 29, max 39; lost per run 0
+    tx        taken 99.9 % 17, max 35; lost per run 0
+large-hold: reached mean 100.0, min 99; all in 288/300; s to 50/90/100 %: 45.4 85.7 149.8; max to 50 %: 225; packets sent 3737, block 2242, part requests 19.8, collisions 8071, supports received 0
+    out       taken 99.9 % 4, max 7; lost per run 0
+    in        taken 99.9 % 4, max 5; lost per run 0
+    results   taken 99.9 % 2, max 4; lost per run 0
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 29, max 39; lost per run 0
+    tx        taken 99.9 % 17, max 35; lost per run 0
+small30: reached mean 99.7, min 97; all in 232/300; s to 50/90/100 %: 46.9 88.0 160.1; max to 50 %: 237; packets sent 3744, block 2253, part requests 22.6, collisions 7910, supports received 0
+    out       taken 99.9 % 2, max 2; lost per run {1: 0.28, 2: 4.93, 3: 0.12, 6: 0.2}
+    in        taken 99.9 % 2, max 2; lost per run {5: 6.05, 6: 0.1, 15: 0.13}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.28, 15: 0.03}
+    pool      taken 99.9 % 2, max 2; lost per run 0
+    fragments taken 99.9 % 21, max 21; lost per run {6: 17.93}
+    tx        taken 99.9 % 14, max 16; lost per run {6: 1.23}
+small30-hold: reached mean 99.6, min 96; all in 213/300; s to 50/90/100 %: 45.1 87.5 160.9; max to 50 %: 171; packets sent 3755, block 2258, part requests 21.4, collisions 7955, supports received 0
+    out       taken 99.9 % 2, max 2; lost per run 0
+    in        taken 99.9 % 2, max 2; lost per run {5: 3.53, 6: 0.05, 15: 0.05}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.18, 15: 0.02}
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 21, max 21; lost per run {6: 18.13}
+    tx        taken 99.9 % 14, max 16; lost per run {6: 1.8}
+out1-hold: reached mean 98.9, min 1; all in 216/300; s to 50/90/100 %: 47.0 87.6 158.2; max to 50 %: 284; packets sent 3711, block 2214, part requests 21.2, collisions 7802, supports received 0
+    out       taken 99.9 % 1, max 1; lost per run {6: 0.03}
+    in        taken 99.9 % 2, max 2; lost per run {5: 5.45, 6: 0.1, 15: 0.03}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.28, 15: 0.02}
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 21, max 21; lost per run {6: 16.38}
+    tx        taken 99.9 % 14, max 16; lost per run {6: 1.37}
+out1-pool10-hold: reached mean 98.9, min 1; all in 216/300; s to 50/90/100 %: 47.0 87.6 158.2; max to 50 %: 284; packets sent 3711, block 2214, part requests 21.2, collisions 7802, supports received 0
+    out       taken 99.9 % 1, max 1; lost per run {6: 0.03}
+    in        taken 99.9 % 2, max 2; lost per run {5: 5.45, 6: 0.1, 15: 0.03}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.28, 15: 0.02}
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 21, max 21; lost per run {6: 16.38}
+    tx        taken 99.9 % 14, max 16; lost per run {6: 1.37}
+frag30-hold: reached mean 99.9, min 95; all in 275/300; s to 50/90/100 %: 45.2 86.5 153.7; max to 50 %: 186; packets sent 3766, block 2269, part requests 20.9, collisions 8232, supports received 0
+    out       taken 99.9 % 2, max 2; lost per run 0
+    in        taken 99.9 % 2, max 2; lost per run {5: 3.97, 15: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.2, 15: 0.02}
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 28, max 31; lost per run {6: 0.57}
+    tx        taken 99.9 % 15, max 16; lost per run {6: 2.83}
+== a relay stays in the wait pool while the outgoing queue is full, round, 250 ms, 60 seeds
+large: reached mean 99.9, min 95; all in 59/60; s to 50/90/100 %: 42.4 105.3 144.9; max to 50 %: 177; packets sent 4526, block 600, part requests 2.0, collisions 6561, supports received 3847
+    out       taken 99.9 % 8, max 8; lost per run {1: 0.05, 2: 0.35, 3: 0.1, 6: 0.12, 9: 27.48}
+    in        taken 99.9 % 3, max 5; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 3, max 6; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 8, max 9; lost per run 0
+large-hold: reached mean 99.9, min 95; all in 59/60; s to 50/90/100 %: 42.4 105.3 146.3; max to 50 %: 177; packets sent 4549, block 600, part requests 1.9, collisions 6585, supports received 3846
+    out       taken 99.9 % 8, max 8; lost per run {9: 0.07}
+    in        taken 99.9 % 3, max 5; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 4, max 9; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 8, max 9; lost per run 0
+small30: reached mean 100.0, min 99; all in 59/60; s to 50/90/100 %: 48.1 120.9 175.9; max to 50 %: 116; packets sent 3874, block 518, part requests 4.7, collisions 5057, supports received 3472
+    out       taken 99.9 % 2, max 2; lost per run {1: 0.62, 2: 6.92, 3: 0.38, 5: 0.03, 6: 9.62, 9: 236.43}
+    in        taken 99.9 % 2, max 2; lost per run {5: 0.68, 6: 0.08, 9: 77.4, 15: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 3, max 6; lost per run {9: 0.03}
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 8, max 10; lost per run 0
+small30-hold: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 44.9 98.4 140.6; max to 50 %: 102; packets sent 4085, block 569, part requests 2.1, collisions 5799, supports received 3410
+    out       taken 99.9 % 2, max 2; lost per run {5: 0.03, 9: 4.38}
+    in        taken 99.9 % 2, max 2; lost per run {5: 0.25, 6: 0.03, 9: 86.33, 15: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.08}
+    pool      taken 99.9 % 6, max 6; lost per run {6: 0.18, 9: 9.98}
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 8, max 10; lost per run 0
+out1-hold: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 46.8 103.1 144.0; max to 50 %: 181; packets sent 3736, block 541, part requests 1.9, collisions 5042, supports received 3049
+    out       taken 99.9 % 1, max 1; lost per run {5: 0.03, 9: 8.12}
+    in        taken 99.9 % 2, max 2; lost per run {5: 0.08, 6: 0.08, 9: 61.02, 15: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.05}
+    pool      taken 99.9 % 6, max 6; lost per run {6: 0.28, 9: 5.52}
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 8, max 9; lost per run 0
+out1-pool10-hold: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 46.8 104.2 136.7; max to 50 %: 181; packets sent 3743, block 540, part requests 1.9, collisions 5082, supports received 3057
+    out       taken 99.9 % 1, max 1; lost per run {5: 0.03, 9: 8.03}
+    in        taken 99.9 % 2, max 2; lost per run {5: 0.08, 6: 0.08, 9: 62.8, 15: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.07}
+    pool      taken 99.9 % 7, max 11; lost per run {9: 0.02}
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 8, max 9; lost per run 0
+frag30-hold: reached mean 100.0, min 100; all in 60/60; s to 50/90/100 %: 44.9 98.4 140.6; max to 50 %: 102; packets sent 4085, block 569, part requests 2.1, collisions 5799, supports received 3410
+    out       taken 99.9 % 2, max 2; lost per run {5: 0.03, 9: 4.38}
+    in        taken 99.9 % 2, max 2; lost per run {5: 0.25, 6: 0.03, 9: 86.33, 15: 0.02}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.08}
+    pool      taken 99.9 % 6, max 6; lost per run {6: 0.18, 9: 9.98}
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 8, max 10; lost per run 0

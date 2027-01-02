@@ -243,7 +243,7 @@ For incoming `AddBlock` messages:
 3. otherwise store the message,
 4. emit `NodeReachedInMeasurement(sequence)`,
 5. emit `FullMessage` with `is_outgoing: false`,
-6. report `MessageProcessingResult::NewBlockAdded` back to the radio manager.
+6. report `MessageProcessingResult::NewBlockAdded` back to the radio manager, with accepted signatures: the simulator checks none.
 
 For outgoing `AddBlock` sends:
 

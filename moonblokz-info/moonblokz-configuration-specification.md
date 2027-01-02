@@ -136,7 +136,7 @@ Value-form column: `L` = literal only; `L/B` = literal or bytecode. **Parameters
 | 5 | `mining_reward` | u32 | 4 | 0 | L/B | FR36 (a); FR6 requires a block's `mined_amount` header field to equal it. Width matches the header field. Registered as a data row by Story 6.4 (DEC-217); its accessor and the FR6 check are Story 7.2's |
 | 6 | `vote_scale` | u16 (non-zero) | 2 | 1000 | L/B | FR37; zero is invalid, enforced at resolution |
 | 7 | `vote_interest` | u8 | 1 | 100 | L/B | FR37. The ratio to `vote_scale` sets the per-block interest (100 / 1000 = 10 %). Default raised from 5 to 50 by DEC-176 and to 100 by DEC-343: the protection threshold `N·vote_interest/vote_scale ≳ 5` is then about 50 nodes, which covers the expected 30–250-node community networks; a smaller network may declare more, up to 255, and over-declaring costs only a few points of vote steering. `config-encoder` warns when `vote_interest / vote_scale` is below 5 % (DEC-179) |
-| 8 | `parent_recovery_per_head_retry_interval_ms` | u32 | 4 | 120_000 | L/B | FR19 / FR46: the per-head retry interval. `0` is refused (check 22, DEC-462) |
+| 8 | `parent_recovery_per_head_retry_interval_ms` | u32 | 4 | 120_000 | L/B | FR19 / FR46: the per-head retry interval. `0` is refused (check 22, DEC-462). Keep it well above 90 s: within that time the radio does not relay the same request again (DEC-715) |
 | 9 | `parent_recovery_min_emit_interval_ms` | u32 | 4 | 10_000 | L/B | FR46: the global parent-recovery emit cooldown. `0` is refused (check 22, DEC-462) |
 | 10 | `required_support` | u8 | 1 | 40 | L | Bound-checked, §6 checks 2–3 (`1 ≤ value ≤ MAX_AGGREGATED_SIGNATURES`); the ceiling is per-build, so literal-only (§6 kind 2). With ID 3, check 20. The cap of the effective approval threshold `r_eff` (BC-FR12, DEC-172) |
 | 20 | `block_fill_threshold_percent` | u8 | 1 | 80 | L/B | FR45 (a); bound-checked, §6 |
@@ -172,12 +172,23 @@ Every radio parameter is **literal-only by rule** (§10.2, §4.5).
 | 11 | `echo_request_minimal_interval` | u16 | 2 | 1440 | minutes; `0` is refused (check 22, DEC-690) | L |
 | 12 | `echo_messages_target_interval` | u8 | 1 | 100 | seconds | L |
 | 13 | `echo_gathering_timeout` | u8 | 1 | 10 | minutes | L |
-| 14 | `delay_between_tx_packets` | u16 | 2 | 200 | milliseconds | L |
-| 15 | `delay_between_tx_messages` | u8 | 1 | 20 | seconds | L |
-| 16 | `relay_position_delay` | u8 | 1 | 10 | seconds | L |
+| 14 | `delay_between_tx_packets` | u16 | 2 | 400 | milliseconds | L |
+| 15 | `delay_between_tx_messages` | u8 | 1 | 5 | seconds | L |
+| 16 | `relay_position_delay` | u8 | 1 | 5 | seconds | L |
 | 17 | `scoring_matrix` | [u8; 5] | 5 | `[255, 243, 65, 82, 143]` | encoded | L |
-| 18 | `retry_interval_for_missing_packets` | u8 | 1 | 60 | seconds; `0` is refused (check 22, DEC-690) | L |
+| 18 | `retry_interval_for_missing_packets` | u8 | 1 | 45 | seconds; `0` is refused (check 22, DEC-690) | L |
 | 19 | `tx_maximum_random_delay` | u16 | 2 | 200 | milliseconds | L |
+
+**The defaults are for spreading factor 7 at 125 kHz, the default radio setting** (DEC-704, DEC-705). The configuration does not carry the setting, but all nodes of a chain need the same one. A chain with another setting declares its own delays, by these rules:
+
+| ID | Rule | SF7, 125 kHz | SF7, 250 kHz |
+|---:|---|---:|---:|
+| 14 | 1.2 × the airtime of a full packet (215 B: 338 ms at 125 kHz, 169 ms at 250 kHz) | 400 ms | 200 ms |
+| 15 | about the duration of a block (11 packets) | 5 s | 5 s |
+| 16 | 1.1 to 1.4 × the duration of a block | 5 s | 3 s |
+| 18 | about ten times the duration of a block | 45 s | 45 s |
+
+ID 14 counts from handing over a packet, so a value below its airtime leaves no pause. ID 11 holds from the second echo request on: the first one comes at a random time within 60 s after the start, a constant in the radio library, because a node relays only over links it has measured. ID 13 has to give at least 30 neighbours time to answer, ID 15 apart, in its first half. None of these delays ensures a legal limit of airtime (OG-001).
 
 Values are stored and returned in their **native unit** — the unit the parameter is already expressed in throughout the radio code. No normalisation to milliseconds: it would move every default and the radio API for no gain, since the VM works in `u64` internally regardless.
 

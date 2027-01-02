@@ -85,6 +85,8 @@ case $group in
       run firmware/moonblokz-node-rp2040 cargo build --release --no-default-features --features "$features"
       run firmware/moonblokz-node-rp2040 cargo clippy --release --no-default-features --features "$features" -- -D warnings
     done
+    # The build that footprint.py measures
+    run firmware/moonblokz-node-rp2040 cargo clippy --release --no-default-features --features "$S,logging,radio-footprint" -- -D warnings
     ;;
   other)
     run crates/moonblokz-vm cargo test --workspace

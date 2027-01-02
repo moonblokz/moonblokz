@@ -22,11 +22,11 @@ critical-section = { version = "1.2.0", features = ["std"],optional = true}
 
 [features]
 # Different memory configurations for embedded devices with varying RAM sizes.
-# The module requires about 25KB of RAM
+# The module needs 36 KB of static RAM on the RP2040
 memory-config-small = []
-# The module requires about 60KB of RAM
+# The module needs 41 KB of static RAM on the RP2040
 memory-config-medium = []
-# The module requires about 120KB of RAM
+# The module needs 144 KB of static RAM on the RP2040
 memory-config-large = []
 
 #Enables packet level software CRC checking (16 bit) in radio module.
