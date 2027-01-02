@@ -40,6 +40,7 @@ static LOCAL_COMMANDS: Channel<CriticalSectionRawMutex, LocalCommand, 1> = Chann
 /// reads `COMMAND_CHANNEL` at a time.
 static BOOTED: Signal<CriticalSectionRawMutex, ()> = Signal::new();
 
+mod build_checks;
 mod profile;
 use profile::*;
 mod radio;

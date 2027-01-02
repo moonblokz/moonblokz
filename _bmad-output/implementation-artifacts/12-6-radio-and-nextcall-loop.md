@@ -403,10 +403,131 @@ Adapted to the ratified decisions.
 
 ### Agent Model Used
 
+Claude Opus 5.6
+
 ### Debug Log References
+
+- `_bmad-output/reviews/story-12-6-create/`: simulation of D7 and D13, board check and radio example (AC9 points 0 and 1), trial with two nodes (AC9 points 2 and 3)
 
 ### Completion Notes List
 
 - Story context created 2027-01-02 (create-story).
+- **T1, radio library.** As decided. 13 deliberate faults, all found.
+- **T2, blockchain.** The digest of the replay (`rerun.rs`) changed on purpose: the two new questions are in it; without them the old value comes out. 8 deliberate faults, all found.
+- **T3, runtime.** All of the mapping is in `bridge.rs`. A block that came early and is held back is checked already, so it is answered with `AlreadyHaveMessage` and reported as new when it is released. 33 deliberate faults, all found.
+- **T4, T5, board and budget.**
+  - The loop has one `await`. With a second one the compiler built the 90 KB future of `run` on the stack (poll frame 181 KB); `footprint.py` catches this.
+  - A message stays in the radio's queue until the function that serves it takes it out (`ready_to_receive`, `try_receive_message`). This keeps 2 KB out of both tasks and brings the receive task from 18 752 to 13 048 B.
+  - Margins for 1 000 nodes: 74 299 / 51 538 / 38 428 B (schnorr / bls-min-sig / bls-min-pk), goals 50 / 25 / 25 KB. Flash 353 444 / 416 568 / 413 192 B. Core 1 needs 16 310 of its 16 384 B, so 74 B are left to the gate; a larger stack costs RAM one to one.
+  - Build checks seen to fail: a storage of 655 slots too few (linker), a radio message one byte too short (compiler), `CORE1_STACK` of 8 KiB and a radio task that was not found (`footprint.py`).
+- **Not tested, with the reason:** the time limit when no radio answers (needs a board without a radio; both boards have one); `Unreadable` at a block request (the same arm as `NotAvailable`); the newest parameters when a complete block waited for room (one relay time).
+- **Left as it is:** `SCORING_MATRIX_DEFAULT` of the radio library, used by its examples and tests only; the node takes the registry's value.
+
+### Review (three independent reviewers, 2027-01-02)
+
+| Finding | Result |
+|---|---|
+| A block stored and then found invalid in the same call (comparison of branches) was reported as new and relayed, and could go round without end | real, corrected: `has_accepted_signatures` says `None` for a block that is not held, and nothing is reported of it |
+| A complete block that waited for room was judged by old parameters | real, corrected |
+| `footprint.py` passed if it had measured no radio task | real, corrected |
+| Without a radio two errors in the log instead of one | real, corrected: the cause is a warning |
+| README of the runtime, a command in `AGENTS.md`, old wording in five documents, four status cells of the register | corrected |
+| A block heard before `/G_` makes the genesis impossible | real, not in any decision: deferred work, owner 12.7, for the Project Lead |
+| Three small losses of whole-block requests | deferred work, owner 12.11 |
+| A released block is not relayed; a request for parts fails the checksum test | wrong: the own identifier counts as unknown sender; the test is made for blocks and transactions only |
+| Found by the bench check, not by a reviewer: the two build checks stood in `profile.rs`, which the bench's program for the computer also uses, so that no longer built | corrected: they are in `build_checks.rs` |
+| A created block can be lost at a full queue | the accepted cost of DEC-720 |
+
+### Effect of the decisions (DEC-680)
+
+Cases whose answer changes and that the text of the decision does not name. For the Project Lead.
+
+| Decision | Case |
+|---|---|
+| DEC-724 | A block the node refused also enters the memory: its missing packets are not asked for either, until newer blocks push it out (20 places in the medium profile). FR19 still asks for it whole |
+| DEC-724 | Unchecked blocks share these places with accepted ones, so an accepted block is forgotten sooner; the radio then asks the node again, one flash read |
+| DEC-722 | Accepted includes blocks whose signatures the FR3 pass takes on trust when a node joins |
+| DEC-722 | The flag is in RAM. After a restart or a return to Collecting, blocks beside the chain count as not accepted again and are collected again when heard |
+| DEC-726 | Nothing is reported of a block that the same call deleted as invalid |
+| DEC-730 | The node also runs without its radio if the chip answers the check but does not start within 2 s |
+| none | A foreign block heard before `/G_` stops the genesis (see above) |
 
 ### File List
+
+- AGENTS.md
+- _bmad-output/implementation-artifacts/12-6-radio-and-nextcall-loop.md (new)
+- _bmad-output/implementation-artifacts/deferred-work.md
+- _bmad-output/implementation-artifacts/sprint-status.yaml
+- _bmad-output/planning-artifacts/epics.md
+- _bmad-output/reviews/story-12-6-create/README.md (new)
+- _bmad-output/reviews/story-12-6-create/board/at-once.txt (new)
+- _bmad-output/reviews/story-12-6-create/board/board.rs (new)
+- _bmad-output/reviews/story-12-6-create/board/first.py (new)
+- _bmad-output/reviews/story-12-6-create/board/main.patch (new)
+- _bmad-output/reviews/story-12-6-create/board/picoboot.py (new)
+- _bmad-output/reviews/story-12-6-create/board/two_boards.py (new)
+- _bmad-output/reviews/story-12-6-create/parts.py (new)
+- _bmad-output/reviews/story-12-6-create/parts.txt (new)
+- _bmad-output/reviews/story-12-6-create/parts_probe.py (new)
+- _bmad-output/reviews/story-12-6-create/two-nodes/build.py (new)
+- _bmad-output/reviews/story-12-6-create/two-nodes/two_nodes.py (new)
+- check.sh
+- crates/moonblokz-blockchain/src/api/genesis.rs
+- crates/moonblokz-blockchain/src/api/outcomes.rs
+- crates/moonblokz-blockchain/src/api/query.rs
+- crates/moonblokz-blockchain/src/api/tests/bench_inputs.rs
+- crates/moonblokz-blockchain/src/api/tests/bench_inputs/parity.rs
+- crates/moonblokz-blockchain/src/api/tests/query.rs
+- crates/moonblokz-blockchain/src/api/tests/rerun.rs
+- crates/moonblokz-blockchain/src/api/tests/rules.rs
+- crates/moonblokz-blockchain/src/api/tests/switch.rs
+- crates/moonblokz-chain-types/src/chain_config.rs
+- crates/moonblokz-chain-types/src/transaction.rs
+- crates/moonblokz-configuration/src/lib.rs
+- crates/moonblokz-configuration/src/tests.rs
+- crates/moonblokz-node-runtime/Cargo.toml
+- crates/moonblokz-node-runtime/README.md
+- crates/moonblokz-node-runtime/src/bridge.rs (new)
+- crates/moonblokz-node-runtime/src/lib.rs
+- crates/moonblokz-node-runtime/src/parameters.rs (new)
+- crates/moonblokz-node-runtime/src/tests.rs
+- crates/moonblokz-node-runtime/src/tests/radio.rs (new)
+- crates/moonblokz-radio-lib/examples/moonblokz-radio-embedded-test/src/main.rs
+- crates/moonblokz-radio-lib/examples/moonblokz-radio-std-test/src/main.rs
+- crates/moonblokz-radio-lib/src/lib.rs
+- crates/moonblokz-radio-lib/src/messages/mod.rs
+- crates/moonblokz-radio-lib/src/messages/radio_message.rs
+- crates/moonblokz-radio-lib/src/relay_manager.rs
+- crates/moonblokz-radio-lib/src/rx_handler.rs
+- crates/moonblokz-radio-lib/src/test_support.rs
+- crates/moonblokz-radio-lib/src/tx_scheduler.rs
+- crates/moonblokz-radio-lib/src/wait_pool.rs
+- crates/moonblokz-storage/src/backend_rp2040.rs
+- firmware/moonblokz-node-rp2040/Cargo.toml
+- firmware/moonblokz-node-rp2040/README.md
+- firmware/moonblokz-node-rp2040/memory.x
+- firmware/moonblokz-node-rp2040/src/build_checks.rs (new)
+- firmware/moonblokz-node-rp2040/src/bin/bench.rs
+- firmware/moonblokz-node-rp2040/src/main.rs
+- firmware/moonblokz-node-rp2040/src/profile.rs
+- firmware/moonblokz-node-rp2040/src/radio.rs (new)
+- firmware/moonblokz-node-rp2040/src/radio_footprint.rs (deleted)
+- firmware/moonblokz-node-rp2040/src/replay.rs
+- firmware/moonblokz-node-rp2040/tools/footprint/footprint.py
+- firmware/moonblokz-node-rp2040/tools/footprint/probe/build.rs
+- firmware/moonblokz-node-rp2040/tools/footprint/probe/src/main.rs
+- moonblokz-info/moonblokz-algorithmic-risk-register.md
+- moonblokz-info/moonblokz-blockchain-architecture.md
+- moonblokz-info/moonblokz-blockchain-operating-model.md
+- moonblokz-info/moonblokz-blockchain-prd.md
+- moonblokz-info/moonblokz-configuration-specification.md
+- moonblokz-info/moonblokz-decision-register.md
+- moonblokz-info/moonblokz-radio-algorythm.md
+- moonblokz-info/moonblokz-radio-implementation.md
+- moonblokz-info/moonblokz-system-constraints.md
+- tools/moonblokz-radio-simulator/src/simulation/node_task.rs
+
+## Change Log
+
+- 2027-01-02: story created, decisions DEC-717 to DEC-732 ratified.
+- 2027-01-02: T1 to T5 and T7 built; three reviewers, corrections. Open: the run with two nodes (T6) and the review page (T8).

@@ -1089,9 +1089,9 @@ Built and measured in Story 6.17 (DEC-254) with the footprint probe (`footprint.
 
 | Profile | `MAX_NODES` | Blockchain stack (Core 0, required) | Blockchain task pool | Node flash (measured) | Margin (264 KB) |
 |---|---:|---:|---:|---:|---:|
-| Schnorr (default) | 1 000 | 35 925 B | 91 808 B | 353 212 B | 74 299 B ✅ |
-| `bls-min-sig` | 1 000 | 59 390 B | 91 104 B | 416 336 B | 51 538 B ✅ |
-| `bls-min-pk` | 1 000 | 70 340 B | 93 264 B | 412 960 B | 38 428 B ✅ |
+| Schnorr (default) | 1 000 | 35 925 B | 91 808 B | 353 444 B | 74 299 B ✅ |
+| `bls-min-sig` | 1 000 | 59 390 B | 91 104 B | 416 568 B | 51 538 B ✅ |
+| `bls-min-pk` | 1 000 | 70 340 B | 93 264 B | 413 192 B | 38 428 B ✅ |
 
 The table is the node build with `logging` after Story 12.6 (2027-01-02), the radio included; its counts are chosen (DEC-678), the largest fits are 4 908 / 3 713 / 3 023. Earlier: the probe model fitted 1 000 / 258 / 211 with margins 4 373 / 101 / 21 B. Story 12.1 re-fitted the node's own build to 800 / 240 / 95 (margins 779 / 827 / 203 B, DEC-297); Story 12.2's stack diet restored 1 000 / 258 / 211 exactly (DEC-300), the margins kept as headroom for the mempool link and the radio roots (largest fits 1 072 / 297 / 254). Since Story 7.3 the mempool is measured inside the pool (24 304 B, DEC-351; 23 280 B since Story 7.4, DEC-363), and the largest fits after Story 7.5 were 1 410 / 452 / 527 since Story 7.5 (1 436 / 451 / 524 before its node seed, DEC-377).
 
