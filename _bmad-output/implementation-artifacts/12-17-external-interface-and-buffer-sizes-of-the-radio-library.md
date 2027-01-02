@@ -185,11 +185,18 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 
 **D8: A heard copy moves a waiting relay (1282).** (a) always, as today; (b) only if it reached a further node. **RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-709. With the delays of D11 at 125 kHz (`redraw-2.txt`) both are equally fast: one block 92 against 91 s to all, five blocks 175 against 180 s, support round 191 against 199 s, labyrinth 355 against 356 s. (b) sends 3 to 7 % more block packets and has 4 to 25 % more collisions. With the delays of the scenes (b) was also slower in the labyrinth (217.8 against 193.4 s, 23 % more block packets; `redraw.txt`).
 
-**D9: How Story 12.8 reads the matrix.** The matrix belongs to the receive task on Core 1.
+**D9: What Story 12.8 needs from the radio.** The matrix belongs to the receive task on Core 1.
 - (a) Shared memory behind a lock.
 - (b) A request and an answer over the two existing queues: node identifiers with both link qualities, at most 29 neighbours with `medium`, far below the size of a message.
 
-**Recommended (b).** Built in 12.8; here only the form is settled.
+- (c) Not at all (proposed by the Project Lead, 2027-01-02). The vote target follows from who delivered the most correct messages, not from the links. Each message already carries the node it was heard from (`sender_node_id`; with packets from several nodes, the sender of the last one), so the radio's interface needs nothing new. A crate of its own on Core 0 counts and chooses, in two phases: it names the first node of its list, and removes that node once the transaction is in.
+
+**Recommended (c).** It needs no traffic between the cores, rewards useful work instead of a good link, and matches the blockchain algorithm document ("directly observed valid messages"). For Story 12.8, whose criteria name the matrix and the node runtime today and have to be changed:
+- Only a message the blockchain accepts as new counts, once, for the node that delivered it. Copies and rejected messages do not.
+- A node that was named stays reserved until the transaction is accepted or refused; otherwise two transactions in a row name the same one. "In" is the moment of DEC-620 (`Created`, `Held(Waiting)`).
+- Only valid targets: registered, not the node itself. Without an observation the fallback has to be decided.
+- A fixed table for the neighbours (30 entries, about 240 B).
+- To check on the vote model and in the simulator: nodes at the edge deliver little and get few votes; the sender in a packet is not signed, so it can be forged (the matrix has the same weakness).
 
 **D10: The stack of the receive task.**
 - (a) The firmware builds the radio library with `opt-level = 2`, the rest stays at `z`: 16 648 B, about 25 KB more flash. One entry in the `Cargo.toml` of the firmware, no change of the library. It relies on the compiler: a new version can bring the copies back, so the footprint gate has to measure it. Another firmware that uses the library needs the same entry.
