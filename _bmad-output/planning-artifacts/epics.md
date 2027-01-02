@@ -4365,7 +4365,7 @@ The schemes still differ because their stack needs differ. These are RAM limits,
 
 > **Extended 2026-12-24 (Project Lead, DEC-612).** The epic closes when one scenario runs both in the simulator and on four real nodes attached over USB, and ends with the same chain on every node: genesis, registrations, transactions, blocks by several creators, the window moving past its first blocks, a node restarted and caught up, a node lost and its slot filled by an approved fallback creator. In the simulator every node can be opened and inspected.
 >
-> **Order, after Epic 11 is closed:** the three open chores (the fourth, `chore-radio-lib-fresh-clone-build`, runs before Story 11.7) → 12.16 → 12.18 → 12.17 → 12.6 → 12.9 → 12.10 → 12.11 → 12.7 → 12.12 → 12.13 → 12.14 → 12.8 → 12.15. The simulator base (12.11) comes before the hardware network (12.12) because logic errors are cheaper to find there and the same scenario serves both.
+> **Order, after Epic 11 is closed:** the three open chores (the fourth, `chore-radio-lib-fresh-clone-build`, runs before Story 11.7) → 12.16 → 12.18 → 12.17 → 12.6 → 12.19 (DEC-717) → 12.9 → 12.10 → 12.11 → 12.7 → 12.12 → 12.13 → 12.14 → 12.8 → 12.15. The simulator base (12.11) comes before the hardware network (12.12) because logic errors are cheaper to find there and the same scenario serves both.
 
 > **Radio library, placed 2026-12-26 (Project Lead, DEC-643).** Two stories come before 12.6: the full code review of `moonblokz-radio-lib` (12.16), then its external interface together with its buffer sizes (12.17). 12.6 connects the blockchain to that interface and measures the node's RAM with the radio linked, so both are settled first. Rejected: everything inside 12.6 (already large, and the review's faults would mix with those of the wiring); three separate stories (the buffer sizes follow from the interface and would be calculated twice); the review at the end of the epic (12.6, the simulator and the USB network would be built on unreviewed code). Accepted cost: 12.6 starts two stories later, and the review also covers code that 12.17 may rewrite.
 
@@ -4515,7 +4515,21 @@ Scope: the FR66 mapping of every blockchain outcome to radio messages (deferred-
 
 *(Added 2026-12-24, DEC-612.)* The story also hands the radio parameters of the chain configuration (IDs 11–19) to the radio, which today receives nothing (`NoopConfigChangeSink`), and measures the node's RAM with the radio linked: until now the radio is an estimated row of the footprint budget.
 
-*(Create-story, 2027-01-02.)* The story file holds the mapping, the acceptance criteria and the open decisions D1 to D11; it wins where it differs from this scope. D1 proposes to move the timing list to a story of its own.
+*(Create-story, 2027-01-02.)* The story file holds the mapping, the acceptance criteria and the open decisions D1 to D11; it wins where it differs from this scope. The timing list named above is Story 12.19 (D1, DEC-717).
+
+### Story 12.19: Timing Run on the Board (DEC-717)
+
+*(Added 2027-01-02 from Story 12.6, D1; the ACs are settled at its create-story.)* Directly after 12.6, before 12.9.
+
+Scope: measure on the RP2040, under all three schemes, on Story 12.5's bench:
+- the call with an open run: the sibling case, a direct run that owes a chain-config replay, `own_branch_credit` (deferred-work 1133);
+- the balance replay off the active chain and the canonical check at `K_max` entries (1137);
+- one `settle_call` with the spacing rule, and the FR3 pass's cost per step (1147; the figures go into DEC-519's status cell);
+- an eviction, the release of a corrupt slot, and a restart's choice under head marks at 654 slots (1181);
+- the FR40 scan at a reference about `W` deep (E10-1) and the address-UTXO query over a full window (E10-5);
+- the per-block path with blocks in RAM instead of flash (1010).
+
+The run takes place at night, unattended: one command measures the three schemes one after the other, a fault in one does not stop the next, and the results are on disk in the morning. What is too slow goes to the Project Lead as a decision. Not in this story: RAM, stack and the run of the connected node (12.6).
 
 ### Story 12.7: Genesis Recovery and Key Hygiene (DEC-323)
 

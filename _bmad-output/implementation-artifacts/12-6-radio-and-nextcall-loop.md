@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D11 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-717, O-065.
+> D1 is ratified. D2 to D11 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-718, O-065.
 
 ## Story
 
@@ -107,6 +107,8 @@ Written for the recommendations. "Sent" is `send_message`, "reported" is `report
 - (b) The timing list becomes its own story, 12.19, directly after this one. Here: connection, memory, stack, one board.
 
 **Recommended (b).** The list changes other files, needs hours on the only board and can be reviewed alone. Price: one more story; the figures owed since Epic 9 come after the connection.
+
+**RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-717. The run takes place at night, unattended.
 
 **D2: The proof on two boards (1253).** There is one board. It can show sending, channel check and a running node, but not that another node understands it.
 - (a) One board here, two boards in 12.12.
@@ -233,7 +235,7 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D1 to D11, rows in the decision register; criteria adapted; Story 12.19 in `epics.md` and `sprint-status.yaml`, the moved items in `deferred-work.md` given their new owner
+- [ ] **T0** Ratification of D2 to D11, rows in the decision register; criteria adapted (D1 is done: DEC-717, Story 12.19 and the new owners in `deferred-work.md`)
 - [ ] **T1** Radio library (AC4): request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
@@ -266,10 +268,10 @@ Written for the recommendations; T0 adapts them.
 - None of the decisions is in the scope of the formal model (DEC-509).
 
 **Not in this story**
-- Timing list: 12.19 (D1). Two boards: 12.12. Load, long checks and airtime with many nodes, and the cost of a question the radio left out (1297): 12.11.
+- Timing list: 12.19 (DEC-717). Two boards: 12.12. Load, long checks and airtime with many nodes, and the cost of a question the radio left out (1297): 12.11.
 - Local commands 12.9, introspection 12.10, genesis recovery 12.7, vote target 12.8, duty cycle 13.3.
 
-**For 12.19, if D1 (b) is ratified:** deferred work 1010, 1133, 1137, 1147, 1181, the FR40 scan at a reference about `W` deep (E10-1) and the address query over a full window (E10-5), on the bench of 12.5, three schemes.
+**Moved to 12.19:** deferred work 1010, 1133, 1137, 1147, 1181, the FR40 scan at a reference about `W` deep (E10-1) and the address query over a full window (E10-5), on the bench of 12.5, three schemes.
 
 **From earlier stories.** 12.17: full queues lose nothing that can wait, and one outgoing place is the application's. 12.16: a test has to be seen to fail once. 12.5: figures from the board and from the emulator are not mixed.
 
@@ -282,7 +284,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717
 
 ## Dev Agent Record
 
