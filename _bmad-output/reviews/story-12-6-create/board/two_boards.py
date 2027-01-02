@@ -39,6 +39,7 @@ for i in (0, 1):
 listen(12)
 start, first = len(lines), int(time.time()) % 1000000 * 100
 plan = []
+listen(6 if single == 0 else 0)
 for n in range(2 * single):
     plan.append((first + n, n % 2, "alternating"))
     send(n % 2, f"/M_{first + n}_")
@@ -49,8 +50,8 @@ for n in range(both):
     for i in (0, 1):
         plan.append((first + 50 + 2 * n + i, i, "at once"))
         send(i, f"/M_{first + 50 + 2 * n + i}_")
-    listen(13)
-listen(50)  # missing packets are asked for after 45 s
+    listen(16)  # the later one ends after about 9 s, and its pause of 5 s has to be over
+listen(150)  # missing packets are asked for every 45 s, three times
 
 for kind, part in (("alternating", lines[start:half]), ("at once", lines[half:])):
     print(f"== {kind}")
@@ -62,6 +63,6 @@ for kind, part in (("alternating", lines[start:half]), ("at once", lines[half:])
         text = " ".join(t for _, j, t in part if j == i)
         print(f"{'AB'[i]} sent {len(mine)} blocks, complete at the other {len(done)}, packets heard {sum(map(len, heard.values()))}/{11 * len(mine)}, "
               f"first to last packet {min(took, default=0):.1f} to {max(took, default=0):.1f} s; busy {text.count('Channel busy')}, CAD error {text.count('CAD error')}, "
-              f"CAD timeout {text.count('CAD timeout')}, CRC mismatch {text.count('*TM5*')}, requests for packets {text.count('type: 4, ') if False else len(re.findall(r'.TM1. Packet transmitted: type: 5,', text))}")
+              f"CAD timeout {text.count('CAD timeout')}, CRC mismatch {text.count('*TM5*')}, requests for packets {len(re.findall(r'.TM1. Packet transmitted: type: 5,', text))}")
 bad = [f"{'AB'[i]} {t[:160]}" for _, i, t in lines if re.search(r"ERROR|WARN|lines lost", t)]
 print("errors, warnings and lost lines:", len(bad), *bad[:10], sep="\n  ")

@@ -52,9 +52,20 @@ Limits: that nobody accepts a side block is the extreme case. The request for a 
 |---|---|---|---|
 | 2754, with a LoRa module, 2027-01-02 | 11, and 10 trials in one run before | 11 and 10 | 0 and 0 |
 | 3094, one piece, 2027-01-02 | 11 | 0 | 11 |
+| the same two after a loss of power, the first start at once | 11 each | 11 (2754), 0 (3094) | 0 (2754), 11 (3094) |
+| 6953, with a LoRa module, 2027-01-02 | 11 | 11 | 0 |
 
 A trial takes 25 ms with a chip and 62 ms without (time limit). A block of 11 packets left the board in about 4.5 s: the 400 ms between packets count from the start of a packet.
 
 Single blocks of 11 packets arrived complete in both directions. The example restarted half a second after a received message when its own sending was switched off (`/S_0_`): the time of the next sending overflowed. Corrected in the example; the radio library was not the cause. `main.patch` also makes the example name the place of a panic after the restart, and logs the channel check at debug level.
 
-`board/two_boards.py` is the test with both boards (AC9 point 1). Not run to its end yet.
+`board/two_boards.py` is the test with both boards (AC9 point 1), run with 2754 and 6953 on 2027-01-02:
+
+| | Blocks | Complete | Packets of the first sending |
+|---|---|---|---|
+| in turn, two runs | 12 | 12 | all |
+| both at once, 12 rounds | 24 | 24 | 19 blocks whole; 5 blocks 2 to 7 of 11, complete after 66 to 81 s by one request each |
+
+The channel check found the channel busy 37 times and never ended in an error or a time limit. The five blocks (`at-once.txt`) fall into rounds in which a board waited with a packet of its own: each new check breaks off the reception of the packet that is arriving (DEC-691, Story 12.12).
+
+A second fault of the example was corrected: it answered a request for packets with other bytes than the block had been sent with, so the parts never fitted and a block was completed with the wrong content. `board/picoboot.py` programs a board when macOS does not mount its drive. Rounds have to be 16 s apart, or one board is still in its pause of 5 s and the two do not start together.

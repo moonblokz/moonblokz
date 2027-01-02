@@ -127,7 +127,7 @@ No radio message names its sender in a way that can be checked.
 - (b) This story waits for a second board.
 - (c) Two boards here. The Project Lead has a second one.
 
-**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-718. Both boards may be erased; one has a LoRa module (2754), the other is of one piece (3094, found by the check of D12 on 2027-01-02; named as a module board before). The Project Lead also has the one-piece kind, so the firmware needs both (D12). First the radio example alone, then two nodes.
+**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-718. Both boards may be erased; one has a LoRa module (2754), the other is of one piece (3094, found by the check of D12 on 2027-01-02; named as a module board before). The USB connector of 3094 broke the same day; 6953, with a LoRa module, took its place. The Project Lead also has the one-piece kind, so the firmware needs both (D12). First the radio example alone, then two nodes.
 
 **D3: How the runtime reaches the radio.**
 - (a) It depends on `moonblokz-radio-lib` and takes `&RadioCommunicationManager`. The board or the simulator chooses the device.
@@ -311,8 +311,8 @@ Adapted to the ratified decisions.
 **AC8: Shown on the computer.** Two runtimes connected by a test radio: node #0 founds the chain, the second receives both blocks and becomes Ready, a transaction reaches the other node and then a block, a lost block is fetched by request.
 
 **AC9: Shown on two boards,** and point 0 on one board of each kind.
-0. Before the rest of AC6 is built: the check of D12 names the right board after power-up and after a restart, ten times each.
-1. Radio example on both: blocks of 11 packets arrive complete in both directions, and when both send at once each finds the channel busy and sends later (1253).
+0. Before the rest of AC6 is built: the check of D12 names the right board after power-up and after a restart, ten times each. **Restarts shown 2027-01-02** on both kinds (2754, 3094, 6953: no wrong answer); power-up once on 2754 and 3094.
+1. Radio example on both: blocks of 11 packets arrive complete in both directions, and when both send at once each finds the channel busy and sends later (1253). **Shown 2027-01-02** with 2754 and 6953: 36 of 36 blocks complete, channel busy 37 times.
 2. Two nodes: node #0 founds a chain, the other receives both blocks and becomes Ready; a later block arrives and is accepted.
 3. One hour: no reset, no stack overrun (painted stack of both cores).
 

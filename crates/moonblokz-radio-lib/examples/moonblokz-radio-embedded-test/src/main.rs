@@ -273,7 +273,8 @@ async fn main(spawner: Spawner) {
                                 sequence,
                                 msg.length()
                             );
-                            let payload: [u8; TEST_BLOCK_SIZE] = [22; TEST_BLOCK_SIZE];
+                            // The bytes the block was sent with: with others the parts fit nowhere
+                            let payload: [u8; TEST_BLOCK_SIZE] = [sequence as u8; TEST_BLOCK_SIZE];
 
                             let mut response_message =
                                 RadioMessage::add_block_with(own_node_id, sequence, &payload)
@@ -320,7 +321,7 @@ async fn main(spawner: Spawner) {
                     // overflows, and the panic restarts the board.
                     next_send_time = Instant::now() + Duration::from_secs(365 * 24 * 3600);
                 } else if Instant::now() >= next_send_time {
-                    let payload: [u8; TEST_BLOCK_SIZE] = [22; TEST_BLOCK_SIZE];
+                    let payload: [u8; TEST_BLOCK_SIZE] = [sequence_number as u8; TEST_BLOCK_SIZE];
 
                     let message =
                         RadioMessage::add_block_with(own_node_id, sequence_number, &payload)

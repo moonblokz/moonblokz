@@ -4603,7 +4603,7 @@ Scope: a distinct USB serial number per board (`rp-usb-console` reports the same
 
 *(From Story 12.16, DEC-688.)* Shows on two boards that a packet sent while the other node waits for a clear channel is received.
 
-*(From Story 12.16, DEC-691.)* Builds: when the pause after a busy channel ends while a packet is arriving, the device waits for the end of that one packet. Needs the chip's signal for the start of a packet. Shown on two boards with a full packet of 215 B.
+*(From Story 12.16, DEC-691.)* Builds: when the pause after a busy channel ends while a packet is arriving, the device waits for the end of that one packet. Needs the chip's signal for the start of a packet. Shown on two boards with a full packet of 215 B. Measured before the change (12.6, 2027-01-02): of 24 blocks that two boards sent at once, 5 arrived with 2 to 7 of 11 packets and were complete only after 66 to 81 s; the test is `_bmad-output/reviews/story-12-6-create/board/two_boards.py`.
 
 ### Story 12.13: Node View in the Simulator
 
