@@ -24,13 +24,10 @@ logging = ["moonblokz-node-runtime/logging"]
 # Paints both cores' stacks and logs their high-water marks, plus a Core 1
 # heartbeat (Story 12.1 AC8). Never in release firmware.
 stack-report = []
-# Links the radio library, so that `tools/footprint` can measure it. Never
-# flashed; Story 12.6 wires the radio and removes it.
-radio-footprint = []
 # The Story 12.3 RP2040 timing bench (DEC-418): the `bench` binary, which links
 # the blockchain directly and replays generated inputs over the production
 # profile. Never in the node firmware; the node binary does not use it.
-bench = ["dep:moonblokz-blockchain", "dep:moonblokz-configuration", "dep:moonblokz-chain-types"]
+bench = ["dep:moonblokz-blockchain", "dep:moonblokz-configuration"]
 
 [[bin]]
 name = "moonblokz-node-rp2040"
@@ -67,6 +64,7 @@ log = "0.4"
 rp-usb-console = { git = "https://github.com/petersallai/rp-usb-console.git" }
 moonblokz-radio-lib = { path = "../../crates/moonblokz-radio-lib", default-features = false, features = ["radio-device-rp-lora-sx1262","memory-config-medium","connection-matrix-logging"] }
 moonblokz-node-runtime = { path = "../../crates/moonblokz-node-runtime", default-features = false, features = ["block-size-2015"] }
+moonblokz-chain-types = { path = "../../crates/moonblokz-chain-types", default-features = false }
 moonblokz-crypto = { path = "../../crates/moonblokz-crypto-lib", default-features = false }
 # The node is the binary, so it is the one place a storage backend is chosen.
 moonblokz-storage = { path="../../crates/moonblokz-storage", default-features = false, features = ["backend-rp2040", "block-size-2015"] }
@@ -77,7 +75,6 @@ rp2040-hal = { version = "0.11"}
 # features reach these through the runtime's forwarding (feature unification).
 moonblokz-blockchain = { path = "../../crates/moonblokz-blockchain", default-features = false, optional = true }
 moonblokz-configuration = { path = "../../crates/moonblokz-configuration", default-features = false, optional = true }
-moonblokz-chain-types = { path = "../../crates/moonblokz-chain-types", default-features = false, optional = true }
 
 [profile.release]
 # Panic messages hold source paths. Shortened, they carry no folder or user name of
@@ -93,7 +90,7 @@ debug = true
 panic = "abort"
 
 # Only the radio library is built for speed: at "z" the compiler keeps copies of
-# whole messages on the stack, and its receive task needs 66 KB instead of 17 KB
+# whole messages on the stack, and its receive task needs several times the stack
 # (DEC-711). The footprint gate checks it.
 [profile.release.package.moonblokz-radio-lib]
 opt-level = 2
@@ -108,7 +105,7 @@ debug = true
 panic = "abort"
 
 # Only the radio library is built for speed: at "z" the compiler keeps copies of
-# whole messages on the stack, and its receive task needs 66 KB instead of 17 KB
+# whole messages on the stack, and its receive task needs several times the stack
 # (DEC-711). The footprint gate checks it.
 [profile.dev.package.moonblokz-radio-lib]
 opt-level = 2

@@ -16,8 +16,8 @@ use moonblokz_chain_types::{BlockView, ComplexTransaction, NodeTransfer, Registr
 use moonblokz_configuration::{ActiveConfig, BuildLimits, ChainConfigTrait};
 use moonblokz_crypto::{MULTI_SIGNATURE_SIZE, SIGNATURE_SIZE, SignatureTrait};
 use moonblokz_radio_lib::{
-    MessageProcessingResult as Reported, MessageType, QueueEnds, RADIO_PACKET_SIZE, RadioMessage,
-    RadioPacket, checksum,
+    IncomingMessageItem, MessageProcessingResult as Reported, MessageType, QueueEnds,
+    RADIO_PACKET_SIZE, RadioMessage, RadioPacket, checksum,
 };
 
 const CURRENCY: u64 = 1_000_000_000;
@@ -189,7 +189,7 @@ fn chain() -> [Vec<u8>; 3] {
     let [zero, one] = genesis();
     let mut two = Vec::new();
     with_founder(|node, ends| {
-        node.serve(transaction_item(1, registration().as_bytes()));
+        node.serve(&transaction_item(1, registration().as_bytes()));
         two = created(node, ends);
     });
     [zero, one, two]
@@ -266,11 +266,11 @@ fn a_check_is_answered_for_an_accepted_block_only() {
             (ADD_BLOCK, 5, crc),
             (MessageType::AddTransaction as u8, 1, crc),
         ] {
-            assert!(node.serve(check(kind, sequence, crc)).is_none());
+            assert!(node.serve(&check(kind, sequence, crc)).is_none());
             assert!(silent(ends));
         }
         assert!(
-            node.serve(check(ADD_BLOCK, 1, crc)).is_none(),
+            node.serve(&check(ADD_BLOCK, 1, crc)).is_none(),
             "no state changed"
         );
         let all = reported(ends);
@@ -280,9 +280,9 @@ fn a_check_is_answered_for_an_accepted_block_only() {
         );
     });
     with_node(1, |node, ends| {
-        node.serve(block_item(&zero));
+        node.serve(&block_item(&zero));
         let _ = reported(ends);
-        node.serve(check(ADD_BLOCK, 0, checksum(&zero)));
+        node.serve(&check(ADD_BLOCK, 0, checksum(&zero)));
         assert!(silent(ends), "held, but not accepted");
     });
 }
@@ -295,13 +295,13 @@ fn a_block_is_relayed_once_the_node_is_ready() {
     let _clock = clock();
     let [zero, one] = genesis();
     with_node(1, |node, ends| {
-        assert!(node.serve(block_item(&zero)).is_some());
+        assert!(node.serve(&block_item(&zero)).is_some());
         assert_eq!(new_block(ends), (zero.clone(), NEIGHBOUR, false, false));
-        node.serve(block_item(&zero));
+        node.serve(&block_item(&zero));
         assert!(silent(ends), "a duplicate that is not accepted");
-        node.serve(block_item(&one));
+        node.serve(&block_item(&one));
         assert_eq!(new_block(ends), (one.clone(), NEIGHBOUR, true, true));
-        node.serve(block_item(&zero));
+        node.serve(&block_item(&zero));
         let all = reported(ends);
         assert!(
             matches!(all[..], [Reported::AlreadyHaveMessage(ADD_BLOCK, 0, c)] if c == checksum(&zero)),
@@ -327,14 +327,14 @@ fn a_refused_block_is_reported_to_nobody() {
                 unreachable!()
             };
             let outcome = ReceiveBlockOutcome::Rejected(reason);
-            node.after_block(outcome, message, 0, &hash_of(&zero));
+            node.after_block(outcome, &message, 0, &hash_of(&zero));
             assert!(silent(ends));
         }
-        node.serve(block_item(&zero));
+        node.serve(&block_item(&zero));
         assert_eq!(new_block(ends).0, zero, "stored when it comes again");
         let mut forged = one.clone();
         *forged.last_mut().expect("bytes") ^= 1;
-        assert!(node.serve(block_item(&forged)).is_some());
+        assert!(node.serve(&block_item(&forged)).is_some());
         assert!(silent(ends));
     });
 }
@@ -347,7 +347,7 @@ fn a_released_block_is_reported_and_not_sent() {
     let _clock = clock();
     let [_, _, two] = chain();
     with_founder(|node, ends| {
-        node.serve(block_item(&two));
+        node.serve(&block_item(&two));
         let all = reported(ends);
         assert!(
             matches!(all[..], [Reported::AlreadyHaveMessage(ADD_BLOCK, 2, c)] if c == checksum(&two)),
@@ -410,15 +410,15 @@ fn an_accepted_block_can_bring_a_second_message() {
     };
     with_founder(|node, ends| {
         let outcome = ReceiveBlockOutcome::AcceptedAndSendSupport(a_support());
-        node.after_block(outcome, again(), 1, &hash);
+        node.after_block(outcome, &again(), 1, &hash);
         assert_eq!(new_block(ends), (one.clone(), NEIGHBOUR, true, true));
         is_the_support(ends, 0);
 
         let transaction = registration();
-        node.serve(transaction_item(1, transaction.as_bytes()));
+        node.serve(&transaction_item(1, transaction.as_bytes()));
         let _ = reported(ends);
         let outcome = ReceiveBlockOutcome::AcceptedAndSendReDisseminatedTx(transaction.hash());
-        node.after_block(outcome, again(), 1, &hash);
+        node.after_block(outcome, &again(), 1, &hash);
         assert_eq!(new_block(ends).0, one);
         let all = sent(ends);
         assert_eq!(all.len(), 1);
@@ -427,7 +427,7 @@ fn an_accepted_block_can_bring_a_second_message() {
         assert_eq!(all[0].sender_node_id(), 0);
 
         let outcome = ReceiveBlockOutcome::AcceptedAndSendReDisseminatedTx([9; 32]);
-        node.after_block(outcome, again(), 1, &hash);
+        node.after_block(outcome, &again(), 1, &hash);
         assert_eq!(new_block(ends).0, one);
         assert!(silent(ends));
     });
@@ -440,11 +440,11 @@ fn only_an_accepted_transaction_is_relayed() {
     let transaction = registration();
     let item = || transaction_item(1, transaction.as_bytes());
     with_node(1, |node, ends| {
-        assert!(node.serve(item()).is_some());
+        assert!(node.serve(&item()).is_some());
         assert!(silent(ends), "not Ready");
     });
     with_founder(|node, ends| {
-        node.serve(item());
+        node.serve(&item());
         let all = reported(ends);
         let [Reported::NewTransactionAdded(message)] = &all[..] else {
             panic!("{all:?}");
@@ -452,7 +452,7 @@ fn only_an_accepted_transaction_is_relayed() {
         assert_eq!(message.sender_node_id(), NEIGHBOUR);
         let (_, _, bytes) = message.get_add_transaction_data().expect("a transaction");
         assert_eq!(bytes, transaction.as_bytes());
-        node.serve(item());
+        node.serve(&item());
         assert!(silent(ends), "a duplicate");
         for outcome in [
             ReceiveTransactionOutcome::NotReady,
@@ -464,7 +464,7 @@ fn only_an_accepted_transaction_is_relayed() {
             let Item::NewMessage(message) = item() else {
                 unreachable!()
             };
-            node.after_transaction(outcome, message);
+            node.after_transaction(outcome, &message);
             assert!(silent(ends));
         }
     });
@@ -485,12 +485,12 @@ fn a_header_has_to_match_its_content() {
                 .sequence()
                 ^ 1;
             let item = message(RadioMessage::add_block_with(NEIGHBOUR, header, block));
-            assert!(node.serve(item).is_none());
+            assert!(node.serve(&item).is_none());
         }
         assert!(silent(ends));
         assert!(!node.bc.has_accepted_signatures(0, &hash_of(&zero)));
         assert!(
-            node.serve(message(RadioMessage::add_block_with(
+            node.serve(&message(RadioMessage::add_block_with(
                 NEIGHBOUR, 0, &[1; 20]
             )))
             .is_none(),
@@ -528,17 +528,17 @@ fn a_transaction_header_names_the_lowest_reference() {
             (4, complex(7, 4)),
         ] {
             for other in [0, anchor - 1, anchor + 1, 9] {
-                assert!(node.serve(transaction_item(other, &bytes)).is_none());
+                assert!(node.serve(&transaction_item(other, &bytes)).is_none());
             }
             assert!(silent(ends));
-            assert!(node.serve(transaction_item(anchor, &bytes)).is_some());
+            assert!(node.serve(&transaction_item(anchor, &bytes)).is_some());
             let _ = reported(ends);
         }
         let mut empty = ComplexTransaction::new(0);
         empty.add_balance_output(1, 1).ok().expect("output");
         for header in [0, 1, 2] {
             assert!(
-                node.serve(transaction_item(header, empty.as_bytes()))
+                node.serve(&transaction_item(header, empty.as_bytes()))
                     .is_none()
             );
         }
@@ -563,16 +563,16 @@ fn a_support_is_relayed_once() {
     };
     with_founder(|node, ends| {
         // It cannot be checked, and is passed on once (FR26).
-        assert!(node.serve(Item::NewMessage(item())).is_some());
+        assert!(node.serve(&Item::NewMessage(item())).is_some());
         let all = reported(ends);
         let [Reported::NewSupportAdded(message)] = &all[..] else {
             panic!("{all:?}");
         };
         assert_eq!(message.payload(), item().payload());
-        assert!(node.serve(Item::NewMessage(item())).is_some());
+        assert!(node.serve(&Item::NewMessage(item())).is_some());
         assert!(silent(ends), "refused");
         let short = [MessageType::Support as u8, 0, 0, 0, 0, 1, 2, 3, 4];
-        assert!(node.serve(packet_item(&short)).is_none());
+        assert!(node.serve(&packet_item(&short)).is_none());
         assert!(silent(ends));
     });
 }
@@ -588,14 +588,14 @@ fn a_block_request_is_answered_or_passed_on() {
         ))
     };
     with_founder(|node, ends| {
-        assert!(node.serve(ask(1, &hash_of(&one))).is_none());
+        assert!(node.serve(&ask(1, &hash_of(&one))).is_none());
         let all = reported(ends);
         let [Reported::RequestedBlockFound(answer)] = &all[..] else {
             panic!("{all:?}");
         };
         assert_eq!(answer.get_add_block_data(), Some(&one[..]));
         assert_eq!((answer.sender_node_id(), answer.sequence()), (0, Some(1)));
-        node.serve(ask(6, &[5; 32]));
+        node.serve(&ask(6, &[5; 32]));
         let all = reported(ends);
         assert!(
             matches!(all[..], [Reported::RequestedBlockNotFound(6, [5, ..])]),
@@ -604,10 +604,10 @@ fn a_block_request_is_answered_or_passed_on() {
         assert!(silent(ends));
     });
     with_node(1, |node, ends| {
-        node.serve(block_item(&zero));
+        node.serve(&block_item(&zero));
         let _ = reported(ends);
         for hash in [hash_of(&zero), [5; 32]] {
-            node.serve(ask(0, &hash));
+            node.serve(&ask(0, &hash));
             assert!(silent(ends));
         }
     });
@@ -620,9 +620,9 @@ fn parts_are_given_of_each_held_block() {
     let [zero, _] = genesis();
     let crc = checksum(&zero);
     with_node(1, |node, ends| {
-        node.serve(part_request(0, crc, &[0]));
+        node.serve(&part_request(0, crc, &[0]));
         assert!(silent(ends), "not held");
-        node.serve(block_item(&zero));
+        node.serve(&block_item(&zero));
         let _ = reported(ends);
         for (sequence, crc, packets) in [
             (0, crc ^ 1, &[0][..]),
@@ -630,10 +630,10 @@ fn parts_are_given_of_each_held_block() {
             (0, crc, &[]),
             (0, crc, &[200]),
         ] {
-            node.serve(part_request(sequence, crc, packets));
+            node.serve(&part_request(sequence, crc, packets));
             assert!(silent(ends));
         }
-        assert!(node.serve(part_request(0, crc, &[1, 3, 200])).is_none());
+        assert!(node.serve(&part_request(0, crc, &[1, 3, 200])).is_none());
         let all = reported(ends);
         let [Reported::RequestedBlockPartsFound(answer, NEIGHBOUR)] = &all[..] else {
             panic!("{all:?}");
@@ -653,20 +653,20 @@ fn parts_are_given_of_each_held_block() {
 fn a_mempool_request_gets_a_transaction_it_did_not_name() {
     let _clock = clock();
     with_node(1, |node, ends| {
-        assert!(node.serve(mempool_request(&[])).is_some());
+        assert!(node.serve(&mempool_request(&[])).is_some());
         assert!(silent(ends), "not Ready");
     });
     with_founder(|node, ends| {
-        node.serve(mempool_request(&[]));
+        node.serve(&mempool_request(&[]));
         assert!(silent(ends), "nothing held");
         let transaction = registration();
-        node.serve(transaction_item(1, transaction.as_bytes()));
+        node.serve(&transaction_item(1, transaction.as_bytes()));
         let _ = reported(ends);
         let mut held = [0; 1];
         assert_eq!(node.bc.replenishment_snapshot(&mut held), 1);
-        node.serve(mempool_request(&[5, held[0]]));
+        node.serve(&mempool_request(&[5, held[0]]));
         assert!(silent(ends), "the asker holds it");
-        node.serve(mempool_request(&[5, held[0] ^ 1]));
+        node.serve(&mempool_request(&[5, held[0] ^ 1]));
         let all = reported(ends);
         let [Reported::SendReplyTransaction(answer)] = &all[..] else {
             panic!("{all:?}");
@@ -713,7 +713,7 @@ fn a_created_block_is_sent_and_not_reported() {
     assert_eq!((view.sequence(), view.creator()), (2, 0));
     assert_eq!(view.previous_hash(), hash_of(&one));
     with_founder(|node, ends| {
-        node.serve(transaction_item(1, registration().as_bytes()));
+        node.serve(&transaction_item(1, registration().as_bytes()));
         let _ = reported(ends);
         assert_eq!(created(node, ends), two);
         assert!(silent(ends));
@@ -726,7 +726,7 @@ fn what_on_tick_asks_for_is_sent() {
     let _clock = clock();
     let [zero, one] = genesis();
     with_node(1, |node, ends| {
-        node.serve(block_item(&one));
+        node.serve(&block_item(&one));
         let _ = reported(ends);
         pass(3_600);
         node.tick();
@@ -741,7 +741,7 @@ fn what_on_tick_asks_for_is_sent() {
         assert!(silent(ends));
     });
     with_founder(|node, ends| {
-        node.serve(transaction_item(1, registration().as_bytes()));
+        node.serve(&transaction_item(1, registration().as_bytes()));
         let _ = reported(ends);
         let mut held = [0; 1];
         node.bc.replenishment_snapshot(&mut held);

@@ -211,6 +211,12 @@ impl<const RP2040_FLASH_SIZE: usize> Rp2040Backend<RP2040_FLASH_SIZE> {
         })
     }
 
+    /// The size of a storage region with room for `slots` blocks: the control plane
+    /// and whole pages. A board compares it with its region at build.
+    pub const fn region_size(slots: usize) -> usize {
+        CONTROL_PLANE_RESERVED_BYTES + slots.div_ceil(BLOCKS_PER_PAGE) * FLASH_PAGE_SIZE
+    }
+
     fn calculate_max_storage_slots(data_storage_start_address: usize) -> StorageIndex {
         let available_bytes = RP2040_FLASH_SIZE.saturating_sub(data_storage_start_address);
         let block_storage_bytes = available_bytes.saturating_sub(CONTROL_PLANE_RESERVED_BYTES);
@@ -1159,6 +1165,17 @@ mod tests {
             backend.max_storage_slots,
             (2 * BLOCKS_PER_PAGE) as StorageIndex
         );
+    }
+
+    #[test]
+    fn a_region_of_the_computed_size_holds_the_slots() {
+        const FLASH: usize = 1024 * FLASH_PAGE_SIZE;
+        for slots in [1, BLOCKS_PER_PAGE, BLOCKS_PER_PAGE + 1, 654] {
+            let size = Rp2040Backend::<FLASH>::region_size(slots);
+            let held = |size| Rp2040Backend::<FLASH>::calculate_max_storage_slots(FLASH - size);
+            assert!(held(size) as usize >= slots, "{slots}");
+            assert!((held(size - FLASH_PAGE_SIZE) as usize) < slots, "{slots}");
+        }
     }
 
     #[test]

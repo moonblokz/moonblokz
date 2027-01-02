@@ -8,7 +8,8 @@ use embassy_time::Timer;
 use moonblokz_radio_lib::node_scope::{current_node, in_node};
 use moonblokz_radio_lib::radio_devices::RadioDevice;
 use moonblokz_radio_lib::{
-    IncomingMessageItem, RadioCommunicationManager, RadioConfiguration, RadioConfigurationWatch, RadioMessage, ScoringMatrix,
+    IncomingMessageItem, RadioCommunicationManager, RadioConfiguration, RadioConfigurationWatch,
+    RadioMessage, ScoringMatrix,
 };
 
 const NODE: u32 = 1;

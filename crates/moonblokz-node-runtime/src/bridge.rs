@@ -226,6 +226,7 @@ impl<
         next
     }
 
+    #[inline(never)]
     pub(crate) fn after_tick(&mut self, outcome: TickOutcome) {
         match outcome {
             TickOutcome::Idle => {}
@@ -273,7 +274,7 @@ impl<
         let own = self.bc.local_node_id();
         let message = RadioMessage::add_block_with(own, sequence, block.serialized_bytes());
         if let Some(message) = self.built(Kind::NewBlock, message) {
-            self.report_new_block(message, sequence, &hash);
+            self.report_new_block(&message, sequence, &hash);
         }
     }
 
@@ -316,26 +317,33 @@ impl<
 
     // --- From the radio --------------------------------------------------------
 
+    /// Serves what waits in the radio's queue. The one copy of the message is here,
+    /// under the blockchain call; the handlers borrow it.
+    #[inline(never)]
+    pub(crate) fn serve_next(&mut self) -> Option<NextCall> {
+        let item = self.radio.try_receive_message()?;
+        self.serve(&item)
+    }
+
     /// Serves one item of the radio. The next deadline, if the blockchain got a
     /// call that can change its state.
-    #[inline(never)]
-    pub(crate) fn serve(&mut self, item: IncomingMessageItem) -> Option<NextCall> {
+    pub(crate) fn serve(&mut self, item: &IncomingMessageItem) -> Option<NextCall> {
         match item {
             IncomingMessageItem::CheckIfAlreadyHaveMessage(kind, sequence, crc) => {
-                self.answer_check(kind, sequence, crc);
+                self.answer_check(*kind, *sequence, *crc);
                 None
             }
             IncomingMessageItem::NewMessage(message) => match message.message_type() {
                 ADD_BLOCK => self.receive_block(message),
                 ADD_TRANSACTION => self.receive_transaction(message),
                 SUPPORT => self.receive_support(message),
-                REQUEST_NEW_MEMPOOL_ITEM => self.receive_mempool_request(&message),
+                REQUEST_NEW_MEMPOOL_ITEM => self.receive_mempool_request(message),
                 REQUEST_FULL_BLOCK => {
-                    self.answer_block_request(&message);
+                    self.answer_block_request(message);
                     None
                 }
                 REQUEST_BLOCK_PART => {
-                    self.answer_part_request(&message);
+                    self.answer_part_request(message);
                     None
                 }
                 // The radio keeps the echo messages to itself.
@@ -368,7 +376,7 @@ impl<
     /// A block whose header names another sequence than its content gives is
     /// dropped (DEC-732): with changed headers one block would travel as several.
     #[inline(never)]
-    fn receive_block(&mut self, message: RadioMessage) -> Option<NextCall> {
+    fn receive_block(&mut self, message: &RadioMessage) -> Option<NextCall> {
         let sequence = message.sequence()?;
         let block = BlockView::from_bytes(message.get_add_block_data()?).ok()?;
         if block.sequence() != sequence {
@@ -380,10 +388,12 @@ impl<
         Some(next)
     }
 
+    // Out of line, as the two below: its messages are not under the blockchain call.
+    #[inline(never)]
     pub(crate) fn after_block(
         &mut self,
         outcome: ReceiveBlockOutcome,
-        message: RadioMessage,
+        message: &RadioMessage,
         sequence: u32,
         hash: &[u8; 32],
     ) {
@@ -415,9 +425,9 @@ impl<
 
     /// A node that still collects its chain relays no block (DEC-726): the
     /// network it joins works without it.
-    fn report_new_block(&mut self, message: RadioMessage, sequence: u32, hash: &[u8; 32]) {
+    fn report_new_block(&mut self, message: &RadioMessage, sequence: u32, hash: &[u8; 32]) {
         let result = MessageProcessingResult::NewBlockAdded {
-            message,
+            message: message.clone(),
             signatures_accepted: self.bc.has_accepted_signatures(sequence, hash),
             relay: self.is_ready(),
         };
@@ -427,7 +437,7 @@ impl<
     /// As for a block, a header that names another anchor than the content gives
     /// is not served, nor is a transaction without an anchor (DEC-360).
     #[inline(never)]
-    fn receive_transaction(&mut self, message: RadioMessage) -> Option<NextCall> {
+    fn receive_transaction(&mut self, message: &RadioMessage) -> Option<NextCall> {
         let (anchor, _, bytes) = message.get_add_transaction_data()?;
         let transaction = TransactionView::from_bytes(bytes)?;
         if transaction.anchor_sequence() != Some(anchor) {
@@ -438,15 +448,16 @@ impl<
         Some(next)
     }
 
+    #[inline(never)]
     pub(crate) fn after_transaction(
         &mut self,
         outcome: ReceiveTransactionOutcome,
-        message: RadioMessage,
+        message: &RadioMessage,
     ) {
         match outcome {
             ReceiveTransactionOutcome::AcceptedToMempool => self.report(
                 Kind::NewTransaction,
-                MessageProcessingResult::NewTransactionAdded(message),
+                MessageProcessingResult::NewTransactionAdded(message.clone()),
             ),
             // Only what the node could check travels on (DEC-725).
             ReceiveTransactionOutcome::NotReady
@@ -458,18 +469,19 @@ impl<
     }
 
     #[inline(never)]
-    fn receive_support(&mut self, message: RadioMessage) -> Option<NextCall> {
+    fn receive_support(&mut self, message: &RadioMessage) -> Option<NextCall> {
         let support = SupportView::from_bytes(message.support_body()?)?;
         let (outcome, next) = self.bc.receive_support(support, now_ms());
         self.after_support(outcome, message);
         Some(next)
     }
 
-    pub(crate) fn after_support(&mut self, outcome: ReceiveSupportOutcome, message: RadioMessage) {
+    #[inline(never)]
+    pub(crate) fn after_support(&mut self, outcome: ReceiveSupportOutcome, message: &RadioMessage) {
         match outcome {
             ReceiveSupportOutcome::Accepted => self.report(
                 Kind::NewSupport,
-                MessageProcessingResult::NewSupportAdded(message),
+                MessageProcessingResult::NewSupportAdded(message.clone()),
             ),
             ReceiveSupportOutcome::Rejected => {}
         }

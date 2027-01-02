@@ -2,6 +2,8 @@
 //! node binary and the Story 12.3 timing bench (DEC-418), so the bench runs
 //! exactly the production profile.
 
+use moonblokz_chain_types::MAX_BLOCK_SIZE;
+use moonblokz_radio_lib::RADIO_MAX_MESSAGE_SIZE;
 use moonblokz_storage::MoonblokzStorage;
 
 /// The RP2040 flash size, `__flash_size` in `memory.x`. The backend lays out its
@@ -22,6 +24,14 @@ pub const MAX_NODES: usize = 1000;
 /// region holds exactly these 654 slots.
 pub const SNAKE_CHAIN_LENGTH_MAX: u32 = 504;
 pub const MAX_BLOCKS: usize = 654;
+// `memory.x` compares it with the region: only the linker knows both.
+core::arch::global_asm!(
+    ".global __storage_size_needed",
+    ".equ __storage_size_needed, {}",
+    const NodeStorage::region_size(MAX_BLOCKS),
+);
+// A block travels in one message, behind 13 bytes: type, sender, sequence, checksum.
+const _: () = assert!(MAX_BLOCK_SIZE <= RADIO_MAX_MESSAGE_SIZE - 13);
 pub const MAX_BRANCH_COUNT: usize = 40;
 /// The available-UTXO bitfield in bytes (DEC-318): 32 UTXO outputs per block,
 /// the chain default `max_block_utxo_output`. A chain declaring more is refused.

@@ -19,7 +19,7 @@ use moonblokz_blockchain::api::RestartRejectReason;
 use moonblokz_blockchain::{Blockchain, GenesisRejectReason, InitOutcome, NextCall};
 use moonblokz_configuration::ChainConfiguration;
 use moonblokz_crypto::{CryptoTrait, PRIVATE_KEY_SIZE, PUBLIC_KEY_SIZE};
-use moonblokz_radio_lib::{IncomingMessageItem, RadioCommunicationManager, ReceiveMessageError};
+use moonblokz_radio_lib::{RadioCommunicationManager, ReceiveMessageError};
 use moonblokz_storage::StorageTrait;
 
 mod bridge;
@@ -194,14 +194,7 @@ pub async fn run<
     let mut radio_runs = true;
 
     loop {
-        embassy_futures::yield_now().await;
-        match select3(
-            wait_until(&next),
-            commands.receive(),
-            next_item(radio, radio_runs),
-        )
-        .await
-        {
+        match next_event(&next, &commands, radio, radio_runs).await {
             Either3::First(()) => next = node.tick(),
             Either3::Second(LocalCommand::Genesis { currency }) => {
                 if !may_found_chain {
@@ -214,7 +207,7 @@ pub async fn run<
                     next = node.tick();
                 }
             }
-            Either3::Third(Ok(item)) => match node.serve(item) {
+            Either3::Third(Ok(())) => match node.serve_next() {
                 Some(new) => next = new,
                 None => continue,
             },
@@ -228,15 +221,27 @@ pub async fn run<
     }
 }
 
-/// The next item of the radio; never, if it does not run.
-async fn next_item(
+/// Gives the other tasks a turn and then waits for the deadline, a command or the
+/// radio. One `await` in the loop: with a second one the compiler built `run`'s
+/// future, the `Blockchain` in it, on the stack and copied it (Story 12.6);
+/// `footprint.py` catches this.
+///
+/// An item of the radio is only announced here and stays in the queue, so none is
+/// lost when something else is ready first, and none is held in `run`'s future.
+async fn next_event<M: RawMutex, const Q: usize>(
+    next: &NextCall,
+    commands: &Receiver<'_, M, LocalCommand, Q>,
     radio: &RadioCommunicationManager,
-    runs: bool,
-) -> Result<IncomingMessageItem, ReceiveMessageError> {
-    if !runs {
-        core::future::pending::<()>().await;
-    }
-    radio.receive_message().await
+    radio_runs: bool,
+) -> Either3<(), LocalCommand, Result<(), ReceiveMessageError>> {
+    embassy_futures::yield_now().await;
+    let item_waits = async {
+        if !radio_runs {
+            core::future::pending::<()>().await;
+        }
+        radio.ready_to_receive().await
+    };
+    select3(wait_until(next), commands.receive(), item_waits).await
 }
 
 /// Logs the boot outcome. Out of line, so its formatting temporaries do not

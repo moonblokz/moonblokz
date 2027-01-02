@@ -442,6 +442,20 @@ pub(crate) fn rx_handler_task(
     )
 }
 
+/// Takes over the newest set of parameters: it may have changed during the wait, and counts for
+/// what is decided now
+fn renew(
+    configuration: &mut CurrentConfiguration,
+    relay_manager: &mut RelayManager<CONNECTION_MATRIX_SIZE, WAIT_POOL_SIZE>,
+    packet_buffer: &mut PacketBuffer,
+) {
+    let newest = configuration.newest();
+    relay_manager.configure(newest);
+    // Without a minimum the task would never rest
+    packet_buffer.retry_interval =
+        Duration::from_secs(newest.retry_interval_for_missing_packets.max(1) as u64);
+}
+
 async fn rx_handler(
     incoming_message_queue_sender: IncomingMessageQueueSender,
     outgoing_message_queue_sender: OutgoingMessageQueueSender,
@@ -468,22 +482,14 @@ async fn rx_handler(
         // While the application has no room for it, a complete message stays in the buffer
         let complete = packet_buffer.complete_message();
         if let Some(index) = complete.filter(|_| !incoming_message_queue_sender.is_full()) {
-            if let Some((message, link_quality)) = packet_buffer.take_message(index) {
-                log!(Level::Trace, "All packets received for message");
-                let message_type = message.message_type();
-                let identity = message.sequence().zip(message.payload_checksum());
-                let handed_over = process_message(
-                    message,
-                    link_quality,
-                    outgoing_message_queue_sender,
-                    incoming_message_queue_sender,
-                    &mut relay_manager,
-                );
-                // Keeps blocks only: a transaction has no sequence of its own
-                if let Some((sequence, checksum)) = identity.filter(|_| handed_over) {
-                    last_received_messages.remember(message_type, sequence, checksum, false);
-                }
-            }
+            hand_over(
+                index,
+                &mut packet_buffer,
+                &mut last_received_messages,
+                outgoing_message_queue_sender,
+                incoming_message_queue_sender,
+                &mut relay_manager,
+            );
             continue;
         }
         let room_for_application = poll_fn(|cx| match complete {
@@ -504,23 +510,18 @@ async fn rx_handler(
             }
         };
 
-        let event = select4(
+        // An item of 2 KB stays in its queue until its function takes it: a copy of it here would
+        // lie under every function that the task calls
+        match select4(
             rx_packet_queue_receiver.receive(),
-            process_result_queue_receiver.receive(),
+            process_result_queue_receiver.ready_to_receive(),
             next_task,
             select(room_for_application, outgoing_room.wait()),
         )
-        .await;
-
-        // The set may have changed during the wait: it counts for what is decided now
-        let newest = configuration.newest();
-        relay_manager.configure(newest);
-        // Without a minimum this task would never rest
-        packet_buffer.retry_interval =
-            Duration::from_secs(newest.retry_interval_for_missing_packets.max(1) as u64);
-
-        match event {
+        .await
+        {
             Either4::First(mut received_packet) => {
+                renew(&mut configuration, &mut relay_manager, &mut packet_buffer);
                 let rx_packet = received_packet.packet;
                 if !rx_packet.is_well_formed() {
                     log!(
@@ -541,9 +542,8 @@ async fn rx_handler(
                         rx_packet.sender_node_id(),
                         rx_packet.length
                     );
-                    let radio_message = RadioMessage::from_single_packet(rx_packet);
-                    process_message(
-                        radio_message,
+                    process_single_packet(
+                        rx_packet,
                         received_packet.link_quality,
                         outgoing_message_queue_sender,
                         incoming_message_queue_sender,
@@ -669,81 +669,156 @@ async fn rx_handler(
                 }
             }
             //Handle processing results from embedding application
-            Either4::Second(process_result) => {
-                // Further packets of this message are not needed. Not so with a block whose
-                // signatures are not accepted: the real one may have the same identity.
-                if let MessageProcessingResult::NewBlockAdded {
-                    message: ref msg,
-                    signatures_accepted: true,
-                    ..
-                }
-                | MessageProcessingResult::NewTransactionAdded(ref msg) = process_result
-                {
-                    // Fragments heard again meanwhile, or with a forged packet count
-                    packet_buffer.remove(|packet| packet.same_message(msg.payload()));
-                    if let (Some(sequence), Some(checksum)) =
-                        (msg.sequence(), msg.payload_checksum())
-                    {
-                        last_received_messages.remember(
-                            msg.message_type(),
-                            sequence,
-                            checksum,
-                            true,
-                        );
-                    }
-                }
-
-                if let MessageProcessingResult::AlreadyHaveMessage(
-                    message_type,
-                    sequence,
-                    payload_checksum,
-                ) = process_result
-                {
-                    log!(
-                        Level::Trace,
-                        "Already have message: type={}, sequence={}, checksum={}. Clearing from packet_buffer",
-                        message_type,
-                        sequence,
-                        payload_checksum
-                    );
-                    //remove all packets of the message from packet buffer
-                    packet_buffer.remove(|packet| {
-                        packet.message_type() == message_type
-                            && packet.sequence() == Some(sequence)
-                            && packet.payload_checksum() == Some(payload_checksum)
-                    });
-                    //add it to the last received message list, to handle next packets in shorter loop
-                    last_received_messages.remember(message_type, sequence, payload_checksum, true);
-                } else {
-                    relay_manager.process_processing_result(process_result);
-                }
+            Either4::Second(()) => {
+                renew(&mut configuration, &mut relay_manager, &mut packet_buffer);
+                take_over_result(
+                    &process_result_queue_receiver,
+                    &mut packet_buffer,
+                    &mut last_received_messages,
+                    &mut relay_manager,
+                );
             }
             // There is room again: what waited for it is looked at anew
             Either4::Fourth(_) => {}
             Either4::Third(_) => {
+                renew(&mut configuration, &mut relay_manager, &mut packet_buffer);
                 // Checked first: what is taken out of its place here has to go out
                 if !has_room(&outgoing_message_queue_sender) {
                     continue;
                 }
-                // What is due for longest goes first, so that neither keeps the other waiting
-                let request = packet_buffer
-                    .next_incomplete()
-                    .filter(|&(due, _)| due < relay_manager.calculate_next_timeout());
-                let message = match request {
-                    Some((due, index)) if due <= Instant::now() => {
-                        packet_buffer.next_round(index, own_node_id, &last_received_messages)
-                    }
-                    Some(_) => None,
-                    None => match relay_manager.process_timed_tasks() {
-                        RelayResult::SendMessage(message) => Some(message),
-                        _ => None,
-                    },
-                };
-                if let Some(message) = message {
-                    send_own(&outgoing_message_queue_sender, message);
-                }
+                send_due(
+                    &mut packet_buffer,
+                    &last_received_messages,
+                    &mut relay_manager,
+                    &outgoing_message_queue_sender,
+                    own_node_id,
+                );
             }
         }
+    }
+}
+
+/// Processes the complete message that the fragment at `index` belongs to
+#[inline(never)]
+fn hand_over(
+    index: usize,
+    packet_buffer: &mut PacketBuffer,
+    last_received_messages: &mut LastReceivedMessages,
+    outgoing_message_queue_sender: OutgoingMessageQueueSender,
+    incoming_message_queue_sender: IncomingMessageQueueSender,
+    relay_manager: &mut RelayManager<CONNECTION_MATRIX_SIZE, WAIT_POOL_SIZE>,
+) {
+    if let Some((message, link_quality)) = packet_buffer.take_message(index) {
+        log!(Level::Trace, "All packets received for message");
+        let message_type = message.message_type();
+        let identity = message.sequence().zip(message.payload_checksum());
+        let handed_over = process_message(
+            message,
+            link_quality,
+            outgoing_message_queue_sender,
+            incoming_message_queue_sender,
+            relay_manager,
+        );
+        // Keeps blocks only: a transaction has no sequence of its own
+        if let Some((sequence, checksum)) = identity.filter(|_| handed_over) {
+            last_received_messages.remember(message_type, sequence, checksum, false);
+        }
+    }
+}
+
+/// Sends what is due: a request for missing packets, a relay or an echo message
+#[inline(never)]
+fn send_due(
+    packet_buffer: &mut PacketBuffer,
+    last_received_messages: &LastReceivedMessages,
+    relay_manager: &mut RelayManager<CONNECTION_MATRIX_SIZE, WAIT_POOL_SIZE>,
+    outgoing_message_queue_sender: &OutgoingMessageQueueSender,
+    own_node_id: u32,
+) {
+    // What is due for longest goes first, so that neither keeps the other waiting
+    let request = packet_buffer
+        .next_incomplete()
+        .filter(|&(due, _)| due < relay_manager.calculate_next_timeout());
+    let message = match request {
+        Some((due, index)) if due <= Instant::now() => {
+            packet_buffer.next_round(index, own_node_id, last_received_messages)
+        }
+        Some(_) => None,
+        None => match relay_manager.process_timed_tasks() {
+            RelayResult::SendMessage(message) => Some(message),
+            _ => None,
+        },
+    };
+    if let Some(message) = message {
+        send_own(outgoing_message_queue_sender, message);
+    }
+}
+
+/// Processes a message of one packet
+#[inline(never)]
+fn process_single_packet(
+    packet: RadioPacket,
+    link_quality: u8,
+    outgoing_message_queue_sender: OutgoingMessageQueueSender,
+    incoming_message_queue_sender: IncomingMessageQueueSender,
+    relay_manager: &mut RelayManager<CONNECTION_MATRIX_SIZE, WAIT_POOL_SIZE>,
+) {
+    process_message(
+        RadioMessage::from_single_packet(packet),
+        link_quality,
+        outgoing_message_queue_sender,
+        incoming_message_queue_sender,
+        relay_manager,
+    );
+}
+
+/// Takes over what the application says about a message it got
+#[inline(never)]
+fn take_over_result(
+    process_result_queue_receiver: &ProcessResultQueueReceiver,
+    packet_buffer: &mut PacketBuffer,
+    last_received_messages: &mut LastReceivedMessages,
+    relay_manager: &mut RelayManager<CONNECTION_MATRIX_SIZE, WAIT_POOL_SIZE>,
+) {
+    let Ok(process_result) = process_result_queue_receiver.try_receive() else {
+        return;
+    };
+    // Further packets of this message are not needed. Not so with a block whose
+    // signatures are not accepted: the real one may have the same identity.
+    if let MessageProcessingResult::NewBlockAdded {
+        message: ref msg,
+        signatures_accepted: true,
+        ..
+    }
+    | MessageProcessingResult::NewTransactionAdded(ref msg) = process_result
+    {
+        // Fragments heard again meanwhile, or with a forged packet count
+        packet_buffer.remove(|packet| packet.same_message(msg.payload()));
+        if let (Some(sequence), Some(checksum)) = (msg.sequence(), msg.payload_checksum()) {
+            last_received_messages.remember(msg.message_type(), sequence, checksum, true);
+        }
+    }
+
+    if let MessageProcessingResult::AlreadyHaveMessage(message_type, sequence, payload_checksum) =
+        process_result
+    {
+        log!(
+            Level::Trace,
+            "Already have message: type={}, sequence={}, checksum={}. Clearing from packet_buffer",
+            message_type,
+            sequence,
+            payload_checksum
+        );
+        //remove all packets of the message from packet buffer
+        packet_buffer.remove(|packet| {
+            packet.message_type() == message_type
+                && packet.sequence() == Some(sequence)
+                && packet.payload_checksum() == Some(payload_checksum)
+        });
+        //add it to the last received message list, to handle next packets in shorter loop
+        last_received_messages.remember(message_type, sequence, payload_checksum, true);
+    } else {
+        relay_manager.process_processing_result(process_result);
     }
 }
 
@@ -1320,6 +1395,21 @@ mod tests {
             (rig.blocks(), take_requests(&rig))
         });
         assert_eq!((blocks, requests), (1, 0));
+    }
+
+    /// A set published during the wait holds for the result that ends it
+    #[test]
+    fn a_result_is_judged_by_the_newest_parameters() {
+        let relayed = with_task([60, 60, 60, 200, 60], |rig| async move {
+            rig.meet_neighbour().await;
+            rig.configuration
+                .sender()
+                .send_modify(|set| set.as_mut().unwrap().relay_position_delay = 0);
+            rig.results.send(added(block(5))).await;
+            let block = (MessageType::AddBlock as u8, Some(5));
+            sent_within(&rig, 500).await.contains(&block)
+        });
+        assert!(relayed);
     }
 
     #[test]

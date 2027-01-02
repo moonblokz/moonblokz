@@ -19,3 +19,5 @@ MEMORY {
 __flash_size = 2048K;
 __storage_flash_size = LENGTH(STORAGE);
 __storage_flash_offset = ORIGIN(STORAGE) - ORIGIN(BOOT2);
+/* `profile.rs` computes what MAX_BLOCKS slots need */
+ASSERT(__storage_size_needed <= LENGTH(STORAGE), "The STORAGE region holds fewer slots than MAX_BLOCKS");

@@ -1378,16 +1378,32 @@ impl RadioCommunicationManager {
     /// }
     /// ```
     pub async fn receive_message(&self) -> Result<IncomingMessageItem, ReceiveMessageError> {
-        let incoming_message_queue_receiver = match &self.state {
-            RadioCommunicationManagerState::Uninitialized => {
-                return Err(ReceiveMessageError::NotInited);
-            }
+        Ok(self.incoming()?.receive().await)
+    }
+
+    /// Waits until a message or a query waits for the application, and leaves it in the
+    /// queue for [`try_receive_message`](Self::try_receive_message)
+    ///
+    /// For an application that waits for several things and must not hold a message of
+    /// 2 KB while it does.
+    pub async fn ready_to_receive(&self) -> Result<(), ReceiveMessageError> {
+        self.incoming()?.ready_to_receive().await;
+        Ok(())
+    }
+
+    /// The next message or query, if one waits
+    pub fn try_receive_message(&self) -> Option<IncomingMessageItem> {
+        self.incoming().ok()?.try_receive().ok()
+    }
+
+    fn incoming(&self) -> Result<&IncomingMessageQueueReceiver, ReceiveMessageError> {
+        match &self.state {
+            RadioCommunicationManagerState::Uninitialized => Err(ReceiveMessageError::NotInited),
             RadioCommunicationManagerState::Initialized {
                 incoming_message_queue_receiver,
                 ..
-            } => incoming_message_queue_receiver,
-        };
-        Ok(incoming_message_queue_receiver.receive().await)
+            } => Ok(incoming_message_queue_receiver),
+        }
     }
 
     /// Reports the result of processing a received message
