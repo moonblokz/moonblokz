@@ -187,7 +187,7 @@ The crate currently documents three memory profiles.
 
 ### Small
 
-Approximate RAM target: **25 KB**
+Static RAM on the RP2040: **36 KB**
 
 Current structural capacities:
 
@@ -204,24 +204,24 @@ Current structural capacities:
 
 ### Medium
 
-Approximate RAM target: **60 KB**
+Static RAM on the RP2040: **41 KB**. This is the profile of the node; its sizes were chosen in the simulator with 100 nodes (DEC-700).
 
 Current structural capacities:
 
 - connection matrix: 30
 - incoming packet buffer: 30
-- wait pool: 10
+- wait pool: 5
 - echo response wait pool: 5
 - duplicate cache: 20
 - outgoing message queue: 3
 - incoming message queue: 3
-- TX packet queue: 32
+- TX packet queue: 2
 - RX packet queue: 3
-- process result queue: 5
+- process result queue: 2
 
 ### Large
 
-Approximate RAM target: **120 KB**
+Static RAM on the RP2040: **144 KB**
 
 Current structural capacities:
 
@@ -238,7 +238,9 @@ Current structural capacities:
 
 Across all profiles, the RX state queue size is currently fixed at 20.
 
-The code ties these profiles directly to queue sizes, matrix size, and buffer capacities.
+The code ties these profiles directly to queue sizes, matrix size, and buffer capacities. The figures are measured (Story 12.17) and contain the queues and the state of the three tasks.
+
+The stack comes on top. All tasks of a core share it, so the deepest one counts: the receive task with 16 616 B. That holds only if the firmware builds this library with `opt-level = 2` (DEC-711); at `z` the compiler keeps copies of whole messages on the stack and the task needs 66 440 B.
 
 ### Engineering implication
 
@@ -337,6 +339,10 @@ The application and radio layers currently interact in a specific loop.
 - reply transaction to send,
 - already-have-message.
 
+Both calls of the application (`send_message`, `report_message_processing_status`) return at once. If the queue is full, `SendMessageError::ChannelFull` gives the message or the result back, so the application can try again without a copy of its own.
+
+Two answers decide what the radio takes as known (DEC-707). `NewBlockAdded` says with `signatures_accepted` whether the signatures of the block were accepted, and `AlreadyHaveMessage` may be given only for such a block. `RequestedBlockNotFound` carries sequence and hash, because the request that the radio then relays contains both (DEC-706).
+
 ### Engineering implication
 
 The embedding application is part of the effective protocol runtime. The radio layer relies on it for validation, duplicate knowledge, and some request resolution.
@@ -360,7 +366,7 @@ The code in `tx_scheduler.rs` currently enforces:
 
 ### Important detail
 
-If `tx_packet_queue` is full, individual packets are dropped. This means packet drop can happen after logical message acceptance and before physical transmission.
+If `tx_packet_queue` is full, the scheduler waits for room and keeps reading receive states meanwhile; no packet of an accepted message is left out (DEC-701). For each message it takes it signals room to the RX handler, which holds due relays and echo messages back until two places are free (DEC-702).
 
 ## RX Handler Engineering Notes
 
@@ -372,7 +378,8 @@ The code in `rx_handler.rs` currently handles:
 - application-assisted duplicate suppression for blocks of several packets,
 - packet-buffer eviction by oldest-message age, never of the message being received,
 - CRC validation for full `AddBlock` and `AddTransaction` payloads,
-- periodic missing-packet scan with at most three requests per block (DEC-689).
+- requests for missing packets by the age of each message, at most three per block (DEC-689, DEC-703),
+- holding back due relays and complete messages while the queue they go to is full (DEC-701).
 
 ### Important implementation nuance
 

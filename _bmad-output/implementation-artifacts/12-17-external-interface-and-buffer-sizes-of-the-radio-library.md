@@ -275,6 +275,22 @@ Support round: 149 against 135 s in the scene as it is; at 1.5 times the distanc
 
 **Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average. None of the three was measured on its own.
 
+### Sizes of the finished program
+
+Read from the linked builds of 2027-01-02 (`schnorr`, with records), in bytes.
+
+| | small | medium | large |
+|---|---|---|---|
+| outgoing, incoming queue | 4 120 each | 6 164 each | 16 384, 20 472 |
+| processing results | 4 136 | 4 136 | 20 552 |
+| packets to send | 3 552 | 472 | 14 112 |
+| received packets | 480 | 704 | 1 152 |
+| state of the receive task: relay manager, wait pool, matrix, fragments | 15 856 | 19 464 | 66 928 |
+| state of the send task and of the SX1262 task | 4 048 | 4 048 | 4 048 |
+| **together** | **36 312** | **41 152** | **143 648** |
+
+With `medium` before: 64 304. The stack needs 16 616 B for the receive task, 9 096 for the send task and 4 880 for the SX1262 task.
+
 ## Acceptance Criteria
 
 Checked against the ratified decisions on 2027-01-02.
@@ -340,7 +356,7 @@ Checked against the ratified decisions on 2027-01-02.
 - [x] **T6** Sizes (AC2); the simulator can choose the memory configuration
 - [x] **T7** Measurement (AC7)
 - [x] **T8** Linked build, footprint, `MAX_NODES` (AC8)
-- [ ] **T9** Knowledge base, documents, deferred work; search for old wording (DEC-624)
+- [x] **T9** Knowledge base, documents, deferred work; search for old wording (DEC-624)
 - [ ] **T10** Effect of the decisions (DEC-680), test ledger, mutants seen to fail (DEC-679), gates log, reviewers, review page (DEC-682)
 
 ## Dev Notes

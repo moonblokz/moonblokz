@@ -39,7 +39,7 @@ The library runs three independent async tasks connected via bounded queues:
 
 1. **TX Scheduler** - Entry point for all outgoing data (application + relay logic)
    - Enforces radio timing parameters and packetizes large messages
-   - Queue acts as first protective backstop - drops new messages when overloaded
+   - Queue acts as first protective backstop - when it is full, `send_message` returns the message; relays wait in their pool
    - Maintains predefined delay between messages, pauses during other node's multi-packet transmissions
    - Controls duty cycle via `delay_between_tx_messages` parameter
 
@@ -52,7 +52,7 @@ The library runs three independent async tasks connected via bounded queues:
 3. **RX Handler** - Handles all inbound traffic and reassembles multi-packet messages
    - Communicates with application layer via `incoming_message_queue`
    - Triggers relaying logic via RelayManager
-   - Queue acts as final buffer - drops newly received messages if application is slow
+   - Queue acts as final buffer - if the application is slow, a complete block or transaction of several packets waits in the packet buffer, a message of one packet is dropped
 
 **Failure Isolation**: Architecture ensures failures (app bottleneck, congested channel) cause predictable message drops, NOT memory overflow or crashes.
 
@@ -79,7 +79,7 @@ Nodes communicate using only broadcast radio signals. The majority of nodes have
 The nodes build a blockchain and communicate using seven message types:
 
 1. **add_block** - Propagates a newly created block to the network (multi-packet capable)
-2. **request_full_block** - Requests a specific block by sequence number (and optionally parent hash). Used when receiving a block whose parent is missing, or when no network activity is detected for a long time.
+2. **request_full_block** - Requests a specific block by sequence number and hash. Used when receiving a block whose parent is missing, or when no network activity is detected for a long time.
 3. **request_block_part** - Requests missing packets from an incomplete `add_block` message
 4. **add_transaction** - Propagates a new transaction to the network (multi-packet capable)
 5. **request_transaction_part** - Requests missing packets from an incomplete `add_transaction` message
@@ -216,9 +216,9 @@ The blockchain network is delay-tolerant by design, and nodes can handle out-of-
 
 **Missing Packet Recovery**:
 
-- Periodic scan for incomplete messages in RX buffer
-- Identifies messages with most-recently-received packet older than timeout (default 60 seconds)
-- Requests the incomplete block that was requested least often, at most three times without a new fragment; then its fragments are dropped
+- Each incomplete message in the RX buffer has its own time
+- It is due when its most recently received packet is older than the timeout (default 45 seconds), and again after the same time
+- An incomplete block is requested at most three times without a new fragment; then its fragments are dropped
 - Creates `request_block_part` message listing missing packet indices
 - Other nodes respond with compact `add_block` reply containing only requested packets
 - Improves efficiency: ~90% receive on first broadcast, remaining 10% catch up via targeted requests
@@ -250,9 +250,9 @@ Nodes utilize multiple parameters for fine-tuning the algorithm:
 
 **Three compile-time configurations** (mutually exclusive features):
 
-- `memory-config-small` - CONNECTION_MATRIX_SIZE=10, ~25KB RAM
-- `memory-config-medium` - CONNECTION_MATRIX_SIZE=30, ~60KB RAM  
-- `memory-config-large` - CONNECTION_MATRIX_SIZE=100, ~120KB RAM (default)
+- `memory-config-small` - CONNECTION_MATRIX_SIZE=10, 36 KB static RAM
+- `memory-config-medium` - CONNECTION_MATRIX_SIZE=30, 41 KB static RAM
+- `memory-config-large` - CONNECTION_MATRIX_SIZE=100, 144 KB static RAM (default)
 
 **Stack on embedded targets**: with `opt-level = "z"` the compiler keeps copies of whole
 messages on the stack, and the receive task needs about 66 KB. Firmware built for size gives
