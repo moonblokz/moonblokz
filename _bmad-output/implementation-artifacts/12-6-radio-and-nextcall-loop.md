@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 is ratified. D2 to D11 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-718, O-065.
+> D1 and D2 are ratified. D3 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-719, O-065.
 
 ## Story
 
@@ -47,6 +47,18 @@ Read from the code on 2027-01-02, unless a source is named. Two trials: `_bmad-o
 
 - One `RadioMessage` takes 2 044 B. Each one the loop holds while it waits is static RAM.
 - The receive task needs 16 680 B of stack. `CORE1_STACK` has 8 KiB today.
+
+### Two kinds of board
+
+The radio example knows two, chosen by the node identifier; the node's firmware has the pins of the first only (`radio_footprint.rs`).
+
+| | RP2040-LoRa, one piece | RP2040 with a LoRa module |
+|---|---|---|
+| Radio pins, in the order of `RadioDevice::initialize` | 13, 23, 16, 18, 17; SPI 14, 15, 24 | 3, 15, 20, 2, none; SPI 10, 11, 12 |
+| Oscillator (TCXO) | none | 1.7 V |
+| Known identifiers | all others | 2754 (the test board), 6953 |
+
+With the pins of today the radio of the test board would not start.
 
 ### Long calls
 
@@ -110,11 +122,12 @@ Written for the recommendations. "Sent" is `send_message`, "reported" is `report
 
 **RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-717. The run takes place at night, unattended.
 
-**D2: The proof on two boards (1253).** There is one board. It can show sending, channel check and a running node, but not that another node understands it.
+**D2: The proof on two boards (1253).** One board can show sending, the channel check and a running node, but not that another node understands it.
 - (a) One board here, two boards in 12.12.
 - (b) This story waits for a second board.
+- (c) Two boards here. The Project Lead has a second one.
 
-**Recommended (a),** as for DEC-688 and DEC-691. Until then reception rests on the simulator and on the code.
+**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-718. Both boards may be erased. First the radio example alone, then two nodes.
 
 **D3: How the runtime reaches the radio.**
 - (a) It depends on `moonblokz-radio-lib` and takes `&RadioCommunicationManager`. The board or the simulator chooses the device.
@@ -172,6 +185,13 @@ Accepted means the flag, or, in Ready, a place on the active chain. That covers 
 
 **Recommended (a).** Changes the format on the air; no release exists.
 
+**D12: How the firmware knows its board** (added 2027-01-02).
+- (a) A cargo feature for each kind of board; exactly one has to be chosen.
+- (b) By the node identifier, as the example does. Each new board needs a change of the code.
+- (c) A value in the storage, written at provisioning.
+
+**Recommended (a).** No code and no state on the device. Price: two images when both kinds are in use, and a wrong one leaves the radio silent.
+
 **Small points, recommended without options**
 - **Long checks (1012):** nothing is changed here. Whether the radio's buffers bridge them is seen under load in 12.11.
 - **Radio seed (933):** the first 8 B of `SHA-256("MoonBlokz/subseed/v1" ‖ node seed ‖ "radio")`, the form of DEC-377.
@@ -200,7 +220,7 @@ Written for the recommendations; T0 adapts them.
 **AC5: Parameters.** The runtime implements `ConfigChangeSink` for ID 11 to 19 and publishes only a set that differs. After a restart the radio uses the stored configuration. The defaults have one source, the registry. When a tentative configuration is discarded, the radio returns to the defaults.
 
 **AC6: Board.**
-1. Core 0 hands identifier and seed to Core 1, which starts the radio and hands back the reference.
+1. Pins and oscillator follow the kind of board (D12). Core 0 hands identifier and seed to Core 1, which starts the radio and hands back the reference.
 2. The build fails if `MAX_BLOCK_SIZE > RADIO_MAX_MESSAGE_SIZE − 13` (1024) or if the storage has fewer slots than `MAX_BLOCKS` (1161).
 3. `CORE1_STACK` is at least 1.25 times the deepest task on Core 1. `footprint.py` checks this (758).
 4. The feature `radio-footprint`, its source file and its rows are gone; the radio is measured in the node itself.
@@ -209,7 +229,12 @@ Written for the recommendations; T0 adapts them.
 
 **AC8: Shown on the computer.** Two runtimes connected by a test radio: node #0 founds the chain, the second receives both blocks and becomes Ready, a transaction reaches the other node and then a block, a lost block is fetched by request.
 
-**AC9: Shown on the board.** The node founds a chain and runs for an hour: blocks are sent, the channel check works, no reset, no stack overrun (painted stack of both cores). Recorded: how often and how long the loop waited for room, and the effect of a flash erase on the radio, because it stops Core 1.
+**AC9: Shown on two boards.**
+1. Radio example on both: blocks of 11 packets arrive complete in both directions, and when both send at once each finds the channel busy and sends later (1253).
+2. Two nodes: node #0 founds a chain, the other receives both blocks and becomes Ready; a later block arrives and is accepted.
+3. One hour: no reset, no stack overrun (painted stack of both cores).
+
+ Recorded: how often and how long the loop waited for room, and the effect of a flash erase on the radio, because it stops Core 1.
 
 **AC10: Knowledge base,** in the same pull request: the places listed in the Dev Notes.
 
@@ -235,13 +260,13 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D2 to D11, rows in the decision register; criteria adapted (D1 is done: DEC-717, Story 12.19 and the new owners in `deferred-work.md`)
+- [ ] **T0** Ratification of D3 to D12, rows in the decision register; criteria adapted (D1 and D2 are done: DEC-717, DEC-718, Story 12.19 and the new owners in `deferred-work.md`)
 - [ ] **T1** Radio library (AC4): request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
 - [ ] **T4** Board (AC6): start across the cores, build checks, stack; `radio-footprint` removed
 - [ ] **T5** `check.sh`: `device` names a radio device; `footprint.py` and its gate (AC7)
-- [ ] **T6** Run on the board (AC9)
+- [ ] **T6** Runs on the two boards (AC9); the example first, it needs nothing of this story
 - [ ] **T7** Knowledge base, deferred work; search for old wording (DEC-624)
 - [ ] **T8** Effect of the decisions (DEC-680), test ledger, mutants seen to fail (DEC-679), gates log, reviewers, review page (DEC-682)
 
@@ -251,7 +276,7 @@ Written for the recommendations; T0 adapts them.
 - `crates/moonblokz-node-runtime/src/lib.rs`: `run` with its `select`; `tick`, `relay_stored`, `request_replenishment`, `found_chain`; tests in `tests.rs` (`poll_once`, `MemoryBackend`)
 - `crates/moonblokz-blockchain/src/api/query.rs`: `active_block`, the pattern for the second call of D6; `blocks.rs`: `find`, `FLAG_SIGNATURES_ACCEPTED`
 - `crates/moonblokz-radio-lib/src`: `messages/radio_message.rs` (`add_transaction_with`, `add_mempool_item`, `MempoolIterator`, `is_reply_to`), `lib.rs` (`RadioConfiguration`, `initialize_common`), `relay_manager.rs`, `tx_scheduler.rs`, `rx_handler.rs`
-- `firmware/moonblokz-node-rp2040/src`: `main.rs`, `radio_footprint.rs` (pins and settings of the board to take over)
+- `firmware/moonblokz-node-rp2040/src`: `main.rs`, `radio_footprint.rs` (pins and settings of one kind of board; the other one is in `examples/moonblokz-radio-embedded-test`)
 
 **Traps**
 - **Stack and RAM.** The blockchain calls run out of line so that their buffers are gone before the next call (12.1 AC7). Keep this for each new call with a 2 KB buffer. A message held across an `await` is static RAM: hold one, not two.
@@ -259,7 +284,7 @@ Written for the recommendations; T0 adapts them.
 - **The CRC32C of a transaction** covers its payload. A receiver drops a message whose value is wrong, without a sign at the sender.
 - **`receive_message` in a `select`** is dropped and created again in each round. No message may be lost by this; a test shows it.
 - **The sink is called inside a blockchain call.** It may only publish, never wait. `discard_tentative` (`moonblokz-configuration/src/lib.rs`) does not call it today, so the radio would keep the values of a configuration the node has dropped.
-- **The test board** runs the radio example and transmits. Flashing the node replaces it.
+- **The test board** (2754) has transmitted the radio example of 12.16, which is older than 12.17; the packet format has changed since. Both boards get the same build.
 
 **Rules that apply here**
 - `#![forbid(unsafe_code)]` in runtime and radio library, no heap. Start cargo in the folder of the crate.
@@ -268,7 +293,7 @@ Written for the recommendations; T0 adapts them.
 - None of the decisions is in the scope of the formal model (DEC-509).
 
 **Not in this story**
-- Timing list: 12.19 (DEC-717). Two boards: 12.12. Load, long checks and airtime with many nodes, and the cost of a question the radio left out (1297): 12.11.
+- Timing list: 12.19 (DEC-717). Four boards: 12.12. Load, long checks and airtime with many nodes, and the cost of a question the radio left out (1297): 12.11.
 - Local commands 12.9, introspection 12.10, genesis recovery 12.7, vote target 12.8, duty cycle 13.3.
 
 **Moved to 12.19:** deferred work 1010, 1133, 1137, 1147, 1181, the FR40 scan at a reference about `W` deep (E10-1) and the address query over a full window (E10-5), on the bench of 12.5, three schemes.
@@ -284,7 +309,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718
 
 ## Dev Agent Record
 
