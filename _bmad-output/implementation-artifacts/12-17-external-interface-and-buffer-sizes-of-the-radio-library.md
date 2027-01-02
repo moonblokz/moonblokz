@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D5, D11 and D12 are ratified (DEC-699 to DEC-706), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D6 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-707, O-065.
+> D1 to D6, D11 and D12 are ratified (DEC-699 to DEC-707), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D7 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-708, O-065.
 
 ## Story
 
@@ -179,7 +179,7 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 - (b) The application answers "already have" only for a block whose signatures it has accepted, and says with `NewBlockAdded` whether they are. Only such a block enters the cache of recent messages. A forged side block then no longer hides the real one. Price: packets of a block not yet checked are received again.
 - (c) Part of a hash instead of CRC32C. Changes the format, and four bytes can still be found by trying.
 
-**Recommended (b).** What remains: fragments of both blocks mix in the fragment buffer, and a waiting forged relay stands for the real one in the wait pool. Both end with the message concerned; AR-024 is rewritten to this residual.
+**RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-707. What remains: fragments of both blocks mix in the fragment buffer, and a waiting forged relay stands for the real one in the wait pool. Both end with the message concerned; AR-024 is rewritten to this residual.
 
 **D7: Cache and question for transactions of several packets (DEC-686).** (a) blocks only, as today; (b) transactions too. **Recommended (a).** (b) saves no airtime beyond the wait pool and brings them the identity of AR-024.
 
