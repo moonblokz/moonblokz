@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D9, D11 and D12 are ratified (DEC-699 to DEC-710), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D10 is a recommendation and waits for the Project Lead. No code before that. Next free: DEC-711, O-065.
+> D1 to D12 are ratified (DEC-699 to DEC-711), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. Next free: DEC-712, O-065.
 
 ## Story
 
@@ -203,7 +203,7 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 - (b) Change the code, stay at `z`: `const` value and separate functions, 27 888 B, about 22 KB more flash. Better protected against the compiler, but 11 KB more stack.
 - (c) Both: 2 KB more stack than `opt-level` alone (measured at `3`), and more flash.
 
-**Recommended (a).** With the reserve of 25 % Core 1 then needs about 20 800 B, where `footprint.py` counts 33 130 B today: about 12 300 B less. (b) is the way back if a compiler breaks (a).
+**RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-711. With the reserve of 25 % Core 1 then needs about 20 800 B, where `footprint.py` counts 33 130 B today: about 12 300 B less. (b) is the way back if a compiler breaks (a).
 
 **D11: The delays of the radio.** Asked for by the Project Lead, 2027-01-02. They are values of the chain configuration (ID 11 to 19), so every node of a chain uses the same.
 
