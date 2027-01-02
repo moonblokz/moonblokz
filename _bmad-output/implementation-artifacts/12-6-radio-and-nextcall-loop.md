@@ -127,7 +127,7 @@ No radio message names its sender in a way that can be checked.
 - (b) This story waits for a second board.
 - (c) Two boards here. The Project Lead has a second one.
 
-**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-718. Both boards may be erased; both are of the kind with a LoRa module. The Project Lead also has the one-piece kind, so the firmware needs both (D12). First the radio example alone, then two nodes.
+**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-718. Both boards may be erased; one has a LoRa module (2754), the other is of one piece (3094, found by the check of D12 on 2027-01-02; named as a module board before). The Project Lead also has the one-piece kind, so the firmware needs both (D12). First the radio example alone, then two nodes.
 
 **D3: How the runtime reaches the radio.**
 - (a) It depends on `moonblokz-radio-lib` and takes `&RadioCommunicationManager`. The board or the simulator chooses the device.

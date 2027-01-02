@@ -316,8 +316,9 @@ async fn main(spawner: Spawner) {
             }
             Either3::Second(_) => {
                 if send_message_interval == 0 {
-                    // Automatic sending disabled, reset next_send_time to far future
-                    next_send_time = Instant::now() + Duration::from_secs(u64::MAX / 2);
+                    // Automatic sending disabled: looked at again in a year. A much longer time
+                    // overflows, and the panic restarts the board.
+                    next_send_time = Instant::now() + Duration::from_secs(365 * 24 * 3600);
                 } else if Instant::now() >= next_send_time {
                     let payload: [u8; TEST_BLOCK_SIZE] = [22; TEST_BLOCK_SIZE];
 

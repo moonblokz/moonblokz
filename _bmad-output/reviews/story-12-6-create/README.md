@@ -51,5 +51,10 @@ Limits: that nobody accepts a side block is the extreme case. The request for a 
 | Board | Starts | Found as module | Found as one piece |
 |---|---|---|---|
 | 2754, with a LoRa module, 2027-01-02 | 11, and 10 trials in one run before | 11 and 10 | 0 and 0 |
+| 3094, one piece, 2027-01-02 | 11 | 0 | 11 |
 
 A trial takes 25 ms with a chip and 62 ms without (time limit). A block of 11 packets left the board in about 4.5 s: the 400 ms between packets count from the start of a packet.
+
+Single blocks of 11 packets arrived complete in both directions. The example restarted half a second after a received message when its own sending was switched off (`/S_0_`): the time of the next sending overflowed. Corrected in the example; the radio library was not the cause. `main.patch` also makes the example name the place of a panic after the restart, and logs the channel check at debug level.
+
+`board/two_boards.py` is the test with both boards (AC9 point 1). Not run to its end yet.
