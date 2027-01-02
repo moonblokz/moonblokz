@@ -53,3 +53,76 @@ main-m                    0/150   13.8    204      -      -      120     68.8   
 == 100_random_nodes_125khz, five, base U=1200, 30 seeds
 setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
 t3b-m                   150/150  100.0     74    127    161     1821     49.9    13651       4        1623
+
+# The finished code with the sizes of D2 (T7). main: 4208f6b, medium, counted by probe.py; finished: counted by probe_finished.py
+## the scene as it is
+== 100_random_nodes, one, base V=0, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main                     60/60  100.0     15     31     95      408      1.7      894      36        1508
+    supports received 0; lost per run: out {1: 0.0, 2: 0.9, 3: 0.1}
+finished                 60/60  100.0     18     35     73      404      1.6      802      56        1592
+    supports received 0; lost per run: out {2: 21.5}
+== 100_random_nodes, five, base V=0, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main                    284/300   99.9     44     87    158     2264     23.2     8013      34        1508
+    supports received 0; lost per run: fragments {6: 1.1}; out {1: 0.0, 2: 0.9, 3: 0.1, 6: 0.0}
+finished                296/300  100.0     43     87    116     2323     24.8     8438      52        1592
+    supports received 0; lost per run: out {2: 21.5}; fragments {6: 0.8}; results {6: 0.1}; in {15: 0.0}
+== 100_random_nodes, round, base V=250, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main                     60/60  100.0     46    108    153      566      2.9     5562      33        1508
+    supports received 3627; lost per run: out {1: 0.1, 2: 1.3, 3: 0.1, 6: 6.0, 9: 197.8}; in {9: 0.2}
+finished                 60/60  100.0     49    118    156      574      3.8     5783      52        1592
+    supports received 3841; lost per run: out {2: 21.5}; pool {6: 0.4, 9: 18.9}; in {9: 0.3, 15: 0.1}; results {6: 0.1}
+== labyrinth, one, base V=0:O=900, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main                     60/60  300.0     78    138    178      940      1.3      656     198        4691
+    supports received 0; lost per run: out {1: 3.5, 2: 93.4, 3: 3.3}
+finished                 60/60  300.0     74    132    166      912      1.1      615     201        4826
+    supports received 0; lost per run: out {2: 17.8}
+## the default delays (DEC-704); main needs an echo interval of 10 minutes to know its links
+== 100_random_nodes, one, base B=125:P=400:M=5:S=5:J=200:G=10:U=3600:V=0, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main                     60/60  100.0     36     70    104      351      2.2      544      34        1797
+    supports received 0; lost per run: 
+finished                 60/60  100.0     35     64     90      362      2.1      586       2        1320
+    supports received 0; lost per run: out {2: 30.8}
+== 100_random_nodes, five, base B=125:P=400:M=5:S=5:J=200:G=10:U=3600:V=0, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main                    296/300  100.0     81    150    193     2022     47.6     7571      31        1797
+    supports received 0; lost per run: fragments {6: 0.6}; out {6: 0.1}
+finished                300/300  100.0     79    145    179     2136     58.7     8758       2        1320
+    supports received 0; lost per run: out {2: 30.8}; fragments {6: 0.7}; results {6: 0.0}
+== 100_random_nodes, round, base B=125:P=400:M=5:S=5:J=200:G=10:U=3600:V=250, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main                     60/60  100.0     75    155    204      463      5.2     6106      30        1797
+    supports received 3737; lost per run: out {1: 0.1, 2: 0.4, 3: 0.0, 5: 0.0, 6: 2.0, 9: 63.9}
+finished                 60/60  100.0     65    145    189      473      8.1     6838       2        1320
+    supports received 3841; lost per run: out {2: 30.8}; pool {6: 0.3, 9: 11.2}; results {6: 0.1}
+## the application needs 14 s for each new block or support (BLS, assumed)
+== 100_random_nodes, round, base B=125:P=400:M=5:S=5:J=200:G=10:U=3600:V=14000, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main                      0/30   85.7    159    336      -      467     25.2     2092      34        1788
+    supports received 2063; lost per run: in {5: 181.5, 6: 78.7, 9: 6914.6, 15: 112.1}
+finished                 28/30   99.9    140    255    319      497     14.1     2379       1        1322
+    supports received 2099; lost per run: out {2: 29.4}; in {5: 96.4, 9: 7911.4, 15: 109.4}; results {6: 1.7}
+## the scene for 125 kHz, block 20 minutes after the start; 30 places for echo replies instead of 5
+== 100_random_nodes_125khz, one, base V=0:U=1200, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+finished                 60/60  100.0     26     41     60      290      0.3      892       3        1724
+    supports received 0; lost per run: out {2: 121.9}
+echo-30                  60/60  100.0     26     42     60      287      0.2      888       5        1891
+    supports received 0; lost per run: 
+== 100_random_nodes, five, base V=0, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+finished                296/300  100.0     43     87    116     2323     24.8     8438      52        1592
+    supports received 0; lost per run: out {2: 21.5}; fragments {6: 0.8}; results {6: 0.1}; in {15: 0.0}
+echo-30                 294/300  100.0     43     85    115     2322     22.1     8644      52        1612
+    supports received 0; lost per run: results {6: 0.1}; fragments {6: 0.8}; in {15: 0.0}
+## nodes join one after the other within 6 hours, or all start together; block 15 minutes after the last
+== 100_random_nodes, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:V=0, 20 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+joining                  20/20  100.0     29     56     74      509      0.6     1501       2         904
+    supports received 0; lost per run: 
+together                 20/20  100.0     44     73     99      376      2.5      564       4        1299
+    supports received 0; lost per run: out {2: 27.7}

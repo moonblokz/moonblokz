@@ -1,0 +1,91 @@
+# Footprint gate with the finished code, all three schemes (T8)
+
+== schnorr
+  "budget": {
+    "limit": 270336,
+    "total": 201711,
+    "margin": 68625,
+    "radio": {
+      "flash": 323528,
+      "tasks": {
+        "10rx_handler0": 16616,
+        "12tx_scheduler0": 9096,
+        "10lora_radio0": 4880
+      },
+      "core0_peak": 30212,
+      "rows": {
+        "radio-lib memory-config-medium and its wiring (static)": 42072,
+        "Core 1 stack for the radio, beyond CORE1_STACK": 12578,
+        "Core 0 stack, which the radio's build deepens": 0
+      }
+    },
+    "radio_stack_ok": true,
+    "chain_pool": 91640,
+    "pool_overhead": 4664,
+    "task_poll_frame": 4104,
+    "main_stack_available": 106390,
+    "stack_required": 37765,
+    "stack_ok": true,
+    "slot_per_node": 19,
+    "max_nodes_fit": 4610
+  },
+
+== bls-min-sig
+  "budget": {
+    "limit": 270336,
+    "total": 224658,
+    "margin": 45678,
+    "radio": {
+      "flash": 386612,
+      "tasks": {
+        "10rx_handler0": 16616,
+        "12tx_scheduler0": 9096,
+        "10lora_radio0": 4880
+      },
+      "core0_peak": 49120,
+      "rows": {
+        "radio-lib memory-config-medium and its wiring (static)": 42072,
+        "Core 1 stack for the radio, beyond CORE1_STACK": 12578,
+        "Core 0 stack, which the radio's build deepens": 0
+      }
+    },
+    "radio_stack_ok": true,
+    "chain_pool": 90952,
+    "pool_overhead": 4720,
+    "task_poll_frame": 4088,
+    "main_stack_available": 107078,
+    "stack_required": 61400,
+    "stack_ok": true,
+    "slot_per_node": 18,
+    "max_nodes_fit": 3405
+  },
+
+== bls-min-pk
+  "budget": {
+    "limit": 270336,
+    "total": 228424,
+    "margin": 41912,
+    "radio": {
+      "flash": 383132,
+      "tasks": {
+        "10rx_handler0": 16616,
+        "12tx_scheduler0": 9096,
+        "10lora_radio0": 4880
+      },
+      "core0_peak": 58008,
+      "rows": {
+        "radio-lib memory-config-medium and its wiring (static)": 42072,
+        "Core 1 stack for the radio, beyond CORE1_STACK": 12578,
+        "Core 0 stack, which the radio's build deepens": 0
+      }
+    },
+    "radio_stack_ok": true,
+    "chain_pool": 83608,
+    "pool_overhead": 4616,
+    "task_poll_frame": 3992,
+    "main_stack_available": 114422,
+    "stack_required": 72510,
+    "stack_ok": true,
+    "slot_per_node": 18,
+    "max_nodes_fit": 2706
+  },

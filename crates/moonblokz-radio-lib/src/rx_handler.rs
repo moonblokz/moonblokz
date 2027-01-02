@@ -739,12 +739,11 @@ fn has_room(outgoing_message_queue_sender: &OutgoingMessageQueueSender) -> bool 
 }
 
 /// Queues a message of the radio itself: a relay, an echo message or a request
+///
+/// What waits in a place of its own is taken out only with [`has_room`]. An echo that is pushed
+/// out of its pool has no place any more, so it may take the last one.
 fn send_own(outgoing_message_queue_sender: &OutgoingMessageQueueSender, message: RadioMessage) {
-    let result = if has_room(outgoing_message_queue_sender) {
-        outgoing_message_queue_sender.try_send(message)
-    } else {
-        Err(TrySendError::Full(message))
-    };
+    let result = outgoing_message_queue_sender.try_send(message);
     if let Err(TrySendError::Full(failed_message)) = result {
         log!(
             Level::Warn,

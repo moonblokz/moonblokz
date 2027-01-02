@@ -188,7 +188,7 @@ const INCOMING_PACKET_BUFFER_SIZE: usize = 50;
 const WAIT_POOL_SIZE: usize = 5;
 
 #[cfg(feature = "memory-config-medium")]
-const WAIT_POOL_SIZE: usize = 10;
+const WAIT_POOL_SIZE: usize = 5;
 
 #[cfg(feature = "memory-config-large")]
 const WAIT_POOL_SIZE: usize = 20;
@@ -522,13 +522,13 @@ static INCOMING_MESSAGE_QUEUE: IncomingMessageQueue = Channel::new();
 /// Size of the TX packet queue
 ///
 /// Packets ready for transmission are buffered here before being sent
-/// to the radio device. Larger than message queues since messages can
-/// be fragmented into multiple packets.
+/// to the radio device. The TX scheduler waits for room, so few places are
+/// enough.
 #[cfg(feature = "memory-config-small")]
 const TX_PACKET_QUEUE_SIZE: usize = 16;
 
 #[cfg(feature = "memory-config-medium")]
-const TX_PACKET_QUEUE_SIZE: usize = 32;
+const TX_PACKET_QUEUE_SIZE: usize = 2;
 
 #[cfg(feature = "memory-config-large")]
 const TX_PACKET_QUEUE_SIZE: usize = 64;
@@ -624,7 +624,7 @@ static RX_STATE_QUEUE: RxStateQueue = Channel::new();
 const PROCESS_RESULT_QUEUE_SIZE: usize = 2;
 
 #[cfg(feature = "memory-config-medium")]
-const PROCESS_RESULT_QUEUE_SIZE: usize = 5;
+const PROCESS_RESULT_QUEUE_SIZE: usize = 2;
 
 #[cfg(feature = "memory-config-large")]
 const PROCESS_RESULT_QUEUE_SIZE: usize = 10;
