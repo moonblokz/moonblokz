@@ -93,7 +93,7 @@ No radio message names its sender in a way that can be checked.
 | `RequestFullBlock` | `query_block_by_hash` | found: `RequestedBlockFound`. `NotAvailable`, `Unreadable`: `RequestedBlockNotFound`, so the request travels on. `NotReady`: nothing (D9) |
 | `RequestBlockPart` | held block with this sequence and CRC32C, an accepted one first (D7) | `RequestedBlockPartsFound`, else nothing |
 | `RequestNewMempoolItem` | `receive_replenishment_request` | `SendTransaction`: `SendReplyTransaction`. Others: nothing |
-| a payload that does not parse | none | nothing (DEC-313 for transactions, DEC-229 for supports) |
+| a payload that does not parse, or a header that names another sequence or anchor | none | nothing (DEC-313 for transactions, DEC-229 for supports) |
 
 | `receive_block` | Reported | Sent |
 |---|---|---|
@@ -273,7 +273,8 @@ Price: a little code; each further kind needs its pins in the list, and two kind
 **Small points, recommended without options**
 - **Long checks (1012):** nothing is changed here. Whether the radio's buffers bridge them is seen under load in 12.11.
 - **Radio seed (933):** the first 8 B of `SHA-256("MoonBlokz/subseed/v1" ‖ node seed ‖ "radio")`, the form of DEC-377.
-- **Anchor of a complex transaction in the radio header:** 0. It has none of its own, and the checksum tells two apart.
+- **Anchor of a complex transaction in the radio header:** 0. Each of its inputs has its own anchor or block, so there is no single one. After D11 the radio uses the field only to tell messages apart, together with the CRC32C; any value will do that is the same at every node that sends the transaction. Considered: the highest reference, or the `hash_crc32` for every kind (more rules, no gain: 32 bits of CRC are enough for the few messages under way, and a forged header is possible with each); no field at all (blocks and transactions share the header).
+- **The header has to match the content:** the runtime drops a block or a transaction whose header names another sequence or anchor than the content gives. Otherwise one transaction with changed headers would travel as several messages, and no relay would see that a neighbour has already sent it.
 - **Architecture §3.1:** `is_block_known`, `is_transaction_known` and `snake_chain_tail_sequence` are removed; the mapping needs none of them.
 
 ## Acceptance Criteria
@@ -328,6 +329,7 @@ Adapted to the ratified decisions.
 | 1 | duplicate of an unchecked block: no answer | the flag ignored |
 | 1 | released block: reported, not sent | `send_message` |
 | 1 | Deferred transaction: nothing reported | relayed |
+| 1 | header with another sequence or anchor, for a block and each kind of transaction: no call, nothing reported | the header not compared |
 | 2.1 | all three ready: this order; constant traffic: each deadline is served; no deadline due: the radio is served | radio first; command after radio |
 | 2.2 | a radio that never empties its queues: deadlines, commands and incoming messages are still served, the counters rise | waiting for room; the drop not counted |
 | 3 | the founder's #0 and #1; an unchecked side block | genesis does not set the flag; the flag ignored |
