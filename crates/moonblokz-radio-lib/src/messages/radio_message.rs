@@ -66,7 +66,7 @@ const MEMPOOL_ITEM_SIZE: usize = 4;
 ///
 /// # Returns
 /// 32-bit checksum value.
-pub(crate) fn checksum(data: &[u8]) -> u32 {
+pub fn checksum(data: &[u8]) -> u32 {
     const POLY: u32 = 0x82F63B78;
     let mut crc: u32 = 0xFFFF_FFFF;
 

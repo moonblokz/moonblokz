@@ -133,7 +133,8 @@ use rand_wyrand::WyRand;
 
 // Re-export types from messages module
 pub use messages::{
-    EchoResultItem, EchoResultIterator, MessageError, MessageType, RadioMessage, RadioPacket,
+    checksum, EchoResultItem, EchoResultIterator, MessageError, MessageType, RadioMessage,
+    RadioPacket,
 };
 
 // Re-export link quality utilities from radio devices module
@@ -1284,6 +1285,30 @@ impl RadioCommunicationManager {
         Ok(())
     }
 
+    /// A manager with queues but no radio, for the tests of a program
+    ///
+    /// The queues have the sizes of the real ones. What the program sends and reports is taken
+    /// from the other end, and what it receives is put in there.
+    #[cfg(feature = "std")]
+    pub fn without_radio() -> (Self, QueueEnds) {
+        let outgoing: &'static OutgoingMessageQueue = Box::leak(Box::new(Channel::new()));
+        let incoming: &'static IncomingMessageQueue = Box::leak(Box::new(Channel::new()));
+        let results: &'static ProcessResultQueue = Box::leak(Box::new(Channel::new()));
+        let manager = Self {
+            state: RadioCommunicationManagerState::Initialized {
+                outgoing_message_queue_sender: outgoing.sender(),
+                incoming_message_queue_receiver: incoming.receiver(),
+                process_result_queue_sender: results.sender(),
+            },
+        };
+        let ends = QueueEnds {
+            outgoing: outgoing.receiver(),
+            incoming: incoming.sender(),
+            results: results.receiver(),
+        };
+        (manager, ends)
+    }
+
     /// Sends a message to the radio network
     ///
     /// Queues a message for transmission. The message will be fragmented into
@@ -1417,6 +1442,32 @@ impl RadioCommunicationManager {
         };
         process_result_queue_sender.try_send(message_processing_result)?;
         Ok(())
+    }
+}
+
+/// The radio's side of the queues of [`RadioCommunicationManager::without_radio`]
+#[cfg(feature = "std")]
+pub struct QueueEnds {
+    outgoing: OutgoingMessageQueueReceiver,
+    incoming: IncomingMessageQueueSender,
+    results: ProcessResultQueueReceiver,
+}
+
+#[cfg(feature = "std")]
+impl QueueEnds {
+    /// The oldest message the program sent and nobody has taken yet
+    pub fn sent(&self) -> Option<RadioMessage> {
+        self.outgoing.try_receive().ok()
+    }
+
+    /// The oldest result the program reported and nobody has taken yet
+    pub fn reported(&self) -> Option<MessageProcessingResult> {
+        self.results.try_receive().ok()
+    }
+
+    /// Hands an item to the program; `false` if the queue is full
+    pub fn deliver(&self, item: IncomingMessageItem) -> bool {
+        self.incoming.try_send(item).is_ok()
     }
 }
 

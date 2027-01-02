@@ -351,7 +351,7 @@ Adapted to the ratified decisions.
 - [x] **T0** All decisions ratified (DEC-717 to DEC-732), criteria adapted, Story 12.19 and the new owners in `deferred-work.md`
 - [x] **T1** Radio library (AC4): packets of a held block (D13), a block stored but not relayed (D9), request items, constructors and readers, parameters through a `Watch`
 - [x] **T2** Blockchain (AC3): the two calls, with their replay records; the flag at genesis
-- [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
+- [x] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
 - [ ] **T4** Board (AC6): first the check for the kind of board, tried on one of each (AC9 point 0); then the start across the cores, build checks, stack; `radio-footprint` removed
 - [ ] **T5** `check.sh`: `device` names a radio device; `footprint.py` and its gate (AC7)
 - [ ] **T6** Runs on the two boards (AC9); the example first, it needs nothing of this story

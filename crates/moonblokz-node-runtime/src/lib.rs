@@ -11,19 +11,22 @@
 
 use core::mem::MaybeUninit;
 
-use embassy_futures::select::{Either, select};
+use embassy_futures::select::{Either3, select3};
 use embassy_sync::blocking_mutex::raw::RawMutex;
 use embassy_sync::channel::Receiver;
 use embassy_time::{Instant, Timer};
 use moonblokz_blockchain::api::RestartRejectReason;
-use moonblokz_blockchain::{
-    Blockchain, GenesisRejectReason, InitOutcome, LifecyclePhase, NextCall,
-    REPLENISHMENT_SNAPSHOT_MAX, StoredBlock, TickOutcome,
-};
-use moonblokz_chain_types::MAX_BLOCK_SIZE;
-use moonblokz_configuration::{ChainConfiguration, NoopConfigChangeSink};
+use moonblokz_blockchain::{Blockchain, GenesisRejectReason, InitOutcome, NextCall};
+use moonblokz_configuration::ChainConfiguration;
 use moonblokz_crypto::{CryptoTrait, PRIVATE_KEY_SIZE, PUBLIC_KEY_SIZE};
+use moonblokz_radio_lib::{IncomingMessageItem, RadioCommunicationManager, ReceiveMessageError};
 use moonblokz_storage::StorageTrait;
+
+mod bridge;
+mod parameters;
+
+use bridge::{Bridge, now_ms};
+pub use parameters::RadioParameters;
 
 /// The node-seed domain, see [`node_seed`].
 const NODE_SEED_DOMAIN: &[u8] = b"MoonBlokz/node-seed/v1";
@@ -50,6 +53,23 @@ pub fn node_seed(private_key: &[u8; PRIVATE_KEY_SIZE], entropy: &[u8; 32]) -> [u
     moonblokz_chain_types::calculate_hash(&preimage)
 }
 
+/// The domain of a sub-seed, as the blockchain's (DEC-377).
+const SUBSEED_DOMAIN: &[u8] = b"MoonBlokz/subseed/v1";
+const RADIO_LABEL: &[u8] = b"radio";
+
+/// The seed of the radio's random delays from the node seed: the first 8 bytes,
+/// little-endian, of `SHA-256("MoonBlokz/subseed/v1" ‖ node seed ‖ "radio")`
+/// (DEC-732). The node seed itself stays on the blockchain's core.
+pub fn radio_seed(node_seed: &[u8; 32]) -> u64 {
+    let mut preimage = [0u8; SUBSEED_DOMAIN.len() + 32 + RADIO_LABEL.len()];
+    let (domain, rest) = preimage.split_at_mut(SUBSEED_DOMAIN.len());
+    domain.copy_from_slice(SUBSEED_DOMAIN);
+    rest[..32].copy_from_slice(node_seed);
+    rest[32..].copy_from_slice(RADIO_LABEL);
+    let [a, b, c, d, e, f, g, h, ..] = moonblokz_chain_types::calculate_hash(&preimage);
+    u64::from_le_bytes([a, b, c, d, e, f, g, h])
+}
+
 /// A command from the node's local interface (architecture §1.4 `local_api`).
 pub enum LocalCommand {
     /// Found the chain on node #0 (FR54, DEC-292). Honored only when this node
@@ -63,9 +83,16 @@ pub enum LocalCommand {
 /// Boots the blockchain and serves it forever.
 ///
 /// Constructs the `Blockchain` in place, restores it with
-/// `initialize_from_storage`, then waits on whichever comes first: the
-/// blockchain's `NextCall` deadline (`on_tick`) or a local command. After every
-/// blockchain call (the boot outcome logged first) it calls `after_call` with
+/// `initialize_from_storage`, then serves the blockchain's `NextCall` deadline
+/// (`on_tick`), a local command and the radio, in this order when several are
+/// ready (DEC-721): deadlines are few, so they cannot keep the others waiting.
+/// Each round gives the other tasks of the core a turn.
+///
+/// `radio` may be a manager that was not started, because no radio answered: that
+/// is logged once as an error and the node goes on without it. `parameters`
+/// carries the chain's radio parameters to the radio.
+///
+/// After every blockchain call that can change its state (the boot outcome logged first) it calls `after_call` with
 /// whether the node is Ready: the board's watchdog settles its boot-loop
 /// counter on the first call and bounds a stalled call by the phase (DEC-322,
 /// DEC-431, DEC-432).
@@ -98,6 +125,8 @@ pub async fn run<
     seed: [u8; 32],
     genesis_chain_config: &'static [u8],
     commands: Receiver<'_, M, LocalCommand, Q>,
+    radio: &RadioCommunicationManager,
+    parameters: RadioParameters,
     after_call: fn(bool),
 ) -> ! {
     type Chain<
@@ -110,7 +139,7 @@ pub async fn run<
         const U: usize,
         const MB: usize,
         const ME: usize,
-    > = Blockchain<C, S, ChainConfiguration<NoopConfigChangeSink>, N, W, B, R, U, MB, ME>;
+    > = Blockchain<C, S, ChainConfiguration<RadioParameters>, N, W, B, R, U, MB, ME>;
 
     let mut slot: MaybeUninit<
         Chain<
@@ -126,7 +155,7 @@ pub async fn run<
         >,
     > = MaybeUninit::uninit();
     let chain_config = ChainConfiguration::new(
-        NoopConfigChangeSink,
+        parameters,
         Chain::<
             C,
             S,
@@ -156,65 +185,58 @@ pub async fn run<
     // in-place initialization design, MoonBlokz part X/2).
     embassy_futures::yield_now().await;
 
-    let (started_collecting, mut next) = restore(bc);
-    after_call(bc.current_phase() == LifecyclePhase::Ready);
+    let mut node = Bridge::new(bc, radio);
+    let (started_collecting, mut next) = node.restore();
+    after_call(node.is_ready());
     // `StartedCollecting` is the only proof that durable storage is empty;
     // `process_genesis` itself checks only in-memory state (DEC-292).
     let may_found_chain = local_node_id == 0 && started_collecting;
+    let mut radio_runs = true;
 
     loop {
-        match select(wait_until(&next), commands.receive()).await {
-            Either::First(()) => next = tick(bc),
-            Either::Second(LocalCommand::Genesis { currency }) => {
+        embassy_futures::yield_now().await;
+        match select3(
+            wait_until(&next),
+            commands.receive(),
+            next_item(radio, radio_runs),
+        )
+        .await
+        {
+            Either3::First(()) => next = node.tick(),
+            Either3::Second(LocalCommand::Genesis { currency }) => {
                 if !may_found_chain {
                     log::warn!("genesis refused: not node #0 booted on empty storage");
                     continue;
                 }
                 // Genesis returns no `NextCall`; ask for the first one once
                 // `found_chain`'s frame (the genesis blocks) is popped.
-                if found_chain(bc, currency, genesis_chain_config) {
-                    next = tick(bc);
+                if node.found_chain(currency, genesis_chain_config) {
+                    next = node.tick();
                 }
             }
+            Either3::Third(Ok(item)) => match node.serve(item) {
+                Some(new) => next = new,
+                None => continue,
+            },
+            Either3::Third(Err(ReceiveMessageError::NotInited)) => {
+                log::error!("radio: not started; the node goes on without it");
+                radio_runs = false;
+                continue;
+            }
         }
-        after_call(bc.current_phase() == LifecyclePhase::Ready);
+        after_call(node.is_ready());
     }
 }
 
-// The blockchain calls run out of line (`restore`, `tick`, `found_chain`): what
-// they keep on the stack is then popped when they return, instead of widening
-// `run`'s poll frame, which stays under every later call (Story 12.1 AC7).
-
-/// `initialize_from_storage`, logged; `true` when the node started collecting
-/// on empty storage.
-#[inline(never)]
-fn restore<
-    C: CryptoTrait,
-    S: StorageTrait,
-    const MAX_NODES: usize,
-    const SNAKE_CHAIN_LENGTH_MAX: u32,
-    const MAX_BLOCKS: usize,
-    const MAX_BRANCH_COUNT: usize,
-    const AVAILABLE_UTXO_BYTES: usize,
-    const MEMPOOL_COMPACT_BYTES: usize,
-    const MEMPOOL_MAX_ENTRIES: usize,
->(
-    bc: &mut Blockchain<
-        C,
-        S,
-        ChainConfiguration<NoopConfigChangeSink>,
-        MAX_NODES,
-        SNAKE_CHAIN_LENGTH_MAX,
-        MAX_BLOCKS,
-        MAX_BRANCH_COUNT,
-        AVAILABLE_UTXO_BYTES,
-        MEMPOOL_COMPACT_BYTES,
-        MEMPOOL_MAX_ENTRIES,
-    >,
-) -> (bool, NextCall) {
-    let (outcome, next) = bc.initialize_from_storage(now_ms());
-    log_boot(&outcome);
-    (matches!(outcome, InitOutcome::StartedCollecting), next)
+/// The next item of the radio; never, if it does not run.
+async fn next_item(
+    radio: &RadioCommunicationManager,
+    runs: bool,
+) -> Result<IncomingMessageItem, ReceiveMessageError> {
+    if !runs {
+        core::future::pending::<()>().await;
+    }
+    radio.receive_message().await
 }
 
 /// Logs the boot outcome. Out of line, so its formatting temporaries do not
@@ -243,205 +265,12 @@ fn log_boot(outcome: &InitOutcome) {
     log::error!("boot: {}; {}", init_outcome_name(outcome), hint);
 }
 
-/// `on_tick` at the deadline; returns the next one.
-#[inline(never)]
-fn tick<
-    C: CryptoTrait,
-    S: StorageTrait,
-    const MAX_NODES: usize,
-    const SNAKE_CHAIN_LENGTH_MAX: u32,
-    const MAX_BLOCKS: usize,
-    const MAX_BRANCH_COUNT: usize,
-    const AVAILABLE_UTXO_BYTES: usize,
-    const MEMPOOL_COMPACT_BYTES: usize,
-    const MEMPOOL_MAX_ENTRIES: usize,
->(
-    bc: &mut Blockchain<
-        C,
-        S,
-        ChainConfiguration<NoopConfigChangeSink>,
-        MAX_NODES,
-        SNAKE_CHAIN_LENGTH_MAX,
-        MAX_BLOCKS,
-        MAX_BRANCH_COUNT,
-        AVAILABLE_UTXO_BYTES,
-        MEMPOOL_COMPACT_BYTES,
-        MEMPOOL_MAX_ENTRIES,
-    >,
-) -> NextCall {
-    let (outcome, next) = bc.on_tick(now_ms());
-    // Exhaustive, so an added outcome is a compile error here.
-    match outcome {
-        TickOutcome::Idle => {}
-        // The radio mapping (FR66) is a later Epic 12 story.
-        TickOutcome::SendParentRecoveryRequest(_) => {
-            log::debug!("tick: parent-recovery request (radio not wired; dropped)")
-        }
-        TickOutcome::SendCreatedBlock(created) => relay_stored(bc, &created, "created"),
-        // FR47 / DEC-491: a grace expiry's support; the radio mapping (FR66)
-        // is a later Epic 12 story.
-        TickOutcome::SendSupport(_) => {
-            log::debug!("tick: support (radio not wired; dropped)")
-        }
-        // DEC-457: a block FR9 pacing held, released by this tick; the radio
-        // relays it with an unknown sender (FR66, Epic 12).
-        TickOutcome::RelayReleasedBlock(released) => relay_stored(bc, &released, "released"),
-        TickOutcome::SendMempoolReplenishmentRequest => request_replenishment(bc),
-    }
-    next
-}
-
-/// Reads the block `on_tick` created or released (DEC-447, DEC-457) for the
-/// radio; `kind` names which. Out of line on purpose: the block buffer then
-/// lives in this frame, after `on_tick` has returned, never under the
-/// creation path's depth (Story 8.3).
-#[inline(never)]
-fn relay_stored<
-    C: CryptoTrait,
-    S: StorageTrait,
-    const MAX_NODES: usize,
-    const SNAKE_CHAIN_LENGTH_MAX: u32,
-    const MAX_BLOCKS: usize,
-    const MAX_BRANCH_COUNT: usize,
-    const AVAILABLE_UTXO_BYTES: usize,
-    const MEMPOOL_COMPACT_BYTES: usize,
-    const MEMPOOL_MAX_ENTRIES: usize,
->(
-    bc: &Blockchain<
-        C,
-        S,
-        ChainConfiguration<NoopConfigChangeSink>,
-        MAX_NODES,
-        SNAKE_CHAIN_LENGTH_MAX,
-        MAX_BLOCKS,
-        MAX_BRANCH_COUNT,
-        AVAILABLE_UTXO_BYTES,
-        MEMPOOL_COMPACT_BYTES,
-        MEMPOOL_MAX_ENTRIES,
-    >,
-    stored: &StoredBlock,
-    kind: &str,
-) {
-    let mut buf = [0u8; MAX_BLOCK_SIZE];
-    // The radio mapping (FR66) is a later Epic 12 story.
-    match bc.stored_block(stored, &mut buf) {
-        Some(block) => log::info!(
-            "tick: {} block {} (radio not wired; dropped)",
-            kind,
-            block.sequence()
-        ),
-        None => log::warn!("tick: {} block no longer held; dropped", kind),
-    }
-}
-
-/// Fills the FR46 replenishment request (DEC-461): the `hash_crc32` values of
-/// the transactions the next block could include, in FR45 order, at most one
-/// block's worth (`REPLENISHMENT_SNAPSHOT_MAX` × 4 B, under 100 B; one radio
-/// packet in the KB's 4 B item format). Out of line, like [`relay_stored`]:
-/// the array lives only in this frame, after `on_tick` has returned.
-#[inline(never)]
-fn request_replenishment<
-    C: CryptoTrait,
-    S: StorageTrait,
-    const MAX_NODES: usize,
-    const SNAKE_CHAIN_LENGTH_MAX: u32,
-    const MAX_BLOCKS: usize,
-    const MAX_BRANCH_COUNT: usize,
-    const AVAILABLE_UTXO_BYTES: usize,
-    const MEMPOOL_COMPACT_BYTES: usize,
-    const MEMPOOL_MAX_ENTRIES: usize,
->(
-    bc: &Blockchain<
-        C,
-        S,
-        ChainConfiguration<NoopConfigChangeSink>,
-        MAX_NODES,
-        SNAKE_CHAIN_LENGTH_MAX,
-        MAX_BLOCKS,
-        MAX_BRANCH_COUNT,
-        AVAILABLE_UTXO_BYTES,
-        MEMPOOL_COMPACT_BYTES,
-        MEMPOOL_MAX_ENTRIES,
-    >,
-) {
-    let mut snapshot = [0u32; REPLENISHMENT_SNAPSHOT_MAX];
-    let count = bc.replenishment_snapshot(&mut snapshot);
-    // The radio mapping (FR66) is a later Epic 12 story.
-    log::debug!(
-        "tick: replenishment request, {} items (radio not wired; dropped)",
-        count
-    );
-}
-
-/// Runs node #0's genesis; `true` when it succeeded (the caller then ticks
-/// for the first `NextCall`).
-///
-/// Out of line on purpose: the two genesis blocks (about 2 KB each) then live in
-/// this frame, which is popped before the next call into the blockchain,
-/// instead of in `run`'s poll frame, which stays under every later call
-/// (Story 12.1 AC7). So it does not tick itself: the tick would run under
-/// the genesis blocks (Story 8.3: `on_tick` creates blocks, and its depth
-/// set the node's peak there).
-#[inline(never)]
-fn found_chain<
-    C: CryptoTrait,
-    S: StorageTrait,
-    const MAX_NODES: usize,
-    const SNAKE_CHAIN_LENGTH_MAX: u32,
-    const MAX_BLOCKS: usize,
-    const MAX_BRANCH_COUNT: usize,
-    const AVAILABLE_UTXO_BYTES: usize,
-    const MEMPOOL_COMPACT_BYTES: usize,
-    const MEMPOOL_MAX_ENTRIES: usize,
->(
-    bc: &mut Blockchain<
-        C,
-        S,
-        ChainConfiguration<NoopConfigChangeSink>,
-        MAX_NODES,
-        SNAKE_CHAIN_LENGTH_MAX,
-        MAX_BLOCKS,
-        MAX_BRANCH_COUNT,
-        AVAILABLE_UTXO_BYTES,
-        MEMPOOL_COMPACT_BYTES,
-        MEMPOOL_MAX_ENTRIES,
-    >,
-    currency: u64,
-    genesis_chain_config: &[u8],
-) -> bool {
-    match bc.process_genesis(currency, genesis_chain_config) {
-        Ok(blocks) => {
-            log::info!(
-                "genesis: block #0 {}, block #1 {}",
-                Hex(blocks.block_zero.hash()),
-                Hex(blocks.block_one.hash())
-            );
-            true
-        }
-        Err(reason) => {
-            log::warn!("genesis refused: {}", genesis_reject_name(&reason));
-            false
-        }
-    }
-}
-
-/// A whole hash in plain hexadecimal, as in the FR64 records (DEC-635).
-struct Hex([u8; 32]);
-
-impl core::fmt::Display for Hex {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        self.0.iter().try_for_each(|byte| write!(f, "{byte:02x}"))
-    }
-}
-
-/// Local monotonic milliseconds since boot (architecture §1.5).
-fn now_ms() -> u64 {
-    Instant::now().as_millis()
-}
-
 /// Resolves at the `NextCall` deadline; never resolves on `Idle`.
 async fn wait_until(next: &NextCall) {
     match next {
+        // A `Timer` is not ready at its first poll, so a deadline that has passed
+        // would lose to a radio that always has a message.
+        NextCall::At(at) if *at <= now_ms() => {}
         NextCall::At(at) => Timer::at(Instant::from_millis(*at)).await,
         NextCall::Idle => core::future::pending().await,
     }

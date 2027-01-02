@@ -18,6 +18,8 @@ moonblokz-storage = { path = "../moonblokz-storage", default-features = false }
 # SHA-256 for the production node seed (DEC-377); its scheme and tier features
 # arrive through the blockchain's forwarding.
 moonblokz-chain-types = { path = "../moonblokz-chain-types", default-features = false }
+# The program names the radio device and the memory profile (features of this crate).
+moonblokz-radio-lib = { path = "../moonblokz-radio-lib", default-features = false }
 embassy-futures = "0.1"
 embassy-sync = "0.7"
 embassy-time = "0.5"
@@ -41,6 +43,8 @@ bls-min-pk = ["moonblokz-blockchain/bls-min-pk"]
 # advances only when a test says so) with an executor-free timer queue, and a
 # std critical section for it.
 moonblokz-storage = { path = "../moonblokz-storage", default-features = false, features = ["backend-memory"] }
+# Queues without a radio; the simulator's device brings no time driver.
+moonblokz-radio-lib = { path = "../moonblokz-radio-lib", default-features = false, features = ["radio-device-simulator", "memory-config-small"] }
 embassy-time = { version = "0.5", features = ["mock-driver", "generic-queue-8"] }
 critical-section = { version = "1", features = ["std"] }
 

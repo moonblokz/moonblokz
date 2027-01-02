@@ -126,6 +126,14 @@ pub struct ChainConfigBlockPayloadView<'a> {
     content_len: usize,
 }
 
+impl ChainConfigBlockPayloadView<'static> {
+    /// A payload without entries: every parameter has its default.
+    pub const EMPTY: Self = Self {
+        payload: &[0; CONFIG_VALUE_COUNT_SIZE + moonblokz_crypto::SIGNATURE_SIZE],
+        content_len: CONFIG_VALUE_COUNT_SIZE,
+    };
+}
+
 impl<'a> ChainConfigBlockPayloadView<'a> {
     /// Validates the envelope framing and returns a borrowed view over it.
     ///
