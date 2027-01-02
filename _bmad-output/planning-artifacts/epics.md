@@ -4593,6 +4593,8 @@ Scope: feature-gated read access to what the queries do not show: the mempool en
 
 Scope: every simulated node of `moonblokz-radio-simulator` runs `moonblokz-node-runtime` in place of the simplified message handling of `node_task.rs`; automatic genesis and registration from the scene; a test chain configuration with a short window and a short block interval (at the defaults, 504 blocks of 15 minutes, the window first moves after more than five days); the scenario also runs without the user interface. Takes over from Story 11.5 the time-driver item and the AR-007 / AR-023 airtime confirmation (DEC-328). An adjustable processing delay is part of the scope, because a host verifies far faster than an RP2040 (about 0.24 s per Schnorr signature): without it the simulator proves function, not timing.
 
+*(From Story 12.6, DEC-729.)* Measures with the default ID 22 how long a transaction missed by a node takes to reach it through the mempool requests, and how long a new node in a busy network takes to fill its mempool. If the second is too slow, the first candidate is that a node asks again sooner after an answer that helped.
+
 ### Story 12.12: USB Test Network of Four Nodes
 
 *(Added 2026-12-24, DEC-612; the ACs are settled at its create-story.)*

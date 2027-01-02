@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D11 and D13 are ratified. D12 is a recommendation and waits for the Project Lead (T0). No code before that. Next free: DEC-729, O-065.
+> D1 to D11 and D13 are ratified. D12 is a recommendation and waits for the Project Lead (T0). No code before that. Next free: DEC-730, O-065.
 
 ## Story
 
@@ -366,7 +366,7 @@ Written for the recommendations; T0 adapts them.
 - None of the decisions is in the scope of the formal model (DEC-509).
 
 **Not in this story**
-- Timing list: 12.19 (DEC-717). Four boards: 12.12. Load, long checks and airtime with many nodes, and the cost of a question the radio left out (1297): 12.11.
+- Timing list: 12.19 (DEC-717). Four boards: 12.12. Load, long checks and airtime with many nodes, and the cost of a question the radio left out (1297), and how fast the mempool requests fill a gap (DEC-729): 12.11.
 - Local commands 12.9, introspection 12.10, genesis recovery 12.7, vote target 12.8, duty cycle 13.3.
 
 **Moved to 12.19:** deferred work 1010, 1133, 1137, 1147, 1181, the FR40 scan at a reference about `W` deep (E10-1) and the address query over a full window (E10-5), on the bench of 12.5, three schemes.
@@ -382,7 +382,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729
 
 ## Dev Agent Record
 
