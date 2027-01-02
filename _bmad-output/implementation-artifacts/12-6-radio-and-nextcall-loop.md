@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D6 are ratified. D7 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-723, O-065.
+> D1 to D6 are ratified. D7 to D13 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-723, O-065.
 
 ## Story
 
@@ -186,7 +186,17 @@ It is rare: the queue has three places, and relays leave one to the application 
 - (b) In Ready, blocks with accepted signatures.
 - (c) Every block the node holds, in each phase. If two have the same sequence and CRC32C, the accepted one.
 
-**Recommended (c).** The asker has received a part of this block, names it by sequence and CRC32C, and checks it itself. Filling the gaps belongs to relaying, and the node relays these blocks too. With (a) a deviating block that is a sibling of an active one can be completed only by nodes that have it on their active chain. The second call of D6 gives the test the block and whether it is accepted, so one call serves both. FR42 gets a sentence: it speaks of whole blocks. Price: a request in a stranger's name makes the node send up to 11 packets, as with any block it serves today. Not measured.
+**Recommended (c).** The asker has received a part of this block, names it by sequence and CRC32C, and checks it itself. Filling the gaps belongs to relaying, and the node relays these blocks too. With (a) a deviating block that is a sibling of an active one can be completed only by nodes that have it on their active chain. The second call of D6 gives the test the block and whether it is accepted, so one call serves both. FR42 gets a sentence: it speaks of whole blocks. Price: a request in a stranger's name makes the node send up to 11 packets, as with any block it serves today.
+
+Measured 2027-01-02 in the simulator (`_bmad-output/reviews/story-12-6-create/`, blocks that reached all nodes, with the rule of D13):
+
+| Side blocks, parts from | one block, 100 nodes | five at once | ten at once | labyrinth, 300 nodes |
+|---|---|---|---|---|
+| the creator only, (a) at worst | 32/100 | 25/150 | 45/300 | 11/30 |
+| half of the nodes | 99/100 | 150/150 | 285/300 | 30/30 |
+| every node that holds it, (c) | 100/100 | 149/150 | 297/300 | 30/30 |
+
+It is not faster, but it is complete: the time to half of the nodes is the same, and without the answers 2 to 30 % of the nodes wait for the block.
 
 **D8: Is a Deferred transaction relayed?** The PRD does not say.
 - (a) No. Only `AcceptedToMempool` is relayed.
@@ -219,6 +229,20 @@ It is rare: the queue has three places, and relays leave one to the application 
 
 **Recommended (a).** No code and no state on the device. Price: two images when both kinds are in use, and a wrong one leaves the radio silent.
 
+**D13: Packets of a block whose signatures are not accepted** (added 2027-01-02, from the measurement for D7; changes DEC-716). When such a block is heard again, for example from the next relay, the radio collects it anew and asks for the packets it did not hear, although the node holds the block. Every relay starts this again, and each answer is heard by others. DEC-716 accepted this without a figure.
+
+| Parts from every node | block packets: today | with (b) | accepted block |
+|---|---|---|---|
+| one block, 100 nodes | 1 612 | 398 | 359 |
+| ten at once | 13 736; 33 of 300 blocks reach all | 6 905; 297 of 300 | 5 136; 300 of 300 |
+| labyrinth | 12 826 | 850 | 816 |
+
+- (a) As today.
+- (b) The radio remembers that it handed the block over, in the cache it has (one flag). It goes on collecting, so a real block is not hidden by a forged one (AR-024), but does not ask for the packets.
+- (c) It drops the packets, as with an accepted block. Brings AR-024 back.
+
+**Recommended (b).** It concerns side blocks, and every block that nodes relay while Collecting (D9). Price: if the block held is a forged one, missing packets of the real one are not asked for; the node gets it from relays, or whole through FR19.
+
 **Small points, recommended without options**
 - **Long checks (1012):** nothing is changed here. Whether the radio's buffers bridge them is seen under load in 12.11.
 - **Radio seed (933):** the first 8 B of `SHA-256("MoonBlokz/subseed/v1" ‖ node seed ‖ "radio")`, the form of DEC-377.
@@ -242,7 +266,8 @@ Written for the recommendations; T0 adapts them.
 **AC4: Radio library.**
 1. Items of the mempool request have 4 B; the largest request fits into one packet with each scheme. The rule of D11 is gone.
 2. The application can build a transaction message without computing a checksum itself, and can read the CRC32C of a block message and the items and parts of a request.
-3. A new parameter set takes effect for decisions made after it; running deadlines stay.
+3. A block handed over without accepted signatures is collected again when it is heard, and its packets are not asked for (D13).
+4. A new parameter set takes effect for decisions made after it; running deadlines stay.
 
 **AC5: Parameters.** The runtime implements `ConfigChangeSink` for ID 11 to 19 and publishes only a set that differs. After a restart the radio uses the stored configuration. The defaults have one source, the registry. When a tentative configuration is discarded, the radio returns to the defaults.
 
@@ -280,7 +305,8 @@ Written for the recommendations; T0 adapts them.
 | 3 | two blocks at one sequence | the first one taken without the test |
 | 1 | parts of an unchecked side block: sent, also while Collecting; an unchecked and an accepted block with the same CRC32C: parts of the accepted one | only accepted blocks; only in Ready; the first one found |
 | 4.1 | largest request of each scheme; a waiting transaction and a request | 8 B items; the old rule |
-| 4.3 | change while a deadline runs | deadline computed again; old value kept |
+| 4.3 | such a block heard again with a gap: no request; heard complete: handed over again; an unknown block with a gap: a request | the flag ignored; packets dropped; no request at all |
+| 4.4 | change while a deadline runs | deadline computed again; old value kept |
 | 5 | same values again: nothing published | always published |
 | 5 | tentative configuration discarded: defaults published | no call of the sink, as today |
 | 6.2 | the check with a smaller size fails the build | no check |
@@ -288,8 +314,8 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D7 to D12, rows in the decision register; criteria adapted (D1 to D6 are done: DEC-717 to DEC-722, Story 12.19 and the new owners in `deferred-work.md`)
-- [ ] **T1** Radio library (AC4): request items, constructors and readers, parameters through a `Watch`
+- [ ] **T0** Ratification of D7 to D13, rows in the decision register; criteria adapted (D1 to D6 are done: DEC-717 to DEC-722, Story 12.19 and the new owners in `deferred-work.md`)
+- [ ] **T1** Radio library (AC4): packets of a held block (D13), request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records; the flag at genesis
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
 - [ ] **T4** Board (AC6): start across the cores, build checks, stack; `radio-footprint` removed

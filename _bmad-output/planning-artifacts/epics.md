@@ -4515,7 +4515,7 @@ Scope: the FR66 mapping of every blockchain outcome to radio messages (deferred-
 
 *(Added 2026-12-24, DEC-612.)* The story also hands the radio parameters of the chain configuration (IDs 11–19) to the radio, which today receives nothing (`NoopConfigChangeSink`), and measures the node's RAM with the radio linked: until now the radio is an estimated row of the footprint budget.
 
-*(Create-story, 2027-01-02.)* The story file holds the mapping, the acceptance criteria and the decisions D1 to D12; it wins where it differs from this scope. The timing list named above is Story 12.19 (D1, DEC-717).
+*(Create-story, 2027-01-02.)* The story file holds the mapping, the acceptance criteria and the decisions D1 to D13; it wins where it differs from this scope. The timing list named above is Story 12.19 (D1, DEC-717).
 
 ### Story 12.19: Timing Run on the Board (DEC-717)
 

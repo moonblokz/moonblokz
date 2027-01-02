@@ -31,3 +31,15 @@ With the flag set at genesis (two lines) the assertion holds for all blocks, and
 
 So today the flag alone would make the founder answer "I do not have it" for its own two blocks.
 This shows what the tests reach, not that no other path exists.
+
+## 3. Who answers a request for block parts (D7, D13)
+
+`parts_probe.py` changes a throwaway copy of the simulator and the radio library, `parts.py` runs it, `parts.txt` holds the results: profile `medium`, the default timings, 400 virtual seconds (ten blocks 700, labyrinth 900), 100 seeds for one block and 30 for the others.
+
+- `accepted`: every node accepts the block's signatures. `side`: no node does, as with a side block or among nodes that are Collecting.
+- `creator`, `half`, `all`: besides the creator, 0, 50 or 100 % of the nodes give parts of a block they received.
+- `noask`: a block handed over without accepted signatures is still collected when it is heard again, but its missing packets are not asked for.
+
+The setting `accepted-all` is the program of today. Times to all nodes count only the blocks that reached all.
+
+Limits: that nobody accepts a side block is the extreme case. The request for a whole missing block (FR19), with which a later block repairs a gap, is not simulated. The application needs no time for its checks. Forged blocks were not simulated.
