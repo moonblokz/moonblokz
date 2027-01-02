@@ -6,6 +6,7 @@ Load: one, five, round (as in measure.py). Base and settings: key=value:key=valu
   I s until missing packets are asked for, N echo interval in minutes, G echo gathering in minutes,
   F s within which the first echo request is sent, R requests that belong to the start, A s within which the nodes join one after the other,
   Z the sender of the one block (default: the first node of the scene),
+  E 1: a heard copy moves a waiting relay only if it reached a further node (D8),
   X,Y pause after a busy channel: at least, random part, U s before the first block, O s of observation, V ms to verify
 """
 import json, os, statistics, subprocess, sys, tempfile
@@ -30,7 +31,7 @@ def run(job):
     path, out = (os.path.join(WORK, f"{abs(hash(text))}-{seed}.{e}") for e in ("json", "out"))
     json.dump(c, open(path, "w"))
     env = dict(os.environ, PROBE_OUT=out, PROBE_LIMITS=s["L"], PROBE_VERIFY_MS=s["V"], PROBE_TICK_S="1", PROBE_HOLD="2", PROBE_TXWAIT="1", PROBE_ASK="1",
-               PROBE_KEEP="1", PROBE_CAD_MIN=s.get("X", "0"), PROBE_CAD_ADD=s.get("Y", "0"), PROBE_FIRST_S=s.get("F", "0"), PROBE_BOOT=s.get("R", "0"), PROBE_JOIN_S=s.get("A", "0"))
+               PROBE_KEEP="1", PROBE_CAD_MIN=s.get("X", "0"), PROBE_CAD_ADD=s.get("Y", "0"), PROBE_FIRST_S=s.get("F", "0"), PROBE_BOOT=s.get("R", "0"), PROBE_JOIN_S=s.get("A", "0"), PROBE_REDRAW=s.get("E", "0"))
     p = subprocess.Popen([SIM, "--headless", "--port", "0", "--seed", str(seed)], env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     port = p.stdout.readline().strip()
     q = [{"cmd": "load", "scene": path}, {"cmd": "speed", "percent": "max"}, {"cmd": "wait", "seconds": int(s["U"]) + seed * 7 % 60}, {"cmd": "status"}]

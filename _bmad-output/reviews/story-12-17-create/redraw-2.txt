@@ -1,0 +1,17 @@
+-- D8 with the delays of D11, 125 kHz. E=1: only a copy that reached a further node moves the relay
+== 100_random_nodes, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   30/30  100.0     39     67     91      352      1.9      506        0       2        1352
+E=1                      30/30  100.0     36     65     92      361      2.0      608        0       2        1352
+== 100_random_nodes, five, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                  150/150  100.0     79    146    180     2118     60.3     8678        0       2        1352
+E=1                     150/150  100.0     77    148    175     2217     57.9     9364        0       2        1352
+== 100_random_nodes, round, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   30/30  100.0     74    144    199      477      8.0     6803     3834       2        1352
+E=1                      30/30  100.0     64    145    191      509      5.7     7083     3831       2        1352
+== labyrinth, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600:O=700, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  300.0    158    290    356      779      1.5      248        0      13        4211
+E=1                      12/12  300.0    161    291    355      811      1.7      310        0      13        4211
