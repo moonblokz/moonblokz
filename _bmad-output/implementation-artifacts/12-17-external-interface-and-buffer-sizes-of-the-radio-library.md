@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D3 are ratified (DEC-699 to DEC-701), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D4 to D11 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-702, O-065.
+> D1 to D3 are ratified (DEC-699 to DEC-701), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D4 to D12 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-702, O-065.
 
 ## Story
 
@@ -247,6 +247,25 @@ The proposal for 125 kHz against today's delays, both with the links known (`del
 
 **Recommended (b).** Price: more collisions, because more is sent in less time: for one block 1.3 times (125 kHz) and 2.1 times (250 kHz) as many, in a support round 3.3 and 3.7 times. Not covered: the legal limit of airtime (duty cycle, OG-001). A pause between messages does not ensure it; that needs a budget per hour (13.3). The simulator does not know the 350 ms of the board or other radio networks; two boards are in 12.12.
 
+**D12: The default bandwidth.** Asked by the Project Lead, 2027-01-02. The example for the board uses SF7 at 125 kHz, the simulator's scenes SF7 at 250 kHz; nothing names a default.
+
+Half the bandwidth means twice the airtime (full packet 338 instead of 169 ms) and about 3 dB more sensitivity, which is about 28 % more distance at the scenes' path loss exponent of 2.8. The simulator has a fixed noise floor and does not know the 3 dB; here 125 kHz got a noise floor 3 dB lower. Each bandwidth with its own delays from D11, 12 seeds, the same 100 nodes with the path loss of longer distances (`bandwidth.txt`):
+
+| Distances | 125 kHz: nodes reached, s to all | 250 kHz: nodes reached, s to all |
+|---|---|---|
+| as in the scene | 100, 63 | 100, 64 |
+| 1.25 times | 100, 75 | 100, 103 |
+| 1.5 times | 100, 107 | 99.8, 409 |
+| 1.75 times | 100, 225 | 8, - |
+| 2 times | 62, - | 5, - |
+
+Support round: 149 against 135 s in the scene as it is; at 1.5 times the distances all nodes in 12 of 12 runs against 8 of 12.
+
+- (a) **125 kHz.**
+- (b) 250 kHz.
+
+**Recommended (a).** In a dense network both are equally fast, because 125 kHz needs fewer hops; in a sparse one 125 kHz still works where 250 kHz falls apart. Price: more airtime. The blocks of a support round cost a node 1.4 s on average against 0.9 s, supports not counted. Where the legal limit of airtime turns out to be the bottleneck (13.3), a dense network can change to 250 kHz with the column for it in D11. All nodes of a network need the same bandwidth. The measurements at 125 kHz in D4 and D11 were made without the 3 dB, so they show 125 kHz worse than it is. The band and its rules are open (OG-001): in the USA a single fixed channel of 125 or 250 kHz does not meet the 500 kHz that 47 CFR 15.247 asks of digital modulation, so this choice does not settle that.
+
 **Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average. None of the three was measured on its own.
 
 ## Acceptance Criteria
@@ -283,6 +302,8 @@ Written for the recommendations; T0 adapts them.
 
 **AC10: Delays.** The defaults of ID 14, 15, 16 and 18 and the delay of the first echo request as ratified in D11, in the configuration crate, its specification and its tests; the rules for other radio settings in the specification. In the simulator a block reaches every node 15 minutes after the last node has joined, for nodes that join one after the other and for nodes that start together. A test shows that only the first request is early.
 
+**AC11: Bandwidth.** The configuration specification names the default bandwidth ratified in D12. The simulator has a copy of `100_random_nodes` with that bandwidth and a matching noise floor; the existing scenes stay as they are, so that older results can still be compared.
+
 **AC9: Knowledge base.** The places listed in the Dev Notes, in the same pull request.
 
 ### Tests and mutants (DEC-592)
@@ -302,11 +323,11 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D1 to D11, rows in the decision register; criteria adapted
+- [ ] **T0** Ratification of D1 to D12, rows in the decision register; criteria adapted
 - [ ] **T1** Stack (AC1). First, a commit of its own: the optimisation level, then `stack_depth.py`, then a linked build. Only if 17 000 B are not reached: D10 (b), with the trace of 20 seeds unchanged
 - [ ] **T2** Full queues (AC3)
 - [ ] **T3** Missing packets (AC4)
-- [ ] **T3b** Delays (AC10)
+- [ ] **T3b** Delays and bandwidth (AC10, AC11)
 - [ ] **T4** Block request (AC5)
 - [ ] **T5** AR-024 (AC6)
 - [ ] **T6** Sizes (AC2); the simulator can choose the memory configuration

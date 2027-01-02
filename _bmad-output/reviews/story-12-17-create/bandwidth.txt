@@ -1,0 +1,43 @@
+-- 125 kHz with a noise floor 3 dB lower; spreadK: the same 100 nodes, path loss as if distances were K times as long
+== spread1-125, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  100.0     28     47     63      289      0.5      860        0       5        1815
+== spread1-250, one, base B=250:P=200:M=5:S=3:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  100.0     21     38     64      358      1.2      427        0       2        1350
+== spread1.25-125, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  100.0     28     63     75      364      1.1      828        0       3        1385
+== spread1.25-250, one, base B=250:P=200:M=5:S=3:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  100.0     32     59    103      516      5.2      446        0       2         964
+== spread1.5-125, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  100.0     39     84    107      501      4.3      694        0       2        1056
+== spread1.5-250, one, base B=250:P=200:M=5:S=3:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   11/12   99.8    166    309    409      667     32.5      130        0       2         700
+== spread1.75-125, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  100.0    111    164    225      586     16.8      359        0       2         820
+== spread1.75-250, one, base B=250:P=200:M=5:S=3:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                    0/12    7.8      -      -      -       48      4.1        0        0       1         495
+== spread2-125, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                    0/12   62.5    366    565      -      442     33.6       88        0       2         643
+== spread2-250, one, base B=250:P=200:M=5:S=3:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                    0/12    5.0      -      -      -       22      0.2        0        0       1         428
+== spread1-125, round, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  100.0     70    121    149      408      4.1    11565     3859       5        1815
+== spread1-250, round, base B=250:P=200:M=5:S=3:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  100.0     60    111    135      506      4.6     4740     3855       2        1350
+== spread1.5-125, round, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                   12/12  100.0     75    148    199      583      8.1     5230     3779       2        1056
+== spread1.5-250, round, base B=250:P=200:M=5:S=3:J=200:I=45:N=1440:G=10:F=60:U=3600:O=600, 12 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. supports echo p. echo before
+(base)                    8/12   97.8    233    424    517      696     38.0      623     3089       2         700
