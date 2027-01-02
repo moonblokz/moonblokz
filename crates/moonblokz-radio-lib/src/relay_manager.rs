@@ -51,8 +51,8 @@ use rand_wyrand::WyRand;
 use crate::random_below;
 use crate::wait_pool::WaitPool;
 use crate::MessageProcessingResult;
+use crate::RadioConfiguration;
 use crate::RadioPacket;
-use crate::ScoringMatrix;
 use crate::ECHO_RESPONSES_WAIT_POOL_SIZE;
 use crate::{MessageType, RadioMessage};
 
@@ -292,32 +292,25 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     ///
     /// # Arguments
     ///
-    /// * `echo_request_minimal_interval` - Minimum minutes between echo broadcasts, from the
-    ///   second one on
-    /// * `echo_messages_target_interval` - Target timeout between echo messages (adaptive)
-    /// * `echo_gathering_timeout` - Minutes to collect echo responses
-    /// * `wait_position_delay` - Base delay for relay waiting time calculation based on position
-    /// * `scoring_matrix` - Configuration for relay scoring
+    /// * `configuration` - Intervals of the echo messages and the values for relaying
     /// * `own_node_id` - This node's unique identifier
     /// * `rng_seed` - Seed for random number generation
     pub(crate) fn with(
-        echo_request_minimal_interval: u16,
-        echo_messages_target_interval: u8,
-        echo_gathering_timeout: u8,
-        wait_position_delay: u8,
-        scoring_matrix: ScoringMatrix,
+        configuration: &RadioConfiguration,
         own_node_id: u32,
         rng_seed: u64,
     ) -> Self {
         let mut rng = WyRand::seed_from_u64(rng_seed);
-        // Without a minimum the node would send echo requests without a pause
-        let echo_request_minimal_interval = echo_request_minimal_interval.max(1);
         let mut result = RelayManager {
             connection_matrix: [[0; crate::CONNECTION_MATRIX_SIZE]; crate::CONNECTION_MATRIX_SIZE],
             connection_matrix_nodes: [0; CONNECTION_MATRIX_SIZE],
             connected_nodes_count: 1, // Start with one node (own node)
 
-            wait_pool: WaitPool::with(wait_position_delay as u64, scoring_matrix, rng.next_u64()),
+            wait_pool: WaitPool::with(
+                configuration.relay_position_delay as u64,
+                configuration.scoring_matrix.clone(),
+                rng.next_u64(),
+            ),
             echo_responses_wait_pool: [None; ECHO_RESPONSES_WAIT_POOL_SIZE],
             relayed_requests: [RelayedRequest {
                 sequence: 0,
@@ -327,15 +320,28 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             next_echo_request_time: Instant::now()
                 + Duration::from_secs(random_below(&mut rng, FIRST_ECHO_REQUEST_WITHIN_SECS)),
             echo_gathering_end_time: None,
-            echo_request_minimal_interval,
-            echo_messages_target_interval,
-            echo_gathering_timeout,
+            echo_request_minimal_interval: 1,
+            echo_messages_target_interval: 0,
+            echo_gathering_timeout: 0,
             own_node_id,
             rng,
         };
+        result.configure(configuration);
         result.connection_matrix_nodes[0] = own_node_id; // Initialize the first node as own_node_id
         result.connection_matrix[0][0] = 63; // Self-connection with max quality
         result
+    }
+
+    /// Takes over new values for what is decided from now on; deadlines that run already stay
+    pub(crate) fn configure(&mut self, configuration: &RadioConfiguration) {
+        // Without a minimum the node would send echo requests without a pause
+        self.echo_request_minimal_interval = configuration.echo_request_minimal_interval.max(1);
+        self.echo_messages_target_interval = configuration.echo_messages_target_interval;
+        self.echo_gathering_timeout = configuration.echo_gathering_timeout;
+        self.wait_pool.configure(
+            configuration.relay_position_delay,
+            &configuration.scoring_matrix,
+        );
     }
 
     /// Calculates the next timeout instant for timed tasks
@@ -845,7 +851,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     /// - **RequestedBlockNotFound**: Add request for missing block to wait pool
     /// - **RequestedBlockFound**: Add found block to wait pool for relay
     /// - **RequestedBlockPartsFound**: Add block parts response for specific requestor
-    /// - **NewBlockAdded**: Relay newly validated block to network
+    /// - **NewBlockAdded**: Relay the new block to the network, if the application wants it
     /// - **NewTransactionAdded**: Relay new transaction to network
     /// - **SendReplyTransaction**: Send transaction as reply to mempool request
     /// - **NewSupportAdded**: Relay support signature to network
@@ -899,6 +905,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                     );
                 }
             }
+            MessageProcessingResult::NewBlockAdded { relay: false, .. } => {}
             MessageProcessingResult::NewBlockAdded { message, .. } => {
                 log::trace!(
                     "New block added, adding relaying to wait pool for relay: sequence {}",
@@ -1015,9 +1022,11 @@ mod tests {
         MessageProcessingResult::NewBlockAdded {
             message,
             signatures_accepted: true,
+            relay: true,
         }
     }
-    use crate::{MessageProcessingResult, RadioMessage};
+    use crate::test_support::configuration;
+    use crate::{MessageProcessingResult, RadioMessage, ScoringMatrix};
 
     const OWN_ID: u32 = 1;
 
@@ -1027,7 +1036,7 @@ mod tests {
     }
 
     fn new_manager<const N: usize, const W: usize>() -> RelayManager<N, W> {
-        RelayManager::with(1, 1, 1, 1, test_scoring_matrix(), OWN_ID, 42)
+        RelayManager::with(&configuration([1; 4], test_scoring_matrix()), OWN_ID, 42)
     }
 
     #[test]
@@ -1259,7 +1268,7 @@ mod tests {
     type FullManager = RelayManager<{ crate::CONNECTION_MATRIX_SIZE }, { crate::WAIT_POOL_SIZE }>;
 
     fn full_manager() -> FullManager {
-        RelayManager::with(1, 1, 1, 1, test_scoring_matrix(), OWN_ID, 42)
+        RelayManager::with(&configuration([1; 4], test_scoring_matrix()), OWN_ID, 42)
     }
 
     fn echo_result(sender: u32, items: &[(u32, u8, u8)]) -> RadioMessage {
@@ -1302,11 +1311,7 @@ mod tests {
     fn selective_manager() -> FullManager {
         let weights = [[0, 1, 2, 3], [0; 4], [0; 4], [0; 4]];
         RelayManager::with(
-            1,
-            1,
-            1,
-            1,
-            ScoringMatrix::new(weights, 16, 48, 1),
+            &configuration([1, 1, 1, 1], ScoringMatrix::new(weights, 16, 48, 1)),
             OWN_ID,
             42,
         )
@@ -1349,7 +1354,7 @@ mod tests {
         // Node #2 reaches itself and node #3, so nobody is left once it has sent the message
         rm.process_received_message(&echo_result(2, &[(3, 50, 50)]), 50);
         let transaction =
-            |checksum| RadioMessage::add_transaction_with(77, 5, checksum, &[9; 300]).unwrap();
+            |content| RadioMessage::add_transaction_with(77, 5, &[content; 300]).unwrap();
         for checksum in [1, 2] {
             rm.process_processing_result(MessageProcessingResult::NewTransactionAdded(
                 transaction(checksum),
@@ -1410,7 +1415,8 @@ mod tests {
     #[test]
     fn a_copy_from_a_sender_without_a_place_is_still_a_copy() {
         let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
-        let mut rm: FullManager = RelayManager::with(1, 1, 1, 1, uniform, OWN_ID, 42);
+        let mut rm: FullManager =
+            RelayManager::with(&configuration([1, 1, 1, 1], uniform), OWN_ID, 42);
         for id in 2..=(crate::CONNECTION_MATRIX_SIZE as u32) {
             rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 50), 50);
         }
@@ -1424,7 +1430,8 @@ mod tests {
     #[test]
     fn requests_for_two_blocks_of_one_sequence_both_wait() {
         let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
-        let mut rm: FullManager = RelayManager::with(1, 1, 1, 0, uniform, OWN_ID, 42);
+        let mut rm: FullManager =
+            RelayManager::with(&configuration([1, 1, 1, 0], uniform), OWN_ID, 42);
         rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
         for hash in [7, 8, 7] {
             rm.process_processing_result(MessageProcessingResult::RequestedBlockNotFound(
@@ -1442,8 +1449,9 @@ mod tests {
     #[test]
     fn a_block_request_that_nobody_can_answer_does_not_go_round() {
         let uniform = || ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
-        let mut nodes: [FullManager; 2] =
-            [1, 2].map(|id| RelayManager::with(1440, 100, 10, 0, uniform(), id, id as u64));
+        let mut nodes: [FullManager; 2] = [1, 2].map(|id| {
+            RelayManager::with(&configuration([1440, 100, 10, 0], uniform()), id, id as u64)
+        });
         for (node, other) in [(0, 2), (1, 1)] {
             let own = nodes[node].own_node_id;
             nodes[node].process_received_message(&RadioMessage::echo_with(other, own, 50), 50);
@@ -1481,11 +1489,10 @@ mod tests {
     #[test]
     fn many_block_requests_do_not_push_out_the_remembered_ones() {
         let mut rm: FullManager = RelayManager::with(
-            1,
-            1,
-            1,
-            0,
-            ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0),
+            &configuration(
+                [1, 1, 1, 0],
+                ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0),
+            ),
             OWN_ID,
             42,
         );
@@ -1502,7 +1509,8 @@ mod tests {
     fn of_relays_and_echo_responses_the_one_due_first_goes_first() {
         for echo_first in [true, false] {
             let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
-            let mut rm: FullManager = RelayManager::with(60, 60, 0, 0, uniform, OWN_ID, 42);
+            let mut rm: FullManager =
+                RelayManager::with(&configuration([60, 60, 0, 0], uniform), OWN_ID, 42);
             rm.next_echo_request_time = Instant::MAX;
             rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
             let pause = || std::thread::sleep(std::time::Duration::from_millis(2));
@@ -1536,8 +1544,11 @@ mod tests {
         let (mut first, mut second) = (Vec::new(), Vec::new());
         for seed in 0..100 {
             let start = Instant::now();
-            let mut rm: FullManager =
-                RelayManager::with(day, 100, 10, 5, test_scoring_matrix(), OWN_ID, seed);
+            let mut rm: FullManager = RelayManager::with(
+                &configuration([day, 100, 10, 5], test_scoring_matrix()),
+                OWN_ID,
+                seed,
+            );
             first.push((rm.next_echo_request_time - start).as_secs());
             rm.next_echo_request_time = Instant::now();
             assert!(matches!(
@@ -1558,7 +1569,8 @@ mod tests {
         crate::test_support::log_everything();
         for seed in 0..20 {
             let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
-            let mut rm: FullManager = RelayManager::with(0, 0, 0, 0, uniform, OWN_ID, seed);
+            let mut rm: FullManager =
+                RelayManager::with(&configuration([0, 0, 0, 0], uniform), OWN_ID, seed);
             assert_eq!(rm.echo_request_minimal_interval, 1);
             for id in 2..8 {
                 rm.process_received_message(&RadioMessage::request_echo_with(id), 40);
@@ -1569,6 +1581,49 @@ mod tests {
             for _ in 0..20 {
                 rm.process_timed_tasks();
             }
+        }
+    }
+
+    #[test]
+    fn a_new_configuration_leaves_running_deadlines_alone() {
+        let uniform = || ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+        let mut rm: FullManager =
+            RelayManager::with(&configuration([1, 1, 1, 0], uniform()), OWN_ID, 42);
+        rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
+        let block = |sequence| added(RadioMessage::add_block_with(3, sequence, &[9]).unwrap());
+        rm.process_processing_result(block(5));
+        let echo = rm.next_echo_request_time;
+        let relay = rm.wait_pool.next_activation_time().unwrap();
+        assert!(relay <= Instant::now());
+
+        rm.configure(&configuration([1440, 255, 200, 200], uniform()));
+        assert_eq!(rm.next_echo_request_time, echo);
+        assert_eq!(rm.wait_pool.next_activation_time(), Some(relay));
+
+        // What is decided now uses the new values
+        assert!(rm.wait_pool.get_next_activated_message().is_some());
+        rm.process_processing_result(block(6));
+        let relay = rm.wait_pool.next_activation_time().unwrap();
+        assert!(relay > Instant::now() + Duration::from_secs(1));
+        rm.next_echo_request_time = Instant::now();
+        rm.process_timed_tasks();
+        let gathering = rm.echo_gathering_end_time.unwrap();
+        assert!(gathering > Instant::now() + Duration::from_secs(199 * 60));
+    }
+
+    #[test]
+    fn a_block_that_is_not_to_be_relayed_does_not_wait() {
+        for relay in [false, true] {
+            let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+            let mut rm: FullManager =
+                RelayManager::with(&configuration([1; 4], uniform), OWN_ID, 42);
+            rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
+            rm.process_processing_result(MessageProcessingResult::NewBlockAdded {
+                message: RadioMessage::add_block_with(3, 5, &[9]).unwrap(),
+                signatures_accepted: true,
+                relay,
+            });
+            assert_eq!(rm.wait_pool.next_activation_time().is_some(), relay);
         }
     }
 }

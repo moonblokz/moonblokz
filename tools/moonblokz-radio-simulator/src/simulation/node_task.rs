@@ -75,7 +75,11 @@ impl NodeContext {
             tx_maximum_random_delay: radio_module_config.tx_maximum_random_delay,
         };
 
-        let _ = manager.initialize(radio_config, &spawner, radio_device, node_id, seed);
+        // Leaked like the queues above
+        let configuration = Box::leak(Box::new(
+            moonblokz_radio_lib::RadioConfigurationWatch::new_with(radio_config),
+        ));
+        let _ = manager.initialize(configuration, &spawner, radio_device, node_id, seed);
 
         let context = Self {
             node_id,
@@ -132,6 +136,7 @@ impl NodeContext {
             moonblokz_radio_lib::MessageProcessingResult::NewBlockAdded {
                 message: msg.clone(),
                 signatures_accepted: true,
+                relay: true,
             },
         );
 

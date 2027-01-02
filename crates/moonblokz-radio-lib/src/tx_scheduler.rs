@@ -44,7 +44,8 @@ use rand_wyrand::WyRand;
 
 use crate::MAX_NODE_COUNT;
 use crate::{
-    random_below, OutgoingMessageQueueReceiver, OutgoingRoom, RxState, TxPacketQueueSender,
+    random_below, CurrentConfiguration, OutgoingMessageQueueReceiver, OutgoingRoom, RxState,
+    TxPacketQueueSender,
 };
 
 /// Handle RX state updates and update the delay timeout accordingly
@@ -87,7 +88,7 @@ fn calculate_rx_state_delay_timeout(
 struct RxHold {
     rx_state_queue_receiver: crate::RxStateQueueReceiver,
     until: Instant,
-    delay_between_packets: u16,
+    configuration: CurrentConfiguration,
 }
 
 impl RxHold {
@@ -118,8 +119,8 @@ impl RxHold {
     }
 
     fn take(&mut self, rx_state: RxState) {
-        self.until =
-            calculate_rx_state_delay_timeout(rx_state, self.until, self.delay_between_packets);
+        let delay_between_packets = self.configuration.newest().delay_between_tx_packets;
+        self.until = calculate_rx_state_delay_timeout(rx_state, self.until, delay_between_packets);
     }
 }
 
@@ -178,9 +179,8 @@ async fn send_message_to_radio(
 /// * `outgoing_message_queue_receiver` - Receiver for incoming messages to transmit
 /// * `outgoing_room` - Signalled for each message taken out of that queue
 /// * `radio_device_sender` - Sender for forwarding packets to the radio device
-/// * `delay_between_packets` - Minimum delay in milliseconds between individual packets
-/// * `delay_between_messages` - Minimum delay in seconds between message transmissions
-/// * `tx_maximum_random_delay` - Maximum jitter in milliseconds added to transmission timing
+/// * `configuration` - Delays between packets and messages, and the random part; looked at
+///   anew for each message
 /// * `own_node_id` - This node's unique identifier, for the logger
 /// * `rng_seed` - Seed for the random number generator to ensure varied timing
 ///
@@ -190,9 +190,7 @@ pub(crate) fn tx_scheduler_task(
     outgoing_room: &'static OutgoingRoom,
     rx_state_queue_receiver: crate::RxStateQueueReceiver,
     radio_device_sender: TxPacketQueueSender,
-    delay_between_packets: u16,
-    delay_between_messages: u8,
-    tx_maximum_random_delay: u16,
+    configuration: CurrentConfiguration,
     own_node_id: u32,
     rng_seed: u64,
 ) -> impl Future<Output = ()> {
@@ -203,9 +201,7 @@ pub(crate) fn tx_scheduler_task(
             outgoing_room,
             rx_state_queue_receiver,
             radio_device_sender,
-            delay_between_packets,
-            delay_between_messages,
-            tx_maximum_random_delay,
+            configuration,
             rng_seed,
         ),
     )
@@ -216,9 +212,7 @@ async fn tx_scheduler(
     outgoing_room: &'static OutgoingRoom,
     rx_state_queue_receiver: crate::RxStateQueueReceiver,
     radio_device_sender: TxPacketQueueSender,
-    delay_between_packets: u16,
-    delay_between_messages: u8,
-    tx_maximum_random_delay: u16,
+    configuration: CurrentConfiguration,
     rng_seed: u64,
 ) {
     let mut rng = WyRand::seed_from_u64(rng_seed);
@@ -226,10 +220,8 @@ async fn tx_scheduler(
     let mut rx_hold = RxHold {
         rx_state_queue_receiver,
         until: Instant::now(),
-        delay_between_packets,
+        configuration,
     };
-    let delay_between_messages_duration = Duration::from_secs(delay_between_messages as u64);
-    let delay_between_packets_duration = Duration::from_millis(delay_between_packets as u64);
     log!(log::Level::Info, "TX scheduler task started");
     loop {
         match select(
@@ -245,14 +237,17 @@ async fn tx_scheduler(
                 if message.get_packet_count() == 0 {
                     continue;
                 }
+                let configuration = rx_hold.configuration.newest();
+                let between_packets =
+                    Duration::from_millis(configuration.delay_between_tx_packets as u64);
+                let between_messages =
+                    Duration::from_secs(configuration.delay_between_tx_messages as u64);
+                let maximum_random_delay = configuration.tx_maximum_random_delay as u64;
                 // Drawn once per message and added to every wait, also to none: nodes that
                 // answer the same event would otherwise start at the same moment
                 let random_delay =
-                    Duration::from_millis(random_below(&mut rng, tx_maximum_random_delay as u64));
-                let earliest = max(
-                    Instant::now(),
-                    last_tx_time + delay_between_messages_duration,
-                );
+                    Duration::from_millis(random_below(&mut rng, maximum_random_delay));
+                let earliest = max(Instant::now(), last_tx_time + between_messages);
                 while !rx_hold
                     .wait(max(earliest, rx_hold.until) + random_delay)
                     .await
@@ -260,7 +255,7 @@ async fn tx_scheduler(
                 send_message_to_radio(
                     &message,
                     &radio_device_sender,
-                    delay_between_packets_duration,
+                    between_packets,
                     &mut rx_hold,
                 )
                 .await;
@@ -274,8 +269,8 @@ async fn tx_scheduler(
 #[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
-    use crate::test_support::{leak, run};
-    use crate::{OutgoingMessageQueue, RadioMessage, RxStateQueue};
+    use crate::test_support::{configuration, leak, run};
+    use crate::{OutgoingMessageQueue, RadioConfigurationWatch, RadioMessage, RxStateQueue};
     use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
     use embassy_sync::channel::Channel;
 
@@ -287,6 +282,17 @@ mod tests {
             crate::RadioPacket,
             { crate::TX_PACKET_QUEUE_SIZE },
         >,
+        configuration: &'static RadioConfigurationWatch,
+    }
+
+    /// Milliseconds between packets, seconds between messages and the maximum random delay
+    fn pace(packets: u16, messages: u8, random: u16) -> crate::RadioConfiguration {
+        crate::RadioConfiguration {
+            delay_between_tx_packets: packets,
+            delay_between_tx_messages: messages,
+            tx_maximum_random_delay: random,
+            ..configuration([1; 4], crate::ScoringMatrix::new([[0; 4]; 4], 0, 0, 0))
+        }
     }
 
     /// Runs `test` beside a scheduler without a pause between messages
@@ -315,15 +321,18 @@ mod tests {
             out: leak(OutgoingMessageQueue::new()),
             state: leak(RxStateQueue::new()),
             tx: leak(Channel::new()),
+            configuration: leak(RadioConfigurationWatch::new_with(pace(
+                packet_delay,
+                pause,
+                random,
+            ))),
         };
         let task = tx_scheduler(
             rig.out.receiver(),
             leak(crate::OutgoingRoom::new()),
             rig.state.receiver(),
             rig.tx.sender(),
-            packet_delay,
-            pause,
-            random,
+            CurrentConfiguration::of(rig.configuration).unwrap(),
             seed,
         );
         match select(task, test(rig)).await {
@@ -454,5 +463,29 @@ mod tests {
             .iter()
             .enumerate()
             .all(|(i, index)| *index == i % packets));
+    }
+
+    #[test]
+    fn a_new_pause_counts_for_the_next_message_only() {
+        let (running, later) = run(|| {
+            with_pause(1, |rig| async move {
+                let message = || RadioMessage::request_echo_with(1);
+                rig.out.send(message()).await;
+                rig.tx.receive().await;
+                let start = Instant::now();
+                rig.out.send(message()).await;
+                // The scheduler has taken it and waits
+                while !rig.out.is_empty() {
+                    embassy_futures::yield_now().await;
+                }
+                rig.configuration.sender().send(pace(0, 0, 0));
+                rig.tx.receive().await;
+                let running = start.elapsed().as_millis();
+                rig.out.send(message()).await;
+                rig.tx.receive().await;
+                (running, start.elapsed().as_millis() - running)
+            })
+        });
+        assert!(running >= 900 && later < 500, "{running} {later}");
     }
 }

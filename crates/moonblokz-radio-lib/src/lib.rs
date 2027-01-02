@@ -287,6 +287,7 @@ fn random_below(rng: &mut WyRand, limit: u64) -> u64 {
 ///     tx_maximum_random_delay: 200,        // Up to 200ms random delay
 /// };
 /// ```
+#[derive(Clone, PartialEq)]
 #[cfg_attr(feature = "std", derive(Debug))]
 pub struct RadioConfiguration {
     /// Delay in milliseconds between individual packets within a multi-packet message
@@ -337,6 +338,36 @@ pub struct RadioConfiguration {
 
     /// Maximum random delay in milliseconds before each message; 0 for none
     pub tx_maximum_random_delay: u16,
+}
+
+/// Carries the configuration to the radio while it runs
+///
+/// The program owns it, puts the first set in before it starts the radio, and sends a new one
+/// when the values change. A new set counts for what the radio decides afterwards; a deadline
+/// that runs already stays. Nobody waits for a change, so there is no place for a receiver.
+pub type RadioConfigurationWatch =
+    embassy_sync::watch::Watch<CriticalSectionRawMutex, RadioConfiguration, 0>;
+
+/// The configuration that a task of the radio works with
+#[derive(Clone)]
+pub(crate) struct CurrentConfiguration {
+    watch: &'static RadioConfigurationWatch,
+    newest: RadioConfiguration,
+}
+
+impl CurrentConfiguration {
+    /// `None` if the watch holds no set yet
+    pub(crate) fn of(watch: &'static RadioConfigurationWatch) -> Option<Self> {
+        let newest = watch.try_get()?;
+        Some(Self { watch, newest })
+    }
+
+    pub(crate) fn newest(&mut self) -> &RadioConfiguration {
+        if let Some(configuration) = self.watch.try_get() {
+            self.newest = configuration;
+        }
+        &self.newest
+    }
 }
 
 /// Error returned when the radio does not take what the application hands over
@@ -410,6 +441,9 @@ pub enum RadioInitError {
     /// The RX handler task processes incoming packets, assembles messages,
     /// handles deduplication, and coordinates relay decisions.
     RxTaskInitError,
+
+    /// The configuration watch holds no configuration yet
+    NoConfiguration,
 }
 
 #[cfg(feature = "std")]
@@ -424,6 +458,9 @@ impl std::fmt::Display for RadioInitError {
             }
             RadioInitError::RxTaskInitError => {
                 write!(f, "failed to spawn RX handler task")
+            }
+            RadioInitError::NoConfiguration => {
+                write!(f, "the configuration watch is empty")
             }
         }
     }
@@ -718,6 +755,7 @@ pub const SCORING_MATRIX_DEFAULT: [u8; SCORING_MATRIX_ENCODED_LEN] = [255, 243, 
 ///     15   // relay_score_limit
 /// );
 /// ```
+#[derive(Clone, PartialEq)]
 #[cfg_attr(feature = "std", derive(Debug))]
 pub struct ScoringMatrix {
     /// 4x4 matrix of relay scores
@@ -859,7 +897,7 @@ pub enum MessageProcessingResult {
     /// Arguments: (RadioMessage with block parts, requestor node ID)
     RequestedBlockPartsFound(RadioMessage, u32),
 
-    /// A new block has been added to the local blockchain: it is relayed
+    /// A new block has been added to the local blockchain
     NewBlockAdded {
         /// The new block
         message: RadioMessage,
@@ -870,6 +908,9 @@ pub enum MessageProcessingResult {
         /// Both can be forged: otherwise a forged block would hide the real one. A block that
         /// is accepted later is reported by the answer to `CheckIfAlreadyHaveMessage`.
         signatures_accepted: bool,
+
+        /// Whether the block is relayed; `false` while the node still collects its chain
+        relay: bool,
     },
 
     /// A new transaction has been added to the mempool
@@ -961,13 +1002,15 @@ enum RadioCommunicationManagerState {
 ///
 /// # Example
 /// ```rust,ignore
-/// use moonblokz_radio_lib::{RadioCommunicationManager, RadioConfiguration, RadioMessage};
+/// use moonblokz_radio_lib::{RadioCommunicationManager, RadioConfigurationWatch, RadioMessage};
 /// use embassy_executor::Spawner;
 ///
 /// let mut manager = RadioCommunicationManager::new();
 ///
 /// // Initialize (in async context with spawner and radio device)
-/// manager.initialize(config, &spawner, radio_device, own_node_id, rng_seed)?;
+/// static CONFIGURATION: RadioConfigurationWatch = RadioConfigurationWatch::new();
+/// CONFIGURATION.sender().send(config);
+/// manager.initialize(&CONFIGURATION, &spawner, radio_device, own_node_id, rng_seed)?;
 ///
 /// // Send a message
 /// let message = RadioMessage::request_echo_with(own_node_id);
@@ -1022,7 +1065,7 @@ impl RadioCommunicationManager {
     /// for all queues (no dynamic memory).
     ///
     /// # Arguments
-    /// * `radio_config` - Configuration for timing and network behavior
+    /// * `configuration` - Carries the configuration; it must hold a set already
     /// * `spawner` - Embassy executor spawner for async tasks (borrowed, not consumed)
     /// * `radio_device` - Initialized radio hardware device
     /// * `own_node_id` - This node's unique identifier in the network
@@ -1033,23 +1076,24 @@ impl RadioCommunicationManager {
     /// * `Err(RadioInitError::RadioDeviceTaskInitError)` - Radio device task failed to spawn
     /// * `Err(RadioInitError::TxTaskInitError)` - TX scheduler task failed to spawn
     /// * `Err(RadioInitError::RxTaskInitError)` - RX handler task failed to spawn
+    /// * `Err(RadioInitError::NoConfiguration)` - The watch holds no configuration yet
     ///
     /// # Example
     /// ```rust,ignore
     /// let mut manager = RadioCommunicationManager::new();
-    /// manager.initialize(config, &spawner, radio_device, 42, 12345)?;
+    /// manager.initialize(&CONFIGURATION, &spawner, radio_device, 42, 12345)?;
     /// ```
     #[cfg(feature = "embedded")]
     pub fn initialize(
         &mut self,
-        radio_config: RadioConfiguration,
+        configuration: &'static RadioConfigurationWatch,
         spawner: &Spawner,
         radio_device: RadioDevice,
         own_node_id: u32,
         rng_seed: u64,
     ) -> Result<(), RadioInitError> {
         self.initialize_common(
-            radio_config,
+            configuration,
             spawner,
             radio_device,
             &OUTGOING_MESSAGE_QUEUE,
@@ -1071,7 +1115,7 @@ impl RadioCommunicationManager {
     /// via Box::leak for queue storage.
     ///
     /// # Arguments
-    /// * `radio_config` - Configuration for timing and network behavior
+    /// * `configuration` - Carries the configuration; it must hold a set already
     /// * `spawner` - Embassy executor spawner for async tasks (borrowed, not consumed)
     /// * `radio_device` - Initialized radio hardware device
     /// * `own_node_id` - This node's unique identifier in the network
@@ -1082,6 +1126,7 @@ impl RadioCommunicationManager {
     /// * `Err(RadioInitError::RadioDeviceTaskInitError)` - Radio device task failed to spawn
     /// * `Err(RadioInitError::TxTaskInitError)` - TX scheduler task failed to spawn
     /// * `Err(RadioInitError::RxTaskInitError)` - RX handler task failed to spawn
+    /// * `Err(RadioInitError::NoConfiguration)` - The watch holds no configuration yet
     ///
     /// # Note
     /// Queue memory is leaked (Box::leak) to obtain 'static lifetime required
@@ -1089,7 +1134,7 @@ impl RadioCommunicationManager {
     #[cfg(feature = "std")]
     pub fn initialize(
         &mut self,
-        radio_config: RadioConfiguration,
+        configuration: &'static RadioConfigurationWatch,
         spawner: &Spawner,
         radio_device: RadioDevice,
         own_node_id: u32,
@@ -1118,7 +1163,7 @@ impl RadioCommunicationManager {
         let process_result_queue_static: &'static ProcessResultQueue =
             Box::leak(Box::new(process_result_queue_temp));
         self.initialize_common(
-            radio_config,
+            configuration,
             spawner,
             radio_device,
             outgoing_message_queue_static,
@@ -1142,7 +1187,7 @@ impl RadioCommunicationManager {
     /// - Transitions manager state to Initialized
     ///
     /// # Arguments
-    /// * `radio_config` - Configuration decomposed into individual parameters
+    /// * `configuration` - Carries the configuration; it must hold a set already
     /// * `spawner` - Embassy executor for spawning tasks (borrowed, not consumed)
     /// * `radio_device` - Radio hardware abstraction
     /// * `outgoing_message_queue` - Static reference to outgoing message channel
@@ -1160,13 +1205,14 @@ impl RadioCommunicationManager {
     /// * `Err(RadioInitError::RadioDeviceTaskInitError)` - Radio device task failed to spawn
     /// * `Err(RadioInitError::TxTaskInitError)` - TX scheduler task failed to spawn
     /// * `Err(RadioInitError::RxTaskInitError)` - RX handler task failed to spawn
+    /// * `Err(RadioInitError::NoConfiguration)` - The watch holds no configuration yet
     ///
     /// # Note
     /// We allow too many arguments here for clarity and to avoid wrapping in structs.
     #[allow(clippy::too_many_arguments)]
     fn initialize_common(
         &mut self,
-        radio_config: RadioConfiguration,
+        configuration: &'static RadioConfigurationWatch,
         spawner: &Spawner,
         radio_device: RadioDevice,
         outgoing_message_queue: &'static OutgoingMessageQueue,
@@ -1183,18 +1229,8 @@ impl RadioCommunicationManager {
 
         let mut rng = WyRand::seed_from_u64(rng_seed);
 
-        // Destructure config to avoid partial moves later
-        let RadioConfiguration {
-            delay_between_tx_packets,
-            delay_between_tx_messages,
-            echo_request_minimal_interval,
-            echo_messages_target_interval,
-            echo_gathering_timeout,
-            relay_position_delay,
-            scoring_matrix,
-            retry_interval_for_missing_packets,
-            tx_maximum_random_delay,
-        } = radio_config;
+        let configuration =
+            CurrentConfiguration::of(configuration).ok_or(RadioInitError::NoConfiguration)?;
 
         // Spawn the radio task
         let radion_device_task_result = spawner.spawn(radio_device_task(
@@ -1214,9 +1250,7 @@ impl RadioCommunicationManager {
             outgoing_room,
             rx_state_queue.receiver(),
             tx_packet_queue.sender(),
-            delay_between_tx_packets,
-            delay_between_tx_messages,
-            tx_maximum_random_delay,
+            configuration.clone(),
             own_node_id,
             rng.next_u64(),
         ));
@@ -1232,12 +1266,7 @@ impl RadioCommunicationManager {
             rx_packet_queue.receiver(),
             rx_state_queue.sender(),
             process_result_queue.receiver(),
-            echo_request_minimal_interval,
-            echo_messages_target_interval,
-            echo_gathering_timeout,
-            relay_position_delay,
-            scoring_matrix,
-            retry_interval_for_missing_packets,
+            configuration,
             own_node_id,
             rng.next_u64(),
         ));

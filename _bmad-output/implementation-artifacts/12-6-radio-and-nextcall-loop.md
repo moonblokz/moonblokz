@@ -1,6 +1,6 @@
 # Story 12.6: Radio and `NextCall` Loop
 
-Status: ready-for-dev
+Status: in-progress
 
 > All decisions are ratified (DEC-717 to DEC-732). Next free: DEC-733, O-065.
 
@@ -311,7 +311,7 @@ Adapted to the ratified decisions.
 **AC8: Shown on the computer.** Two runtimes connected by a test radio: node #0 founds the chain, the second receives both blocks and becomes Ready, a transaction reaches the other node and then a block, a lost block is fetched by request.
 
 **AC9: Shown on two boards,** and point 0 on one board of each kind.
-0. Before the rest of AC6 is built: the check of D12 names the right board after power-up and after a restart, ten times each. **Restarts shown 2027-01-02** on both kinds (2754, 3094, 6953: no wrong answer); power-up once on 2754 and 3094.
+0. Before the rest of AC6 is built: the check of D12 names the right board after ten restarts and after one power-up (ten before; the Project Lead accepted one on 2027-01-02, because each check starts with a reset of the chip). **Restarts shown 2027-01-02** on both kinds (2754, 3094, 6953: no wrong answer); power-up on 2754 and 3094. Done.
 1. Radio example on both: blocks of 11 packets arrive complete in both directions, and when both send at once each finds the channel busy and sends later (1253). **Shown 2027-01-02** with 2754 and 6953: 36 of 36 blocks complete, channel busy 37 times.
 2. Two nodes: node #0 founds a chain, the other receives both blocks and becomes Ready; a later block arrives and is accepted.
 3. One hour: no reset, no stack overrun (painted stack of both cores).
@@ -349,7 +349,7 @@ Adapted to the ratified decisions.
 ## Tasks / Subtasks
 
 - [x] **T0** All decisions ratified (DEC-717 to DEC-732), criteria adapted, Story 12.19 and the new owners in `deferred-work.md`
-- [ ] **T1** Radio library (AC4): packets of a held block (D13), a block stored but not relayed (D9), request items, constructors and readers, parameters through a `Watch`
+- [x] **T1** Radio library (AC4): packets of a held block (D13), a block stored but not relayed (D9), request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records; the flag at genesis
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
 - [ ] **T4** Board (AC6): first the check for the kind of board, tried on one of each (AC9 point 0); then the start across the cores, build checks, stack; `radio-footprint` removed

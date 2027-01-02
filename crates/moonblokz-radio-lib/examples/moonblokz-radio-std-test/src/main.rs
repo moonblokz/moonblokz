@@ -8,7 +8,7 @@ use embassy_time::Timer;
 use moonblokz_radio_lib::node_scope::{current_node, in_node};
 use moonblokz_radio_lib::radio_devices::RadioDevice;
 use moonblokz_radio_lib::{
-    IncomingMessageItem, RadioCommunicationManager, RadioConfiguration, RadioMessage, ScoringMatrix,
+    IncomingMessageItem, RadioCommunicationManager, RadioConfiguration, RadioConfigurationWatch, RadioMessage, ScoringMatrix,
 };
 
 const NODE: u32 = 1;
@@ -75,7 +75,7 @@ async fn main(spawner: Spawner) {
     };
     radio
         .initialize(
-            configuration,
+            Box::leak(Box::new(RadioConfigurationWatch::new_with(configuration))),
             &spawner,
             RadioDevice::new(),
             NODE,

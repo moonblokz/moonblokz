@@ -53,6 +53,9 @@ pub(super) const FULL_BLOCK_REQUEST_LENGTH: usize = 41;
 /// Offset of the signature in a Support message: 13 B header, 4 B proposer, 32 B hash.
 const SUPPORT_SIGNATURE_OFFSET: usize = 49;
 
+/// Length of an item of a mempool request: the `hash_crc32` of a transaction
+const MEMPOOL_ITEM_SIZE: usize = 4;
+
 /// Calculates CRC32C checksum for message payload integrity verification
 ///
 /// Uses the Castagnoli polynomial (0x82F63B78) which provides better error
@@ -861,13 +864,7 @@ impl RadioMessage {
         sequence: u32,
         payload: &[u8],
     ) -> Result<Self, MessageError> {
-        Self::multi_packet_with(
-            MessageType::AddBlock,
-            node_id,
-            sequence,
-            checksum(payload),
-            payload,
-        )
+        Self::multi_packet_with(MessageType::AddBlock, node_id, sequence, payload)
     }
 
     /// The common layout of `AddBlock` and `AddTransaction`; a payload that does not fit is refused
@@ -875,7 +872,6 @@ impl RadioMessage {
         message_type: MessageType,
         node_id: u32,
         sequence: u32,
-        payload_checksum: u32,
         payload: &[u8],
     ) -> Result<Self, MessageError> {
         let length = RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE + payload.len();
@@ -886,7 +882,7 @@ impl RadioMessage {
         full_payload[0] = message_type as u8;
         full_payload[1..5].copy_from_slice(&node_id.to_le_bytes());
         full_payload[5..9].copy_from_slice(&sequence.to_le_bytes());
-        full_payload[9..13].copy_from_slice(&payload_checksum.to_le_bytes());
+        full_payload[9..13].copy_from_slice(&checksum(payload).to_le_bytes());
         full_payload[RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE..length].copy_from_slice(payload);
 
         Ok(RadioMessage {
@@ -979,7 +975,6 @@ impl RadioMessage {
     /// # Arguments
     /// * `node_id` - The sender's node ID
     /// * `anchor_sequence` - Sequence number of the anchor block this transaction references
-    /// * `payload_checksum` - CRC32C checksum of the transaction payload
     /// * `payload` - The transaction data to broadcast (max RADIO_MAX_MESSAGE_SIZE - 13 bytes)
     ///
     /// # Returns
@@ -993,20 +988,17 @@ impl RadioMessage {
     /// use moonblokz_radio_lib::RadioMessage;
     ///
     /// let tx_data = vec![1, 2, 3];
-    /// let checksum = 0x12345678u32;
-    /// let message = RadioMessage::add_transaction_with(1, 100, checksum, &tx_data).unwrap();
+    /// let message = RadioMessage::add_transaction_with(1, 100, &tx_data).unwrap();
     /// ```
     pub fn add_transaction_with(
         node_id: u32,
         anchor_sequence: u32,
-        payload_checksum: u32,
         payload: &[u8],
     ) -> Result<Self, MessageError> {
         Self::multi_packet_with(
             MessageType::AddTransaction,
             node_id,
             anchor_sequence,
-            payload_checksum,
             payload,
         )
     }
@@ -1053,6 +1045,14 @@ impl RadioMessage {
         Some((anchor_sequence, checksum, &self.payload[13..self.length]))
     }
 
+    /// Returns the block data of an AddBlock message, and `None` for any other type
+    pub fn get_add_block_data(&self) -> Option<&[u8]> {
+        if self.message_type() != MessageType::AddBlock as u8 {
+            return None;
+        }
+        self.payload().get(RADIO_MULTI_PACKET_MESSAGE_HEADER_SIZE..)
+    }
+
     /// Creates a new RequestNewMempoolItem message
     ///
     /// Creates an empty message to request mempool state differences from peers. Mempool items
@@ -1069,7 +1069,7 @@ impl RadioMessage {
     /// use moonblokz_radio_lib::RadioMessage;
     ///
     /// let mut message = RadioMessage::get_mempool_state_with(1);
-    /// message.add_mempool_item(100, 0x12345678).unwrap();
+    /// message.add_mempool_item(0x12345678).unwrap();
     /// ```
     pub fn get_mempool_state_with(node_id: u32) -> Self {
         // Create a new RadioMessage with a specific message type for getting mempool state
@@ -1087,12 +1087,8 @@ impl RadioMessage {
 
     /// Adds a mempool item to a RequestNewMempoolItem message
     ///
-    /// Appends a transaction reference to the mempool state request. Each item
-    /// consists of an anchor sequence (4 bytes) and payload checksum (4 bytes).
-    ///
-    /// # Arguments
-    /// * `anchor_sequence` - Sequence number of the anchor block
-    /// * `payload_checksum` - CRC32C checksum of the transaction payload
+    /// An item is the `hash_crc32` of a transaction that the requester holds: 4 bytes that the
+    /// blockchain computes and the radio only carries.
     ///
     /// # Returns
     /// * `Ok(())` - Mempool item added successfully
@@ -1104,63 +1100,33 @@ impl RadioMessage {
     /// use moonblokz_radio_lib::RadioMessage;
     ///
     /// let mut message = RadioMessage::get_mempool_state_with(1);
-    /// message.add_mempool_item(100, 0x12345678).unwrap();
-    /// message.add_mempool_item(101, 0xABCDEF00).unwrap();
+    /// message.add_mempool_item(0x12345678).unwrap();
+    /// message.add_mempool_item(0xABCDEF00).unwrap();
     /// ```
-    #[allow(clippy::result_unit_err)]
-    pub fn add_mempool_item(
-        &mut self,
-        anchor_sequence: u32,
-        payload_checksum: u32,
-    ) -> Result<(), MessageError> {
-        // Add a mempool item to the message payload (8 bytes per item)
+    pub fn add_mempool_item(&mut self, hash_crc32: u32) -> Result<(), MessageError> {
         if self.message_type() != MessageType::RequestNewMempoolItem as u8 {
             return Err(MessageError::NotRequestNewMempoolItem);
         }
 
         // The message must fit into a single radio packet
-        if self.length + 8 > RADIO_PACKET_SIZE {
+        let end = self.length + MEMPOOL_ITEM_SIZE;
+        if end > RADIO_PACKET_SIZE {
             return Err(MessageError::MessageSizeOverflow);
         }
-
-        let sequence_bytes = anchor_sequence.to_le_bytes();
-        let checksum_bytes = payload_checksum.to_le_bytes();
-        self.payload[self.length..self.length + sequence_bytes.len()]
-            .copy_from_slice(&sequence_bytes);
-        self.payload[self.length + sequence_bytes.len()
-            ..self.length + sequence_bytes.len() + checksum_bytes.len()]
-            .copy_from_slice(&checksum_bytes);
-        self.length += 8;
-
+        self.payload[self.length..end].copy_from_slice(&hash_crc32.to_le_bytes());
+        self.length = end;
         Ok(())
     }
 
-    /// Returns an iterator over mempool data entries (internal use)
+    /// The items of a RequestNewMempoolItem message, and `None` for any other type
     ///
-    /// Each entry contains anchor sequence and transaction payload checksum.
-    ///
-    /// # Returns
-    /// * `Some(MempoolIterator<'_>)` - Iterator over mempool items
-    /// * `None` - Message is not RequestNewMempoolItem type or insufficient data
-    ///
-    /// # Example
-    /// ```rust,ignore
-    /// if let Some(iterator) = message.get_mempool_data_iterator() {
-    ///     for item in iterator {
-    ///         println!("Anchor Sequence: {}, Transaction Checksum: {}",
-    ///                  item.anchor_sequence(), item.transaction_payload_checksum());
-    ///     }
-    /// }
-    /// ```
-    pub(crate) fn get_mempool_data_iterator(&self) -> Option<MempoolIterator<'_>> {
+    /// Bytes behind the last whole item are left out.
+    pub fn mempool_items(&self) -> Option<impl Iterator<Item = u32> + '_> {
         if self.message_type() != MessageType::RequestNewMempoolItem as u8 {
             return None;
         }
-        if self.length < 5 {
-            return None; // Not enough data for mempool state (at least message type + sender_node)
-        }
-
-        Some(MempoolIterator::with(&self.payload, 5, self.length))
+        let (items, _) = self.payload().get(5..)?.as_chunks::<MEMPOOL_ITEM_SIZE>();
+        Some(items.iter().map(|item| u32::from_le_bytes(*item)))
     }
 
     /// Creates a new Support message
@@ -1461,7 +1427,10 @@ impl RadioMessage {
     /// - Echo replies to RequestEcho (match sender node ID)
     /// - AddBlock replies to RequestFullBlock (match sequence only: the radio does not compute the
     ///   hash of a block, so a request for another block of this sequence has to be repeated)
-    /// - AddTransaction replies to RequestNewMempoolItem (match anchor_sequence + checksum)
+    ///
+    /// Nothing counts as the reply to a RequestNewMempoolItem: the radio cannot tell whether the
+    /// requester holds a transaction. Each such request reaches the blockchain, which limits its
+    /// answers.
     pub(crate) fn is_reply_to(&self, message: &RadioMessage) -> bool {
         if self.message_type() == MessageType::Echo as u8 {
             if message.message_type() != MessageType::RequestEcho as u8 {
@@ -1479,44 +1448,22 @@ impl RadioMessage {
             return self.packets_to_send.is_none() && message.sequence() == self.sequence();
         }
 
-        if self.message_type() == MessageType::AddTransaction as u8 {
-            if message.message_type() != MessageType::RequestNewMempoolItem as u8 {
-                return false; // Only AddTransaction messages can reply to GetMempoolState
-            }
-
-            let (anchor_sequence, checksum, _) = self.get_add_transaction_data().unwrap();
-
-            if let Some(mempool_data_iterator) = message.get_mempool_data_iterator() {
-                // Iterate through the mempool data entries
-                // Each entry contains anchor sequence and transaction payload checksum
-                // Check if the mempool item matches the current message
-                for mempool_item in mempool_data_iterator {
-                    // Check if the mempool item matches the current message
-                    if mempool_item.anchor_sequence == anchor_sequence
-                        && mempool_item.transaction_payload_checksum == checksum
-                    {
-                        return false; // Found a matching mempool item
-                    }
-                }
-                // If no matching mempool item was found the message can be considered a reply
-                // to the GetMempoolState request
-                return true;
-            }
-        }
         // For other message types, we do not consider them as replies
         false
     }
 
-    /// Returns the payload checksum (internal use)
+    /// Returns the payload checksum
     ///
     /// # Returns
-    /// * `Some(checksum)` - CRC32C checksum for AddBlock or AddTransaction messages
+    /// * `Some(checksum)` - CRC32C checksum of the payload of an AddBlock or AddTransaction
+    ///   message, or of the block that a RequestBlockPart message names
     /// * `None` - Message type doesn't have a checksum or insufficient data
-    pub(crate) fn payload_checksum(&self) -> Option<u32> {
+    pub fn payload_checksum(&self) -> Option<u32> {
         if self.message_type() != MessageType::AddBlock as u8
             && self.message_type() != MessageType::AddTransaction as u8
+            && self.message_type() != MessageType::RequestBlockPart as u8
         {
-            return None; // Only AddBlock and AddTransaction messages have a payload checksum
+            return None; // Only these messages have a payload checksum
         }
         if self.length < 13 {
             return None; // Not enough data for checksum
@@ -1909,70 +1856,6 @@ impl<'a> Iterator for RequestBlockPartIterator<'a> {
     }
 }
 
-/// Mempool data item
-///
-/// Represents a transaction in the mempool by its anchor sequence and checksum.
-#[cfg_attr(feature = "std", derive(Debug))]
-pub struct MempoolItem {
-    pub anchor_sequence: u32,
-    pub transaction_payload_checksum: u32,
-}
-
-/// Iterator over mempool data entries
-///
-/// Each entry is 8 bytes: 4 bytes for anchor sequence + 4 bytes for checksum.
-#[cfg_attr(feature = "std", derive(Debug))]
-pub struct MempoolIterator<'a> {
-    payload: &'a [u8],
-    position: usize,
-    end_position: usize,
-}
-
-impl<'a> MempoolIterator<'a> {
-    /// Creates a new MempoolIterator
-    ///
-    /// # Arguments
-    /// * `payload` - Message payload containing mempool data
-    /// * `start_position` - Byte offset where mempool data starts
-    /// * `end_position` - Byte offset where mempool data ends
-    pub(crate) fn with(payload: &'a [u8], start_position: usize, end_position: usize) -> Self {
-        Self {
-            payload,
-            position: start_position,
-            end_position,
-        }
-    }
-}
-
-impl<'a> Iterator for MempoolIterator<'a> {
-    type Item = MempoolItem;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        // Each item needs 8 bytes: 4 for anchor_sequence + 4 for transaction_payload_checksum
-        if self.position + 8 > self.end_position {
-            return None;
-        }
-
-        // Extract anchor_sequence (u32) from 4 bytes
-        let mut anchor_sequence_bytes = [0u8; 4];
-        anchor_sequence_bytes.copy_from_slice(&self.payload[self.position..self.position + 4]);
-        let anchor_sequence = u32::from_le_bytes(anchor_sequence_bytes);
-
-        // Extract transaction_payload_checksum (u32) from next 4 bytes
-        let mut checksum_bytes = [0u8; 4];
-        checksum_bytes.copy_from_slice(&self.payload[self.position + 4..self.position + 8]);
-        let transaction_payload_checksum = u32::from_le_bytes(checksum_bytes);
-
-        // Advance position to the next item
-        self.position += 8;
-
-        Some(MempoolItem {
-            anchor_sequence,
-            transaction_payload_checksum,
-        })
-    }
-}
-
 #[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
@@ -2046,43 +1929,38 @@ mod tests {
         assert_eq!(m.message_type(), MessageType::RequestNewMempoolItem as u8);
 
         // Fill up to capacity
-        let capacity = (RADIO_PACKET_SIZE - 5) / 8; // items of 8 bytes after 5-byte header
+        let capacity = (RADIO_PACKET_SIZE - 5) / 4; // items of 4 bytes after 5-byte header
+                                                    // The largest request of the blockchain, with `bls-min-sig`
+        assert!(capacity >= 22);
         for i in 0..capacity {
-            m.add_mempool_item(i as u32, (i as u32) ^ 0xDEAD_BEEF)
-                .unwrap();
+            m.add_mempool_item((i as u32) ^ 0xDEAD_BEEF).unwrap();
         }
         // Next add should fail
-        assert!(m.add_mempool_item(999, 999).is_err());
+        assert!(m.add_mempool_item(999).is_err());
 
         // Iterate and verify
-        let items: Vec<(u32, u32)> = m
-            .get_mempool_data_iterator()
-            .unwrap()
-            .map(|it| (it.anchor_sequence, it.transaction_payload_checksum))
-            .collect();
+        let packet = m.get_packet(0).unwrap();
+        let received = RadioMessage::from_single_packet(packet);
+        let items: Vec<u32> = received.mempool_items().unwrap().collect();
         assert_eq!(items.len(), capacity);
-        assert_eq!(items[0], (0, 0xDEAD_BEEF));
+        assert!((0..).zip(&items).all(|(i, item)| *item == i ^ 0xDEAD_BEEF));
     }
 
     #[test]
-    fn add_transaction_get_data_and_reply_logic() {
+    fn a_transaction_carries_its_checksum_and_answers_no_mempool_request() {
         let payload = &[1, 2, 3, 4, 5];
-        let at = RadioMessage::add_transaction_with(7, 1234, 0xABCD_0123, payload).unwrap();
+        let at = RadioMessage::add_transaction_with(7, 1234, payload).unwrap();
         assert_eq!(at.message_type(), MessageType::AddTransaction as u8);
         let (anchor, checksum, data) = at.get_add_transaction_data().unwrap();
         assert_eq!(anchor, 1234);
-        assert_eq!(checksum, 0xABCD_0123);
+        assert_eq!(checksum, super::checksum(payload));
+        assert!(at.check_payload_checksum());
         assert_eq!(data, payload);
+        assert!(at.get_add_block_data().is_none());
 
-        // Case 1: Request mempool without matching item -> is_reply_to == true
-        let mut req1 = RadioMessage::get_mempool_state_with(9);
-        req1.add_mempool_item(1, 2).unwrap();
-        assert!(at.is_reply_to(&req1));
-
-        // Case 2: Request mempool includes matching item -> is_reply_to == false
-        let mut req2 = RadioMessage::get_mempool_state_with(9);
-        req2.add_mempool_item(1234, 0xABCD_0123).unwrap();
-        assert!(!at.is_reply_to(&req2));
+        let mut request = RadioMessage::get_mempool_state_with(9);
+        request.add_mempool_item(1).unwrap();
+        assert!(!at.is_reply_to(&request));
     }
 
     #[test]
@@ -2485,7 +2363,7 @@ mod tests {
         let block = RadioMessage::add_block_with(1, 1, &fits).unwrap();
         assert_eq!(block.payload()[13..], fits);
         assert!(RadioMessage::add_block_with_packet_list(1, 1, &fits, all).is_ok());
-        assert!(RadioMessage::add_transaction_with(1, 1, 0, &fits).is_ok());
+        assert!(RadioMessage::add_transaction_with(1, 1, &fits).is_ok());
 
         let refused = |result: Result<RadioMessage, MessageError>| {
             matches!(result, Err(MessageError::MessageSizeOverflow))
@@ -2494,9 +2372,7 @@ mod tests {
         assert!(refused(RadioMessage::add_block_with_packet_list(
             1, 1, &too_long, all
         )));
-        assert!(refused(RadioMessage::add_transaction_with(
-            1, 1, 0, &too_long
-        )));
+        assert!(refused(RadioMessage::add_transaction_with(1, 1, &too_long)));
     }
 
     #[test]
