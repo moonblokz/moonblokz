@@ -1,9 +1,9 @@
 """Compare finished builds of the simulator, without the probe (Story 12.17).
 
   python3 -I finished.py <scene> <load> <seeds> <base> <name>=<simulator>[,key=value:...] ...
-Load: one, five, round. Base and the settings of a build: as in delays.py, keys B, P, M, S, J, I, N, G, U, O, Z.
+Load: one, five, ten, round. Base and the settings of a build: as in delays.py, keys B, P, M, S, J, I, N, G, U, O, Z.
 With a build of probe.py (`main`: its rules are off unless set) or probe_finished.py also V (ms the application is busy
-with a new block or support), A (s within which the nodes join one after the other) and L (limits, probe.py only); it
+with a new block or support), A (s within which the nodes join one after the other) and L (limits, probe.py only), E (probe_evict.py); it
 then prints the supports received and what each buffer lost per run, by message type (5 part request, 6 block,
 9 support, 15 a question or an answer without a message).
 """
@@ -13,7 +13,8 @@ SCENE, LOAD, SEEDS, BASE = sys.argv[1:5]
 WORK = tempfile.mkdtemp()
 scene = json.load(open(SCENE))
 IDS = [n["node_id"] for n in scene["nodes"]]
-SENDERS = [IDS[i * len(IDS) // 5] for i in range(5)] if LOAD == "five" else IDS[:1]
+N = {"five": 5, "ten": 10}.get(LOAD, 1)
+SENDERS = [IDS[i * len(IDS) // N] for i in range(N)]
 FIRST = 500000 if LOAD == "round" else 1
 FIELDS = {"P": "delay_between_tx_packets", "M": "delay_between_tx_messages", "S": "relay_position_delay", "J": "tx_maximum_random_delay",
           "I": "retry_interval_for_missing_packets", "N": "echo_request_minimal_interval", "G": "echo_gathering_timeout"}
@@ -32,6 +33,7 @@ def run(job):
     out = path + ".out"
     env = dict(os.environ, PROBE_OUT=out, PROBE_VERIFY_MS=s.get("V", "0"), PROBE_JOIN_S=s.get("A", "0"))
     if "L" in s: env["PROBE_LIMITS"] = s["L"]
+    if "E" in s: env["PROBE_EVICT"] = s["E"]
     p = subprocess.Popen([SIM, "--headless", "--port", "0", "--seed", str(seed)], env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     port = p.stdout.readline().strip()
     q = [{"cmd": "load", "scene": path}, {"cmd": "speed", "percent": "max"}, {"cmd": "wait", "seconds": int(s["U"]) + seed * 7 % 60}, {"cmd": "status"}]

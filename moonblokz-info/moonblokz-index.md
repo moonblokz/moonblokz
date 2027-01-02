@@ -117,7 +117,7 @@ This document explains:
 - the design-decision discipline (§0.1): check a proposed implementation choice against the ratified principles, keep specified incremental mechanisms, and prefer event-time information to new stored state,
 - the blockchain capacity caps (const-generics such as `MAX_NODES`) and what they imply for deployment,
 - the crypto constants and bounded-aggregation limits for Schnorr, `bls-min-sig` and `bls-min-pk`, and the per-scheme block sizes,
-- the 264 KB RP2040 RAM/SRAM budget, per-structure costs, and the measured per-scheme profiles (fitted on the node's own build, the blockchain task on Core 0: `MAX_NODES` 1 000 / 1 000 / 500 since Story 11.8, DEC-678; on the RP2040 `bls-min-pk` fits fewer nodes than `bls-min-sig`),
+- the 264 KB RP2040 RAM/SRAM budget, per-structure costs, and the measured per-scheme profiles (fitted on the node's own build, the blockchain task on Core 0: `MAX_NODES` 1 000 with every scheme since Story 12.17, DEC-712; on the RP2040 `bls-min-pk` fits fewer nodes than `bls-min-sig`),
 - the flash and storage geometry constants,
 - the LoRa and airtime physical constraints and the radio memory profiles,
 - and the currently known cross-document discrepancies and gaps, with their impact.
@@ -233,7 +233,7 @@ This document explains:
 - the 12 + 1 internal modules of `moonblokz-blockchain` (`lifecycle`, `blocks`, `chain_heads`, `snake_chain`, `branch_value`, `intake`, `staged_validation`, `reconciliation`, `node_info`, `available_utxo`, `creator`, `approval`, + the `api` surface: `api/mod.rs` and its 14 child modules by FR area, Story 6.18),
 - the const-generic catalog (`MAX_NODES`, `SNAKE_CHAIN_LENGTH_MAX`, `MAX_BLOCKS`, `MAX_BRANCH_COUNT`, etc. with default values),
 - the sized data-structure catalog with bit-level layouts (`BlockEntry` 80 B padded, `ChainHeadEntry` 64 B padded, `NodeInfo` SoA, `ApprovalAccumulator` ~3.7 KB Schnorr) and the computed FR46 deadline registry (DEC-454),
-- the 264 KB SRAM RAM budget, measured per scheme on the node's own build (Story 11.8): `MAX_NODES` 1 000 Schnorr, 1 000 `bls-min-sig`, 500 `bls-min-pk` (DEC-678),
+- the 264 KB SRAM RAM budget, measured per scheme on the node's own build (Story 12.17): `MAX_NODES` 1 000 with every scheme (DEC-712),
 - the FR1–FR69 coverage matrix showing 63 hard-covered FRs, 5 delegated to the `moonblokz-configuration` crate, and 1 MVP-skip (FR52),
 - the `ChainConfigTrait` surface exposed by the `moonblokz-configuration` crate,
 - the BLS deployment-tuning levers and the measured RP2040 profiles per scheme, with the per-scheme blockchain stack (Core 1 until Story 12.1, Core 0's main stack since; DEC-137, DEC-254, DEC-289),

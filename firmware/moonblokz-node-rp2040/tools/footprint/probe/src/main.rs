@@ -89,16 +89,11 @@ impl StorageTrait for Opaque {
     }
 }
 
-/// The scheme's node capacity (DEC-254, DEC-678): the node's `MAX_NODES`
+/// The node capacity of every scheme (DEC-712): the node's `MAX_NODES`
 /// (`src/profile.rs`); keep in step with it. `footprint.py --scheme` checks
 /// that it fits 264 KB and prints the largest count that does
 /// (`budget.max_nodes_fit`).
-#[cfg(feature = "schnorr")]
 const PROFILE_MAX_NODES: usize = 1000;
-#[cfg(feature = "bls-min-sig")]
-const PROFILE_MAX_NODES: usize = 1000;
-#[cfg(feature = "bls-min-pk")]
-const PROFILE_MAX_NODES: usize = 500;
 
 /// The profile's count, or `FOOTPRINT_MAX_NODES` when `footprint.py` sets it.
 #[cfg(feature = "with-chain")]

@@ -89,3 +89,33 @@
     "slot_per_node": 18,
     "max_nodes_fit": 2706
   },
+
+== bls-min-pk with 1 000 nodes (DEC-712)
+  "budget": {
+    "limit": 270336,
+    "total": 237918,
+    "margin": 32418,
+    "radio": {
+      "flash": 383180,
+      "tasks": {
+        "10rx_handler0": 16616,
+        "12tx_scheduler0": 9096,
+        "10lora_radio0": 4880
+      },
+      "core0_peak": 58000,
+      "rows": {
+        "radio-lib memory-config-medium and its wiring (static)": 42072,
+        "Core 1 stack for the radio, beyond CORE1_STACK": 12578,
+        "Core 0 stack, which the radio's build deepens": 0
+      }
+    },
+    "radio_stack_ok": true,
+    "chain_pool": 93112,
+    "pool_overhead": 4624,
+    "task_poll_frame": 3992,
+    "main_stack_available": 104918,
+    "stack_required": 72500,
+    "stack_ok": true,
+    "slot_per_node": 18,
+    "max_nodes_fit": 2706
+  },

@@ -432,7 +432,7 @@ Losses per run:
 | labyrinth | 100 echo messages | 18 echo replies |
 | application busy for 14 s | 79 blocks, 182 requests, 6 915 supports | no block, 96 requests, 7 911 supports |
 
-- **The echo replies** are lost because 100 nodes ask within one minute and no longer within three (DEC-704), not because of the sizes: with the first request drawn as before, none is lost. None is lost either when nodes join one after the other. They are 1.4 % of the echo messages and change no result; a pool of 30 instead of 5 loses none and is no faster.
+- **The echo replies** are lost because 100 nodes ask within one minute and no longer within three (DEC-704), not because of the sizes: with the first request drawn as before, none is lost. None is lost either when nodes join one after the other. They are 1 to 3 % of the echo messages and change no result; a pool of 30 instead of 5 loses none and is no faster.
 - **Supports** are still lost when the application is busy: they have one packet (DEC-701). 12.6 and 12.11 look at it again.
 - **The linked build** has margins of 68 625 / 45 678 / 41 912 B (schnorr / `bls-min-sig` / `bls-min-pk`), before 31 713 / 8 766 / 5 000 (`footprint.txt`). The goals of DEC-678, 50 KB and about 25 KB, are met before the blockchain and the radio are connected. With the radio the node takes 323 528 / 386 612 / 383 132 B of flash; 728 KB are there.
 
@@ -442,13 +442,34 @@ Losses per run:
 |---|---|---|
 | DEC-700, sizes | 23 268 B less for queues and task state | yes, calculated 23 300 |
 | DEC-701, full queues | no packet, relay, request or complete block is lost for lack of room | yes |
-| DEC-701, DEC-702, echo replies | a reply that is pushed out of its full pool has no place to wait. It may take the outgoing place kept for the application, and is lost if that is taken too | **not named**, question 1 |
-| DEC-703, eviction | a request also renews the age by which a full fragment buffer chooses what to drop. So an incomplete message that was asked for outlives a complete one that waits for the application for longer | **not named**, question 2 |
+| DEC-701, DEC-702, echo replies | a reply that is pushed out of its full pool has no place to wait. It may take the outgoing place kept for the application, and is lost if that is taken too | not named, confirmed: DEC-713 |
+| DEC-703, eviction | a request also renews the age by which a full fragment buffer chooses what to drop. So an incomplete message that was asked for outlives a complete one that waits for the application for longer | **not named**, open (below) |
 | DEC-703, order | each message has its own time; forged blocks no longer delay the request for a real one | yes, better than the residual in D4 |
-| DEC-704, first echo request | when all nodes start together, 1.4 % of the echo replies are lost | new, no effect on the result |
+| DEC-704, first echo request | when all nodes start together, 1 to 3 % of the echo messages are lost | new, no effect on the result |
 | DEC-706, block request | a waiting block answers a heard request by its sequence | yes, the text of D5 was corrected: it also claimed that a heard block ends a waiting request |
 | DEC-707, held blocks | a block reported without accepted signatures is still relayed. Whether it is reported at all is up to the application, 12.6 | yes, as before |
 | DEC-711, compiler setting | receive task 16 616 B, limit 17 000 | yes |
+
+### What a full fragment buffer drops
+
+Options. Every rule spares the message that the new packet belongs to.
+- (a) As built: the message with the oldest fragment; a request renews its age.
+- (b) The same, a request does not renew it, as before the story. 240 B more.
+- (c) Incomplete messages first, complete ones last; age as in (a).
+- (d) As (c), and of the incomplete ones the one asked for most often first. No further memory.
+- (e) As (c), with the age of (b). 240 B more.
+
+100 nodes, default delays (`evict.txt`):
+
+| | (a) | (b) | (c) | (d) | (e) |
+|---|---|---|---|---|---|
+| ten blocks at once, 60 seeds: blocks at all nodes, of 600 | 591 | 591 | as (a) | 598 | 591 |
+| the same, the application busy for 180 s per block, 60 seeds | 486 | | | 479 | 506 |
+| complete blocks dropped per run in that case | 44 | | | 12 | 11 |
+| model: a block with a missing packet survives forged packets that come every | 7.8 s | 4.0 s | 7.8 s | 3.7 s | 4.0 s |
+| model: a complete block survives while the application is busy for 180 s | 9.5 s | 9.5 s | 0.2 s | 0.2 s | 0.2 s |
+
+One block and a support round never fill the buffer. The differences in the first two rows are small; those under forged packets are not.
 
 ### Test ledger
 
@@ -475,7 +496,8 @@ Losses per run:
 
 - Story context created 2027-01-01 (create-story); D1 to D12 ratified 2027-01-02.
 - T0 to T9 done 2027-01-02.
-- **Open for the Project Lead before the review (DEC-678, DEC-680):** `MAX_NODES` of `bls-min-pk` (500), question 1 and question 2 above.
+- `MAX_NODES` of `bls-min-pk` is 1 000 (DEC-712): margin 32 418 B. The budget above was measured with 500.
+- **Open for the Project Lead before the review (DEC-680):** what a full fragment buffer drops.
 
 ### File List
 

@@ -914,23 +914,23 @@ pub struct VoteEngine<const MAX_NODES: usize> {
 
 Measured on the node's own build since Story 12.1 (DEC-289, DEC-297), the table after Story 11.8 and the tag of the configuration signature (DEC-321) and the storage repair (DEC-324) with `logging` at the profile of DEC-678 (2026-12-30). Earlier steps: Story 7.5's node seed (DEC-377: the 32-byte seed in the boot path and among the task's by-value arguments, task pool +24 / +16 / +16 B, `Blockchain` −8 / 0 / 0 B, node peaks +56 / +104 / +80 B; before it the margins were 21 032 / 22 228 / 21 014 B), Story 7.4 (Story 7.4's mempool drive removes the stored expiry, DEC-363: −1 024 B static RAM, +2 824 / 2 764 / 2 788 B node flash (its code review included), the peaks unchanged; Story 7.1's 4-byte available-UTXO bitfield, DEC-318, −16 800 B static RAM; after Story 12.2's stack diet the margins were 3 649 / 4 499 / 2 857 B; Story 7.2 adds no static RAM, +692…732 B flash and +8 B to the `bls-min-sig` peak; Story 7.7's late-node hold count adds +1 000 / 264 / 216 B static RAM, +224…304 B flash and −8 / +32 / 0 B to the peaks; Story 7.3's mempool link, DEC-351, counts the measured 24 304 B mempool in the blockchain task pool in place of the 24 883 B reservation line, and adds +4 024 / 12 984 / 5 128 B flash and +40 / +296 / +40 B to the peaks), at each scheme's RP2040 profile (§12.2), in bytes; 264 KB = 270 336 B. The blockchain task runs on Core 0's main stack and the blockchain lives in its task's `TaskStorage`, with the real rp2040 storage. (Stories 6.17–6.7 measured the probe model, with an opaque storage and the blockchain task on Core 1: margins 4 373 / 101 / 21 B at 1 000 / 258 / 211 nodes.)
 
-| Consumer | Schnorr (1 000 nodes) | `bls-min-sig` (1 000) | `bls-min-pk` (500) | Basis |
+| Consumer | Schnorr (1 000 nodes) | `bls-min-sig` (1 000) | `bls-min-pk` (1 000) | Basis |
 |---|---:|---:|---:|---|
-| blockchain task pool (`Blockchain` incl. vote and mempool + by-value arguments) | 91 640 | 90 952 | 83 608 | measured (node ELF) |
+| blockchain task pool (`Blockchain` incl. vote and mempool + by-value arguments) | 91 640 | 90 952 | 93 112 | measured (node ELF) |
 | node statics (USB console, executor pools, channels) | 9 464 | 9 464 | 9 464 | measured (node build) |
 | Core 1 stack (`CORE1_STACK`) | 8 192 | 8 192 | 8 192 | reservation in the node build |
-| Core 0 main stack (blockchain task), required | 37 765 | 61 400 | 72 510 | node-ELF peak × 1.25, §8 |
+| Core 0 main stack (blockchain task), required | 37 765 | 61 400 | 72 500 | node-ELF peak × 1.25, §8 |
 | radio library (memory-config-medium) and its wiring, static | 42 072 | 42 072 | 42 072 | node build that links the radio (Story 12.17) |
 | Core 1 stack for the radio, beyond `CORE1_STACK` | 12 578 | 12 578 | 12 578 | the same build: receive task 16 616 B × 1.25 |
-| **Total** | **201 711** | **224 658** | **228 424** | |
-| **Margin (270 336 − total)** | **68 625** ✅ | **45 678** ✅ | **41 912** ✅ | |
+| **Total** | **201 711** | **224 658** | **237 918** | |
+| **Margin (270 336 − total)** | **68 625** ✅ | **45 678** ✅ | **32 418** ✅ | |
 
 **Radio figures:** measured in a node build that links `memory-config-medium` on Core 1 (Story 12.17, 2027-01-02), with the sizes of DEC-700 and `opt-level = 2` for the radio library (DEC-711). Before it the two rows were 66 624 and 24 938 B.
 
 ### 7.4 Verdict
 
 - **Measured on the node (Story 12.1, DEC-297):** no profile fits its probe-model count once the real storage and the Core 0 task are measured; the profiles are re-fitted to `MAX_NODES` 800 (Schnorr), 240 (`bls-min-sig`) and 95 (`bls-min-pk`), with margins of 779 / 827 / 203 B. Story 12.2's stack diet (DEC-299..302) restored exactly 1 000 / 258 / 211 (DEC-300), with margins of 3 649 / 4 499 / 2 857 B kept as headroom (§12.2).
-- **Chosen from measured values (Story 11.8, DEC-676, DEC-678):** without the key array, and with the linked radio counted, 1 000 / 1 000 / 500 nodes fit with margins of 31 721 / 8 774 / 4 998 B; since Story 12.17 68 625 / 45 678 / 41 912 B.
+- **Chosen from measured values (Story 11.8, DEC-676, DEC-678):** without the key array, and with the linked radio counted, 1 000 / 1 000 / 500 nodes fit with margins of 31 721 / 8 774 / 4 998 B; since Story 12.17 1 000 nodes fit with every scheme, with margins of 68 625 / 45 678 / 32 418 B (DEC-712).
 
 ---
 
@@ -1092,13 +1092,13 @@ Built and measured in Story 6.17 (DEC-254) with the footprint probe (`footprint.
 |---|---:|---:|---:|---:|---:|
 | Schnorr (default) | 1 000 | 37 765 B | 91 640 B | 234 536 B | 68 625 B ✅ |
 | `bls-min-sig` | 1 000 | 61 400 B | 90 952 B | 297 600 B | 45 678 B ✅ |
-| `bls-min-pk` | 500 | 72 510 B | 83 608 B | 294 136 B | 41 912 B ✅ |
+| `bls-min-pk` | 1 000 | 72 500 B | 93 112 B | 294 184 B | 32 418 B ✅ |
 
 The table is the node build with `logging` after Story 12.17 (2027-01-02), the flash without the radio; its counts are chosen (DEC-678), the largest fits are 4 610 / 3 405 / 2 706. Earlier: the probe model fitted 1 000 / 258 / 211 with margins 4 373 / 101 / 21 B. Story 12.1 re-fitted the node's own build to 800 / 240 / 95 (margins 779 / 827 / 203 B, DEC-297); Story 12.2's stack diet restored 1 000 / 258 / 211 exactly (DEC-300), the margins kept as headroom for the mempool link and the radio roots (largest fits 1 072 / 297 / 254). Since Story 7.3 the mempool is measured inside the pool (24 304 B, DEC-351; 23 280 B since Story 7.4, DEC-363), and the largest fits after Story 7.5 were 1 410 / 452 / 527 since Story 7.5 (1 436 / 451 / 524 before its node seed, DEC-377).
 
 Story 9.6's 654 block slots (DEC-560) add 2 600 B of static RAM; its build has margins of 18 204 / 17 788 / 18 104 B (schnorr / `bls-min-sig` / `bls-min-pk`) and largest fits of 1 356 / 414 / 485 nodes, at 185 / 259 / 254 KB of flash. Node flash stays far inside the 728 KB left for code beside the block slots.
 
-**`bls-min-pk` fits fewer nodes than `bls-min-sig` on the RP2040**, 763 against 1 461 since Story 11.8, because of its deeper stack alone. With the key array: the earlier estimates (about 450–500 nodes min-sig, 700–800 min-pk; min-pk about 263 KB at 1 000 nodes) assumed a 24 KB Core 1 for both. Min-pk's hash-to-G2 signing (`process_genesis` 56 552 B) forces the deeper blockchain stack (70 against 57 KiB of Core 1 in the probe model; 72 380 against 57 410 B required on Core 0 since Story 12.2), which outweighs its halved key array: 211 nodes against 258. Min-pk is therefore not the better RP2040 BLS variant, as was expected.
+**`bls-min-pk` fits fewer nodes than `bls-min-sig` on the RP2040**, 2 706 against 3 405 since Story 12.17, because of its deeper stack alone. With the key array: the earlier estimates (about 450–500 nodes min-sig, 700–800 min-pk; min-pk about 263 KB at 1 000 nodes) assumed a 24 KB Core 1 for both. Min-pk's hash-to-G2 signing (`process_genesis` 56 552 B) forces the deeper blockchain stack (70 against 57 KiB of Core 1 in the probe model; 72 380 against 57 410 B required on Core 0 since Story 12.2), which outweighs its halved key array: 211 nodes against 258. Min-pk is therefore not the better RP2040 BLS variant, as was expected.
 
 ### 12.3 Future optimization (NOT MVP)
 
@@ -1162,7 +1162,7 @@ Selected high-impact decisions from the Step 5 + Step 6 + Step 7 iterations:
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| BLS does not fit at the 1000-node default with the ~60 KB radio medium profile and its own Core 1 stack | Medium-High | Resolved by the measured §12.2 profiles (Story 6.17, DEC-254; re-fitted after Stories 6.6 and 6.7): `MAX_NODES` 258 (`bls-min-sig`) and 211 (`bls-min-pk`), margins of 101 B and 21 B; re-fitted by Story 12.1 on the node's own build to 800 / 240 / 95 (DEC-297) and restored by Story 12.2 to 1 000 / 258 / 211 with margins 3 649 / 4 499 / 2 857 B (DEC-300); growth in a counted consumer beyond those margins (for example the mempool, counted at its ~24.3 KB estimate until it is linked) lowers the count. Since Story 11.8 1 000 / 1 000 / 500 with the measured radio (DEC-678), since Story 12.17 with margins of 68 625 / 45 678 / 41 912 B |
+| BLS does not fit at the 1000-node default with the ~60 KB radio medium profile and its own Core 1 stack | Medium-High | Resolved by the measured §12.2 profiles (Story 6.17, DEC-254; re-fitted after Stories 6.6 and 6.7): `MAX_NODES` 258 (`bls-min-sig`) and 211 (`bls-min-pk`), margins of 101 B and 21 B; re-fitted by Story 12.1 on the node's own build to 800 / 240 / 95 (DEC-297) and restored by Story 12.2 to 1 000 / 258 / 211 with margins 3 649 / 4 499 / 2 857 B (DEC-300); growth in a counted consumer beyond those margins (for example the mempool, counted at its ~24.3 KB estimate until it is linked) lowers the count. Since Story 11.8 1 000 / 1 000 / 500 with the measured radio (DEC-678), since Story 12.17 1 000 with every scheme and margins of 68 625 / 45 678 / 32 418 B (DEC-712) |
 | ~~Blockchain still reads the fixed-value chain-config stub, not `moonblokz-configuration`~~ **Resolved:** the blockchain depends on `moonblokz-configuration` and is generic over its `ChainConfigTrait` | — | — |
 | Blockchain-task stack peak grows past its budget (Core 1 32 / 57 / 70 KiB until Story 12.1; Core 0's main stack since, DEC-289) as Epics 6–10 deepen the call graph | Medium | §8: re-measure on material call-graph changes — since Story 12.1 on the node ELF with `footprint.py` (DEC-137, DEC-297) |
 | ~~`MAX_AGGREGATED_SIGNATURES` / `MULTI_SIGNATURE_SIZE` const values not yet ratified~~ **Resolved:** `moonblokz-crypto` fixes `MAX_AGGREGATED_SIGNATURES = 50` for every backend and `MULTI_SIGNATURE_SIZE` at 64 B (Schnorr) / 48 B (`bls-min-sig`) / 96 B (`bls-min-pk`); chain-config `required_support` is refused at acceptance above the backend limit ([Configuration Module Specification](./moonblokz-configuration-specification.md) §6 check 3) | — | — |

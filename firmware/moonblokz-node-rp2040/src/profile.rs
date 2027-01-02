@@ -12,16 +12,10 @@ pub type NodeStorage = MoonblokzStorage<FLASH_SIZE>;
 // The capacity profile per scheme (DEC-254, DEC-678), chosen from measured
 // values: 264 KB hold the blockchain, both stacks and the linked radio, which
 // is built with an optimisation level of its own (DEC-711). With
-// 1 000 nodes a build joins a chain with the default `max_node_count`;
-// `bls-min-pk`, whose stack is the deepest, does not fit that many beside the
-// radio's present buffers. Keep in step with the footprint probe's
+// 1 000 nodes a build of every scheme joins a chain with the default
+// `max_node_count` (DEC-712). Keep in step with the footprint probe's
 // `PROFILE_MAX_NODES`.
-#[cfg(feature = "schnorr")]
 pub const MAX_NODES: usize = 1000;
-#[cfg(feature = "bls-min-sig")]
-pub const MAX_NODES: usize = 1000;
-#[cfg(feature = "bls-min-pk")]
-pub const MAX_NODES: usize = 500;
 /// The window capacity (DEC-551) and the block table (DEC-560): the default
 /// window `W = 504`, and `W + 3·H` at the default `H = 50`, so a rival branch
 /// of `2·H` blocks fits beside the active chain and its horizon. The storage
