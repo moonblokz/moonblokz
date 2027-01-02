@@ -43,3 +43,7 @@ This shows what the tests reach, not that no other path exists.
 The setting `accepted-all` is the program of today. Times to all nodes count only the blocks that reached all.
 
 Limits: that nobody accepts a side block is the extreme case. The request for a whole missing block (FR19), with which a later block repairs a gap, is not simulated. The application needs no time for its checks. Forged blocks were not simulated.
+
+## 4. Which board is this? (D12)
+
+`board/board.rs` and `board/main.patch` are for a throwaway copy of `crates/moonblokz-radio-lib/examples/moonblokz-radio-embedded-test`. At each start the example tries both sets of pins ten times: it resets the chip, reads the LoRa sync word (`1424` after a reset), writes another value and reads it back. A set of pins counts only if both values fit. The example then goes on with the pins it found, so it runs on both kinds of board, whatever their identifier. Not run on a board yet.

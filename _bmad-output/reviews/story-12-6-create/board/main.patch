@@ -1,0 +1,64 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -4,6 +4,8 @@
+ #![no_std]
+ #![no_main]
+ 
++mod board;
++
+ use embassy_futures::select::{select3, Either3};
+ use lora_phy::sx126x::TcxoCtrlVoltage;
+ use rp_usb_console;
+@@ -76,7 +78,7 @@
+ #[embassy_executor::main]
+ async fn main(spawner: Spawner) {
+     let mut send_message_interval = DEFAULT_SEND_MESSAGE_INTERVAL_SECS;
+-    let p = embassy_rp::init(Default::default());
++    let mut p = embassy_rp::init(Default::default());
+     //let _driver = Driver::new(p.USB, Irqs);
+     //  spawner.spawn(logger_task(driver)).unwrap();
+     rp_usb_console::start(
+@@ -121,7 +123,42 @@
+ 
+     let mut radio_device: RadioDevice = RadioDevice::new();
+     //TODO: use some general configuration for the radio, not hardcoded node_id
+-    if own_node_id == 2754 || own_node_id == 6953 {
++    let mut with_module = false;
++    for round in 1..=10 {
++        let module = board::answers(
++            "module",
++            board::Pins {
++                nss: p.PIN_3.reborrow().into(),
++                reset: p.PIN_15.reborrow().into(),
++                busy: p.PIN_2.reborrow().into(),
++                clk: p.PIN_10.reborrow().into(),
++                mosi: p.PIN_11.reborrow().into(),
++                miso: p.PIN_12.reborrow().into(),
++            },
++        )
++        .await;
++        let one_piece = board::answers(
++            "one-piece",
++            board::Pins {
++                nss: p.PIN_13.reborrow().into(),
++                reset: p.PIN_23.reborrow().into(),
++                busy: p.PIN_18.reborrow().into(),
++                clk: p.PIN_14.reborrow().into(),
++                mosi: p.PIN_15.reborrow().into(),
++                miso: p.PIN_24.reborrow().into(),
++            },
++        )
++        .await;
++        log::info!(
++            "BOARD round={} module={} one-piece={}",
++            round,
++            module,
++            one_piece
++        );
++        with_module = module;
++        Timer::after_millis(200).await;
++    }
++    if with_module {
+         //RP2040+Lora module
+         if radio_device
+             .initialize(
