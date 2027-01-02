@@ -544,9 +544,9 @@ const REGISTRY: [ParameterSpec; 33] = [
     spec_of(parameter::ECHO_REQUEST_MINIMAL_INTERVAL, 2, false, 1440),
     spec_of(parameter::ECHO_MESSAGES_TARGET_INTERVAL, 1, false, 100),
     spec_of(parameter::ECHO_GATHERING_TIMEOUT, 1, false, 10),
-    spec_of(parameter::DELAY_BETWEEN_TX_PACKETS, 2, false, 200),
-    spec_of(parameter::DELAY_BETWEEN_TX_MESSAGES, 1, false, 20),
-    spec_of(parameter::RELAY_POSITION_DELAY, 1, false, 10),
+    spec_of(parameter::DELAY_BETWEEN_TX_PACKETS, 2, false, 400),
+    spec_of(parameter::DELAY_BETWEEN_TX_MESSAGES, 1, false, 5),
+    spec_of(parameter::RELAY_POSITION_DELAY, 1, false, 5),
     spec_of(
         parameter::SCORING_MATRIX,
         SCORING_MATRIX_LEN as u8,
@@ -557,7 +557,7 @@ const REGISTRY: [ParameterSpec; 33] = [
         // override would supply.
         u64::from_le_bytes([255, 243, 65, 82, 143, 0, 0, 0]),
     ),
-    spec_of(parameter::RETRY_INTERVAL_FOR_MISSING_PACKETS, 1, false, 60),
+    spec_of(parameter::RETRY_INTERVAL_FOR_MISSING_PACKETS, 1, false, 45),
     spec_of(parameter::TX_MAXIMUM_RANDOM_DELAY, 2, false, 200),
     spec_of(parameter::BLOCK_FILL_THRESHOLD_PERCENT, 1, true, 80),
     spec_of(parameter::ACTIVE_CHAIN_LENGTH, 4, false, 504),

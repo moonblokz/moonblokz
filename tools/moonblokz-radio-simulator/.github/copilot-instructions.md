@@ -94,6 +94,7 @@ JSON with 4 sections:
 **Example scenes** in `scenes/`:
 - `basic.json`: 5 nodes, minimal relay test
 - `labyrinth.json`: 300 nodes, maze topology (demonstrates depth-first propagation)
+- `100_random_nodes_125khz.json`: `100_random_nodes.json` with the radio's default setting: 125 kHz, 3 dB less noise, the default delays of the chain configuration
 - `100_random_nodes_with_wall.json`: Real-world conditions with obstacle
 
 ## Project-Specific Conventions

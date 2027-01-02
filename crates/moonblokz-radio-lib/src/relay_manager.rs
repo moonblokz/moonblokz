@@ -114,6 +114,12 @@ const _: () = assert!(
     "MAX_DIRTY_COUNT exceeds dirty bits capacity"
 );
 
+/// The first echo request comes at a random time within these seconds after the start
+///
+/// A node relays only over links it has measured, so it must not wait for the echo interval of
+/// a static network, which is a day. Random, because nodes start together after a power cut.
+const FIRST_ECHO_REQUEST_WITHIN_SECS: u64 = 60;
+
 /// Maximum dirty count before connection is reset to zero
 ///
 /// Value of 3 allows for 3 missed echo cycles before connection removal,
@@ -266,7 +272,8 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     ///
     /// # Arguments
     ///
-    /// * `echo_request_minimal_interval` - Minimum minutes between echo broadcasts
+    /// * `echo_request_minimal_interval` - Minimum minutes between echo broadcasts, from the
+    ///   second one on
     /// * `echo_messages_target_interval` - Target timeout between echo messages (adaptive)
     /// * `echo_gathering_timeout` - Minutes to collect echo responses
     /// * `wait_position_delay` - Base delay for relay waiting time calculation based on position
@@ -293,10 +300,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             wait_pool: WaitPool::with(wait_position_delay as u64, scoring_matrix, rng.next_u64()),
             echo_responses_wait_pool: [None; ECHO_RESPONSES_WAIT_POOL_SIZE],
             next_echo_request_time: Instant::now()
-                + Duration::from_secs(random_below(
-                    &mut rng,
-                    echo_request_minimal_interval as u64 * 60,
-                )),
+                + Duration::from_secs(random_below(&mut rng, FIRST_ECHO_REQUEST_WITHIN_SECS)),
             echo_gathering_end_time: None,
             echo_request_minimal_interval,
             echo_messages_target_interval,
@@ -1358,6 +1362,29 @@ mod tests {
         let result = rm.process_received_message(&block(9999), 10);
         assert_eq!(rm.index_of(9999), None);
         assert!(matches!(result, RelayResult::AlreadyHaveMessage));
+    }
+
+    #[test]
+    fn only_the_first_echo_request_is_early() {
+        let day = 1440;
+        let (mut first, mut second) = (Vec::new(), Vec::new());
+        for seed in 0..100 {
+            let start = Instant::now();
+            let mut rm: FullManager =
+                RelayManager::with(day, 100, 10, 5, test_scoring_matrix(), OWN_ID, seed);
+            first.push((rm.next_echo_request_time - start).as_secs());
+            rm.next_echo_request_time = Instant::now();
+            assert!(matches!(
+                rm.process_timed_tasks(),
+                RelayResult::SendMessage(_)
+            ));
+            second.push((rm.next_echo_request_time - start).as_secs());
+        }
+        first.sort();
+        second.sort();
+        // Spread over the minute: nodes may start together
+        assert!(first[10] < 15 && first[90] > 45 && first[99] <= 60);
+        assert!(second[10] > 3600 && second[50] > 12 * 3600);
     }
 
     #[test]

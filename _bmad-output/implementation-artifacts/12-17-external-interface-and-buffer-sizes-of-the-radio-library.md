@@ -334,7 +334,7 @@ Checked against the ratified decisions on 2027-01-02.
 - [x] **T1** Stack (AC1). First, a commit of its own: the optimisation level, then `stack_depth.py`, then a linked build. Only if 17 000 B are not reached: D10 (b), with the trace of 20 seeds unchanged
 - [x] **T2** Full queues (AC3)
 - [x] **T3** Missing packets (AC4)
-- [ ] **T3b** Delays and bandwidth (AC10, AC11)
+- [x] **T3b** Delays and bandwidth (AC10, AC11)
 - [ ] **T4** Block request (AC5)
 - [ ] **T5** AR-024 (AC6)
 - [ ] **T6** Sizes (AC2); the simulator can choose the memory configuration

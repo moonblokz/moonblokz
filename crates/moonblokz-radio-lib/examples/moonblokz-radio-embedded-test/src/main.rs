@@ -178,7 +178,7 @@ async fn main(spawner: Spawner) {
     log::info!("Radio device initialized");
     let mut radio_communication_manager = RadioCommunicationManager::new();
     let radio_configuration = RadioConfiguration {
-        delay_between_tx_packets: 200,
+        delay_between_tx_packets: 400,
         delay_between_tx_messages: 5,
         echo_request_minimal_interval: 1,
         echo_messages_target_interval: 100,
@@ -187,7 +187,7 @@ async fn main(spawner: Spawner) {
         scoring_matrix: moonblokz_radio_lib::ScoringMatrix::new_from_encoded(&[
             255u8, 243u8, 65u8, 123u8, 47u8,
         ]),
-        retry_interval_for_missing_packets: 60,
+        retry_interval_for_missing_packets: 45,
         tx_maximum_random_delay: 200,
     };
 

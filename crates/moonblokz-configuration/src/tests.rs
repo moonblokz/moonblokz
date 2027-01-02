@@ -195,11 +195,11 @@ fn empty_override_set_resolves_every_default() {
     assert_eq!(config.echo_request_minimal_interval(), 1440);
     assert_eq!(config.echo_messages_target_interval(), 100);
     assert_eq!(config.echo_gathering_timeout(), 10);
-    assert_eq!(config.delay_between_tx_packets(), 200);
-    assert_eq!(config.delay_between_tx_messages(), 20);
-    assert_eq!(config.relay_position_delay(), 10);
+    assert_eq!(config.delay_between_tx_packets(), 400);
+    assert_eq!(config.delay_between_tx_messages(), 5);
+    assert_eq!(config.relay_position_delay(), 5);
     assert_eq!(config.scoring_matrix(), [255, 243, 65, 82, 143]);
-    assert_eq!(config.retry_interval_for_missing_packets(), 60);
+    assert_eq!(config.retry_interval_for_missing_packets(), 45);
     assert_eq!(config.tx_maximum_random_delay(), 200);
 
     // VM parameters.

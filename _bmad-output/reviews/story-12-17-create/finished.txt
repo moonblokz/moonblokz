@@ -35,3 +35,21 @@ setting                     all   mean  s 50%  s 90%  s all block p. requests  c
 t2-m                    288/300  100.0     46     88    164     2264     22.7     7911      34        1510
 t3-m-60                 298/300  100.0     46     87    119     2282     23.0     8222      34        1510
 t3-m-45                 300/300  100.0     47     86    113     2324     29.8     8699      34        1510
+
+# After T3b (delays of DEC-704), medium with the sizes of main. First the settings of delays.py, then the scene for 125 kHz
+== 100_random_nodes, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+t3b-m                    30/30  100.0     36     72     93      363      2.2      605       1        1293
+t3-m                      0/30    9.3     26      -      -       16      8.7        6       6          52
+main-m                    0/30    9.3     26      -      -       17      8.8        8       6          52
+== 100_random_nodes_125khz, one, base U=1200, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+t3b-m                    30/30  100.0     25     42     60      288      0.2      856       5        1623
+== 100_random_nodes, five, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+t3b-m                   150/150  100.0     80    147    174     2147     62.8     8951       1        1293
+t3-m                      0/150   13.9    135      -      -      123     71.3       96       6          52
+main-m                    0/150   13.8    204      -      -      120     68.8      206       6          52
+== 100_random_nodes_125khz, five, base U=1200, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+t3b-m                   150/150  100.0     74    127    161     1821     49.9    13651       4        1623

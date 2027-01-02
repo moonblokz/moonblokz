@@ -265,6 +265,9 @@ fn random_below(rng: &mut WyRand, limit: u64) -> u64 {
 
 /// Configuration for radio transmission timing and network behavior
 ///
+/// The values below are the defaults of the chain configuration, for spreading factor 7 at
+/// 125 kHz; its specification has the rules for other radio settings.
+///
 /// Controls the delays between packet and message transmissions to manage
 /// radio spectrum usage, avoid interference, and implement network protocols.
 ///
@@ -273,15 +276,15 @@ fn random_below(rng: &mut WyRand, limit: u64) -> u64 {
 /// use moonblokz_radio_lib::{RadioConfiguration, SCORING_MATRIX_DEFAULT, ScoringMatrix};
 ///
 /// let config = RadioConfiguration {
-///     delay_between_tx_packets: 200,      // 200 milliseconds between packets
-///     delay_between_tx_messages: 20,    // 20 seconds between messages
+///     delay_between_tx_packets: 400,      // 400 milliseconds between packets
+///     delay_between_tx_messages: 5,     // 5 seconds between messages
 ///     echo_request_minimal_interval: 1440, // Echo max frequency is every 24 hours (1440 minutes)
 ///     echo_messages_target_interval: 100,   // Target 100 seconds between echo messages by ourselves or neighbors
 ///     echo_gathering_timeout: 10,           // Wait 10 minutes for echo responses
-///     relay_position_delay: 10,             // 10 second delay for relaying by calculated position
+///     relay_position_delay: 5,              // 5 second delay for relaying by calculated position
 ///     scoring_matrix: ScoringMatrix::new_from_encoded(&SCORING_MATRIX_DEFAULT), // The recommended matrix, in compressed form
-///     retry_interval_for_missing_packets: 60, // Retry missing packets after 60 seconds
-///    tx_maximum_random_delay: 200,        // Up to 200ms random delay
+///     retry_interval_for_missing_packets: 45, // Ask for missing packets after 45 seconds
+///     tx_maximum_random_delay: 200,        // Up to 200ms random delay
 /// };
 /// ```
 #[cfg_attr(feature = "std", derive(Debug))]
@@ -300,7 +303,7 @@ pub struct RadioConfiguration {
     ///
     /// Echo requests probe the network to discover neighbors and measure connection quality.
     /// Lower values provide more frequent topology updates but increase network traffic.
-    /// 0 counts as 1.
+    /// 0 counts as 1. The first request comes within a minute after the start.
     pub echo_request_minimal_interval: u16,
 
     /// Target number of seconds between echo messages by ourselves or neighbors
@@ -326,10 +329,10 @@ pub struct RadioConfiguration {
     /// connection quality compared to other nodes in the network.
     pub scoring_matrix: ScoringMatrix,
 
-    /// Interval in seconds to retry requesting missing packets in a multi-packet message
+    /// Seconds after which the missing packets of a message are asked for
     ///
-    /// When packets are lost during transmission, this controls how often to request
-    /// retransmission from the network. 0 counts as 1.
+    /// Counted from its newest packet, then from the last request, at most three times.
+    /// 0 counts as 1.
     pub retry_interval_for_missing_packets: u8,
 
     /// Maximum random delay in milliseconds before each message; 0 for none

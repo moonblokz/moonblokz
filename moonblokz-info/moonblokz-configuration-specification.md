@@ -172,12 +172,23 @@ Every radio parameter is **literal-only by rule** (§10.2, §4.5).
 | 11 | `echo_request_minimal_interval` | u16 | 2 | 1440 | minutes; `0` is refused (check 22, DEC-690) | L |
 | 12 | `echo_messages_target_interval` | u8 | 1 | 100 | seconds | L |
 | 13 | `echo_gathering_timeout` | u8 | 1 | 10 | minutes | L |
-| 14 | `delay_between_tx_packets` | u16 | 2 | 200 | milliseconds | L |
-| 15 | `delay_between_tx_messages` | u8 | 1 | 20 | seconds | L |
-| 16 | `relay_position_delay` | u8 | 1 | 10 | seconds | L |
+| 14 | `delay_between_tx_packets` | u16 | 2 | 400 | milliseconds | L |
+| 15 | `delay_between_tx_messages` | u8 | 1 | 5 | seconds | L |
+| 16 | `relay_position_delay` | u8 | 1 | 5 | seconds | L |
 | 17 | `scoring_matrix` | [u8; 5] | 5 | `[255, 243, 65, 82, 143]` | encoded | L |
-| 18 | `retry_interval_for_missing_packets` | u8 | 1 | 60 | seconds; `0` is refused (check 22, DEC-690) | L |
+| 18 | `retry_interval_for_missing_packets` | u8 | 1 | 45 | seconds; `0` is refused (check 22, DEC-690) | L |
 | 19 | `tx_maximum_random_delay` | u16 | 2 | 200 | milliseconds | L |
+
+**The defaults are for spreading factor 7 at 125 kHz, the default radio setting** (DEC-704, DEC-705). The configuration does not carry the setting, but all nodes of a chain need the same one. A chain with another setting declares its own delays, by these rules:
+
+| ID | Rule | SF7, 125 kHz | SF7, 250 kHz |
+|---:|---|---:|---:|
+| 14 | 1.2 × the airtime of a full packet (215 B: 338 ms at 125 kHz, 169 ms at 250 kHz) | 400 ms | 200 ms |
+| 15 | about the duration of a block (11 packets) | 5 s | 5 s |
+| 16 | 1.1 to 1.4 × the duration of a block | 5 s | 3 s |
+| 18 | about ten times the duration of a block | 45 s | 45 s |
+
+ID 14 counts from handing over a packet, so a value below its airtime leaves no pause. ID 11 holds from the second echo request on: the first one comes at a random time within 60 s after the start, a constant in the radio library, because a node relays only over links it has measured. ID 13 has to give at least 30 neighbours time to answer, ID 15 apart, in its first half. None of these delays ensures a legal limit of airtime (OG-001).
 
 Values are stored and returned in their **native unit** — the unit the parameter is already expressed in throughout the radio code. No normalisation to milliseconds: it would move every default and the radio API for no gain, since the VM works in `u64` internally regardless.
 
