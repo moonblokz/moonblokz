@@ -137,12 +137,26 @@ Written for the recommendations. "Sent" is `send_message`, "reported" is `report
 
 **RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-719.
 
-**D4: A full queue.**
-- (a) The loop waits until there is room, then goes on.
-- (b) One message waits beside the loop, which goes on until a second one has to be sent.
-- (c) The message is dropped.
+**D4: A full queue.** (Rewritten 2027-01-02 after the Project Lead's objection; the first recommendation was (a).)
+- (a) The loop waits until there is room.
+- (b) One message waits beside the loop, which goes on; 2 044 B of static RAM.
+- (c) The message is dropped and counted. The loop never waits for the radio.
 
-**Recommended (a).** The results queue empties at once. The outgoing queue has three places and keeps one for the application (DEC-702), so waiting is rare. Price: while it waits, the node checks no incoming message and misses its deadlines by that time; a place becomes free only when a whole message has gone out, several seconds for a block. T6 counts the waits; (b) is the next step.
+**Recommended (c).** The protocol is built for lost messages: overload is to end in bounded loss (radio concept), and a message dropped here is no different from one lost on the air, which the sender never learns of. With (a) a radio that stops would stop the node for good.
+
+What follows when the node's own message is dropped:
+
+| Message | Then |
+|---|---|
+| parent request | repeated after ID 8 (FR19) |
+| mempool request | repeated after 2 × ID 22 (DEC-617) |
+| transaction sent again (FR13) | other nodes hold it; mempool requests bring it |
+| support | one support fewer in this round; this node does not send it again |
+| created block | the others do not know it; the next rank creates after its grace period, or a later block makes them ask for it |
+| result of a received message | this node does not relay it; neighbours do |
+| blocks #0 and #1 | both fit: the queue is empty at genesis |
+
+It is rare: the queue has three places, and relays leave one to the application (DEC-702), so only a second own message within about 13 s (a block of 11 packets and the pause, computed) is at risk. Price: a created block can be lost although it lies in the storage. If the counters or 12.11 show this, the next step is to remember only its reference and send it in a later round; that costs no message buffer.
 
 **D5: Order when several things are due.** (a) deadline, local command, radio; (b) radio first. **Recommended (a).** Under constant traffic (b) would never create a block. After each message the loop yields once, so that the radio can take it.
 
@@ -208,7 +222,7 @@ Written for the recommendations; T0 adapts them.
 
 **AC2: Loop.**
 1. The loop waits for the deadline, a command and the radio, in this order when several are ready. Each blockchain call gives the next deadline.
-2. A full queue loses nothing: the same message is handed over again.
+2. The loop never waits for the radio. What finds a full queue is dropped, counted by kind and logged.
 3. `after_call` follows each state-changing call, also those from the radio.
 4. A radio that did not start is reported once as an error. The node then goes on without it.
 
@@ -236,7 +250,7 @@ Written for the recommendations; T0 adapts them.
 2. Two nodes: node #0 founds a chain, the other receives both blocks and becomes Ready; a later block arrives and is accepted.
 3. One hour: no reset, no stack overrun (painted stack of both cores).
 
- Recorded: how often and how long the loop waited for room, and the effect of a flash erase on the radio, because it stops Core 1.
+ Recorded: how many messages of each kind were dropped, and the effect of a flash erase on the radio, because it stops Core 1.
 
 **AC10: Knowledge base,** in the same pull request: the places listed in the Dev Notes.
 
@@ -250,7 +264,7 @@ Written for the recommendations; T0 adapts them.
 | 1 | released block: reported, not sent | `send_message` |
 | 1 | Deferred transaction: nothing reported | relayed |
 | 2.1 | deadline and message ready together; constant traffic | radio first |
-| 2.2 | queue full, then room: the same message once | dropped; sent twice |
+| 2.2 | a radio that never empties its queues: deadlines, commands and incoming messages are still served, the counters rise | waiting for room; the drop not counted |
 | 3 | the founder's #0 and #1; an unchecked side block | only the flag read; the flag left out |
 | 3 | two accepted blocks at one sequence | the first one taken without the test |
 | 4.1 | largest request of each scheme; a waiting transaction and a request | 8 B items; the old rule |
@@ -300,7 +314,7 @@ Written for the recommendations; T0 adapts them.
 
 **Moved to 12.19:** deferred work 1010, 1133, 1137, 1147, 1181, the FR40 scan at a reference about `W` deep (E10-1) and the address query over a full window (E10-5), on the bench of 12.5, three schemes.
 
-**From earlier stories.** 12.17: full queues lose nothing that can wait, and one outgoing place is the application's. 12.16: a test has to be seen to fail once. 12.5: figures from the board and from the emulator are not mixed.
+**From earlier stories.** 12.17: inside the radio library full queues lose nothing that can wait, and one outgoing place is the application's. 12.16: a test has to be seen to fail once. 12.5: figures from the board and from the emulator are not mixed.
 
 **Knowledge-base scope.** Operating model: the row "Tick — mempool replenishment" and the rows whose outcome goes to the radio. PRD FR1 (D9), FR14 (D8), FR42 (D7). Architecture §3.1 and the runtime part. Radio algorithm: mempool request, answers, parameters. Radio implementation. System constraints §3.2: the radio rows. Configuration specification §10.2: built. Risk register AR-024: the answer is built.
 
