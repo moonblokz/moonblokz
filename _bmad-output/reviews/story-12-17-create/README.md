@@ -21,6 +21,7 @@ Throwaway: `probe.py` changes a copy of the simulator and the radio library, `me
 | `echo-start.txt` | the first echo request on its own delay: all nodes start together, or join one after the other |
 | `bandwidth.txt` | 125 against 250 kHz, with 3 dB less noise at 125 kHz, in denser and sparser networks (scene copies with a changed noise floor and path loss) |
 | `redraw-2.txt` | as `redraw.txt`, with the delays of D11 at 125 kHz |
+| `finished-t2.txt` | the finished code after each task against `main`, run by `finished.py` without the probe |
 
 The files of the two rows with the default timings above (`-2`, `-3`, `defaults`, `reserve`) began 280 s after the start, in the middle of the first echo messages: a network under load, not the normal case.
 

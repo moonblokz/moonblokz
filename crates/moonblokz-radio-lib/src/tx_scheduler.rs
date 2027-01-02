@@ -35,7 +35,7 @@
 
 use crate::node_scope::in_node;
 use core::cmp::{max, min};
-use core::future::Future;
+use core::future::{poll_fn, Future};
 use embassy_futures::select::{select, Either};
 use embassy_time::{Duration, Instant, Timer};
 use log::log;
@@ -43,7 +43,9 @@ use rand_core::SeedableRng;
 use rand_wyrand::WyRand;
 
 use crate::MAX_NODE_COUNT;
-use crate::{random_below, OutgoingMessageQueueReceiver, RxState, TxPacketQueueSender};
+use crate::{
+    random_below, OutgoingMessageQueueReceiver, OutgoingRoom, RxState, TxPacketQueueSender,
+};
 
 /// Handle RX state updates and update the delay timeout accordingly
 fn calculate_rx_state_delay_timeout(
@@ -103,6 +105,18 @@ impl RxHold {
         }
     }
 
+    /// Waits until the device has room for a packet; takes receive states meanwhile
+    async fn wait_for_room(&mut self, radio_device_sender: &TxPacketQueueSender) {
+        while let Either::Second(rx_state) = select(
+            poll_fn(|cx| radio_device_sender.poll_ready_to_send(cx)),
+            self.rx_state_queue_receiver.receive(),
+        )
+        .await
+        {
+            self.take(rx_state);
+        }
+    }
+
     fn take(&mut self, rx_state: RxState) {
         self.until =
             calculate_rx_state_delay_timeout(rx_state, self.until, self.delay_between_packets);
@@ -127,25 +141,15 @@ async fn send_message_to_radio(
     for i in 0..packet_count {
         // Get the packet to send
         if let Some(packet) = message.get_packet(i) {
-            // Attempt to send the packet to the radio device
-            match radio_device_sender.try_send(packet) {
-                Ok(_) => {
-                    // Successfully sent the packet, update last transmission time
-                    log!(
-                        log::Level::Trace,
-                        "Sent packet to radio device: packet: {}/{}",
-                        i + 1,
-                        packet_count
-                    );
-                }
-                Err(embassy_sync::channel::TrySendError::Full(packet)) => {
-                    log!(
-                        log::Level::Warn,
-                        "TX packet queue full, dropping packet. type: {}",
-                        packet.message_type()
-                    );
-                }
-            }
+            rx_hold.wait_for_room(radio_device_sender).await;
+            // Cannot fail: no other task sends here, so the place is still free
+            let _ = radio_device_sender.try_send(packet);
+            log!(
+                log::Level::Trace,
+                "Sent packet to radio device: packet: {}/{}",
+                i + 1,
+                packet_count
+            );
             let next_packet = Instant::now() + delay_between_packets_duration;
             while !rx_hold.wait(next_packet).await {}
         } else {
@@ -172,6 +176,7 @@ async fn send_message_to_radio(
 ///
 /// # Parameters
 /// * `outgoing_message_queue_receiver` - Receiver for incoming messages to transmit
+/// * `outgoing_room` - Signalled for each message taken out of that queue
 /// * `radio_device_sender` - Sender for forwarding packets to the radio device
 /// * `delay_between_packets` - Minimum delay in milliseconds between individual packets
 /// * `delay_between_messages` - Minimum delay in seconds between message transmissions
@@ -182,6 +187,7 @@ async fn send_message_to_radio(
 #[embassy_executor::task(pool_size = MAX_NODE_COUNT)]
 pub(crate) fn tx_scheduler_task(
     outgoing_message_queue_receiver: OutgoingMessageQueueReceiver,
+    outgoing_room: &'static OutgoingRoom,
     rx_state_queue_receiver: crate::RxStateQueueReceiver,
     radio_device_sender: TxPacketQueueSender,
     delay_between_packets: u16,
@@ -194,6 +200,7 @@ pub(crate) fn tx_scheduler_task(
         own_node_id,
         tx_scheduler(
             outgoing_message_queue_receiver,
+            outgoing_room,
             rx_state_queue_receiver,
             radio_device_sender,
             delay_between_packets,
@@ -206,6 +213,7 @@ pub(crate) fn tx_scheduler_task(
 
 async fn tx_scheduler(
     outgoing_message_queue_receiver: OutgoingMessageQueueReceiver,
+    outgoing_room: &'static OutgoingRoom,
     rx_state_queue_receiver: crate::RxStateQueueReceiver,
     radio_device_sender: TxPacketQueueSender,
     delay_between_packets: u16,
@@ -231,6 +239,7 @@ async fn tx_scheduler(
         .await
         {
             Either::First(message) => {
+                outgoing_room.signal(());
                 // A reply of which no packet exists: nothing to send and nothing to wait for.
                 // (As a guard of the arm this would keep a second copy of the message.)
                 if message.get_packet_count() == 0 {
@@ -309,6 +318,7 @@ mod tests {
         };
         let task = tx_scheduler(
             rig.out.receiver(),
+            leak(crate::OutgoingRoom::new()),
             rig.state.receiver(),
             rig.tx.sender(),
             packet_delay,
@@ -407,5 +417,42 @@ mod tests {
             })
         });
         assert!(elapsed < 3500, "{elapsed} ms");
+    }
+
+    #[test]
+    fn a_device_that_is_behind_loses_no_packet_and_blocks_no_receive_state() {
+        let indices = run(|| {
+            with_scheduler(0, 0, 1, |rig| async move {
+                let block = || RadioMessage::add_block_with(1, 5, &[7; 2000]).unwrap();
+                let packets = block().get_packet_count();
+                let messages = crate::TX_PACKET_QUEUE_SIZE / packets + 1;
+                let send = async {
+                    for _ in 0..messages {
+                        rig.out.send(block()).await;
+                    }
+                };
+                let device = async {
+                    while !rig.tx.is_full() {
+                        Timer::after_millis(5).await;
+                    }
+                    Timer::after_millis(50).await;
+                    // More than the queue of the states holds: the scheduler still takes them
+                    for _ in 0..2 * crate::RX_STATE_QUEUE_SIZE {
+                        rig.state.send(RxState::PacketedRxEnded).await;
+                    }
+                    let mut indices = Vec::new();
+                    for _ in 0..messages * packets {
+                        indices.push(rig.tx.receive().await.packet_index() as usize);
+                    }
+                    (indices, packets)
+                };
+                embassy_futures::join::join(send, device).await.1
+            })
+        });
+        let (indices, packets) = indices;
+        assert!(indices
+            .iter()
+            .enumerate()
+            .all(|(i, index)| *index == i % packets));
     }
 }

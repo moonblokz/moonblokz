@@ -47,8 +47,10 @@ use crate::{
     CONNECTION_MATRIX_SIZE, INCOMING_PACKET_BUFFER_SIZE, LAST_RECEIVED_MESSAGE_BUFFER_SIZE,
     MAX_NODE_COUNT, RADIO_MAX_PACKET_COUNT, WAIT_POOL_SIZE,
 };
-use core::future::Future;
-use embassy_futures::select::{select4, Either4};
+use core::cmp::min;
+use core::future::{poll_fn, Future};
+use core::task::Poll;
+use embassy_futures::select::{select, select4, Either4};
 use embassy_sync::channel::TrySendError;
 use embassy_time::{Duration, Instant, Timer};
 use log::{log, Level};
@@ -58,7 +60,7 @@ use rand_wyrand::WyRand;
 
 use crate::{
     relay_manager::RelayManager, IncomingMessageQueueSender, OutgoingMessageQueueSender,
-    ProcessResultQueueReceiver, RadioMessage, RadioPacket, RxPacketQueueReceiver,
+    OutgoingRoom, ProcessResultQueueReceiver, RadioMessage, RadioPacket, RxPacketQueueReceiver,
     RxStateQueueSender,
 };
 
@@ -69,6 +71,9 @@ struct PacketBufferItem {
 
     /// When it arrived
     arrival_time: Instant,
+
+    /// Link quality it arrived with
+    link_quality: u8,
 
     /// How often the missing parts of its message were requested since it arrived
     requests: u8,
@@ -122,7 +127,7 @@ impl PacketBuffer {
     /// With a full buffer the message with the oldest fragment makes room, but never the one
     /// the new fragment belongs to. There is always another one: a message has fewer packets
     /// than the buffer has slots.
-    fn store(&mut self, packet: RadioPacket) {
+    fn store(&mut self, packet: RadioPacket, link_quality: u8) {
         if self.items.iter().all(Option::is_some) {
             log::trace!("No empty slot found, removing oldest message.");
             let oldest = self
@@ -141,9 +146,57 @@ impl PacketBuffer {
             *slot = Some(PacketBufferItem {
                 packet,
                 arrival_time: Instant::now(),
+                link_quality,
                 requests: 0,
             });
         }
+    }
+
+    /// Whether all fragments of the message that `packet` belongs to are held
+    ///
+    /// None is held twice, and none has an index beyond the packet count.
+    fn is_complete(&self, packet: &RadioPacket) -> bool {
+        self.fragments(packet).count() == packet.total_packet_count() as usize
+    }
+
+    /// The first fragment of a complete message, by its slot
+    fn complete_message(&self) -> Option<usize> {
+        self.items.iter().position(|item| {
+            item.as_ref().is_some_and(|item| {
+                item.packet.packet_index() == 0 && self.is_complete(&item.packet)
+            })
+        })
+    }
+
+    /// Removes the complete message of the fragment at `index` and assembles it
+    ///
+    /// Returns it with the link quality of the packet that came last, whose sender becomes
+    /// that of the message; `None` if the fragments do not fit together.
+    fn take_message(&mut self, index: usize) -> Option<(RadioMessage, u8)> {
+        let packet = self.items[index].as_ref()?.packet.clone();
+        let mut message = RadioMessage::new();
+        let mut fits = true;
+        for index in self.slots_of(&packet).into_iter().flatten() {
+            if let Some(item) = &self.items[index as usize] {
+                fits &= message.add_packet(&item.packet).is_ok();
+            }
+        }
+        let (sender, link_quality) = self
+            .fragments(&packet)
+            .max_by_key(|(_, item)| item.arrival_time)
+            .map(|(_, item)| (item.packet.sender_node_id(), item.link_quality))?;
+        // Only this group: a checksum can be forged, so a complete message is no reason yet to
+        // drop other fragments with its identity
+        self.remove(|p| p.same_fragments(&packet));
+        if !fits {
+            log!(
+                Level::Warn,
+                "The packets of a message do not fit together. Dropping message."
+            );
+            return None;
+        }
+        message.set_sender_node_id(sender);
+        Some((message, link_quality))
     }
 
     /// The slots of a message's fragments by packet index; `None` where one is missing
@@ -158,7 +211,7 @@ impl PacketBuffer {
     }
 
     /// The time of the newest fragment and the number of requests of the message at `index`, if
-    /// it has the type and its newest fragment is at least `interval` old
+    /// it has the type, is incomplete and its newest fragment is at least `interval` old
     ///
     /// The number is the lowest of its fragments. A new fragment starts at 0, so it restarts
     /// the count of its message.
@@ -169,7 +222,8 @@ impl PacketBuffer {
         interval: Duration,
     ) -> Option<(Instant, u8)> {
         let item = self.items[index].as_ref()?;
-        if item.packet.message_type() != message_type as u8 {
+        // A complete one only waits for the application
+        if item.packet.message_type() != message_type as u8 || self.is_complete(&item.packet) {
             return None;
         }
         let (mut newest, mut requests) = (item.arrival_time, item.requests);
@@ -363,6 +417,7 @@ impl LastReceivedMessages {
 ///
 /// * `incoming_message_queue_sender` - Sends assembled messages to application
 /// * `outgoing_message_queue_sender` - Queues messages for relay/transmission
+/// * `outgoing_room` - Signalled when a message left that queue
 /// * `rx_packet_queue_receiver` - Receives packets from radio device
 /// * `rx_state_queue_sender` - Signals RX state to TX scheduler
 /// * `process_result_queue_receiver` - Receives processing results from application
@@ -378,6 +433,7 @@ impl LastReceivedMessages {
 pub(crate) fn rx_handler_task(
     incoming_message_queue_sender: IncomingMessageQueueSender,
     outgoing_message_queue_sender: OutgoingMessageQueueSender,
+    outgoing_room: &'static OutgoingRoom,
     rx_packet_queue_receiver: RxPacketQueueReceiver,
     rx_state_queue_sender: RxStateQueueSender,
     process_result_queue_receiver: ProcessResultQueueReceiver,
@@ -395,6 +451,7 @@ pub(crate) fn rx_handler_task(
         rx_handler(
             incoming_message_queue_sender,
             outgoing_message_queue_sender,
+            outgoing_room,
             rx_packet_queue_receiver,
             rx_state_queue_sender,
             process_result_queue_receiver,
@@ -413,6 +470,7 @@ pub(crate) fn rx_handler_task(
 async fn rx_handler(
     incoming_message_queue_sender: IncomingMessageQueueSender,
     outgoing_message_queue_sender: OutgoingMessageQueueSender,
+    outgoing_room: &'static OutgoingRoom,
     rx_packet_queue_receiver: RxPacketQueueReceiver,
     rx_state_queue_sender: RxStateQueueSender,
     process_result_queue_receiver: ProcessResultQueueReceiver,
@@ -444,11 +502,40 @@ async fn rx_handler(
     let mut next_missing_packet_check = Instant::now() + retry_interval;
     log!(log::Level::Info, "RX handler task started");
     loop {
+        // While the application has no room for it, a complete message stays in the buffer
+        let complete = packet_buffer.complete_message();
+        if let Some(index) = complete.filter(|_| !incoming_message_queue_sender.is_full()) {
+            if let Some((message, link_quality)) = packet_buffer.take_message(index) {
+                log!(Level::Trace, "All packets received for message");
+                process_message(
+                    message,
+                    link_quality,
+                    outgoing_message_queue_sender,
+                    incoming_message_queue_sender,
+                    &mut relay_manager,
+                );
+            }
+            continue;
+        }
+        let room_for_application = poll_fn(|cx| match complete {
+            Some(_) => incoming_message_queue_sender.poll_ready_to_send(cx),
+            None => Poll::Pending,
+        });
+
+        // What is due while the outgoing queue has no room for it waits for the room instead
+        let mut next_task = Instant::MAX;
+        if has_room_for_relay(&outgoing_message_queue_sender) {
+            next_task = relay_manager.calculate_next_timeout();
+        }
+        if !outgoing_message_queue_sender.is_full() {
+            next_task = min(next_task, next_missing_packet_check);
+        }
+
         match select4(
             rx_packet_queue_receiver.receive(),
             process_result_queue_receiver.receive(),
-            Timer::at(relay_manager.calculate_next_timeout()),
-            Timer::at(next_missing_packet_check),
+            Timer::at(next_task),
+            select(room_for_application, outgoing_room.wait()),
         )
         .await
         {
@@ -572,17 +659,19 @@ async fn rx_handler(
                             if let (Some(sequence), Some(payload_checksum)) =
                                 (rx_packet.sequence(), rx_packet.payload_checksum())
                             {
-                                if incoming_message_queue_sender
-                                    .try_send(IncomingMessageItem::CheckIfAlreadyHaveMessage(
-                                        rx_packet.message_type(),
-                                        sequence,
-                                        payload_checksum,
-                                    ))
-                                    .is_err()
+                                // A question must not take the last place for a message
+                                if incoming_message_queue_sender.free_capacity() < 2
+                                    || incoming_message_queue_sender
+                                        .try_send(IncomingMessageItem::CheckIfAlreadyHaveMessage(
+                                            rx_packet.message_type(),
+                                            sequence,
+                                            payload_checksum,
+                                        ))
+                                        .is_err()
                                 {
                                     log!(
-                                        Level::Warn,
-                                        "Failed to send CheckIfAlreadyHaveMessage to incoming_message_queue. The queue is full. Dropping check for message: messagetype: {}, sequence: {}, payload_checksum: {}",
+                                        Level::Debug,
+                                        "No room in incoming_message_queue for CheckIfAlreadyHaveMessage: messagetype: {}, sequence: {}, payload_checksum: {}",
                                         rx_packet.message_type(),
                                         sequence,
                                         payload_checksum);
@@ -591,45 +680,8 @@ async fn rx_handler(
                         }
                     }
 
-                    let last_sender = rx_packet.sender_node_id();
-                    packet_buffer.store(rx_packet.clone());
-
-                    // Check if all packets for this message have been received
-                    let slots = packet_buffer.slots_of(&rx_packet);
-                    if slots[..total_packet_count].iter().all(Option::is_some) {
-                        log!(Level::Trace, "All packets received for message");
-                        let mut radio_message = RadioMessage::new();
-                        let mut assembly_failed = false;
-                        for index in slots.iter().flatten() {
-                            if let Some(item) = &packet_buffer.items[*index as usize] {
-                                if radio_message.add_packet(&item.packet).is_err() {
-                                    log!(
-                                        Level::Warn,
-                                        "Failed to add packet index {} to message. Dropping message.",
-                                        item.packet.packet_index()
-                                    );
-                                    assembly_failed = true;
-                                    break;
-                                }
-                            }
-                        }
-                        // Only this group: a checksum can be forged, so a complete message is no
-                        // reason yet to drop other fragments with its identity
-                        packet_buffer.remove(|packet| packet.same_fragments(&rx_packet));
-                        if assembly_failed {
-                            continue; // Skip processing this malformed message
-                        }
-
-                        radio_message.set_sender_node_id(last_sender);
-
-                        process_message(
-                            radio_message,
-                            received_packet.link_quality,
-                            outgoing_message_queue_sender,
-                            incoming_message_queue_sender,
-                            &mut relay_manager,
-                        );
-                    }
+                    // A message that is complete now is handed over at the start of the loop
+                    packet_buffer.store(rx_packet, received_packet.link_quality);
                 }
             }
             //Handle processing results from embedding application
@@ -673,22 +725,21 @@ async fn rx_handler(
                     relay_manager.process_processing_result(process_result);
                 }
             }
+            // There is room again: what waited for it is looked at anew
+            Either4::Fourth(_) => {}
             Either4::Third(_) => {
-                if let RelayResult::SendMessage(response_message) =
-                    relay_manager.process_timed_tasks()
-                {
-                    let result = outgoing_message_queue_sender.try_send(response_message);
-                    if let Err(result_error) = result {
-                        let TrySendError::Full(failed_message) = result_error;
-                        log!(
-                            Level::Warn,
-                            "Failed to send message to outgoing_message_queue. The queue is full. Dropping message: messagetype: {}, sender_node_id: {}",
-                            failed_message.message_type(),
-                            failed_message.sender_node_id());
-                    };
+                // Checked first: what is taken out of its place here has to go out
+                if has_room_for_relay(&outgoing_message_queue_sender) {
+                    if let RelayResult::SendMessage(message) = relay_manager.process_timed_tasks() {
+                        send_for_relay(&outgoing_message_queue_sender, message);
+                    }
                 }
-            }
-            Either4::Fourth(_) => {
+
+                if Instant::now() < next_missing_packet_check
+                    || outgoing_message_queue_sender.is_full()
+                {
+                    continue;
+                }
                 // Time to check for missing packets
                 log!(Level::Trace, "Checking for missing packets");
                 next_missing_packet_check = Instant::now() + retry_interval;
@@ -740,6 +791,34 @@ async fn rx_handler(
                 }
             }
         }
+    }
+}
+
+/// Whether the outgoing queue takes a relay or an echo message
+///
+/// One place stays free for the application (DEC-702): with many relays waiting a new block of
+/// this node would find none.
+fn has_room_for_relay(outgoing_message_queue_sender: &OutgoingMessageQueueSender) -> bool {
+    outgoing_message_queue_sender.free_capacity() > 1
+}
+
+/// Queues a relay or an echo message
+fn send_for_relay(
+    outgoing_message_queue_sender: &OutgoingMessageQueueSender,
+    message: RadioMessage,
+) {
+    let result = if has_room_for_relay(outgoing_message_queue_sender) {
+        outgoing_message_queue_sender.try_send(message)
+    } else {
+        Err(TrySendError::Full(message))
+    };
+    if let Err(TrySendError::Full(failed_message)) = result {
+        log!(
+            Level::Warn,
+            "No room in outgoing_message_queue. Dropping message: messagetype: {}, sender_node_id: {}",
+            failed_message.message_type(),
+            failed_message.sender_node_id()
+        );
     }
 }
 
@@ -820,15 +899,7 @@ fn process_message(
             // No action needed
         }
         RelayResult::SendMessage(message) => {
-            let result = outgoing_message_queue_sender.try_send(message);
-            if let Err(result_error) = result {
-                let TrySendError::Full(failed_message) = result_error;
-                log!(
-                    Level::Warn,
-                    "Failed to send message to outgoing_message_queue. The queue is full. Dropping message: messagetype: {}, sender_node_id: {}",
-                    failed_message.message_type(),
-                    failed_message.sender_node_id());
-            };
+            send_for_relay(&outgoing_message_queue_sender, message)
         }
         RelayResult::AlreadyHaveMessage => {
             should_process = false;
@@ -992,10 +1063,45 @@ mod tests {
         out: &'static crate::OutgoingMessageQueue,
         state: &'static crate::RxStateQueue,
         results: &'static crate::ProcessResultQueue,
+        room: &'static OutgoingRoom,
+        /// How often the task has run
+        polls: std::rc::Rc<core::cell::Cell<usize>>,
     }
 
     impl Rig {
+        /// Fills the outgoing queue, as the application does
+        fn fill_out(&self) {
+            while self.out.try_send(RadioMessage::echo_with(1, 2, 3)).is_ok() {}
+        }
+
+        /// Fills the incoming queue until `free` places are left
+        fn fill_incoming(&self, free: usize) {
+            while self.incoming.free_capacity() > free {
+                let item = IncomingMessageItem::CheckIfAlreadyHaveMessage(0, 0, 0);
+                assert!(self.incoming.try_send(item).is_ok());
+            }
+        }
+
+        /// Makes node 9 a neighbour, so that there is somebody to relay to
+        async fn meet_neighbour(&self) {
+            self.feed(packet(&RadioMessage::echo_with(9, 1, 40), 0))
+                .await;
+        }
+
+        /// Takes a message out of the outgoing queue, as the TX scheduler does
+        fn take_out(&self) -> Option<RadioMessage> {
+            let message = self.out.try_receive().ok();
+            self.room.signal(());
+            message
+        }
+
         async fn feed(&self, packet: RadioPacket) {
+            self.feed_busy(packet).await;
+            self.take_incoming();
+        }
+
+        /// The same with an application that takes nothing
+        async fn feed_busy(&self, packet: RadioPacket) {
             self.rx
                 .send(ReceivedPacket {
                     packet,
@@ -1008,7 +1114,6 @@ mod tests {
             }
             embassy_futures::yield_now().await;
             while self.state.try_receive().is_ok() {}
-            self.take_incoming();
         }
 
         /// Empties the queue to the application, so that it is never full
@@ -1040,6 +1145,14 @@ mod tests {
         times: [u8; 5],
         test: impl FnOnce(Rig) -> F + Send + 'static,
     ) -> T {
+        with_seed(5, times, test)
+    }
+
+    fn with_seed<T: Send + 'static, F: Future<Output = T>>(
+        seed: u64,
+        times: [u8; 5],
+        test: impl FnOnce(Rig) -> F + Send + 'static,
+    ) -> T {
         run(move || async move {
             let rig = Rig {
                 blocks: Default::default(),
@@ -1049,11 +1162,14 @@ mod tests {
                 out: leak(Channel::new()),
                 state: leak(Channel::new()),
                 results: leak(Channel::new()),
+                room: leak(OutgoingRoom::new()),
+                polls: Default::default(),
             };
             let [minimal, target, gathering, position, retry] = times;
             let task = rx_handler(
                 rig.incoming.sender(),
                 rig.out.sender(),
+                rig.room,
                 rig.rx.receiver(),
                 rig.state.sender(),
                 rig.results.receiver(),
@@ -1064,8 +1180,14 @@ mod tests {
                 scoring(),
                 retry,
                 1,
-                5,
+                seed,
             );
+            let polls = rig.polls.clone();
+            let mut task = core::pin::pin!(task);
+            let task = poll_fn(move |cx| {
+                polls.set(polls.get() + 1);
+                task.as_mut().poll(cx)
+            });
             match embassy_futures::select::select(task, test(rig)).await {
                 embassy_futures::select::Either::First(_) => panic!("the task ended"),
                 embassy_futures::select::Either::Second(result) => result,
@@ -1209,7 +1331,7 @@ mod tests {
     /// The requests for missing parts that wait in the queue
     fn take_requests(rig: &Rig) -> usize {
         let mut requests = 0;
-        while let Ok(message) = rig.out.try_receive() {
+        while let Some(message) = rig.take_out() {
             requests += (message.message_type() == MessageType::RequestBlockPart as u8) as usize;
         }
         requests
@@ -1239,7 +1361,7 @@ mod tests {
     fn only_a_request_that_went_out_counts() {
         let requests = with_task([60, 60, 60, 1, 1], |rig| async move {
             rig.feed(packet(&block(5), 0)).await;
-            while rig.out.try_send(RadioMessage::echo_with(1, 2, 3)).is_ok() {}
+            rig.fill_out();
             // At least one request finds the queue full, whenever the fragment got old enough
             Timer::after_millis(2500).await;
             let mut requests = take_requests(&rig);
@@ -1303,7 +1425,7 @@ mod tests {
     #[test]
     fn a_block_is_given_up_after_three_requests_without_a_new_fragment() {
         let mut buffer = PacketBuffer::new();
-        buffer.store(packet(&block(5), 0));
+        buffer.store(packet(&block(5), 0), 40);
         let request = |buffer: &mut PacketBuffer| match buffer.next_block_to_request(AT_ONCE) {
             Some((index, requests)) => {
                 buffer.count_request(index, requests);
@@ -1313,7 +1435,7 @@ mod tests {
         };
         assert!(request(&mut buffer) && request(&mut buffer));
         // A new fragment restarts the count of its block
-        buffer.store(packet(&block(5), 1));
+        buffer.store(packet(&block(5), 1), 40);
         assert!(request(&mut buffer) && request(&mut buffer) && request(&mut buffer));
         assert_eq!(held(&buffer), 2);
         assert!(!request(&mut buffer));
@@ -1323,7 +1445,7 @@ mod tests {
     #[test]
     fn a_block_with_a_recent_fragment_is_not_requested() {
         let mut buffer = PacketBuffer::new();
-        buffer.store(packet(&block(5), 0));
+        buffer.store(packet(&block(5), 0), 40);
         let day = Duration::from_secs(86_400);
         assert!(buffer.next_block_to_request(day).is_none());
         assert_eq!(held(&buffer), 1);
@@ -1333,8 +1455,8 @@ mod tests {
     fn an_incomplete_transaction_is_given_up_after_as_many_rounds() {
         let transaction = RadioMessage::add_transaction_with(3, 5, 0, &[7; 500]).unwrap();
         let mut buffer = PacketBuffer::new();
-        buffer.store(packet(&transaction, 0));
-        buffer.store(packet(&transaction, 1));
+        buffer.store(packet(&transaction, 0), 40);
+        buffer.store(packet(&transaction, 1), 40);
         for _ in 0..3 {
             buffer.age_transactions(AT_ONCE);
             assert_eq!(held(&buffer), 2);
@@ -1347,16 +1469,16 @@ mod tests {
     #[test]
     fn a_full_buffer_drops_the_oldest_other_message_whole() {
         let mut buffer = PacketBuffer::new();
-        buffer.store(packet(&block(1), 0));
-        buffer.store(packet(&block(2), 0));
+        buffer.store(packet(&block(1), 0), 40);
+        buffer.store(packet(&block(2), 0), 40);
         let mut relayed = packet(&block(2), 1);
         relayed.data[1] = 99; // heard from another relay
-        buffer.store(relayed);
+        buffer.store(relayed, 40);
         for sequence in 3..(INCOMING_PACKET_BUFFER_SIZE as u32) {
-            buffer.store(packet(&block(sequence), 0));
+            buffer.store(packet(&block(sequence), 0), 40);
         }
         assert_eq!(held(&buffer), INCOMING_PACKET_BUFFER_SIZE);
-        buffer.store(packet(&block(1), 1));
+        buffer.store(packet(&block(1), 1), 40);
         assert_eq!(held(&buffer), INCOMING_PACKET_BUFFER_SIZE - 1);
         assert_eq!(buffer.fragments(&packet(&block(1), 0)).count(), 2);
         assert_eq!(buffer.fragments(&packet(&block(2), 0)).count(), 0);
@@ -1448,12 +1570,133 @@ mod tests {
     fn exhausted_blocks_leave_although_newer_ones_keep_coming() {
         let mut buffer = PacketBuffer::new();
         for sequence in 0..8 {
-            buffer.store(packet(&block(sequence), 0));
+            buffer.store(packet(&block(sequence), 0), 40);
             let (index, requests) = buffer.next_block_to_request(AT_ONCE).unwrap();
             buffer.count_request(index, requests.max(2)); // as after the third request
         }
-        buffer.store(packet(&block(100), 0));
+        buffer.store(packet(&block(100), 0), 40);
         assert!(buffer.next_block_to_request(AT_ONCE).is_some());
         assert_eq!(held(&buffer), 1);
+    }
+
+    #[test]
+    fn a_due_relay_waits_for_the_second_free_place() {
+        let (blocks, with_one_place, relayed, polls) =
+            with_task([60, 60, 60, 0, 200], |rig| async move {
+                rig.meet_neighbour().await;
+                rig.fill_out();
+                rig.results
+                    .send(MessageProcessingResult::NewBlockAdded(block(5)))
+                    .await;
+                Timer::after_millis(50).await;
+                let polls = rig.polls.get();
+                Timer::after_millis(300).await;
+                let polls = rig.polls.get() - polls;
+                // Reception goes on meanwhile
+                for index in 0..3 {
+                    rig.feed(packet(&block(6), index)).await;
+                }
+                // The place left now belongs to the application
+                rig.take_out();
+                Timer::after_millis(50).await;
+                let with_one_place = rig.out.len();
+                rig.take_out();
+                Timer::after_millis(50).await;
+                let mut relayed = 0;
+                while let Some(message) = rig.take_out() {
+                    relayed += (message.sequence() == Some(5)) as usize;
+                }
+                (rig.blocks(), with_one_place, relayed, polls)
+            });
+        assert_eq!(blocks, 1);
+        assert_eq!(with_one_place, crate::OUTGOING_MESSAGE_QUEUE_SIZE - 1);
+        assert_eq!(relayed, 1);
+        assert!(polls < 5, "{polls} runs while waiting");
+    }
+
+    #[test]
+    fn a_due_echo_request_waits_for_room() {
+        // A seed with the first echo request after one second
+        let due = |seed: &u64| {
+            let seed = WyRand::seed_from_u64(*seed).next_u64();
+            let manager = RelayManager::<CONNECTION_MATRIX_SIZE, WAIT_POOL_SIZE>::with(
+                1,
+                60,
+                60,
+                1,
+                scoring(),
+                1,
+                seed,
+            );
+            let wait = manager
+                .calculate_next_timeout()
+                .saturating_duration_since(Instant::now());
+            (500..=1000).contains(&wait.as_millis())
+        };
+        let seed = (0..10_000).find(due).unwrap();
+        let (early, late) = with_seed(seed, [1, 60, 60, 1, 200], |rig| async move {
+            rig.fill_out();
+            Timer::after_millis(1500).await;
+            let requests = || {
+                let mut requests = 0;
+                while let Some(message) = rig.take_out() {
+                    requests += (message.message_type() == MessageType::RequestEcho as u8) as usize;
+                }
+                requests
+            };
+            let early = requests();
+            Timer::after_millis(100).await;
+            (early, requests())
+        });
+        assert_eq!((early, late), (0, 1));
+    }
+
+    #[test]
+    fn a_question_leaves_the_last_place_to_a_message() {
+        let (questions, blocks) = with_task(CALM, |rig| async move {
+            rig.fill_incoming(1);
+            rig.feed_busy(packet(&block(5), 0)).await;
+            let free = rig.incoming.free_capacity();
+            rig.feed_busy(packet(&block(5), 1)).await;
+            rig.feed_busy(packet(&block(5), 2)).await;
+            Timer::after_millis(20).await;
+            (1 - free, rig.blocks())
+        });
+        assert_eq!((questions, blocks), (0, 1));
+    }
+
+    #[test]
+    fn a_complete_block_waits_for_the_application_and_is_handed_over_once() {
+        let (while_full, requests, blocks, polls) =
+            with_task([60, 60, 60, 1, 1], |rig| async move {
+                rig.fill_incoming(0);
+                for index in [0, 1, 2, 2, 0] {
+                    rig.feed_busy(packet(&block(5), index)).await;
+                }
+                let polls = rig.polls.get();
+                Timer::after_millis(2500).await;
+                let polls = rig.polls.get() - polls;
+                let requests = rig.out.len(); // taking them out would wake the task too
+                let while_full = rig.blocks();
+                Timer::after_millis(50).await;
+                (while_full, requests, rig.blocks(), polls)
+            });
+        assert_eq!((while_full, requests, blocks), (0, 0, 1));
+        assert!(polls < 10, "{polls} runs while waiting");
+    }
+
+    #[test]
+    fn a_message_has_the_sender_and_link_quality_of_its_last_packet() {
+        let mut buffer = PacketBuffer::new();
+        for (index, quality) in [(2, 10), (0, 20), (1, 30)] {
+            let mut packet = packet(&block(5), index);
+            packet.data[1] = quality; // heard from another relay each time
+            buffer.store(packet, quality);
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        let index = buffer.complete_message().unwrap();
+        let (message, quality) = buffer.take_message(index).unwrap();
+        assert_eq!((message.sender_node_id() as u8, quality), (30, 30));
+        assert_eq!(held(&buffer), 0);
     }
 }

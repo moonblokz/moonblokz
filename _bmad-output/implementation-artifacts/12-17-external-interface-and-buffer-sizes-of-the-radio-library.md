@@ -331,8 +331,8 @@ Checked against the ratified decisions on 2027-01-02.
 ## Tasks / Subtasks
 
 - [x] **T0** Ratification of D1 to D12, rows in the decision register; criteria adapted; O-015, DEC-530 and the two places of the blockchain architecture that expect a getter of the radio library (crate list, §13 task 7) follow DEC-710
-- [ ] **T1** Stack (AC1). First, a commit of its own: the optimisation level, then `stack_depth.py`, then a linked build. Only if 17 000 B are not reached: D10 (b), with the trace of 20 seeds unchanged
-- [ ] **T2** Full queues (AC3)
+- [x] **T1** Stack (AC1). First, a commit of its own: the optimisation level, then `stack_depth.py`, then a linked build. Only if 17 000 B are not reached: D10 (b), with the trace of 20 seeds unchanged
+- [x] **T2** Full queues (AC3)
 - [ ] **T3** Missing packets (AC4)
 - [ ] **T3b** Delays and bandwidth (AC10, AC11)
 - [ ] **T4** Block request (AC5)

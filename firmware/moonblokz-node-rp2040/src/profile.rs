@@ -10,8 +10,8 @@ pub const FLASH_SIZE: usize = 2048 * 1024;
 pub type NodeStorage = MoonblokzStorage<FLASH_SIZE>;
 
 // The capacity profile per scheme (DEC-254, DEC-678), chosen from measured
-// values: 264 KB hold the blockchain, both stacks and the linked radio, once
-// Story 12.17 has corrected the stack of the radio's receive task. With
+// values: 264 KB hold the blockchain, both stacks and the linked radio, which
+// is built with an optimisation level of its own (DEC-711). With
 // 1 000 nodes a build joins a chain with the default `max_node_count`;
 // `bls-min-pk`, whose stack is the deepest, does not fit that many beside the
 // radio's present buffers. Keep in step with the footprint probe's

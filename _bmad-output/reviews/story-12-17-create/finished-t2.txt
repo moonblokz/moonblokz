@@ -1,0 +1,25 @@
+# Finished code after T2 (full queues) against main 4208f6b; l, m: memory-config-large, medium with the sizes of main
+== 100_random_nodes, one, base , 40 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main-l                   40/40  100.0     14     31    101      388      2.1      781      33        1510
+main-m                   40/40  100.0     16     31     95      404      1.7      892      35        1509
+t2-l                     40/40  100.0     14     31    101      388      2.1      781      33        1510
+t2-m                     40/40  100.0     17     31     97      411      1.8      909      35        1513
+== 100_random_nodes, one, base P=200:M=20:S=10:J=200:I=60:N=1440:G=10, 40 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main-l                    0/40    7.0      -      -      -       11      7.9        3       6          11
+main-m                    0/40    7.0      -      -      -       11      7.9        3       6          11
+t2-l                      0/40    7.0      -      -      -       11      7.9        3       6          11
+t2-m                      0/40    7.0      -      -      -       11      7.9        3       6          11
+== 100_random_nodes, five, base , 40 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main-l                  200/200  100.0     43     81    149     2214     20.5     7603      31        1510
+main-m                  190/200   99.9     44     82    151     2267     22.5     8057      32        1509
+t2-l                    200/200  100.0     43     81    149     2214     20.5     7603      31        1510
+t2-m                    194/200  100.0     45     86    159     2275     23.1     8025      33        1513
+== 100_random_nodes, five, base P=200:M=20:S=10:J=200:I=60:N=1440:G=10, 40 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main-l                    0/200   10.1      -      -      -       58     64.7      114       6          11
+main-m                    0/200   10.1      -      -      -       58     64.7      114       6          11
+t2-l                      0/200   10.1      -      -      -       58     64.7      114       6          11
+t2-m                      0/200   10.1      -      -      -       58     64.7      114       6          11
