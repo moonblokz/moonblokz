@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D3 are ratified (DEC-699 to DEC-701), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D4 to D12 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-702, O-065.
+> D1 to D4, D11 and D12 are ratified (DEC-699 to DEC-705), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D5 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-706, O-065.
 
 ## Story
 
@@ -147,7 +147,7 @@ That scene waits 5 s between messages and 1 s per relay position; the defaults (
 
 In the last row a block reaches 99 nodes on average instead of 78. Supports have one packet and never lie among the fragments: they are still lost when the queue is full (about 6 600 copies per run in that row). Price: a waiting block holds up to 11 of the 30 places.
 
-**Addition to D3, waits for the Project Lead: one outgoing place stays free for the application.** Relays and echo messages are taken out only while two places are free. Found on 2027-01-02 with the default timings, while the echo messages of the start were still being sent (`defaults.txt`, `reserve.txt`): as ratified, waiting messages fill every place at once, and a new block of the application finds none. Of five blocks at once about a third never left its sender (64.5 nodes reached on average, 99.8 with today's medium). With the free place it is 99.7, and in the support round of the faster scene 97 % of the supports arrive instead of 92 %. Price: more relays are pushed out of the wait pool (61 instead of 16 supports per run in the round with the defaults). The delays of D11 shorten that phase; the rule is still needed whenever more waits than the radio can send.
+**Addition to D3: one outgoing place stays free for the application. RATIFIED** — Project Lead, 2027-01-02 → DEC-702. Relays and echo messages are taken out only while two places are free. Found on 2027-01-02 with the default timings, while the echo messages of the start were still being sent (`defaults.txt`, `reserve.txt`): as ratified, waiting messages fill every place at once, and a new block of the application finds none. Of five blocks at once about a third never left its sender (64.5 nodes reached on average, 99.8 with today's medium). With the free place it is 99.7, and in the support round of the faster scene 97 % of the supports arrive instead of 92 %. Price: more relays are pushed out of the wait pool (61 instead of 16 supports per run in the round with the defaults). The delays of D11 shorten that phase; the rule is still needed whenever more waits than the radio can send.
 
 **D4: Missing packets.**
 - (a) As today, 60 to 120 s.
@@ -155,7 +155,7 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 - (c) The same rule, the default stays 60 s.
 - (d) The same rule, default 45 s.
 
-**Recommended (d), together with D11.** With the delays of D11, 40 seeds (`delays-combined.txt`; five blocks at once):
+**RATIFIED (d)** — Project Lead, 2027-01-02 → DEC-703, together with D11. With the delays of D11, 40 seeds (`delays-combined.txt`; five blocks at once):
 
 | | 250 kHz: all of 200, s to all, part requests | 125 kHz: the same |
 |---|---|---|
@@ -245,7 +245,7 @@ The proposal for 125 kHz against today's delays, both with the links known (`del
 - (b) The defaults of the column for 125 kHz; the rules in the configuration specification for other settings. They also work at 250 kHz, only slower.
 - (c) The defaults of the column for 250 kHz.
 
-**Recommended (b).** Price: more collisions, because more is sent in less time: for one block 1.3 times (125 kHz) and 2.1 times (250 kHz) as many, in a support round 3.3 and 3.7 times. Not covered: the legal limit of airtime (duty cycle, OG-001). A pause between messages does not ensure it; that needs a budget per hour (13.3). The simulator does not know the 350 ms of the board or other radio networks; two boards are in 12.12.
+**RATIFIED (b)**, with the first echo request on its own delay — Project Lead, 2027-01-02 → DEC-704. Price: more collisions, because more is sent in less time: for one block 1.3 times (125 kHz) and 2.1 times (250 kHz) as many, in a support round 3.3 and 3.7 times. Not covered: the legal limit of airtime (duty cycle, OG-001). A pause between messages does not ensure it; that needs a budget per hour (13.3). The simulator does not know the 350 ms of the board or other radio networks; two boards are in 12.12.
 
 **D12: The default bandwidth.** Asked by the Project Lead, 2027-01-02. The example for the board uses SF7 at 125 kHz, the simulator's scenes SF7 at 250 kHz; nothing names a default.
 
@@ -264,7 +264,7 @@ Support round: 149 against 135 s in the scene as it is; at 1.5 times the distanc
 - (a) **125 kHz.**
 - (b) 250 kHz.
 
-**Recommended (a).** In a dense network both are equally fast, because 125 kHz needs fewer hops; in a sparse one 125 kHz still works where 250 kHz falls apart. Price: more airtime. The blocks of a support round cost a node 1.4 s on average against 0.9 s, supports not counted. Where the legal limit of airtime turns out to be the bottleneck (13.3), a dense network can change to 250 kHz with the column for it in D11. All nodes of a network need the same bandwidth. The measurements at 125 kHz in D4 and D11 were made without the 3 dB, so they show 125 kHz worse than it is. The band and its rules are open (OG-001): in the USA a single fixed channel of 125 or 250 kHz does not meet the 500 kHz that 47 CFR 15.247 asks of digital modulation, so this choice does not settle that.
+**RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-705. In a dense network both are equally fast, because 125 kHz needs fewer hops; in a sparse one 125 kHz still works where 250 kHz falls apart. Price: more airtime. The blocks of a support round cost a node 1.4 s on average against 0.9 s, supports not counted. Where the legal limit of airtime turns out to be the bottleneck (13.3), a dense network can change to 250 kHz with the column for it in D11. All nodes of a network need the same bandwidth. The measurements at 125 kHz in D4 and D11 were made without the 3 dB, so they show 125 kHz worse than it is. The band and its rules are open (OG-001): in the USA a single fixed channel of 125 or 250 kHz does not meet the 500 kHz that 47 CFR 15.247 asks of digital modulation, so this choice does not settle that.
 
 **Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average. None of the three was measured on its own.
 
