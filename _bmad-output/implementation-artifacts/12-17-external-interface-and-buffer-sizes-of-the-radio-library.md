@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D7, D11 and D12 are ratified (DEC-699 to DEC-708), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D8 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-709, O-065.
+> D1 to D8, D11 and D12 are ratified (DEC-699 to DEC-709), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D9 and D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-710, O-065.
 
 ## Story
 
@@ -183,7 +183,7 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 
 **D7: Cache and question for transactions of several packets (DEC-686).** (a) blocks only, as today; (b) transactions too. **RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-708. (b) saves no airtime beyond the wait pool and brings them the identity of AR-024.
 
-**D8: A heard copy moves a waiting relay (1282).** (a) always, as today; (b) only if it reached a further node. **Recommended (a).** With the delays of D11 at 125 kHz (`redraw-2.txt`) both are equally fast: one block 92 against 91 s to all, five blocks 175 against 180 s, support round 191 against 199 s, labyrinth 355 against 356 s. (b) sends 3 to 7 % more block packets and has 4 to 25 % more collisions. With the delays of the scenes (b) was also slower in the labyrinth (217.8 against 193.4 s, 23 % more block packets; `redraw.txt`).
+**D8: A heard copy moves a waiting relay (1282).** (a) always, as today; (b) only if it reached a further node. **RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-709. With the delays of D11 at 125 kHz (`redraw-2.txt`) both are equally fast: one block 92 against 91 s to all, five blocks 175 against 180 s, support round 191 against 199 s, labyrinth 355 against 356 s. (b) sends 3 to 7 % more block packets and has 4 to 25 % more collisions. With the delays of the scenes (b) was also slower in the labyrinth (217.8 against 193.4 s, 23 % more block packets; `redraw.txt`).
 
 **D9: How Story 12.8 reads the matrix.** The matrix belongs to the receive task on Core 1.
 - (a) Shared memory behind a lock.
