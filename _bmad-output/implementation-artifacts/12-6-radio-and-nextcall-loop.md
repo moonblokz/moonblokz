@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 and D2 are ratified. D3 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-719, O-065.
+> D1 to D3 are ratified. D4 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-720, O-065.
 
 ## Story
 
@@ -127,13 +127,15 @@ Written for the recommendations. "Sent" is `send_message`, "reported" is `report
 - (b) This story waits for a second board.
 - (c) Two boards here. The Project Lead has a second one.
 
-**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-718. Both boards may be erased. First the radio example alone, then two nodes.
+**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-718. Both boards may be erased; both are of the kind with a LoRa module. The Project Lead also has the one-piece kind, so the firmware needs both (D12). First the radio example alone, then two nodes.
 
 **D3: How the runtime reaches the radio.**
 - (a) It depends on `moonblokz-radio-lib` and takes `&RadioCommunicationManager`. The board or the simulator chooses the device.
 - (b) A trait of its own, implemented by each board.
 
 **Recommended (a).** One mapping for board and simulator, no further layer. Price: who uses the runtime has to choose a radio device; `check.sh` is adapted.
+
+**RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-719.
 
 **D4: A full queue.**
 - (a) The loop waits until there is room, then goes on.
@@ -260,7 +262,7 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D3 to D12, rows in the decision register; criteria adapted (D1 and D2 are done: DEC-717, DEC-718, Story 12.19 and the new owners in `deferred-work.md`)
+- [ ] **T0** Ratification of D4 to D12, rows in the decision register; criteria adapted (D1 to D3 are done: DEC-717 to DEC-719, Story 12.19 and the new owners in `deferred-work.md`)
 - [ ] **T1** Radio library (AC4): request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
@@ -284,7 +286,7 @@ Written for the recommendations; T0 adapts them.
 - **The CRC32C of a transaction** covers its payload. A receiver drops a message whose value is wrong, without a sign at the sender.
 - **`receive_message` in a `select`** is dropped and created again in each round. No message may be lost by this; a test shows it.
 - **The sink is called inside a blockchain call.** It may only publish, never wait. `discard_tentative` (`moonblokz-configuration/src/lib.rs`) does not call it today, so the radio would keep the values of a configuration the node has dropped.
-- **The test board** (2754) has transmitted the radio example of 12.16, which is older than 12.17; the packet format has changed since. Both boards get the same build.
+- **The test board** (2754) has transmitted the radio example of 12.16, which is older than 12.17; the packet format has changed since. Both boards get the same build. The example takes the pins of the module only for the identifiers 2754 and 6953; if the second board has another one, it has to be added first.
 
 **Rules that apply here**
 - `#![forbid(unsafe_code)]` in runtime and radio library, no heap. Start cargo in the folder of the crate.
@@ -309,7 +311,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719
 
 ## Dev Agent Record
 
