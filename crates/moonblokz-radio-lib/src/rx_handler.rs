@@ -69,13 +69,13 @@ struct PacketBufferItem {
     /// The fragment as received
     packet: RadioPacket,
 
-    /// When it arrived
-    arrival_time: Instant,
+    /// When it arrived, or when its message was last asked for
+    since: Instant,
 
     /// Link quality it arrived with
     link_quality: u8,
 
-    /// How often the missing parts of its message were requested since it arrived
+    /// How often the missing parts of its message were asked for since it arrived
     requests: u8,
 }
 
@@ -136,7 +136,7 @@ impl PacketBuffer {
                 .enumerate()
                 .filter_map(|(i, item)| item.as_ref().map(|item| (i, item)))
                 .filter(|(_, item)| !item.packet.same_fragments(&packet))
-                .min_by_key(|(_, item)| item.arrival_time)
+                .min_by_key(|(_, item)| item.since)
                 .map(|(i, _)| i);
             if let Some(index) = oldest {
                 self.remove_message_at(index);
@@ -145,7 +145,7 @@ impl PacketBuffer {
         if let Some(slot) = self.items.iter_mut().find(|slot| slot.is_none()) {
             *slot = Some(PacketBufferItem {
                 packet,
-                arrival_time: Instant::now(),
+                since: Instant::now(),
                 link_quality,
                 requests: 0,
             });
@@ -183,7 +183,7 @@ impl PacketBuffer {
         }
         let (sender, link_quality) = self
             .fragments(&packet)
-            .max_by_key(|(_, item)| item.arrival_time)
+            .max_by_key(|(_, item)| item.since)
             .map(|(_, item)| (item.packet.sender_node_id(), item.link_quality))?;
         // Only this group: a checksum can be forged, so a complete message is no reason yet to
         // drop other fragments with its identity
@@ -210,89 +210,70 @@ impl PacketBuffer {
         slots
     }
 
-    /// The time of the newest fragment and the number of requests of the message at `index`, if
-    /// it has the type, is incomplete and its newest fragment is at least `interval` old
+    /// The incomplete message that is due first, by one of its fragments, and when
     ///
-    /// The number is the lowest of its fragments. A new fragment starts at 0, so it restarts
-    /// the count of its message.
-    fn overdue(
-        &self,
-        index: usize,
-        message_type: MessageType,
-        interval: Duration,
-    ) -> Option<(Instant, u8)> {
-        let item = self.items[index].as_ref()?;
-        // A complete one only waits for the application
-        if item.packet.message_type() != message_type as u8 || self.is_complete(&item.packet) {
+    /// It is due once neither a fragment came nor was asked for during `interval`. A complete
+    /// message only waits for the application.
+    fn next_incomplete(&self, interval: Duration) -> Option<(Instant, usize)> {
+        self.items
+            .iter()
+            .enumerate()
+            .filter_map(|(index, item)| {
+                let packet = &item.as_ref()?.packet;
+                let since = self.fragments(packet).map(|(_, item)| item.since).max()?;
+                (!self.is_complete(packet)).then_some((since + interval, index))
+            })
+            .min_by_key(|&(due, _)| due)
+    }
+
+    /// The next round for the incomplete message of the fragment at `index`: a request for the
+    /// missing parts of a block, or nothing and its end after the last one
+    ///
+    /// A new fragment starts at no requests, so it restarts the count of its message. There is
+    /// no request for the parts of a transaction, but it ages in the same way; without that its
+    /// fragments would stay until the buffer is full.
+    fn next_round(&mut self, index: usize, own_node_id: u32) -> Option<RadioMessage> {
+        let packet = self.items[index].as_ref()?.packet.clone();
+        let requests = self
+            .fragments(&packet)
+            .map(|(_, item)| item.requests)
+            .min()?;
+        if requests >= MAX_REQUESTS_FOR_MISSING_PACKETS {
+            log!(Level::Debug, "Giving up an incomplete message");
+            self.remove(|p| p.same_fragments(&packet));
             return None;
         }
-        let (mut newest, mut requests) = (item.arrival_time, item.requests);
-        for (_, other) in self.fragments(&item.packet) {
-            newest = newest.max(other.arrival_time);
-            requests = requests.min(other.requests);
-        }
-        (Instant::now().saturating_duration_since(newest) >= interval).then_some((newest, requests))
-    }
-
-    /// Gives up the overdue messages of a type that had their last request
-    ///
-    /// All of them at once: the order of requests puts them last, so newer messages would keep
-    /// them in the buffer.
-    fn give_up_exhausted(&mut self, message_type: MessageType, interval: Duration) {
-        for index in 0..INCOMING_PACKET_BUFFER_SIZE {
-            if let Some((_, MAX_REQUESTS_FOR_MISSING_PACKETS..)) =
-                self.overdue(index, message_type, interval)
-            {
-                log!(Level::Debug, "Giving up an incomplete message");
-                self.remove_message_at(index);
+        for item in self.items.iter_mut().flatten() {
+            if item.packet.same_fragments(&packet) {
+                item.since = Instant::now();
+                item.requests = requests + 1;
             }
         }
-    }
-
-    /// Counts one more request for the message of the fragment at `index`
-    fn count_request(&mut self, index: usize, requests: u8) {
-        if let Some(item) = &self.items[index] {
-            let packet = item.packet.clone();
-            for item in self.items.iter_mut().flatten() {
-                if item.packet.same_fragments(&packet) {
-                    item.requests = requests + 1;
-                }
-            }
+        if packet.message_type() != MessageType::AddBlock as u8 {
+            return None;
         }
-    }
 
-    /// Counts a round for each overdue incomplete transaction, and gives up after the last one
-    ///
-    /// There is no request for the parts of a transaction; without this its fragments would
-    /// stay until the buffer is full.
-    fn age_transactions(&mut self, interval: Duration) {
-        self.give_up_exhausted(MessageType::AddTransaction, interval);
-        for index in 0..INCOMING_PACKET_BUFFER_SIZE {
-            let Some((_, requests)) = self.overdue(index, MessageType::AddTransaction, interval)
-            else {
-                continue;
-            };
-            // Once per message, at its first fragment
-            let first = self.items[index]
-                .as_ref()
-                .and_then(|item| self.fragments(&item.packet).next());
-            if first.is_some_and(|(i, _)| i == index) {
-                self.count_request(index, requests);
-            }
+        let (sequence, payload_checksum) = (packet.sequence()?, packet.payload_checksum()?);
+        let mut request =
+            RadioMessage::request_block_part_with(own_node_id, sequence, payload_checksum);
+        let slots = self.slots_of(&packet);
+        let missing = slots
+            .iter()
+            .take(packet.total_packet_count() as usize)
+            .enumerate()
+            .filter(|(_, slot)| slot.is_none());
+        for (i, _) in missing {
+            log!(
+                Level::Debug,
+                "Requesting missing packet index {} for sequence {}, payload_checksum {}",
+                i,
+                sequence,
+                payload_checksum
+            );
+            // RADIO_MAX_PACKET_COUNT indices always fit into the packet
+            let _ = request.add_packet_index_to_request_block_part(i as u8);
         }
-    }
-
-    /// The incomplete block whose missing parts are to be requested next, by one of its
-    /// fragments, with its number of requests: the one requested least often
-    fn next_block_to_request(&mut self, interval: Duration) -> Option<(usize, u8)> {
-        self.give_up_exhausted(MessageType::AddBlock, interval);
-        (0..INCOMING_PACKET_BUFFER_SIZE)
-            .filter_map(|index| {
-                let (newest, requests) = self.overdue(index, MessageType::AddBlock, interval)?;
-                Some((index, requests, newest))
-            })
-            .min_by_key(|&(_, requests, newest)| (requests, newest))
-            .map(|(index, requests, _)| (index, requests))
+        Some(request)
     }
 }
 
@@ -499,7 +480,6 @@ async fn rx_handler(
 
     // Without a minimum this task would never rest
     let retry_interval = Duration::from_secs(retry_interval_for_missing_packets.max(1) as u64);
-    let mut next_missing_packet_check = Instant::now() + retry_interval;
     log!(log::Level::Info, "RX handler task started");
     loop {
         // While the application has no room for it, a complete message stays in the buffer
@@ -524,11 +504,11 @@ async fn rx_handler(
 
         // What is due while the outgoing queue has no room for it waits for the room instead
         let mut next_task = Instant::MAX;
-        if has_room_for_relay(&outgoing_message_queue_sender) {
+        if has_room(&outgoing_message_queue_sender) {
             next_task = relay_manager.calculate_next_timeout();
-        }
-        if !outgoing_message_queue_sender.is_full() {
-            next_task = min(next_task, next_missing_packet_check);
+            if let Some((due, _)) = packet_buffer.next_incomplete(retry_interval) {
+                next_task = min(next_task, due);
+            }
         }
 
         match select4(
@@ -729,85 +709,36 @@ async fn rx_handler(
             Either4::Fourth(_) => {}
             Either4::Third(_) => {
                 // Checked first: what is taken out of its place here has to go out
-                if has_room_for_relay(&outgoing_message_queue_sender) {
-                    if let RelayResult::SendMessage(message) = relay_manager.process_timed_tasks() {
-                        send_for_relay(&outgoing_message_queue_sender, message);
+                if !has_room(&outgoing_message_queue_sender) {
+                    continue;
+                }
+                if let RelayResult::SendMessage(message) = relay_manager.process_timed_tasks() {
+                    send_own(&outgoing_message_queue_sender, message);
+                    continue;
+                }
+                if let Some((due, index)) = packet_buffer.next_incomplete(retry_interval) {
+                    if Instant::now() >= due {
+                        if let Some(request) = packet_buffer.next_round(index, own_node_id) {
+                            send_own(&outgoing_message_queue_sender, request);
+                        }
                     }
-                }
-
-                if Instant::now() < next_missing_packet_check
-                    || outgoing_message_queue_sender.is_full()
-                {
-                    continue;
-                }
-                // Time to check for missing packets
-                log!(Level::Trace, "Checking for missing packets");
-                next_missing_packet_check = Instant::now() + retry_interval;
-
-                packet_buffer.age_transactions(retry_interval);
-                let Some((index, requests)) = packet_buffer.next_block_to_request(retry_interval)
-                else {
-                    continue;
-                };
-                let Some(item) = &packet_buffer.items[index] else {
-                    continue;
-                };
-                let (Some(sequence), Some(payload_checksum)) =
-                    (item.packet.sequence(), item.packet.payload_checksum())
-                else {
-                    continue;
-                };
-                let mut request =
-                    RadioMessage::request_block_part_with(own_node_id, sequence, payload_checksum);
-                let slots = packet_buffer.slots_of(&item.packet);
-                let missing = slots
-                    .iter()
-                    .take(item.packet.total_packet_count() as usize)
-                    .enumerate()
-                    .filter(|(_, slot)| slot.is_none());
-                for (i, _) in missing {
-                    log!(
-                        Level::Debug,
-                        "Requesting missing packet index {} for message type {}, sequence {}, payload_checksum {}",
-                        i,
-                        item.packet.message_type(),
-                        sequence,
-                        payload_checksum
-                    );
-                    // RADIO_MAX_PACKET_COUNT indices always fit into the packet
-                    let _ = request.add_packet_index_to_request_block_part(i as u8);
-                }
-
-                log!(Level::Debug, "Sending missing packet request: {}", sequence);
-                match outgoing_message_queue_sender.try_send(request) {
-                    // Only a request that goes out counts
-                    Ok(()) => packet_buffer.count_request(index, requests),
-                    Err(TrySendError::Full(failed_message)) => log!(
-                        Level::Warn,
-                        "Failed to send message to outgoing_message_queue. The queue is full. Dropping message: messagetype: {}, sender_node_id: {}",
-                        failed_message.message_type(),
-                        failed_message.sender_node_id()
-                    ),
                 }
             }
         }
     }
 }
 
-/// Whether the outgoing queue takes a relay or an echo message
+/// Whether the outgoing queue takes a message of the radio itself
 ///
 /// One place stays free for the application (DEC-702): with many relays waiting a new block of
 /// this node would find none.
-fn has_room_for_relay(outgoing_message_queue_sender: &OutgoingMessageQueueSender) -> bool {
+fn has_room(outgoing_message_queue_sender: &OutgoingMessageQueueSender) -> bool {
     outgoing_message_queue_sender.free_capacity() > 1
 }
 
-/// Queues a relay or an echo message
-fn send_for_relay(
-    outgoing_message_queue_sender: &OutgoingMessageQueueSender,
-    message: RadioMessage,
-) {
-    let result = if has_room_for_relay(outgoing_message_queue_sender) {
+/// Queues a message of the radio itself: a relay, an echo message or a request
+fn send_own(outgoing_message_queue_sender: &OutgoingMessageQueueSender, message: RadioMessage) {
+    let result = if has_room(outgoing_message_queue_sender) {
         outgoing_message_queue_sender.try_send(message)
     } else {
         Err(TrySendError::Full(message))
@@ -898,9 +829,7 @@ fn process_message(
         RelayResult::None => {
             // No action needed
         }
-        RelayResult::SendMessage(message) => {
-            send_for_relay(&outgoing_message_queue_sender, message)
-        }
+        RelayResult::SendMessage(message) => send_own(&outgoing_message_queue_sender, message),
         RelayResult::AlreadyHaveMessage => {
             should_process = false;
         }
@@ -1422,33 +1351,74 @@ mod tests {
         buffer.items.iter().flatten().count()
     }
 
+    /// One round for the message that is due first; whether a request goes out
+    fn round(buffer: &mut PacketBuffer) -> bool {
+        let Some((_, index)) = buffer.next_incomplete(AT_ONCE) else {
+            return false;
+        };
+        buffer.next_round(index, 1).is_some()
+    }
+
     #[test]
     fn a_block_is_given_up_after_three_requests_without_a_new_fragment() {
         let mut buffer = PacketBuffer::new();
         buffer.store(packet(&block(5), 0), 40);
-        let request = |buffer: &mut PacketBuffer| match buffer.next_block_to_request(AT_ONCE) {
-            Some((index, requests)) => {
-                buffer.count_request(index, requests);
-                true
-            }
-            None => false,
-        };
-        assert!(request(&mut buffer) && request(&mut buffer));
+        assert!(round(&mut buffer) && round(&mut buffer));
         // A new fragment restarts the count of its block
         buffer.store(packet(&block(5), 1), 40);
-        assert!(request(&mut buffer) && request(&mut buffer) && request(&mut buffer));
+        assert!(round(&mut buffer) && round(&mut buffer) && round(&mut buffer));
         assert_eq!(held(&buffer), 2);
-        assert!(!request(&mut buffer));
+        assert!(!round(&mut buffer));
         assert_eq!(held(&buffer), 0);
     }
 
     #[test]
-    fn a_block_with_a_recent_fragment_is_not_requested() {
+    fn a_message_is_due_an_interval_after_its_newest_fragment_or_request() {
+        let pause = || std::thread::sleep(std::time::Duration::from_millis(2));
+        let interval = Duration::from_secs(45);
         let mut buffer = PacketBuffer::new();
         buffer.store(packet(&block(5), 0), 40);
-        let day = Duration::from_secs(86_400);
-        assert!(buffer.next_block_to_request(day).is_none());
-        assert_eq!(held(&buffer), 1);
+        pause();
+        buffer.store(packet(&block(6), 0), 40);
+        pause();
+        let before = Instant::now();
+        buffer.store(packet(&block(5), 1), 40);
+        let (due, index) = buffer.next_incomplete(interval).unwrap();
+        let first = buffer.items[index].as_ref().unwrap();
+        assert_eq!(first.packet.sequence(), Some(6));
+        assert!(due < before + interval);
+        // The request puts block 6 behind block 5
+        pause();
+        buffer.next_round(index, 1).unwrap();
+        let (due, index) = buffer.next_incomplete(interval).unwrap();
+        let first = buffer.items[index].as_ref().unwrap();
+        assert_eq!(first.packet.sequence(), Some(5));
+        assert!(due >= before + interval && due <= Instant::now() + interval);
+    }
+
+    #[test]
+    fn the_task_asks_at_the_interval_and_no_more_than_three_times() {
+        let times = with_task([60, 60, 60, 1, 1], |rig| async move {
+            // Between two seconds of the task's start, where a fixed grid would be seen
+            Timer::after_millis(400).await;
+            rig.feed(packet(&block(5), 0)).await;
+            Timer::after_millis(600).await;
+            rig.feed(packet(&block(5), 1)).await;
+            let start = Instant::now();
+            let mut times = Vec::new();
+            while start.elapsed() < Duration::from_millis(4500) {
+                Timer::after_millis(10).await;
+                if take_requests(&rig) > 0 {
+                    times.push(start.elapsed().as_millis());
+                }
+            }
+            times
+        });
+        assert_eq!(times.len(), 3, "{times:?}");
+        for (i, time) in times.iter().enumerate() {
+            let due = 1000 * (i as u64 + 1);
+            assert!((due - 5..due + 200).contains(time), "{times:?}");
+        }
     }
 
     #[test]
@@ -1458,11 +1428,10 @@ mod tests {
         buffer.store(packet(&transaction, 0), 40);
         buffer.store(packet(&transaction, 1), 40);
         for _ in 0..3 {
-            buffer.age_transactions(AT_ONCE);
+            assert!(!round(&mut buffer));
             assert_eq!(held(&buffer), 2);
-            assert!(buffer.next_block_to_request(AT_ONCE).is_none());
         }
-        buffer.age_transactions(AT_ONCE);
+        assert!(!round(&mut buffer));
         assert_eq!(held(&buffer), 0);
     }
 
@@ -1564,19 +1533,6 @@ mod tests {
             rig.blocks() - before
         });
         assert_eq!(blocks, 1);
-    }
-
-    #[test]
-    fn exhausted_blocks_leave_although_newer_ones_keep_coming() {
-        let mut buffer = PacketBuffer::new();
-        for sequence in 0..8 {
-            buffer.store(packet(&block(sequence), 0), 40);
-            let (index, requests) = buffer.next_block_to_request(AT_ONCE).unwrap();
-            buffer.count_request(index, requests.max(2)); // as after the third request
-        }
-        buffer.store(packet(&block(100), 0), 40);
-        assert!(buffer.next_block_to_request(AT_ONCE).is_some());
-        assert_eq!(held(&buffer), 1);
     }
 
     #[test]
