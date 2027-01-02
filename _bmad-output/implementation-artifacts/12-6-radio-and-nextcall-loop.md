@@ -243,8 +243,14 @@ Supports are relayed in each phase as FR26 says, and parts of a held block are g
 - (a) A cargo feature for each kind of board; exactly one has to be chosen.
 - (b) By the node identifier, as the example does. Each new board needs a change of the code.
 - (c) A value in the storage, written at provisioning.
+- (d) The firmware finds out at the start: it resets the radio chip over the pins of one kind and reads a register with a known value, then over those of the other. The set that answers is the board; the oscillator setting follows from it.
 
-**Recommended (a).** No code and no state on the device. Price: two images when both kinds are in use, and a wrong one leaves the radio silent.
+**Recommended (d)** (changed 2027-01-02 after a question of the Project Lead; (a) before). One image for both kinds, nothing to choose and nothing to get wrong.
+- By the pin lists, trying one set never drives a pin that the chip of the other kind drives. On the board with a module the trial can reset the chip (pin 15), which does no harm before the radio starts.
+- `RadioDevice::initialize` cannot be used for the trial: it takes the pins for good and waits without an end for the busy pin. A small check of its own with a time limit comes before it.
+- The result is logged. If no set answers, the node logs an error and runs without the radio.
+
+Price: a little code; each further kind needs its pins in the list, and two kinds with the same pins but another oscillator cannot be told apart. Not tried yet: it is shown on one board of each kind before the rest of AC6 is built. If it is not reliable, (a) applies.
 
 **D13: Packets of a block whose signatures are not accepted** (added 2027-01-02, from the measurement for D7; changes DEC-716). When such a block is heard again, for example from the next relay, the radio collects it anew and asks for the packets it did not hear, although the node holds the block. Every relay starts this again, and each answer is heard by others. DEC-716 accepted this without a figure.
 
