@@ -142,8 +142,8 @@ These tasks are connected by channels created during `RadioCommunicationManager:
 
 `RadioCommunicationManager::initialize_common` performs the following steps:
 
-1. receive a `RadioConfiguration`, `Spawner`, `RadioDevice`, node ID, and RNG seed,
-2. destructure configuration values,
+1. receive a `RadioConfigurationWatch`, `Spawner`, `RadioDevice`, node ID, and RNG seed,
+2. take the set of parameters from the watch; without one initialization fails,
 3. spawn the radio device task,
 4. spawn the TX scheduler task,
 5. spawn the RX handler task,
@@ -151,6 +151,8 @@ These tasks are connected by channels created during `RadioCommunicationManager:
 7. transition the manager from `Uninitialized` to `Initialized`.
 
 If any task spawn fails, initialization fails with a specific `RadioInitError`.
+
+A newer set of parameters counts for what the tasks decide after it came; deadlines that run already stay (DEC-727).
 
 ## B3. Application-facing runtime flow
 
@@ -162,7 +164,7 @@ If any task spawn fails, initialization fails with a specific `RadioInitError`.
 
 ### Receiving
 
-1. application awaits `receive_message()`,
+1. application awaits `receive_message()`, or `ready_to_receive()` and then calls `try_receive_message()`,
 2. receives either:
    - `IncomingMessageItem::NewMessage(RadioMessage)`
    - `IncomingMessageItem::CheckIfAlreadyHaveMessage(message_type, sequence, payload_checksum)`
@@ -278,15 +280,15 @@ Carries:
 - CRC32C payload checksum
 - block payload bytes
 
-The block bytes fit at most `RADIO_MAX_MESSAGE_SIZE − 13 = 2015` B, exactly the reference block capacity `MAX_BLOCK_SIZE = 2015` B, so a maximal block goes through `add_block_with` in 11 packets (DEC-419; built in Story 12.4, which closed the 2001–2016 B slice panic recorded by Story 6.15). `RADIO_MAX_MESSAGE_SIZE` is compatibility-critical: every node of a mesh runs the same value. radio-lib has no chain-types dependency, so the two numbers are tied by radio-lib's tests (a 2015 B round-trip); the build-time check `MAX_BLOCK_SIZE ≤ RADIO_MAX_MESSAGE_SIZE − 13` comes with the Epic 12 radio story, in the node runtime that first links both crates (DEC-429).
+The block bytes fit at most `RADIO_MAX_MESSAGE_SIZE − 13 = 2015` B, exactly the reference block capacity `MAX_BLOCK_SIZE = 2015` B, so a maximal block goes through `add_block_with` in 11 packets (DEC-419; built in Story 12.4, which closed the 2001–2016 B slice panic recorded by Story 6.15). `RADIO_MAX_MESSAGE_SIZE` is compatibility-critical: every node of a mesh runs the same value. radio-lib has no chain-types dependency, so the two numbers are tied by radio-lib's tests (a 2015 B round-trip); the build-time check `MAX_BLOCK_SIZE ≤ RADIO_MAX_MESSAGE_SIZE − 13` is in the board's firmware (`src/profile.rs`, built in Story 12.6), not in the node runtime, which also exists with larger blocks for the simulator (DEC-429).
 
 ### `AddTransaction`
 
 Carries:
 
 - sender node ID
-- anchor sequence
-- payload checksum
+- anchor sequence: the lowest block that the transaction refers to (DEC-731). For a complex transaction this is the lowest of the anchors of its balance inputs and the blocks of its UTXO inputs; one without inputs is never sent
+- payload checksum, computed by `add_transaction_with`
 - transaction payload bytes
 
 ### `RequestNewMempoolItem`
@@ -294,7 +296,7 @@ Carries:
 Carries:
 
 - sender node ID
-- zero or more `(anchor_sequence, transaction_payload_checksum)` items
+- zero or more items of 4 B, each the `hash_crc32` (FR30, FR43) of a transaction that the sender holds (DEC-728)
 
 The constructor is currently named `get_mempool_state_with`, even though the message type is `RequestNewMempoolItem`.
 
@@ -310,9 +312,8 @@ The specified `TwinVote` (0x0A) was withdrawn (DEC-276, withdrawing DEC-202), an
 
 - `Echo` replies to `RequestEcho` when sender node IDs match,
 - `AddBlock` replies to `RequestFullBlock` when sequence matches; the radio does not compute the hash of a block, so a request for another block of that sequence has to be repeated,
-- `AddTransaction` replies to `RequestNewMempoolItem` when the requested mempool list does **not** already contain that transaction reference.
 
-No other message types currently participate in `is_reply_to` matching.
+A mempool request has no reply in this sense (DEC-728): each one reaches the blockchain, which limits its answers itself (FR43). No other message types currently participate in `is_reply_to` matching.
 
 ## Section D — TX Scheduler Algorithm
 
@@ -499,8 +500,9 @@ The RX handler tracks recently received messages in a circular buffer of:
 - message type
 - sequence
 - payload checksum
+- whether the application has accepted the signatures (DEC-724)
 
-This cache is checked for the first packet of new multi-packet messages.
+This cache is checked for the first packet of new multi-packet messages. Packets of an accepted block are dropped. A block that was only handed over is collected again when it is heard, but its missing packets are not asked for (F11).
 
 F5, F6 and the cache part of F10 work for **blocks only**: a transaction carries an anchor sequence, which is not a sequence of its own, and the code gives none for it. For transactions of several packets they would save no airtime, because the wait pool already recognises copies (DEC-708).
 
@@ -554,7 +556,7 @@ While the incoming queue is full, a complete message of several packets stays am
 When a `MessageProcessingResult` arrives:
 
 - `NewBlockAdded` with accepted signatures and `NewTransactionAdded` clear all fragments with the identity of the message and are forwarded; such a block is also stored in the recent-message cache (F5),
-- `NewBlockAdded` without accepted signatures is only forwarded: the packets of another block with the same identity are still received (DEC-707),
+- `NewBlockAdded` without accepted signatures is only forwarded: the packets of another block with the same identity are still received (DEC-707), but not asked for (DEC-724),
 - `AlreadyHaveMessage` clears buffered fragments and updates recent-message cache,
 - all other results are forwarded into `relay_manager.process_processing_result(...)`.
 
@@ -563,7 +565,7 @@ When a `MessageProcessingResult` arrives:
 Each incomplete message has its own time (DEC-703): it is due when one retry interval has passed since its newest fragment or its last request, whichever is later (the interval counts as at least 1 second). For a message that is due:
 
 1. if it was requested three times without a new fragment, drop it,
-2. otherwise count one round; for a transaction that is all: there is no request for its parts,
+2. otherwise count one round; that is all for a transaction, for whose parts there is no request, and for a block that the application got already (DEC-724),
 3. for a block construct `RequestBlockPart` with all missing packet indices and enqueue it into `outgoing_message_queue`, under the rule for room in F1.
 
 Each buffered fragment carries the number of requests since it arrived; the count of a message is the lowest of its fragments, so a new fragment restarts it. A block that nobody has costs three requests (DEC-689). The number three is an estimate. A complete copy can still arrive later.
@@ -675,7 +677,7 @@ When handling `RequestEcho`:
 - `RequestedBlockNotFound(sequence, block_hash)` → enqueue a new `RequestFullBlock`, unless the same one (sequence and first 8 B of the hash) was enqueued within the last 90 s or 12 others were (DEC-715); otherwise a request that nobody can answer would go round for ever
 - `RequestedBlockFound(message)` → enqueue found block for relay
 - `RequestedBlockPartsFound(message, requestor_node)` → enqueue a targeted reply if requestor is known
-- `NewBlockAdded { message, signatures_accepted }` → enqueue block, accepted or not, for relay using sender connections if known
+- `NewBlockAdded { message, signatures_accepted, relay }` → if `relay` is set, enqueue block, accepted or not, for relay using sender connections if known; a node that collects its chain does not set it (DEC-726)
 - `NewTransactionAdded(message)` → enqueue transaction for relay
 - `SendReplyTransaction(message)` → enqueue transaction reply
 - `NewSupportAdded(message)` → enqueue support message for relay

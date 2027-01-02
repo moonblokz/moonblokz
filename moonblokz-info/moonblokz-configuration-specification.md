@@ -789,7 +789,7 @@ Within this branch, an `AlreadySet` result is distinguished: storage reports a c
 
 The configuration module drives change notification itself, at the moment the change happens — not by a counter that a runtime polls, and not through the blockchain's outcome channel. Routing it through that channel would consume an emission slot, need a scheduler priority rule, and force the module to remember whether the notification had already been delivered; none of that is necessary.
 
-The crate defines the seam and calls it on every state transition (tentative load, replacement on the mismatch path, durable promotion):
+The crate defines the seam and calls it on every state transition (tentative load, replacement on the mismatch path, durable promotion, and the discard of a tentative configuration, which reports the defaults: DEC-727, built in Story 12.6):
 
 ```rust
 pub trait ConfigChangeSink {
@@ -799,7 +799,7 @@ pub trait ConfigChangeSink {
 
 The sink is a **mandatory generic parameter** of the configuration module, so the no-op implementation used by tests, by the blockchain-only configuration, and by any consumer that does not care optimizes away entirely, and no runtime branch is paid per change.
 
-The transport stays on the firmware side, where its dependencies already are: the node runtime implements the sink, builds the radio snapshot from the handle's accessors, and publishes it. Keeping `embassy-sync` out of the configuration crate is not cosmetic — it is what preserves the dependency gate of §2 for the blockchain.
+The transport stays on the firmware side, where its dependencies already are: the node runtime implements the sink, builds the radio snapshot from the handle's accessors, and publishes it (`RadioParameters`, built in Story 12.6). Keeping `embassy-sync` out of the configuration crate is not cosmetic — it is what preserves the dependency gate of §2 for the blockchain.
 
 ### 10.2 Radio parameters
 
@@ -813,7 +813,7 @@ The radio subsystem consumes a `RadioConfiguration` snapshot rather than calling
 
 **Update semantics.** New values apply to decisions taken **after** the update; deadlines already scheduled run to completion and are not recomputed. Pending echo-request and echo-gathering deadlines, wait-pool entries already queued with the previous relay-position delay, and the TX scheduler's next scheduled instant all stand. The alternative — recomputing pending deadlines — needs a defined answer at every site for a recomputed deadline that has already passed, and buys nothing at the frequency at which configuration actually changes.
 
-That frequency is low by construction. Tentative→durable promotion is byte-identical by FR8 and therefore never changes a value; the runtime compares the newly built snapshot against the last published one and publishes only on difference. In practice a node publishes once, on the `default → tentative` transition, plus the rare FR8 mismatch path.
+That frequency is low by construction. Tentative→durable promotion is byte-identical by FR8 and therefore never changes a value; the runtime compares the newly built snapshot against the last published one and publishes only on difference. In practice a node publishes the defaults at its start, because the radio runs before there is a chain configuration, and once more on the `default → tentative` transition or with the stored configuration; further sets come only from the rare FR8 mismatch path and from a discarded tentative configuration, after which the defaults apply again (DEC-727).
 
 **Forward path.** Should a network-size-dependent pacing parameter ever be wanted, the transport already exists and only a recomputation trigger on the blockchain core would be added — recompute after each active-chain head change, compare, publish on difference. It is a defined extension, not a redesign. It is not built now: no current radio parameter has a meaningful chain-state input.
 

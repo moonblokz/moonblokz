@@ -109,7 +109,7 @@ The current documented public interface is centered on `RadioCommunicationManage
 - `new()`
 - `initialize(...)`
 - `send_message(...)`
-- `receive_message().await`
+- `receive_message().await`, or `ready_to_receive().await` and `try_receive_message()`
 - `report_message_processing_status(...)`
 
 ### Re-exported public types
@@ -295,15 +295,15 @@ This struct is the current main behavioral tuning surface for the runtime. It is
 
 No value of a timing field stops the library (DEC-690). 0 means "no delay" or "no random part"; for the two repeat intervals, `echo_request_minimal_interval` and `retry_interval_for_missing_packets`, it counts as 1. The chain configuration refuses 0 for these two (check 22).
 
-### Chain configuration as the source of these values (specified, not yet implemented)
+### Chain configuration as the source of these values
 
-In the current code the caller supplies `RadioConfiguration` at `initialize(...)`, and each spawned task keeps its own copy of the fields it needs; the simulator reads the values from its scene file. [the Configuration Module Specification](./moonblokz-configuration-specification.md) §10.2 changes where the values come from: all nine become chain-configuration parameters (registry identifiers 11–19), their defaults become code-baked defaults owned by the `moonblokz-configuration` crate, and a scene file becomes a source of overrides in a generated configuration rather than a separate configuration path. All nine are **literal-only by rule**: the radio reads a published snapshot rather than calling an accessor, so a computed value could only be derived from other configuration parameters while making a pacing constant depend on an evaluation outcome — the specification's §4.5 rule 8 records why that trade is refused on a timing-critical path. The motivation is the same one that puts any parameter into chain configuration — these values must be identical on every node of a chain, and a per-node tuning surface cannot guarantee that.
+All nine are chain-configuration parameters (registry identifiers 11–19), so they are the same on every node of a chain. Their defaults belong to the `moonblokz-configuration` crate. The caller of `initialize(...)` gives a `&'static RadioConfigurationWatch`, which has to hold a set by then (`RadioInitError::NoConfiguration` otherwise); the tasks take a newer set over from it while they run (built in Story 12.6, DEC-727). In the node the runtime fills it (`RadioParameters`), in the simulator and the examples the program does; the simulator reads the values from its scene file. All nine are **literal-only by rule** ([Configuration Module Specification](./moonblokz-configuration-specification.md) §4.5 rule 8): the radio reads a published set and calls no accessor.
 
 Three consequences shape the radio side:
 
 - **The radio consumes a snapshot, not accessors.** It runs on the other core, its real-time paths must stay non-blocking, and it has no chain-info to bind: the chain-derived quantities live on the blockchain core, and the quantity the radio does know locally — its neighbour count — is node-specific and would defeat the purpose.
 - **Distribution is an `embassy_sync::watch::Watch` owned by the node runtime.** Its latest-value, multi-consumer semantics match the case: several tasks hold their own copies, a superseded snapshot must never arrive after a newer one, and no queue may grow. `embassy-sync` 0.7 is already the pinned version.
-- **Updates are not retroactive.** New values apply to decisions taken after the update; deadlines already scheduled — pending echo-request and echo-gathering deadlines, wait-pool entries queued with the previous relay-position delay, the TX scheduler's next scheduled instant — run to completion unchanged. Updates are rare by construction: a node typically publishes once, when the chain configuration first becomes available.
+- **Updates are not retroactive.** New values apply to decisions taken after the update; deadlines already scheduled — pending echo-request and echo-gathering deadlines, wait-pool entries queued with the previous relay-position delay, the TX scheduler's next scheduled instant — run to completion unchanged. Updates are rare by construction: a node typically publishes the defaults at its start and once more when it gets the chain configuration. When a tentative configuration is discarded, the radio returns to the defaults.
 
 ## `ScoringMatrix` as Compact Relay Policy
 
@@ -341,7 +341,9 @@ The application and radio layers currently interact in a specific loop.
 
 Both calls of the application (`send_message`, `report_message_processing_status`) return at once. If the queue is full, `SendMessageError::ChannelFull` gives the message or the result back, so the application can try again without a copy of its own.
 
-Two answers decide what the radio takes as known (DEC-707). `NewBlockAdded` says with `signatures_accepted` whether the signatures of the block were accepted, and `AlreadyHaveMessage` may be given only for such a block. `RequestedBlockNotFound` carries sequence and hash, because the request that the radio then relays contains both (DEC-706).
+The application receives with `receive_message().await`. One that waits for several things uses `ready_to_receive().await` and then `try_receive_message()`: the message of about 2 KB stays in its queue meanwhile, so none is lost when something else is ready first, and none lies in the future of the application (the node runtime does this, Story 12.6). The library's receive task treats its own queues in the same way.
+
+Two answers decide what the radio takes as known (DEC-707). `NewBlockAdded` says with `signatures_accepted` whether the signatures of the block were accepted, and `AlreadyHaveMessage` may be given only for such a block. `relay` in `NewBlockAdded` says whether the radio sends the block on (DEC-726); a node that collects its chain says no. `RequestedBlockNotFound` carries sequence and hash, because the request that the radio then relays contains both (DEC-706).
 
 ### Engineering implication
 

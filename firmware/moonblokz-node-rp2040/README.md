@@ -3,7 +3,11 @@
 MoonBlokz node firmware for RP2040 boards with an SX1262 LoRa radio (Raspberry Pi Pico + Waveshare board). The board binary of the node (DEC-288): it owns the executor, the core assignment, the peripherals, the stacks and the capacity profile, and runs the chain through [`moonblokz-node-runtime`](../../crates/moonblokz-node-runtime).
 
 - **Core 0** runs the blockchain task, which owns the storage: on the RP2040 only Core 0 may erase or program flash (DEC-289).
-- **Core 1** runs the USB console (later also the radio).
+- **Core 1** runs the USB console and the radio (`src/radio.rs`).
+
+One image serves both kinds of boards: the one with the Waveshare module and the RP2040-LoRa in one piece. At the start the firmware finds out over which pins the radio chip answers, takes pins and oscillator from that, and logs the board (DEC-730). If no radio starts within 2 s, it logs an error and the node runs without one.
+
+The radio sends at 900 MHz with spreading factor 7 and 125 kHz. Connect an antenna before power-up.
 
 ## Build
 
@@ -53,16 +57,16 @@ A node that cannot serve its stored chain says so in its boot log (`boot: Reject
 
 Build each scheme with `,stack-report` and watch the USB log.
 
-1. **A node other than #0.** Flash it and send `/I_<id>_<key>_`. After `Node initialized` the boot continues without a reboot: `booting the blockchain`, then `boot: StartedCollecting`. With no radio there is no Stored head, so no tick follows (`NextCall::Idle`).
+1. **A node other than #0.** Flash it and send `/I_<id>_<key>_`. After `Node initialized` the boot continues without a reboot: `booting the blockchain`, then `boot: StartedCollecting`. Until it hears a block there is no Stored head, so no tick follows (`NextCall::Idle`).
 2. **Node #0.** Flash it with the anchor and genesis-config files made from node #0's key, send `/I_0_<key>_`, wait for `boot: StartedCollecting`, then send `/G_<currency>_`. It logs `genesis: block #0 <hash>, block #1 <hash>`. This is the first real flash write by the blockchain.
 3. **Reboot node #0.** It logs `boot: ResumedReady` with no `BackendIo`. A `/G_` now logs `genesis refused: not node #0 booted on empty storage`.
-4. **Stacks.** Every 5 s the node logs `stack high-water: core0 <n> B, core1 <m> B of 8192`, and `core1 heartbeat` keeps arriving while Core 0 computes during `/G_`. Record the highest marks per scheme against `footprint.py`'s `stack_required` (Core 0) and the 8 KiB `CORE1_STACK`.
+4. **Stacks.** Every 5 s the node logs `stack high-water: core0 <n> B, core1 <m> B of 16384`, and `core1 heartbeat` keeps arriving while Core 0 computes during `/G_`. Record the highest marks per scheme against `footprint.py`'s `stack_required` (Core 0) and the 16 KiB `CORE1_STACK`.
 5. **Record** the outcomes, the marks, and the boot-to-`boot:` latency (O-023) in the story's Dev Agent Record.
 
 ## Footprint
 
 `python3 tools/footprint/footprint.py --scheme S` builds the node and the footprint probe. It reports:
-- the 264 KB inequality, including the blockchain task's pool and the Core 0 stack gate (DEC-289);
+- the 264 KB inequality, including the blockchain task's pool, the radio, and the stack gates of Core 0 (DEC-289) and Core 1;
 - the largest `MAX_NODES` that fits;
 - the blockchain module's own flash, and the stack of each public call. The probe makes every public call, also those the node does not use yet (DEC-622), and the tool fails when a new one has no root in `tools/footprint/probe`.
 
