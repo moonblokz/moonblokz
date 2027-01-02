@@ -664,8 +664,12 @@ async fn rx_handler(
             }
             //Handle processing results from embedding application
             Either4::Second(process_result) => {
-                //check if process result is a block added and added it to last processing messages
-                if let MessageProcessingResult::NewBlockAdded(ref msg)
+                // Further packets of this message are not needed. Not so with a block whose
+                // signatures are not accepted: the real one may have the same identity.
+                if let MessageProcessingResult::NewBlockAdded {
+                    message: ref msg,
+                    signatures_accepted: true,
+                }
                 | MessageProcessingResult::NewTransactionAdded(ref msg) = process_result
                 {
                     // Fragments heard again meanwhile, or with a forged packet count
@@ -869,6 +873,13 @@ fn process_message(
 #[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
+
+    fn added(message: RadioMessage) -> MessageProcessingResult {
+        MessageProcessingResult::NewBlockAdded {
+            message,
+            signatures_accepted: true,
+        }
+    }
     use crate::relay_manager::RelayManager;
     use crate::MessageProcessingResult;
     use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
@@ -969,7 +980,7 @@ mod tests {
 
         // Pre-populate wait pool with a message
         let orig = RadioMessage::add_block_with(3, 5, &[9]).unwrap();
-        rm.process_processing_result(MessageProcessingResult::NewBlockAdded(orig));
+        rm.process_processing_result(added(orig));
 
         // Process an equal message: should be treated as duplicate
         let dup = RadioMessage::add_block_with(4, 5, &[9]).unwrap(); // different sender ignored in equality
@@ -1256,9 +1267,7 @@ mod tests {
             for index in 0..3 {
                 rig.feed(packet(&block(5), index)).await;
             }
-            rig.results
-                .send(MessageProcessingResult::NewBlockAdded(block(5)))
-                .await;
+            rig.results.send(added(block(5))).await;
             while rig.next_out().await.message_type() != MessageType::RequestBlockPart as u8 {}
             (rig.blocks(), start.elapsed())
         });
@@ -1286,9 +1295,7 @@ mod tests {
             }
             // Heard once more from another relay, before the application has answered
             rig.feed(packet(&real, 0)).await;
-            rig.results
-                .send(MessageProcessingResult::NewBlockAdded(block(5)))
-                .await;
+            rig.results.send(added(block(5))).await;
             Timer::after_millis(2500).await;
             (rig.blocks(), take_requests(&rig))
         });
@@ -1483,9 +1490,7 @@ mod tests {
     #[test]
     fn a_late_packet_of_a_known_block_evicts_nothing() {
         let blocks = with_task(CALM, |rig| async move {
-            rig.results
-                .send(MessageProcessingResult::NewBlockAdded(block(999)))
-                .await;
+            rig.results.send(added(block(999))).await;
             Timer::after_millis(20).await;
             rig.feed(packet(&block(5), 0)).await;
             rig.feed(packet(&block(5), 1)).await;
@@ -1548,14 +1553,40 @@ mod tests {
     }
 
     #[test]
+    fn only_a_block_with_accepted_signatures_hides_another_one_of_its_identity() {
+        for (signatures_accepted, under_way) in [(false, 0), (false, 1), (true, 0), (true, 1)] {
+            let blocks = with_task([60, 60, 60, 0, 200], move |rig| async move {
+                let real = block(5);
+                let payload = payload_with_checksum(&[1; 400], real.payload_checksum().unwrap());
+                let forged = RadioMessage::add_block_with(9, 5, &payload).unwrap();
+                // Packets of the real block that came before the application answers
+                for index in 0..under_way {
+                    rig.feed(packet(&real, index)).await;
+                }
+                rig.results
+                    .send(MessageProcessingResult::NewBlockAdded {
+                        message: forged,
+                        signatures_accepted,
+                    })
+                    .await;
+                // While the forged one waits for its relay it stands for the real one
+                rig.next_out().await;
+                for index in under_way..3 {
+                    rig.feed(packet(&real, index)).await;
+                }
+                rig.blocks()
+            });
+            assert_eq!(blocks, !signatures_accepted as usize);
+        }
+    }
+
+    #[test]
     fn a_due_relay_waits_for_the_second_free_place() {
         let (blocks, with_one_place, relayed, polls) =
             with_task([60, 60, 60, 0, 200], |rig| async move {
                 rig.meet_neighbour().await;
                 rig.fill_out();
-                rig.results
-                    .send(MessageProcessingResult::NewBlockAdded(block(5)))
-                    .await;
+                rig.results.send(added(block(5))).await;
                 Timer::after_millis(50).await;
                 let polls = rig.polls.get();
                 Timer::after_millis(300).await;

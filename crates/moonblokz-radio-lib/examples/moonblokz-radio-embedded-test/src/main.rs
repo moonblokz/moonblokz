@@ -246,10 +246,11 @@ async fn main(spawner: Spawner) {
                                 );
                                 let _ = radio_communication_manager
                                     .report_message_processing_status(
-                                        moonblokz_radio_lib::MessageProcessingResult::NewBlockAdded(
-                                            msg,
-                                        ),
-                                    );
+                                    moonblokz_radio_lib::MessageProcessingResult::NewBlockAdded {
+                                        message: msg,
+                                        signatures_accepted: true,
+                                    },
+                                );
                                 if arrived_sequences.len() == arrived_sequences.capacity() {
                                     // Remove the oldest sequence to make space
                                     arrived_sequences.remove(0);

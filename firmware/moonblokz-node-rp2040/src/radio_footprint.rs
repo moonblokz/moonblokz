@@ -61,8 +61,11 @@ pub async fn radio_task(spawner: Spawner) {
             if let Ok(answer) = answer {
                 let _ = manager.send_message(answer);
             }
-            let _ = manager
-                .report_message_processing_status(MessageProcessingResult::NewBlockAdded(message));
+            let _ =
+                manager.report_message_processing_status(MessageProcessingResult::NewBlockAdded {
+                    message,
+                    signatures_accepted: true,
+                });
         }
     }
 }

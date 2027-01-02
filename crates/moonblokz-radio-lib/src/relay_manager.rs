@@ -870,7 +870,7 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                     );
                 }
             }
-            MessageProcessingResult::NewBlockAdded(message) => {
+            MessageProcessingResult::NewBlockAdded { message, .. } => {
                 log::trace!(
                     "New block added, adding relaying to wait pool for relay: sequence {}",
                     message.sequence().unwrap_or(0)
@@ -960,6 +960,13 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
 #[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
+
+    fn added(message: RadioMessage) -> MessageProcessingResult {
+        MessageProcessingResult::NewBlockAdded {
+            message,
+            signatures_accepted: true,
+        }
+    }
     use crate::{MessageProcessingResult, RadioMessage};
 
     const OWN_ID: u32 = 1;
@@ -1130,7 +1137,7 @@ mod tests {
         let mut rm = new_manager::<N, W>();
 
         let msg1 = RadioMessage::add_block_with(3, 5, &[9, 9, 9]).unwrap();
-        rm.process_processing_result(MessageProcessingResult::NewBlockAdded(msg1));
+        rm.process_processing_result(added(msg1));
 
         // Receiving the same (logically equal) message should return AlreadyHaveMessage
         let msg2 = RadioMessage::add_block_with(3, 5, &[9, 9, 9]).unwrap();
@@ -1264,7 +1271,7 @@ mod tests {
         rm.process_received_packet(&block.get_packet(0).unwrap(), 33);
         assert_eq!(rm.connection_matrix[2][0], 0);
         rm.connection_matrix[2][1] = 55;
-        rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block));
+        rm.process_processing_result(added(block));
         // Taken for a neighbour of node #2, the sender would have left nobody to reach
         let block = RadioMessage::add_block_with(0, 5, &[9]).unwrap();
         assert!(rm.wait_pool.contains_message_or_reply(&block));
@@ -1358,7 +1365,7 @@ mod tests {
             rm.process_received_message(&RadioMessage::echo_with(id, OWN_ID, 50), 50);
         }
         let block = |sender| RadioMessage::add_block_with(sender, 5, &[9]).unwrap();
-        rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block(3)));
+        rm.process_processing_result(added(block(3)));
         let result = rm.process_received_message(&block(9999), 10);
         assert_eq!(rm.index_of(9999), None);
         assert!(matches!(result, RelayResult::AlreadyHaveMessage));
@@ -1415,7 +1422,7 @@ mod tests {
                 rm.process_received_message(&RadioMessage::request_echo_with(id), 40);
             }
             let block = RadioMessage::add_block_with(3, 5, &[9]).unwrap();
-            rm.process_processing_result(MessageProcessingResult::NewBlockAdded(block));
+            rm.process_processing_result(added(block));
             rm.next_echo_request_time = Instant::now();
             for _ in 0..20 {
                 rm.process_timed_tasks();

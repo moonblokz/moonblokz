@@ -854,10 +854,18 @@ pub enum MessageProcessingResult {
     /// Arguments: (RadioMessage with block parts, requestor node ID)
     RequestedBlockPartsFound(RadioMessage, u32),
 
-    /// A new block has been added to the local blockchain
-    ///
-    /// Argument: RadioMessage containing the new block
-    NewBlockAdded(RadioMessage),
+    /// A new block has been added to the local blockchain: it is relayed
+    NewBlockAdded {
+        /// The new block
+        message: RadioMessage,
+
+        /// Whether the application has accepted the block's signatures
+        ///
+        /// Only then the radio drops further packets with the block's sequence and checksum.
+        /// Both can be forged: otherwise a forged block would hide the real one. A block that
+        /// is accepted later is reported by the answer to `CheckIfAlreadyHaveMessage`.
+        signatures_accepted: bool,
+    },
 
     /// A new transaction has been added to the mempool
     ///
@@ -874,7 +882,7 @@ pub enum MessageProcessingResult {
     /// Argument: RadioMessage containing the support vote
     NewSupportAdded(RadioMessage),
 
-    /// Message was already received and processed (duplicate detection)
+    /// The answer to `CheckIfAlreadyHaveMessage`: the application holds this block
     ///
     /// Arguments: (message_type, sequence, payload_checksum)
     AlreadyHaveMessage(u8, u32, u32),
@@ -889,10 +897,11 @@ pub enum MessageProcessingResult {
 #[allow(clippy::large_enum_variant)]
 #[cfg_attr(feature = "std", derive(Debug))]
 pub enum IncomingMessageItem {
-    /// Query if message was already processed (for duplicate detection)
+    /// The first packet of a block has come: does the application hold this block?
     ///
-    /// Application should respond via report_message_processing_status with
-    /// AlreadyHaveMessage if this message was seen before.
+    /// The application answers with `AlreadyHaveMessage` if it holds a block with this sequence
+    /// and checksum whose signatures it has accepted. It does not answer otherwise, also not for
+    /// a block it has not checked yet: that one may be forged and would hide the real one.
     /// Arguments: (message_type, sequence, payload_checksum)
     CheckIfAlreadyHaveMessage(u8, u32, u32),
 

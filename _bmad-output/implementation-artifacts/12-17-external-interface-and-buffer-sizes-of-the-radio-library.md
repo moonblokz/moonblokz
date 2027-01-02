@@ -336,8 +336,8 @@ Checked against the ratified decisions on 2027-01-02.
 - [x] **T3** Missing packets (AC4)
 - [x] **T3b** Delays and bandwidth (AC10, AC11)
 - [x] **T4** Block request (AC5)
-- [ ] **T5** AR-024 (AC6)
-- [ ] **T6** Sizes (AC2); the simulator can choose the memory configuration
+- [x] **T5** AR-024 (AC6)
+- [x] **T6** Sizes (AC2); the simulator can choose the memory configuration
 - [ ] **T7** Measurement (AC7)
 - [ ] **T8** Linked build, footprint, `MAX_NODES` (AC8)
 - [ ] **T9** Knowledge base, documents, deferred work; search for old wording (DEC-624)

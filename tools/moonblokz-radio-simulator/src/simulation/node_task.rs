@@ -129,7 +129,10 @@ impl NodeContext {
             .await;
 
         let _ = self.manager.report_message_processing_status(
-            moonblokz_radio_lib::MessageProcessingResult::NewBlockAdded(msg.clone()),
+            moonblokz_radio_lib::MessageProcessingResult::NewBlockAdded {
+                message: msg.clone(),
+                signatures_accepted: true,
+            },
         );
 
         true
