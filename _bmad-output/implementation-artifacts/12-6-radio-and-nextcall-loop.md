@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D13 are ratified. The small points below them wait for the Project Lead (T0). No code before that. Next free: DEC-732, O-065.
+> All decisions are ratified (DEC-717 to DEC-732). Next free: DEC-733, O-065.
 
 ## Story
 
@@ -270,7 +270,7 @@ Price: a little code; each further kind needs its pins in the list, and two kind
 
 **RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-724.
 
-**Small points, recommended without options**
+**Small points** (RATIFIED — Project Lead, 2027-01-02 → DEC-731, DEC-732)
 - **Long checks (1012):** nothing is changed here. Whether the radio's buffers bridge them is seen under load in 12.11.
 - **Radio seed (933):** the first 8 B of `SHA-256("MoonBlokz/subseed/v1" ‖ node seed ‖ "radio")`, the form of DEC-377.
 - **Anchor of a complex transaction in the radio header:** the lowest reference of its inputs: the anchor of a balance input, the block of a UTXO input (proposed by the Project Lead instead of 0). The lowest one decides when a transaction expires (DEC-174, DEC-196), as the single anchor of the other kinds does, so the field means the same for each kind; 0 would name block #0. It is the same at every node, because it follows from the content. A transaction without inputs (a carry-forward) counts as anchored at the block that carries it. Its bytes do not hold this sequence, so the function gives no value for it and the caller that has the block uses the block's sequence; on the radio there is no such caller, since it is never sent alone, and one that arrives alone is dropped (DEC-360). Price: one pass over the inputs, as a function of the transaction view in `moonblokz-chain-types`. Rejected: 0; the highest reference (decides the earliest block, not the expiry); the `hash_crc32`; no field at all (blocks and transactions share the header). **DECIDED** — Project Lead, 2027-01-02 → DEC-731.
@@ -348,7 +348,7 @@ Adapted to the ratified decisions.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** The small points confirmed. Done: D1 to D13 ratified (DEC-717 to DEC-728, DEC-730), criteria adapted, Story 12.19 and the new owners in `deferred-work.md`
+- [x] **T0** All decisions ratified (DEC-717 to DEC-732), criteria adapted, Story 12.19 and the new owners in `deferred-work.md`
 - [ ] **T1** Radio library (AC4): packets of a held block (D13), a block stored but not relayed (D9), request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records; the flag at genesis
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
@@ -397,7 +397,7 @@ Adapted to the ratified decisions.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732
 
 ## Dev Agent Record
 
