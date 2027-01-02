@@ -24,8 +24,10 @@ An assertion at the end of each state-changing call and in the block queries, on
 | without block #0 | 826, all at block #1 |
 | without #0 and #1 | 3, all at block #7 |
 
-- **#0 and #1** lack the flag on the node that founded the chain: it wrote them and never judged them. A test states this on purpose (`the_fr3_pass_equals_the_head_extension_under_the_new_rules`, "the founder's own"); setting the flag at genesis breaks it.
+- **#0 and #1** lack the flag on the node that founded the chain: genesis writes it into the storage but not into the entry in RAM. A test states the missing flag (`the_fr3_pass_equals_the_head_extension_under_the_new_rules`, "the founder's own", "never judged them"). The comment is not right: genesis runs the per-block step over both blocks (`build_and_commit_genesis`).
 - **The three others** are tests in `proposer.rs` that put a block on the active chain by hand (`plant_on_chain`).
 
-So the flag alone would make the founder answer "I do not have it" for its own two blocks.
+With the flag set at genesis (two lines) the assertion holds for all blocks, and of the other tests only the one named above fails.
+
+So today the flag alone would make the founder answer "I do not have it" for its own two blocks.
 This shows what the tests reach, not that no other path exists.

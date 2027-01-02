@@ -36,7 +36,7 @@ Read from the code on 2027-01-02, unless a source is named. Two trials: `_bmad-o
 ### Results of the trials
 
 - **The runtime builds with the radio library**, on the computer and for the RP2040, and a reference to the manager may go to the other core. Without a radio device the library does not build, so each build of the runtime has to name one. `check.sh device` names none today.
-- **The flag "signatures accepted" is missing on the founder's own blocks #0 and #1.** All other active blocks have it in all tests, except in three that plant a block by hand. A getter that reads only the flag would deny the two genesis blocks on node #0.
+- **The flag "signatures accepted" is missing on the founder's own blocks #0 and #1.** All other active blocks have it in all tests, except in three that plant a block by hand. In the storage it is set; the entry in RAM lacks it until the next restart. A getter that reads the flag would until then deny the two genesis blocks on node #0.
 
 ### Memory and stack (12.17, 1 000 nodes, bytes)
 
@@ -171,12 +171,13 @@ It is rare: the queue has three places, and relays leave one to the application 
 - whether the block with this sequence and hash has accepted signatures, from RAM;
 - the accepted block at a sequence that a given test picks, read into the caller's buffer. The runtime tests the CRC32C.
 
-Accepted means the flag, or, in Ready, a place on the active chain. That covers the founder's two blocks.
-- (a) As described.
-- (b) Set the flag at genesis too. A test states the opposite on purpose, and the flag would claim a check that did not happen.
+(Options rewritten 2027-01-02: the first text said that (b) would claim a check that did not happen. That was wrong.)
+- (a) Accepted means the flag, or, in Ready, a place on the active chain, which covers the founder's #0 and #1.
+- (b) Accepted means the flag. Genesis sets it in RAM too.
 - (c) Keep the CRC32C in the block table: 4 B for each of 654 blocks, 2 616 B.
+- (d) Do not answer. The radio then collects old blocks it hears again and asks for their missing packets, up to three times.
 
-**Recommended (a).** Price: one flash read and one CRC32C over the block for each question about a known sequence.
+**Recommended (b).** At genesis the founder runs the ordinary per-block step over both blocks, and the storage gets them with the flag set (DEC-420). Only the entry in RAM lacks it, until the next restart. Two lines close this gap, and the getter needs no second rule. One test states the old value and changes with it (`the_fr3_pass_equals_the_head_extension_under_the_new_rules`). Price: one flash read and one CRC32C over the block for each question about a known sequence.
 
 **D7: Who answers a request for block parts.**
 - (a) Only blocks of the active chain, as FR42 says for every retrieval.
@@ -272,7 +273,7 @@ Written for the recommendations; T0 adapts them.
 | 1 | Deferred transaction: nothing reported | relayed |
 | 2.1 | all three ready: this order; constant traffic: each deadline is served; no deadline due: the radio is served | radio first; command after radio |
 | 2.2 | a radio that never empties its queues: deadlines, commands and incoming messages are still served, the counters rise | waiting for room; the drop not counted |
-| 3 | the founder's #0 and #1; an unchecked side block | only the flag read; the flag left out |
+| 3 | the founder's #0 and #1; an unchecked side block | genesis does not set the flag; the flag ignored |
 | 3 | two accepted blocks at one sequence | the first one taken without the test |
 | 4.1 | largest request of each scheme; a waiting transaction and a request | 8 B items; the old rule |
 | 4.3 | change while a deadline runs | deadline computed again; old value kept |
