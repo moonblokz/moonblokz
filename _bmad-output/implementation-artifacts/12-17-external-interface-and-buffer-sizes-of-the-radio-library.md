@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D3 are ratified (DEC-699 to DEC-701), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D4 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-702, O-065.
+> D1 to D3 are ratified (DEC-699 to DEC-701), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D4 to D11 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-702, O-065.
 
 ## Story
 
@@ -93,16 +93,7 @@ Linked builds of the whole node, `schnorr` with records, 2027-01-01 (`stack/` be
 
 Below 30 s the requests become a load of their own when several blocks are under way.
 
-That scene is faster than the configuration: it waits 5 s between messages and 1 s per relay position, the defaults (ID 15 and 16) are 20 s and 10 s. With those, the sizes of D2 and the rules of D3, 60 seeds (`missing-packets-3.txt`; the second pair also with the default scoring matrix):
-
-| | One block: all of 60, median s to all, part requests | Five blocks: all of 300, part requests | One block, default scoring | Five blocks, default scoring |
-|---|---|---|---|---|
-| today: fixed grid of 60 s | 60, 136.7, 1.6 | 243, 10 | 48, 226.9, 4 | 150, 19 |
-| **by age, 60 s** | 60, 122.4, 2.5 | 274, 18 | 55, 223.9, 8 | 169, 39 |
-| by age, 45 s | 60, 115.3, 3.5 | 285, 32 | 54, 206.9, 14 | 178, 69 |
-| by age, 30 s | 60, 121.1, 6.9 | 257, 69 | 58, 192.6, 26 | **132**, 143 |
-
-With the slower defaults 30 s is too early: a neighbour's copy is often still on its way, and with several blocks the requests do harm.
+That scene waits 5 s between messages and 1 s per relay position; the defaults (ID 15 and 16) are 20 s and 10 s. First measurements with the defaults (`missing-packets-2.txt`, `-3`, `defaults.txt`, `reserve.txt`) began 280 s after the start, while the first echo messages were still being sent with 20 s between them. They show a network under that load, not the normal case; the measurements for D11 begin after 15 minutes or an hour.
 
 ### What the code does today
 
@@ -156,7 +147,7 @@ With the slower defaults 30 s is too early: a neighbour's copy is often still on
 
 In the last row a block reaches 99 nodes on average instead of 78. Supports have one packet and never lie among the fragments: they are still lost when the queue is full (about 6 600 copies per run in that row). Price: a waiting block holds up to 11 of the 30 places.
 
-**Addition to D3, waits for the Project Lead: one outgoing place stays free for the application.** Relays and echo messages are taken out only while two places are free. Found on 2027-01-02 with the default timings (`defaults.txt`, `reserve.txt`): as ratified, waiting messages fill every place at once, and a new block of the application finds none. Of five blocks at once about a third never left its sender (64.5 nodes reached on average, 99.8 with today's medium). With the free place it is 99.7, and in the support round of the faster scene 97 % of the supports arrive instead of 92 %. Price: more relays are pushed out of the wait pool (61 instead of 16 supports per run in the round with the defaults). Still open: with the defaults five blocks spread more slowly than today (112.8 instead of 67.8 s to half), probably because today about 180 echo messages per run are thrown away.
+**Addition to D3, waits for the Project Lead: one outgoing place stays free for the application.** Relays and echo messages are taken out only while two places are free. Found on 2027-01-02 with the default timings, while the echo messages of the start were still being sent (`defaults.txt`, `reserve.txt`): as ratified, waiting messages fill every place at once, and a new block of the application finds none. Of five blocks at once about a third never left its sender (64.5 nodes reached on average, 99.8 with today's medium). With the free place it is 99.7, and in the support round of the faster scene 97 % of the supports arrive instead of 92 %. Price: more relays are pushed out of the wait pool (61 instead of 16 supports per run in the round with the defaults). The delays of D11 shorten that phase; the rule is still needed whenever more waits than the radio can send.
 
 **D4: Missing packets.**
 - (a) As today, 60 to 120 s.
@@ -164,7 +155,17 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 - (c) The same rule, the default stays 60 s.
 - (d) The same rule, default 45 s.
 
-**Recommended (c).** The rule helps in every measurement; the shorter time only with fast timings. A chain with faster timings can set ID 18 lower, it is a value of its configuration. (d) is slightly better in three of four loads with the defaults and doubles the requests. Until 2027-01-02 this story recommended (b), measured with the fast scene only.
+**Recommended (d), together with D11.** With the delays of D11, 40 seeds (`delays-combined.txt`; five blocks at once):
+
+| | 250 kHz: all of 200, s to all, part requests | 125 kHz: the same |
+|---|---|---|
+| 15 s | 200, 105, 115 | 200, 214, 329 |
+| 30 s | 200, 108, 40 | 200, 177, 102 |
+| **45 s** | **200, 110, 29** | **200, 179, 64** |
+| 60 s | 198, 120, 22 | 199, 183, 47 |
+| 90 s | 194, 153, 15 | 197, 195, 35 |
+
+45 s is as fast as 30 s with fewer requests at both bandwidths. Until 2027-01-02 this story recommended (b), then (c), on measurements that did not fit the defaults.
 
 **D5: The block request.**
 - (a) Only the sequence, as today. A peer on another branch answers with its own block at that height.
@@ -197,7 +198,46 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 
 **Recommended (a).** With the reserve of 25 % Core 1 then needs about 20 800 B, where `footprint.py` counts 33 130 B today: about 12 300 B less. (b) is the way back if a compiler breaks (a).
 
-**Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average. None of the three was measured on its own.
+**D11: The delays of the radio.** Asked for by the Project Lead, 2027-01-02. They are values of the chain configuration (ID 11 to 19), so every node of a chain uses the same.
+
+Airtime of a full packet (215 B, coding rate 4/5, calculated; 350 ms measured on the board at SF7, 125 kHz): SF7 250 kHz 169 ms, SF7 125 kHz 338 ms, SF8 125 kHz 605 ms, SF9 125 kHz 1 066 ms. A block has 11 packets. The simulator's scenes use 250 kHz, the example for the board 125 kHz; the configuration does not name the bandwidth.
+
+| ID | Delay | Today | SF7, 125 kHz | SF7, 250 kHz | Rule for other settings |
+|---|---|---|---|---|---|
+| 14 | between packets | 200 ms | **400** | 200 | 1.2 × airtime of a full packet |
+| 15 | between messages | 20 s | **5** | 5 | about one block |
+| 16 | per relay position | 10 s | **5** | 3 | 1.1 to 1.4 × duration of a block |
+| 18 | until missing packets are asked for | 60 s | **45** | 45 | about ten blocks |
+| 19 | random part per message | 200 ms | 200 | 200 | no effect from 50 to 1 000 ms |
+| 11 | echo request, minimum | 1 440 min | **10** | 10 | |
+| 12 | echo, target per message | 100 s | 100 | 100 | not measured on its own |
+| 13 | echo gathering | 10 min | 10 | 10 | answers are spread over its first half: at least 30 neighbours × ID 15 |
+| code | pause after a busy channel | 300 to 499 ms | the same | the same | little effect from 50 to 900 ms |
+| code | limit for a channel check | 1 000 ms | the same | the same | protects against a fault of the chip |
+
+Measured (`delays*.txt`; 20 to 40 seeds):
+- **A new network does not work with today's echo interval.** The first echo request comes after 0 to 24 hours, and a node relays only over links it has measured. One hour after the start a block reaches 11 of 100 nodes, after 6 hours 71, after 12 hours nearly all. With 10 minutes it is all of them after 15 minutes. In the long run the interval grows with the number of neighbours (ID 12), so the traffic stays the same: 8 echo packets in 400 s for 100 nodes after two days with either value.
+- **20 s between messages is too long for a support round.** All nodes get the block in 15 of 40 runs (250 kHz) or 7 (125 kHz), and 70 % of the supports arrive. With 5 s it is 40 of 40 and 97 %. 2 s is a little faster still, with about a fifth more collisions.
+- **The pause between packets counts from handing over, not from the end.** At 125 kHz a packet takes longer than today's 200 ms: the packets follow each other without a gap, and other nodes believe the message ends earlier than it does.
+- **A short relay step is fast, a long one saves airtime:** at 250 kHz 1 s needs 397 packets for a block, 3 s 334, 10 s 304.
+
+The proposal for 125 kHz against today's delays, both with the links known (`delays-proposal.txt`):
+
+| | One block, s to all | Five blocks, s to all | Support round: all of 40, supports | Labyrinth, s to all |
+|---|---|---|---|---|
+| 125 kHz, today | 127 | 234 | 7, 2 661 | 546 |
+| 125 kHz, proposal | 89 | 182 | 40, 3 844 | 333 |
+| 250 kHz, today | 108 | 165 | 15, 2 734 | 380 |
+| 250 kHz, proposal for 125 kHz | 89 | 148 | 40, 3 846 | 350 |
+| 250 kHz, its own values | 66 | 115 | 40, 3 848 | 201 |
+
+- (a) Today's values.
+- (b) The defaults of the column for 125 kHz; the rules in the configuration specification for other settings. They also work at 250 kHz, only slower.
+- (c) The defaults of the column for 250 kHz.
+
+**Recommended (b).** Price: up to about four times the collisions in the quiet case of one block, because more is sent in less time. Not covered: the legal limit of airtime (duty cycle, OG-001). A pause between messages does not ensure it; that needs a budget per hour (13.3). The simulator does not know the 350 ms of the board or other radio networks; two boards are in 12.12.
+
+**Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average, of 10 minutes with D11. None of the three was measured on its own.
 
 ## Acceptance Criteria
 
@@ -221,7 +261,7 @@ Written for the recommendations; T0 adapts them.
 5. Waiting for room neither blocks reception nor keeps a task running in a loop.
 6. A complete message of several packets is not lost because the incoming queue is full (D3 (c)). It waits among the fragments, is handed over once, and no request for its packets is sent.
 
-**AC4: Missing packets.** A message is asked for once its newest packet is as old as the interval, at most 1 s late; then again after the interval; at most three times. The default of the configuration stays 60 s. A 0 still counts as 1 s (DEC-690).
+**AC4: Missing packets.** A message is asked for once its newest packet is as old as the interval, at most 1 s late; then again after the interval; at most three times. The default is that of D11. A 0 still counts as 1 s (DEC-690).
 
 **AC5: Block request.** Carries sequence and hash, 41 B. Two requests for one sequence with different hashes both wait. A request is never read as having a checksum. A request of any other length is refused. `RequestedBlockNotFound` carries both values.
 
@@ -230,6 +270,8 @@ Written for the recommendations; T0 adapts them.
 **AC7: Shown in the simulator.** The finished program with `medium` against `main`, same seeds, at least 60 each: one block, five blocks and a support round with 100 nodes, one block in the labyrinth; the first three also with the default timings of the configuration. Blocks reach all nodes at least as often as before. Losses per buffer are listed. What differs from the tables above is explained. The simulator can be built with `medium`.
 
 **AC8: Budget.** `footprint.py`: both radio rows from a new linked build, under all three schemes, the outdated 26 504 B and the note of DEC-681 removed. The flash still fits with the BLS schemes. With the new margins `MAX_NODES` of `bls-min-pk` (500) is put to the Project Lead again (DEC-678).
+
+**AC10: Delays.** The defaults of ID 11, 14, 15, 16 and 18 as ratified in D11, in the configuration crate, its specification and its tests; the rules for other radio settings in the specification. A network that has just started relays a block within 15 minutes, shown in the simulator.
 
 **AC9: Knowledge base.** The places listed in the Dev Notes, in the same pull request.
 
@@ -250,10 +292,11 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D1 to D10, rows in the decision register; criteria adapted
+- [ ] **T0** Ratification of D1 to D11, rows in the decision register; criteria adapted
 - [ ] **T1** Stack (AC1). First, a commit of its own: the optimisation level, then `stack_depth.py`, then a linked build. Only if 17 000 B are not reached: D10 (b), with the trace of 20 seeds unchanged
 - [ ] **T2** Full queues (AC3)
 - [ ] **T3** Missing packets (AC4)
+- [ ] **T3b** Delays (AC10)
 - [ ] **T4** Block request (AC5)
 - [ ] **T5** AR-024 (AC6)
 - [ ] **T6** Sizes (AC2); the simulator can choose the memory configuration
@@ -279,7 +322,7 @@ Written for the recommendations; T0 adapts them.
 - The probe polls every 200 ms (relay) and 5 ms (packets) while a queue is full. That is for measuring only; AC3.5 wants a wake-up by the queue.
 - The reading of `payload_checksum` above is a trap for AC5.
 
-**Also to change:** the simulator's `node_task.rs`, both examples of the library, its `README.md` and `.github/copilot-instructions.md` (which already say "optionally parent hash"); `footprint.py`; the comment in the node's `profile.rs`; radio algorithm A3, B3, C4 to C6, D3, F1, F5, F6, F9 to F11, G1, G5 to G7, G10, H1, H6 to H8; the radio implementation and concept documents; system constraints §3.2 and §3.4; blockchain architecture, radio figures; risk register AR-024.
+**Also to change:** the simulator's `node_task.rs`, both examples of the library, its `README.md` and `.github/copilot-instructions.md` (which already say "optionally parent hash"); `footprint.py`; the comment in the node's `profile.rs`; radio algorithm A3, B3, C4 to C6, D3, F1, F5, F6, F9 to F11, G1, G5 to G7, G10, H1, H6 to H8; the radio implementation and concept documents; system constraints §3.2 and §3.4; configuration specification ID 11 to 19; blockchain architecture, radio figures; risk register AR-024.
 
 **Rules that apply here**
 - `#![forbid(unsafe_code)]`, no heap. The form of the `*TM…*` lines does not change, and no log line contains the node's own identifier.

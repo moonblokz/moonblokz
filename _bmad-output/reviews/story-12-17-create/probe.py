@@ -12,6 +12,7 @@ Changes the copy only. Then `cargo build --release` in its simulator. Settings b
   PROBE_TXWAIT  1: the scheduler waits for a place among the packets to send instead of dropping one
   PROBE_ASK  1: a question is asked only if a place for a message stays free
   PROBE_KEEP  1: while the incoming queue is full, the last packet of a complete message waits beside the fragments
+  PROBE_CAD_MIN, PROBE_CAD_ADD  pause after a busy channel, ms: at least, and random part (300, 200)
   PROBE_OUT  file for the occupancy and the losses, written at `quit`
 A block with a number from 500000 on is supported by 40 of 100 nodes (identifier mod 100 below 40).
 """
@@ -49,6 +50,8 @@ pub fn hold() -> usize { static T: OnceLock<usize> = OnceLock::new(); *T.get_or_
 pub fn txwait() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_init(|| env("PROBE_TXWAIT") == 1) }
 pub fn ask() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_init(|| env("PROBE_ASK") == 1) }
 pub fn keep() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_init(|| env("PROBE_KEEP") == 1) }
+pub fn cad_min() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init(|| match env("PROBE_CAD_MIN") { 0 => 300, v => v }) }
+pub fn cad_add() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init(|| match env("PROBE_CAD_ADD") { 0 => 200, v => v }) }
 pub fn verify_ms() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init(|| env("PROBE_VERIFY_MS")) }
 /// Places taken, the new one included
 pub fn seen(i: usize, n: usize) { SEEN[i][n.min(127)].fetch_add(1, Relaxed); }
@@ -160,3 +163,10 @@ change(SIM + "simulation/node_task.rs",
                 item
             },
 """, 1))
+
+path = LIB + "radio_devices/simulator.rs"
+text = open(path).read()
+head, tail = text.split("const CAD_MAX_ADDITIONAL_WAIT_TIME: u64 = 200;")
+head = head.replace("const CAD_MINIMAL_WAIT_TIME: u64 = 300;", "")
+assert tail.count("CAD_MINIMAL_WAIT_TIME") == 1 and tail.count("CAD_MAX_ADDITIONAL_WAIT_TIME") == 1
+open(path, "w").write(head.rstrip("\n") + "\n" + tail.replace("CAD_MINIMAL_WAIT_TIME", "crate::probe::cad_min()").replace("CAD_MAX_ADDITIONAL_WAIT_TIME", "crate::probe::cad_add()"))

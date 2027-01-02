@@ -17,6 +17,10 @@ Throwaway: `probe.py` changes a copy of the simulator and the radio library, `me
 | `defaults.txt` | the default timings of the configuration; which buffer loses blocks |
 | `reserve.txt` | one outgoing place left to the application |
 
+| `delays.txt`, `delays-combined.txt`, `delays-echo.txt`, `delays-start.txt`, `delays-proposal.txt` | the delays of the radio at 250 and 125 kHz, run by `delays.py`, which begins after the first echo messages; its head explains the letters |
+
+The files of the two rows with the default timings above (`-2`, `-3`, `defaults`, `reserve`) began 280 s after the start, in the middle of the first echo messages: a network under load, not the normal case.
+
 `delay5`, `defaults` and `defaults-scoring` are copies of `100_random_nodes` with `relay_position_delay` 5; with 10 and `delay_between_tx_messages` 20; and with the default `scoring_matrix` as well. The echo interval stays that of the scene (3 minutes, default 1440), so there is more echo traffic than on a real chain.
 
 Loads: `one` block; `five` blocks from five nodes, 5 s apart; `round`, one block that 40 nodes support. In the lists of losses the number is the message type (5 part request, 6 block, 9 support, 15 a question or an answer without a message).
