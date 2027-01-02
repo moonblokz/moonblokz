@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D11 and D13 are ratified. D12 is a recommendation and waits for the Project Lead (T0). No code before that. Next free: DEC-730, O-065.
+> D1 to D13 are ratified. The small points below them wait for the Project Lead (T0). No code before that. Next free: DEC-731, O-065.
 
 ## Story
 
@@ -82,7 +82,7 @@ No radio message names its sender in a way that can be checked.
 
 ## The Mapping
 
-Written for the recommendations. "Sent" is `send_message`, "reported" is `report_message_processing_status`. Each message the node builds carries its own identifier as sender.
+"Sent" is `send_message`, "reported" is `report_message_processing_status`. Each message the node builds carries its own identifier as sender.
 
 | From the radio | Call | Answer |
 |---|---|---|
@@ -252,6 +252,8 @@ Supports are relayed in each phase as FR26 says, and parts of a held block are g
 
 Price: a little code; each further kind needs its pins in the list, and two kinds with the same pins but another oscillator cannot be told apart. Not tried yet: it is shown on one board of each kind before the rest of AC6 is built. If it is not reliable, (a) applies.
 
+**RATIFIED (d)** — Project Lead, 2027-01-02 → DEC-730.
+
 **D13: Packets of a block whose signatures are not accepted** (added 2027-01-02, from the measurement for D7; changes DEC-716). When such a block is heard again, for example from the next relay, the radio collects it anew and asks for the packets it did not hear, although the node holds the block. Every relay starts this again, and each answer is heard by others. DEC-716 accepted this without a figure.
 
 | Parts from every node | block packets: today | with (b) | accepted block |
@@ -276,7 +278,7 @@ Price: a little code; each further kind needs its pins in the list, and two kind
 
 ## Acceptance Criteria
 
-Written for the recommendations; T0 adapts them.
+Adapted to the ratified decisions.
 
 **AC1: Mapping.** Each row of the three tables is built, in one place, with a `match` that does not compile when an outcome is added. No outcome is logged as dropped because the radio is missing.
 
@@ -286,18 +288,19 @@ Written for the recommendations; T0 adapts them.
 3. `after_call` follows each state-changing call, also those from the radio.
 4. A radio that did not start is reported once as an error. The node then goes on without it.
 
-**AC3: Blockchain.** The two calls of D6, without a change of state. True for an accepted side block, a held block that was judged, and the founder's #0 and #1; false for an unchecked side block and an unknown one. Both join the replay with a digest.
+**AC3: Blockchain.** The two calls of D6, without a change of state; the second gives the test of the caller every held block at the sequence and whether it is accepted (DEC-723). Accepted is true for an accepted side block, a held block that was judged, and the founder's #0 and #1; false for an unchecked side block and an unknown one. Both join the replay with a digest.
 
 **AC4: Radio library.**
-1. Items of the mempool request have 4 B; the largest request fits into one packet with each scheme. The rule of D11 is gone.
+1. Items of the mempool request have 4 B; the largest request fits into one packet with each scheme. The radio no longer takes a waiting transaction for the answer (D11).
 2. The application can build a transaction message without computing a checksum itself, and can read the CRC32C of a block message and the items and parts of a request.
 3. A block handed over without accepted signatures is collected again when it is heard, and its packets are not asked for (D13).
 4. A new parameter set takes effect for decisions made after it; running deadlines stay.
+5. A block reported as stored but not to be relayed is not sent on, and point 3 holds for it (D9).
 
 **AC5: Parameters.** The runtime implements `ConfigChangeSink` for ID 11 to 19 and publishes only a set that differs. After a restart the radio uses the stored configuration. The defaults have one source, the registry. When a tentative configuration is discarded, the radio returns to the defaults.
 
 **AC6: Board.**
-1. Pins and oscillator follow the kind of board (D12). Core 0 hands identifier and seed to Core 1, which starts the radio and hands back the reference.
+1. The firmware finds the kind of board at the start, within a time limit, and takes pins and oscillator from it (D12); the log names the board. If no radio answers, AC2 point 4 applies. Core 0 hands identifier and seed to Core 1, which starts the radio and hands back the reference.
 2. The build fails if `MAX_BLOCK_SIZE > RADIO_MAX_MESSAGE_SIZE − 13` (1024) or if the storage has fewer slots than `MAX_BLOCKS` (1161).
 3. `CORE1_STACK` is at least 1.25 times the deepest task on Core 1. `footprint.py` checks this (758).
 4. The feature `radio-footprint`, its source file and its rows are gone; the radio is measured in the node itself.
@@ -306,7 +309,8 @@ Written for the recommendations; T0 adapts them.
 
 **AC8: Shown on the computer.** Two runtimes connected by a test radio: node #0 founds the chain, the second receives both blocks and becomes Ready, a transaction reaches the other node and then a block, a lost block is fetched by request.
 
-**AC9: Shown on two boards.**
+**AC9: Shown on two boards,** and point 0 on one board of each kind.
+0. Before the rest of AC6 is built: the check of D12 names the right board after power-up and after a restart, ten times each.
 1. Radio example on both: blocks of 11 packets arrive complete in both directions, and when both send at once each finds the channel busy and sends later (1253).
 2. Two nodes: node #0 founds a chain, the other receives both blocks and becomes Ready; a later block arrives and is accepted.
 3. One hour: no reset, no stack overrun (painted stack of both cores).
@@ -329,21 +333,24 @@ Written for the recommendations; T0 adapts them.
 | 3 | the founder's #0 and #1; an unchecked side block | genesis does not set the flag; the flag ignored |
 | 3 | two blocks at one sequence | the first one taken without the test |
 | 1 | parts of an unchecked side block: sent, also while Collecting; an unchecked and an accepted block with the same CRC32C: parts of the accepted one | only accepted blocks; only in Ready; the first one found |
+| 1 | a block stored while Collecting: not relayed, and a request for another block is not passed on; the block that makes the node Ready: relayed (D9) | relayed in each phase; the phase before the call |
 | 4.1 | largest request of each scheme; a waiting transaction and a request | 8 B items; the old rule |
 | 4.3 | such a block heard again with a gap: no request; heard complete: handed over again; an unknown block with a gap: a request | the flag ignored; packets dropped; no request at all |
 | 4.4 | change while a deadline runs | deadline computed again; old value kept |
+| 4.5 | a block reported as not to be relayed, then heard again with a gap: nothing sent, no request | relayed; collected with requests |
 | 5 | same values again: nothing published | always published |
 | 5 | tentative configuration discarded: defaults published | no call of the sink, as today |
+| 6.1 | no radio answers: the check ends in its time limit, one error, the node runs | waiting without an end |
 | 6.2 | the check with a smaller size fails the build | no check |
 | 6.3 | `footprint.py` with a stack of 8 KiB fails | the task not found counts as 0 |
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D12, a row in the decision register; criteria adapted (D1 to D11 and D13 are done: DEC-717 to DEC-728, Story 12.19 and the new owners in `deferred-work.md`)
+- [ ] **T0** The small points confirmed. Done: D1 to D13 ratified (DEC-717 to DEC-728, DEC-730), criteria adapted, Story 12.19 and the new owners in `deferred-work.md`
 - [ ] **T1** Radio library (AC4): packets of a held block (D13), a block stored but not relayed (D9), request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records; the flag at genesis
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
-- [ ] **T4** Board (AC6): start across the cores, build checks, stack; `radio-footprint` removed
+- [ ] **T4** Board (AC6): first the check for the kind of board, tried on one of each (AC9 point 0); then the start across the cores, build checks, stack; `radio-footprint` removed
 - [ ] **T5** `check.sh`: `device` names a radio device; `footprint.py` and its gate (AC7)
 - [ ] **T6** Runs on the two boards (AC9); the example first, it needs nothing of this story
 - [ ] **T7** Knowledge base, deferred work; search for old wording (DEC-624)
@@ -388,7 +395,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730
 
 ## Dev Agent Record
 
