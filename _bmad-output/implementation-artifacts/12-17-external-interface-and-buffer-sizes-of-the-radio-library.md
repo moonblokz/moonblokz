@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D4, D11 and D12 are ratified (DEC-699 to DEC-705), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D5 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-706, O-065.
+> D1 to D5, D11 and D12 are ratified (DEC-699 to DEC-706), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D6 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-707, O-065.
 
 ## Story
 
@@ -172,7 +172,7 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 - (b) Sequence and the 32 B hash: 41 B instead of 9 B, still one packet. Two requests are the same only if both agree. A heard block still ends a waiting request by its sequence alone; if it was the wrong one, the blockchain asks again after its interval.
 - (c) As (b), but the radio also computes the hash of a heard block before it ends the request. Needs SHA-256 in the library.
 
-**Recommended (b).** It changes the packet format on the air.
+**RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-706. It changes the packet format on the air.
 
 **D6: The forgeable identity of a block (AR-024).**
 - (a) Accept it.
