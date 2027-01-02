@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D3 are ratified. D4 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-720, O-065.
+> D1 to D4 are ratified. D5 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-721, O-065.
 
 ## Story
 
@@ -158,6 +158,8 @@ What follows when the node's own message is dropped:
 
 It is rare: the queue has three places, and relays leave one to the application (DEC-702), so only a second own message within about 13 s (a block of 11 packets and the pause, computed) is at risk. Price: a created block can be lost although it lies in the storage. If the counters or 12.11 show this, the next step is to remember only its reference and send it in a later round; that costs no message buffer.
 
+**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-720.
+
 **D5: Order when several things are due.** (a) deadline, local command, radio; (b) radio first. **Recommended (a).** Under constant traffic (b) would never create a block. After each message the loop yields once, so that the radio can take it.
 
 **D6: "Already have this block?"** Two new read-only calls of the blockchain:
@@ -276,7 +278,7 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D4 to D12, rows in the decision register; criteria adapted (D1 to D3 are done: DEC-717 to DEC-719, Story 12.19 and the new owners in `deferred-work.md`)
+- [ ] **T0** Ratification of D5 to D12, rows in the decision register; criteria adapted (D1 to D4 are done: DEC-717 to DEC-720, Story 12.19 and the new owners in `deferred-work.md`)
 - [ ] **T1** Radio library (AC4): request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
@@ -325,7 +327,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720
 
 ## Dev Agent Record
 
