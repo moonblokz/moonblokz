@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D5 are ratified. D6 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-722, O-065.
+> D1 to D6 are ratified. D7 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-723, O-065.
 
 ## Story
 
@@ -179,6 +179,8 @@ It is rare: the queue has three places, and relays leave one to the application 
 
 **Recommended (b).** At genesis the founder runs the ordinary per-block step over both blocks, and the storage gets them with the flag set (DEC-420). Only the entry in RAM lacks it, until the next restart. Two lines close this gap, and the getter needs no second rule. One test states the old value and changes with it (`the_fr3_pass_equals_the_head_extension_under_the_new_rules`). Price: one flash read and one CRC32C over the block for each question about a known sequence.
 
+**RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-722.
+
 **D7: Who answers a request for block parts.**
 - (a) Only blocks of the active chain, as FR42 says for every retrieval.
 - (b) In Ready, each block with accepted signatures, through the second call of D6. FR42 gets this exception.
@@ -284,9 +286,9 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D6 to D12, rows in the decision register; criteria adapted (D1 to D5 are done: DEC-717 to DEC-721, Story 12.19 and the new owners in `deferred-work.md`)
+- [ ] **T0** Ratification of D7 to D12, rows in the decision register; criteria adapted (D1 to D6 are done: DEC-717 to DEC-722, Story 12.19 and the new owners in `deferred-work.md`)
 - [ ] **T1** Radio library (AC4): request items, constructors and readers, parameters through a `Watch`
-- [ ] **T2** Blockchain (AC3): the two calls, with their replay records
+- [ ] **T2** Blockchain (AC3): the two calls, with their replay records; the flag at genesis
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
 - [ ] **T4** Board (AC6): start across the cores, build checks, stack; `radio-footprint` removed
 - [ ] **T5** `check.sh`: `device` names a radio device; `footprint.py` and its gate (AC7)
@@ -333,7 +335,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722
 
 ## Dev Agent Record
 
