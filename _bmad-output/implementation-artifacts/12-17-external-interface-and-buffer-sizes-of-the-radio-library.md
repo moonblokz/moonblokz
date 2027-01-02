@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 and D2 are ratified (DEC-699, DEC-700), Project Lead, 2027-01-01; their rows in the register are written in T0. D3 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-701, O-065.
+> D1 to D3 are ratified (DEC-699 to DEC-701), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D4 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-702, O-065.
 
 ## Story
 
@@ -69,7 +69,7 @@ Linked builds of the whole node, `schnorr` with records, 2027-01-01 (`stack/` be
 | small (matrix 10) | 60/60, 79.7 | 251, 132.0 | 3 372, 174.0 |
 | small, matrix 30 | 60/60, 105.3 | 232, 160.1 | 3 472, 175.9 |
 | sizes of D2 (b) and rule D3 | 60/60, 102.6 | 273, 150.8 | 3 416, 141.4 |
-| **the same and D4** | **60/60, 47.6** | **300, 105.2** | **3 378, 127.2** |
+| **the same and D4 with 30 s** | **60/60, 47.6** | **300, 105.2** | **3 378, 127.2** |
 
 - **The matrix of 10 costs airtime.** One block takes 588 block packets instead of 407, and there are 1 846 collisions instead of 1 092.
 - **Twenty fragment places are too few** for several blocks at once: about 18 packets per run are lost; with 30 it is 0.6.
@@ -92,6 +92,17 @@ Linked builds of the whole node, `schnorr` with records, 2027-01-01 (`stack/` be
 | by age, 5 s | 38.2, 39 | **139**, 165.0, 797, 27 342 |
 
 Below 30 s the requests become a load of their own when several blocks are under way.
+
+That scene is faster than the configuration: it waits 5 s between messages and 1 s per relay position, the defaults (ID 15 and 16) are 20 s and 10 s. With those, the sizes of D2 and the rules of D3, 60 seeds (`missing-packets-3.txt`; the second pair also with the default scoring matrix):
+
+| | One block: all of 60, median s to all, part requests | Five blocks: all of 300, part requests | One block, default scoring | Five blocks, default scoring |
+|---|---|---|---|---|
+| today: fixed grid of 60 s | 60, 136.7, 1.6 | 243, 10 | 48, 226.9, 4 | 150, 19 |
+| **by age, 60 s** | 60, 122.4, 2.5 | 274, 18 | 55, 223.9, 8 | 169, 39 |
+| by age, 45 s | 60, 115.3, 3.5 | 285, 32 | 54, 206.9, 14 | 178, 69 |
+| by age, 30 s | 60, 121.1, 6.9 | 257, 69 | 58, 192.6, 26 | **132**, 143 |
+
+With the slower defaults 30 s is too early: a neighbour's copy is often still on its way, and with several blocks the requests do harm.
 
 ### What the code does today
 
@@ -134,7 +145,7 @@ Below 30 s the requests become a load of their own when several blocks are under
 
 - (c) As (b), and a complete message of several packets stays among the fragments while the incoming queue is full. It is handed over as soon as there is a place. Nobody asks for its packets meanwhile.
 
-**Recommended (c).** No further memory. Measured with the sizes of D2, 30 seeds (`full-incoming.txt`):
+**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-701. No further memory. Measured with the sizes of D2, 30 seeds (`full-incoming.txt`):
 
 | Application busy for | Load | (b) without the rule for questions: blocks at all nodes, copies of blocks lost | with it | (c) |
 |---|---|---|---|---|
@@ -145,12 +156,15 @@ Below 30 s the requests become a load of their own when several blocks are under
 
 In the last row a block reaches 99 nodes on average instead of 78. Supports have one packet and never lie among the fragments: they are still lost when the queue is full (about 6 600 copies per run in that row). Price: a waiting block holds up to 11 of the 30 places.
 
+**Addition to D3, waits for the Project Lead: one outgoing place stays free for the application.** Relays and echo messages are taken out only while two places are free. Found on 2027-01-02 with the default timings (`defaults.txt`, `reserve.txt`): as ratified, waiting messages fill every place at once, and a new block of the application finds none. Of five blocks at once about a third never left its sender (64.5 nodes reached on average, 99.8 with today's medium). With the free place it is 99.7, and in the support round of the faster scene 97 % of the supports arrive instead of 92 %. Price: more relays are pushed out of the wait pool (61 instead of 16 supports per run in the round with the defaults). Still open: with the defaults five blocks spread more slowly than today (112.8 instead of 67.8 s to half), probably because today about 180 echo messages per run are thrown away.
+
 **D4: Missing packets.**
 - (a) As today, 60 to 120 s.
 - (b) By the age of the newest packet of each message, and after each request again after the same time; default of `retry_interval_for_missing_packets` (ID 18) 30 instead of 60 s. Still at most three requests.
-- (c) The same with 60 s: no change of the configuration.
+- (c) The same rule, the default stays 60 s.
+- (d) The same rule, default 45 s.
 
-**Recommended (b).** It changes a default of the chain configuration; no live chain exists.
+**Recommended (c).** The rule helps in every measurement; the shorter time only with fast timings. A chain with faster timings can set ID 18 lower, it is a value of its configuration. (d) is slightly better in three of four loads with the defaults and doubles the requests. Until 2027-01-02 this story recommended (b), measured with the fast scene only.
 
 **D5: The block request.**
 - (a) Only the sequence, as today. A peer on another branch answers with its own block at that height.
@@ -207,13 +221,13 @@ Written for the recommendations; T0 adapts them.
 5. Waiting for room neither blocks reception nor keeps a task running in a loop.
 6. A complete message of several packets is not lost because the incoming queue is full (D3 (c)). It waits among the fragments, is handed over once, and no request for its packets is sent.
 
-**AC4: Missing packets.** A message is asked for once its newest packet is as old as the interval, at most 1 s late; then again after the interval; at most three times. Default 30 s in the configuration, its document and the scenes that use the default. A 0 still counts as 1 s (DEC-690).
+**AC4: Missing packets.** A message is asked for once its newest packet is as old as the interval, at most 1 s late; then again after the interval; at most three times. The default of the configuration stays 60 s. A 0 still counts as 1 s (DEC-690).
 
 **AC5: Block request.** Carries sequence and hash, 41 B. Two requests for one sequence with different hashes both wait. A request is never read as having a checksum. A request of any other length is refused. `RequestedBlockNotFound` carries both values.
 
 **AC6: AR-024.** A block that is not accepted does not enter the cache, and the packets of a second block with the same sequence and checksum still reach the application. The interface says what the application has to answer. The getter in the blockchain and its use belong to 12.6.
 
-**AC7: Shown in the simulator.** The finished program with `medium` against `main`, same seeds, at least 60 each: one block, five blocks and a support round with 100 nodes, one block in the labyrinth. Blocks reach all nodes at least as often as before. Losses per buffer are listed. What differs from the tables above is explained. The simulator can be built with `medium`.
+**AC7: Shown in the simulator.** The finished program with `medium` against `main`, same seeds, at least 60 each: one block, five blocks and a support round with 100 nodes, one block in the labyrinth; the first three also with the default timings of the configuration. Blocks reach all nodes at least as often as before. Losses per buffer are listed. What differs from the tables above is explained. The simulator can be built with `medium`.
 
 **AC8: Budget.** `footprint.py`: both radio rows from a new linked build, under all three schemes, the outdated 26 504 B and the note of DEC-681 removed. The flash still fits with the BLS schemes. With the new margins `MAX_NODES` of `bls-min-pk` (500) is put to the Project Lead again (DEC-678).
 
@@ -230,7 +244,7 @@ Written for the recommendations; T0 adapts them.
 | 3.4 | full queue: the same message comes back | an empty message returned |
 | 3.6 | incoming queue full, a block becomes complete; then one place; its last packet heard again; the interval of D4 passes | fragments removed before the hand-over; handed over twice; a request for a complete message |
 | 3.5 | packets arrive while the outgoing queue stays full | waiting inside the receive loop |
-| 4 | newest packet 29 s, 30 s and 31 s old; a later packet; the fourth request | the fixed grid; age of the first packet; no limit |
+| 4 | newest packet just below, at and just above the interval; a later packet; the fourth request | the fixed grid; age of the first packet; no limit |
 | 5 | same sequence, two hashes; lengths 9, 40, 41, 42; no checksum read | comparison by sequence; `RequestFullBlock` left in `payload_checksum` |
 | 6 | forged block first, then the real one | the flag ignored; the cache filled in any case |
 
@@ -239,7 +253,7 @@ Written for the recommendations; T0 adapts them.
 - [ ] **T0** Ratification of D1 to D10, rows in the decision register; criteria adapted
 - [ ] **T1** Stack (AC1). First, a commit of its own: the optimisation level, then `stack_depth.py`, then a linked build. Only if 17 000 B are not reached: D10 (b), with the trace of 20 seeds unchanged
 - [ ] **T2** Full queues (AC3)
-- [ ] **T3** Missing packets (AC4), with the default of ID 18
+- [ ] **T3** Missing packets (AC4)
 - [ ] **T4** Block request (AC5)
 - [ ] **T5** AR-024 (AC6)
 - [ ] **T6** Sizes (AC2); the simulator can choose the memory configuration
@@ -265,7 +279,7 @@ Written for the recommendations; T0 adapts them.
 - The probe polls every 200 ms (relay) and 5 ms (packets) while a queue is full. That is for measuring only; AC3.5 wants a wake-up by the queue.
 - The reading of `payload_checksum` above is a trap for AC5.
 
-**Also to change:** the simulator's `node_task.rs`, both examples of the library, its `README.md` and `.github/copilot-instructions.md` (which already say "optionally parent hash"); `footprint.py`; the comment in the node's `profile.rs`; radio algorithm A3, B3, C4 to C6, D3, F1, F5, F6, F9 to F11, G1, G5 to G7, G10, H1, H6 to H8; the radio implementation and concept documents; system constraints §3.2 and §3.4; blockchain architecture, radio figures; configuration specification ID 18; risk register AR-024.
+**Also to change:** the simulator's `node_task.rs`, both examples of the library, its `README.md` and `.github/copilot-instructions.md` (which already say "optionally parent hash"); `footprint.py`; the comment in the node's `profile.rs`; radio algorithm A3, B3, C4 to C6, D3, F1, F5, F6, F9 to F11, G1, G5 to G7, G10, H1, H6 to H8; the radio implementation and concept documents; system constraints §3.2 and §3.4; blockchain architecture, radio figures; risk register AR-024.
 
 **Rules that apply here**
 - `#![forbid(unsafe_code)]`, no heap. The form of the `*TM…*` lines does not change, and no log line contains the node's own identifier.

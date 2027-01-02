@@ -1,0 +1,344 @@
+== D2 and D3, when to ask for missing packets, 100_random_nodes, one, 250 ms, 40 seeds
+today: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 17.5 34.8 103.3; max to 50 %: 34; packets sent 1893, block 413, part requests 1.8, collisions 1096, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 3; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-60: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 17.5 34.8 73.7; max to 50 %: 34; packets sent 1893, block 413, part requests 1.7, collisions 1091, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.05}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-45: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 17.5 34.8 59.6; max to 50 %: 34; packets sent 1893, block 412, part requests 1.8, collisions 1093, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-30: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 17.5 34.8 48.8; max to 50 %: 34; packets sent 1895, block 415, part requests 2.0, collisions 1096, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-20: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 17.5 34.7 45.6; max to 50 %: 33; packets sent 1898, block 416, part requests 2.6, collisions 1126, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 3; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-15: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 17.5 34.8 43.6; max to 50 %: 33; packets sent 1898, block 417, part requests 2.6, collisions 1136, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 2, max 3; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.05}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+== D2 and D3, when to ask for missing packets, 100_random_nodes, five, 250 ms, 40 seeds
+today: reached mean 99.9, min 96; all in 184/200; s to 50/90/100 %: 47.3 85.0 143.3; max to 50 %: 174; packets sent 3761, block 2268, part requests 18.9, collisions 8212, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 3, max 3; lost per run {5: 1.52}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.28, 15: 0.07}
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 28, max 31; lost per run {6: 0.78}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-60: reached mean 100.0, min 100; all in 200/200; s to 50/90/100 %: 47.3 84.8 115.7; max to 50 %: 165; packets sent 3783, block 2287, part requests 22.6, collisions 8509, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.33}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.5, 15: 0.05}
+    pool      taken 99.9 % 2, max 2; lost per run 0
+    fragments taken 99.9 % 27, max 31; lost per run {6: 0.57}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-45: reached mean 100.0, min 100; all in 200/200; s to 50/90/100 %: 50.1 87.6 110.6; max to 50 %: 146; packets sent 3825, block 2322, part requests 29.8, collisions 8912, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 3, max 3; lost per run {5: 0.68}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.25}
+    pool      taken 99.9 % 2, max 2; lost per run 0
+    fragments taken 99.9 % 28, max 31; lost per run {6: 0.7}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-30: reached mean 100.0, min 100; all in 200/200; s to 50/90/100 %: 51.4 84.9 104.2; max to 50 %: 121; packets sent 3908, block 2394, part requests 43.0, collisions 9579, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {5: 0.47}
+    in        taken 99.9 % 3, max 3; lost per run {5: 1.1}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.9, 15: 0.03}
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 27, max 31; lost per run {6: 0.53}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-20: reached mean 100.0, min 100; all in 200/200; s to 50/90/100 %: 49.1 85.8 107.5; max to 50 %: 128; packets sent 4093, block 2554, part requests 68.7, collisions 10719, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {5: 3.6}
+    in        taken 99.9 % 3, max 3; lost per run {5: 0.45}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.53, 15: 0.15}
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 27, max 31; lost per run {6: 0.53}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-15: reached mean 100.0, min 100; all in 200/200; s to 50/90/100 %: 49.9 89.8 106.9; max to 50 %: 127; packets sent 4398, block 2820, part requests 107.2, collisions 12040, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {5: 23.68}
+    in        taken 99.9 % 3, max 3; lost per run {5: 0.65}
+    results   taken 99.9 % 2, max 2; lost per run {6: 1.07, 15: 0.23}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 27, max 31; lost per run {6: 0.78}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+== D2 and D3, when to ask for missing packets, delay5, one, 250 ms, 40 seeds
+today: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 23.2 42.4 118.2; max to 50 %: 50; packets sent 1816, block 334, part requests 2.9, collisions 625, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 3; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-60: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 23.2 42.4 91.8; max to 50 %: 50; packets sent 1816, block 334, part requests 2.9, collisions 620, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-45: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 23.2 42.4 79.3; max to 50 %: 50; packets sent 1815, block 333, part requests 3.1, collisions 619, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 3; lost per run {5: 0.03}
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-30: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 23.2 42.4 65.8; max to 50 %: 48; packets sent 1815, block 333, part requests 3.4, collisions 639, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 3; lost per run {5: 0.07}
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-20: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 23.2 42.4 61.8; max to 50 %: 57; packets sent 1814, block 330, part requests 4.1, collisions 617, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 1, max 3; lost per run {5: 0.07}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.07}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-15: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 23.2 42.8 60.5; max to 50 %: 60; packets sent 1812, block 328, part requests 5.3, collisions 652, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.07}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.05}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+== D2 and D3, when to ask for missing packets, delay5, five, 250 ms, 40 seeds
+today: reached mean 99.8, min 98; all in 169/200; s to 50/90/100 %: 47.0 86.8 164.2; max to 50 %: 228; packets sent 3345, block 1854, part requests 17.2, collisions 5310, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 3, max 3; lost per run {5: 0.97}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.1, 15: 0.03}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 29, max 31; lost per run {6: 1.62}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-60: reached mean 100.0, min 99; all in 199/200; s to 50/90/100 %: 47.0 88.2 128.2; max to 50 %: 128; packets sent 3362, block 1867, part requests 20.9, collisions 5563, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.4}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.23}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 28, max 31; lost per run {6: 1.1}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-45: reached mean 100.0, min 100; all in 200/200; s to 50/90/100 %: 47.3 87.9 119.1; max to 50 %: 146; packets sent 3383, block 1882, part requests 26.9, collisions 5852, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.55}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.33}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 28, max 31; lost per run {6: 1.02}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-30: reached mean 100.0, min 100; all in 200/200; s to 50/90/100 %: 49.5 88.8 112.9; max to 50 %: 113; packets sent 3424, block 1912, part requests 39.0, collisions 6341, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run 0
+    in        taken 99.9 % 3, max 3; lost per run {5: 0.82}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.38}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 28, max 31; lost per run {6: 1.05}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-20: reached mean 100.0, min 100; all in 200/200; s to 50/90/100 %: 50.0 89.3 109.5; max to 50 %: 137; packets sent 3563, block 2015, part requests 74.0, collisions 7231, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {5: 0.42}
+    in        taken 99.9 % 3, max 3; lost per run {5: 1.5}
+    results   taken 99.9 % 2, max 2; lost per run {6: 1.1, 15: 0.07}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 28, max 31; lost per run {6: 1.02}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-15: reached mean 100.0, min 100; all in 200/200; s to 50/90/100 %: 51.3 89.1 110.6; max to 50 %: 123; packets sent 3742, block 2153, part requests 116.0, collisions 8100, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {5: 5.35}
+    in        taken 99.9 % 3, max 3; lost per run {5: 1.55}
+    results   taken 99.9 % 2, max 2; lost per run {6: 1.65, 15: 0.12}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 28, max 31; lost per run {6: 0.88}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+== D2 and D3, defaults (20 s between messages, relay step 10 s), one, 250 ms, 40 seeds
+today: reached mean 100.0, min 99; all in 39/40; s to 50/90/100 %: 44.2 92.5 128.6; max to 50 %: 125; packets sent 1964, block 413, part requests 1.6, collisions 444, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17}
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-60: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 44.2 92.3 122.2; max to 50 %: 126; packets sent 1970, block 418, part requests 2.7, collisions 450, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 0.8}
+    in        taken 99.9 % 1, max 3; lost per run {5: 0.03}
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-45: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 44.2 93.4 110.9; max to 50 %: 107; packets sent 1976, block 422, part requests 3.9, collisions 459, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 2.38}
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-30: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 45.8 87.0 113.3; max to 50 %: 118; packets sent 1994, block 436, part requests 8.1, collisions 480, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 10.05}
+    in        taken 99.9 % 2, max 3; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-20: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 47.5 86.9 120.4; max to 50 %: 101; packets sent 2022, block 458, part requests 14.6, collisions 482, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 20.27}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.03}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.15}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-15: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 42.9 82.4 100.3; max to 50 %: 96; packets sent 2077, block 506, part requests 20.9, collisions 569, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 31.82}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.07}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.17}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+== D2 and D3, defaults (20 s between messages, relay step 10 s), five, 250 ms, 40 seeds
+today: reached mean 64.5, min 1; all in 119/200; s to 50/90/100 %: 77.0 125.5 176.4; max to 50 %: 202; packets sent 2877, block 1323, part requests 7.3, collisions 1997, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 0.33, 6: 1.77}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.1}
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 23, max 30; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-60: reached mean 64.3, min 1; all in 126/200; s to 50/90/100 %: 78.7 124.8 163.3; max to 50 %: 188; packets sent 2890, block 1332, part requests 10.6, collisions 2074, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 5.15, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.15}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 2, max 3; lost per run 0
+    fragments taken 99.9 % 22, max 31; lost per run {6: 0.07}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-45: reached mean 64.3, min 1; all in 125/200; s to 50/90/100 %: 76.9 121.3 161.2; max to 50 %: 210; packets sent 2950, block 1386, part requests 16.8, collisions 2184, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 15.88, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.12}
+    pool      taken 99.9 % 3, max 3; lost per run 0
+    fragments taken 99.9 % 22, max 31; lost per run {6: 0.03}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-30: reached mean 64.3, min 1; all in 125/200; s to 50/90/100 %: 75.6 127.9 151.1; max to 50 %: 236; packets sent 3075, block 1493, part requests 35.9, collisions 2322, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 36.92, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.28, 15: 0.03}
+    pool      taken 99.9 % 3, max 3; lost per run 0
+    fragments taken 99.9 % 22, max 31; lost per run {6: 0.03}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-20: reached mean 63.5, min 1; all in 120/200; s to 50/90/100 %: 84.7 131.6 171.4; max to 50 %: 276; packets sent 3335, block 1712, part requests 79.3, collisions 2681, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 168.6, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.1}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.6, 15: 0.03}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 23, max 29; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-15: reached mean 63.1, min 1; all in 106/200; s to 50/90/100 %: 86.4 140.9 184.8; max to 50 %: 278; packets sent 3619, block 1957, part requests 120.8, collisions 3256, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 397.32, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.03}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.75, 15: 0.05}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 22, max 30; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+== D2 and D3, defaults-scoring (20 s between messages, relay step 10 s), one, 250 ms, 40 seeds
+today: reached mean 99.3, min 92; all in 33/40; s to 50/90/100 %: 90.2 168.9 199.1; max to 50 %: 158; packets sent 1883, block 328, part requests 3.3, collisions 306, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 0.05}
+    in        taken 99.9 % 1, max 2; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-60: reached mean 99.2, min 82; all in 37/40; s to 50/90/100 %: 90.2 157.2 203.5; max to 50 %: 196; packets sent 1888, block 330, part requests 6.8, collisions 312, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 1.9}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.17}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.03}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-45: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 90.2 166.6 201.6; max to 50 %: 189; packets sent 1910, block 347, part requests 10.8, collisions 327, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 10.12}
+    in        taken 99.9 % 2, max 3; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-30: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 87.0 148.1 195.0; max to 50 %: 154; packets sent 1933, block 363, part requests 19.5, collisions 341, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 27.27}
+    in        taken 99.9 % 2, max 3; lost per run 0
+    results   taken 99.9 % 2, max 2; lost per run 0
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-20: reached mean 100.0, min 98; all in 39/40; s to 50/90/100 %: 94.0 162.3 203.2; max to 50 %: 190; packets sent 2022, block 430, part requests 39.8, collisions 381, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 66.75}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.2}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.23}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-15: reached mean 100.0, min 100; all in 40/40; s to 50/90/100 %: 91.1 147.0 194.9; max to 50 %: 163; packets sent 2095, block 494, part requests 50.5, collisions 478, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 121.47}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.03}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.3}
+    pool      taken 99.9 % 1, max 1; lost per run 0
+    fragments taken 99.9 % 10, max 10; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+== D2 and D3, defaults-scoring (20 s between messages, relay step 10 s), five, 250 ms, 40 seeds
+today: reached mean 63.8, min 1; all in 82/200; s to 50/90/100 %: 110.6 174.2 215.1; max to 50 %: 250; packets sent 2605, block 1042, part requests 11.6, collisions 1152, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 0.28, 6: 1.77}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.3}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.12}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 25, max 31; lost per run {6: 0.05}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-60: reached mean 63.9, min 1; all in 106/200; s to 50/90/100 %: 108.7 175.0 214.3; max to 50 %: 245; packets sent 2649, block 1076, part requests 22.6, collisions 1316, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 13.7, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.03}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.07}
+    pool      taken 99.9 % 3, max 3; lost per run 0
+    fragments taken 99.9 % 25, max 31; lost per run {6: 0.05}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-45: reached mean 63.9, min 1; all in 115/200; s to 50/90/100 %: 110.7 172.2 212.3; max to 50 %: 250; packets sent 2698, block 1112, part requests 36.7, collisions 1352, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 39.23, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.17}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.07}
+    pool      taken 99.9 % 3, max 3; lost per run 0
+    fragments taken 99.9 % 24, max 29; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-30: reached mean 63.8, min 1; all in 110/200; s to 50/90/100 %: 112.9 180.8 219.0; max to 50 %: 239; packets sent 2865, block 1242, part requests 76.5, collisions 1591, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 158.15, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.17}
+    results   taken 99.9 % 2, max 2; lost per run {6: 0.6}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 24, max 29; lost per run 0
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-20: reached mean 61.4, min 1; all in 89/200; s to 50/90/100 %: 118.1 193.5 237.2; max to 50 %: 260; packets sent 3154, block 1461, part requests 147.9, collisions 2028, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 365.38, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.33}
+    results   taken 99.9 % 2, max 2; lost per run {6: 1.43, 15: 0.12}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 24, max 31; lost per run {6: 0.05}
+    tx        taken 99.9 % 2, max 2; lost per run 0
+age-15: reached mean 59.6, min 1; all in 68/200; s to 50/90/100 %: 114.0 204.8 243.6; max to 50 %: 284; packets sent 3348, block 1606, part requests 198.9, collisions 2263, supports received 0
+    out       taken 99.9 % 3, max 3; lost per run {2: 5.17, 5: 673.3, 6: 1.8}
+    in        taken 99.9 % 2, max 3; lost per run {5: 0.15}
+    results   taken 99.9 % 2, max 2; lost per run {6: 1.25, 15: 0.07}
+    pool      taken 99.9 % 3, max 4; lost per run 0
+    fragments taken 99.9 % 24, max 31; lost per run {6: 0.03}
+    tx        taken 99.9 % 2, max 2; lost per run 0

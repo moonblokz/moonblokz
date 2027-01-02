@@ -13,6 +13,11 @@ Throwaway: `probe.py` changes a copy of the simulator and the radio library, `me
 | `outgoing.txt` | two, three or four outgoing places, all loads, up to 120 seeds |
 | `incoming.txt` | 2, 3, 5 or 10 incoming places; the application busy for 250 ms to 14 s |
 | `full-incoming.txt` | the sizes of D2; a question leaves a place free (`ask`), a complete message waits among the fragments (`keep`) |
+| `missing-packets-2.txt`, `missing-packets-3.txt` | when to ask, with the sizes of D2; `-3` also leaves one outgoing place to the application |
+| `defaults.txt` | the default timings of the configuration; which buffer loses blocks |
+| `reserve.txt` | one outgoing place left to the application |
+
+`delay5`, `defaults` and `defaults-scoring` are copies of `100_random_nodes` with `relay_position_delay` 5; with 10 and `delay_between_tx_messages` 20; and with the default `scoring_matrix` as well. The echo interval stays that of the scene (3 minutes, default 1440), so there is more echo traffic than on a real chain.
 
 Loads: `one` block; `five` blocks from five nodes, 5 s apart; `round`, one block that 40 nodes support. In the lists of losses the number is the message type (5 part request, 6 block, 9 support, 15 a question or an answer without a message).
 
