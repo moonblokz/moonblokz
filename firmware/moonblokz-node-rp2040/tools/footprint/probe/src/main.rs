@@ -218,6 +218,11 @@ mod query_calls {
         probe_address_utxos(bc);
         probe_block_by_hash(bc);
         probe_block_by_sequence(bc);
+        #[cfg(held_blocks)]
+        {
+            probe_accepted(bc);
+            probe_held_block(bc);
+        }
         probe_stored_block(bc);
         probe_mempool_transaction(bc);
         probe_snapshot(bc);
@@ -294,6 +299,21 @@ mod query_calls {
     #[inline(never)]
     fn probe_block_by_sequence(bc: &mut Chain) {
         black_box(bc.query_block_by_sequence(black_box(1), answer_buffer()));
+    }
+
+    #[cfg(held_blocks)]
+    #[unsafe(no_mangle)]
+    #[inline(never)]
+    fn probe_accepted(bc: &mut Chain) {
+        black_box(bc.has_accepted_signatures(black_box(1), &black_box([1u8; 32])));
+    }
+
+    #[cfg(held_blocks)]
+    #[unsafe(no_mangle)]
+    #[inline(never)]
+    fn probe_held_block(bc: &mut Chain) {
+        let is_asked = |view: &moonblokz_chain_types::BlockView<'_>, accepted| black_box(accepted) && view.sequence() == 1;
+        black_box(bc.held_block(black_box(1), is_asked, answer_buffer()));
     }
 
     #[unsafe(no_mangle)]

@@ -29,7 +29,8 @@
 //! numbers u32 LE) `0x14` GENESIS (currency u64 LE ‖ configuration), `0x15`
 //! LOCAL TX, `0x16` REQUEST (requester ‖ what it holds), `0x17` STORED (the
 //! last block a tick gave out), `0x18` STATE (a transaction), `0x19` BALANCE (a
-//! node), `0x1A` UTXOS (an address), `0x1B` BY HASH, `0x1C` BY SEQUENCE; `0x20`
+//! node), `0x1A` UTXOS (an address), `0x1B` BY HASH, `0x1C` BY SEQUENCE; (12.6, sequence u32
+//! LE ‖ hash) `0x1D` ACCEPTED, `0x1E` HELD; `0x20`
 //! RESTART (a fresh `Blockchain` over the current storage, then
 //! `initialize_from_storage`), `0x21` ERASE (`storage.init` with the latest
 //! identity, a fresh `Blockchain`, then `initialize_from_storage`, which
@@ -150,6 +151,8 @@ const KIND_BALANCE: u8 = 0x19;
 const KIND_UTXOS: u8 = 0x1A;
 const KIND_BY_HASH: u8 = 0x1B;
 const KIND_BY_SEQUENCE: u8 = 0x1C;
+const KIND_ACCEPTED: u8 = 0x1D;
+const KIND_HELD: u8 = 0x1E;
 const KIND_RESTART: u8 = 0x20;
 const KIND_ERASE: u8 = 0x21;
 const KIND_CLOCK: u8 = 0x22;
@@ -2222,12 +2225,41 @@ impl Replay {
                     None,
                 )
             }
+            KIND_ACCEPTED => {
+                let (sequence, hash) = named_block(payload);
+                let accepted = node.has_accepted_signatures(sequence, hash);
+                (std::format!("{accepted}"), read_code(accepted), None)
+            }
+            KIND_HELD => {
+                let (sequence, hash) = named_block(payload);
+                let of = std::cell::Cell::new(false);
+                let is_asked = |view: &BlockView<'_>, accepted| {
+                    of.set(accepted);
+                    view.hash() == *hash
+                };
+                let read = node.held_block(sequence, is_asked, &mut buf);
+                let read = read.map(|view| (of.get(), view.sequence()));
+                (std::format!("{read:?}"), read_code(read.is_some()), None)
+            }
             other => panic!("unknown kind {other:#x}"),
         };
         self.answer = answer;
         self.stored = stored;
         (code, next)
     }
+}
+
+/// The payload that names a block: its sequence, then its hash.
+fn block_name(sequence: u32, hash: &[u8; 32]) -> Vec<u8> {
+    [&sequence.to_le_bytes()[..], hash].concat()
+}
+
+fn named_block(payload: &[u8]) -> (u32, &[u8; 32]) {
+    let (sequence, hash) = payload.split_first_chunk().expect("a sequence");
+    (
+        u32::from_le_bytes(*sequence),
+        hash.try_into().expect("a hash"),
+    )
 }
 
 /// Whether a record of `kind` ends the session before it.
@@ -2237,8 +2269,9 @@ fn ends_a_session(kind: u8) -> bool {
 
 /// `inputs` with the read calls at the end of every session (Story 11.5): the
 /// balance of each known node and of one more, each block of the window by its
-/// sequence and the one above, the head by its hash, the outputs of node #0,
-/// the state of the file's last transaction so far. Each record gets the code
+/// sequence and the one above, the head by its hash, the head and a held block
+/// without accepted signatures (or none) by sequence and hash, the outputs of
+/// node #0, the state of the file's last transaction so far. Each record gets the code
 /// seen here, unless it has one.
 fn with_reads(inputs: Inputs, seed: [u8; 32]) -> Inputs {
     let mut out = Inputs::default();
@@ -2301,6 +2334,10 @@ fn reads(out: &mut Inputs, replay: &mut Replay, last: &[u8]) {
         }
         Err(_) => ((0, 0), [0; 32]),
     };
+    let unchecked = (0..40)
+        .filter_map(|idx| node.blocks.get(idx))
+        .find(|entry| !entry.is_signatures_accepted())
+        .map_or((0, [0; 32]), |entry| (entry.sequence(), *entry.hash()));
     let unknown = node.node_info.max_known_node_id() + 1;
     out.mark("reads");
     for id in 0..=unknown {
@@ -2310,6 +2347,10 @@ fn reads(out: &mut Inputs, replay: &mut Replay, last: &[u8]) {
         out.push(KIND_BY_SEQUENCE, 0, &sequence.to_le_bytes());
     }
     out.push(KIND_BY_HASH, 0, &head);
+    for (sequence, hash) in [(window.1, head), unchecked] {
+        out.push(KIND_ACCEPTED, 0, &block_name(sequence, &hash));
+        out.push(KIND_HELD, 0, &block_name(sequence, &hash));
+    }
     out.push(KIND_UTXOS, 0, &node_zero_key());
     out.push(KIND_STATE, 0, last);
     for at in first..out.records.len() {

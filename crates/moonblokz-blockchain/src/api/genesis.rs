@@ -605,8 +605,8 @@ impl<
         // on the active chain and are never parent-recovery-scheduled. Both are
         // Active: the step above validated them (D7).
 
-        // Both genesis blocks are written with the signatures-accepted flag set:
-        // the step above judged them (DEC-420).
+        // Both genesis blocks get the signatures-accepted flag, in the storage
+        // and in the tree: the step above judged them (DEC-420, DEC-722).
 
         // Block #0 — active-chain anchor (no parent).
         let saved = self.storage.save_block(0, &blocks.block_zero, true);
@@ -618,6 +618,7 @@ impl<
         entry_0.set_len(blocks.block_zero.len() as u32);
         entry_0.set_payload(&blocks.block_zero.view());
         self.blocks.insert_at(0, entry_0);
+        self.blocks.mark_signatures_accepted(0);
         self.active_chain_head_idx = 0;
         self.chain_heads
             .on_block_admitted(&mut self.blocks, 0, None, [0u8; 32]);
@@ -648,6 +649,7 @@ impl<
         entry_1.set_len(blocks.block_one.len() as u32);
         entry_1.set_payload(&blocks.block_one.view());
         self.blocks.insert_at(1, entry_1);
+        self.blocks.mark_signatures_accepted(1);
         self.active_chain_head_idx = 1;
         self.chain_heads
             .on_block_admitted(&mut self.blocks, 1, Some(0), block_1_prev_hash);

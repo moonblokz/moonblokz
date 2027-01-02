@@ -204,6 +204,8 @@ fn generate() -> Inputs {
                 Event::Utxos(address) => (KIND_UTXOS, address.to_vec()),
                 Event::ByHash(hash) => (KIND_BY_HASH, hash.to_vec()),
                 Event::BySequence(sequence) => (KIND_BY_SEQUENCE, sequence.to_le_bytes().to_vec()),
+                Event::Accepted(sequence, hash) => (KIND_ACCEPTED, block_name(*sequence, hash)),
+                Event::Held(sequence, hash) => (KIND_HELD, block_name(*sequence, hash)),
             };
             inputs.push(kind, 0, &payload);
         }
@@ -272,7 +274,7 @@ fn the_variant_reaches_its_answers() {
             let hit = |(of, answer): &(u8, String)| *of == kind && answer.starts_with(start);
             reached.iter().any(hit)
         };
-        let expected: [(u8, &[&str]); 16] = [
+        let expected: [(u8, &[&str]); 18] = [
             (KIND_GENESIS, &["Genesis"]),
             (KIND_ERASE, &["StartedCollecting"]),
             (KIND_RESTART, &["ResumedReady", "ResumedCollecting"]),
@@ -342,6 +344,8 @@ fn the_variant_reaches_its_answers() {
                 KIND_BY_SEQUENCE,
                 &["Err(NotReady)", "Err(NotAvailable)", "Ok("],
             ),
+            (KIND_ACCEPTED, &["true", "false"]),
+            (KIND_HELD, &["Some((true", "Some((false", "None"]),
             (KIND_MARK, &[]),
         ];
         let missing: Vec<_> = expected

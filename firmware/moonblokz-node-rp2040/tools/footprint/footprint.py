@@ -99,6 +99,8 @@ ENTRY = {"probe_receive": "receive_block", "probe_restart": "initialize_from_sto
          "probe_balance": "query_balance", "probe_address_utxos": "query_address_utxos",
          "probe_block_by_hash": "query_block_by_hash",
          "probe_block_by_sequence": "query_block_by_sequence",
+         "probe_accepted": "has_accepted_signatures",
+         "probe_held_block": "held_block",
          "probe_stored_block": "stored_block",
          "probe_mempool_transaction": "mempool_transaction",
          "probe_snapshot": "replenishment_snapshot", "probe_getters": "getters"}
