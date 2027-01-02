@@ -91,7 +91,7 @@ Written for the recommendations. "Sent" is `send_message`, "reported" is `report
 | `AddTransaction` | `receive_transaction` | `AcceptedToMempool`: `NewTransactionAdded`. All others: nothing (D8) |
 | `Support` | `receive_support` | `Accepted`: `NewSupportAdded`. `Rejected`: nothing |
 | `RequestFullBlock` | `query_block_by_hash` | found: `RequestedBlockFound`. `NotAvailable`, `NotReady`, `Unreadable`: `RequestedBlockNotFound`, so the request travels on |
-| `RequestBlockPart` | accepted block with this sequence and CRC32C (D7) | `RequestedBlockPartsFound`, else nothing |
+| `RequestBlockPart` | held block with this sequence and CRC32C, an accepted one first (D7) | `RequestedBlockPartsFound`, else nothing |
 | `RequestNewMempoolItem` | `receive_replenishment_request` | `SendTransaction`: `SendReplyTransaction`. Others: nothing |
 | a payload that does not parse | none | nothing (DEC-313 for transactions, DEC-229 for supports) |
 
@@ -181,11 +181,12 @@ It is rare: the queue has three places, and relays leave one to the application 
 
 **RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-722.
 
-**D7: Who answers a request for block parts.**
-- (a) Only blocks of the active chain, as FR42 says for every retrieval.
-- (b) In Ready, each block with accepted signatures, through the second call of D6. FR42 gets this exception.
+**D7: Who answers a request for block parts.** (Rewritten 2027-01-02. The first recommendation was (b), for the sake of side blocks; but a received block gets the flag only as an extension of the active head, `admission.rs`, so (b) would hardly ever serve one.)
+- (a) Blocks of the active chain, in Ready, as FR42 says for every retrieval.
+- (b) In Ready, blocks with accepted signatures.
+- (c) Every block the node holds, in each phase. If two have the same sequence and CRC32C, the accepted one.
 
-**Recommended (b).** The asker names a block it is already receiving. With (a) nobody repairs a block beside the active chain, for example the second of two siblings. Not measured.
+**Recommended (c).** The asker has received a part of this block, names it by sequence and CRC32C, and checks it itself. Filling the gaps belongs to relaying, and the node relays these blocks too. With (a) a deviating block that is a sibling of an active one can be completed only by nodes that have it on their active chain. The second call of D6 gives the test the block and whether it is accepted, so one call serves both. FR42 gets a sentence: it speaks of whole blocks. Price: a request in a stranger's name makes the node send up to 11 packets, as with any block it serves today. Not measured.
 
 **D8: Is a Deferred transaction relayed?** The PRD does not say.
 - (a) No. Only `AcceptedToMempool` is relayed.
@@ -276,7 +277,8 @@ Written for the recommendations; T0 adapts them.
 | 2.1 | all three ready: this order; constant traffic: each deadline is served; no deadline due: the radio is served | radio first; command after radio |
 | 2.2 | a radio that never empties its queues: deadlines, commands and incoming messages are still served, the counters rise | waiting for room; the drop not counted |
 | 3 | the founder's #0 and #1; an unchecked side block | genesis does not set the flag; the flag ignored |
-| 3 | two accepted blocks at one sequence | the first one taken without the test |
+| 3 | two blocks at one sequence | the first one taken without the test |
+| 1 | parts of an unchecked side block: sent, also while Collecting; an unchecked and an accepted block with the same CRC32C: parts of the accepted one | only accepted blocks; only in Ready; the first one found |
 | 4.1 | largest request of each scheme; a waiting transaction and a request | 8 B items; the old rule |
 | 4.3 | change while a deadline runs | deadline computed again; old value kept |
 | 5 | same values again: nothing published | always published |
