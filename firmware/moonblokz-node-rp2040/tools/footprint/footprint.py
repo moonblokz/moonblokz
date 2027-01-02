@@ -55,19 +55,14 @@ LIVE = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 RAM_LIMIT = 264 * 1024
 # The mempool is a field of the blockchain since Story 7.3 (DEC-351): measured
 # inside the task's pool, so it has no row of its own.
-# The node does not link the radio yet. These rows come from a throwaway build
-# that did (Story 11.8, DEC-678; `_bmad-output/reviews/story-11-8-radio/`), with
-# the state of its receive task built in place, which Story 12.17 has to do.
-# Story 12.6 links the radio and removes them. The crypto works on the stack,
-# which is measured: it has no row.
-ESTIMATED_ROWS = {
-    "radio-lib memory-config-medium and its wiring (static)": 66624,
-    # 1.25 x its deepest task (26 504 B) less the 8 KiB CORE1_STACK in .bss.
-    "Core 1 stack for the radio": 33130 - 8 * 1024,
-}
-# Printed with every result (DEC-681); Story 12.17 removes it.
-ASSUMPTION = ("NOTE: the margin counts the radio's receive task as Story 12.17 has to correct it: "
-              "26 504 B of stack. Today it needs 64 352 B, and the node with the radio does not fit.")
+# The node does not link the radio yet; a build of its own does (feature
+# `radio-footprint`) and gives the radio's rows. Story 12.6 links the radio and
+# removes them. The crypto works on the stack, which is measured: it has no row.
+#
+# No task of the radio library may need more stack than this (DEC-711). The value
+# rests on the library's `opt-level` in the node's `Cargo.toml`; a compiler that
+# brings the copies back fails here.
+RADIO_STACK_LIMIT = 17000
 # Before Story 12.1 (a node that does not link the blockchain).
 LEGACY_ROWS = {
     "mempool (not linked yet)": 24883,
@@ -76,13 +71,15 @@ LEGACY_ROWS = {
     "storage page buffer": 4 * 1024,
     "other task stacks": 18 * 1024,
 }
-CORE1_MARGIN = 1.25  # DEC-137: the blockchain stack >= 1.25 x the deepest root
+CORE1_MARGIN = 1.25  # DEC-137: a stack >= 1.25 x its deepest root
 PUBLIC_KEY_SIZE = {None: 32, "schnorr": 32, "bls-min-sig": 96, "bls-min-pk": 48}
 # The node's task polls. The blockchain task's poll is usually inlined into
 # its `TaskStorage<F>::poll`, so every task poll is a root and the deepest one
 # counts (conservative: the other tasks are far shallower). Newer compilers
 # write names in the `_R` form (seen with Rust 1.101), older ones in `_ZN`.
 TASK_POLL = r"(?:\S*TaskStorage\$LT\$F\$GT\$4poll|_RN\S*11TaskStorage\S*4poll)\S*"
+# The radio library's tasks, as they appear in the names of their polls.
+RADIO_TASKS = ("10rx_handler0", "12tx_scheduler0", "10lora_radio0")
 NODE_ROOTS = re.compile(
     r"^[0-9a-f]+ <(%s|\S*__blockchain_task_task_inner_function\S*closure\S*)>:$" % TASK_POLL,
     re.M)
@@ -236,6 +233,36 @@ def measure_node(ws, scratch, scheme, logging):
     return node
 
 
+def measure_radio(scratch, scheme, node):
+    """What the radio adds to the node: the same node with the radio linked."""
+    env = dict(os.environ, CARGO_TARGET_DIR=os.path.join(scratch, "target-node"),
+               **baked_files(scratch, scheme))
+    run(["cargo", "build", "--release", "--no-default-features", "--features",
+         scheme + ",logging,radio-footprint"], os.path.join(LIVE, NODE), env)
+    elf = os.path.join(scratch, "target-node", "thumbv6m-none-eabi", "release", "moonblokz-node-rp2040")
+    s = sections(elf)
+    listing = run(["arm-none-eabi-objdump", "-d", "--no-show-raw-insn", elf], "/")
+    dis = os.path.join(scratch, "radio.dis")
+    with open(dis, "w") as fh:
+        fh.write(listing)
+    roots = sorted(set(NODE_ROOTS.findall(listing)))
+    out = run([sys.executable, "-I", os.path.join(HERE, "stack_depth.py"), "--logger", dis] + roots, "/")
+    depths = {root: int(d) for root, d in re.findall(r"^== (\S+): worst-case (\d+) B", out, re.M)}
+    tasks = {t: max((d for r, d in depths.items() if t in r), default=0) for t in RADIO_TASKS}
+    if not all(tasks.values()):
+        sys.exit("node ELF with the radio: a task was not found (%s)" % tasks)
+    # Everything but the blockchain task and `main` runs on Core 1.
+    core1 = max(d for r, d in depths.items() if "blockchain_task" not in r and "____embassy_main" not in r)
+    core0 = max(d for r, d in depths.items() if "blockchain_task" in r)
+    static = s.get(".data", 0) + s.get(".bss", 0) + s.get(".uninit", 0) - node["ram_static"]
+    return {"flash": flash_of(s), "tasks": tasks, "core0_peak": core0, "rows": {
+        "radio-lib memory-config-medium and its wiring (static)": static,
+        "Core 1 stack for the radio, beyond CORE1_STACK":
+            max(0, math.ceil(core1 * CORE1_MARGIN) - node["core1_stack"]),
+        "Core 0 stack, which the radio's build deepens":
+            max(0, math.ceil((core0 - node["peak"]) * CORE1_MARGIN))}}
+
+
 def measure(ws, scratch, scheme=None):
     # Both builds ship (DEC-637). The gate and the comparison take the one with
     # logging, which is the larger.
@@ -280,7 +307,8 @@ def measure(ws, scratch, scheme=None):
 
     add = not node["links_blockchain"]
     other = node["ram_static"] - node["core1_stack"] + (bc["ram"] if add else 0)
-    budget = fit(scheme, probe, penv, pelf, node, bc, stack) if scheme else None
+    radio = measure_radio(scratch, scheme, node) if scheme and not add else None
+    budget = fit(scheme, probe, penv, pelf, node, bc, stack, radio) if scheme else None
     silent = None
     if scheme:
         silent = measure_node(ws, scratch, scheme, logging=False)
@@ -294,7 +322,7 @@ def measure(ws, scratch, scheme=None):
                          "blockchain_added": add}}
 
 
-def fit(scheme, probe, penv, pelf, node, bc, stack):
+def fit(scheme, probe, penv, pelf, node, bc, stack, radio):
     """The 264 KB inequality, the blockchain stack gate (Core 1 before Story 12.1,
     Core 0's main stack since) and the largest MAX_NODES that fits."""
     slots = []
@@ -321,7 +349,7 @@ def fit(scheme, probe, penv, pelf, node, bc, stack):
     # Story 12.1 (DEC-289): the blockchain task runs on Core 0's main stack,
     # the RAM above static RAM. Static RAM holds CORE1_STACK and the task pool.
     pool = node["chain_pool"]
-    estimates = sum(ESTIMATED_ROWS.values())
+    estimates = sum(radio["rows"].values())
     stack_required = math.ceil(node["peak"] * CORE1_MARGIN)
     total = node["ram_static"] + estimates + stack_required
     # The pool scales with MAX_NODES through the Blockchain only; the rest of it
@@ -332,7 +360,8 @@ def fit(scheme, probe, penv, pelf, node, bc, stack):
                  "node's MAX_NODES differ?" % pool_overhead)
     fixed = node["ram_static"] - pool + pool_overhead + estimates + stack_required
     return {"limit": RAM_LIMIT, "total": total, "margin": RAM_LIMIT - total,
-            "estimated_rows": ESTIMATED_ROWS,
+            "radio": radio,
+            "radio_stack_ok": max(radio["tasks"].values()) <= RADIO_STACK_LIMIT,
             "chain_pool": pool, "pool_overhead": pool_overhead,
             "task_poll_frame": node["poll_frame"],
             "main_stack_available": RAM_LIMIT - node["ram_static"] - estimates,
@@ -464,7 +493,6 @@ def main():
     if args.base and args.scheme != "schnorr":
         sys.exit("--base compares schnorr builds only (older code has no BLS)")
     check_public_calls(LIVE)
-    print(ASSUMPTION, file=sys.stderr)  # stdout stays JSON
     scratch = tempfile.mkdtemp(prefix="footprint-")
     try:
         after = measure(LIVE, os.path.join(scratch, "after"), args.scheme)
@@ -480,10 +508,12 @@ def main():
                 print("== node ELF deepest task-poll path (frame B, function)")
                 print("\n".join(short_frame(line) for line in path))
             gate = after["budget"] or {}
-            if gate.get("margin", 0) < 0 or gate.get("stack_ok") is False or gate.get("core1_ok") is False:
+            if gate.get("margin", 0) < 0 or gate.get("stack_ok") is False or gate.get("core1_ok") is False \
+                    or gate.get("radio_stack_ok") is False:
                 # The measurement is printed; the gate itself fails the run.
-                sys.exit("footprint gate failed: margin %s B, stack_ok %s" %
-                         (gate.get("margin"), gate.get("stack_ok", gate.get("core1_ok"))))
+                sys.exit("footprint gate failed: margin %s B, stack_ok %s, radio_stack_ok %s" %
+                         (gate.get("margin"), gate.get("stack_ok", gate.get("core1_ok")),
+                          gate.get("radio_stack_ok")))
             return
         base = base_workspace(args.base, scratch)
         before = measure(base, os.path.join(scratch, "before"))

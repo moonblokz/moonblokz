@@ -6,7 +6,9 @@ literal). Calls are `bl`, `blx` through a register loaded from a literal
 An unresolved `blx` is listed, not followed, with one exception (Story 11.1):
 the `log` crate calls the logger through a table of functions, and the
 formatting under it calls each value's `fmt` the same way. `--logger` follows
-both, so a function that writes a record carries the logger's whole depth. It
+both, so a function that writes a record carries the logger's whole depth. The
+radio library is built for speed (DEC-711) and keeps the logger in a register the
+script cannot follow: there every unresolved call counts as one of the logger. It
 fails when it recognizes no logger. `--records` is for a build with the feature
 `logging`: it fails when no function of the blockchain, the mempool or the vote
 crate writes a record.
@@ -123,6 +125,9 @@ if follow_logger:
         sys.exit('a build with records, and no function that writes one')
     for n in front:
         edges[n] |= set(loggers)
+    for n in funcs:
+        if 'moonblokz_radio_lib' in n and n in unresolved:
+            edges[n] |= set(loggers)
     value = '<a formatted value>'
     sink = [n for n in funcs if SINK.search(n)]
     values = [n for n in funcs if VALUE_FMT.search(n)]

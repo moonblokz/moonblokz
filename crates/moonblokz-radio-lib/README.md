@@ -254,6 +254,16 @@ Nodes utilize multiple parameters for fine-tuning the algorithm:
 - `memory-config-medium` - CONNECTION_MATRIX_SIZE=30, ~60KB RAM  
 - `memory-config-large` - CONNECTION_MATRIX_SIZE=100, ~120KB RAM (default)
 
+**Stack on embedded targets**: with `opt-level = "z"` the compiler keeps copies of whole
+messages on the stack, and the receive task needs about 66 KB. Firmware built for size gives
+this library its own setting in `Cargo.toml`; then no task needs more than 17 KB, for about
+25 KB more flash:
+
+```toml
+[profile.release.package.moonblokz-radio-lib]
+opt-level = 2
+```
+
 **Deterministic Allocation**:
 
 - All memory statically allocated at compile time

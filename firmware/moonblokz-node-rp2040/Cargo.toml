@@ -24,6 +24,9 @@ logging = ["moonblokz-node-runtime/logging"]
 # Paints both cores' stacks and logs their high-water marks, plus a Core 1
 # heartbeat (Story 12.1 AC8). Never in release firmware.
 stack-report = []
+# Links the radio library, so that `tools/footprint` can measure it. Never
+# flashed; Story 12.6 wires the radio and removes it.
+radio-footprint = []
 # The Story 12.3 RP2040 timing bench (DEC-418): the `bench` binary, which links
 # the blockchain directly and replays generated inputs over the production
 # profile. Never in the node firmware; the node binary does not use it.
@@ -89,6 +92,12 @@ codegen-units = 1
 debug = true
 panic = "abort"
 
+# Only the radio library is built for speed: at "z" the compiler keeps copies of
+# whole messages on the stack, and its receive task needs 66 KB instead of 17 KB
+# (DEC-711). The footprint gate checks it.
+[profile.release.package.moonblokz-radio-lib]
+opt-level = 2
+
 [profile.dev]
 lto = true
 opt-level = "z"
@@ -97,3 +106,9 @@ codegen-units = 1
 # note: debug = true is okay - debuginfo isn't flashed to the device!
 debug = true
 panic = "abort"
+
+# Only the radio library is built for speed: at "z" the compiler keeps copies of
+# whole messages on the stack, and its receive task needs 66 KB instead of 17 KB
+# (DEC-711). The footprint gate checks it.
+[profile.dev.package.moonblokz-radio-lib]
+opt-level = 2
