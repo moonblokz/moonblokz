@@ -1,0 +1,31 @@
+# Trials for the create-story of 12.6 (2027-01-02)
+
+Made in a throwaway copy of `main` facf21a, scheme `schnorr`, block size 2015. Nothing was run on a board.
+
+## 1. The node runtime with the radio library as a dependency
+
+`moonblokz-radio-lib` was added with `default-features = false`, and a function that takes `&RadioCommunicationManager`, requires it to be `Send` and awaits `receive_message`.
+
+| Build | Result |
+|---|---|
+| host tests, dev-dependency with `radio-device-simulator`, `memory-config-medium` | builds, the 9 tests pass |
+| RP2040, `radio-device-rp-lora-sx1262`, `memory-config-medium` | builds |
+| RP2040, no radio feature (what `check.sh device` builds today) | 17 errors in the radio library |
+
+So the reference may go from one core to the other, and every build of the runtime has to name a radio device.
+
+## 2. Does every block of the active chain have accepted signatures?
+
+An assertion at the end of each state-changing call and in the block queries, only in Ready: every entry with the active flag also has `FLAG_SIGNATURES_ACCEPTED`. Run over the 1 383 tests of the blockchain crate.
+
+| Assertion | Tests that fail |
+|---|---|
+| all blocks | 826, all at block #0 |
+| without block #0 | 826, all at block #1 |
+| without #0 and #1 | 3, all at block #7 |
+
+- **#0 and #1** lack the flag on the node that founded the chain: it wrote them and never judged them. A test states this on purpose (`the_fr3_pass_equals_the_head_extension_under_the_new_rules`, "the founder's own"); setting the flag at genesis breaks it.
+- **The three others** are tests in `proposer.rs` that put a block on the active chain by hand (`plant_on_chain`).
+
+So the flag alone would make the founder answer "I do not have it" for its own two blocks.
+This shows what the tests reach, not that no other path exists.

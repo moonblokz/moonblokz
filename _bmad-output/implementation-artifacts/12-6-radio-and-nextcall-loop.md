@@ -1,0 +1,297 @@
+# Story 12.6: Radio and `NextCall` Loop
+
+Status: ready-for-dev
+
+> D1 to D11 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-717, O-065.
+
+## Story
+
+As the operator of a MoonBlokz node,
+I want the blockchain and the radio of my node connected,
+so that blocks, transactions and supports travel between real nodes.
+
+Baseline: `main` facf21a. Sources: DEC-530, 591, 605, 612, 701, 706, 707. After 12.17, before 12.9.
+
+## What Is Known
+
+Read from the code on 2027-01-02, unless a source is named. Two trials: `_bmad-output/reviews/story-12-6-create/`.
+
+### The two sides today
+
+- **The runtime drops everything meant for the radio.** `tick` in `moonblokz-node-runtime` logs the created block, the released block, the support and both requests as "radio not wired; dropped". The two genesis blocks are only logged. A dropped support is never sent again, because the blockchain has already recorded it (deferred work 1073).
+- **The runtime hears nothing.** Its loop waits for the next deadline and for a local command.
+- **The radio is ready** (12.17): three calls, `receive_message`, `send_message` and `report_message_processing_status`. Both sending calls return the message when the queue is full.
+- **The cores.** The blockchain runs on Core 0 and the radio on Core 1. The radio needs Core 1's spawner and also the node identifier and the seed, which only Core 0 knows after it has read the storage.
+
+### What does not fit yet
+
+| | Blockchain | Radio library |
+|---|---|---|
+| Item of a mempool request | 4 B `hash_crc32`, at most 19 / 22 / 14 items | 8 B: anchor and CRC32C of the payload |
+| A waiting transaction answers a mempool request | not known | compared by those 8 B; the radio cannot compute `hash_crc32` (no SHA-256) |
+| Sending a transaction | gives the bytes | wants anchor and CRC32C from the caller, but its checksum function is not public; with a wrong value the receivers drop the message |
+| "Already have this block?" | no question by sequence and CRC32C; whether signatures are accepted is not public | asks exactly this (DEC-707) |
+| Parameters ID 11 to 19 | change when the chain configuration arrives | copied into three tasks at the start, fixed afterwards |
+
+### Results of the trials
+
+- **The runtime builds with the radio library**, on the computer and for the RP2040, and a reference to the manager may go to the other core. Without a radio device the library does not build, so each build of the runtime has to name one. `check.sh device` names none today.
+- **The flag "signatures accepted" is missing on the founder's own blocks #0 and #1.** All other active blocks have it in all tests, except in three that plant a block by hand. A getter that reads only the flag would deny the two genesis blocks on node #0.
+
+### Memory and stack (12.17, 1 000 nodes, bytes)
+
+| | schnorr | bls-min-sig | bls-min-pk |
+|---|---|---|---|
+| Margin, radio rows included, but not connected | 68 329 | 45 382 | 32 122 |
+| Goal for the user's code | 50 KB | about 25 KB | about 25 KB |
+
+- One `RadioMessage` takes 2 044 B. Each one the loop holds while it waits is static RAM.
+- The receive task needs 16 680 B of stack. `CORE1_STACK` has 8 KiB today.
+
+### Long calls
+
+One approval-evidence check at 40 supporters takes about 15 s with `schnorr`, 1.5 min with `bls-min-sig` and 1.2 min with `bls-min-pk` (deferred work 1012). Core 0 takes no message in that time. The radio on Core 1 goes on, but its incoming queue has three places.
+
+### Outside inputs (DEC-621)
+
+No radio message names its sender in a way that can be checked.
+
+| Input | What a sender achieves | Dealt with |
+|---|---|---|
+| A block, invented or repeated | one check; relayed only if the blockchain stores it | the outcome decides (table below) |
+| A block with sequence and CRC32C of a real one | the real one is received again until its signatures are accepted | DEC-707, D6 |
+| "Already have?" through an invented first packet | one search, and a read only if an accepted block has this sequence | D6 |
+| A block request with an invented hash | one search, relayed once in 90 s | DEC-715 |
+| A request for block parts in another node's name | an answer of up to 11 packets, sent for the named node | as before; D7 does not change it |
+| A mempool request in another node's name | at most one transaction for the same request in the time of ID 22 | DEC-618 |
+| A transaction from an unknown node | its signature cannot be checked; it takes mempool space | **D8**: not relayed |
+| A support that cannot be checked | relayed once | AR-023, accepted |
+| Withheld or lost messages | delay; a lost block is asked for once a descendant arrives | FR19 |
+
+## The Mapping
+
+Written for the recommendations. "Sent" is `send_message`, "reported" is `report_message_processing_status`. Each message the node builds carries its own identifier as sender.
+
+| From the radio | Call | Answer |
+|---|---|---|
+| `CheckIfAlreadyHaveMessage` | accepted block with this sequence and CRC32C (D6) | `AlreadyHaveMessage`, else nothing |
+| `AddBlock` | `receive_block` | next table |
+| `AddTransaction` | `receive_transaction` | `AcceptedToMempool`: `NewTransactionAdded`. All others: nothing (D8) |
+| `Support` | `receive_support` | `Accepted`: `NewSupportAdded`. `Rejected`: nothing |
+| `RequestFullBlock` | `query_block_by_hash` | found: `RequestedBlockFound`. `NotAvailable`, `NotReady`, `Unreadable`: `RequestedBlockNotFound`, so the request travels on |
+| `RequestBlockPart` | accepted block with this sequence and CRC32C (D7) | `RequestedBlockPartsFound`, else nothing |
+| `RequestNewMempoolItem` | `receive_replenishment_request` | `SendTransaction`: `SendReplyTransaction`. Others: nothing |
+| a payload that does not parse | none | nothing (DEC-313 for transactions, DEC-229 for supports) |
+
+| `receive_block` | Reported | Sent |
+|---|---|---|
+| `AcceptedSilently` | `NewBlockAdded` with `signatures_accepted` | |
+| `AcceptedAndSendSupport` | the same | the support |
+| `AcceptedAndSendReDisseminatedTx` | the same | the transaction, if it is still held |
+| `DuplicateKnown`, `Deferred` | `AlreadyHaveMessage` if the signatures are accepted, else nothing | |
+| `Rejected`, every reason | nothing (DEC-463) | |
+
+| `on_tick`, genesis | |
+|---|---|
+| `SendCreatedBlock` | sent |
+| `RelayReleasedBlock` | reported as `NewBlockAdded`. The own identifier is no neighbour, so the radio weighs it as from an unknown sender. This also holds for an own block that was left Stored (1044) |
+| `SendSupport` | sent |
+| `SendParentRecoveryRequest` | `RequestFullBlock` with sequence and hash, sent |
+| `SendMempoolReplenishmentRequest` | the items of `replenishment_snapshot`, sent |
+| blocks #0 and #1 after genesis | sent, #0 first |
+
+## Decisions
+
+**D1: What belongs to this story.** The timing list (DEC-591) has nine measurements under three schemes. It needs the bench and not the radio; only the item about flash reads (1010) is related.
+- (a) All here.
+- (b) The timing list becomes its own story, 12.19, directly after this one. Here: connection, memory, stack, one board.
+
+**Recommended (b).** The list changes other files, needs hours on the only board and can be reviewed alone. Price: one more story; the figures owed since Epic 9 come after the connection.
+
+**D2: The proof on two boards (1253).** There is one board. It can show sending, channel check and a running node, but not that another node understands it.
+- (a) One board here, two boards in 12.12.
+- (b) This story waits for a second board.
+
+**Recommended (a),** as for DEC-688 and DEC-691. Until then reception rests on the simulator and on the code.
+
+**D3: How the runtime reaches the radio.**
+- (a) It depends on `moonblokz-radio-lib` and takes `&RadioCommunicationManager`. The board or the simulator chooses the device.
+- (b) A trait of its own, implemented by each board.
+
+**Recommended (a).** One mapping for board and simulator, no further layer. Price: who uses the runtime has to choose a radio device; `check.sh` is adapted.
+
+**D4: A full queue.**
+- (a) The loop waits until there is room, then goes on.
+- (b) One message waits beside the loop, which goes on until a second one has to be sent.
+- (c) The message is dropped.
+
+**Recommended (a).** The results queue empties at once. The outgoing queue has three places and keeps one for the application (DEC-702), so waiting is rare. Price: while it waits, the node checks no incoming message and misses its deadlines by that time; a place becomes free only when a whole message has gone out, several seconds for a block. T6 counts the waits; (b) is the next step.
+
+**D5: Order when several things are due.** (a) deadline, local command, radio; (b) radio first. **Recommended (a).** Under constant traffic (b) would never create a block. After each message the loop yields once, so that the radio can take it.
+
+**D6: "Already have this block?"** Two new read-only calls of the blockchain:
+- whether the block with this sequence and hash has accepted signatures, from RAM;
+- the accepted block at a sequence that a given test picks, read into the caller's buffer. The runtime tests the CRC32C.
+
+Accepted means the flag, or, in Ready, a place on the active chain. That covers the founder's two blocks.
+- (a) As described.
+- (b) Set the flag at genesis too. A test states the opposite on purpose, and the flag would claim a check that did not happen.
+- (c) Keep the CRC32C in the block table: 4 B for each of 654 blocks, 2 616 B.
+
+**Recommended (a).** Price: one flash read and one CRC32C over the block for each question about a known sequence.
+
+**D7: Who answers a request for block parts.**
+- (a) Only blocks of the active chain, as FR42 says for every retrieval.
+- (b) In Ready, each block with accepted signatures, through the second call of D6. FR42 gets this exception.
+
+**Recommended (b).** The asker names a block it is already receiving. With (a) nobody repairs a block beside the active chain, for example the second of two siblings. Not measured.
+
+**D8: Is a Deferred transaction relayed?** The PRD does not say.
+- (a) No. Only `AcceptedToMempool` is relayed.
+- (b) Yes.
+
+**Recommended (a).** If the initializer is unknown, the signature cannot be checked, and with (b) anyone could send invented transactions through the whole network. Price: a node that lags behind does not pass on a good transaction, and not later either, when it becomes valid. Other nodes, FR13 and the mempool requests make up for it.
+
+**D9: Does a node relay new blocks while it is Collecting?** FR1 calls such a node a pure receiver but speaks of serving, not of relaying.
+- (a) Yes, in each phase, with `signatures_accepted` as it is.
+- (b) Only in Ready.
+
+**Recommended (a).** With (b) the genesis blocks reach only the direct neighbours of node #0 until a later block lets the others ask. Price: a joining node may repeat old blocks it asked for. To be measured in 12.11; FR1 gets a sentence.
+
+**D10: Radio parameters.**
+- (a) As configuration specification §10.2 says: the radio starts with the registry's defaults; a `Watch` carries a new set when it differs; running deadlines stay.
+- (b) Read once at the start; a change takes effect at the next start.
+
+**Recommended (a).** With (b) a joining node would use the defaults until someone restarts it.
+
+**D11: The mempool request.** Its items become the 4 B `hash_crc32` of FR30 and FR43. The rule "a waiting transaction answers it" cannot be kept:
+- (a) It goes. Each request reaches the blockchain, which limits its answers (DEC-618).
+- (b) Every waiting transaction counts as an answer. Then a request is lost whenever any transaction waits.
+
+**Recommended (a).** Changes the format on the air; no release exists.
+
+**Small points, recommended without options**
+- **Long checks (1012):** nothing is changed here. Whether the radio's buffers bridge them is seen under load in 12.11.
+- **Radio seed (933):** the first 8 B of `SHA-256("MoonBlokz/subseed/v1" ‖ node seed ‖ "radio")`, the form of DEC-377.
+- **Anchor of a complex transaction in the radio header:** 0. It has none of its own, and the checksum tells two apart.
+- **Architecture §3.1:** `is_block_known`, `is_transaction_known` and `snake_chain_tail_sequence` are removed; the mapping needs none of them.
+
+## Acceptance Criteria
+
+Written for the recommendations; T0 adapts them.
+
+**AC1: Mapping.** Each row of the three tables is built, in one place, with a `match` that does not compile when an outcome is added. No outcome is logged as dropped because the radio is missing.
+
+**AC2: Loop.**
+1. The loop waits for the deadline, a command and the radio, in this order when several are ready. Each blockchain call gives the next deadline.
+2. A full queue loses nothing: the same message is handed over again.
+3. `after_call` follows each state-changing call, also those from the radio.
+4. A radio that did not start is reported once as an error. The node then goes on without it.
+
+**AC3: Blockchain.** The two calls of D6, without a change of state. True for an accepted side block, a held block that was judged, and the founder's #0 and #1; false for an unchecked side block and an unknown one. Both join the replay with a digest.
+
+**AC4: Radio library.**
+1. Items of the mempool request have 4 B; the largest request fits into one packet with each scheme. The rule of D11 is gone.
+2. The application can build a transaction message without computing a checksum itself, and can read the CRC32C of a block message and the items and parts of a request.
+3. A new parameter set takes effect for decisions made after it; running deadlines stay.
+
+**AC5: Parameters.** The runtime implements `ConfigChangeSink` for ID 11 to 19 and publishes only a set that differs. After a restart the radio uses the stored configuration. The defaults have one source, the registry. When a tentative configuration is discarded, the radio returns to the defaults.
+
+**AC6: Board.**
+1. Core 0 hands identifier and seed to Core 1, which starts the radio and hands back the reference.
+2. The build fails if `MAX_BLOCK_SIZE > RADIO_MAX_MESSAGE_SIZE − 13` (1024) or if the storage has fewer slots than `MAX_BLOCKS` (1161).
+3. `CORE1_STACK` is at least 1.25 times the deepest task on Core 1. `footprint.py` checks this (758).
+4. The feature `radio-footprint`, its source file and its rows are gone; the radio is measured in the node itself.
+
+**AC7: Budget.** `footprint.py` for the three schemes. Margins against the goals above; if one is missed, the Project Lead decides before the review.
+
+**AC8: Shown on the computer.** Two runtimes connected by a test radio: node #0 founds the chain, the second receives both blocks and becomes Ready, a transaction reaches the other node and then a block, a lost block is fetched by request.
+
+**AC9: Shown on the board.** The node founds a chain and runs for an hour: blocks are sent, the channel check works, no reset, no stack overrun (painted stack of both cores). Recorded: how often and how long the loop waited for room, and the effect of a flash erase on the radio, because it stops Core 1.
+
+**AC10: Knowledge base,** in the same pull request: the places listed in the Dev Notes.
+
+### Tests and mutants (DEC-592)
+
+| AC | Test | Mutant it has to kill |
+|---|---|---|
+| 1 | one test for each row of the tables | the row reports nothing; another result |
+| 1 | `Unstorable`, then the same block again: stored | `AlreadyHaveMessage` after `Rejected` |
+| 1 | duplicate of an unchecked block: no answer | the flag ignored |
+| 1 | released block: reported, not sent | `send_message` |
+| 1 | Deferred transaction: nothing reported | relayed |
+| 2.1 | deadline and message ready together; constant traffic | radio first |
+| 2.2 | queue full, then room: the same message once | dropped; sent twice |
+| 3 | the founder's #0 and #1; an unchecked side block | only the flag read; the flag left out |
+| 3 | two accepted blocks at one sequence | the first one taken without the test |
+| 4.1 | largest request of each scheme; a waiting transaction and a request | 8 B items; the old rule |
+| 4.3 | change while a deadline runs | deadline computed again; old value kept |
+| 5 | same values again: nothing published | always published |
+| 5 | tentative configuration discarded: defaults published | no call of the sink, as today |
+| 6.2 | the check with a smaller size fails the build | no check |
+| 6.3 | `footprint.py` with a stack of 8 KiB fails | the task not found counts as 0 |
+
+## Tasks / Subtasks
+
+- [ ] **T0** Ratification of D1 to D11, rows in the decision register; criteria adapted; Story 12.19 in `epics.md` and `sprint-status.yaml`, the moved items in `deferred-work.md` given their new owner
+- [ ] **T1** Radio library (AC4): request items, constructors and readers, parameters through a `Watch`
+- [ ] **T2** Blockchain (AC3): the two calls, with their replay records
+- [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
+- [ ] **T4** Board (AC6): start across the cores, build checks, stack; `radio-footprint` removed
+- [ ] **T5** `check.sh`: `device` names a radio device; `footprint.py` and its gate (AC7)
+- [ ] **T6** Run on the board (AC9)
+- [ ] **T7** Knowledge base, deferred work; search for old wording (DEC-624)
+- [ ] **T8** Effect of the decisions (DEC-680), test ledger, mutants seen to fail (DEC-679), gates log, reviewers, review page (DEC-682)
+
+## Dev Notes
+
+**Where things are**
+- `crates/moonblokz-node-runtime/src/lib.rs`: `run` with its `select`; `tick`, `relay_stored`, `request_replenishment`, `found_chain`; tests in `tests.rs` (`poll_once`, `MemoryBackend`)
+- `crates/moonblokz-blockchain/src/api/query.rs`: `active_block`, the pattern for the second call of D6; `blocks.rs`: `find`, `FLAG_SIGNATURES_ACCEPTED`
+- `crates/moonblokz-radio-lib/src`: `messages/radio_message.rs` (`add_transaction_with`, `add_mempool_item`, `MempoolIterator`, `is_reply_to`), `lib.rs` (`RadioConfiguration`, `initialize_common`), `relay_manager.rs`, `tx_scheduler.rs`, `rx_handler.rs`
+- `firmware/moonblokz-node-rp2040/src`: `main.rs`, `radio_footprint.rs` (pins and settings of the board to take over)
+
+**Traps**
+- **Stack and RAM.** The blockchain calls run out of line so that their buffers are gone before the next call (12.1 AC7). Keep this for each new call with a 2 KB buffer. A message held across an `await` is static RAM: hold one, not two.
+- **One outcome, two messages.** `AcceptedAndSendSupport` and `AcceptedAndSendReDisseminatedTx` report the block and send something. The transaction has to be read before the next call into the blockchain.
+- **The CRC32C of a transaction** covers its payload. A receiver drops a message whose value is wrong, without a sign at the sender.
+- **`receive_message` in a `select`** is dropped and created again in each round. No message may be lost by this; a test shows it.
+- **The sink is called inside a blockchain call.** It may only publish, never wait. `discard_tentative` (`moonblokz-configuration/src/lib.rs`) does not call it today, so the radio would keep the values of a configuration the node has dropped.
+- **The test board** runs the radio example and transmits. Flashing the node replaces it.
+
+**Rules that apply here**
+- `#![forbid(unsafe_code)]` in runtime and radio library, no heap. Start cargo in the folder of the crate.
+- A new public call joins the replay: record kind and outcome code in `bench_inputs.rs` and `replay.rs`, and the list in `the_variant_reaches_its_answers`. No log line contains the node's own identifier.
+- FR66: the runtime keeps no copy of blockchain state.
+- None of the decisions is in the scope of the formal model (DEC-509).
+
+**Not in this story**
+- Timing list: 12.19 (D1). Two boards: 12.12. Load, long checks and airtime with many nodes, and the cost of a question the radio left out (1297): 12.11.
+- Local commands 12.9, introspection 12.10, genesis recovery 12.7, vote target 12.8, duty cycle 13.3.
+
+**For 12.19, if D1 (b) is ratified:** deferred work 1010, 1133, 1137, 1147, 1181, the FR40 scan at a reference about `W` deep (E10-1) and the address query over a full window (E10-5), on the bench of 12.5, three schemes.
+
+**From earlier stories.** 12.17: full queues lose nothing that can wait, and one outgoing place is the application's. 12.16: a test has to be seen to fail once. 12.5: figures from the board and from the emulator are not mixed.
+
+**Knowledge-base scope.** Operating model: the row "Tick — mempool replenishment" and the rows whose outcome goes to the radio. PRD FR1 (D9), FR14 (D8), FR42 (D7). Architecture §3.1 and the runtime part. Radio algorithm: mempool request, answers, parameters. Radio implementation. System constraints §3.2: the radio rows. Configuration specification §10.2: built. Risk register AR-024: the answer is built.
+
+### References
+
+- `_bmad-output/planning-artifacts/epics.md`, Stories 12.6, 12.11, 12.12
+- `_bmad-output/reviews/story-12-6-create/`
+- `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
+- `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
+- PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716
+
+## Dev Agent Record
+
+### Agent Model Used
+
+### Debug Log References
+
+### Completion Notes List
+
+- Story context created 2027-01-02 (create-story).
+
+### File List
