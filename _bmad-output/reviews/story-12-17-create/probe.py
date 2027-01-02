@@ -13,6 +13,9 @@ Changes the copy only. Then `cargo build --release` in its simulator. Settings b
   PROBE_ASK  1: a question is asked only if a place for a message stays free
   PROBE_KEEP  1: while the incoming queue is full, the last packet of a complete message waits beside the fragments
   PROBE_CAD_MIN, PROBE_CAD_ADD  pause after a busy channel, ms: at least, and random part (300, 200)
+  PROBE_FIRST_S  the first echo request comes within this time after the start, at random (0: as today)
+  PROBE_BOOT  so many requests belong to the start; the pause before each further one doubles, from PROBE_FIRST_S on
+  PROBE_JOIN_S  every node starts at its own time within this many seconds, in mixed order; before that it hears nothing
   PROBE_OUT  file for the occupancy and the losses, written at `quit`
 A block with a number from 500000 on is supported by 40 of 100 nodes (identifier mod 100 below 40).
 """
@@ -52,6 +55,9 @@ pub fn ask() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_ini
 pub fn keep() -> bool { static T: OnceLock<bool> = OnceLock::new(); *T.get_or_init(|| env("PROBE_KEEP") == 1) }
 pub fn cad_min() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init(|| match env("PROBE_CAD_MIN") { 0 => 300, v => v }) }
 pub fn cad_add() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init(|| match env("PROBE_CAD_ADD") { 0 => 200, v => v }) }
+pub fn first_s() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init(|| env("PROBE_FIRST_S")) }
+pub fn boot() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init(|| env("PROBE_BOOT")) }
+pub fn join_s(node: u32) -> u64 { static T: OnceLock<u64> = OnceLock::new(); let all = *T.get_or_init(|| env("PROBE_JOIN_S")); all * (node as u64 * 7919 % 1009) / 1009 }
 pub fn verify_ms() -> u64 { static T: OnceLock<u64> = OnceLock::new(); *T.get_or_init(|| env("PROBE_VERIFY_MS")) }
 /// Places taken, the new one included
 pub fn seen(i: usize, n: usize) { SEEN[i][n.min(127)].fetch_add(1, Relaxed); }
@@ -170,3 +176,17 @@ head, tail = text.split("const CAD_MAX_ADDITIONAL_WAIT_TIME: u64 = 200;")
 head = head.replace("const CAD_MINIMAL_WAIT_TIME: u64 = 300;", "")
 assert tail.count("CAD_MINIMAL_WAIT_TIME") == 1 and tail.count("CAD_MAX_ADDITIONAL_WAIT_TIME") == 1
 open(path, "w").write(head.rstrip("\n") + "\n" + tail.replace("CAD_MINIMAL_WAIT_TIME", "crate::probe::cad_min()").replace("CAD_MAX_ADDITIONAL_WAIT_TIME", "crate::probe::cad_add()"))
+
+change(LIB + "rx_handler.rs", ("    let mut rng = WyRand::seed_from_u64(rng_seed);\n    let mut relay_manager", "    if crate::probe::join_s(own_node_id) > 0 { let start = Timer::after(Duration::from_secs(crate::probe::join_s(own_node_id))); let deaf = async { loop { let _ = rx_packet_queue_receiver.receive().await; } }; embassy_futures::select::select(start, deaf).await; }\n    let mut rng = WyRand::seed_from_u64(rng_seed);\n    let mut relay_manager", 1))
+change(LIB + "relay_manager.rs",
+       ("    connected_nodes_count: usize,\n", "    connected_nodes_count: usize,\n    requests_sent: u32,\n", 1),
+       ("            connected_nodes_count: 1, // Start", "            requests_sent: 0,\n            connected_nodes_count: 1, // Start", 1),
+       ("                    echo_request_minimal_interval as u64 * 60,\n", "                    if crate::probe::first_s() > 0 { crate::probe::first_s() } else { echo_request_minimal_interval as u64 * 60 },\n", 1),
+       ("            self.next_echo_request_time =\n                Instant::now() + Duration::from_secs(echo_request_interval);\n", """            self.requests_sent += 1;
+            let echo_request_interval = if (self.requests_sent as u64) < crate::probe::boot() {
+                let pause = crate::probe::first_s() << self.requests_sent;
+                echo_request_interval.min(pause + random_below(&mut self.rng, pause / 2))
+            } else { echo_request_interval };
+            self.next_echo_request_time =
+                Instant::now() + Duration::from_secs(echo_request_interval);
+""", 1))

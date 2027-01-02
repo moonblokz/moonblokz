@@ -209,19 +209,29 @@ Airtime of a full packet (215 B, coding rate 4/5, calculated; 350 ms measured on
 | 16 | per relay position | 10 s | **5** | 3 | 1.1 to 1.4 × duration of a block |
 | 18 | until missing packets are asked for | 60 s | **45** | 45 | about ten blocks |
 | 19 | random part per message | 200 ms | 200 | 200 | no effect from 50 to 1 000 ms |
-| 11 | echo request, minimum | 1 440 min | **10** | 10 | |
+| code, new | first echo request after the start | as ID 11: 0 to 24 h | **0 to 60 s** | 0 to 60 s | random, for nodes that start together after a power cut |
+| 11 | echo request, minimum, from the second on | 1 440 min | 1 440 | 1 440 | the links of a static network change slowly |
 | 12 | echo, target per message | 100 s | 100 | 100 | not measured on its own |
 | 13 | echo gathering | 10 min | 10 | 10 | answers are spread over its first half: at least 30 neighbours × ID 15 |
 | code | pause after a busy channel | 300 to 499 ms | the same | the same | little effect from 50 to 900 ms |
 | code | limit for a channel check | 1 000 ms | the same | the same | protects against a fault of the chip |
 
 Measured (`delays*.txt`; 20 to 40 seeds):
-- **A new network does not work with today's echo interval.** The first echo request comes after 0 to 24 hours, and a node relays only over links it has measured. One hour after the start a block reaches 11 of 100 nodes, after 6 hours 71, after 12 hours nearly all. With 10 minutes it is all of them after 15 minutes. In the long run the interval grows with the number of neighbours (ID 12), so the traffic stays the same: 8 echo packets in 400 s for 100 nodes after two days with either value.
+- **The first echo request needs its own delay** (asked by the Project Lead, 2027-01-02; until then this story recommended 10 minutes for ID 11). Today it comes 0 to 24 hours after the start, and a node relays only over links it has measured. The normal case is a network whose nodes join one after the other. One exchange teaches both sides: the new node asks, the neighbours answer, and its result tells them both directions of each link. So it is enough that each new node asks once, early (`echo-start.txt`, 125 kHz, 100 nodes joining within 6 hours, a block 15 minutes after the last):
+
+| | Nodes reached | s to all | Block packets | Echo packets until then |
+|---|---|---|---|---|
+| today | 25 | - | - | 143 |
+| ID 11 at 10 minutes | 100 | 80 | 411 | 2 717 |
+| **first request within 60 s, then daily** | **100** | **73** | **505** | **901** |
+| the same with three early requests | 100 | 79 | 486 | 2 383 |
+
+  The same holds when they join within a day, in the labyrinth (300 of 300 nodes) and when all start together. The price: a node that came late does not know the links between its neighbours until their next daily request, so the first day needs about a fifth more block packets than ID 11 at 10 minutes. A day later it is 376 against 351.
 - **20 s between messages is too long for a support round.** All nodes get the block in 15 of 40 runs (250 kHz) or 7 (125 kHz), and 70 % of the supports arrive. With 5 s it is 40 of 40 and 97 %. 2 s is a little faster still, with about a fifth more collisions.
 - **The pause between packets counts from handing over, not from the end.** At 125 kHz a packet takes longer than today's 200 ms: the packets follow each other without a gap, and other nodes believe the message ends earlier than it does.
 - **A short relay step is fast, a long one saves airtime:** at 250 kHz 1 s needs 397 packets for a block, 3 s 334, 10 s 304.
 
-The proposal for 125 kHz against today's delays, both with the links known (`delays-proposal.txt`):
+The proposal for 125 kHz against today's delays, both with the links known (`delays-proposal.txt`, measured with ID 11 at 10 minutes in both):
 
 | | One block, s to all | Five blocks, s to all | Support round: all of 40, supports | Labyrinth, s to all |
 |---|---|---|---|---|
@@ -237,7 +247,7 @@ The proposal for 125 kHz against today's delays, both with the links known (`del
 
 **Recommended (b).** Price: more collisions, because more is sent in less time: for one block 1.3 times (125 kHz) and 2.1 times (250 kHz) as many, in a support round 3.3 and 3.7 times. Not covered: the legal limit of airtime (duty cycle, OG-001). A pause between messages does not ensure it; that needs a budget per hour (13.3). The simulator does not know the 350 ms of the board or other radio networks; two boards are in 12.12.
 
-**Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average, of 10 minutes with D11. None of the three was measured on its own.
+**Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average. None of the three was measured on its own.
 
 ## Acceptance Criteria
 
@@ -271,7 +281,7 @@ Written for the recommendations; T0 adapts them.
 
 **AC8: Budget.** `footprint.py`: both radio rows from a new linked build, under all three schemes, the outdated 26 504 B and the note of DEC-681 removed. The flash still fits with the BLS schemes. With the new margins `MAX_NODES` of `bls-min-pk` (500) is put to the Project Lead again (DEC-678).
 
-**AC10: Delays.** The defaults of ID 11, 14, 15, 16 and 18 as ratified in D11, in the configuration crate, its specification and its tests; the rules for other radio settings in the specification. A network that has just started relays a block within 15 minutes, shown in the simulator.
+**AC10: Delays.** The defaults of ID 14, 15, 16 and 18 and the delay of the first echo request as ratified in D11, in the configuration crate, its specification and its tests; the rules for other radio settings in the specification. In the simulator a block reaches every node 15 minutes after the last node has joined, for nodes that join one after the other and for nodes that start together. A test shows that only the first request is early.
 
 **AC9: Knowledge base.** The places listed in the Dev Notes, in the same pull request.
 
