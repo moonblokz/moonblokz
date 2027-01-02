@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D8 and D13 are ratified. D9 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-726, O-065.
+> D1 to D9 and D13 are ratified. D10 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-727, O-065.
 
 ## Story
 
@@ -221,6 +221,8 @@ It is not faster, but it is complete: the time to half of the nodes is the same,
 
 Supports are relayed in each phase as FR26 says, and parts of a held block are given in each phase (DEC-723).
 
+**RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-726.
+
 **D10: Radio parameters.**
 - (a) As configuration specification §10.2 says: the radio starts with the registry's defaults; a `Watch` carries a new set when it differs; running deadlines stay.
 - (b) Read once at the start; a change takes effect at the next start.
@@ -327,7 +329,7 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D9 to D12, rows in the decision register; criteria adapted (D1 to D8 and D13 are done: DEC-717 to DEC-725, Story 12.19 and the new owners in `deferred-work.md`)
+- [ ] **T0** Ratification of D10 to D12, rows in the decision register; criteria adapted (D1 to D9 and D13 are done: DEC-717 to DEC-726, Story 12.19 and the new owners in `deferred-work.md`)
 - [ ] **T1** Radio library (AC4): packets of a held block (D13), a block stored but not relayed (D9), request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records; the flag at genesis
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
@@ -376,7 +378,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726
 
 ## Dev Agent Record
 
