@@ -56,7 +56,7 @@ pub async fn radio_task(spawner: Spawner) {
                 0 => RadioMessage::add_block_with(1, 2, body),
                 1 => RadioMessage::add_transaction_with(1, 2, 3, body),
                 2 => Ok(RadioMessage::get_mempool_state_with(1)),
-                _ => Ok(RadioMessage::request_full_block_with(1, 2)),
+                _ => Ok(RadioMessage::request_full_block_with(1, 2, &[3; 32])),
             };
             if let Ok(answer) = answer {
                 let _ = manager.send_message(answer);

@@ -887,7 +887,7 @@ mod tests {
 
     #[test]
     fn some_parts_of_a_block_do_not_answer_a_request_for_all_of_it() {
-        let request = RadioMessage::request_full_block_with(9, 5);
+        let request = RadioMessage::request_full_block_with(9, 5, &[7; 32]);
         for (reply, answers) in [(parts(&[1]), false), (whole(), true)] {
             let mut pool = selective_pool(0);
             pool.add_or_update_message(reply, &NO_LINKS, &links(&[1]), &NONE, Some(1));

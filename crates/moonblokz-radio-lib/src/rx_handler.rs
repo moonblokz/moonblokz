@@ -249,10 +249,8 @@ impl PacketBuffer {
                 item.requests = requests + 1;
             }
         }
-        if packet.message_type() != MessageType::AddBlock as u8 {
-            return None;
-        }
 
+        // A transaction has no sequence: nothing to ask for
         let (sequence, payload_checksum) = (packet.sequence()?, packet.payload_checksum()?);
         let mut request =
             RadioMessage::request_block_part_with(own_node_id, sequence, payload_checksum);
@@ -998,6 +996,13 @@ mod tests {
     }
 
     impl Rig {
+        /// The same, waiting for a message
+        async fn next_out(&self) -> RadioMessage {
+            let message = self.out.receive().await;
+            self.room.signal(());
+            message
+        }
+
         /// Fills the outgoing queue, as the application does
         fn fill_out(&self) {
             while self.out.try_send(RadioMessage::echo_with(1, 2, 3)).is_ok() {}
@@ -1223,7 +1228,7 @@ mod tests {
             (RadioMessage::request_echo_with(1), 5),
             (RadioMessage::echo_with(1, 2, 3), 10),
             (RadioMessage::echo_result_with(1), 5),
-            (RadioMessage::request_full_block_with(1, 2), 9),
+            (RadioMessage::request_full_block_with(1, 2, &[3; 32]), 41),
             (RadioMessage::request_block_part_with(1, 2, 3), 14),
             (RadioMessage::add_block_with(1, 2, &[9]).unwrap(), 15),
             (
@@ -1234,6 +1239,10 @@ mod tests {
             let packet = packet(&message, 0);
             assert!(packet.is_well_formed(), "type {}", packet.message_type());
             assert!(!well_formed(packet.message_type(), length - 1));
+        }
+        for (length, accepted) in [(9, false), (40, false), (41, true), (42, false)] {
+            let request_type = MessageType::RequestFullBlock as u8;
+            assert_eq!(well_formed(request_type, length), accepted, "{length}");
         }
         let support = RadioMessage::support_with(1, 2, 3, 4, &[1; 32], &[2; 64]).unwrap();
         assert!(packet(&support, 0).is_well_formed());
@@ -1250,7 +1259,7 @@ mod tests {
             rig.results
                 .send(MessageProcessingResult::NewBlockAdded(block(5)))
                 .await;
-            while rig.out.receive().await.message_type() != MessageType::RequestBlockPart as u8 {}
+            while rig.next_out().await.message_type() != MessageType::RequestBlockPart as u8 {}
             (rig.blocks(), start.elapsed())
         });
         assert_eq!(blocks, 1);
@@ -1328,13 +1337,16 @@ mod tests {
             rig.feed(packet(&transaction, 0)).await;
             let mut requested = Vec::new();
             for _ in 0..4 {
-                let message = rig.out.receive().await;
+                let message = rig.next_out().await;
                 let parts = message.get_request_block_part_iterator().unwrap();
                 let parts: Vec<u8> = parts.map(|part| part.packet_index).collect();
                 requested.push((message.sequence().unwrap(), parts));
             }
             // The transaction is given up by then: the rest of it completes nothing
-            Timer::after_millis(2500).await;
+            for _ in 0..25 {
+                Timer::after_millis(100).await;
+                take_requests(&rig); // as the TX scheduler does; rounds need room there
+            }
             rig.feed(packet(&transaction, 1)).await;
             rig.feed(packet(&transaction, 2)).await;
             (requested, rig.transactions.get())
@@ -1459,7 +1471,7 @@ mod tests {
             let transaction = transaction(102);
             rig.feed(packet(&transaction, 0)).await;
             rig.feed(packet(&block(100), 0)).await;
-            rig.out.receive().await;
+            rig.next_out().await;
             // The first request came while the transaction was still held
             rig.feed(packet(&transaction, 1)).await;
             rig.feed(packet(&transaction, 2)).await;

@@ -841,8 +841,8 @@ enum RxState {
 pub enum MessageProcessingResult {
     /// Requested block was not found in this node's storage
     ///
-    /// Argument: block sequence number requested
-    RequestedBlockNotFound(u32),
+    /// Arguments: (sequence, hash) of the requested block. The node asks its neighbours for it.
+    RequestedBlockNotFound(u32, [u8; 32]),
 
     /// Requested block was found and is being returned
     ///
@@ -1350,7 +1350,7 @@ impl RadioCommunicationManager {
     ///             );
     ///         } else {
     ///             manager.report_message_processing_status(
-    ///                 MessageProcessingResult::RequestedBlockNotFound(msg.sequence())
+    ///                 MessageProcessingResult::RequestedBlockNotFound(sequence, block_hash)
     ///             );
     ///         }
     ///     }

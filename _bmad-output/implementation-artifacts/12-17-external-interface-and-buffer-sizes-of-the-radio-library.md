@@ -169,7 +169,7 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 
 **D5: The block request.**
 - (a) Only the sequence, as today. A peer on another branch answers with its own block at that height.
-- (b) Sequence and the 32 B hash: 41 B instead of 9 B, still one packet. Two requests are the same only if both agree. A heard block still ends a waiting request by its sequence alone; if it was the wrong one, the blockchain asks again after its interval.
+- (b) Sequence and the 32 B hash: 41 B instead of 9 B, still one packet. Two requests are the same only if both agree. A block that waits for relaying still answers a heard request by its sequence alone; if it was the wrong one, the blockchain asks again after its interval. (Corrected during the implementation: this said that a heard block ends a waiting request. The code never did that, and it was not added.)
 - (c) As (b), but the radio also computes the hash of a heard block before it ends the request. Needs SHA-256 in the library.
 
 **RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-706. It changes the packet format on the air.
@@ -335,7 +335,7 @@ Checked against the ratified decisions on 2027-01-02.
 - [x] **T2** Full queues (AC3)
 - [x] **T3** Missing packets (AC4)
 - [x] **T3b** Delays and bandwidth (AC10, AC11)
-- [ ] **T4** Block request (AC5)
+- [x] **T4** Block request (AC5)
 - [ ] **T5** AR-024 (AC6)
 - [ ] **T6** Sizes (AC2); the simulator can choose the memory configuration
 - [ ] **T7** Measurement (AC7)

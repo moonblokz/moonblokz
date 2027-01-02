@@ -827,13 +827,13 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     ///
     pub(crate) fn process_processing_result(&mut self, result: MessageProcessingResult) {
         match result {
-            MessageProcessingResult::RequestedBlockNotFound(sequence) => {
+            MessageProcessingResult::RequestedBlockNotFound(sequence, block_hash) => {
                 log::trace!(
                     "Requested block not found, adding a request for it to wait pool: sequence {}",
                     sequence
                 );
                 self.wait_pool.add_or_update_message(
-                    RadioMessage::request_full_block_with(self.own_node_id, sequence),
+                    RadioMessage::request_full_block_with(self.own_node_id, sequence, &block_hash),
                     &self.connection_matrix,
                     &self.connection_matrix[0],
                     &empty_connections(),
@@ -1362,6 +1362,23 @@ mod tests {
         let result = rm.process_received_message(&block(9999), 10);
         assert_eq!(rm.index_of(9999), None);
         assert!(matches!(result, RelayResult::AlreadyHaveMessage));
+    }
+
+    #[test]
+    fn requests_for_two_blocks_of_one_sequence_both_wait_until_a_block_is_heard() {
+        let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+        let mut rm: FullManager = RelayManager::with(1, 1, 1, 0, uniform, OWN_ID, 42);
+        rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
+        for hash in [7, 8, 7] {
+            rm.process_processing_result(MessageProcessingResult::RequestedBlockNotFound(
+                5, [hash; 32],
+            ));
+        }
+        let mut hashes = Vec::new();
+        while let Some(message) = rm.wait_pool.get_next_activated_message() {
+            hashes.push(message.requested_block_hash().unwrap()[0]);
+        }
+        assert_eq!(hashes, [7, 8]);
     }
 
     #[test]
