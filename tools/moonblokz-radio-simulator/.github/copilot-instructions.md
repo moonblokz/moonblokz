@@ -144,7 +144,7 @@ JSON with 4 sections:
 
 **Key external dependency**: `moonblokz-radio-lib` (local path in `Cargo.toml`)
 - Provides: `RadioMessage`, `RadioPacket`, `MessageType`, node task interface
-- Memory config: `memory-config-large` feature (larger queues for desktop simulation)
+- Memory config: the simulator's feature `memory-config-small`, `-medium` or `-large` (default; the node uses `medium`)
 - Radio device: `radio-device-simulator` feature (replaces hardware HAL with simulated channels)
 
 **Embassy async stack**:

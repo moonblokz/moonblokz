@@ -22,7 +22,7 @@ Throwaway: `probe.py` changes a copy of the simulator and the radio library, `me
 | `bandwidth.txt` | 125 against 250 kHz, with 3 dB less noise at 125 kHz, in denser and sparser networks (scene copies with a changed noise floor and path loss) |
 | `redraw-2.txt` | as `redraw.txt`, with the delays of D11 at 125 kHz |
 | `finished.txt` | the finished code after each task against `main`, run by `finished.py`; the last part, with the sizes of D2, is the result of the story. `probe_finished.py` adds only the load and the counters, and gives the same numbers as the plain build |
-| `evict.txt`, `probe_evict.py`, `evict_model.py` | which message a full fragment buffer drops: five rules in the simulator, and a model of them under forged packets |
+| `evict.txt`, `probe_evict.py`, `evict_model.py` | which message a full fragment buffer drops: five rules in the simulator, and a model of them and a sixth under forged packets, single ones and pairs that make a complete block |
 
 The files of the two rows with the default timings above (`-2`, `-3`, `defaults`, `reserve`) began 280 s after the start, in the middle of the first echo messages: a network under load, not the normal case.
 

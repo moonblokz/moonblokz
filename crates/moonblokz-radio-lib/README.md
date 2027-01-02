@@ -277,7 +277,7 @@ opt-level = 2
 The library's public interface provides four primary entry points through `RadioCommunicatorManager`:
 
 1. **initialize()** - Initializes and starts radio communication node
-2. **send_message()** - Broadcasts new radio message across network (non-blocking, drops if queue full)
+2. **send_message()** - Broadcasts new radio message across network (non-blocking, gives the message back if the queue is full)
 3. **receive_message()** - Listens asynchronously for incoming radio events
 4. **report_message_processing_status()** - Closes feedback loop between application and radio layer
 

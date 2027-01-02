@@ -133,10 +133,10 @@ The current `Cargo.toml` shows several important implementation commitments.
 The simulator depends on `moonblokz-radio-lib` with features:
 
 - `radio-device-simulator`
-- `memory-config-large`
+- one of `memory-config-small`, `-medium`, `-large`, chosen by the simulator's feature of the same name (default: `large`)
 - `connection-matrix-logging`
 
-This is an important implementation fact because it means the current host-side simulator deliberately uses the simulator backend and the large memory profile of the radio library.
+This is an important implementation fact because it means the current host-side simulator deliberately uses the simulator backend and, unless built otherwise, the large memory profile of the radio library. The node uses `medium`.
 
 ### Auxiliary dependencies
 

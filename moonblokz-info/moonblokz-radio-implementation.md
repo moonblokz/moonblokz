@@ -240,7 +240,7 @@ Across all profiles, the RX state queue size is currently fixed at 20.
 
 The code ties these profiles directly to queue sizes, matrix size, and buffer capacities. The figures are measured (Story 12.17) and contain the queues and the state of the three tasks.
 
-The stack comes on top. All tasks of a core share it, so the deepest one counts: the receive task with 16 616 B. That holds only if the firmware builds this library with `opt-level = 2` (DEC-711); at `z` the compiler keeps copies of whole messages on the stack and the task needs 66 440 B.
+The stack comes on top. All tasks of a core share it, so the deepest one counts: the receive task with 16 664 B. That holds only if the firmware builds this library with `opt-level = 2` (DEC-711); at `z` the compiler keeps copies of whole messages on the stack and the task needs 66 440 B.
 
 ### Engineering implication
 

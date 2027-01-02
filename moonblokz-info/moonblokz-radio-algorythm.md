@@ -124,7 +124,7 @@ However, the exact per-profile capacities are implementation-facing configuratio
 
 The RX state queue size is currently fixed at 20.
 
-Small queues do not change what is sent, only when: a full queue loses nothing that can wait (B3, D3, F1, F6, F9; DEC-701). Only a message of one packet, such as a support, is lost when the incoming queue is full.
+Small queues do not change what is sent, only when: a full queue loses nothing that can wait (B3, D3, F1, F6, F9; DEC-701). Lost are: a message of one packet, such as a support, when the incoming queue is full; the lowest-scoring relay when the wait pool is full; an echo reply pushed out of its full pool when the outgoing queue is full too (DEC-713); a message among the fragments when their buffer is full (F4).
 
 ## Section B — Public Runtime Pipeline
 
@@ -464,14 +464,14 @@ When a packet has `total_packet_count() == 1`:
 
 When `total_packet_count() > 1`:
 
-1. drop the packet if its packet count exceeds `RADIO_MAX_PACKET_COUNT` or its index is not below the count,
+1. drop the packet if its packet count exceeds `RADIO_MAX_PACKET_COUNT`, its index is not below the count, or its length does not fit its place: every packet but the last is full, and the last one stays within the largest message,
 2. send RX state updates to `rx_state_queue`,
 3. notify relay manager through `process_received_packet`,
 4. reject duplicate packet index if already buffered,
 5. if this is the first packet of the message:
    - check the recent-message cache, and drop the packet if the message is known,
    - if unknown, send `CheckIfAlreadyHaveMessage` to the application queue,
-6. if no empty packet-buffer slot exists, evict the oldest other message group (F4),
+6. if no empty packet-buffer slot exists, evict another message group by the rule of F4,
 7. store packet with arrival timestamp and link quality,
 8. check whether all packets for that message are now present,
 9. if complete, and as soon as the incoming queue has room (F9):
@@ -547,7 +547,7 @@ If the message type is one of:
 
 and relay manager did not declare it already known, enqueue `IncomingMessageItem::NewMessage(message)` for the application.
 
-While the incoming queue is full, a complete message of several packets stays among the fragments (DEC-701). It is handed over once, when there is room; packets of it heard meanwhile are duplicates, and nobody is asked for it. A full buffer gives it up only when it holds nothing incomplete to drop (F4). A message of one packet is lost.
+While the incoming queue is full, a complete message of several packets stays among the fragments (DEC-701). It is handed over once, when there is room, the one that has been complete for longest first; packets of it heard meanwhile are duplicates, and nobody is asked for it. A full buffer gives it up only when it holds nothing incomplete to drop (F4). A message of one packet is lost.
 
 ## F10. Processing-result feedback rule
 
@@ -602,12 +602,13 @@ If a new node is discovered when the matrix is full, the library may replace the
 
 ## G4. Timed task rule
 
-`RelayManager::process_timed_tasks()` performs four possible actions, in order:
+`RelayManager::process_timed_tasks()` performs one of these actions, in order:
 
 1. periodic echo request generation,
 2. echo gathering completion and `EchoResult` generation,
-3. activated wait-pool relay emission,
-4. due echo-response emission.
+3. of the activated wait-pool relays and the due echo responses the one that is due for longest.
+
+A request for missing packets (F11) that is due for longer than all of these goes before them. So with a full outgoing queue none keeps another waiting for ever.
 
 ## G5. Periodic echo request algorithm
 

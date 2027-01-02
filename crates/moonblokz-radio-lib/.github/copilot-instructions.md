@@ -28,7 +28,7 @@ The library runs three independent async tasks connected via bounded queues:
 1. **TX Scheduler** (`src/tx_scheduler.rs`)
    - Entry point for all outgoing data (application + relay logic)
    - Enforces radio timing parameters and packetizes large messages
-   - Queue acts as first protective backstop - drops new messages when overloaded
+   - Queue acts as first protective backstop - when full, the application gets its message back and relays wait in their pool
    - **Timing coordination**: Maintains predefined delay between messages, pauses during other node's multi-packet transmissions
    - **Duty Cycle Management**: Controlled via `delay_between_tx_messages` parameter to comply with LoRa airtime regulations
    - Once transmission starts, continues sending packets in sequence without interruption
@@ -47,7 +47,7 @@ The library runs three independent async tasks connected via bounded queues:
    - Handles all inbound traffic and reassembles multi-packet messages
    - Communicates with application layer via `incoming_message_queue`
    - Triggers relaying logic via `RelayManager`
-   - Queue acts as final buffer - drops newly received messages if application is slow
+   - Queue acts as final buffer - while it is full, complete multi-packet messages wait among the fragments; single-packet messages (supports) are dropped
 
 **Failure Isolation**: Architecture ensures failures (app bottleneck, congested channel) cause predictable message drops, NOT memory overflow or crashes.
 

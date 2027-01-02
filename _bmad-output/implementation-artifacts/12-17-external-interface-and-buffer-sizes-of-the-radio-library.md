@@ -2,7 +2,7 @@
 
 Status: in-progress
 
-> D1 to D12 are ratified (DEC-699 to DEC-711), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. Next free: DEC-712, O-065.
+> D1 to D12 are ratified (DEC-699 to DEC-711), Project Lead, 2027-01-01 and 2027-01-02; DEC-712 to DEC-714 followed from the finished program. Next free: DEC-715, O-065.
 
 ## Story
 
@@ -108,7 +108,7 @@ That scene waits 5 s between messages and 1 s per relay position; the defaults (
 | Input | What a sender achieves | Dealt with |
 |---|---|---|
 | A forged block with the sequence and CRC32C of a real one (AR-024) | the node drops the packets of the real block | D6 |
-| A block request with an invented hash | nodes look it up and relay it once | AC5; relays as today |
+| A block request for a block that nobody has | nodes look it up and relay it, again each time they hear it: it can go round for ever | as before the story; open, RD1 |
 | Many first packets of blocks that do not exist | questions fill the incoming queue | AC3.3 |
 | Forged fragments | take places and turns in the requests | residual as before (deferred work, 1277 and 1278); D4 makes the turns shorter |
 
@@ -289,7 +289,7 @@ Read from the linked builds of 2027-01-02 (`schnorr`, with records), in bytes.
 | state of the send task and of the SX1262 task | 4 048 | 4 048 | 4 048 |
 | **together** | **36 312** | **41 152** | **143 648** |
 
-With `medium` before: 64 304. The stack needs 16 616 B for the receive task, 9 096 for the send task and 4 880 for the SX1262 task.
+Read before the review; its corrections added 24 B to the state of the receive task with `medium`, so together 41 176 B. With `medium` before: 64 304 B. The stack needs 16 664 B for the receive task, 9 096 for the send task and 4 880 for the SX1262 task.
 
 ## Acceptance Criteria
 
@@ -405,18 +405,18 @@ Claude Opus 5.6
 
 ### Measured with the finished program (AC7, AC10)
 
-Medium of `main` (4208f6b) against medium of this story, the same seeds, 100 nodes unless stated. "All" counts blocks that reached every node. Complete output: `finished.txt`.
+Medium of `main` (4208f6b) against medium of this story, the same seeds, 100 nodes unless stated. "All" counts blocks that reached every node; the time is the median over those blocks. Measured again after the corrections of the review. Complete output: `finished.txt`.
 
-| Load | Seeds | all: before | all: after | slowest node, mean: before | after |
+| Load | Seeds | all: before | all: after | slowest node: before | after |
 |---|---|---|---|---|---|
-| one block | 60 | 60/60 | 60/60 | 95 s | 73 s |
-| five blocks | 60 | 284/300 | 296/300 | 158 s | 116 s |
-| support round | 60 | 60/60 | 60/60 | 153 s | 156 s |
-| one block, labyrinth, 300 nodes | 60 | 60/60 | 60/60 | 178 s | 166 s |
+| one block | 60 | 60/60 | 60/60 | 95 s | 72 s |
+| five blocks | 60 | 284/300 | 299/300 | 158 s | 118 s |
+| support round | 60 | 60/60 | 60/60 | 153 s | 154 s |
+| one block, labyrinth, 300 nodes | 200 | 200/200 | 200/200 | 183 s | 181 s |
 | one block, default delays | 60 | 60/60 | 60/60 | 104 s | 90 s |
 | five blocks, default delays | 60 | 296/300 | 300/300 | 193 s | 179 s |
-| support round, default delays | 60 | 60/60 | 60/60 | 204 s | 189 s |
-| the same, the application busy for 14 s per message | 30 | 0/30 | 28/30 | never | 319 s |
+| support round, default delays | 60 | 60/60 | 60/60 | 204 s | 186 s |
+| the same, the application busy for 14 s per message | 30 | 0/30 | 27/30 | never | 329 s |
 | nodes join one after the other within 6 h | 20 | | 20/20 | | 74 s |
 | all nodes start together | 20 | | 20/20 | | 99 s |
 
@@ -427,28 +427,29 @@ Losses per run:
 | Load | Before | After |
 |---|---|---|
 | one block | 1 echo message | 21.5 echo replies |
-| support round | 198 supports, 6 blocks in the outgoing queue | 19 supports, 0.4 blocks pushed out of the wait pool; 21.5 echo replies |
-| support round, default delays | 64 supports, 2 blocks | 11 supports, 0.3 blocks; 30.8 echo replies |
-| labyrinth | 100 echo messages | 18 echo replies |
-| application busy for 14 s | 79 blocks, 182 requests, 6 915 supports | no block, 96 requests, 7 911 supports |
+| support round | 198 supports, 6 blocks in the outgoing queue | 21 supports, 0.5 blocks pushed out of the wait pool; 21.5 echo replies |
+| support round, default delays | 64 supports, 2 blocks | 12 supports, 0.6 blocks; 30.8 echo replies |
+| labyrinth | 98 echo messages | 17 echo replies |
+| application busy for 14 s | 79 blocks, 182 requests, 6 915 supports | no block, 95 requests, 108 questions, 7 900 supports, 29 echo replies |
 
-- **The echo replies** are lost because 100 nodes ask within one minute and no longer within three (DEC-704), not because of the sizes: with the first request drawn as before, none is lost. None is lost either when nodes join one after the other. They are 1 to 3 % of the echo messages and change no result; a pool of 30 instead of 5 loses none and is no faster.
+- **The echo replies** are lost because 100 nodes ask within one minute and no longer within three (DEC-704), not because of the sizes: with the first request drawn as before, none is lost. None is lost either when nodes join one after the other. They are 1 to 3 % of the echo messages, 7 % in the scene for 125 kHz, and change no result; without the exception of DEC-713 about twice as many are lost (41 instead of 22, 226 instead of 124); a pool of 30 instead of 5 loses none and is no faster.
 - **Supports** are still lost when the application is busy: they have one packet (DEC-701). 12.6 and 12.11 look at it again.
-- **The linked build** has margins of 68 625 / 45 678 / 41 912 B (schnorr / `bls-min-sig` / `bls-min-pk`), before 31 713 / 8 766 / 5 000 (`footprint.txt`). The goals of DEC-678, 50 KB and about 25 KB, are met before the blockchain and the radio are connected. With the radio the node takes 323 528 / 386 612 / 383 132 B of flash; 728 KB are there.
+- **The linked build** has margins of 68 541 / 45 594 / 32 334 B (schnorr / `bls-min-sig` / `bls-min-pk`, 1 000 nodes each), before 31 713 / 8 766 / 5 000 (`footprint.txt`). The goals of DEC-678, 50 KB and about 25 KB, are met before the blockchain and the radio are connected. With the radio the node takes 325 328 / 388 412 / 384 980 B of flash; 728 KB are there.
 
 ### Effect of the decisions (DEC-680)
 
 | Decision | Effect in the finished program | As expected? |
 |---|---|---|
-| DEC-700, sizes | 23 268 B less for queues and task state | yes, calculated 23 300 |
-| DEC-701, full queues | no packet, relay, request or complete block is lost for lack of room | yes |
+| DEC-700, sizes | 23 128 B less for queues and task state | yes, calculated 23 300 |
+| DEC-701, full queues | no packet, request or complete block is lost because a queue is full. A full wait pool still pushes out the lowest-scoring relay, and a full fragment buffer a message | yes; the text now names both |
+| DEC-700, results | the queue of the results (2) is shorter than that of the incoming messages (3): an application that answers three in a row without a pause gets the third result back and must try again | not named; documented at the call, goes to 12.6. Simulator and example now let the radio run in between |
 | DEC-701, DEC-702, echo replies | a reply that is pushed out of its full pool has no place to wait. It may take the outgoing place kept for the application, and is lost if that is taken too | not named, confirmed: DEC-713 |
 | DEC-703, eviction (as built first) | a request also renewed the age by which a full fragment buffer chooses what to drop. So an incomplete message that was asked for outlived a complete one that waits for the application | not named; replaced by DEC-714 |
 | DEC-703, order | each message has its own time; forged blocks no longer delay the request for a real one | yes, better than the residual in D4 |
-| DEC-704, first echo request | when all nodes start together, 1 to 3 % of the echo messages are lost | new, no effect on the result |
+| DEC-704, first echo request | when all nodes start together, 1 to 3 % of the echo messages are lost, 7 % in the scene for 125 kHz | new, no effect on the result |
 | DEC-706, block request | a waiting block answers a heard request by its sequence | yes, the text of D5 was corrected: it also claimed that a heard block ends a waiting request |
 | DEC-707, held blocks | a block reported without accepted signatures is still relayed. Whether it is reported at all is up to the application, 12.6 | yes, as before |
-| DEC-711, compiler setting | receive task 16 616 B, limit 17 000 | yes |
+| DEC-711, compiler setting | receive task 16 664 B, limit 17 000 | yes |
 
 ### What a full fragment buffer drops
 
@@ -466,10 +467,13 @@ Options. Every rule spares the message that the new packet belongs to.
 | ten blocks at once, 60 seeds: blocks at all nodes, of 600 | 591 | 591 | as (a) | 598 | 591 |
 | the same, the application busy for 180 s per block, 60 seeds | 486 | | | 479 | 506 |
 | complete blocks dropped per run in that case | 44 | | | 12 | 11 |
-| model: a block with a missing packet survives forged packets that come every | 7.8 s | 4.0 s | 7.8 s | 3.7 s | 4.0 s |
-| model: a complete block survives while the application is busy for 180 s | 9.5 s | 9.5 s | 0.2 s | 0.2 s | 0.2 s |
+| model, forged packets of incomplete blocks: a block with a missing packet survives one every | 5.9 s | 3.8 s | 5.9 s | 3.7 s | 3.8 s |
+| a complete block survives, the application busy for 180 s, one every | 9.5 s | 9.5 s | 0.2 s | 0.2 s | 0.2 s |
+| the same, each two forged packets make a complete block | 9.6 s | 9.6 s | 9.6 s | 9.6 s | 9.6 s |
 
 **RATIFIED (d)** — Project Lead, 2027-01-02 → DEC-714. One block and a support round never fill the buffer. The differences in the first two rows are small; those under forged packets are not.
+
+**Corrected by the review:** the last row was missing when this was decided, and the recommendation said that an attacker would need five packets per second. That holds only for forged blocks that stay incomplete. See RD2.
 
 ### Test ledger
 
@@ -483,11 +487,12 @@ Options. Every rule spares the message that the new packet belongs to.
 | 3.6 | `a_complete_block_waits_for_the_application_and_is_handed_over_once`, `a_message_has_the_sender_and_link_quality_of_its_last_packet` |
 | 4 | `a_message_is_due_an_interval_after_its_newest_fragment_or_request`, `the_task_asks_at_the_interval_and_no_more_than_three_times`, `missing_parts_are_requested_in_turn_by_the_task`, `a_block_is_given_up_after_three_requests_without_a_new_fragment` |
 | 3.6, DEC-714 | `a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete`, `a_buffer_full_of_complete_messages_drops_the_oldest` |
-| 5 | `a_block_request_names_one_block_by_sequence_and_hash`, `noise_makes_no_neighbour` (messages), `requests_for_two_blocks_of_one_sequence_both_wait_until_a_block_is_heard` (`relay_manager.rs`) |
+| 5 | `a_block_request_names_one_block_by_sequence_and_hash`, `noise_makes_no_neighbour`, `requests_for_two_blocks_of_one_sequence_both_wait` (`relay_manager.rs`) |
+| review | `of_several_complete_messages_the_first_one_is_handed_over_first`, `a_fragment_with_a_wrong_length_does_not_spoil_a_block`, `a_request_for_missing_packets_is_not_kept_waiting_by_relays`, `the_message_that_is_due_first_goes_first` (`wait_pool.rs`), `of_relays_and_echo_responses_the_one_due_first_goes_first` (`relay_manager.rs`) |
 | 6 | `only_a_block_with_accepted_signatures_hides_another_one_of_its_identity` |
 | 10 | `only_the_first_echo_request_is_early` (`relay_manager.rs`), the tests of the configuration crate |
 
-**Mutants:** 40 against the finished library, 38 found. The two others change nothing: "asked before the interval" (a second check follows in the task) and "shorter requests are taken" (the exact comparison of the length already refuses them).
+**Mutants:** 50 against the finished library, 48 found. The two others change nothing: "asked before the interval" (a second check follows in the task) and "shorter requests are taken" (the exact comparison of the length already refuses them).
 
 ### Debug Log References
 
@@ -497,8 +502,41 @@ Options. Every rule spares the message that the new packet belongs to.
 
 - Story context created 2027-01-01 (create-story); D1 to D12 ratified 2027-01-02.
 - T0 to T9 done 2027-01-02.
-- `MAX_NODES` of `bls-min-pk` is 1 000 (DEC-712): margin 32 418 B. The budget above was measured with 500.
+- `MAX_NODES` of `bls-min-pk` is 1 000 (DEC-712): margin 32 334 B.
 - What a full fragment buffer drops was decided before the review (DEC-714).
+
+### Review findings (DEC-682)
+
+Three independent reviews of commit 774c5d8: the change alone, its edge cases, and the criteria with the documents. Corrected in 724ce13 and the commits after it.
+
+- [ ] [Review][Decision] RD1: a block request that nobody can answer goes round for ever
+- [ ] [Review][Decision] RD2: DEC-714 was decided on a claim that holds only for incomplete forged blocks
+- [ ] [Review][Decision] RD3: packets of a block whose signatures are not accepted are collected and asked for again when they are heard
+- [x] [Review][Patch] A timer without an end (`Instant::MAX`) stops all timers with some versions of the time driver's queue — fixed
+- [x] [Review][Patch] With a full outgoing queue, waiting relays were taken by place, so one could wait for ever; requests for missing packets came after all of them — fixed: what is due for longest goes first
+- [x] [Review][Patch] One forged fragment of a wrong length destroyed the whole block it claimed to belong to — fixed: dropped on arrival
+- [x] [Review][Patch] Of several complete messages the one in the first place was handed over, not the first one — fixed
+- [x] [Review][Patch] Queue sizes below 2 would stop the radio silently — fixed: they do not compile
+- [x] [Review][Patch] A returned result was ignored by the simulator and the example — fixed; documented at the call
+- [x] [Review][Patch] Three tests did not check what their name says; missing tests for an unaccepted block that is relayed and for links with a full queue — fixed
+- [x] [Review][Patch] `check.sh` did not check the build that the footprint gate measures — fixed
+- [x] [Review][Patch] Old or wrong statements in the knowledge base, the epic of 12.6, README files and this story — fixed
+- [x] [Review][Defer] A question "already have?" that was left out is not asked later — deferred → deferred-work.md
+- [x] [Review][Defer] An unanswerable request for another block of a waiting sequence is answered by that waiting block — dismissed: accepted with DEC-706
+- [x] [Review][Defer] `small` keeps 16 places for packets to send — dismissed: DEC-700 keeps `small`
+
+**RD1.** Two nodes that do not have a block pass a request for it to each other without end: 1 000 transmissions in 1 000 turns in a test. The radio remembers no relayed request. The mechanism is older than this story, but with a hash in the request an invented one is enough, and it never ends by a block that appears.
+- (a) The radio remembers the last relayed requests (sequence and hash) for some minutes and relays each once in that time. About 200 B.
+- (b) The application limits it in 12.6: it does not report a request it has just reported as not found.
+- (c) As it is.
+
+**RD2.** Against forged blocks of two packets that are complete, no rule of the table helps, because the fragment buffer knows no more than a checksum.
+- (a) Keep DEC-714 with the corrected reasoning. It helps against incomplete forged blocks and with many blocks at once, and costs nothing.
+- (b) Back to the rule before the story.
+
+**RD3.** The price of DEC-707 named only receiving again. A node also asks for missing packets of such a block, up to three times, and hands it to the application again.
+- (a) Accept and name it: it ends with the check of the signatures, and a cache entry before that is the fault AR-024 describes.
+- (b) Collect, but do not ask for its packets. Needs a mark per message.
 
 ### File List
 
@@ -506,6 +544,8 @@ Options. Every rule spares the message that the new packet belongs to.
 - `_bmad-output/implementation-artifacts/deferred-work.md`
 - `_bmad-output/implementation-artifacts/sprint-status.yaml`
 - `_bmad-output/planning-artifacts/epics.md`
+- `_bmad-output/reviews/story-12-17-create/` (measurements, described in its `README.md`)
+- `check.sh`
 - `crates/moonblokz-configuration/src/lib.rs`
 - `crates/moonblokz-configuration/src/tests.rs`
 - `crates/moonblokz-radio-lib/.github/copilot-instructions.md`
@@ -524,18 +564,22 @@ Options. Every rule spares the message that the new packet belongs to.
 - `firmware/moonblokz-node-rp2040/src/profile.rs`
 - `firmware/moonblokz-node-rp2040/src/radio_footprint.rs`
 - `firmware/moonblokz-node-rp2040/tools/footprint/footprint.py`
+- `firmware/moonblokz-node-rp2040/tools/footprint/probe/src/main.rs`
 - `firmware/moonblokz-node-rp2040/tools/footprint/stack_depth.py`
 - `moonblokz-info/moonblokz-algorithmic-risk-register.md`
+- `moonblokz-info/moonblokz-blockchain-algorythm.md`
 - `moonblokz-info/moonblokz-blockchain-architecture.md`
 - `moonblokz-info/moonblokz-configuration-specification.md`
 - `moonblokz-info/moonblokz-decision-register.md`
+- `moonblokz-info/moonblokz-glossary.md`
+- `moonblokz-info/moonblokz-index.md`
 - `moonblokz-info/moonblokz-radio-algorythm.md`
 - `moonblokz-info/moonblokz-radio-concept.md`
 - `moonblokz-info/moonblokz-radio-implementation.md`
 - `moonblokz-info/moonblokz-simulator-algorythm.md`
+- `moonblokz-info/moonblokz-simulator-implementation.md`
 - `moonblokz-info/moonblokz-system-constraints.md`
 - `tools/moonblokz-radio-simulator/.github/copilot-instructions.md`
 - `tools/moonblokz-radio-simulator/Cargo.toml`
 - `tools/moonblokz-radio-simulator/scenes/simulation/100_random_nodes_125khz.json`
 - `tools/moonblokz-radio-simulator/src/simulation/node_task.rs`
-- `_bmad-output/reviews/story-12-17-create/` (measurements, described in its `README.md`)
