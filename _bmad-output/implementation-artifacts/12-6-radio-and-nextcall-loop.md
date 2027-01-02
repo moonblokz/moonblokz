@@ -90,14 +90,14 @@ Written for the recommendations. "Sent" is `send_message`, "reported" is `report
 | `AddBlock` | `receive_block` | next table |
 | `AddTransaction` | `receive_transaction` | `AcceptedToMempool`: `NewTransactionAdded`. All others: nothing (D8) |
 | `Support` | `receive_support` | `Accepted`: `NewSupportAdded`. `Rejected`: nothing |
-| `RequestFullBlock` | `query_block_by_hash` | found: `RequestedBlockFound`. `NotAvailable`, `NotReady`, `Unreadable`: `RequestedBlockNotFound`, so the request travels on |
+| `RequestFullBlock` | `query_block_by_hash` | found: `RequestedBlockFound`. `NotAvailable`, `Unreadable`: `RequestedBlockNotFound`, so the request travels on. `NotReady`: nothing (D9) |
 | `RequestBlockPart` | held block with this sequence and CRC32C, an accepted one first (D7) | `RequestedBlockPartsFound`, else nothing |
 | `RequestNewMempoolItem` | `receive_replenishment_request` | `SendTransaction`: `SendReplyTransaction`. Others: nothing |
 | a payload that does not parse | none | nothing (DEC-313 for transactions, DEC-229 for supports) |
 
 | `receive_block` | Reported | Sent |
 |---|---|---|
-| `AcceptedSilently` | `NewBlockAdded` with `signatures_accepted` | |
+| `AcceptedSilently` | `NewBlockAdded` with `signatures_accepted`; to be relayed only if the node is Ready after the call (D9) | |
 | `AcceptedAndSendSupport` | the same | the support |
 | `AcceptedAndSendReDisseminatedTx` | the same | the transaction, if it is still held |
 | `DuplicateKnown`, `Deferred` | `AlreadyHaveMessage` if the signatures are accepted, else nothing | |
@@ -209,12 +209,17 @@ It is not faster, but it is complete: the time to half of the nodes is the same,
 
 **RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-725.
 
-**D9: Does a node relay new blocks while it is Collecting?** FR1 calls such a node a pure receiver but speaks of serving, not of relaying.
-- (a) Yes, in each phase, with `signatures_accepted` as it is.
-- (b) Only in Ready.
-- (c) Yes, but not the old blocks it asked for itself.
+**D9: Does a node relay while it is Collecting?** FR1 calls such a node a pure receiver but speaks of serving, not of relaying.
+- (a) It relays each new block it stores, in each phase.
+- (b) It relays neither new blocks nor other nodes' block requests until it is Ready. What counts is the phase after the call, so the block that makes it Ready is relayed.
+- (c) As (a), but not the old blocks it asked for itself.
 
-**Recommended (a).** With (b) a node that joins or restarts is a gap in the network until it is Ready, for `W + H` blocks: what lies behind it gets neither new blocks nor the answers to its own requests. (c) keeps the second fault. Genesis alone does not decide it: a node is Ready with #1, so with (b) it withholds only #0, which the next node asks for. Price: a joining node may repeat old blocks it asked for, at most one more sending for each (about 13 s, computed), and it passes on blocks whose signatures it cannot check, as a Ready node does with a block whose parent is missing. To be measured in 12.11; FR1 gets a sentence.
+**Recommended (b)** (changed 2027-01-02 after an objection of the Project Lead to (a)). The network works with the nodes it has, and a new node only adds to it, so nothing may depend on a node that is still Collecting; repeating the old blocks it gathers would be needless traffic. A node that restarts with a sound store is Ready at once and is no gap. Price:
+- A node that only hears a joining one gets the chain after that one is Ready, not along with it.
+- At genesis every node is Collecting: #0 and #1 travel about two hops, and each later block brings the chain further, because a node asks for a missing parent.
+- The radio must learn that a block is stored without relaying it, or it would collect it and ask for its packets each time it hears it (D13): a field of `NewBlockAdded`.
+
+Supports are relayed in each phase as FR26 says, and parts of a held block are given in each phase (DEC-723).
 
 **D10: Radio parameters.**
 - (a) As configuration specification §10.2 says: the radio starts with the registry's defaults; a `Watch` carries a new set when it differs; running deadlines stay.
@@ -247,7 +252,7 @@ It is not faster, but it is complete: the time to half of the nodes is the same,
 - (b) The radio remembers that it handed the block over, in the cache it has (one flag). It goes on collecting, so a real block is not hidden by a forged one (AR-024), but does not ask for the packets.
 - (c) It drops the packets, as with an accepted block. Brings AR-024 back.
 
-**Recommended (b).** It concerns side blocks, and every block that nodes relay while Collecting (D9). Price: if the block held is a forged one, missing packets of the real one are not asked for; the node gets it from relays, or whole through FR19.
+**Recommended (b).** It concerns side blocks, and every block that a Collecting node stores (D9). Price: if the block held is a forged one, missing packets of the real one are not asked for; the node gets it from relays, or whole through FR19.
 
 **RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-724.
 
@@ -323,7 +328,7 @@ Written for the recommendations; T0 adapts them.
 ## Tasks / Subtasks
 
 - [ ] **T0** Ratification of D9 to D12, rows in the decision register; criteria adapted (D1 to D8 and D13 are done: DEC-717 to DEC-725, Story 12.19 and the new owners in `deferred-work.md`)
-- [ ] **T1** Radio library (AC4): packets of a held block (D13), request items, constructors and readers, parameters through a `Watch`
+- [ ] **T1** Radio library (AC4): packets of a held block (D13), a block stored but not relayed (D9), request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records; the flag at genesis
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
 - [ ] **T4** Board (AC6): start across the cores, build checks, stack; `radio-footprint` removed
