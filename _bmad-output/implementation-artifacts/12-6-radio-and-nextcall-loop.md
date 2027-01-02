@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D4 are ratified. D5 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-721, O-065.
+> D1 to D5 are ratified. D6 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-722, O-065.
 
 ## Story
 
@@ -160,12 +160,12 @@ It is rare: the queue has three places, and relays leave one to the application 
 
 **RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-720.
 
-**D5: Order when several things are due.** (Rewritten 2027-01-02; the first recommendation was (a).)
+**D5: Order when several things are due.**
 - (a) Deadline, local command, radio.
-- (b) Local command, radio, deadline.
-- (c) As (b), but after three radio messages in a row a deadline that is due gets its turn.
+- (b) Radio first. Constant traffic, or a sender who makes it, would keep the node from ever creating a block.
+- (c) Radio first, but after three messages a deadline that is due gets its turn. Needs a counter and an exception in FR46.
 
-**Recommended (c).** While a long check runs, messages and deadlines pile up. With (a) the node could then create its own block, or support a fallback, although the block it was waiting for already lies in its queue. With (b) constant traffic, or a sender who makes it, would keep the node from ever creating a block. Three is the size of the incoming queue. Price: a deadline is served later by up to three checks: under a second with `schnorr`, about 42 s with BLS (3 × 14 s), some minutes if all three carry approval evidence. The deadlines concerned are minutes long (ID 1: 15 min, grace window 4 min, grace step 15 min). FR46 asks the driver to call "no later than that deadline"; it gets this exception. After each message the loop yields once, so that the radio can take the result.
+**RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-721. The number of deadlines is bounded (FR46), the number of messages is set by others. Price: when a grace period ends while the awaited block lies in the queue, the next rank creates a block for nothing; this happens as well while a block is still on its way, and the choice of the chain settles it. 12.11 counts such blocks with BLS; (c) can be added. After each message the loop yields once, so that the radio can take the result.
 
 **D6: "Already have this block?"** Two new read-only calls of the blockchain:
 - whether the block with this sequence and hash has accepted signatures, from RAM;
@@ -228,7 +228,7 @@ Written for the recommendations; T0 adapts them.
 **AC1: Mapping.** Each row of the three tables is built, in one place, with a `match` that does not compile when an outcome is added. No outcome is logged as dropped because the radio is missing.
 
 **AC2: Loop.**
-1. The loop waits for a command, the radio and the deadline, in this order when several are ready; a deadline that is due waits for three radio messages at most. Each blockchain call gives the next deadline.
+1. The loop serves the deadline, a command and the radio, in this order when several are ready. Each blockchain call gives the next deadline.
 2. The loop never waits for the radio. What finds a full queue is dropped, counted by kind and logged.
 3. `after_call` follows each state-changing call, also those from the radio.
 4. A radio that did not start is reported once as an error. The node then goes on without it.
@@ -270,7 +270,7 @@ Written for the recommendations; T0 adapts them.
 | 1 | duplicate of an unchecked block: no answer | the flag ignored |
 | 1 | released block: reported, not sent | `send_message` |
 | 1 | Deferred transaction: nothing reported | relayed |
-| 2.1 | the awaited block lies in the queue when the grace period ends: no own block; constant traffic: the deadline is served after three messages | deadline first; no limit; the count not reset after the tick |
+| 2.1 | all three ready: this order; constant traffic: each deadline is served; no deadline due: the radio is served | radio first; command after radio |
 | 2.2 | a radio that never empties its queues: deadlines, commands and incoming messages are still served, the counters rise | waiting for room; the drop not counted |
 | 3 | the founder's #0 and #1; an unchecked side block | only the flag read; the flag left out |
 | 3 | two accepted blocks at one sequence | the first one taken without the test |
@@ -283,7 +283,7 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D5 to D12, rows in the decision register; criteria adapted (D1 to D4 are done: DEC-717 to DEC-720, Story 12.19 and the new owners in `deferred-work.md`)
+- [ ] **T0** Ratification of D6 to D12, rows in the decision register; criteria adapted (D1 to D5 are done: DEC-717 to DEC-721, Story 12.19 and the new owners in `deferred-work.md`)
 - [ ] **T1** Radio library (AC4): request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
@@ -323,7 +323,7 @@ Written for the recommendations; T0 adapts them.
 
 **From earlier stories.** 12.17: inside the radio library full queues lose nothing that can wait, and one outgoing place is the application's. 12.16: a test has to be seen to fail once. 12.5: figures from the board and from the emulator are not mixed.
 
-**Knowledge-base scope.** Operating model: the row "Tick — mempool replenishment" and the rows whose outcome goes to the radio. PRD FR1 (D9), FR14 (D8), FR42 (D7), FR46 (D5). Architecture §3.1 and the runtime part. Radio algorithm: mempool request, answers, parameters. Radio implementation. System constraints §3.2: the radio rows. Configuration specification §10.2: built. Risk register AR-024: the answer is built.
+**Knowledge-base scope.** Operating model: the row "Tick — mempool replenishment" and the rows whose outcome goes to the radio. PRD FR1 (D9), FR14 (D8), FR42 (D7). Architecture §3.1 and the runtime part. Radio algorithm: mempool request, answers, parameters. Radio implementation. System constraints §3.2: the radio rows. Configuration specification §10.2: built. Risk register AR-024: the answer is built.
 
 ### References
 
@@ -332,7 +332,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721
 
 ## Dev Agent Record
 
