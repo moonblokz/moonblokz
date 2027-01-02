@@ -1,6 +1,6 @@
 # Story 12.17: External Interface and Buffer Sizes of the Radio Library
 
-Status: in-progress
+Status: review
 
 > D1 to D12 are ratified (DEC-699 to DEC-711), Project Lead, 2027-01-01 and 2027-01-02; DEC-712 to DEC-714 followed from the finished program. Next free: DEC-715, O-065.
 
@@ -357,7 +357,7 @@ Checked against the ratified decisions on 2027-01-02.
 - [x] **T7** Measurement (AC7)
 - [x] **T8** Linked build, footprint, `MAX_NODES` (AC8)
 - [x] **T9** Knowledge base, documents, deferred work; search for old wording (DEC-624)
-- [ ] **T10** Effect of the decisions (DEC-680), test ledger, mutants seen to fail (DEC-679), gates log, reviewers, review page (DEC-682)
+- [x] **T10** Effect of the decisions (DEC-680), test ledger, mutants seen to fail (DEC-679), gates log, reviewers, review page (DEC-682)
 
 ## Dev Notes
 
@@ -496,12 +496,12 @@ Options. Every rule spares the message that the new packet belongs to.
 
 ### Debug Log References
 
-`story-12-17-review.gates.log` beside the measurements.
+`_bmad-output/reviews/story-12-17-review.gates.log`
 
 ### Completion Notes List
 
 - Story context created 2027-01-01 (create-story); D1 to D12 ratified 2027-01-02.
-- T0 to T9 done 2027-01-02.
+- T0 to T10 done 2027-01-02; RD1 to RD3 wait for the Project Lead.
 - `MAX_NODES` of `bls-min-pk` is 1 000 (DEC-712): margin 32 334 B.
 - What a full fragment buffer drops was decided before the review (DEC-714).
 
@@ -544,6 +544,9 @@ Three independent reviews of commit 774c5d8: the change alone, its edge cases, a
 - `_bmad-output/implementation-artifacts/deferred-work.md`
 - `_bmad-output/implementation-artifacts/sprint-status.yaml`
 - `_bmad-output/planning-artifacts/epics.md`
+- `_bmad-output/reviews/story-12-17-review.gates.log`
+- `_bmad-output/reviews/story-12-17-review.gen.py`
+- `_bmad-output/reviews/story-12-17-review.html`
 - `_bmad-output/reviews/story-12-17-create/` (measurements, described in its `README.md`)
 - `check.sh`
 - `crates/moonblokz-configuration/src/lib.rs`
