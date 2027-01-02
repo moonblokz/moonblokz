@@ -487,7 +487,7 @@ Fragments belong together when type, sequence, payload checksum **and packet cou
 
 If no empty slot is available:
 
-1. find the buffered packet with the oldest arrival time that does not belong to the message of the new packet (there is always one: the buffer is larger than any message),
+1. find the buffered packet with the oldest time, its arrival or the last request for its message (F11), that does not belong to the message of the new packet (there is always one: the buffer is larger than any message),
 2. identify its message by the rule of F3,
 3. remove all buffered packets belonging to that message,
 4. reuse that slot for the new packet.

@@ -126,3 +126,10 @@ joining                  20/20  100.0     29     56     74      509      0.6    
     supports received 0; lost per run: 
 together                 20/20  100.0     44     73     99      376      2.5      564       4        1299
     supports received 0; lost per run: out {2: 27.7}
+
+# Why the finished code loses echo replies: 100 nodes ask within one minute (DEC-704) instead of three.
+# first-echo-as-main: the finished code with the first request drawn from the whole echo interval
+== 100_random_nodes, one, base V=0, 30 seeds
+main                     30/30  100.0  echo p. 1509  lost per run: out {2: 0.7}
+finished                 30/30  100.0  echo p. 1595  lost per run: out {2: 21.8}
+first-echo-as-main       30/30  100.0  echo p. 1512  lost per run: nothing

@@ -1650,6 +1650,23 @@ mod tests {
     }
 
     #[test]
+    fn an_echo_pushed_out_of_its_pool_may_take_the_last_place() {
+        let (before, after) = with_task(CALM, |rig| async move {
+            rig.fill_out();
+            rig.take_out();
+            let mut before = 0;
+            for node in 0..=crate::ECHO_RESPONSES_WAIT_POOL_SIZE as u32 {
+                before = rig.out.len();
+                rig.feed(packet(&RadioMessage::request_echo_with(10 + node), 0))
+                    .await;
+            }
+            (before, rig.out.len())
+        });
+        assert_eq!(before, crate::OUTGOING_MESSAGE_QUEUE_SIZE - 1);
+        assert_eq!(after, crate::OUTGOING_MESSAGE_QUEUE_SIZE);
+    }
+
+    #[test]
     fn a_question_leaves_the_last_place_to_a_message() {
         let (questions, blocks) = with_task(CALM, |rig| async move {
             rig.fill_incoming(1);

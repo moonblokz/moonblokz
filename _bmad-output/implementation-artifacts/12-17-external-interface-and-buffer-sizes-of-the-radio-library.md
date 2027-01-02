@@ -401,10 +401,118 @@ Checked against the ratified decisions on 2027-01-02.
 
 ### Agent Model Used
 
+Claude Opus 5.6
+
+### Measured with the finished program (AC7, AC10)
+
+Medium of `main` (4208f6b) against medium of this story, the same seeds, 100 nodes unless stated. "All" counts blocks that reached every node. Complete output: `finished.txt`.
+
+| Load | Seeds | all: before | all: after | slowest node, mean: before | after |
+|---|---|---|---|---|---|
+| one block | 60 | 60/60 | 60/60 | 95 s | 73 s |
+| five blocks | 60 | 284/300 | 296/300 | 158 s | 116 s |
+| support round | 60 | 60/60 | 60/60 | 153 s | 156 s |
+| one block, labyrinth, 300 nodes | 60 | 60/60 | 60/60 | 178 s | 166 s |
+| one block, default delays | 60 | 60/60 | 60/60 | 104 s | 90 s |
+| five blocks, default delays | 60 | 296/300 | 300/300 | 193 s | 179 s |
+| support round, default delays | 60 | 60/60 | 60/60 | 204 s | 189 s |
+| the same, the application busy for 14 s per message | 30 | 0/30 | 28/30 | never | 319 s |
+| nodes join one after the other within 6 h | 20 | | 20/20 | | 74 s |
+| all nodes start together | 20 | | 20/20 | | 99 s |
+
+With the default delays `main` was given an echo interval of 10 minutes; with its own of a day it would hardly know its links when the block is sent.
+
+Losses per run:
+
+| Load | Before | After |
+|---|---|---|
+| one block | 1 echo message | 21.5 echo replies |
+| support round | 198 supports, 6 blocks in the outgoing queue | 19 supports, 0.4 blocks pushed out of the wait pool; 21.5 echo replies |
+| support round, default delays | 64 supports, 2 blocks | 11 supports, 0.3 blocks; 30.8 echo replies |
+| labyrinth | 100 echo messages | 18 echo replies |
+| application busy for 14 s | 79 blocks, 182 requests, 6 915 supports | no block, 96 requests, 7 911 supports |
+
+- **The echo replies** are lost because 100 nodes ask within one minute and no longer within three (DEC-704), not because of the sizes: with the first request drawn as before, none is lost. None is lost either when nodes join one after the other. They are 1.4 % of the echo messages and change no result; a pool of 30 instead of 5 loses none and is no faster.
+- **Supports** are still lost when the application is busy: they have one packet (DEC-701). 12.6 and 12.11 look at it again.
+- **The linked build** has margins of 68 625 / 45 678 / 41 912 B (schnorr / `bls-min-sig` / `bls-min-pk`), before 31 713 / 8 766 / 5 000 (`footprint.txt`). The goals of DEC-678, 50 KB and about 25 KB, are met before the blockchain and the radio are connected. With the radio the node takes 323 528 / 386 612 / 383 132 B of flash; 728 KB are there.
+
+### Effect of the decisions (DEC-680)
+
+| Decision | Effect in the finished program | As expected? |
+|---|---|---|
+| DEC-700, sizes | 23 268 B less for queues and task state | yes, calculated 23 300 |
+| DEC-701, full queues | no packet, relay, request or complete block is lost for lack of room | yes |
+| DEC-701, DEC-702, echo replies | a reply that is pushed out of its full pool has no place to wait. It may take the outgoing place kept for the application, and is lost if that is taken too | **not named**, question 1 |
+| DEC-703, eviction | a request also renews the age by which a full fragment buffer chooses what to drop. So an incomplete message that was asked for outlives a complete one that waits for the application for longer | **not named**, question 2 |
+| DEC-703, order | each message has its own time; forged blocks no longer delay the request for a real one | yes, better than the residual in D4 |
+| DEC-704, first echo request | when all nodes start together, 1.4 % of the echo replies are lost | new, no effect on the result |
+| DEC-706, block request | a waiting block answers a heard request by its sequence | yes, the text of D5 was corrected: it also claimed that a heard block ends a waiting request |
+| DEC-707, held blocks | a block reported without accepted signatures is still relayed. Whether it is reported at all is up to the application, 12.6 | yes, as before |
+| DEC-711, compiler setting | receive task 16 616 B, limit 17 000 | yes |
+
+### Test ledger
+
+| AC | Test (`rx_handler.rs` unless stated) |
+|---|---|
+| 1.2, 1.3 | `stack_depth.py` without the correction for the logger reports 14 184 instead of 16 648 B; `footprint.py` fails above the limit (seen with a limit of 16 000 B) |
+| 3.1 | `a_due_relay_waits_for_the_second_free_place`, `a_due_echo_request_waits_for_room`, `an_echo_pushed_out_of_its_pool_may_take_the_last_place` |
+| 3.2, 3.5 | `a_device_that_is_behind_loses_no_packet_and_blocks_no_receive_state` (`tx_scheduler.rs`) |
+| 3.3 | `a_question_leaves_the_last_place_to_a_message` |
+| 3.4 | `a_full_queue_gives_back_what_was_handed_over` (`lib.rs`) |
+| 3.6 | `a_complete_block_waits_for_the_application_and_is_handed_over_once`, `a_message_has_the_sender_and_link_quality_of_its_last_packet` |
+| 4 | `a_message_is_due_an_interval_after_its_newest_fragment_or_request`, `the_task_asks_at_the_interval_and_no_more_than_three_times`, `missing_parts_are_requested_in_turn_by_the_task`, `a_block_is_given_up_after_three_requests_without_a_new_fragment` |
+| 5 | `a_block_request_names_one_block_by_sequence_and_hash`, `noise_makes_no_neighbour` (messages), `requests_for_two_blocks_of_one_sequence_both_wait_until_a_block_is_heard` (`relay_manager.rs`) |
+| 6 | `only_a_block_with_accepted_signatures_hides_another_one_of_its_identity` |
+| 10 | `only_the_first_echo_request_is_early` (`relay_manager.rs`), the tests of the configuration crate |
+
+**Mutants:** 33 against the finished library, 31 found. The two others change nothing: "asked before the interval" (a second check follows in the task) and "shorter requests are taken" (the exact comparison of the length already refuses them).
+
 ### Debug Log References
+
+`story-12-17-review.gates.log` beside the measurements.
 
 ### Completion Notes List
 
-- Story context created 2027-01-01 (create-story).
+- Story context created 2027-01-01 (create-story); D1 to D12 ratified 2027-01-02.
+- T0 to T9 done 2027-01-02.
+- **Open for the Project Lead before the review (DEC-678, DEC-680):** `MAX_NODES` of `bls-min-pk` (500), question 1 and question 2 above.
 
 ### File List
+
+- `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
+- `_bmad-output/implementation-artifacts/deferred-work.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/planning-artifacts/epics.md`
+- `crates/moonblokz-configuration/src/lib.rs`
+- `crates/moonblokz-configuration/src/tests.rs`
+- `crates/moonblokz-radio-lib/.github/copilot-instructions.md`
+- `crates/moonblokz-radio-lib/Cargo.toml`
+- `crates/moonblokz-radio-lib/README.md`
+- `crates/moonblokz-radio-lib/examples/moonblokz-radio-embedded-test/src/main.rs`
+- `crates/moonblokz-radio-lib/src/lib.rs`
+- `crates/moonblokz-radio-lib/src/messages/radio_message.rs`
+- `crates/moonblokz-radio-lib/src/messages/radio_packet.rs`
+- `crates/moonblokz-radio-lib/src/relay_manager.rs`
+- `crates/moonblokz-radio-lib/src/rx_handler.rs`
+- `crates/moonblokz-radio-lib/src/tx_scheduler.rs`
+- `crates/moonblokz-radio-lib/src/wait_pool.rs`
+- `firmware/moonblokz-node-rp2040/Cargo.toml`
+- `firmware/moonblokz-node-rp2040/src/main.rs`
+- `firmware/moonblokz-node-rp2040/src/profile.rs`
+- `firmware/moonblokz-node-rp2040/src/radio_footprint.rs`
+- `firmware/moonblokz-node-rp2040/tools/footprint/footprint.py`
+- `firmware/moonblokz-node-rp2040/tools/footprint/stack_depth.py`
+- `moonblokz-info/moonblokz-algorithmic-risk-register.md`
+- `moonblokz-info/moonblokz-blockchain-architecture.md`
+- `moonblokz-info/moonblokz-configuration-specification.md`
+- `moonblokz-info/moonblokz-decision-register.md`
+- `moonblokz-info/moonblokz-radio-algorythm.md`
+- `moonblokz-info/moonblokz-radio-concept.md`
+- `moonblokz-info/moonblokz-radio-implementation.md`
+- `moonblokz-info/moonblokz-simulator-algorythm.md`
+- `moonblokz-info/moonblokz-system-constraints.md`
+- `tools/moonblokz-radio-simulator/.github/copilot-instructions.md`
+- `tools/moonblokz-radio-simulator/Cargo.toml`
+- `tools/moonblokz-radio-simulator/scenes/simulation/100_random_nodes_125khz.json`
+- `tools/moonblokz-radio-simulator/src/simulation/node_task.rs`
+- `_bmad-output/reviews/story-12-17-create/` (measurements, described in its `README.md`)
