@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D8, D11 and D12 are ratified (DEC-699 to DEC-709), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D9 and D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-710, O-065.
+> D1 to D9, D11 and D12 are ratified (DEC-699 to DEC-710), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D10 is a recommendation and waits for the Project Lead. No code before that. Next free: DEC-711, O-065.
 
 ## Story
 
@@ -191,7 +191,7 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 
 - (c) Not at all (proposed by the Project Lead, 2027-01-02). The vote target follows from who delivered the most correct messages, not from the links. Each message already carries the node it was heard from (`sender_node_id`; with packets from several nodes, the sender of the last one), so the radio's interface needs nothing new. A crate of its own on Core 0 counts and chooses, in two phases: it names the first node of its list, and removes that node once the transaction is in.
 
-**Recommended (c).** It needs no traffic between the cores, rewards useful work instead of a good link, and matches the blockchain algorithm document ("directly observed valid messages"). For Story 12.8, whose criteria name the matrix and the node runtime today and have to be changed:
+**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-710. It needs no traffic between the cores, rewards useful work instead of a good link, and matches the blockchain algorithm document ("directly observed valid messages"). For Story 12.8, whose criteria were rewritten with this decision (`epics.md`):
 - Only a message the blockchain accepts as new counts, once, for the node that delivered it. Copies and rejected messages do not.
 - A node that was named stays reserved until the transaction is accepted or refused; otherwise two transactions in a row name the same one. "In" is the moment of DEC-620 (`Created`, `Held(Waiting)`).
 - Only valid targets: registered, not the node itself. Without an observation the fallback has to be decided.
@@ -330,7 +330,7 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D1 to D12, rows in the decision register; criteria adapted
+- [ ] **T0** Ratification of D1 to D12, rows in the decision register; criteria adapted; O-015, DEC-530 and the two places of the blockchain architecture that expect a getter of the radio library (crate list, §13 task 7) follow DEC-710
 - [ ] **T1** Stack (AC1). First, a commit of its own: the optimisation level, then `stack_depth.py`, then a linked build. Only if 17 000 B are not reached: D10 (b), with the trace of 20 seeds unchanged
 - [ ] **T2** Full queues (AC3)
 - [ ] **T3** Missing packets (AC4)
@@ -368,7 +368,7 @@ Written for the recommendations; T0 adapts them.
 
 **Not in this story**
 - Connecting the blockchain, its getter for AC6, the radio's seed, the check `MAX_BLOCK_SIZE ≤ RADIO_MAX_MESSAGE_SIZE − 13`: 12.6.
-- Reading the matrix: 12.8. Load with the real blockchain and wait pool against about 79 supports per round (AR-007, AR-023): 12.11. Real boards: 12.12. The pause between messages: 13.3.
+- The choice of the vote target: 12.8. Load with the real blockchain and wait pool against about 79 supports per round (AR-007, AR-023): 12.11. Real boards: 12.12. The pause between messages: 13.3.
 
 **From earlier stories.** 12.18: same seed, same trace, so a change without effect on behaviour can be shown exactly. Measurements before DEC-696 cannot be compared. 12.16: a fault in a test has to be seen once.
 
