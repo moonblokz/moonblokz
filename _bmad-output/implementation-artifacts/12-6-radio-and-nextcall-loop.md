@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D6 are ratified. D7 to D13 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-723, O-065.
+> D1 to D7 and D13 are ratified. D8 to D12 are recommendations and wait for the Project Lead (T0). No code before that. Next free: DEC-725, O-065.
 
 ## Story
 
@@ -198,6 +198,8 @@ Measured 2027-01-02 in the simulator (`_bmad-output/reviews/story-12-6-create/`,
 
 It is not faster, but it is complete: the time to half of the nodes is the same, and without the answers 2 to 30 % of the nodes wait for the block.
 
+**RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-723.
+
 **D8: Is a Deferred transaction relayed?** The PRD does not say.
 - (a) No. Only `AcceptedToMempool` is relayed.
 - (b) Yes.
@@ -242,6 +244,8 @@ It is not faster, but it is complete: the time to half of the nodes is the same,
 - (c) It drops the packets, as with an accepted block. Brings AR-024 back.
 
 **Recommended (b).** It concerns side blocks, and every block that nodes relay while Collecting (D9). Price: if the block held is a forged one, missing packets of the real one are not asked for; the node gets it from relays, or whole through FR19.
+
+**RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-724.
 
 **Small points, recommended without options**
 - **Long checks (1012):** nothing is changed here. Whether the radio's buffers bridge them is seen under load in 12.11.
@@ -314,7 +318,7 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D7 to D13, rows in the decision register; criteria adapted (D1 to D6 are done: DEC-717 to DEC-722, Story 12.19 and the new owners in `deferred-work.md`)
+- [ ] **T0** Ratification of D8 to D12, rows in the decision register; criteria adapted (D1 to D7 and D13 are done: DEC-717 to DEC-724, Story 12.19 and the new owners in `deferred-work.md`)
 - [ ] **T1** Radio library (AC4): packets of a held block (D13), request items, constructors and readers, parameters through a `Watch`
 - [ ] **T2** Blockchain (AC3): the two calls, with their replay records; the flag at genesis
 - [ ] **T3** Runtime (AC1, AC2, AC5): mapping, loop, sink; tests with a test radio (AC8)
@@ -363,7 +367,7 @@ Written for the recommendations; T0 adapts them.
 - `_bmad-output/implementation-artifacts/12-17-external-interface-and-buffer-sizes-of-the-radio-library.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md`, entries 758, 933, 1010, 1012, 1024, 1037, 1044, 1073, 1133, 1137, 1147, 1161, 1181, 1253, 1297
 - PRD FR1, FR10, FR13, FR14, FR19, FR26, FR42, FR43, FR46, FR66
-- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722
+- Decisions DEC-229, 313, 377, 463, 530, 591, 605, 612, 618, 688, 691, 701, 702, 706, 707, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724
 
 ## Dev Agent Record
 
