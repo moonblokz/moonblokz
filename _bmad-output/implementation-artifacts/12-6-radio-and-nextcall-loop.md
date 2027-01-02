@@ -212,8 +212,9 @@ It is not faster, but it is complete: the time to half of the nodes is the same,
 **D9: Does a node relay new blocks while it is Collecting?** FR1 calls such a node a pure receiver but speaks of serving, not of relaying.
 - (a) Yes, in each phase, with `signatures_accepted` as it is.
 - (b) Only in Ready.
+- (c) Yes, but not the old blocks it asked for itself.
 
-**Recommended (a).** With (b) the genesis blocks reach only the direct neighbours of node #0 until a later block lets the others ask. Price: a joining node may repeat old blocks it asked for. To be measured in 12.11; FR1 gets a sentence.
+**Recommended (a).** With (b) a node that joins or restarts is a gap in the network until it is Ready, for `W + H` blocks: what lies behind it gets neither new blocks nor the answers to its own requests. (c) keeps the second fault. Genesis alone does not decide it: a node is Ready with #1, so with (b) it withholds only #0, which the next node asks for. Price: a joining node may repeat old blocks it asked for, at most one more sending for each (about 13 s, computed), and it passes on blocks whose signatures it cannot check, as a Ready node does with a block whose parent is missing. To be measured in 12.11; FR1 gets a sentence.
 
 **D10: Radio parameters.**
 - (a) As configuration specification §10.2 says: the radio starts with the registry's defaults; a `Watch` carries a new set when it differs; running deadlines stay.
