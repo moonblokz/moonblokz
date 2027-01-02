@@ -487,7 +487,7 @@ Fragments belong together when type, sequence, payload checksum **and packet cou
 
 If no empty slot is available:
 
-1. find the buffered packet with the oldest time, its arrival or the last request for its message (F11), that does not belong to the message of the new packet (there is always one: the buffer is larger than any message),
+1. choose among the other messages, never the one the new packet belongs to (there is always another one: the buffer is larger than any message), in this order (DEC-714): an incomplete one before a complete one that waits for the application; the one asked for most often since its newest fragment (F11); the one with the oldest fragment, where a request renews the age,
 2. identify its message by the rule of F3,
 3. remove all buffered packets belonging to that message,
 4. reuse that slot for the new packet.
@@ -547,7 +547,7 @@ If the message type is one of:
 
 and relay manager did not declare it already known, enqueue `IncomingMessageItem::NewMessage(message)` for the application.
 
-While the incoming queue is full, a complete message of several packets stays among the fragments (DEC-701). It is handed over once, when there is room; packets of it heard meanwhile are duplicates, and nobody is asked for it. A new message can still push it out of a full buffer (F4). A message of one packet is lost.
+While the incoming queue is full, a complete message of several packets stays among the fragments (DEC-701). It is handed over once, when there is room; packets of it heard meanwhile are duplicates, and nobody is asked for it. A full buffer gives it up only when it holds nothing incomplete to drop (F4). A message of one packet is lost.
 
 ## F10. Processing-result feedback rule
 

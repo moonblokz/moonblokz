@@ -1,7 +1,8 @@
 """After probe_finished.py: lets PROBE_EVICT choose what a full fragment buffer drops (question 3 of Story 12.17).
 
   python3 -I probe_evict.py <the same copy>
-a  as built: the message with the oldest fragment; a request renews its age
+Needs the library of commit c314f1b; since DEC-714 the code has rule d.
+a  as built first: the message with the oldest fragment; a request renews its age
 b  the same, but a request does not renew it, as before the story
 c  incomplete messages first, complete ones last; age as in a
 e  as c, but a request does not renew the age

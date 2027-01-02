@@ -133,3 +133,42 @@ together                 20/20  100.0     44     73     99      376      2.5    
 main                     30/30  100.0  echo p. 1509  lost per run: out {2: 0.7}
 finished                 30/30  100.0  echo p. 1595  lost per run: out {2: 21.8}
 first-echo-as-main       30/30  100.0  echo p. 1512  lost per run: nothing
+
+# The finished code with DEC-714 (rule d)
+== 100_random_nodes, five, base V=0, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+main                    284/300   99.9     44     87    158     2264     23.2     8013      34        1508
+    supports received 0; lost per run: fragments {6: 1.1}; out {1: 0.0, 2: 0.9, 3: 0.1, 6: 0.0}
+finished                296/300  100.0     43     87    117     2323     24.7     8435      52        1592
+    supports received 0; lost per run: out {2: 21.5}; fragments {6: 0.8}; results {6: 0.1}; in {15: 0.0}
+plain-build             296/300  100.0     43     87    117     2323     24.7     8435      52        1592
+== 100_random_nodes, one, base V=250, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+before-714               60/60  100.0     18     36     74      403      1.7      776      55        1592
+    supports received 0; lost per run: out {2: 21.5}; results {6: 0.0}
+finished                 60/60  100.0     18     36     74      403      1.7      776      55        1592
+    supports received 0; lost per run: out {2: 21.5}; results {6: 0.0}
+== 100_random_nodes, round, base V=250, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+before-714               60/60  100.0     49    118    156      574      3.8     5783      52        1592
+    supports received 3841; lost per run: out {2: 21.5}; pool {6: 0.4, 9: 18.9}; in {9: 0.3, 15: 0.1}; results {6: 0.1}
+finished                 60/60  100.0     49    118    156      574      3.8     5783      52        1592
+    supports received 3841; lost per run: out {2: 21.5}; pool {6: 0.4, 9: 18.9}; in {9: 0.3, 15: 0.1}; results {6: 0.1}
+== labyrinth, one, base V=0:O=900, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+finished                 60/60  300.0     74    132    166      912      1.1      615     201        4826
+    supports received 0; lost per run: out {2: 17.8}
+== 100_random_nodes, five, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=0, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+finished                300/300  100.0     78    144    179     2137     58.7     8759       2        1320
+    supports received 0; lost per run: out {2: 30.8}; fragments {6: 0.7}; results {6: 0.0}
+== 100_random_nodes, ten, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=0:O=700, 60 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+finished                598/600  100.0    157    262    310     5151    285.9    25844       4        1320
+    supports received 0; lost per run: out {2: 30.8}; fragments {6: 20.3}; results {6: 0.3}
+probe-rule-d            598/600  100.0    157    262    310     5151    285.9    25844       4        1320
+    supports received 0; lost per run: out {2: 30.8}; fragments {6: 20.3}; results {6: 0.3}
+== 100_random_nodes, round, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:V=14000, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all block p. requests  collis. echo p. echo before
+finished                 28/30   99.9    140    255    319      497     14.1     2379       1        1322
+    supports received 2099; lost per run: out {2: 29.4}; in {5: 96.4, 9: 7911.4, 15: 109.4}; results {6: 1.7}

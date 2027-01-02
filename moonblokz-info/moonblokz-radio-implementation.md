@@ -376,7 +376,7 @@ The code in `rx_handler.rs` currently handles:
 - multi-packet buffering and assembly,
 - duplicate suppression through recent-message cache,
 - application-assisted duplicate suppression for blocks of several packets,
-- packet-buffer eviction by oldest-message age, never of the message being received,
+- packet-buffer eviction: first what was asked for in vain, last what is complete, never the message being received (DEC-714),
 - CRC validation for full `AddBlock` and `AddTransaction` payloads,
 - requests for missing packets by the age of each message, at most three per block (DEC-689, DEC-703),
 - holding back due relays and complete messages while the queue they go to is full (DEC-701).

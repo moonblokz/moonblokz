@@ -47,7 +47,7 @@ use crate::{
     CONNECTION_MATRIX_SIZE, INCOMING_PACKET_BUFFER_SIZE, LAST_RECEIVED_MESSAGE_BUFFER_SIZE,
     MAX_NODE_COUNT, RADIO_MAX_PACKET_COUNT, WAIT_POOL_SIZE,
 };
-use core::cmp::min;
+use core::cmp::{min, Reverse};
 use core::future::{poll_fn, Future};
 use core::task::Poll;
 use embassy_futures::select::{select, select4, Either4};
@@ -124,21 +124,26 @@ impl PacketBuffer {
 
     /// Stores a fragment that is not held yet
     ///
-    /// With a full buffer the message with the oldest fragment makes room, but never the one
-    /// the new fragment belongs to. There is always another one: a message has fewer packets
-    /// than the buffer has slots.
+    /// With a full buffer another message makes room (DEC-714): an incomplete one before a
+    /// complete one that waits for the application, then the one asked for in vain most often,
+    /// then the one with the oldest fragment. There is always another one: a message has fewer
+    /// packets than the buffer has slots.
     fn store(&mut self, packet: RadioPacket, link_quality: u8) {
         if self.items.iter().all(Option::is_some) {
-            log::trace!("No empty slot found, removing oldest message.");
-            let oldest = self
+            log::trace!("No empty slot found, removing another message.");
+            let dropped = self
                 .items
                 .iter()
                 .enumerate()
                 .filter_map(|(i, item)| item.as_ref().map(|item| (i, item)))
                 .filter(|(_, item)| !item.packet.same_fragments(&packet))
-                .min_by_key(|(_, item)| item.since)
+                .min_by_key(|(_, item)| {
+                    let packet = &item.packet;
+                    let requests = Reverse(self.requests(packet));
+                    (self.is_complete(packet), requests, item.since)
+                })
                 .map(|(i, _)| i);
-            if let Some(index) = oldest {
+            if let Some(index) = dropped {
                 self.remove_message_at(index);
             }
         }
@@ -150,6 +155,12 @@ impl PacketBuffer {
                 requests: 0,
             });
         }
+    }
+
+    /// How often the message that `packet` belongs to was asked for since its newest fragment
+    fn requests(&self, packet: &RadioPacket) -> u8 {
+        let requests = self.fragments(packet).map(|(_, item)| item.requests);
+        requests.min().unwrap_or(0)
     }
 
     /// Whether all fragments of the message that `packet` belongs to are held
@@ -234,10 +245,7 @@ impl PacketBuffer {
     /// fragments would stay until the buffer is full.
     fn next_round(&mut self, index: usize, own_node_id: u32) -> Option<RadioMessage> {
         let packet = self.items[index].as_ref()?.packet.clone();
-        let requests = self
-            .fragments(&packet)
-            .map(|(_, item)| item.requests)
-            .min()?;
+        let requests = self.requests(&packet);
         if requests >= MAX_REQUESTS_FOR_MISSING_PACKETS {
             log!(Level::Debug, "Giving up an incomplete message");
             self.remove(|p| p.same_fragments(&packet));
@@ -1469,6 +1477,58 @@ mod tests {
         assert_eq!(held(&buffer), INCOMING_PACKET_BUFFER_SIZE - 1);
         assert_eq!(buffer.fragments(&packet(&block(1), 0)).count(), 2);
         assert_eq!(buffer.fragments(&packet(&block(2), 0)).count(), 0);
+    }
+
+    #[test]
+    fn a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete() {
+        let mut buffer = PacketBuffer::new();
+        let holds = |buffer: &PacketBuffer, sequence| {
+            buffer.fragments(&packet(&block(sequence), 0)).count() > 0
+        };
+        for index in 0..3 {
+            buffer.store(packet(&block(1), index), 40);
+        }
+        for sequence in 2..(INCOMING_PACKET_BUFFER_SIZE as u32 - 1) {
+            buffer.store(packet(&block(sequence), 0), 40);
+        }
+        assert_eq!(held(&buffer), INCOMING_PACKET_BUFFER_SIZE);
+        for sequence in [6, 5, 5, 4, 4] {
+            let asked = |item: &Option<PacketBufferItem>| {
+                item.as_ref().unwrap().packet.sequence() == Some(sequence)
+            };
+            let index = buffer.items.iter().position(asked).unwrap();
+            buffer.next_round(index, 1).unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        // A new fragment of a block asked for starts its count again
+        buffer.store(packet(&block(4), 1), 40);
+        assert!(!holds(&buffer, 5));
+        for (new, dropped) in [(101, 6), (102, 2), (103, 3)] {
+            assert!(holds(&buffer, dropped));
+            buffer.store(packet(&block(new), 0), 40);
+            assert!(!holds(&buffer, dropped), "block {dropped}");
+        }
+        assert!(holds(&buffer, 1) && holds(&buffer, 4));
+    }
+
+    #[test]
+    fn a_buffer_full_of_complete_messages_drops_the_oldest() {
+        let mut buffer = PacketBuffer::new();
+        let packets = INCOMING_PACKET_BUFFER_SIZE as u32;
+        for i in 0..packets {
+            buffer.store(packet(&block(i / 2), (i % 2) as usize), 40);
+        }
+        // The blocks have three packets; these are two of each, so make them complete
+        for item in buffer.items.iter_mut().flatten() {
+            item.packet.data[13] = 2;
+        }
+        buffer.store(packet(&block(500), 0), 40);
+        assert_eq!(held(&buffer), INCOMING_PACKET_BUFFER_SIZE - 1);
+        assert!(buffer
+            .items
+            .iter()
+            .flatten()
+            .all(|item| item.packet.sequence() != Some(0)));
     }
 
     #[test]

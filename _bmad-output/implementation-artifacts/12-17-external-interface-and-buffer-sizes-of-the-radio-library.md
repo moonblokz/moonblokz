@@ -443,7 +443,7 @@ Losses per run:
 | DEC-700, sizes | 23 268 B less for queues and task state | yes, calculated 23 300 |
 | DEC-701, full queues | no packet, relay, request or complete block is lost for lack of room | yes |
 | DEC-701, DEC-702, echo replies | a reply that is pushed out of its full pool has no place to wait. It may take the outgoing place kept for the application, and is lost if that is taken too | not named, confirmed: DEC-713 |
-| DEC-703, eviction | a request also renews the age by which a full fragment buffer chooses what to drop. So an incomplete message that was asked for outlives a complete one that waits for the application for longer | **not named**, open (below) |
+| DEC-703, eviction (as built first) | a request also renewed the age by which a full fragment buffer chooses what to drop. So an incomplete message that was asked for outlived a complete one that waits for the application | not named; replaced by DEC-714 |
 | DEC-703, order | each message has its own time; forged blocks no longer delay the request for a real one | yes, better than the residual in D4 |
 | DEC-704, first echo request | when all nodes start together, 1 to 3 % of the echo messages are lost | new, no effect on the result |
 | DEC-706, block request | a waiting block answers a heard request by its sequence | yes, the text of D5 was corrected: it also claimed that a heard block ends a waiting request |
@@ -453,7 +453,7 @@ Losses per run:
 ### What a full fragment buffer drops
 
 Options. Every rule spares the message that the new packet belongs to.
-- (a) As built: the message with the oldest fragment; a request renews its age.
+- (a) As built first: the message with the oldest fragment; a request renews its age.
 - (b) The same, a request does not renew it, as before the story. 240 B more.
 - (c) Incomplete messages first, complete ones last; age as in (a).
 - (d) As (c), and of the incomplete ones the one asked for most often first. No further memory.
@@ -469,7 +469,7 @@ Options. Every rule spares the message that the new packet belongs to.
 | model: a block with a missing packet survives forged packets that come every | 7.8 s | 4.0 s | 7.8 s | 3.7 s | 4.0 s |
 | model: a complete block survives while the application is busy for 180 s | 9.5 s | 9.5 s | 0.2 s | 0.2 s | 0.2 s |
 
-One block and a support round never fill the buffer. The differences in the first two rows are small; those under forged packets are not.
+**RATIFIED (d)** — Project Lead, 2027-01-02 → DEC-714. One block and a support round never fill the buffer. The differences in the first two rows are small; those under forged packets are not.
 
 ### Test ledger
 
@@ -482,11 +482,12 @@ One block and a support round never fill the buffer. The differences in the firs
 | 3.4 | `a_full_queue_gives_back_what_was_handed_over` (`lib.rs`) |
 | 3.6 | `a_complete_block_waits_for_the_application_and_is_handed_over_once`, `a_message_has_the_sender_and_link_quality_of_its_last_packet` |
 | 4 | `a_message_is_due_an_interval_after_its_newest_fragment_or_request`, `the_task_asks_at_the_interval_and_no_more_than_three_times`, `missing_parts_are_requested_in_turn_by_the_task`, `a_block_is_given_up_after_three_requests_without_a_new_fragment` |
+| 3.6, DEC-714 | `a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete`, `a_buffer_full_of_complete_messages_drops_the_oldest` |
 | 5 | `a_block_request_names_one_block_by_sequence_and_hash`, `noise_makes_no_neighbour` (messages), `requests_for_two_blocks_of_one_sequence_both_wait_until_a_block_is_heard` (`relay_manager.rs`) |
 | 6 | `only_a_block_with_accepted_signatures_hides_another_one_of_its_identity` |
 | 10 | `only_the_first_echo_request_is_early` (`relay_manager.rs`), the tests of the configuration crate |
 
-**Mutants:** 33 against the finished library, 31 found. The two others change nothing: "asked before the interval" (a second check follows in the task) and "shorter requests are taken" (the exact comparison of the length already refuses them).
+**Mutants:** 40 against the finished library, 38 found. The two others change nothing: "asked before the interval" (a second check follows in the task) and "shorter requests are taken" (the exact comparison of the length already refuses them).
 
 ### Debug Log References
 
@@ -497,7 +498,7 @@ One block and a support round never fill the buffer. The differences in the firs
 - Story context created 2027-01-01 (create-story); D1 to D12 ratified 2027-01-02.
 - T0 to T9 done 2027-01-02.
 - `MAX_NODES` of `bls-min-pk` is 1 000 (DEC-712): margin 32 418 B. The budget above was measured with 500.
-- **Open for the Project Lead before the review (DEC-680):** what a full fragment buffer drops.
+- What a full fragment buffer drops was decided before the review (DEC-714).
 
 ### File List
 
