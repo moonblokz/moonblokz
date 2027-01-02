@@ -1,17 +1,17 @@
-Story 12.17, gates of 2027-01-02 after the corrections of the review, commit 953d7f5 (check.sh, one line per group)
-crates schnorr: exit 0 in 12 s, 668 passed, 0 failed
-simulator: exit 0 in 26 s, 67 passed, 0 failed
-blockchain schnorr: exit 0 in 18 s, 2766 passed, 0 failed
-crates bls-min-sig: exit 0 in 11 s, 666 passed, 0 failed
-crates bls-min-pk: exit 0 in 51 s, 669 passed, 0 failed
-other: exit 0 in 194 s, 610 passed, 0 failed
-device schnorr: exit 0 in 41 s, 0 passed, 0 failed
-device bls-min-sig: exit 0 in 49 s, 0 passed, 0 failed
-blockchain bls-min-sig: exit 0 in 258 s, 2766 passed, 0 failed
-device bls-min-pk: exit 0 in 50 s, 0 passed, 0 failed
-fmt: exit 0 in 6 s, 0 passed, 0 failed
-library: exit 0 in 57 s, 0 passed, 0 failed
-blockchain bls-min-pk: exit 0 in 274 s, 2766 passed, 0 failed
+Story 12.17, gates of 2027-01-02 after the review and DEC-715, commit d20b422 (check.sh, one line per group)
+other: exit 0 in 269 s, 618 passed, 0 failed
+blockchain bls-min-sig: exit 0 in 279 s, 2766 passed, 0 failed
+simulator: exit 0 in 19 s, 67 passed, 0 failed
+crates schnorr: exit 0 in 18 s, 668 passed, 0 failed
+blockchain schnorr: exit 0 in 21 s, 2766 passed, 0 failed
+crates bls-min-sig: exit 0 in 18 s, 666 passed, 0 failed
+blockchain bls-min-pk: exit 0 in 319 s, 2766 passed, 0 failed
+crates bls-min-pk: exit 0 in 11 s, 669 passed, 0 failed
+device schnorr: exit 0 in 36 s, 0 passed, 0 failed
+device bls-min-sig: exit 0 in 32 s, 0 passed, 0 failed
+fmt: exit 0 in 4 s, 0 passed, 0 failed
+device bls-min-pk: exit 0 in 38 s, 0 passed, 0 failed
+library: exit 0 in 33 s, 0 passed, 0 failed
 miri: not run
 footprint.py: schnorr, bls-min-sig, bls-min-pk exit 0 (story-12-17-create/footprint.txt)
 terminology-check.py: 0 findings; operating-model-built-check.py: 0 findings
@@ -67,7 +67,7 @@ killed  a_due_relay_waits_for_the_second_free_place <- requests take the last ou
 killed  a_block_request_names_one_block_by_sequence_and_hash <- a checksum is read
 killed  only_a_block_with_accepted_signatures_hides_another_one_of_its_identity <- an unaccepted block also enters the cache
 killed  an_echo_pushed_out_of_its_pool_may_take_the_last_place <- a pushed-out echo leaves the last place
-killed  a_full_buffer_drops_the_oldest_other_message_whole, a_buffer_full_of_complete_messages_drops_the_oldest, a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete <- age does not count
+killed  a_buffer_full_of_complete_messages_drops_the_oldest, a_full_buffer_drops_the_oldest_other_message_whole, a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete <- age does not count
 killed  of_several_complete_messages_the_first_one_is_handed_over_first <- last complete first
 killed  the_message_that_is_due_first_goes_first <- relay by slot
 SURVIVED <- BASE without a change
@@ -83,3 +83,11 @@ killed  a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_co
 killed  a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete <- a new fragment does not restart the count
 killed  of_several_complete_messages_the_first_one_is_handed_over_first <- first slot first
 killed  of_relays_and_echo_responses_the_one_due_first_goes_first <- echo after relay
+SURVIVED <- BASE without a change
+killed  many_block_requests_do_not_push_out_the_remembered_ones <- the sequence is not compared
+SURVIVED <- BASE without a change
+killed  requests_for_two_blocks_of_one_sequence_both_wait <- the hash is not compared
+killed  a_block_request_that_nobody_can_answer_does_not_go_round <- requests are not remembered
+killed  a_block_request_that_nobody_can_answer_does_not_go_round <- remembered beyond the repetition
+killed  a_block_request_that_nobody_can_answer_does_not_go_round <- a request is never forgotten
+killed  many_block_requests_do_not_push_out_the_remembered_ones, a_block_request_that_nobody_can_answer_does_not_go_round <- the oldest request is overwritten
