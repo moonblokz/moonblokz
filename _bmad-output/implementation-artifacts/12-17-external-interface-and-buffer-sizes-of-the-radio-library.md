@@ -1,6 +1,6 @@
 # Story 12.17: External Interface and Buffer Sizes of the Radio Library
 
-Status: ready-for-dev
+Status: in-progress
 
 > D1 to D12 are ratified (DEC-699 to DEC-711), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. Next free: DEC-712, O-065.
 
@@ -277,7 +277,7 @@ Support round: 149 against 135 s in the scene as it is; at 1.5 times the distanc
 
 ## Acceptance Criteria
 
-Written for the recommendations; T0 adapts them.
+Checked against the ratified decisions on 2027-01-02.
 
 **AC1: Stack.**
 1. The firmware builds the radio library as ratified in D10. In a linked build for the node no task of the library needs more than 17 000 B, the logger included.
@@ -330,7 +330,7 @@ Written for the recommendations; T0 adapts them.
 
 ## Tasks / Subtasks
 
-- [ ] **T0** Ratification of D1 to D12, rows in the decision register; criteria adapted; O-015, DEC-530 and the two places of the blockchain architecture that expect a getter of the radio library (crate list, §13 task 7) follow DEC-710
+- [x] **T0** Ratification of D1 to D12, rows in the decision register; criteria adapted; O-015, DEC-530 and the two places of the blockchain architecture that expect a getter of the radio library (crate list, §13 task 7) follow DEC-710
 - [ ] **T1** Stack (AC1). First, a commit of its own: the optimisation level, then `stack_depth.py`, then a linked build. Only if 17 000 B are not reached: D10 (b), with the trace of 20 seeds unchanged
 - [ ] **T2** Full queues (AC3)
 - [ ] **T3** Missing packets (AC4)

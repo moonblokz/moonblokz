@@ -158,7 +158,7 @@ Both are specified in [Configuration Module Specification](./moonblokz-configura
 
 **Extensions to existing crates:**
 - `moonblokz-chain-types` — adds the three-type model (Owned / View / Builder) per FR61 and the Step 5 refactor
-- `moonblokz-radio-lib` — getter API additions to expose radio-derived score input cleanly to vote crate (per the `scoring_module` boundary in PRD FR55)
+- `moonblokz-radio-lib` — nothing for the scoring module (PRD FR55): each message it delivers names the node it was heard from, and a crate of its own counts them (DEC-710, Story 12.8)
 
 ### 2.2 Three-type model (Owned + View + Builder)
 
@@ -1118,7 +1118,7 @@ Tasks to bring the empty `moonblokz-blockchain` directory and the existing depen
 | 4 | Scaffold `moonblokz-node-runtime/` crate | filesystem | embassy::select loop + radio↔blockchain glue. Built (12.1): boot, `NextCall` timer, local commands; the radio mapping follows. |
 | 5 | Add three-type model to `moonblokz-chain-types` | existing crate | `Block` (Owned) + `BlockView<'_>` + `BlockBuilder` per FR61. Also Transaction triplet. |
 | 6 | Rename `Block` → `BlockView` where applicable in chain-types | existing crate | Per Step 5 user directive: current `Block` is actually a view. |
-| 7 | Radio-lib getter API additions | `moonblokz-radio-lib` | Expose radio-derived score input cleanly for vote sub-crate (per PRD FR55 `scoring_module` boundary). Open as O-015; owner Story 12.8 (DEC-530). |
+| 7 | Scoring module | a crate of its own, used by the node runtime | Names the vote target from the senders of messages the blockchain accepted as new, in two phases (DEC-710); the radio library needs no getter. Owner Story 12.8. |
 | 8 | Size the blockchain task stack per scheme (Core 1: 32 / 57 / 70 KiB until Story 12.1; Core 0's main stack since, DEC-289) | node binary | Per §8 measurement (DEC-137, amended 2026-11-17 and 2026-11-23; DEC-254). |
 | 9 | Initial scaffold for `moonblokz-configuration` crate | filesystem (placeholder) | Trait stub per §11 only; full BMAD later. |
 | 10 | Wire all 4 new crates into `moonblokz-node-rp2040/Cargo.toml` | existing | Add `moonblokz-blockchain` + `moonblokz-mempool` + `moonblokz-vote` + `moonblokz-node-runtime` path deps. Built (12.1) for the runtime (which brings blockchain and vote) and crypto; the mempool joins through `moonblokz-blockchain`, a `Blockchain` field, built (7.3, DEC-351). |
