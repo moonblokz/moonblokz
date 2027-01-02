@@ -20,9 +20,12 @@ use embassy_time::{Duration, MockDriver};
 use moonblokz_chain_types::MAX_BLOCK_SIZE;
 use moonblokz_configuration::parameter;
 use moonblokz_crypto::{Crypto, PRIVATE_KEY_SIZE, PublicKeyTrait};
+use moonblokz_radio_lib::RadioConfigurationWatch;
 use moonblokz_storage::{INIT_PARAMS_SIZE, MemoryBackend};
 
 use super::*;
+
+mod radio;
 
 // The test chain: the blockchain suite's small profile.
 const MAX_NODES: usize = 16;
@@ -106,6 +109,11 @@ fn anchor() -> [u8; PUBLIC_KEY_SIZE] {
     *crypto(NODE_ZERO_KEY).public_key().serialize()
 }
 
+/// A place for the radio's parameters.
+fn parameters() -> &'static RadioConfigurationWatch {
+    Box::leak(Box::new(RadioConfigurationWatch::new()))
+}
+
 /// Upper bound on polls; `run` waits within a handful once its channel is empty.
 const MAX_POLLS: usize = 64;
 
@@ -119,6 +127,7 @@ fn boot(
     commands: &[u64],
 ) -> Vec<String> {
     take_lines();
+    let (radio, _ends) = RadioCommunicationManager::without_radio();
     let channel = Channel::<NoopRawMutex, LocalCommand, 4>::new();
     for currency in commands {
         channel
@@ -149,6 +158,8 @@ fn boot(
             [7; 32],
             &CONTENT,
             channel.receiver(),
+            &radio,
+            RadioParameters::new(parameters()),
             after_call,
         ));
         // Past the load-bearing yield and the boot, until the commands are taken;

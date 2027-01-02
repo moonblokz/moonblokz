@@ -1,10 +1,10 @@
-// MoonBlokz node firmware for the Raspberry Pi Pico (RP2040) with a Waveshare
-// SX1262 LoRa board.
+// MoonBlokz node firmware for RP2040 boards with an SX1262 LoRa radio, as a module
+// or in one piece (DEC-730).
 //
 // Core assignment (DEC-289): Core 0 runs the blockchain task, which owns the
 // storage, because on the RP2040 only Core 0 may erase or program flash
-// (`embassy-rp` `flash.rs` `in_ram`); Core 1 runs the USB console (later also
-// the radio), so it stays responsive while Core 0 verifies for seconds.
+// (`embassy-rp` `flash.rs` `in_ram`); Core 1 runs the USB console and the radio, so
+// both stay responsive while Core 0 verifies for seconds.
 
 #![no_std]
 #![no_main]
@@ -26,7 +26,7 @@ use embassy_sync::channel::Channel;
 use embassy_sync::signal::Signal;
 use embassy_time::{Duration, Instant, Timer};
 use moonblokz_crypto::{Crypto, CryptoTrait, PRIVATE_KEY_SIZE, PUBLIC_KEY_SIZE};
-use moonblokz_node_runtime::LocalCommand;
+use moonblokz_node_runtime::{LocalCommand, RadioParameters};
 use moonblokz_storage::{INIT_PARAMS_SIZE, StorageError, StorageTrait};
 use static_cell::StaticCell;
 
@@ -40,10 +40,10 @@ static LOCAL_COMMANDS: Channel<CriticalSectionRawMutex, LocalCommand, 1> = Chann
 /// reads `COMMAND_CHANNEL` at a time.
 static BOOTED: Signal<CriticalSectionRawMutex, ()> = Signal::new();
 
+mod build_checks;
 mod profile;
 use profile::*;
-#[cfg(feature = "radio-footprint")]
-mod radio_footprint;
+mod radio;
 
 /// The chain's trust anchor, node #0's public key, baked at build (FR69,
 /// DEC-291). A file of the wrong size for the scheme is a compile error.
@@ -52,10 +52,10 @@ const NODE_ZERO_PUBLIC_KEY: [u8; PUBLIC_KEY_SIZE] =
 /// The genesis chain-config content, used only by node #0's `/G_` (DEC-292).
 static GENESIS_CHAIN_CONFIG: &[u8] = include_bytes!(env!("MOONBLOKZ_GENESIS_CHAIN_CONFIG"));
 
-// Core 1 runs the USB console (later the radio) on its own stack; the
-// blockchain task runs on Core 0's main stack (DEC-289). Measured with the
-// `stack-report` feature.
-const CORE1_STACK_SIZE: usize = 8 * 1024;
+// Core 1 runs the USB console and the radio on its own stack; the blockchain task
+// runs on Core 0's main stack (DEC-289). At least 1.25 times its deepest task,
+// the radio's receiver, which `footprint.py` checks.
+const CORE1_STACK_SIZE: usize = 16 * 1024;
 static mut CORE1_STACK: Stack<CORE1_STACK_SIZE> = Stack::new();
 static EXECUTOR_CORE1: StaticCell<Executor> = StaticCell::new();
 
@@ -161,7 +161,7 @@ fn boot_waits() {
     SETTLING_SINCE.store(now_secs() + 1, Ordering::Relaxed);
 }
 
-/// The runtime's hook after every blockchain call (Core 0): the first settles
+/// The runtime's hook after every blockchain call that can change its state (Core 0): the first settles
 /// the boot, each one stamps Core 0's progress and its phase.
 fn after_call(ready: bool) {
     if SETTLING_SINCE.load(Ordering::Relaxed) == 0 {
@@ -452,6 +452,11 @@ async fn blockchain_task(flash: Peri<'static, FLASH>) {
         }
     };
 
+    // Before the identity: the radio needs a set of parameters when it starts.
+    let parameters = RadioParameters::new(&radio::PARAMETERS);
+    radio::IDENTITY.signal((own_node_id, moonblokz_node_runtime::radio_seed(&node_seed)));
+    let radio = radio::RADIO.wait().await;
+
     log::info!("booting the blockchain");
     BOOTED.signal(());
 
@@ -477,6 +482,8 @@ async fn blockchain_task(flash: Peri<'static, FLASH>) {
         node_seed,
         GENESIS_CHAIN_CONFIG,
         LOCAL_COMMANDS.receiver(),
+        radio,
+        parameters,
         after_call,
     )
     .await
@@ -509,6 +516,25 @@ async fn main(spawner: Spawner) {
     boot_loop_counter().write_value(if boot_loop { 0 } else { resets + 1 });
 
     let usb = peripherals.USB;
+    let radio_parts = radio::Parts {
+        module_nss: peripherals.PIN_3,
+        module_reset: peripherals.PIN_15,
+        module_dio1: peripherals.PIN_20,
+        module_busy: peripherals.PIN_2,
+        module_clk: peripherals.PIN_10,
+        module_mosi: peripherals.PIN_11,
+        module_miso: peripherals.PIN_12,
+        one_piece_nss: peripherals.PIN_13,
+        one_piece_reset: peripherals.PIN_23,
+        one_piece_dio1: peripherals.PIN_16,
+        one_piece_busy: peripherals.PIN_18,
+        one_piece_transmit: peripherals.PIN_17,
+        one_piece_clk: peripherals.PIN_14,
+        one_piece_miso: peripherals.PIN_24,
+        spi: peripherals.SPI1,
+        tx_dma: peripherals.DMA_CH0,
+        rx_dma: peripherals.DMA_CH1,
+    };
     embassy_rp::multicore::spawn_core1(
         peripherals.CORE1,
         unsafe { &mut *core::ptr::addr_of_mut!(CORE1_STACK) },
@@ -525,8 +551,8 @@ async fn main(spawner: Spawner) {
                 spawner.spawn(heartbeat(&CORE1_ALIVE)).unwrap();
                 #[cfg(feature = "stack-report")]
                 spawner.spawn(stack_report::heartbeat()).unwrap();
-                #[cfg(feature = "radio-footprint")]
-                spawner.spawn(radio_footprint::radio_task(spawner)).unwrap();
+                // On Core 1 too: the radio's pin interrupt comes to this core.
+                spawner.spawn(radio::start(spawner, radio_parts)).unwrap();
             });
         },
     );

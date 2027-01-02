@@ -1,0 +1,19 @@
+Story 12.6, gates of 2027-01-02 after the review (check.sh, one line per group)
+fmt: exit 0
+crates-schnorr: exit 0, 695 passed, 0 failed
+crates-bls-min-sig: exit 0, 693 passed, 0 failed
+crates-bls-min-pk: exit 0, 696 passed, 0 failed
+blockchain-schnorr: exit 0, 2774 passed, 0 failed
+blockchain-bls-min-sig: exit 0, 2774 passed, 0 failed
+blockchain-bls-min-pk: exit 0, 2774 passed, 0 failed
+device-schnorr: exit 0
+device-bls-min-sig: exit 0
+device-bls-min-pk: exit 0
+other: exit 0, 646 passed, 0 failed
+simulator: exit 0, 67 passed, 0 failed
+miri: exit 0, 10 passed, 0 failed
+library: exit 0
+footprint-schnorr: exit 0
+footprint-bls-min-sig: exit 0
+footprint-bls-min-pk: exit 0
+bench: exit 0, 1 passed, 0 failed

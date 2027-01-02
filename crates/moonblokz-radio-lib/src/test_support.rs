@@ -1,5 +1,6 @@
 //! Helpers for tests of the tasks, which need an Embassy executor for their timers
 
+use crate::{RadioConfiguration, ScoringMatrix};
 use core::future::Future;
 use core::pin::Pin;
 use std::boxed::Box;
@@ -25,6 +26,25 @@ pub(crate) fn log_everything() {
 /// A value that lives as long as the test program, for the queues of the tasks
 pub(crate) fn leak<T>(value: T) -> &'static T {
     Box::leak(Box::new(value))
+}
+
+/// Echo interval in minutes, its target in seconds, gathering time in minutes and delay per relay
+/// position in seconds, with a retry interval of 200 s and no delay before sending
+pub(crate) fn configuration(
+    [echo, target, gathering, position]: [u16; 4],
+    scoring_matrix: ScoringMatrix,
+) -> RadioConfiguration {
+    RadioConfiguration {
+        delay_between_tx_packets: 0,
+        delay_between_tx_messages: 0,
+        echo_request_minimal_interval: echo,
+        echo_messages_target_interval: target as u8,
+        echo_gathering_timeout: gathering as u8,
+        relay_position_delay: position as u8,
+        scoring_matrix,
+        retry_interval_for_missing_packets: 200,
+        tx_maximum_random_delay: 0,
+    }
 }
 
 #[embassy_executor::task(pool_size = 64)]

@@ -18,7 +18,7 @@ use embassy_time::{Duration, Instant, Timer};
 use heapless::Vec;
 use lora_phy::mod_params::{Bandwidth, CodingRate, SpreadingFactor};
 use moonblokz_radio_lib::radio_devices::rp_lora_sx1262::RadioDevice;
-use moonblokz_radio_lib::{IncomingMessageItem, RadioConfiguration};
+use moonblokz_radio_lib::{IncomingMessageItem, RadioConfiguration, RadioConfigurationWatch};
 use moonblokz_radio_lib::{RadioCommunicationManager, RadioMessage};
 
 const TEST_BLOCK_SIZE: usize = 2000; // Size of the test block to send
@@ -177,7 +177,8 @@ async fn main(spawner: Spawner) {
 
     log::info!("Radio device initialized");
     let mut radio_communication_manager = RadioCommunicationManager::new();
-    let radio_configuration = RadioConfiguration {
+    static CONFIGURATION: RadioConfigurationWatch = RadioConfigurationWatch::new();
+    CONFIGURATION.sender().send(RadioConfiguration {
         delay_between_tx_packets: 400,
         delay_between_tx_messages: 5,
         echo_request_minimal_interval: 1,
@@ -189,11 +190,11 @@ async fn main(spawner: Spawner) {
         ]),
         retry_interval_for_missing_packets: 45,
         tx_maximum_random_delay: 200,
-    };
+    });
 
     if radio_communication_manager
         .initialize(
-            radio_configuration,
+            &CONFIGURATION,
             &spawner,
             radio_device,
             own_node_id,
@@ -249,6 +250,7 @@ async fn main(spawner: Spawner) {
                                     moonblokz_radio_lib::MessageProcessingResult::NewBlockAdded {
                                         message: msg,
                                         signatures_accepted: true,
+                                        relay: true,
                                     },
                                 );
                                 if arrived_sequences.len() == arrived_sequences.capacity() {
@@ -273,7 +275,8 @@ async fn main(spawner: Spawner) {
                                 sequence,
                                 msg.length()
                             );
-                            let payload: [u8; TEST_BLOCK_SIZE] = [22; TEST_BLOCK_SIZE];
+                            // The bytes the block was sent with: with others the parts fit nowhere
+                            let payload: [u8; TEST_BLOCK_SIZE] = [sequence as u8; TEST_BLOCK_SIZE];
 
                             let mut response_message =
                                 RadioMessage::add_block_with(own_node_id, sequence, &payload)
@@ -316,10 +319,11 @@ async fn main(spawner: Spawner) {
             }
             Either3::Second(_) => {
                 if send_message_interval == 0 {
-                    // Automatic sending disabled, reset next_send_time to far future
-                    next_send_time = Instant::now() + Duration::from_secs(u64::MAX / 2);
+                    // Automatic sending disabled: looked at again in a year. A much longer time
+                    // overflows, and the panic restarts the board.
+                    next_send_time = Instant::now() + Duration::from_secs(365 * 24 * 3600);
                 } else if Instant::now() >= next_send_time {
-                    let payload: [u8; TEST_BLOCK_SIZE] = [22; TEST_BLOCK_SIZE];
+                    let payload: [u8; TEST_BLOCK_SIZE] = [sequence_number as u8; TEST_BLOCK_SIZE];
 
                     let message =
                         RadioMessage::add_block_with(own_node_id, sequence_number, &payload)

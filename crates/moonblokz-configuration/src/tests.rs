@@ -2042,16 +2042,31 @@ fn the_sink_observes_exactly_the_state_transitions() {
     );
 }
 
+/// The sink gets the defaults (DEC-727); a discard with nothing to discard is
+/// no transition.
 #[test]
-fn discard_is_not_reported() {
-    // There is no configuration to hand the sink after a discard, and the
-    // adoption of the next tentative is the transition consumers act on.
+fn a_discard_reports_the_defaults() {
     let payload = frame(&[Entry::Literal(parameter::VOTE_INTEREST, &[1])]);
     let mut module = ChainConfiguration::new(RecordingSink::new(), TEST_LIMITS);
+    module.discard_tentative();
+    assert_eq!(module.sink.calls.get(), 0);
     module.load_tentative(payload.as_slice()).expect("accepted");
     module.discard_tentative();
+    module.discard_tentative();
+    assert_eq!(module.sink.calls.get(), 2);
+    let default = loaded(&[])
+        .active_configuration()
+        .expect("loaded")
+        .vote_interest();
+    assert_ne!(default, 1);
+    assert_eq!(
+        module.sink.observed.borrow()[1],
+        Some((Commitment::Tentative, default))
+    );
 
-    assert_eq!(module.sink.calls.get(), 1);
+    module.load_durable(payload.as_slice()).expect("accepted");
+    module.discard_tentative();
+    assert_eq!(module.sink.calls.get(), 3, "a durable one stays");
 }
 
 // -- Chain-info (Story 5.12) --

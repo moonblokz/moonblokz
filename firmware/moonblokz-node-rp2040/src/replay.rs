@@ -10,6 +10,7 @@
 //! The including file supplies `profile`, the blockchain's types through it,
 //! and `micros()`.
 
+use core::cell::Cell;
 use core::fmt::{self, Write};
 use core::mem::MaybeUninit;
 
@@ -45,6 +46,8 @@ const KIND_BALANCE: u8 = 0x19;
 const KIND_UTXOS: u8 = 0x1A;
 const KIND_BY_HASH: u8 = 0x1B;
 const KIND_BY_SEQUENCE: u8 = 0x1C;
+const KIND_ACCEPTED: u8 = 0x1D;
+const KIND_HELD: u8 = 0x1E;
 pub const KIND_RESTART: u8 = 0x20;
 pub const KIND_ERASE: u8 = 0x21;
 pub const KIND_CLOCK: u8 = 0x22;
@@ -526,6 +529,28 @@ fn time_other(
             let us = passed();
             let block = block.map(block_hash);
             Answer::new(us, read(block.is_ok()), format_args!("{block:?}"), None)
+        }
+        KIND_ACCEPTED | KIND_HELD => {
+            let (sequence, hash) = bytes.split_first_chunk().ok_or(SHORT)?;
+            let (sequence, hash) = (
+                u32::from_le_bytes(*sequence),
+                hash.try_into().map_err(|_| SHORT)?,
+            );
+            if record.kind == KIND_ACCEPTED {
+                let accepted = bc.has_accepted_signatures(sequence, hash) == Some(true);
+                let us = passed();
+                Answer::new(us, read(accepted), format_args!("{accepted}"), None)
+            } else {
+                let of = Cell::new(false);
+                let is_asked = |view: &BlockView<'_>, accepted| {
+                    of.set(accepted);
+                    view.hash() == *hash
+                };
+                let block = bc.held_block(sequence, is_asked, &mut buf);
+                let us = passed();
+                let block = block.map(|view| (of.get(), block_hash(view)));
+                Answer::new(us, read(block.is_some()), format_args!("{block:?}"), None)
+            }
         }
         _ => return Err("unknown record kind"),
     })

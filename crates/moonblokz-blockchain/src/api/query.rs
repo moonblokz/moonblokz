@@ -223,6 +223,39 @@ impl<
         self.active_block(|entry| entry.sequence() == sequence, buf)
     }
 
+    /// Whether this node has accepted all signatures of the block with this
+    /// `sequence` and `hash` (DEC-722), on the active chain or beside it, in
+    /// each phase; `None` if it does not hold the block. Reads no storage.
+    pub fn has_accepted_signatures(&self, sequence: u32, hash: &[u8; 32]) -> Option<bool> {
+        let idx = self.blocks.find(sequence, hash)?;
+        Some(self.signatures_accepted(idx))
+    }
+
+    /// The held block at `sequence` that `is_asked` picks, read into `buf`, on
+    /// the active chain or beside it, in each phase (DEC-723). `is_asked` gets
+    /// each candidate and whether its signatures are accepted; the accepted
+    /// ones come first. One read for each candidate; one that cannot be read
+    /// is passed over. `buf` is unspecified after a `None`.
+    pub fn held_block<'b>(
+        &self,
+        sequence: u32,
+        is_asked: impl Fn(&BlockView<'_>, bool) -> bool,
+        buf: &'b mut [u8; MAX_BLOCK_SIZE],
+    ) -> Option<BlockView<'b>> {
+        let mut pick = |accepted: bool| {
+            (0..MAX_BLOCKS as u32).find_map(|idx| {
+                let entry = self.blocks.get(idx)?;
+                if entry.sequence() != sequence || entry.is_signatures_accepted() != accepted {
+                    return None;
+                }
+                let view = self.view_retained(idx, buf)?;
+                is_asked(&view, accepted).then_some(view.len())
+            })
+        };
+        let len = pick(true).or_else(|| pick(false))?;
+        BlockView::from_bytes(buf.get(..len)?).ok()
+    }
+
     /// The retained block of the active path that `is_asked` picks. The active
     /// flag covers the window and the horizon (DEC-206). One read, and none
     /// for a block that is not there.

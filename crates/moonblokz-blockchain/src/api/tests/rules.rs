@@ -1004,19 +1004,6 @@ fn the_fr3_pass_equals_the_head_extension_under_the_new_rules() {
     }
     mesh.drive_dominant_chain_acquisition();
     assert!(mesh.is_ready());
-    // The one-way signature marks (DEC-157, Story 6.7 D2) are not derived
-    // state: the founder wrote #0 and #1 itself and never judged them, the
-    // pass did. Every other entry is compared as it stands.
-    for block in [&b0, &b1] {
-        let idx = slot(&g, block);
-        assert_eq!(verified(&g, block), Some(false), "the founder's own");
-        assert!(
-            mesh.blocks
-                .get(slot(&mesh, block))
-                .is_some_and(|e| e.is_signatures_accepted())
-        );
-        g.blocks.mark_signatures_accepted(idx);
-    }
     super::forward::assert_same_state(&mesh, &g, "pass vs head extension");
 }
 

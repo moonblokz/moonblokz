@@ -309,9 +309,13 @@ pub(super) enum Event {
     Utxos([u8; PUBLIC_KEY_SIZE]),
     ByHash([u8; HASH_SIZE]),
     BySequence(u32),
+    /// Whether the signatures of this block are accepted.
+    Accepted(u32, [u8; HASH_SIZE]),
+    /// The held block, accepted or not.
+    Held(u32, [u8; HASH_SIZE]),
 }
 
-const KINDS: [&str; 14] = [
+const KINDS: [&str; 16] = [
     "boot",
     "genesis",
     "block",
@@ -326,6 +330,8 @@ const KINDS: [&str; 14] = [
     "utxos",
     "by hash",
     "by sequence",
+    "accepted",
+    "held",
 ];
 
 impl Event {
@@ -345,6 +351,8 @@ impl Event {
             Self::Utxos(_) => 11,
             Self::ByHash(_) => 12,
             Self::BySequence(_) => 13,
+            Self::Accepted(..) => 14,
+            Self::Held(..) => 15,
         }]
     }
 }
@@ -458,6 +466,15 @@ impl Run {
             }
             Event::BySequence(sequence) => {
                 let read = node.query_block_by_sequence(*sequence, &mut buf);
+                std::format!("{:?}", read.map(hash_of))
+            }
+            Event::Accepted(sequence, hash) => {
+                let accepted = node.has_accepted_signatures(*sequence, hash) == Some(true);
+                std::format!("{accepted}")
+            }
+            Event::Held(sequence, hash) => {
+                let is_asked = |view: &BlockView<'_>, _| view.hash() == *hash;
+                let read = node.held_block(*sequence, is_asked, &mut buf);
                 std::format!("{:?}", read.map(hash_of))
             }
         };
@@ -591,8 +608,10 @@ impl Recorder {
         for sequence in 0..8 {
             self = self.then(0, Event::BySequence(sequence));
         }
-        let head = head_of(self.node()).1;
+        let (sequence, head) = head_of(self.node());
         self.then(0, Event::ByHash(head))
+            .then(0, Event::Accepted(sequence, head))
+            .then(0, Event::Held(sequence, head))
             .then(0, Event::Balance(0))
             .then(0, Event::Balance(1))
             .utxos()
@@ -1198,11 +1217,11 @@ fn another_seed_can_make_another_valid_block() {
 /// and before and after a move of the sources (DEC-658). For the 2015 B tier,
 /// the only one whose tests run.
 const DIGEST: &str = if cfg!(feature = "schnorr") {
-    "aae5d9493836f45c085c46a41aaa5126c21274c77321f794732ac632a1a05b62"
+    "668917595c4a2eff49996bee171bef8faea78b3c7c244db644e5dba17d21c3fb"
 } else if cfg!(feature = "bls-min-sig") {
-    "e8aa9fbcc82a44d53bc90c06a106a89bb5f21fffc4fa011fd50012e757ad104f"
+    "76254364a9e295fef38f8958e43860eedbb90654de6fe13f77a1dec7fbb1f359"
 } else {
-    "4d49b79976cca764f3f9ef15dd327a022d75d0f4ae3bb82dae8462f7bed9f41f"
+    "a4b984f7684a2f6ec1d8f86003afd5b0b075a9c5c98342f502decf3bd603a162"
 };
 
 #[test]

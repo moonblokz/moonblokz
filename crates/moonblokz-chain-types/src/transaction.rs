@@ -217,6 +217,26 @@ impl<'a> TransactionView<'a> {
         })
     }
 
+    /// The sequence the transaction is anchored at, as its radio message names
+    /// it: of a complex transaction the lowest sequence its inputs refer to, a
+    /// balance input's anchor or a UTXO input's block, because that one decides
+    /// when the transaction expires (DEC-731). `None` without inputs: such a
+    /// transaction counts as anchored at the block that carries it, which its
+    /// bytes do not name.
+    pub fn anchor_sequence(&self) -> Option<u32> {
+        if let Some(transfer) = self.as_node_transfer() {
+            return Some(transfer.anchor_sequence());
+        }
+        if let Some(registration) = self.as_registration() {
+            return Some(registration.anchor_sequence());
+        }
+        let references = self.as_complex()?.inputs().filter_map(|input| {
+            let balance = input.as_balance().map(|input| input.anchor_sequence());
+            balance.or_else(|| Some(input.as_utxo()?.block_sequence()))
+        });
+        references.min()
+    }
+
     /// The DEC-196 input-signature preimage of a complex transaction, written
     /// into `buf`: the transaction's full serialized bytes — type, `vote`,
     /// counts, every input and every output — with **every input's signature
@@ -1775,6 +1795,38 @@ mod tests {
             ev.input_signing_preimage(&mut buf).unwrap(),
             empty.as_bytes()
         );
+    }
+
+    /// DEC-731.
+    #[test]
+    fn a_transaction_is_anchored_at_its_lowest_reference() {
+        let sig = [0u8; SIGNATURE_SIZE];
+        let of = |bytes: &[u8]| {
+            TransactionView::from_bytes(bytes)
+                .unwrap()
+                .anchor_sequence()
+        };
+        let transfer = NodeTransfer::new(1, 10, 2, 3, 4, 5, 6, &sig);
+        assert_eq!(of(transfer.as_bytes()), Some(10));
+        let key = [7u8; PUBLIC_KEY_SIZE];
+        let registration = Registration::new(1, 11, 2, 3, 4, 5, &key, &sig, &sig);
+        assert_eq!(of(registration.as_bytes()), Some(11));
+        // Each kind of input holds the lowest reference once, never the first one.
+        for (utxo, balance) in [(20, 21), (23, 22)] {
+            let mut complex = ComplexTransaction::new(1);
+            complex.add_balance_input(30, 1, 5, 0, &sig).unwrap();
+            complex
+                .add_utxo_input(31, 0, 5, &[0; UTXO_INPUT_SIGNATURE_SIZE])
+                .unwrap();
+            complex
+                .add_utxo_input(utxo, 0, 5, &[0; UTXO_INPUT_SIGNATURE_SIZE])
+                .unwrap();
+            complex.add_balance_input(balance, 1, 5, 0, &sig).unwrap();
+            assert_eq!(of(complex.as_bytes()), Some(utxo.min(balance)));
+        }
+        let mut empty = ComplexTransaction::new(1);
+        empty.add_balance_output(1, 1).unwrap();
+        assert_eq!(of(empty.as_bytes()), None);
     }
 
     #[test]

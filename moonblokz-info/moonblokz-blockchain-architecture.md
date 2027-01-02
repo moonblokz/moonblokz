@@ -91,11 +91,12 @@ If the blockchain has more work pending (e.g., a queued parent-recovery request 
 ### 1.4 Node runtime = `moonblokz-node-runtime`
 
 The radio↔blockchain integration lives in a **separate, hardware-independent node-runtime crate** (`moonblokz-node-runtime`), not inside the blockchain. It provides the embassy tasks (on `embassy-sync` / `embassy-time` / `embassy-futures` only), generic over the radio device, the storage backend and the crypto scheme, so the RP2040 firmware and the radio simulator run the same node runtime. The board binary (`moonblokz-node-rp2040`) owns the executor, the core assignment, the peripherals, the stacks and the capacity profile, and spawns the runtime's tasks (DEC-288). The runtime exposes one generic `async fn run`, which holds the `Blockchain` slot in the calling task's future; the board loads the key and constructs the crypto instance (DEC-290). The node runtime handles:
-- Translating `RadioMessage` enum variants (from `moonblokz-radio-lib`) into blockchain semantic calls (`receive_block`, `receive_transaction`, `receive_support`).
-- Translating outcome variants back into radio outgoing messages via `MessageProcessingResult` (radio crate's existing enum, FR66).
-- Scheduling: a single `embassy::select` loop with one `Timer::at(NextCall)` arm.
+- The FR66 mapping, all of it in one place (Story 12.6): each message of the radio becomes at most one blockchain call; each outcome becomes what the radio is told (`MessageProcessingResult`) and what is sent. The matches over the outcomes have no catch-all. The runtime takes a reference to a `RadioCommunicationManager` and needs no feature of the radio library; the board or the simulator chooses the radio device (DEC-719). A block or a transaction whose radio header names another sequence or anchor than its content is dropped before any call (DEC-732).
+- Scheduling: one loop that serves the `NextCall` deadline, then a local command, then the radio (DEC-721). Deadlines are few (FR46), messages are not. Each round gives the other tasks of the core a turn.
+- Bounded loss: the runtime never waits for the radio. What finds a full queue of the radio is dropped, counted by kind and logged (DEC-720). If no radio started, this is logged once as an error and the node goes on without it.
+- The radio's parameters: `RadioParameters` implements `ConfigChangeSink` and publishes the set through a `Watch` (DEC-727; configuration specification §10.2).
 - Two-core split (placed by the board binary, DEC-289): Core 0 hosts the blockchain task **including the `moonblokz-blockchain` crate, the `moonblokz-mempool` sub-crate, the `moonblokz-vote` sub-crate, and the `moonblokz-configuration` sub-crate**, and owns the storage; Core 1 hosts the real-time radio and the local-UI (USB console) tasks. On the RP2040 only Core 0 may erase or program flash (`embassy-rp` 0.8 `flash.rs` `in_ram` returns `InvalidCore` elsewhere and pauses Core 1 during the operation), and the blockchain is the only flash writer; the isolation of multi-second verification from the radio holds by core, as before (until Story 12.1 the split was the mirror image). Embassy channels bridge cores.
-- Liveness on the board (DEC-322, DEC-431, DEC-432, built in Story 12.4): Core 0's `SysTick` exception feeds the watchdog (8 s) every 100 ms while Core 1's heartbeat is fresh and Core 0's executor has not stalled for 12 h in Ready or 100 h outside it, because one blockchain call runs for minutes (a join's pass for days; a DEC-205 re-entry's pass that outlasts the Ready bound costs one restart, accepted); a `HardFault` resets the chip like a panic. The runtime calls the board's `after_call(ready)` after every blockchain call. A boot-loop counter in watchdog scratch 2 counts the resets since the last settled boot — 10 s after the first `after_call` (once `initialize_from_storage`'s outcome is logged) or the provisioning wait — and after 3 the boot stays in safe mode (no blockchain; console and watchdog running) until `/RS`, a reflash or a power cycle.
+- Liveness on the board (DEC-322, DEC-431, DEC-432, built in Story 12.4): Core 0's `SysTick` exception feeds the watchdog (8 s) every 100 ms while Core 1's heartbeat is fresh and Core 0's executor has not stalled for 12 h in Ready or 100 h outside it, because one blockchain call runs for minutes (a join's pass for days; a DEC-205 re-entry's pass that outlasts the Ready bound costs one restart, accepted); a `HardFault` resets the chip like a panic. The runtime calls the board's `after_call(ready)` after every blockchain call that can change its state. A boot-loop counter in watchdog scratch 2 counts the resets since the last settled boot — 10 s after the first `after_call` (once `initialize_from_storage`'s outcome is logged) or the provisioning wait — and after 3 the boot stays in safe mode (no blockchain; console and watchdog running) until `/RS`, a reflash or a power cycle.
 
 ### 1.5 Local clock assumption
 
@@ -213,7 +214,7 @@ The blockchain takes one 32-byte construction seed, `node_seed`, as a parameter 
 
 A new randomized consumer adds a label here. **Never seeded**, because consensus or reproducibility depends on them: the ADR-015 approval subgroup (chain-derived, DEC-192), FR38 creator order, FR50 replay order (DEC-201 dropped its `replay` sub-seed), FR45 assembly order, FR19 parent-recovery selection, and signing (BIP-340 with zero auxiliary randomness, DEC-235; BLS is deterministic).
 
-**Production seed (DEC-377, amending DEC-296).** `node_seed = SHA-256("MoonBlokz/node-seed/v1" ‖ private_key ‖ entropy)`, computed by the hardware-free `moonblokz_node_runtime::node_seed(private_key, entropy) -> [u8; 32]`. The seed is the board's to supply, through the runtime; the blockchain only takes the 32 bytes and derives the sub-seeds, so which entropy is good stays a hardware question: a board with a cryptographic TRNG may pass its output through `node_seed` or directly. The RP2040 firmware passes 32 bytes of `RoscRng` where it loads the key, before `Crypto::new` takes it, and keeps no copy of the key (FR68). The key gives secrecy and per-node difference even if the ring oscillator is weak; the entropy gives per-boot freshness, so a stream recovered in one boot, and the dedupe salt, expire at the next. A node need not repeat its seed across restarts: replay (FR63, NFR25, NFR26) lives in test, simulator and harness environments, which pass a known seed. **The seed is never logged**: FR64's initialization record carries a fingerprint, the leading bytes of `SHA-256("MoonBlokz/seed-fingerprint/v1" ‖ node_seed)`, and a replay takes the seed from the harness. The radio library seeds its own streams from a separate `u64` today; DEC-377 recommends deriving it from the same `node_seed` (label `radio`, one stream per radio component) in the Epic 12 radio story.
+**Production seed (DEC-377, amending DEC-296).** `node_seed = SHA-256("MoonBlokz/node-seed/v1" ‖ private_key ‖ entropy)`, computed by the hardware-free `moonblokz_node_runtime::node_seed(private_key, entropy) -> [u8; 32]`. The seed is the board's to supply, through the runtime; the blockchain only takes the 32 bytes and derives the sub-seeds, so which entropy is good stays a hardware question: a board with a cryptographic TRNG may pass its output through `node_seed` or directly. The RP2040 firmware passes 32 bytes of `RoscRng` where it loads the key, before `Crypto::new` takes it, and keeps no copy of the key (FR68). The key gives secrecy and per-node difference even if the ring oscillator is weak; the entropy gives per-boot freshness, so a stream recovered in one boot, and the dedupe salt, expire at the next. A node need not repeat its seed across restarts: replay (FR63, NFR25, NFR26) lives in test, simulator and harness environments, which pass a known seed. **The seed is never logged**: FR64's initialization record carries a fingerprint, the leading bytes of `SHA-256("MoonBlokz/seed-fingerprint/v1" ‖ node_seed)`, and a replay takes the seed from the harness. The radio library gets its seed from the same `node_seed` (DEC-377, DEC-732, Story 12.6): `moonblokz_node_runtime::radio_seed`, the first 8 bytes, little-endian, of `SHA-256("MoonBlokz/subseed/v1" ‖ node_seed ‖ "radio")`; the radio library draws the seeds of its tasks from it.
 
 **Algorithm choice (2026-06-27 revision).** The original Step 4 framing named WyRand u64 as the root PRNG; Story 1.3 substituted Xoshiro256PlusPlus (Blackman & Vigna, 2018, via the `rand_xoshiro` crate) for significantly higher statistical quality (PractRand >2 TB vs. ~32 GB) at negligible cost on the RP2040 (no new transitive dependencies beyond `rand_xoshiro` and `rand_core`, both `no_std` with `default-features = false`). Since DEC-377 it is the per-consumer stream generator only: there is no root PRNG, and a sub-seed is a 32-byte SHA-256 output instead of the earlier linear `seed XOR FNV(label)` `u64`.
 
@@ -333,7 +334,7 @@ impl<...> Blockchain<...> {
     // sequence in FR45 order, at most min(out.len(), REPLENISHMENT_SNAPSHOT_MAX); the count written; empty outside Ready
     pub fn replenishment_snapshot(&self, out: &mut [u32]) -> usize;
 
-    // === Read-only (13) — no NextCall ===
+    // === Read-only — no NextCall ===
     // Each query returns a `Result` so the FR1 / FR42 not-ready case stays distinct
     // from the domain answer (e.g. FR42 not-available); the error enums carry `NotReady`,
     // and FR40–FR42's `Unreadable` for a slot that cannot be read (DEC-597). FR40's body: Story 10.1; FR41's: Story 10.2; FR42's: Story 10.3.
@@ -344,12 +345,12 @@ impl<...> Blockchain<...> {
     pub fn query_balance(&self, node_id: u32) -> Result<NodeBalance, BalanceQueryError>;             // FR41: { balance: u64, accumulated_vote: u32 }; UnknownNode (DEC-599)
     pub fn query_address_utxos(&self, address: &[u8; PUBLIC_KEY_SIZE], entry: impl FnMut(AddressUtxo)) -> Result<(), UtxoQueryError>; // FR41: one call of `entry` per output { block_sequence, output_index, amount }, from the head block down (DEC-600)
     pub fn mempool_transaction(&self, hash: &[u8; 32]) -> Option<TransactionView<'_>>; // the bytes of the FR13 addendum and of the FR43 answer, read by the node runtime in the same task; not Ready-gated, the pool is empty outside Ready (DEC-378, Story 7.5)
-    // `is_block_known`, `is_transaction_known`, `snake_chain_tail_sequence`: not built; Story 12.6 builds the ones its radio mapping needs and removes the rest
-    pub fn is_block_known(&self, hash: &[u8; 32]) -> bool;
-    pub fn is_transaction_known(&self, hash: &[u8; 32]) -> bool;
+    pub fn has_accepted_signatures(&self, sequence: u32, hash: &[u8; 32]) -> Option<bool>; // in each phase, from RAM: whether the signatures of the held block are accepted, None if it is not held (the call that stored a block can also have found it invalid and deleted it); only when they are the radio may take it as known (DEC-707, DEC-722; Story 12.6)
+    // The held block at `sequence` that `is_asked` takes, accepted ones first; `is_asked` gets the block and whether it is accepted.
+    // In each phase (DEC-723). One storage read for each held block of this sequence until one is taken, none for a sequence without one (Story 12.6)
+    pub fn held_block<'b>(&self, sequence: u32, is_asked: impl Fn(&BlockView<'_>, bool) -> bool, buf: &'b mut [u8; MAX_BLOCK_SIZE]) -> Option<BlockView<'b>>;
     pub fn current_phase(&self) -> LifecyclePhase;
     pub fn current_active_head(&self) -> Option<u32>;
-    pub fn snake_chain_tail_sequence(&self) -> Option<u32>;
     // ... + 2 introspection getters (feature-gated, see §3.5)
 }
 ```
@@ -916,21 +917,19 @@ Measured on the node's own build since Story 12.1 (DEC-289, DEC-297), the blockc
 
 | Consumer | Schnorr (1 000 nodes) | `bls-min-sig` (1 000) | `bls-min-pk` (1 000) | Basis |
 |---|---:|---:|---:|---|
-| blockchain task pool (`Blockchain` incl. vote and mempool + by-value arguments) | 91 640 | 90 952 | 93 112 | measured (node ELF) |
-| node statics (USB console, executor pools, channels) | 9 464 | 9 464 | 9 464 | measured (node build) |
-| Core 1 stack (`CORE1_STACK`) | 8 192 | 8 192 | 8 192 | reservation in the node build |
-| Core 0 main stack (blockchain task), required | 37 765 | 61 400 | 72 500 | node-ELF peak × 1.25, §8 |
-| radio library (memory-config-medium) and its wiring, static | 42 288 | 42 288 | 42 288 | node build that links the radio (Story 12.17) |
-| Core 1 stack for the radio, beyond `CORE1_STACK` | 12 658 | 12 658 | 12 658 | the same build: receive task 16 680 B × 1.25 |
-| **Total** | **202 007** | **224 954** | **238 214** | |
-| **Margin (270 336 − total)** | **68 329** ✅ | **45 382** ✅ | **32 122** ✅ | |
+| blockchain task pool (`Blockchain` incl. vote and mempool + by-value arguments) | 91 808 | 91 104 | 93 264 | measured (node ELF) |
+| other statics (radio library in `memory-config-medium`, USB console, executor pools, channels) | 51 920 | 51 920 | 51 920 | measured (node ELF) |
+| Core 1 stack (`CORE1_STACK`) | 16 384 | 16 384 | 16 384 | reservation; the radio's receive task needs 13 048 B, × 1.25 = 16 310 B |
+| Core 0 main stack (blockchain task), required | 35 925 | 59 390 | 70 340 | node-ELF peak × 1.25, §8 |
+| **Total** | **196 037** | **218 798** | **231 908** | |
+| **Margin (270 336 − total)** | **74 299** ✅ | **51 538** ✅ | **38 428** ✅ | |
 
-**Radio figures:** measured in a node build that links `memory-config-medium` on Core 1 (Story 12.17, 2027-01-02), with the sizes of DEC-700 and `opt-level = 2` for the radio library (DEC-711). Before it the two rows were 66 624 and 24 938 B.
+**Radio figures:** the node links the radio on Core 1 since Story 12.6 (2027-01-02), and the table is measured on that build, with the sizes of DEC-700 and `opt-level = 2` for the radio library (DEC-711). Story 12.17 measured the radio in a build of its own: margins of 68 329 / 45 382 / 32 122 B.
 
 ### 7.4 Verdict
 
 - **Measured on the node (Story 12.1, DEC-297):** no profile fits its probe-model count once the real storage and the Core 0 task are measured; the profiles are re-fitted to `MAX_NODES` 800 (Schnorr), 240 (`bls-min-sig`) and 95 (`bls-min-pk`), with margins of 779 / 827 / 203 B. Story 12.2's stack diet (DEC-299..302) restored exactly 1 000 / 258 / 211 (DEC-300), with margins of 3 649 / 4 499 / 2 857 B kept as headroom (§12.2).
-- **Chosen from measured values (Story 11.8, DEC-676, DEC-678):** without the key array, and with the linked radio counted, 1 000 / 1 000 / 500 nodes fit with margins of 31 721 / 8 774 / 4 998 B; since Story 12.17 1 000 nodes fit with every scheme, with margins of 68 329 / 45 382 / 32 122 B (DEC-712).
+- **Chosen from measured values (Story 11.8, DEC-676, DEC-678):** without the key array, and with the linked radio counted, 1 000 / 1 000 / 500 nodes fit with margins of 31 721 / 8 774 / 4 998 B; since Story 12.17 1 000 nodes fit with every scheme, with margins of 68 329 / 45 382 / 32 122 B (DEC-712), and of 74 299 / 51 538 / 38 428 B since Story 12.6, which links the radio into the node.
 
 ---
 
@@ -1090,15 +1089,15 @@ Built and measured in Story 6.17 (DEC-254) with the footprint probe (`footprint.
 
 | Profile | `MAX_NODES` | Blockchain stack (Core 0, required) | Blockchain task pool | Node flash (measured) | Margin (264 KB) |
 |---|---:|---:|---:|---:|---:|
-| Schnorr (default) | 1 000 | 37 765 B | 91 640 B | 234 536 B | 68 329 B ✅ |
-| `bls-min-sig` | 1 000 | 61 400 B | 90 952 B | 297 600 B | 45 382 B ✅ |
-| `bls-min-pk` | 1 000 | 72 500 B | 93 112 B | 294 184 B | 32 122 B ✅ |
+| Schnorr (default) | 1 000 | 35 925 B | 91 808 B | 353 444 B | 74 299 B ✅ |
+| `bls-min-sig` | 1 000 | 59 390 B | 91 104 B | 416 568 B | 51 538 B ✅ |
+| `bls-min-pk` | 1 000 | 70 340 B | 93 264 B | 413 192 B | 38 428 B ✅ |
 
-The table is the node build with `logging` after Story 12.17 (2027-01-02), the flash without the radio; its counts are chosen (DEC-678), the largest fits are 4 610 / 3 405 / 2 706. Earlier: the probe model fitted 1 000 / 258 / 211 with margins 4 373 / 101 / 21 B. Story 12.1 re-fitted the node's own build to 800 / 240 / 95 (margins 779 / 827 / 203 B, DEC-297); Story 12.2's stack diet restored 1 000 / 258 / 211 exactly (DEC-300), the margins kept as headroom for the mempool link and the radio roots (largest fits 1 072 / 297 / 254). Since Story 7.3 the mempool is measured inside the pool (24 304 B, DEC-351; 23 280 B since Story 7.4, DEC-363), and the largest fits after Story 7.5 were 1 410 / 452 / 527 since Story 7.5 (1 436 / 451 / 524 before its node seed, DEC-377).
+The table is the node build with `logging` after Story 12.6 (2027-01-02), the radio included; its counts are chosen (DEC-678), the largest fits are 4 908 / 3 713 / 3 023. Earlier: the probe model fitted 1 000 / 258 / 211 with margins 4 373 / 101 / 21 B. Story 12.1 re-fitted the node's own build to 800 / 240 / 95 (margins 779 / 827 / 203 B, DEC-297); Story 12.2's stack diet restored 1 000 / 258 / 211 exactly (DEC-300), the margins kept as headroom for the mempool link and the radio roots (largest fits 1 072 / 297 / 254). Since Story 7.3 the mempool is measured inside the pool (24 304 B, DEC-351; 23 280 B since Story 7.4, DEC-363), and the largest fits after Story 7.5 were 1 410 / 452 / 527 since Story 7.5 (1 436 / 451 / 524 before its node seed, DEC-377).
 
 Story 9.6's 654 block slots (DEC-560) add 2 600 B of static RAM; its build has margins of 18 204 / 17 788 / 18 104 B (schnorr / `bls-min-sig` / `bls-min-pk`) and largest fits of 1 356 / 414 / 485 nodes, at 185 / 259 / 254 KB of flash. Node flash stays far inside the 728 KB left for code beside the block slots.
 
-**`bls-min-pk` fits fewer nodes than `bls-min-sig` on the RP2040**, 2 706 against 3 405 since Story 12.17, because of its deeper stack alone. With the key array: the earlier estimates (about 450–500 nodes min-sig, 700–800 min-pk; min-pk about 263 KB at 1 000 nodes) assumed a 24 KB Core 1 for both. Min-pk's hash-to-G2 signing (`process_genesis` 56 552 B) forces the deeper blockchain stack (70 against 57 KiB of Core 1 in the probe model; 72 380 against 57 410 B required on Core 0 since Story 12.2), which outweighs its halved key array: 211 nodes against 258. Min-pk is therefore not the better RP2040 BLS variant, as was expected.
+**`bls-min-pk` fits fewer nodes than `bls-min-sig` on the RP2040**, 3 023 against 3 713 since Story 12.6, because of its deeper stack alone. With the key array: the earlier estimates (about 450–500 nodes min-sig, 700–800 min-pk; min-pk about 263 KB at 1 000 nodes) assumed a 24 KB Core 1 for both. Min-pk's hash-to-G2 signing (`process_genesis` 56 552 B) forces the deeper blockchain stack (70 against 57 KiB of Core 1 in the probe model; 72 380 against 57 410 B required on Core 0 since Story 12.2), which outweighs its halved key array: 211 nodes against 258. Min-pk is therefore not the better RP2040 BLS variant, as was expected.
 
 ### 12.3 Future optimization (NOT MVP)
 
@@ -1115,7 +1114,7 @@ Tasks to bring the empty `moonblokz-blockchain` directory and the existing depen
 | 1 | Establish empty `moonblokz-blockchain/` directory for the new crate | filesystem | Greenfield scaffold; the new crate lives in its own directory. |
 | 2 | Scaffold `moonblokz-mempool/` crate (new sibling) | filesystem | See §3.3 API surface. |
 | 3 | Scaffold `moonblokz-vote/` crate (new sibling) | filesystem | See §3.4 API surface. |
-| 4 | Scaffold `moonblokz-node-runtime/` crate | filesystem | embassy::select loop + radio↔blockchain glue. Built (12.1): boot, `NextCall` timer, local commands; the radio mapping follows. |
+| 4 | Scaffold `moonblokz-node-runtime/` crate | filesystem | embassy::select loop + radio↔blockchain glue. Built (12.1): boot, `NextCall` timer, local commands; the radio mapping: built (12.6). |
 | 5 | Add three-type model to `moonblokz-chain-types` | existing crate | `Block` (Owned) + `BlockView<'_>` + `BlockBuilder` per FR61. Also Transaction triplet. |
 | 6 | Rename `Block` → `BlockView` where applicable in chain-types | existing crate | Per Step 5 user directive: current `Block` is actually a view. |
 | 7 | Scoring module | a crate of its own, used by the node runtime | Names the vote target from the senders of messages the blockchain accepted as new, in two phases (DEC-710); the radio library needs no getter. Owner Story 12.8. |
@@ -1162,7 +1161,7 @@ Selected high-impact decisions from the Step 5 + Step 6 + Step 7 iterations:
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| BLS does not fit at the 1000-node default with the ~60 KB radio medium profile and its own Core 1 stack | Medium-High | Resolved by the measured §12.2 profiles (Story 6.17, DEC-254; re-fitted after Stories 6.6 and 6.7): `MAX_NODES` 258 (`bls-min-sig`) and 211 (`bls-min-pk`), margins of 101 B and 21 B; re-fitted by Story 12.1 on the node's own build to 800 / 240 / 95 (DEC-297) and restored by Story 12.2 to 1 000 / 258 / 211 with margins 3 649 / 4 499 / 2 857 B (DEC-300); growth in a counted consumer beyond those margins (for example the mempool, counted at its ~24.3 KB estimate until it is linked) lowers the count. Since Story 11.8 1 000 / 1 000 / 500 with the measured radio (DEC-678), since Story 12.17 1 000 with every scheme and margins of 68 329 / 45 382 / 32 122 B (DEC-712) |
+| BLS does not fit at the 1000-node default with the ~60 KB radio medium profile and its own Core 1 stack | Medium-High | Resolved by the measured §12.2 profiles (Story 6.17, DEC-254; re-fitted after Stories 6.6 and 6.7): `MAX_NODES` 258 (`bls-min-sig`) and 211 (`bls-min-pk`), margins of 101 B and 21 B; re-fitted by Story 12.1 on the node's own build to 800 / 240 / 95 (DEC-297) and restored by Story 12.2 to 1 000 / 258 / 211 with margins 3 649 / 4 499 / 2 857 B (DEC-300); growth in a counted consumer beyond those margins (for example the mempool, counted at its ~24.3 KB estimate until it is linked) lowers the count. Since Story 11.8 1 000 / 1 000 / 500 with the measured radio (DEC-678), since Story 12.17 1 000 with every scheme and margins of 68 329 / 45 382 / 32 122 B (DEC-712), since Story 12.6 74 299 / 51 538 / 38 428 B |
 | ~~Blockchain still reads the fixed-value chain-config stub, not `moonblokz-configuration`~~ **Resolved:** the blockchain depends on `moonblokz-configuration` and is generic over its `ChainConfigTrait` | — | — |
 | Blockchain-task stack peak grows past its budget (Core 1 32 / 57 / 70 KiB until Story 12.1; Core 0's main stack since, DEC-289) as Epics 6–10 deepen the call graph | Medium | §8: re-measure on material call-graph changes — since Story 12.1 on the node ELF with `footprint.py` (DEC-137, DEC-297) |
 | ~~`MAX_AGGREGATED_SIGNATURES` / `MULTI_SIGNATURE_SIZE` const values not yet ratified~~ **Resolved:** `moonblokz-crypto` fixes `MAX_AGGREGATED_SIGNATURES = 50` for every backend and `MULTI_SIGNATURE_SIZE` at 64 B (Schnorr) / 48 B (`bls-min-sig`) / 96 B (`bls-min-pk`); chain-config `required_support` is refused at acceptance above the backend limit ([Configuration Module Specification](./moonblokz-configuration-specification.md) §6 check 3) | — | — |

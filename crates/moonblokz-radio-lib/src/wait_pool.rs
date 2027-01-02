@@ -294,6 +294,12 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
         }
     }
 
+    /// Takes over new values; what waits already keeps its time until it is decided anew
+    pub(crate) fn configure(&mut self, relay_position_delay: u8, scoring_matrix: &ScoringMatrix) {
+        self.relay_position_delay = relay_position_delay as u64;
+        self.scoring_matrix = scoring_matrix.clone();
+    }
+
     /// Checks if the pool contains a message or its reply
     ///
     /// Used to detect if a message is already queued for relay, preventing
@@ -775,8 +781,8 @@ mod tests {
         )
     }
 
-    fn transaction(sender: u32, checksum: u32) -> RadioMessage {
-        RadioMessage::add_transaction_with(sender, 5, checksum, &[9; 300]).unwrap()
+    fn transaction(sender: u32, content: u8) -> RadioMessage {
+        RadioMessage::add_transaction_with(sender, 5, &[content; 300]).unwrap()
     }
 
     fn links(places: &[usize]) -> ConnectionMatrixRow {

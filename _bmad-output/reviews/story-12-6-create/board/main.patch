@@ -1,0 +1,144 @@
+--- a/crates/moonblokz-radio-lib/examples/moonblokz-radio-embedded-test/src/main.rs
++++ b/crates/moonblokz-radio-lib/examples/moonblokz-radio-embedded-test/src/main.rs
+@@ -4,6 +4,8 @@
+ #![no_std]
+ #![no_main]
+ 
++mod board;
++
+ use embassy_futures::select::{select3, Either3};
+ use lora_phy::sx126x::TcxoCtrlVoltage;
+ use rp_usb_console;
+@@ -21,7 +23,7 @@
+ use moonblokz_radio_lib::{IncomingMessageItem, RadioConfiguration};
+ use moonblokz_radio_lib::{RadioCommunicationManager, RadioMessage};
+ 
+-const TEST_BLOCK_SIZE: usize = 2000; // Size of the test block to send
++const TEST_BLOCK_SIZE: usize = 2015; // Size of the test block to send
+ const DEFAULT_SEND_MESSAGE_INTERVAL_SECS: u64 = 300; // Interval between sending messages
+ 
+ type CommandChannel =
+@@ -31,7 +33,14 @@
+ use core::panic::PanicInfo;
+ 
+ #[panic_handler]
+-fn panic(_info: &PanicInfo) -> ! {
++fn panic(info: &PanicInfo) -> ! {
++    // Said after the restart: line, and the file's name, which lies in the flash
++    let w = embassy_rp::pac::WATCHDOG;
++    if let Some(place) = info.location() {
++        w.scratch5().write_value(place.line());
++        w.scratch6().write_value(place.file().as_ptr() as u32);
++        w.scratch7().write_value(place.file().len() as u32);
++    }
+     // Break into debugger if attached, then spin.
+     loop {
+         //cortex_m::asm::bkpt();
+@@ -76,7 +85,52 @@
+ #[embassy_executor::main]
+ async fn main(spawner: Spawner) {
+     let mut send_message_interval = DEFAULT_SEND_MESSAGE_INTERVAL_SECS;
+-    let p = embassy_rp::init(Default::default());
++    let mut p = embassy_rp::init(Default::default());
++    // Tried at once after each start; the chip's own watchdog restarts the board ten times. The
++    // scratch registers keep the counts over a restart, not over a loss of power.
++    let scratch = embassy_rp::pac::WATCHDOG;
++    if scratch.scratch0().read() != 0x4D42_0001 {
++        scratch.scratch0().write_value(0x4D42_0001);
++        scratch.scratch1().write_value(0);
++        scratch.scratch2().write_value(0);
++        scratch.scratch3().write_value(0);
++        scratch.scratch5().write_value(0);
++    }
++    let found_module = board::answers(
++        "module",
++        board::Pins {
++            nss: p.PIN_3.reborrow().into(),
++            reset: p.PIN_15.reborrow().into(),
++            busy: p.PIN_2.reborrow().into(),
++            clk: p.PIN_10.reborrow().into(),
++            mosi: p.PIN_11.reborrow().into(),
++            miso: p.PIN_12.reborrow().into(),
++        },
++    )
++    .await;
++    let found_one_piece = board::answers(
++        "one-piece",
++        board::Pins {
++            nss: p.PIN_13.reborrow().into(),
++            reset: p.PIN_23.reborrow().into(),
++            busy: p.PIN_18.reborrow().into(),
++            clk: p.PIN_14.reborrow().into(),
++            mosi: p.PIN_15.reborrow().into(),
++            miso: p.PIN_24.reborrow().into(),
++        },
++    )
++    .await;
++    let starts = scratch.scratch1().read() + 1;
++    let module = scratch.scratch2().read() + found_module as u32;
++    let one_piece = scratch.scratch3().read() + found_one_piece as u32;
++    scratch.scratch1().write_value(starts);
++    scratch.scratch2().write_value(module);
++    scratch.scratch3().write_value(one_piece);
++    if starts <= 10 {
++        embassy_rp::watchdog::Watchdog::new(p.WATCHDOG).trigger_reset();
++        loop {}
++    }
++    let with_module = found_module;
+     //let _driver = Driver::new(p.USB, Irqs);
+     //  spawner.spawn(logger_task(driver)).unwrap();
+     rp_usb_console::start(
+@@ -121,7 +175,7 @@
+ 
+     let mut radio_device: RadioDevice = RadioDevice::new();
+     //TODO: use some general configuration for the radio, not hardcoded node_id
+-    if own_node_id == 2754 || own_node_id == 6953 {
++    if with_module {
+         //RP2040+Lora module
+         if radio_device
+             .initialize(
+@@ -175,6 +229,24 @@
+         };
+     }
+ 
++    let line = scratch.scratch5().read();
++    if line != 0 {
++        scratch.scratch5().write_value(0);
++        // SAFETY: written by the panic handler of this same build, a name in the flash
++        let file = unsafe {
++            core::str::from_utf8_unchecked(core::slice::from_raw_parts(
++                scratch.scratch6().read() as *const u8,
++                scratch.scratch7().read() as usize,
++            ))
++        };
++        log::error!("RESTARTED after a panic at {}:{}", file, line);
++    }
++    log::info!(
++        "BOARD starts={} (the first with power-up) module={} one-piece={}",
++        starts,
++        module,
++        one_piece
++    );
+     log::info!("Radio device initialized");
+     let mut radio_communication_manager = RadioCommunicationManager::new();
+     let radio_configuration = RadioConfiguration {
+--- a/crates/moonblokz-radio-lib/src/radio_devices/rp_lora_sx1262.rs
++++ b/crates/moonblokz-radio-lib/src/radio_devices/rp_lora_sx1262.rs
+@@ -588,7 +588,7 @@
+                                 break;
+                             }
+                             not_clear => {
+-                                log::trace!(
++                                log::debug!(
+                                     "{}, waiting before retry",
+                                     match not_clear {
+                                         Either::First(Ok(_)) => "Channel busy",
+@@ -820,7 +820,7 @@
+                             let calculated_crc = checksum16(&self.receive_buffer[..data_len]);
+ 
+                             if received_crc != calculated_crc {
+-                                log::trace!(
++                                log::debug!(
+                                     "*TM5* CRC mismatch: received={:04X}, calculated={:04X}. link quality: {}. Dropping packet.",
+                                     received_crc,
+                                     calculated_crc,

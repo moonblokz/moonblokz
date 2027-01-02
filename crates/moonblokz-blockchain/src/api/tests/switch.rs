@@ -2333,6 +2333,11 @@ fn fr23_signature_prepass() {
         ReceiveBlockOutcome::AcceptedSilently
     );
     assert_eq!(status_of(&bc, &bad), None, "deleted by the pre-pass");
+    assert_eq!(
+        bc.has_accepted_signatures(4, &bad.view().hash()),
+        None,
+        "the outcome does not say it, this does (Story 12.6)"
+    );
     // Found before the walk: no switch began.
     logging::said(
         &["switch", "switch-end", "deleted"],

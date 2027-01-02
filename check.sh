@@ -80,13 +80,13 @@ case $group in
     head -c "$KEY" /dev/zero > "$baked/key"
     head -c 64 /dev/zero > "$baked/config"
     export MOONBLOKZ_NODE_ZERO_PUBLIC_KEY=$baked/key MOONBLOKZ_GENESIS_CHAIN_CONFIG=$baked/config
-    run crates/moonblokz-node-runtime cargo build --release --target $THUMB --no-default-features --features "$S,block-size-2015"
+    # It names a radio device, as each program that uses the runtime does.
+    run crates/moonblokz-node-runtime cargo build --release --target $THUMB --no-default-features \
+      --features "$S,block-size-2015,moonblokz-radio-lib/radio-device-rp-lora-sx1262,moonblokz-radio-lib/memory-config-medium"
     for features in "$S" "$S,logging"; do
       run firmware/moonblokz-node-rp2040 cargo build --release --no-default-features --features "$features"
       run firmware/moonblokz-node-rp2040 cargo clippy --release --no-default-features --features "$features" -- -D warnings
     done
-    # The build that footprint.py measures
-    run firmware/moonblokz-node-rp2040 cargo clippy --release --no-default-features --features "$S,logging,radio-footprint" -- -D warnings
     ;;
   other)
     run crates/moonblokz-vm cargo test --workspace

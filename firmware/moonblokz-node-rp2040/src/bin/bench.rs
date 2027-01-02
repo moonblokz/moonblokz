@@ -39,6 +39,8 @@
 #![no_std]
 #![no_main]
 
+#[path = "../build_checks.rs"]
+mod build_checks;
 #[path = "../profile.rs"]
 mod profile;
 #[path = "../replay.rs"]

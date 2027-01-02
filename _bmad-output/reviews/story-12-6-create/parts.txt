@@ -1,0 +1,38 @@
+== 100_random_nodes, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600, 100 seeds
+setting                     all   mean  s 50%  s 90%  s all   95% block p. requests  collis. echo p. echo before
+accepted-creator         30/100   97.8     34     64     82   103      347      5.1      586       2        1316
+accepted-half            99/100  100.0     34     64     86   131      356      2.1      592       2        1316
+accepted-all            100/100  100.0     34     64     89   171      359      2.1      594       2        1316
+side-creator             31/100   97.7     33     65     83   125      396    256.3      800       2        1316
+side-half               100/100  100.0     34     65     91   154     1314    173.0     2409       2        1316
+side-all                100/100  100.0     34     65     88   141     1612    139.5     3792       2        1316
+side-creator-noask       32/100   97.7     33     65     85   127      348      6.5      590       2        1316
+side-half-noask          99/100  100.0     34     65     88   146      378      4.0      613       2        1316
+side-all-noask          100/100  100.0     34     65     90   146      398      4.7      634       2        1316
+== 100_random_nodes, five, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all   95% block p. requests  collis. echo p. echo before
+accepted-creator         24/150   87.5     73    136    172   228     1728    105.0     6403       1        1322
+accepted-all            150/150  100.0     79    144    179   261     2139     59.9     8665       1        1322
+side-creator             19/150   85.2     77    148    182   274     1976   1122.4     8449       1        1322
+side-all                 45/150   83.3     79    175    223   347     6699    590.3    43011       1        1322
+side-creator-noask       25/150   86.9     76    141    179   257     1721    124.7     6265       1        1322
+side-half-noask         150/150  100.0     82    154    191   290     2229     80.7     8039       1        1322
+side-all-noask          149/150  100.0     83    156    190   244     2617     87.8    10119       1        1322
+== 100_random_nodes, ten, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:O=700, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all   95% block p. requests  collis. echo p. echo before
+accepted-creator         38/300   72.5    122    197    209   298     3143    342.9    13594       3        1322
+accepted-all            300/300  100.0    159    259    310   388     5136    292.2    25813       3        1322
+side-creator             32/300   70.3    130    216    256   335     3930   1969.6    17730       4        1322
+side-all                 33/300   54.0    144     66    126   653    13736   1223.2    96892       2        1322
+side-creator-noask       45/300   71.6    125    195    235   310     3056    332.9    12904       4        1322
+side-half-noask         285/300   98.3    156    284    325   472     5377    350.9    22454       3        1322
+side-all-noask          297/300  100.0    162    278    345   446     6905    375.4    32608       3        1322
+== labyrinth, one, base B=125:P=400:M=5:S=5:J=200:I=45:N=1440:G=10:U=3600:O=900, 30 seeds
+setting                     all   mean  s 50%  s 90%  s all   95% block p. requests  collis. echo p. echo before
+accepted-creator         13/30  286.5    147    269    305   342      782      2.8      262      22        4164
+accepted-all             30/30  300.0    150    272    333   403      816      1.3      286      22        4164
+side-creator              9/30  285.6    154    275    310   349      871    549.8      525      22        4164
+side-all                 30/30  300.0    157    274    335   400    12826   1058.6    24639      21        4164
+side-creator-noask       11/30  284.3    154    269    319   381      774      5.8      251      22        4164
+side-half-noask          30/30  300.0    154    274    337   399      824      2.0      272      22        4164
+side-all-noask           30/30  300.0    152    274    332   394      850      3.5      255      22        4164

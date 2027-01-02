@@ -870,6 +870,9 @@ pub enum Commitment {
 }
 
 /// Notified on every configuration state transition, at the moment it happens.
+/// A tentative configuration that is discarded is one: the handle then gives the
+/// defaults ([`ActiveConfig::defaults`]), so a consumer that keeps the values does
+/// not keep those of a configuration the node has dropped (DEC-727).
 ///
 /// The module drives notification itself rather than exposing a counter for a
 /// runtime to poll, and rather than routing it through the blockchain's
@@ -1066,6 +1069,8 @@ impl<Sink: ConfigChangeSink> ChainConfigTrait for ChainConfiguration<Sink> {
             self.commitment = None;
             self.payload_len = 0;
             self.content_len = 0;
+            self.sink
+                .on_configuration_changed(&ActiveConfig::defaults());
         }
     }
 
@@ -1114,6 +1119,18 @@ pub struct ActiveConfig<'a> {
     view: ChainConfigBlockPayloadView<'a>,
     commitment: Commitment,
     chain_info: &'a dyn ChainInfoSource,
+}
+
+impl ActiveConfig<'static> {
+    /// The handle of a node without a configuration: every parameter has its
+    /// default, and nothing is committed.
+    pub fn defaults() -> Self {
+        Self {
+            view: ChainConfigBlockPayloadView::EMPTY,
+            commitment: Commitment::Tentative,
+            chain_info: &NoChainInfo,
+        }
+    }
 }
 
 impl<'a> ActiveConfig<'a> {

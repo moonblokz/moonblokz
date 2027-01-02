@@ -1352,3 +1352,94 @@ fn the_blocks_served_are_deterministic() {
     assert_eq!(head_of(&asked), head_of(&silent));
     assert_eq!(asked.slot_faults.corrupt.get(), NONE_REF);
 }
+
+// --- Story 12.6: held blocks, accepted or not (DEC-722, DEC-723) --------------------------
+
+fn accepted<S: StorageTrait>(bc: &Chain16<S>, block: &Block) -> bool {
+    bc.has_accepted_signatures(block.view().sequence(), &block.view().hash())
+        .expect("held")
+}
+
+/// The bytes of the held block that `is_asked` picks.
+fn held<S: StorageTrait>(
+    bc: &Chain16<S>,
+    sequence: u32,
+    is_asked: impl Fn(&BlockView<'_>, bool) -> bool,
+) -> Option<Vec<u8>> {
+    let mut buf = [0xAA; MAX_BLOCK_SIZE];
+    let view = bc.held_block(sequence, is_asked, &mut buf)?;
+    Some(view.serialized_bytes().to_vec())
+}
+
+/// AC3: the founder judged #0 and #1 itself.
+#[test]
+fn the_founders_blocks_are_accepted() {
+    let (bc, b0, b1) = ready_genesis_w6();
+    assert!(accepted(&bc, &b0) && accepted(&bc, &b1));
+    for (block, other) in [(&b0, 1), (&b1, 0)] {
+        let hash = block.view().hash();
+        assert_eq!(bc.has_accepted_signatures(other, &hash), None, "{other}");
+        assert_eq!(bc.has_accepted_signatures(0, &[7; 32]), None);
+    }
+}
+
+/// AC3: a sibling counts by its own flag; asking reads nothing.
+#[test]
+fn a_side_block_is_accepted_only_when_its_signatures_are() {
+    let mut bc = failing_chain(9);
+    let side = plant_sibling(&mut bc, 8, creator_at(8), true);
+    let active = active_block(&bc, 8);
+    let before = bc.storage.reads.get();
+    assert!(accepted(&bc, &active) && !accepted(&bc, &side));
+    let idx = slot(&bc, &side);
+    bc.blocks.mark_signatures_accepted(idx);
+    assert!(accepted(&bc, &side));
+    for phase in [LifecyclePhase::Collecting, LifecyclePhase::Processing] {
+        bc.lifecycle_phase = phase;
+        assert!(accepted(&bc, &active) && accepted(&bc, &side));
+    }
+    assert_eq!(bc.storage.reads.get(), before);
+}
+
+/// AC3: of two blocks at one sequence the test decides, in each phase, and an
+/// accepted one is offered first wherever it lies. Another sequence costs no
+/// read.
+#[test]
+fn of_the_held_blocks_the_test_picks() {
+    let mut bc = failing_chain(9);
+    let side = plant_sibling(&mut bc, 8, creator_at(8), true);
+    let active = active_block(&bc, 8);
+    assert!(slot(&bc, &active) < slot(&bc, &side));
+    let (ours, theirs) = (Some(bytes_of(&active)), Some(bytes_of(&side)));
+    assert_ne!(ours, theirs);
+    let hash = side.view().hash();
+    for phase in [LifecyclePhase::Ready, LifecyclePhase::Collecting] {
+        bc.lifecycle_phase = phase;
+        assert_eq!(held(&bc, 8, |_, _| true), ours, "accepted first");
+        assert_eq!(held(&bc, 8, |_, accepted| accepted), ours);
+        assert_eq!(held(&bc, 8, |_, accepted| !accepted), theirs);
+        assert_eq!(held(&bc, 8, |view, _| view.hash() == hash), theirs);
+        assert_eq!(held(&bc, 8, |_, _| false), None);
+    }
+    // The accepted one in the higher slot.
+    bc.blocks.clear_signatures_accepted();
+    let idx = slot(&bc, &side);
+    bc.blocks.mark_signatures_accepted(idx);
+    assert_eq!(held(&bc, 8, |_, _| true), theirs);
+    let before = bc.storage.reads.get();
+    for sequence in [10, NONE_REF] {
+        assert_eq!(held(&bc, sequence, |_, _| true), None);
+    }
+    assert_eq!(bc.storage.reads.get(), before);
+}
+
+/// AC3: a block that cannot be read is passed over; the one beside it is found.
+#[test]
+fn a_held_block_that_cannot_be_read_is_passed_over() {
+    let mut bc = failing_chain(9);
+    let side = plant_sibling(&mut bc, 8, creator_at(8), true);
+    bc.storage.failing_slot = active_at(&bc, 8);
+    assert_eq!(held(&bc, 8, |_, _| true), Some(bytes_of(&side)));
+    bc.storage.failing_slot = slot(&bc, &side);
+    assert_eq!(held(&bc, 8, |_, accepted| !accepted), None);
+}

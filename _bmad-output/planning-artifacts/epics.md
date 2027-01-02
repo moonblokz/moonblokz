@@ -4365,7 +4365,7 @@ The schemes still differ because their stack needs differ. These are RAM limits,
 
 > **Extended 2026-12-24 (Project Lead, DEC-612).** The epic closes when one scenario runs both in the simulator and on four real nodes attached over USB, and ends with the same chain on every node: genesis, registrations, transactions, blocks by several creators, the window moving past its first blocks, a node restarted and caught up, a node lost and its slot filled by an approved fallback creator. In the simulator every node can be opened and inspected.
 >
-> **Order, after Epic 11 is closed:** the three open chores (the fourth, `chore-radio-lib-fresh-clone-build`, runs before Story 11.7) → 12.16 → 12.18 → 12.17 → 12.6 → 12.9 → 12.10 → 12.11 → 12.7 → 12.12 → 12.13 → 12.14 → 12.8 → 12.15. The simulator base (12.11) comes before the hardware network (12.12) because logic errors are cheaper to find there and the same scenario serves both.
+> **Order, after Epic 11 is closed:** the three open chores (the fourth, `chore-radio-lib-fresh-clone-build`, runs before Story 11.7) → 12.16 → 12.18 → 12.17 → 12.6 → 12.19 (DEC-717) → 12.9 → 12.10 → 12.11 → 12.7 → 12.12 → 12.13 → 12.14 → 12.8 → 12.15. The simulator base (12.11) comes before the hardware network (12.12) because logic errors are cheaper to find there and the same scenario serves both.
 
 > **Radio library, placed 2026-12-26 (Project Lead, DEC-643).** Two stories come before 12.6: the full code review of `moonblokz-radio-lib` (12.16), then its external interface together with its buffer sizes (12.17). 12.6 connects the blockchain to that interface and measures the node's RAM with the radio linked, so both are settled first. Rejected: everything inside 12.6 (already large, and the review's faults would mix with those of the wiring); three separate stories (the buffer sizes follow from the interface and would be calculated twice); the review at the end of the epic (12.6, the simulator and the USB network would be built on unreviewed code). Accepted cost: 12.6 starts two stories later, and the review also covers code that 12.17 may rewrite.
 
@@ -4511,9 +4511,25 @@ Scope: the FR66 mapping of every blockchain outcome to radio messages (deferred-
 
 *(Epic 10 reconciliation E10-6, 2026-12-23; the decision moved to Story 12.17 on 2026-12-26, 12.6 builds on it.)* Decide what the radio's block request carries. `RequestFullBlock` names only a sequence, while the blockchain's `ParentRecoveryRequest` names the parent's hash and sequence: a peer on another branch then answers with its own block at that sequence. With the hash in the request, `query_block_by_hash` serves it. **Decided in Story 12.17 (DEC-706):** it carries both.
 
-*(Added 2027-01-02 from Story 12.17.)* What the radio library expects from this story: the answer "already have" only for a block whose signatures are accepted, which needs a getter of the blockchain, and the flag `signatures_accepted` in `NewBlockAdded` (DEC-707); `send_message` and `report_message_processing_status` give the message back when a queue is full, and the node tries again, because a block whose result is lost is not relayed (DEC-701); the feature `radio-footprint` goes when the node links the radio.
+*(Added 2027-01-02 from Story 12.17.)* What the radio library expects from this story: the answer "already have" only for a block whose signatures are accepted, which needs a getter of the blockchain, and the flag `signatures_accepted` in `NewBlockAdded` (DEC-707); `send_message` and `report_message_processing_status` give the message back when a queue is full (DEC-701); the node drops and counts it and never waits (DEC-720); the feature `radio-footprint` goes when the node links the radio.
 
 *(Added 2026-12-24, DEC-612.)* The story also hands the radio parameters of the chain configuration (IDs 11–19) to the radio, which today receives nothing (`NoopConfigChangeSink`), and measures the node's RAM with the radio linked: until now the radio is an estimated row of the footprint budget.
+
+*(Create-story, 2027-01-02.)* The story file holds the mapping, the acceptance criteria and the decisions D1 to D13; it wins where it differs from this scope. The timing list named above is Story 12.19 (D1, DEC-717).
+
+### Story 12.19: Timing Run on the Board (DEC-717)
+
+*(Added 2027-01-02 from Story 12.6, D1; the ACs are settled at its create-story.)* Directly after 12.6, before 12.9.
+
+Scope: measure on the RP2040, under all three schemes, on Story 12.5's bench:
+- the call with an open run: the sibling case, a direct run that owes a chain-config replay, `own_branch_credit` (deferred-work 1133);
+- the balance replay off the active chain and the canonical check at `K_max` entries (1137);
+- one `settle_call` with the spacing rule, and the FR3 pass's cost per step (1147; the figures go into DEC-519's status cell);
+- an eviction, the release of a corrupt slot, and a restart's choice under head marks at 654 slots (1181);
+- the FR40 scan at a reference about `W` deep (E10-1) and the address-UTXO query over a full window (E10-5);
+- the per-block path with blocks in RAM instead of flash (1010).
+
+The run takes place at night, unattended: one command measures the three schemes one after the other, a fault in one does not stop the next, and the results are on disk in the morning. What is too slow goes to the Project Lead as a decision. Not in this story: RAM, stack and the run of the connected node (12.6).
 
 ### Story 12.7: Genesis Recovery and Key Hygiene (DEC-323)
 
@@ -4577,6 +4593,8 @@ Scope: feature-gated read access to what the queries do not show: the mempool en
 
 Scope: every simulated node of `moonblokz-radio-simulator` runs `moonblokz-node-runtime` in place of the simplified message handling of `node_task.rs`; automatic genesis and registration from the scene; a test chain configuration with a short window and a short block interval (at the defaults, 504 blocks of 15 minutes, the window first moves after more than five days); the scenario also runs without the user interface. Takes over from Story 11.5 the time-driver item and the AR-007 / AR-023 airtime confirmation (DEC-328). An adjustable processing delay is part of the scope, because a host verifies far faster than an RP2040 (about 0.24 s per Schnorr signature): without it the simulator proves function, not timing.
 
+*(From Story 12.6, DEC-729.)* Measures with the default ID 22 how long a transaction missed by a node takes to reach it through the mempool requests, and how long a new node in a busy network takes to fill its mempool. If the second is too slow, the first candidate is that a node asks again sooner after an answer that helped.
+
 ### Story 12.12: USB Test Network of Four Nodes
 
 *(Added 2026-12-24, DEC-612; the ACs are settled at its create-story.)*
@@ -4585,7 +4603,7 @@ Scope: a distinct USB serial number per board (`rp-usb-console` reports the same
 
 *(From Story 12.16, DEC-688.)* Shows on two boards that a packet sent while the other node waits for a clear channel is received.
 
-*(From Story 12.16, DEC-691.)* Builds: when the pause after a busy channel ends while a packet is arriving, the device waits for the end of that one packet. Needs the chip's signal for the start of a packet. Shown on two boards with a full packet of 215 B.
+*(From Story 12.16, DEC-691.)* Builds: when the pause after a busy channel ends while a packet is arriving, the device waits for the end of that one packet. Needs the chip's signal for the start of a packet. Shown on two boards with a full packet of 215 B. Measured before the change (12.6, 2027-01-02): of 24 blocks that two boards sent at once, 5 arrived with 2 to 7 of 11 packets and were complete only after 66 to 81 s; the test is `_bmad-output/reviews/story-12-6-create/board/two_boards.py`.
 
 ### Story 12.13: Node View in the Simulator
 
