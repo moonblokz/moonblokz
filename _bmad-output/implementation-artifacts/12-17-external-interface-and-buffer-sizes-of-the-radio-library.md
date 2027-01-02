@@ -2,7 +2,7 @@
 
 Status: review
 
-> D1 to D12 are ratified (DEC-699 to DEC-711), Project Lead, 2027-01-01 and 2027-01-02; DEC-712 to DEC-714 followed from the finished program. Next free: DEC-715, O-065.
+> D1 to D12 are ratified (DEC-699 to DEC-711), Project Lead, 2027-01-01 and 2027-01-02; DEC-712 to DEC-716 followed from the finished program and its review. Next free: DEC-717, O-065.
 
 ## Story
 
@@ -108,7 +108,7 @@ That scene waits 5 s between messages and 1 s per relay position; the defaults (
 | Input | What a sender achieves | Dealt with |
 |---|---|---|
 | A forged block with the sequence and CRC32C of a real one (AR-024) | the node drops the packets of the real block | D6 |
-| A block request for a block that nobody has | nodes look it up and relay it, again each time they hear it: it can go round for ever | as before the story; open, RD1 |
+| A block request for a block that nobody has | nodes look it up and relay it, again each time they hear it: it went round for ever | each node relays it once in 90 s (DEC-715) |
 | Many first packets of blocks that do not exist | questions fill the incoming queue | AC3.3 |
 | Forged fragments | take places and turns in the requests | residual as before (deferred work, 1277 and 1278); D4 makes the turns shorter |
 
@@ -289,7 +289,7 @@ Read from the linked builds of 2027-01-02 (`schnorr`, with records), in bytes.
 | state of the send task and of the SX1262 task | 4 048 | 4 048 | 4 048 |
 | **together** | **36 312** | **41 152** | **143 648** |
 
-Read before the review; its corrections added 24 B to the state of the receive task with `medium`, so together 41 176 B. With `medium` before: 64 304 B. The stack needs 16 664 B for the receive task, 9 096 for the send task and 4 880 for the SX1262 task.
+Read before the review; its corrections and DEC-715 added 216 B to the state of the receive task with `medium`, so together 41 368 B. With `medium` before: 64 304 B. The stack needs 16 680 B for the receive task, 9 096 for the send task and 4 880 for the SX1262 task.
 
 ## Acceptance Criteria
 
@@ -434,13 +434,13 @@ Losses per run:
 
 - **The echo replies** are lost because 100 nodes ask within one minute and no longer within three (DEC-704), not because of the sizes: with the first request drawn as before, none is lost. None is lost either when nodes join one after the other. They are 1 to 3 % of the echo messages, 7 % in the scene for 125 kHz, and change no result; without the exception of DEC-713 about twice as many are lost (41 instead of 22, 226 instead of 124); a pool of 30 instead of 5 loses none and is no faster.
 - **Supports** are still lost when the application is busy: they have one packet (DEC-701). 12.6 and 12.11 look at it again.
-- **The linked build** has margins of 68 541 / 45 594 / 32 334 B (schnorr / `bls-min-sig` / `bls-min-pk`, 1 000 nodes each), before 31 713 / 8 766 / 5 000 (`footprint.txt`). The goals of DEC-678, 50 KB and about 25 KB, are met before the blockchain and the radio are connected. With the radio the node takes 325 328 / 388 412 / 384 980 B of flash; 728 KB are there.
+- **The linked build** has margins of 68 329 / 45 382 / 32 122 B (schnorr / `bls-min-sig` / `bls-min-pk`, 1 000 nodes each), before 31 713 / 8 766 / 5 000 (`footprint.txt`). The goals of DEC-678, 50 KB and about 25 KB, are met before the blockchain and the radio are connected. With the radio the node takes 326 696 / 389 780 / 386 356 B of flash; 728 KB are there.
 
 ### Effect of the decisions (DEC-680)
 
 | Decision | Effect in the finished program | As expected? |
 |---|---|---|
-| DEC-700, sizes | 23 128 B less for queues and task state | yes, calculated 23 300 |
+| DEC-700, sizes | 22 936 B less for queues and task state | yes, calculated 23 300 |
 | DEC-701, full queues | no packet, request or complete block is lost because a queue is full. A full wait pool still pushes out the lowest-scoring relay, and a full fragment buffer a message | yes; the text now names both |
 | DEC-700, results | the queue of the results (2) is shorter than that of the incoming messages (3): an application that answers three in a row without a pause gets the third result back and must try again | not named; documented at the call, goes to 12.6. Simulator and example now let the radio run in between |
 | DEC-701, DEC-702, echo replies | a reply that is pushed out of its full pool has no place to wait. It may take the outgoing place kept for the application, and is lost if that is taken too | not named, confirmed: DEC-713 |
@@ -449,7 +449,8 @@ Losses per run:
 | DEC-704, first echo request | when all nodes start together, 1 to 3 % of the echo messages are lost, 7 % in the scene for 125 kHz | new, no effect on the result |
 | DEC-706, block request | a waiting block answers a heard request by its sequence | yes, the text of D5 was corrected: it also claimed that a heard block ends a waiting request |
 | DEC-707, held blocks | a block reported without accepted signatures is still relayed. Whether it is reported at all is up to the application, 12.6 | yes, as before |
-| DEC-711, compiler setting | receive task 16 664 B, limit 17 000 | yes |
+| DEC-715, remembered requests | two nodes relay an unanswerable request twice in all instead of without end; 192 B. The simulator never asks for a whole block, so the numbers above do not change and it is not measured in a network | yes |
+| DEC-711, compiler setting | receive task 16 680 B, limit 17 000 | yes |
 
 ### What a full fragment buffer drops
 
@@ -489,10 +490,11 @@ Options. Every rule spares the message that the new packet belongs to.
 | 3.6, DEC-714 | `a_full_buffer_drops_first_what_was_asked_for_in_vain_and_last_what_is_complete`, `a_buffer_full_of_complete_messages_drops_the_oldest` |
 | 5 | `a_block_request_names_one_block_by_sequence_and_hash`, `noise_makes_no_neighbour`, `requests_for_two_blocks_of_one_sequence_both_wait` (`relay_manager.rs`) |
 | review | `of_several_complete_messages_the_first_one_is_handed_over_first`, `a_fragment_with_a_wrong_length_does_not_spoil_a_block`, `a_request_for_missing_packets_is_not_kept_waiting_by_relays`, `the_message_that_is_due_first_goes_first` (`wait_pool.rs`), `of_relays_and_echo_responses_the_one_due_first_goes_first` (`relay_manager.rs`) |
+| DEC-715 | `a_block_request_that_nobody_can_answer_does_not_go_round`, `many_block_requests_do_not_push_out_the_remembered_ones` (`relay_manager.rs`) |
 | 6 | `only_a_block_with_accepted_signatures_hides_another_one_of_its_identity` |
 | 10 | `only_the_first_echo_request_is_early` (`relay_manager.rs`), the tests of the configuration crate |
 
-**Mutants:** 50 against the finished library, 48 found. The two others change nothing: "asked before the interval" (a second check follows in the task) and "shorter requests are taken" (the exact comparison of the length already refuses them).
+**Mutants:** 56 against the finished library, 54 found. The two others change nothing: "asked before the interval" (a second check follows in the task) and "shorter requests are taken" (the exact comparison of the length already refuses them).
 
 ### Debug Log References
 
@@ -501,17 +503,17 @@ Options. Every rule spares the message that the new packet belongs to.
 ### Completion Notes List
 
 - Story context created 2027-01-01 (create-story); D1 to D12 ratified 2027-01-02.
-- T0 to T10 done 2027-01-02; RD1 to RD3 wait for the Project Lead.
-- `MAX_NODES` of `bls-min-pk` is 1 000 (DEC-712): margin 32 334 B.
+- T0 to T10 done 2027-01-02; RD1 to RD3 decided the same day.
+- `MAX_NODES` of `bls-min-pk` is 1 000 (DEC-712): margin 32 122 B.
 - What a full fragment buffer drops was decided before the review (DEC-714).
 
 ### Review findings (DEC-682)
 
 Three independent reviews of commit 774c5d8: the change alone, its edge cases, and the criteria with the documents. Corrected in 724ce13 and the commits after it.
 
-- [ ] [Review][Decision] RD1: a block request that nobody can answer goes round for ever
-- [ ] [Review][Decision] RD2: DEC-714 was decided on a claim that holds only for incomplete forged blocks
-- [ ] [Review][Decision] RD3: packets of a block whose signatures are not accepted are collected and asked for again when they are heard
+- [x] [Review][Decision] RD1: a block request that nobody can answer goes round for ever → (a), DEC-715, built
+- [x] [Review][Decision] RD2: DEC-714 was decided on a claim that holds only for incomplete forged blocks → (a), it stays
+- [x] [Review][Decision] RD3: packets of a block whose signatures are not accepted are collected and asked for again when they are heard → (a), DEC-716
 - [x] [Review][Patch] A timer without an end (`Instant::MAX`) stops all timers with some versions of the time driver's queue — fixed
 - [x] [Review][Patch] With a full outgoing queue, waiting relays were taken by place, so one could wait for ever; requests for missing packets came after all of them — fixed: what is due for longest goes first
 - [x] [Review][Patch] One forged fragment of a wrong length destroyed the whole block it claimed to belong to — fixed: dropped on arrival
@@ -526,16 +528,16 @@ Three independent reviews of commit 774c5d8: the change alone, its edge cases, a
 - [x] [Review][Defer] `small` keeps 16 places for packets to send — dismissed: DEC-700 keeps `small`
 
 **RD1.** Two nodes that do not have a block pass a request for it to each other without end: 1 000 transmissions in 1 000 turns in a test. The radio remembers no relayed request. The mechanism is older than this story, but with a hash in the request an invented one is enough, and it never ends by a block that appears.
-- (a) The radio remembers the last relayed requests (sequence and hash) for some minutes and relays each once in that time. About 200 B.
+- (a) The radio remembers the last relayed requests (sequence and hash) for some minutes and relays each once in that time. About 200 B. **RATIFIED** — Project Lead, 2027-01-02 → DEC-715. Two things were settled while building: 90 s instead of some minutes, because the blockchain repeats its request after 120 s; and with 12 remembered ones no further request is relayed, because overwriting would let 13 invented ones go round again.
 - (b) The application limits it in 12.6: it does not report a request it has just reported as not found.
 - (c) As it is.
 
 **RD2.** Against forged blocks of two packets that are complete, no rule of the table helps, because the fragment buffer knows no more than a checksum.
-- (a) Keep DEC-714 with the corrected reasoning. It helps against incomplete forged blocks and with many blocks at once, and costs nothing.
+- (a) Keep DEC-714 with the corrected reasoning. It helps against incomplete forged blocks and with many blocks at once, and costs nothing. **RATIFIED** — Project Lead, 2027-01-02.
 - (b) Back to the rule before the story.
 
 **RD3.** The price of DEC-707 named only receiving again. A node also asks for missing packets of such a block, up to three times, and hands it to the application again.
-- (a) Accept and name it: it ends with the check of the signatures, and a cache entry before that is the fault AR-024 describes.
+- (a) Accept and name it: it ends with the check of the signatures, and a cache entry before that is the fault AR-024 describes. **RATIFIED** — Project Lead, 2027-01-02 → DEC-716.
 - (b) Collect, but do not ask for its packets. Needs a mark per message.
 
 ### File List

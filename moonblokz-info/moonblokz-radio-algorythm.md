@@ -579,6 +579,7 @@ Each buffered fragment carries the number of requests since it arrived; the coun
 - `connected_nodes_count`
 - `wait_pool`
 - `echo_responses_wait_pool`
+- `relayed_requests`
 - `next_echo_request_time`
 - optional `echo_gathering_end_time`
 - echo timing parameters
@@ -671,7 +672,7 @@ When handling `RequestEcho`:
 
 `process_processing_result(result)` currently handles:
 
-- `RequestedBlockNotFound(sequence, block_hash)` → enqueue a new `RequestFullBlock`
+- `RequestedBlockNotFound(sequence, block_hash)` → enqueue a new `RequestFullBlock`, unless the same one (sequence and first 8 B of the hash) was enqueued within the last 90 s or 12 others were (DEC-715); otherwise a request that nobody can answer would go round for ever
 - `RequestedBlockFound(message)` → enqueue found block for relay
 - `RequestedBlockPartsFound(message, requestor_node)` → enqueue a targeted reply if requestor is known
 - `NewBlockAdded { message, signatures_accepted }` → enqueue block, accepted or not, for relay using sender connections if known

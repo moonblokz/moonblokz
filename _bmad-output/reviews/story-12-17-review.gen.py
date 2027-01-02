@@ -69,17 +69,17 @@ S = []
 def sec(i, title, body): S.append((i, title, body))
 BA, AL, EF = 'Before &#8594; after', 'Alternative', 'Its effect'
 
-sec('open', 'Three questions for you', '<p>' + t('The reviews raised them. Nothing of it is built.') + '</p>' +
- ud('RD1: A block request that nobody can answer goes round for ever', 'open', '', [('What happens', 'Two nodes without the block pass the request to each other without end: 1 000 transmissions in 1 000 turns in a test. The radio does not remember what it relayed. It was so before this story, but now an invented hash is enough and nothing ever ends it.'),
-  ('a (recommended)', 'The radio remembers the last relayed requests for some minutes and relays each once in that time. About 200 B.'), ('b', 'The application limits it in Story 12.6.'), ('c', 'Leave it.')]) +
- ud('RD2: The rule for a full fragment buffer helps against fewer attacks than I told you', 'open', '', [('What happens', 'I said that an attacker would need five packets per second instead of one every 9.5 s. That holds only for forged blocks that stay incomplete. With forged blocks of two packets that are complete, one packet every 5 to 10 s is still enough, as before the story.'),
-  ('a (recommended)', 'Keep the rule, with the corrected reasoning. It costs nothing, and of ten blocks at once more arrive (598 instead of 591 of 600).'), ('b', 'Back to the rule before the story.')]) +
- ud('RD3: A block whose signatures are not accepted is collected again', 'open', '', [('What happens', 'You accepted that its packets are received again. Not named: a node also asks for missing ones, up to three times, and hands the block to the application again.'),
-  ('a (recommended)', 'Accept it. It ends when the signatures are checked. Anything earlier brings back the fault that a forged block hides the real one.'), ('b', 'Collect, but do not ask for packets. Needs a mark for each message.')]))
+sec('open', 'Your three decisions from the review', 
+ ud('RD1: A block request that nobody can answer goes round for ever', 'you, DEC-715', 'dec', [(BA, 'Two nodes passed it to each other 1 000 times in 1 000 turns. Now each node relays it once in 90 s.'),
+  (EF, '192 B. The simulator never asks for a whole block, so this is tested with two nodes, not measured in a network.'), ('Tests', '`a_block_request_that_nobody_can_answer_does_not_go_round`, `many_block_requests_do_not_push_out_the_remembered_ones`')]) +
+ ud('90 seconds, not some minutes', 'nobody', '', [(BA, 'I had proposed some minutes. The blockchain repeats its own request after 120 s, and that repetition has to pass.'), (AL, 'Longer, and a longer interval for the repetition too.'), (EF, 'The interval of the chain configuration (ID 8) must stay well above 90 s. The specification says so; nothing checks it.')]) +
+ ud('With 12 remembered requests no further one is relayed', 'nobody', '', [(BA, 'New. If the oldest one were overwritten, 13 invented requests would go round for ever again.'), (AL, 'Overwrite the oldest.'), (EF, 'Who sends 12 invented requests within 90 s stops the relay of others near them for that time. A neighbour that has the block still answers.')]) +
+ ud('RD2: The rule for a full fragment buffer stays', 'you, DEC-714', 'dec', [(EF, 'It helps against forged blocks that stay incomplete. With forged blocks of two packets that are complete, one packet every 5 to 10 s is still enough, as before the story.')]) +
+ ud('RD3: A block whose signatures are not accepted is collected and asked for again', 'you, DEC-716', 'dec', [(EF, 'It ends when the signatures are checked.')]))
 
 sec('size', 'Node footprint', table(['Bytes', '`schnorr`', '`bls-min-sig`', '`bls-min-pk`'], [
- ('Margin before', '31 713', '8 766', '5 000 (500 nodes)'), ('Margin after, 1 000 nodes each', '68 541', '45 594', '32 334'), ('Flash of the node with the radio, after', '325 328', '388 412', '384 980')]) +
- table(['Radio, bytes', 'before', 'after'], [('Static memory', '66 624', '42 096'), ('Stack of the receive task', '66 440', '16 664 (limit 17 000)')]) +
+ ('Margin before', '31 713', '8 766', '5 000 (500 nodes)'), ('Margin after, 1 000 nodes each', '68 329', '45 382', '32 122'), ('Flash of the node with the radio, after', '326 696', '389 780', '386 356')]) +
+ table(['Radio, bytes', 'before', 'after'], [('Static memory', '66 624', '42 288'), ('Stack of the receive task', '66 440', '16 680 (limit 17 000)')]) +
  '<p class="note">' + t('The stack "before" is that of the size setting `z`. All numbers come from linked builds, not from a board.') + '</p>')
 
 sec('net', 'What the network does', table(['Load', 'Seeds', 'Blocks at all nodes: before', 'after', 'Slowest node (s): before', 'after'], [
@@ -87,7 +87,7 @@ sec('net', 'What the network does', table(['Load', 'Seeds', 'Blocks at all nodes
  ('one block, default delays', 60, '60/60', '60/60', 104, 90), ('five blocks, default delays', 60, '296/300', '300/300', 193, 179), ('support round, default delays', 60, '60/60', '60/60', 204, 186), ('the same, application busy for 14 s per message', 30, '0/30', '27/30', 'never', 329)]) +
  '<p class="note">' + t('Old `medium` against new `medium`, the same seeds, medians. The labyrinth is as fast as before: an earlier 166 s was a lucky sample of 60 seeds. A support round loses 21 instead of 198 supports. While the application is busy for 14 s, supports are still lost, about 7 900 copies per run.') + '</p>')
 
-sec('nobody', 'Algorithmic changes nobody decided', '<p class="note">' + t('Red: chosen by the implementation, all from the review. Orange: follows from a decision, but its text does not name it. Green: decided by you.') + '</p>' +
+sec('nobody', 'Algorithmic changes nobody decided', '<p class="note">' + t('Two more are in the section above. Red: chosen by the implementation, all from the review. Orange: follows from a decision, but its text does not name it. Green: decided by you.') + '</p>' +
  ud('What is due for longest goes first', 'nobody', '', [(BA, 'Echo request, echo result, then the relay in the first place, then echo replies, and requests for missing packets last. With a full queue a relay or a request could wait for ever. Now relays, echo replies and requests go in the order in which they were due. Echo request and result still go before relays.'),
   (AL, 'A fixed order.'), (EF, 'No measurable change in the normal case.'), ('Tests', '`the_message_that_is_due_first_goes_first`, `of_relays_and_echo_responses_the_one_due_first_goes_first`, `a_request_for_missing_packets_is_not_kept_waiting_by_relays`')]) +
  ud('A fragment of a wrong length is refused', 'nobody', '', [(BA, 'One short forged fragment destroyed the whole block when it was put together. Now every packet but the last must be full, and the last must stay within the largest message.'), (AL, 'Leave it.'),
@@ -96,7 +96,7 @@ sec('nobody', 'Algorithmic changes nobody decided', '<p class="note">' + t('Red:
  ud('The queue of results is shorter than that of incoming messages', 'follows from D2', 'half', [(BA, 'An application that answers three messages in a row without a pause gets the third result back and has to try again; otherwise that block is not relayed. Now written at the call and in Story 12.6. The simulator lets the radio run in between.'),
   (AL, 'Three places for results: about 2 KB more.'), ('Test', '`a_full_queue_gives_back_what_was_handed_over`')]) +
  ud('An echo reply may take the last outgoing place', 'you, DEC-713', 'dec', [(EF, 'I told you 1 to 3 % of the echo messages are lost. In the scene for 125 kHz it is 7 %. Only when many nodes start together; blocks spread no slower.')]) +
- ud('Order in a full fragment buffer', 'you, DEC-714', 'dec', [(EF, 'Not as expected, see RD2.')]) +
+ ud('Order in a full fragment buffer', 'you, DEC-714', 'dec', [(EF, 'Less than expected, see RD2.')]) +
  ud('D1 to D12 and 1 000 nodes', 'you, DEC-699 to DEC-712', 'dec', [(EF, 'As expected. Each effect is in the story under "Effect of the decisions".')]))
 
 def ol(title, items): return f'<h3>{t(title)}</h3><ol>' + ''.join(f'<li>{t(x)}</li>' for x in items) + '</ol>'
@@ -112,14 +112,14 @@ sec('faults', 'Three reviews: what was wrong', table(['Finding', 'Now', 'Evidenc
  ('The order of complete messages', 'see above', 'test'), ('Queue sizes below 2 stopped the radio silently', 'they do not compile', 'by reading'), ('Simulator and example ignored a returned result', 'the radio runs before the next message', 'simulator: none lost; example: built only'),
  ('Three tests did not check what their name says', 'corrected', 'deliberate faults'), ('`check.sh` did not check the measured build', 'it does', 'gates'), ('My claims on DEC-713 and DEC-714 were partly wrong', 'corrected', 'measured and modelled again'), ('Old statements in the documents', 'corrected', 'by reading')]) +
  '<p class="note">' + t('Put off to Story 12.6: a question "already have this block?" that was left out because the queue was full is never asked later.') + '</p>')
-sec('tests', 'Tests and deliberate faults', f'<p>{t(f"50 deliberate faults, {len(mut)} found. The two others change nothing: another check in the code catches the same case.")}</p>' + table(['Deliberate fault', 'Found by'], mut) + '<h3>Gates</h3><pre class="log">' + html.escape(gates) + '</pre>')
-checks = ['I have answered RD1, RD2 and RD3.', 'It is right that relays, echo replies and requests go in the order in which they were due.', 'It is right that a fragment of a wrong length is refused.',
+sec('tests', 'Tests and deliberate faults', f'<p>{t(f"56 deliberate faults, {len(mut)} found. The two others change nothing: another check in the code catches the same case.")}</p>' + table(['Deliberate fault', 'Found by'], mut) + '<h3>Gates</h3><pre class="log">' + html.escape(gates) + '</pre>')
+checks = ['90 s, and no further request with 12 remembered ones, are right.', 'It is right that relays, echo replies and requests go in the order in which they were due.', 'It is right that a fragment of a wrong length is refused.',
           'Two places for results are enough, if the application tries again.', 'The numbers after the change do not alter my earlier decisions.']
 check = '<section id="check"><h2>Reviewer checklist</h2><ul class="check">' + ''.join(f'<li><label><input type="checkbox"> <span>{t(c)}</span></label></li>' for c in checks) + '</ul></section>'
 intro = '<section id="top"><div class="eyebrow">Epic 12 · radio library</div><h1>Story 12.17: External interface and buffer sizes of the radio library</h1><div class="chips">' + ''.join(f'<span class="chip">{t(c)}</span>' for c in [
-    f'{BASE} → {head}', f'production code: +{added} lines', f'{len(mut)} of 50 deliberate faults found', 'packet format changed: block request']) + '</div>' + \
+    f'{BASE} → {head}', f'production code: +{added} lines', f'{len(mut)} of 56 deliberate faults found', 'packet format changed: block request']) + '</div>' + \
     call('', 'i', 'The radio fits on the node together with the blockchain, with 1 000 nodes under every scheme. Full queues no longer lose what can wait.') + \
-    call('', '▲', 'Three questions are open. Reading order: the questions, the changes nobody decided, then `rx_handler.rs` and `relay_manager.rs`.') + '</section>'
+    call('', '▲', 'No question is open. Reading order: the two red entries below your decisions, the changes nobody decided, then `rx_handler.rs` and `relay_manager.rs`.') + '</section>'
 links = [('top', 'Overview')] + [(i, n) for i, n, _ in S] + [(i, n.rsplit('/', 1)[-1]) for i, n in nav] + [('check', 'Reviewer checklist')]
 out = f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story 12.17 review</title>{css}</head><body><nav><div class="nh">Story 12.17 review</div><button id="theme">toggle theme</button>' + \
     ''.join(f'<a href="#{i}">{html.escape(n)}</a>' for i, n in links) + '</nav><main>' + intro + ''.join(f'<section id="{i}"><h2>{html.escape(n)}</h2>{b}</section>' for i, n, b in S) + cards + check + '</main>' + script

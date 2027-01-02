@@ -202,6 +202,23 @@ impl EchoResponseWaitPoolItem {
     }
 }
 
+/// Relayed block requests that are remembered; about 200 B
+const RELAYED_REQUESTS_SIZE: usize = 12;
+
+/// How long a relayed block request is not relayed again. Shorter than the 120 s after which a
+/// blockchain repeats its request (ID 8 of the chain configuration): the repetition has to pass.
+const RELAYED_REQUEST_SECS: u32 = 90;
+
+/// A block request that was relayed lately
+#[derive(Copy, Clone)]
+struct RelayedRequest {
+    sequence: u32,
+    /// The first bytes of the hash
+    hash: [u8; 8],
+    /// Second since the start at which it is forgotten; 0: a free place
+    until: u32,
+}
+
 /// Relay Manager - Network Topology Tracking and Forwarding Coordinator
 ///
 /// Manages the connection quality matrix, echo protocol, and makes intelligent
@@ -239,6 +256,9 @@ pub(crate) struct RelayManager<const CONNECTION_MATRIX_SIZE: usize, const WAIT_P
     /// Each slot holds an optional echo response scheduled for future transmission.
     /// Echo responses are delayed randomly to prevent network congestion.
     echo_responses_wait_pool: [Option<EchoResponseWaitPoolItem>; ECHO_RESPONSES_WAIT_POOL_SIZE],
+
+    /// Block requests relayed lately, so that one that nobody can answer does not go round for ever
+    relayed_requests: [RelayedRequest; RELAYED_REQUESTS_SIZE],
 
     /// Next scheduled time to send an echo request
     next_echo_request_time: Instant,
@@ -299,6 +319,11 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
 
             wait_pool: WaitPool::with(wait_position_delay as u64, scoring_matrix, rng.next_u64()),
             echo_responses_wait_pool: [None; ECHO_RESPONSES_WAIT_POOL_SIZE],
+            relayed_requests: [RelayedRequest {
+                sequence: 0,
+                hash: [0; 8],
+                until: 0,
+            }; RELAYED_REQUESTS_SIZE],
             next_echo_request_time: Instant::now()
                 + Duration::from_secs(random_below(&mut rng, FIRST_ECHO_REQUEST_WITHIN_SECS)),
             echo_gathering_end_time: None,
@@ -828,6 +853,10 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
     pub(crate) fn process_processing_result(&mut self, result: MessageProcessingResult) {
         match result {
             MessageProcessingResult::RequestedBlockNotFound(sequence, block_hash) => {
+                if !self.remember_request(sequence, &block_hash) {
+                    log::debug!("Block request not relayed again: sequence {}", sequence);
+                    return;
+                }
                 log::trace!(
                     "Requested block not found, adding a request for it to wait pool: sequence {}",
                     sequence
@@ -908,6 +937,27 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 self.log_connection_matrix();
             }
         }
+    }
+
+    /// Remembers a block request that is to be relayed; `false` if it must not be relayed, because
+    /// it was lately, or because every place is taken. Overwriting one would let that one go
+    /// round again.
+    fn remember_request(&mut self, sequence: u32, block_hash: &[u8; 32]) -> bool {
+        let now = Instant::now().as_secs() as u32;
+        let hash = *block_hash.first_chunk().unwrap_or(&[0; 8]);
+        let mut remembered = self.relayed_requests.iter().filter(|r| r.until > now);
+        if remembered.any(|r| r.sequence == sequence && r.hash == hash) {
+            return false;
+        }
+        let free = self.relayed_requests.iter_mut().find(|r| r.until <= now);
+        free.map(|place| {
+            *place = RelayedRequest {
+                sequence,
+                hash,
+                until: now + RELAYED_REQUEST_SECS,
+            }
+        })
+        .is_some()
     }
 
     #[cfg(feature = "connection-matrix-logging")]
@@ -1387,6 +1437,65 @@ mod tests {
         }
         hashes.sort(); // both are due at once
         assert_eq!(hashes, [7, 8]);
+    }
+
+    #[test]
+    fn a_block_request_that_nobody_can_answer_does_not_go_round() {
+        let uniform = || ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+        let mut nodes: [FullManager; 2] =
+            [1, 2].map(|id| RelayManager::with(1440, 100, 10, 0, uniform(), id, id as u64));
+        for (node, other) in [(0, 2), (1, 1)] {
+            let own = nodes[node].own_node_id;
+            nodes[node].process_received_message(&RadioMessage::echo_with(other, own, 50), 50);
+            nodes[node].next_echo_request_time = Instant::MAX;
+        }
+        // Each node relays it once, the next round only after the time is over
+        for _ in 0..2 {
+            let mut on_air = Some(RadioMessage::request_full_block_with(77, 5, &[9; 32]));
+            let mut relayed = 0;
+            for turn in 0..20 {
+                let Some(request) = on_air.take() else { break };
+                let node = &mut nodes[turn % 2];
+                node.process_received_message(&request, 50);
+                node.process_processing_result(MessageProcessingResult::RequestedBlockNotFound(
+                    5, [9; 32],
+                ));
+                if let RelayResult::SendMessage(message) = node.process_timed_tasks() {
+                    relayed += 1;
+                    on_air = Some(message);
+                }
+            }
+            assert_eq!(relayed, 2);
+            for node in &mut nodes {
+                let left = node.relayed_requests[0].until - Instant::now().as_secs() as u32;
+                assert!((89..=90).contains(&left));
+                node.relayed_requests[0].until = 1;
+            }
+            // That time is over once the clock shows one second
+            while Instant::now().as_secs() < 1 {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+        }
+    }
+
+    #[test]
+    fn many_block_requests_do_not_push_out_the_remembered_ones() {
+        let mut rm: FullManager = RelayManager::with(
+            1,
+            1,
+            1,
+            0,
+            ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0),
+            OWN_ID,
+            42,
+        );
+        for hash in 0..RELAYED_REQUESTS_SIZE as u8 {
+            assert!(rm.remember_request(5, &[hash; 32]));
+        }
+        assert!(!rm.remember_request(5, &[99; 32]));
+        assert!(!rm.remember_request(5, &[0; 32]));
+        rm.relayed_requests[3].until = 0;
+        assert!(rm.remember_request(6, &[0; 32])); // another sequence is another request
     }
 
     #[test]

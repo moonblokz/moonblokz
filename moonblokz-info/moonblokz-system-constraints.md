@@ -146,14 +146,14 @@ The blockchain rows are Story 11.8's measurement (the two radio rows, the total 
 | node statics (USB console, executor pools, channels) | 9 464 | 9 464 | 9 464 | measured (node build) |
 | Core 1 stack (`CORE1_STACK`) | 8 192 | 8 192 | 8 192 | reservation in the node build |
 | Core 0 main stack (blockchain task), required | 37 765 | 61 400 | 72 500 | node-ELF peak × 1.25, §3.3 |
-| radio library (memory-config-medium) and its wiring, static | 42 096 | 42 096 | 42 096 | node build that links the radio (Story 12.17) |
-| Core 1 stack for the radio, beyond `CORE1_STACK` | 12 638 | 12 638 | 12 638 | the same build: receive task 16 664 B × 1.25 |
-| **Total** | **201 795** | **224 742** | **238 002** | |
-| **Margin (270 336 − total)** | **68 541** ✅ | **45 594** ✅ | **32 334** ✅ | |
+| radio library (memory-config-medium) and its wiring, static | 42 288 | 42 288 | 42 288 | node build that links the radio (Story 12.17) |
+| Core 1 stack for the radio, beyond `CORE1_STACK` | 12 658 | 12 658 | 12 658 | the same build: receive task 16 680 B × 1.25 |
+| **Total** | **202 007** | **224 954** | **238 214** | |
+| **Margin (270 336 − total)** | **68 329** ✅ | **45 382** ✅ | **32 122** ✅ | |
 
 **Log records (Stories 11.1, 11.2 and 11.6, DEC-635, DEC-637, DEC-644).** Measured on 2026-12-27 against `main`, both builds of the node (Schnorr / `bls-min-sig` / `bls-min-pk`). With `logging`: flash 239 216 / 312 780 / 308 444 B, static RAM 141 288 / 119 272 / 105 896 B, stack peak 29 816 / 48 912 / 58 120 B, margin 16 002 / 14 148 / 16 014 B. Without: flash 190 116 / 264 112 / 259 596 B, static RAM 141 112 / 119 096 / 105 720 B, stack peak 29 600 / 47 504 / 57 912 B. So all 33 records cost about 48 KB of flash, 176 B of static RAM and 208 to 1 408 B of the peak. The typed errors in the verdicts (DEC-644) stay in the build without logging: about 1.5 KB of flash from Story 11.2, with the restart's corrections, and about 2 KB from Story 11.6; its static RAM is unchanged, and Story 11.6 changes its peak by 0 / +48 / 0 B. The console's longer lines cost 1 424 B of static RAM in both builds (Story 11.1). With Rust 1.101 (2026-12-30, the same code, Story 11.7) flash is 7 824 / 18 188 / 17 724 B smaller, static RAM is equal, and the peak is 30 172 / 49 008 / 58 008 B; without `logging` flash is 187 172 / 250 964 / 246 884 B and the peak 29 592 / 47 840 / 57 848 B. Under a record the console's `log` takes about 2.5 KB of stack, below the peak.
 
-The two radio rows come from a node build that links the radio on Core 1 (feature `radio-footprint`, measured by `footprint.py` on every run; Story 12.17, 2027-01-02). They hold with the sizes of DEC-700 and with `opt-level = 2` for the radio library (DEC-711); at `z` its receive task needs 66 440 B of stack. The radio takes about 91 KB of flash; the whole node then has 325 328 / 388 412 / 384 980 B. Before Story 12.17 the rows were 66 624 and 24 938 B, with margins of 31 713 / 8 766 / 5 000 B. They replace the ~60 KB row (`memory-config-medium`, radio module `README.md`), the 4 096 B crypto scratch (the crypto works on the stack, which is measured) and the 10 240 B for the radio tasks. The node statics replace the earlier ~4 KB "Embassy executor + statics" estimate. `bls-min-pk` does not fit 1 000 nodes, so it fixed a smaller `MAX_NODES` until Story 12.17 (§3.4). The largest fits are 4 610 / 3 405 / 2 706 nodes (2 668 / 1 461 / 763 before Story 12.17). For the user's own code the goal is 50 KB with Schnorr and about 25 KB with BLS (DEC-678). Before Story 11.8: Story 12.1 re-fitted the profiles to 800 / 240 / 95 (margins 779 / 827 / 203 B), with the blockchain task on Core 0's main stack (DEC-289, DEC-297); Story 12.2's stack diet restored exactly 1 000 / 258 / 211 (DEC-300; margins then 3 649 / 4 499 / 2 857 B, largest fits 1 072 / 297 / 254), and the current margins (table above) stay as headroom for the radio roots; the largest fits were last computed after Story 7.5, 1 410 / 452 / 527 nodes with margins of 20 938 / 22 082 / 20 898 B; the linked mempool (Story 7.3, DEC-351) measured 24 304 B, 579 B inside its former 24 883 B reservation line, and 23 280 B since Story 7.4 (DEC-363). Authoritative: architecture §7.3/§7.4/§12.
+The two radio rows come from a node build that links the radio on Core 1 (feature `radio-footprint`, measured by `footprint.py` on every run; Story 12.17, 2027-01-02). They hold with the sizes of DEC-700 and with `opt-level = 2` for the radio library (DEC-711); at `z` its receive task needs 66 440 B of stack. The radio takes about 92 KB of flash; the whole node then has 326 696 / 389 780 / 386 356 B. Before Story 12.17 the rows were 66 624 and 24 938 B, with margins of 31 713 / 8 766 / 5 000 B. They replace the ~60 KB row (`memory-config-medium`, radio module `README.md`), the 4 096 B crypto scratch (the crypto works on the stack, which is measured) and the 10 240 B for the radio tasks. The node statics replace the earlier ~4 KB "Embassy executor + statics" estimate. `bls-min-pk` does not fit 1 000 nodes, so it fixed a smaller `MAX_NODES` until Story 12.17 (§3.4). The largest fits are 4 610 / 3 405 / 2 706 nodes (2 668 / 1 461 / 763 before Story 12.17). For the user's own code the goal is 50 KB with Schnorr and about 25 KB with BLS (DEC-678). Before Story 11.8: Story 12.1 re-fitted the profiles to 800 / 240 / 95 (margins 779 / 827 / 203 B), with the blockchain task on Core 0's main stack (DEC-289, DEC-297); Story 12.2's stack diet restored exactly 1 000 / 258 / 211 (DEC-300; margins then 3 649 / 4 499 / 2 857 B, largest fits 1 072 / 297 / 254), and the current margins (table above) stay as headroom for the radio roots; the largest fits were last computed after Story 7.5, 1 410 / 452 / 527 nodes with margins of 20 938 / 22 082 / 20 898 B; the linked mempool (Story 7.3, DEC-351) measured 24 304 B, 579 B inside its former 24 883 B reservation line, and 23 280 B since Story 7.4 (DEC-363). Authoritative: architecture §7.3/§7.4/§12.
 
 ### 3.3 Stack frames
 
@@ -167,9 +167,9 @@ Per-lever savings: [`moonblokz-blockchain-architecture.md`](./moonblokz-blockcha
 
 | Profile | `MAX_NODES` | Blockchain stack (Core 0, required) | Blockchain task pool | Node flash (measured) | Margin |
 |---|---:|---:|---:|---:|---:|
-| Schnorr (default) | 1 000 | 37 765 B | 91 640 B | 234 536 B | 68 541 B ✅ |
-| `bls-min-sig` | 1 000 | 61 400 B | 90 952 B | 297 600 B | 45 594 B ✅ |
-| `bls-min-pk` | 1 000 | 72 500 B | 93 112 B | 294 184 B | 32 334 B ✅ |
+| Schnorr (default) | 1 000 | 37 765 B | 91 640 B | 234 536 B | 68 329 B ✅ |
+| `bls-min-sig` | 1 000 | 61 400 B | 90 952 B | 297 600 B | 45 382 B ✅ |
+| `bls-min-pk` | 1 000 | 72 500 B | 93 112 B | 294 184 B | 32 122 B ✅ |
 
 Since Story 11.8 the counts are chosen, not the largest that fit (DEC-678); `bls-min-pk` had 500 until Story 12.17 made room for 1 000 (DEC-712). Before: re-fitted by Story 12.1 (DEC-297) to 800 / 240 / 95 once the node measured its own build, and restored to exactly 1 000 / 258 / 211, the probe-model profiles, by Story 12.2's stack diet (DEC-300): the rp2040 chain-config write works on bytes (DEC-299), genesis builds its blocks in place (DEC-301), and the approval evidence check builds its key array in place (DEC-302). The profiles live in the board binary (`moonblokz-node-rp2040` `MAX_NODES`) and the footprint probe follows them.
 
@@ -232,7 +232,7 @@ Authoritative source: [`moonblokz-radio-implementation.md`](./moonblokz-radio-im
 | RX packet queue | 2 | 3 | 5 |
 | Process result queue | 2 | 2 | 10 |
 
-The stack comes on top: the deepest task of the library needs 16 664 B (§3.2). `medium` is the profile of the node, with the sizes of DEC-700; `small` and `large` are unchanged. RX state queue is fixed at **20** across all profiles. The connection matrix is a **bounded local neighbor view**, not a global network map — total network size is not capped by matrix capacity (multi-hop relaying extends reach).
+The stack comes on top: the deepest task of the library needs 16 680 B (§3.2). `medium` is the profile of the node, with the sizes of DEC-700; `small` and `large` are unchanged. RX state queue is fixed at **20** across all profiles. The connection matrix is a **bounded local neighbor view**, not a global network map — total network size is not capped by matrix capacity (multi-hop relaying extends reach).
 
 ---
 

@@ -1,21 +1,21 @@
-# Footprint gate with the finished code, all three schemes, 1 000 nodes (T8, after the review)
+# Footprint gate with the finished code, all three schemes, 1 000 nodes (T8, after the review and DEC-715)
 
 == schnorr
   "budget": {
     "limit": 270336,
-    "total": 201795,
-    "margin": 68541,
+    "total": 202007,
+    "margin": 68329,
     "radio": {
-      "flash": 325328,
+      "flash": 326696,
       "tasks": {
-        "10rx_handler0": 16664,
+        "10rx_handler0": 16680,
         "12tx_scheduler0": 9096,
         "10lora_radio0": 4880
       },
       "core0_peak": 30212,
       "rows": {
-        "radio-lib memory-config-medium and its wiring (static)": 42096,
-        "Core 1 stack for the radio, beyond CORE1_STACK": 12638,
+        "radio-lib memory-config-medium and its wiring (static)": 42288,
+        "Core 1 stack for the radio, beyond CORE1_STACK": 12658,
         "Core 0 stack, which the radio's build deepens": 0
       }
     },
@@ -23,29 +23,29 @@
     "chain_pool": 91640,
     "pool_overhead": 4664,
     "task_poll_frame": 4104,
-    "main_stack_available": 106306,
+    "main_stack_available": 106094,
     "stack_required": 37765,
     "stack_ok": true,
     "slot_per_node": 19,
-    "max_nodes_fit": 4605
+    "max_nodes_fit": 4594
   },
 
 == bls-min-sig
   "budget": {
     "limit": 270336,
-    "total": 224742,
-    "margin": 45594,
+    "total": 224954,
+    "margin": 45382,
     "radio": {
-      "flash": 388412,
+      "flash": 389780,
       "tasks": {
-        "10rx_handler0": 16664,
+        "10rx_handler0": 16680,
         "12tx_scheduler0": 9096,
         "10lora_radio0": 4880
       },
       "core0_peak": 49120,
       "rows": {
-        "radio-lib memory-config-medium and its wiring (static)": 42096,
-        "Core 1 stack for the radio, beyond CORE1_STACK": 12638,
+        "radio-lib memory-config-medium and its wiring (static)": 42288,
+        "Core 1 stack for the radio, beyond CORE1_STACK": 12658,
         "Core 0 stack, which the radio's build deepens": 0
       }
     },
@@ -53,29 +53,29 @@
     "chain_pool": 90952,
     "pool_overhead": 4720,
     "task_poll_frame": 4088,
-    "main_stack_available": 106994,
+    "main_stack_available": 106782,
     "stack_required": 61400,
     "stack_ok": true,
     "slot_per_node": 18,
-    "max_nodes_fit": 3400
+    "max_nodes_fit": 3389
   },
 
 == bls-min-pk
   "budget": {
     "limit": 270336,
-    "total": 238002,
-    "margin": 32334,
+    "total": 238214,
+    "margin": 32122,
     "radio": {
-      "flash": 384980,
+      "flash": 386356,
       "tasks": {
-        "10rx_handler0": 16664,
+        "10rx_handler0": 16680,
         "12tx_scheduler0": 9096,
         "10lora_radio0": 4880
       },
       "core0_peak": 58000,
       "rows": {
-        "radio-lib memory-config-medium and its wiring (static)": 42096,
-        "Core 1 stack for the radio, beyond CORE1_STACK": 12638,
+        "radio-lib memory-config-medium and its wiring (static)": 42288,
+        "Core 1 stack for the radio, beyond CORE1_STACK": 12658,
         "Core 0 stack, which the radio's build deepens": 0
       }
     },
@@ -83,9 +83,9 @@
     "chain_pool": 93112,
     "pool_overhead": 4624,
     "task_poll_frame": 3992,
-    "main_stack_available": 104834,
+    "main_stack_available": 104622,
     "stack_required": 72500,
     "stack_ok": true,
     "slot_per_node": 18,
-    "max_nodes_fit": 2702
+    "max_nodes_fit": 2691
   },

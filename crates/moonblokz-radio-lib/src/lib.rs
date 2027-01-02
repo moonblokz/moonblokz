@@ -846,7 +846,7 @@ pub enum MessageProcessingResult {
     /// Requested block was not found in this node's storage
     ///
     /// Arguments: (sequence, hash) of the requested block. The node asks its neighbours for it,
-    /// each time this is reported: the radio does not remember requests it has relayed.
+    /// but for the same block only once in 90 s, and for no more than 12 blocks in that time.
     RequestedBlockNotFound(u32, [u8; 32]),
 
     /// Requested block was found and is being returned
