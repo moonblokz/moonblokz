@@ -235,7 +235,7 @@ The proposal for 125 kHz against today's delays, both with the links known (`del
 - (b) The defaults of the column for 125 kHz; the rules in the configuration specification for other settings. They also work at 250 kHz, only slower.
 - (c) The defaults of the column for 250 kHz.
 
-**Recommended (b).** Price: up to about four times the collisions in the quiet case of one block, because more is sent in less time. Not covered: the legal limit of airtime (duty cycle, OG-001). A pause between messages does not ensure it; that needs a budget per hour (13.3). The simulator does not know the 350 ms of the board or other radio networks; two boards are in 12.12.
+**Recommended (b).** Price: more collisions, because more is sent in less time: for one block 1.3 times (125 kHz) and 2.1 times (250 kHz) as many, in a support round 3.3 and 3.7 times. Not covered: the legal limit of airtime (duty cycle, OG-001). A pause between messages does not ensure it; that needs a budget per hour (13.3). The simulator does not know the 350 ms of the board or other radio networks; two boards are in 12.12.
 
 **Small points, recommended without a change** (deferred work 1273 to 1275): `EchoResult` holds 35 neighbours, `medium` knows at most 29; a targeted reply to a node not yet measured is asked for again; the minimum of the echo interval stays an average, of 10 minutes with D11. None of the three was measured on its own.
 
