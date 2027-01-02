@@ -156,7 +156,7 @@ What follows when the node's own message is dropped:
 | result of a received message | this node does not relay it; neighbours do |
 | blocks #0 and #1 | both fit: the queue is empty at genesis |
 
-It is rare: the queue has three places, and relays leave one to the application (DEC-702), so only a second own message within about 13 s (a block of 11 packets and the pause, computed) is at risk. Price: a created block can be lost although it lies in the storage. If the counters or 12.11 show this, the next step is to remember only its reference and send it in a later round; that costs no message buffer.
+It is rare: the queue has three places, and relays leave one to the application (DEC-702), so only a second own message within about 10 s (a block of 11 packets, 4.5 s on the board, and the pause of 5 s) is at risk. Price: a created block can be lost although it lies in the storage. If the counters or 12.11 show this, the next step is to remember only its reference and send it in a later round; that costs no message buffer.
 
 **RATIFIED (c)** — Project Lead, 2027-01-02 → DEC-720.
 

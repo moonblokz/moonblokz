@@ -46,4 +46,10 @@ Limits: that nobody accepts a side block is the extreme case. The request for a 
 
 ## 4. Which board is this? (D12)
 
-`board/board.rs` and `board/main.patch` are for a throwaway copy of `crates/moonblokz-radio-lib/examples/moonblokz-radio-embedded-test`. At each start the example tries both sets of pins ten times: it resets the chip, reads the LoRa sync word (`1424` after a reset), writes another value and reads it back. A set of pins counts only if both values fit. The example then goes on with the pins it found, so it runs on both kinds of board, whatever their identifier. Not run on a board yet.
+`board/board.rs` and `board/main.patch` are for a throwaway copy of `crates/moonblokz-radio-lib/examples/moonblokz-radio-embedded-test`. At each start the example tries both sets of pins: it resets the chip, reads the LoRa sync word (`1424` after a reset), writes another value and reads it back. A set of pins counts only if both values fit. The example then goes on with the pins it found, so it runs on both kinds of board, whatever their identifier. After flashing it restarts itself ten times and logs the counts. The test block has 2 015 B, so that it takes 11 packets.
+
+| Board | Starts | Found as module | Found as one piece |
+|---|---|---|---|
+| 2754, with a LoRa module, 2027-01-02 | 11, and 10 trials in one run before | 11 and 10 | 0 and 0 |
+
+A trial takes 25 ms with a chip and 62 ms without (time limit). A block of 11 packets left the board in about 4.5 s: the 400 ms between packets count from the start of a packet.
