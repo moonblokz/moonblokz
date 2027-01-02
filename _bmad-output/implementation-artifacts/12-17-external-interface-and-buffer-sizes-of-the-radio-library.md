@@ -2,7 +2,7 @@
 
 Status: ready-for-dev
 
-> D1 to D6, D11 and D12 are ratified (DEC-699 to DEC-707), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D7 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-708, O-065.
+> D1 to D7, D11 and D12 are ratified (DEC-699 to DEC-708), Project Lead, 2027-01-01 and 2027-01-02; their rows in the register are written in T0. D8 to D10 are recommendations and wait for the Project Lead. No code before that. Next free: DEC-709, O-065.
 
 ## Story
 
@@ -181,7 +181,7 @@ In the last row a block reaches 99 nodes on average instead of 78. Supports have
 
 **RATIFIED (b)** — Project Lead, 2027-01-02 → DEC-707. What remains: fragments of both blocks mix in the fragment buffer, and a waiting forged relay stands for the real one in the wait pool. Both end with the message concerned; AR-024 is rewritten to this residual.
 
-**D7: Cache and question for transactions of several packets (DEC-686).** (a) blocks only, as today; (b) transactions too. **Recommended (a).** (b) saves no airtime beyond the wait pool and brings them the identity of AR-024.
+**D7: Cache and question for transactions of several packets (DEC-686).** (a) blocks only, as today; (b) transactions too. **RATIFIED (a)** — Project Lead, 2027-01-02 → DEC-708. (b) saves no airtime beyond the wait pool and brings them the identity of AR-024.
 
 **D8: A heard copy moves a waiting relay (1282).** (a) always, as today; (b) only if it reached a further node. **Recommended (a).** In the labyrinth (b) needs 23 % more block packets and is slower (median to all 217.8 instead of 193.4 s); with 100 nodes there is no gain.
 
