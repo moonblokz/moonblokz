@@ -1459,7 +1459,8 @@ impl RadioMessage {
     ///
     /// # Reply Relationships
     /// - Echo replies to RequestEcho (match sender node ID)
-    /// - AddBlock replies to RequestFullBlock (match sequence)
+    /// - AddBlock replies to RequestFullBlock (match sequence only: the radio does not compute the
+    ///   hash of a block, so a request for another block of this sequence has to be repeated)
     /// - AddTransaction replies to RequestNewMempoolItem (match anchor_sequence + checksum)
     pub(crate) fn is_reply_to(&self, message: &RadioMessage) -> bool {
         if self.message_type() == MessageType::Echo as u8 {

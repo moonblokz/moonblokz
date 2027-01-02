@@ -341,6 +341,8 @@ async fn run_node(
         {
             Either3::First(Ok(item)) => {
                 context.handle_incoming_message_item(item).await;
+                // The radio takes the result before the next message: its queue is shorter than ours
+                embassy_futures::yield_now().await;
             }
             Either3::Second(cmd) => {
                 context.handle_input_command(cmd).await;

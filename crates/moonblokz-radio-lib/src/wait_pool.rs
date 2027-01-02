@@ -441,7 +441,7 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
     ///
     /// Where:
     /// - `position` = number of nodes better positioned to relay
-    /// - `relay_position_delay` = seconds per position (typically 1-3 seconds)
+    /// - `relay_position_delay` = seconds per position (default 5 seconds)
     /// - `random_jitter` = 0 to half of relay_position_delay
     ///
     /// # Capacity Management
@@ -597,7 +597,7 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
     /// # Behavior
     ///
     /// - Only returns a message if its activation time ≤ current time
-    /// - Returns the first ready message found (no prioritization among ready messages)
+    /// - Returns the message that has been ready for longest
     /// - Removes the returned message from the pool
     /// - Other ready messages will be returned on subsequent calls
     ///
@@ -606,23 +606,16 @@ impl<const WAIT_POOL_SIZE: usize, const CONNECTION_MATRIX_SIZE: usize>
     /// - `Some(RadioMessage)` - A message ready for relay transmission
     /// - `None` - No messages are ready yet, or pool is empty
     pub(crate) fn get_next_activated_message(&mut self) -> Option<RadioMessage> {
-        if let Some(next_activation_time) = self.next_activation_time() {
-            if Instant::now() >= next_activation_time {
-                // Process the first item that is ready, other items will be processed in the next iteration (no prioritization)
-                for item_opt in self.items.iter_mut() {
-                    if let Some(item) = item_opt {
-                        if item.activation_time <= Instant::now() {
-                            // Extract the message by taking it out and replacing with None
-                            if let Some(item) = core::mem::take(item_opt) {
-                                let message = item.message;
-                                return Some(message);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        None
+        let due = |item: &Option<WaitPoolItem<CONNECTION_MATRIX_SIZE>>| {
+            item.as_ref().map(|item| item.activation_time)
+        };
+        // With a full outgoing queue several wait here; by slot, new ones could overtake for ever
+        let first = self
+            .items
+            .iter_mut()
+            .filter(|item| due(item).is_some_and(|due| due <= Instant::now()))
+            .min_by_key(|item| due(item))?;
+        first.take().map(|item| item.message)
     }
 
     /// Updates the pool when a connection matrix entry changes
@@ -668,6 +661,30 @@ mod tests {
 
     fn support(sender: u32, supporter: u32) -> RadioMessage {
         RadioMessage::support_with(sender, 110, supporter, 9, &[0x11; 32], &[0x22; 64]).unwrap()
+    }
+
+    #[test]
+    fn the_message_that_is_due_first_goes_first() {
+        let mut pool = pool();
+        for supporter in 0..4 {
+            add(
+                &mut pool,
+                support(2, supporter),
+                &[0; crate::CONNECTION_MATRIX_SIZE],
+            );
+        }
+        let past = Instant::now();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        for (i, age) in [2, 0, 3, 1].into_iter().enumerate() {
+            pool.items[i].as_mut().unwrap().activation_time =
+                past + embassy_time::Duration::from_micros(10 - age);
+        }
+        let mut order = Vec::new();
+        while let Some(message) = pool.get_next_activated_message() {
+            order.push(message);
+        }
+        let expected = [2, 0, 3, 1].map(|supporter| support(2, supporter));
+        assert!(order == expected);
     }
 
     fn add(pool: &mut Pool, message: RadioMessage, sender_connections: &ConnectionMatrixRow) {

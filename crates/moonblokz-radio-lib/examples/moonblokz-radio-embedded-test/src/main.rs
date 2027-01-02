@@ -311,6 +311,8 @@ async fn main(spawner: Spawner) {
                         );
                     }
                 }
+                // The radio takes the result before the next message
+                embassy_futures::yield_now().await;
             }
             Either3::Second(_) => {
                 if send_message_interval == 0 {

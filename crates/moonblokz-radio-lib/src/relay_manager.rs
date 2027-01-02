@@ -518,6 +518,22 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
             return RelayResult::SendMessage(echo_result);
         }
 
+        // Of relays and echo responses the one that is due for longest goes first
+        let echo_response = (0..self.echo_responses_wait_pool.len())
+            .filter_map(|i| Some((self.echo_responses_wait_pool[i].as_ref()?.send_time, i)))
+            .min()
+            .filter(|&(due, _)| due <= Instant::now());
+        let relay_due = self.wait_pool.next_activation_time();
+        if let Some((_, i)) = echo_response.filter(|&(due, _)| relay_due.is_none_or(|r| due < r)) {
+            if let Some(item) = self.echo_responses_wait_pool[i].take() {
+                return RelayResult::SendMessage(RadioMessage::echo_with(
+                    self.own_node_id,
+                    item.target_node_id,
+                    item.link_quality,
+                ));
+            }
+        }
+
         // Process wait pool items
         if let Some(mut message) = self.wait_pool.get_next_activated_message() {
             message.set_sender_node_id(self.own_node_id);
@@ -525,22 +541,6 @@ impl<const CONNECTION_MATRIX_SIZE: usize, const WAIT_POOL_SIZE: usize>
                 log::debug!("Sending relayed message: sequence: {}", sequence);
             }
             return RelayResult::SendMessage(message);
-        }
-
-        //process echo responses wait pool
-        for i in 0..self.echo_responses_wait_pool.len() {
-            if let Some(item) = &self.echo_responses_wait_pool[i] {
-                if item.send_time <= Instant::now() {
-                    let response = RadioMessage::echo_with(
-                        self.own_node_id,
-                        item.target_node_id,
-                        item.link_quality,
-                    );
-
-                    self.echo_responses_wait_pool[i] = None; // Clear the slot
-                    return RelayResult::SendMessage(response);
-                }
-            }
         }
 
         RelayResult::None
@@ -1372,7 +1372,7 @@ mod tests {
     }
 
     #[test]
-    fn requests_for_two_blocks_of_one_sequence_both_wait_until_a_block_is_heard() {
+    fn requests_for_two_blocks_of_one_sequence_both_wait() {
         let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
         let mut rm: FullManager = RelayManager::with(1, 1, 1, 0, uniform, OWN_ID, 42);
         rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
@@ -1385,7 +1385,40 @@ mod tests {
         while let Some(message) = rm.wait_pool.get_next_activated_message() {
             hashes.push(message.requested_block_hash().unwrap()[0]);
         }
+        hashes.sort(); // both are due at once
         assert_eq!(hashes, [7, 8]);
+    }
+
+    #[test]
+    fn of_relays_and_echo_responses_the_one_due_first_goes_first() {
+        for echo_first in [true, false] {
+            let uniform = ScoringMatrix::new([[1, 1, 1, 1]; 4], 16, 48, 0);
+            let mut rm: FullManager = RelayManager::with(60, 60, 0, 0, uniform, OWN_ID, 42);
+            rm.next_echo_request_time = Instant::MAX;
+            rm.process_received_message(&RadioMessage::echo_with(2, OWN_ID, 50), 50);
+            let pause = || std::thread::sleep(std::time::Duration::from_millis(2));
+            let block = |sequence| added(RadioMessage::add_block_with(3, sequence, &[9]).unwrap());
+            if !echo_first {
+                rm.process_processing_result(block(5));
+                pause();
+            }
+            for node in [7, 8] {
+                rm.process_received_message(&RadioMessage::request_echo_with(node), 30);
+                pause();
+            }
+            rm.process_processing_result(block(6));
+            pause();
+            let mut types = Vec::new();
+            while let RelayResult::SendMessage(message) = rm.process_timed_tasks() {
+                types.push(message.message_type());
+            }
+            let (echo, block) = (MessageType::Echo as u8, MessageType::AddBlock as u8);
+            let expected: &[u8] = match echo_first {
+                true => &[echo, echo, block],
+                false => &[block, echo, echo, block],
+            };
+            assert_eq!(types, expected);
+        }
     }
 
     #[test]

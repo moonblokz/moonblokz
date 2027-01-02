@@ -594,6 +594,10 @@ type RxPacketQueueSender = embassy_sync::channel::Sender<
 #[cfg(feature = "embedded")]
 static RX_PACKET_QUEUE: RxPacketQueue = Channel::new();
 
+// One place of each queue is kept free, for the application and for messages; with a single
+// place the radio would send nothing of its own and ask nothing
+const _: () = assert!(OUTGOING_MESSAGE_QUEUE_SIZE >= 2 && INCOMING_MESSAGE_QUEUE_SIZE >= 2);
+
 /// Size of the RX state signaling queue
 ///
 /// Small queue for signaling receive state changes to the TX scheduler,
@@ -841,7 +845,8 @@ enum RxState {
 pub enum MessageProcessingResult {
     /// Requested block was not found in this node's storage
     ///
-    /// Arguments: (sequence, hash) of the requested block. The node asks its neighbours for it.
+    /// Arguments: (sequence, hash) of the requested block. The node asks its neighbours for it,
+    /// each time this is reported: the radio does not remember requests it has relayed.
     RequestedBlockNotFound(u32, [u8; 32]),
 
     /// Requested block was found and is being returned
@@ -1263,8 +1268,8 @@ impl RadioCommunicationManager {
     /// * `Ok(())` - Message queued successfully
     /// * `Err(SendMessageError::NotInited)` - Manager not initialized
     /// * `Err(SendMessageError::ChannelFull(message))` - Queue full: the message comes back,
-    ///   try again later. Relays leave one place free, so this needs several messages of the
-    ///   application in a row.
+    ///   try again later. Relays leave one place free; only an echo that is pushed out of its
+    ///   full pool may take it.
     ///
     /// # Example
     /// ```rust,ignore
@@ -1346,8 +1351,9 @@ impl RadioCommunicationManager {
     /// # Returns
     /// * `Ok(())` - Result queued
     /// * `Err(SendMessageError::NotInited)` - Manager not initialized
-    /// * `Err(SendMessageError::ChannelFull(result))` - Queue full: the result comes back, try
-    ///   again later
+    /// * `Err(SendMessageError::ChannelFull(result))` - Queue full: the result comes back. Try
+    ///   again once the radio had time to run: a block whose result is lost is not relayed. The
+    ///   queue can be shorter than that of the incoming messages.
     ///
     /// # Example
     /// ```rust,ignore
