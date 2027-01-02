@@ -1,6 +1,6 @@
 # Story 12.17: External Interface and Buffer Sizes of the Radio Library
 
-Status: review
+Status: done
 
 > D1 to D12 are ratified (DEC-699 to DEC-711), Project Lead, 2027-01-01 and 2027-01-02; DEC-712 to DEC-716 followed from the finished program and its review. Next free: DEC-717, O-065.
 
@@ -504,6 +504,7 @@ Options. Every rule spares the message that the new packet belongs to.
 
 - Story context created 2027-01-01 (create-story); D1 to D12 ratified 2027-01-02.
 - T0 to T10 done 2027-01-02; RD1 to RD3 decided the same day.
+- Review page accepted by the Project Lead, 2027-01-02, with the 90 s and the limit of 12 requests of DEC-715.
 - `MAX_NODES` of `bls-min-pk` is 1 000 (DEC-712): margin 32 122 B.
 - What a full fragment buffer drops was decided before the review (DEC-714).
 

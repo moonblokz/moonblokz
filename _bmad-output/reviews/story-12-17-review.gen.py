@@ -119,7 +119,7 @@ check = '<section id="check"><h2>Reviewer checklist</h2><ul class="check">' + ''
 intro = '<section id="top"><div class="eyebrow">Epic 12 · radio library</div><h1>Story 12.17: External interface and buffer sizes of the radio library</h1><div class="chips">' + ''.join(f'<span class="chip">{t(c)}</span>' for c in [
     f'{BASE} → {head}', f'production code: +{added} lines', f'{len(mut)} of 56 deliberate faults found', 'packet format changed: block request']) + '</div>' + \
     call('', 'i', 'The radio fits on the node together with the blockchain, with 1 000 nodes under every scheme. Full queues no longer lose what can wait.') + \
-    call('', '▲', 'No question is open. Reading order: the two red entries below your decisions, the changes nobody decided, then `rx_handler.rs` and `relay_manager.rs`.') + '</section>'
+    call('', '▲', 'No question is open: you accepted the page on 2027-01-02. Reading order: the two red entries below your decisions, the changes nobody decided, then `rx_handler.rs` and `relay_manager.rs`.') + '</section>'
 links = [('top', 'Overview')] + [(i, n) for i, n, _ in S] + [(i, n.rsplit('/', 1)[-1]) for i, n in nav] + [('check', 'Reviewer checklist')]
 out = f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story 12.17 review</title>{css}</head><body><nav><div class="nh">Story 12.17 review</div><button id="theme">toggle theme</button>' + \
     ''.join(f'<a href="#{i}">{html.escape(n)}</a>' for i, n in links) + '</nav><main>' + intro + ''.join(f'<section id="{i}"><h2>{html.escape(n)}</h2>{b}</section>' for i, n, b in S) + cards + check + '</main>' + script
