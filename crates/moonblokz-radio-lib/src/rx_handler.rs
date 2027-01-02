@@ -679,7 +679,9 @@ async fn rx_handler(
                 );
             }
             // There is room again: what waited for it is looked at anew
-            Either4::Fourth(_) => {}
+            Either4::Fourth(_) => {
+                renew(&mut configuration, &mut relay_manager, &mut packet_buffer);
+            }
             Either4::Third(_) => {
                 renew(&mut configuration, &mut relay_manager, &mut packet_buffer);
                 // Checked first: what is taken out of its place here has to go out

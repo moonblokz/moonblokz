@@ -1357,6 +1357,7 @@ fn the_blocks_served_are_deterministic() {
 
 fn accepted<S: StorageTrait>(bc: &Chain16<S>, block: &Block) -> bool {
     bc.has_accepted_signatures(block.view().sequence(), &block.view().hash())
+        .expect("held")
 }
 
 /// The bytes of the held block that `is_asked` picks.
@@ -1370,15 +1371,15 @@ fn held<S: StorageTrait>(
     Some(view.serialized_bytes().to_vec())
 }
 
-/// AC3: the founder judged #0 and #1 itself; a restart says the same.
+/// AC3: the founder judged #0 and #1 itself.
 #[test]
 fn the_founders_blocks_are_accepted() {
     let (bc, b0, b1) = ready_genesis_w6();
     assert!(accepted(&bc, &b0) && accepted(&bc, &b1));
     for (block, other) in [(&b0, 1), (&b1, 0)] {
         let hash = block.view().hash();
-        assert!(!bc.has_accepted_signatures(other, &hash), "{other}");
-        assert!(!bc.has_accepted_signatures(0, &[7; 32]));
+        assert_eq!(bc.has_accepted_signatures(other, &hash), None, "{other}");
+        assert_eq!(bc.has_accepted_signatures(0, &[7; 32]), None);
     }
 }
 

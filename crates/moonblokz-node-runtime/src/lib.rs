@@ -92,8 +92,8 @@ pub enum LocalCommand {
 /// is logged once as an error and the node goes on without it. `parameters`
 /// carries the chain's radio parameters to the radio.
 ///
-/// After every blockchain call that can change its state (the boot outcome logged first) it calls `after_call` with
-/// whether the node is Ready: the board's watchdog settles its boot-loop
+/// After every blockchain call that can change its state (the boot outcome logged
+/// first) it calls `after_call` with whether the node is Ready: the board's watchdog settles its boot-loop
 /// counter on the first call and bounds a stalled call by the phase (DEC-322,
 /// DEC-431, DEC-432).
 ///

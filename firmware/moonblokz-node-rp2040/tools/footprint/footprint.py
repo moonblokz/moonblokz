@@ -278,7 +278,7 @@ def measure(ws, scratch, scheme=None):
 
     add = not node["links_blockchain"]
     other = node["ram_static"] - node["core1_stack"] + (bc["ram"] if add else 0)
-    if ws == LIVE and not all(node["radio_tasks"].values()):
+    if ws == LIVE and not (node["radio_tasks"] and all(node["radio_tasks"].values())):
         sys.exit("node ELF: a task of the radio was not found (%s)" % node["radio_tasks"])
     budget = fit(scheme, probe, penv, pelf, node, bc, stack) if scheme else None
     silent = None

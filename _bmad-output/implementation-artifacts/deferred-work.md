@@ -1295,3 +1295,8 @@ Details in `_bmad-output/reviews/simulator-review-2027-01-01.md`, by number; the
 ## From the review of Story 12.17 (2027-01-02)
 
 - **[Owner: Story 12.11 (moved from 12.6: the cost shows with many nodes)] A question "already have this block?" that was left out is never asked later.** While the incoming queue has no place to spare, the radio leaves the question out (DEC-701) and assembles the block, although the application may have it. Cost: reception and up to three requests for its packets. To measure with the real application.
+
+## Deferred from: review of Story 12.6 (2027-01-02)
+
+- **[Owner: 12.7, for the Project Lead to confirm] A block heard before `/G_` makes the genesis impossible.** Node #0 waits on empty storage for the operator. A block of another chain in range, or of an attacker, is stored while the node collects, whose signature it cannot check; `/G_` is then refused with `StorageNotEmpty`, also after a restart, and only an erase of the flash from outside helps. New since the radio is connected. Until then: found the chain before other nodes are in range.
+- **[Owner: 12.11] Requests for whole blocks, three small losses, all ended by the repetition after ID 8.** (a) While a block of sequence `s` waits for relaying, a request for another block of `s` counts as answered (known, radio algorithm §C6). (b) A node's own request that a neighbour passes on is relayed by the node itself once more. (c) A request the wait pool did not take, for example before any link is measured, still counts as relayed for 90 s. To be measured with many nodes.

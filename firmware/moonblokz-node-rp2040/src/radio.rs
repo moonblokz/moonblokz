@@ -53,7 +53,8 @@ pub struct Parts {
     pub rx_dma: Peri<'static, DMA_CH1>,
 }
 
-/// Starts the radio once Core 0 has the node's identity, and hands it over.
+/// Starts the radio once Core 0 has the node's identity, and hands it over. It warns with
+/// the cause if that fails; the runtime then logs the one error.
 #[embassy_executor::task]
 pub async fn start(spawner: Spawner, parts: Parts) {
     static MANAGER: StaticCell<RadioCommunicationManager> = StaticCell::new();
@@ -64,7 +65,7 @@ pub async fn start(spawner: Spawner, parts: Parts) {
             .initialize(&PARAMETERS, &spawner, device, own_node_id, seed)
             .is_err()
     {
-        log::error!("radio: its tasks did not start");
+        log::warn!("radio: its tasks did not start");
     }
     RADIO.signal(radio);
 }
@@ -135,11 +136,11 @@ async fn device(mut parts: Parts) -> Option<RadioDevice> {
         );
         with_timeout(START_LIMIT, start).await
     } else {
-        log::error!("board: no radio answers on the pins of a known kind");
+        log::warn!("board: no radio answers on the pins of a known kind");
         return None;
     };
     if !matches!(started, Ok(Ok(()))) {
-        log::error!("radio: the chip did not start");
+        log::warn!("radio: the chip did not start");
         return None;
     }
     Some(device)

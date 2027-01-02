@@ -412,7 +412,7 @@ impl<
                 }
             }
             ReceiveBlockOutcome::DuplicateKnown | ReceiveBlockOutcome::Deferred { .. } => {
-                if self.bc.has_accepted_signatures(sequence, hash)
+                if self.bc.has_accepted_signatures(sequence, hash) == Some(true)
                     && let Some(crc) = message.payload_checksum()
                 {
                     self.report_held(sequence, crc);
@@ -424,11 +424,16 @@ impl<
     }
 
     /// A node that still collects its chain relays no block (DEC-726): the
-    /// network it joins works without it.
+    /// network it joins works without it. Of a block it no longer holds nothing is
+    /// reported, as of a refused one: the call can store a block and then find it
+    /// invalid when it compares the branches.
     fn report_new_block(&mut self, message: &RadioMessage, sequence: u32, hash: &[u8; 32]) {
+        let Some(signatures_accepted) = self.bc.has_accepted_signatures(sequence, hash) else {
+            return;
+        };
         let result = MessageProcessingResult::NewBlockAdded {
             message: message.clone(),
-            signatures_accepted: self.bc.has_accepted_signatures(sequence, hash),
+            signatures_accepted,
             relay: self.is_ready(),
         };
         self.report(Kind::NewBlock, result);

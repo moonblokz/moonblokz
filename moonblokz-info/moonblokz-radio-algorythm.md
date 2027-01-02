@@ -551,6 +551,8 @@ and relay manager did not declare it already known, enqueue `IncomingMessageItem
 
 While the incoming queue is full, a complete message of several packets stays among the fragments (DEC-701). It is handed over once, when there is room, the one that has been complete for longest first; packets of it heard meanwhile are duplicates, and nobody is asked for it. A full buffer gives it up only when it holds nothing incomplete to drop (F4). A message of one packet is lost.
 
+A block that was handed over enters the cache of F5 at once, without accepted signatures, whatever the application makes of it. So the missing packets of a block that the application refused are not asked for either, until the entry is displaced by newer ones.
+
 ## F10. Processing-result feedback rule
 
 When a `MessageProcessingResult` arrives:

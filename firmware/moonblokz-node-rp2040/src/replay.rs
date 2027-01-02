@@ -537,7 +537,7 @@ fn time_other(
                 hash.try_into().map_err(|_| SHORT)?,
             );
             if record.kind == KIND_ACCEPTED {
-                let accepted = bc.has_accepted_signatures(sequence, hash);
+                let accepted = bc.has_accepted_signatures(sequence, hash) == Some(true);
                 let us = passed();
                 Answer::new(us, read(accepted), format_args!("{accepted}"), None)
             } else {

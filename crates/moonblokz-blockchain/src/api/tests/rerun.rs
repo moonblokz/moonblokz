@@ -469,7 +469,8 @@ impl Run {
                 std::format!("{:?}", read.map(hash_of))
             }
             Event::Accepted(sequence, hash) => {
-                std::format!("{}", node.has_accepted_signatures(*sequence, hash))
+                let accepted = node.has_accepted_signatures(*sequence, hash) == Some(true);
+                std::format!("{accepted}")
             }
             Event::Held(sequence, hash) => {
                 let is_asked = |view: &BlockView<'_>, _| view.hash() == *hash;

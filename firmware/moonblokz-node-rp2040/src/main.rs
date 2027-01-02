@@ -1,5 +1,5 @@
-// MoonBlokz node firmware for the Raspberry Pi Pico (RP2040) with a Waveshare
-// SX1262 LoRa board.
+// MoonBlokz node firmware for RP2040 boards with an SX1262 LoRa radio, as a module
+// or in one piece (DEC-730).
 //
 // Core assignment (DEC-289): Core 0 runs the blockchain task, which owns the
 // storage, because on the RP2040 only Core 0 may erase or program flash
@@ -160,7 +160,7 @@ fn boot_waits() {
     SETTLING_SINCE.store(now_secs() + 1, Ordering::Relaxed);
 }
 
-/// The runtime's hook after every blockchain call (Core 0): the first settles
+/// The runtime's hook after every blockchain call that can change its state (Core 0): the first settles
 /// the boot, each one stamps Core 0's progress and its phase.
 fn after_call(ready: bool) {
     if SETTLING_SINCE.load(Ordering::Relaxed) == 0 {

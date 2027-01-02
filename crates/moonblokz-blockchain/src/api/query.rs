@@ -223,13 +223,12 @@ impl<
         self.active_block(|entry| entry.sequence() == sequence, buf)
     }
 
-    /// Whether this node holds the block with this `sequence` and `hash` and
-    /// has accepted all its signatures (DEC-722), on the active chain or
-    /// beside it, in each phase. Reads no storage.
-    pub fn has_accepted_signatures(&self, sequence: u32, hash: &[u8; 32]) -> bool {
-        self.blocks
-            .find(sequence, hash)
-            .is_some_and(|idx| self.signatures_accepted(idx))
+    /// Whether this node has accepted all signatures of the block with this
+    /// `sequence` and `hash` (DEC-722), on the active chain or beside it, in
+    /// each phase; `None` if it does not hold the block. Reads no storage.
+    pub fn has_accepted_signatures(&self, sequence: u32, hash: &[u8; 32]) -> Option<bool> {
+        let idx = self.blocks.find(sequence, hash)?;
+        Some(self.signatures_accepted(idx))
     }
 
     /// The held block at `sequence` that `is_asked` picks, read into `buf`, on

@@ -400,7 +400,7 @@ pub enum ReceiveBlockOutcome {
 /// The bridge maps it, and a [`SupportView::from_bytes`] `None`, onto the radio
 /// layer: `Accepted` is reported as `MessageProcessingResult::NewSupportAdded`,
 /// which queues the message for relay; `Rejected` and `None` are dropped, with
-/// no relay. The bridge itself is AR12's.
+/// no relay. The bridge is in `moonblokz-node-runtime`.
 // Same derive discipline as `ReceiveBlockOutcome`.
 #[derive(Debug, PartialEq, Eq)]
 pub enum ReceiveSupportOutcome {

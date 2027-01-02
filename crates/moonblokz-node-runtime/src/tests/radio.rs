@@ -318,15 +318,16 @@ fn a_refused_block_is_reported_to_nobody() {
     let _clock = clock();
     let [zero, one] = genesis();
     with_node(1, |node, ends| {
-        for reason in [
-            RejectReason::Unstorable,
-            RejectReason::OutOfWindow,
-            RejectReason::InvalidEvidence,
+        for outcome in [
+            ReceiveBlockOutcome::Rejected(RejectReason::Unstorable),
+            ReceiveBlockOutcome::Rejected(RejectReason::OutOfWindow),
+            ReceiveBlockOutcome::Rejected(RejectReason::InvalidEvidence),
+            // Stored, then found invalid and deleted in the same call
+            ReceiveBlockOutcome::AcceptedSilently,
         ] {
             let Item::NewMessage(message) = block_item(&zero) else {
                 unreachable!()
             };
-            let outcome = ReceiveBlockOutcome::Rejected(reason);
             node.after_block(outcome, &message, 0, &hash_of(&zero));
             assert!(silent(ends));
         }
@@ -488,7 +489,7 @@ fn a_header_has_to_match_its_content() {
             assert!(node.serve(&item).is_none());
         }
         assert!(silent(ends));
-        assert!(!node.bc.has_accepted_signatures(0, &hash_of(&zero)));
+        assert_eq!(node.bc.has_accepted_signatures(0, &hash_of(&zero)), None);
         assert!(
             node.serve(&message(RadioMessage::add_block_with(
                 NEIGHBOUR, 0, &[1; 20]

@@ -18,7 +18,7 @@ moonblokz-storage = { path = "../moonblokz-storage", default-features = false }
 # SHA-256 for the production node seed (DEC-377); its scheme and tier features
 # arrive through the blockchain's forwarding.
 moonblokz-chain-types = { path = "../moonblokz-chain-types", default-features = false }
-# The program names the radio device and the memory profile (features of this crate).
+# The program names the radio device and the memory profile (features of the radio library).
 moonblokz-radio-lib = { path = "../moonblokz-radio-lib", default-features = false }
 embassy-futures = "0.1"
 embassy-sync = "0.7"

@@ -2227,7 +2227,7 @@ impl Replay {
             }
             KIND_ACCEPTED => {
                 let (sequence, hash) = named_block(payload);
-                let accepted = node.has_accepted_signatures(sequence, hash);
+                let accepted = node.has_accepted_signatures(sequence, hash) == Some(true);
                 (std::format!("{accepted}"), read_code(accepted), None)
             }
             KIND_HELD => {
